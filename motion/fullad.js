@@ -943,7 +943,8 @@ export class FullAd extends Ad {
     if (this.st.end_face && this.st.end_face !== "back") {
       const wall = LOCK_WALLS[mixSeed((this.st.seed >>> 0) * 31 + 5) % LOCK_WALLS.length];   // one wallpaper for the ad's phones, as a set is shot
       const layout = LOCK_LAYOUTS[mixSeed((this.st.seed >>> 0) * 17 + 3) % LOCK_LAYOUTS.length];   // and one layout
-      this.phones.forEach((q, i) => { if (!(q.meta && q.meta.flat) && !q.screen) q.screen = lockScreen(this.p, (this.st.seed | 0) + i, this.st.lang, screenBase(this.p, this._groundAt(q)), { wall, layout, notch: !!(q.design && q.design.notch) }); });
+      const image = (this.assets && this.assets.screenArt) || null;                            // a wallpaper picked for the screen
+      this.phones.forEach((q, i) => { if (!(q.meta && q.meta.flat) && !q.screen) q.screen = lockScreen(this.p, (this.st.seed | 0) + i, this.st.lang, screenBase(this.p, this._groundAt(q)), { wall, layout, notch: !!(q.design && q.design.notch), image }); });
     }
     this._evenProduct();
     this._evenGround();
@@ -2146,8 +2147,15 @@ export function lockScreen(p, seed = 1, lang = "en", base = null, opts = {}) {
   const tone = (dL, kC = 1) => okHex(clamp(A.L + (warm && dL < 0 ? dL * .25 : dL), .1, .97), chroma * kC, hue);
   const blob = (cx, cy, rad, col, al) => { const gr = x.createRadialGradient(cx, cy, 0, cx, cy, rad); gr.addColorStop(0, rgba(col, al)); gr.addColorStop(1, rgba(col, 0)); x.fillStyle = gr; x.fillRect(0, 0, w, h); };
   const kind = LOCK_WALLS.includes(opts.wall) ? opts.wall : LOCK_WALLS[Math.floor(r() * LOCK_WALLS.length) % LOCK_WALLS.length];
+  // a wallpaper the visitor picked (2026-12-05, the owner: "be able to switch and import apple backgrounds between
+  // devices"; Apple's own, or a picture of theirs: full-ad-studio.js "On the screen"), laid from its middle; the
+  // clock and the glyphs below still take their colour from what they stand on
+  const art = opts.image && (opts.image.naturalWidth || opts.image.width) ? opts.image : null;
   x.fillStyle = a; x.fillRect(0, 0, w, h);
-  if (kind === "gradient") {
+  if (art) {
+    const iw = art.naturalWidth || art.width, ih = art.naturalHeight || art.height, k = Math.max(w / iw, h / ih);
+    x.imageSmoothingQuality = "high"; x.drawImage(art, (w - iw * k) / 2, (h - ih * k) / 2, iw * k, ih * k);
+  } else if (kind === "gradient") {
     const v = x.createLinearGradient(0, 0, 0, h); v.addColorStop(0, tone(-.16)); v.addColorStop(.5, a); v.addColorStop(1, tone(.13, .8));
     x.fillStyle = v; x.fillRect(0, 0, w, h);
   } else if (kind === "glow") {

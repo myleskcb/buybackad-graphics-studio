@@ -428,6 +428,28 @@
     return loading.get(p.key);
   };
 
+  /* ── APPLE'S OWN WALLPAPERS (2026-12-05). The owner: "be able to switch and import apple backgrounds
+     between devices"; asked whether Apple's own may be lifted off the storefront pictures, "Apple's own,
+     on screens". This overrides the drawn-only choice above for screens alone: the 38 in
+     assets/wallpapers/apple.json (scripts/lift_wallpapers.mjs: 13 of the Mac's own originals at 2560 px,
+     25 lifted off the iPad and Mac renders at their own pixels) light a device's display, never an ad's
+     background (they are not in the background picker, EZ_GROUND_STYLES). Keyed 'ap:<key>', loaded on
+     first use; the list itself arrives after the page (a fetch), and the row gains its swatches then. ── */
+  const APPLE = [], APPLE_ELS = new Map(), appleWait = new Map();
+  const appleOf = k => typeof k === 'string' && k.startsWith('ap:') ? APPLE.find(a => a.key === k) || null : null;
+  const appleEl = a => (a && APPLE_ELS.get(a.key)) || null;
+  const loadApple = a => {
+    if (!a) return Promise.resolve(null);
+    if (appleEl(a)) return Promise.resolve(appleEl(a));
+    if (!appleWait.has(a.key)) appleWait.set(a.key, new Promise(res => { const el = new Image();
+      el.onload = () => { APPLE_ELS.set(a.key, el); appleWait.delete(a.key); res(el); };
+      el.onerror = () => { appleWait.delete(a.key); res(null); }; el.src = url(a.src); }));
+    return appleWait.get(a.key);
+  };
+  const appleReady = (typeof fetch === 'function' ? fetch(url('assets/wallpapers/apple.json')).then(r => r.ok ? r.json() : null) : Promise.resolve(null))
+    .then(d => { ((d && d.wallpapers) || []).forEach(w => APPLE.push({ key: 'ap:' + w.key, name: w.name, src: w.src, thumb: w.thumb, kind: w.kind })); return APPLE; })
+    .catch(() => APPLE);
+
   /** a wallpaper on a fresh canvas of w x h (no grain: a screen is clean) */
   function paint(key, w, h){
     const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h);
@@ -447,6 +469,13 @@
     'mac-pro-open-front': { quad: [[306, 27], [1572, 27], [1572, 858], [306, 858]], round: 10, notch: { cx: 939, w: 100, h: 24, r: 8 } },
     'macbook-open-angle': { quad: [[46, 44], [840, 260], [974, 852], [211, 989]], art: [1280, 800] },
   };
+  /* and every straight-on storefront picture of an iPad or a Mac (2026-12-05, scripts/measure_screens.mjs,
+     assets/screens.json: 113 of them, checked by eye on the script's sheet). These already show Apple's own
+     wallpaper (own): AUTO and OFF leave them as photographed; a wallpaper picked lights them. An iPad's
+     display is rounded at all four corners (all), a Mac's at the top only. */
+  const screensReady = (typeof fetch === 'function' ? fetch(url('assets/screens.json')).then(r => r.ok ? r.json() : null) : Promise.resolve(null))
+    .then(d => { Object.entries((d && d.screens) || {}).forEach(([n, s]) => { if (!SCREENS[n]) SCREENS[n] = Object.assign({ own: true, all: /ipad/.test(n) }, s); }); return SCREENS; })
+    .catch(() => SCREENS);
   const fileOf = src => (String(src || '').split('?')[0].match(/\/cutouts\/([^/]+)\.[a-z0-9]+$/i) || [])[1] || '';
   const screenOf = src => SCREENS[fileOf(src)] || null;
 
@@ -495,9 +524,11 @@
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     const g = c.getContext('2d'); g.drawImage(base, 0, 0, w, h);
     g.save(); g.beginPath();
-    if (spec.round){
+    if (spec.round || !spec.art){                                       // straight on (a measured storefront display: no art size, maybe no rounding)
       const [x0, y0] = q[0], x1 = q[1][0], y2 = q[2][1], r = spec.round;
-      g.moveTo(x0, y2); g.lineTo(x0, y0 + r); g.quadraticCurveTo(x0, y0, x0 + r, y0); g.lineTo(x1 - r, y0); g.quadraticCurveTo(x1, y0, x1, y0 + r); g.lineTo(x1, y2); g.closePath(); g.clip();
+      if (spec.all){ g.moveTo(x0 + r, y0); g.arcTo(x1, y0, x1, y2, r); g.arcTo(x1, y2, x0, y2, r); g.arcTo(x0, y2, x0, y0, r); g.arcTo(x0, y0, x1, y0, r); g.closePath(); }   // an iPad's display
+      else { g.moveTo(x0, y2); g.lineTo(x0, y0 + r); g.quadraticCurveTo(x0, y0, x0 + r, y0); g.lineTo(x1 - r, y0); g.quadraticCurveTo(x1, y0, x1, y0 + r); g.lineTo(x1, y2); g.closePath(); }
+      g.clip();
       const aw = x1 - x0, ah = y2 - y0, art = artOf(aw, ah); if (!art) return null;
       g.drawImage(art, x0, y0, aw, ah);
     } else {
@@ -529,7 +560,21 @@
   const jg = (k, fb) => { try { return typeof jget === 'function' ? jget(k, fb) : fb; } catch (e){ return fb; } };
   const js = (k, v) => { try { if (typeof jset === 'function') jset(k, v); } catch (e){} };
   const ST = { key: null, own: null, ownVer: 0 };
-  ST.key = (k => k === 'off' || k === 'own' || byKey[k] || photoOf(k) ? k : null)(jg('pgfx_ez_screen', null));
+  ST.key = (k => k === 'off' || k === 'own' || byKey[k] || photoOf(k) || /^ap:[a-z0-9-]+$/.test(String(k || '')) ? k : null)(jg('pgfx_ez_screen', null));
+  /* the art a key paints into a display of w x h, or null while it is still loading (a photograph, an
+     Apple wallpaper, the visitor's own picture: each fills the display from its middle) */
+  function artFor(key, w, h){
+    w = Math.round(w); h = Math.round(h);
+    if (key === 'own') return ST.own ? cover(ST.own, w, h) : null;
+    const ph = photoOf(key); if (ph) return photoEl(ph) ? cover(photoEl(ph), w, h) : null;
+    const ap = appleOf(key); if (ap) return appleEl(ap) ? cover(appleEl(ap), w, h) : null;
+    if (/^ap:/.test(String(key))) return null;                                       // its list has not arrived
+    return byKey[key] ? paint(key, w, h) : null;
+  }
+  /* whatever a key needs loaded first */
+  const keyReady = key => { const ph = photoOf(key); if (ph) return loadPhoto(ph);
+    if (/^ap:/.test(String(key))) return appleReady.then(() => loadApple(appleOf(key)));
+    return Promise.resolve(true); };
   /* THE SCREEN IS LIT BY DEFAULT (2026-10-11, the owner over a Floating
      MacBook card with its screen off: "Ideally, we start putting the
      backgrounds in the computer like we talked about"). Every studio card
@@ -559,11 +604,10 @@
     const g = m.getContext('2d'); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(c, 0, 0); return m; };
   function litFor(src, base, key, flip){
     const spec = screenOf(src); if (!spec || !key || !base || !(base.naturalWidth || base.width)) return null;
-    if (key === 'own' && !ST.own) return null;
-    const ph = photoOf(key); if (ph && !photoEl(ph)) return null;               // not loaded yet: off until it is
+    if (!artFor(key, 2, 2)) return null;                                            // not loaded yet: off until it is
     const id = fileOf(src) + '|' + key + '|' + (key === 'own' ? ST.ownVer : '') + (flip ? '|m' : '');
     if (LIT.has(id)){ const c = LIT.get(id); LIT.delete(id); LIT.set(id, c); return c; }
-    const c = litCanvas(base, spec, (aw, ah) => { const a = key === 'own' ? cover(ST.own, Math.round(aw), Math.round(ah)) : ph ? cover(photoEl(ph), Math.round(aw), Math.round(ah)) : paint(key, aw, ah); return flip ? mirror(a) : a; });
+    const c = litCanvas(base, spec, (aw, ah) => { const a = artFor(key, aw, ah); return a && flip ? mirror(a) : a; });
     if (!c) return null;
     LIT.set(id, c); while (LIT.size > 4) LIT.delete(LIT.keys().next().value);
     return c;
@@ -582,9 +626,22 @@
     return true;
   }
 
+  /** For the full ad (full-ad-studio.js): a storefront picture (its cut-out's name) with `key` lit into its
+      display, or null where it has no measured display or the art is not loaded (await keyReady(key)). */
+  function lightPicture(base, name, key){
+    const spec = SCREENS[name]; if (!spec || !key || !base || !(base.naturalWidth || base.width) || !artFor(key, 2, 2)) return null;
+    const id = 'fa|' + name + '|' + key + '|' + (key === 'own' ? ST.ownVer : '');
+    if (LIT.has(id)) return LIT.get(id);
+    const c = litCanvas(base, spec, (aw, ah) => artFor(key, aw, ah)); if (!c) return null;
+    LIT.set(id, c); while (LIT.size > 8) LIT.delete(LIT.keys().next().value);
+    return c;
+  }
+  const api = () => ({ list: WALLS.map(w => ({ key: w.key, name: w.name, note: w.note })), photos: PHOTOS, apple: APPLE, appleReady, screensReady,
+    loadPhoto, loadApple, keyReady, artFor, paint, SCREENS, screenOf, litFor, lightPicture, screen: ST });
+
   /* ── THE STUDIO (app.js loaded first; nothing here if it was not) ────────── */
   if (typeof fabric === 'undefined' || typeof buildLayer !== 'function' || typeof renderEzCanvas !== 'function') {
-    window.MAC_WALLPAPERS = { list: WALLS.map(w => ({ key: w.key, name: w.name, note: w.note })), paint, SCREENS, screenOf, litFor };
+    window.MAC_WALLPAPERS = api();
     return;
   }
   try { EXTRA_PROPS.push('pgScreen'); } catch (e){}
@@ -592,8 +649,8 @@
   fabric.Image.fromObject = function(obj, cb){
     return _fromObject.call(this, obj, function(img){
       try {
-        if (img && obj && obj.pgScreen && !light(img, obj.src, obj.pgScreen) && photoOf(obj.pgScreen))
-          loadPhoto(photoOf(obj.pgScreen)).then(() => { if (light(img, obj.src, obj.pgScreen) && img.canvas) img.canvas.requestRenderAll(); });
+        if (img && obj && obj.pgScreen && !light(img, obj.src, obj.pgScreen) && obj.pgScreen !== 'own')
+          keyReady(obj.pgScreen).then(() => { if (light(img, obj.src, obj.pgScreen) && img.canvas) img.canvas.requestRenderAll(); });
       } catch (e){ console.warn('mac wallpapers: relight', e); }
       return typeof cb === 'function' ? cb.apply(this, arguments) : undefined;
     });
@@ -608,9 +665,11 @@
   buildLayer = function(l, tplId){
     const o = _buildLayer.apply(this, arguments);
     try {
-      if (l && l.kind === 'cutout' && l.props && o && o.type === 'image' && screenOf(l.props.src)){
-        const key = ON ? chosenFor(tplId) : defaultFor(tplId);
-        if (key) light(o, l.props.src, key);
+      const spec = l && l.kind === 'cutout' && l.props && o && o.type === 'image' ? screenOf(l.props.src) : null;
+      if (spec){
+        // a storefront picture already shows Apple's own wallpaper: as designed (and AUTO, and OFF) it stays as photographed
+        const key = ON ? (spec.own && !ST.key ? '' : chosenFor(tplId)) : spec.own ? '' : defaultFor(tplId);
+        if (key && !light(o, l.props.src, key) && key !== 'own') keyReady(key).then(el => { if (el) try { schedEzPreview(0); } catch (e){} });   // only once it is in: a picture that fails to load is not asked for again and again
       }
     } catch (e){ console.warn('mac wallpapers: screen', e); }
     return o;
@@ -645,13 +704,12 @@
   function litBgFor(src, key){
     const spec = bgScreenOf(src), base = (() => { try { return TPL_BG_ELS[src]; } catch (e){ return null; } })();
     if (!spec || !key || !base || !(base.naturalWidth || base.width)) return null;
-    if (key === 'own' && !ST.own) return null;
-    const ph = photoOf(key); if (ph && !photoEl(ph)) return null;
+    if (key !== '__dark' && !artFor(key, 2, 2)) return null;
     const id = src + '|' + key + '|' + (key === 'own' ? ST.ownVer : '');
     if (LITBG.has(id)){ const c = LITBG.get(id); LITBG.delete(id); LITBG.set(id, c); return c; }
     const dark = (aw, ah) => { const d = document.createElement('canvas'); d.width = aw; d.height = ah; const g = d.getContext('2d');
       g.fillStyle = lin(g, 0, 0, aw, ah, [[0, '#1a1b1f'], [1, '#08080a']]); g.fillRect(0, 0, aw, ah); return d; };
-    const c = litCanvas(base, spec, (aw, ah) => key === '__dark' ? dark(aw, ah) : key === 'own' ? cover(ST.own, aw, ah) : ph ? cover(photoEl(ph), aw, ah) : paint(key, aw, ah));
+    const c = litCanvas(base, spec, (aw, ah) => key === '__dark' ? dark(aw, ah) : artFor(key, aw, ah));
     if (!c) return null;
     LITBG.set(id, c); while (LITBG.size > 4) LITBG.delete(LITBG.keys().next().value);
     return c;
@@ -718,8 +776,7 @@
   }
   function pick(key){
     key = key || null;                                                        // '' and null: AUTO
-    const p = photoOf(key);
-    if (p && !photoEl(p)){ loadPhoto(p).then(el => { if (el) pick(key); }); return; }
+    if (key && key !== 'own' && key !== 'off' && !artFor(key, 2, 2)){ keyReady(key).then(el => { if (el) pick(key); }); return; }
     ST.key = key; js('pgfx_ez_screen', key);
     syncRow(); schedEzPreview(0);
   }
@@ -732,17 +789,19 @@
     row.querySelectorAll('[data-screen]').forEach(b => { const sel = b.dataset.screen === (ST.key || 'auto'); b.classList.toggle('sel', sel); b.setAttribute('aria-pressed', sel ? 'true' : 'false'); });
   }
   const OWN_ID = 'screen-own';                 // its record in the photo store; every list there filters by kind
+  /* resolves once the picture is in (the full ad waits for it: full-ad-studio.js screenField) */
   function useOwn(url, save){
-    const im = new Image();
-    im.onload = () => { ST.own = im; ST.ownVer++; syncRow(); if (ST.key === 'own') schedEzPreview(0);
-      if (save && typeof bgPut === 'function') bgPut({ id: OWN_ID, name: 'Laptop screen picture', data: url, ts: Date.now(), kind: 'screen' }).catch(() => {}); };
-    im.src = url;
+    return new Promise(res => { const im = new Image();
+      im.onload = () => { ST.own = im; ST.ownVer++; syncRow(); if (ST.key === 'own') schedEzPreview(0);
+        if (save && typeof bgPut === 'function') bgPut({ id: OWN_ID, name: 'Screen picture', data: url, ts: Date.now(), kind: 'screen' }).catch(() => {}); res(im); };
+      im.onerror = () => res(null);
+      im.src = url; });
   }
   function buildRow(){
     const file = $id('ez-bg-file'); if (!file || $id('ez-screen')) return;
-    const ttl = document.createElement('div'); ttl.className = 'ez-subttl'; ttl.id = 'ez-screen-ttl'; ttl.textContent = 'On the laptop screen';
+    const ttl = document.createElement('div'); ttl.className = 'ez-subttl'; ttl.id = 'ez-screen-ttl'; ttl.textContent = 'On the screen';
     const row = document.createElement('div'); row.className = 'ez-swatches ez-drawn'; row.id = 'ez-screen';
-    row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Picture on the laptop screen');
+    row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Picture on the screen');
     const input = document.createElement('input'); input.type = 'file'; input.id = 'ez-screen-file'; input.accept = 'image/*,.heic,.heif'; input.style.display = 'none';
     file.after(ttl, row, input);
     const add = (key, title, dress, onclick) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ez-sw ez-gsw';
@@ -751,6 +810,12 @@
     add('auto', 'The design’s own wallpaper', b => word(b, 'AUTO'), () => pick(null));
     add('off', 'Screen off, as photographed', b => word(b, 'OFF'));
     PHOTOS.forEach(p => add(p.key, p.name, b => { b.style.backgroundImage = 'url("' + url(p.thumb) + '")'; }));
+    /* Apple's own wallpapers first, when their list arrives: before the photographs */
+    appleReady.then(list => { const before = row.querySelector('[data-screen^="ph:"]') || row.querySelector('[data-screen="own"]');
+      list.forEach(a => { if (row.querySelector('[data-screen="' + a.key + '"]')) return;
+        const b = add(a.key, a.name + ' (Apple)', x => { x.style.backgroundImage = 'url("' + url(a.thumb) + '")'; x.style.backgroundSize = 'cover'; x.style.backgroundPosition = 'center'; });
+        if (before) row.insertBefore(b, before); });
+      syncRow(); });
     WALLS.forEach(w => add(w.key, w.name, b => { b.style.backgroundImage = 'url("' + paint(w.key, 96, 60).toDataURL('image/jpeg', 0.85) + '")'; }));
     add('own', 'Your picture', b => { b.style.display = 'none'; });
     const up = document.createElement('button'); up.type = 'button'; up.className = 'ez-sw'; up.title = 'Put your own picture on the screen';
@@ -774,9 +839,10 @@
     syncEzSwatches = function(){ const r = _sync.apply(this, arguments); try { syncRow(); } catch (e){} return r; };
   }
   buildRow();
-  if (photoOf(ST.key)) loadPhoto(photoOf(ST.key)).then(el => { if (el) schedEzPreview(0); });    // a photograph chosen last visit
+  if (ST.key && ST.key !== 'own' && ST.key !== 'off') keyReady(ST.key).then(el => { if (el) schedEzPreview(0); });    // a photograph or an Apple wallpaper chosen last visit
+  screensReady.then(() => { try { syncRow(); } catch (e){} });                                          // the iPads and Macs measured since: their cards show the row
   if (typeof bgList === 'function') bgList().then(all => { const r = (all || []).find(x => x.id === OWN_ID);
     if (r && typeof r.data === 'string' && /^data:image\//.test(r.data)) useOwn(r.data, false); }).catch(() => {});
 
-  window.MAC_WALLPAPERS = { list: WALLS.map(w => ({ key: w.key, name: w.name, note: w.note })), photos: PHOTOS, loadPhoto, paint, SCREENS, screenOf, litFor, BG_SCREENS, bgScreenOf, screen: ST };
+  window.MAC_WALLPAPERS = Object.assign(api(), { BG_SCREENS, bgScreenOf, useOwn });
 })();

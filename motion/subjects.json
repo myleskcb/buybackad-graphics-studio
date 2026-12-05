@@ -1852,6 +1852,24 @@
     {
      "set": [
       {
+       "file": "photo-iphone-duo-night-sky-back",
+       "k": 1
+      }
+     ],
+     "w": 13
+    },
+    {
+     "set": [
+      {
+       "file": "photo-iphone-duo-star-white-back",
+       "k": 1
+      }
+     ],
+     "w": 13
+    },
+    {
+     "set": [
+      {
        "file": "qs-iphone-duo",
        "k": 1
       }
@@ -1870,11 +1888,38 @@
     {
      "set": [
       {
+       "file": "photo-iphone-duo-open-back",
+       "k": 1
+      }
+     ],
+     "w": 11
+    },
+    {
+     "set": [
+      {
        "file": "sam-flip8-closed-ice",
        "k": 1
       }
      ],
      "w": 10
+    },
+    {
+     "set": [
+      {
+       "file": "photo-iphone-duo-tent",
+       "k": 1
+      }
+     ],
+     "w": 9
+    },
+    {
+     "set": [
+      {
+       "file": "photo-iphone-duo-closed-front",
+       "k": 1
+      }
+     ],
+     "w": 9
     },
     {
      "set": [
@@ -1902,6 +1947,15 @@
       }
      ],
      "w": 8
+    },
+    {
+     "set": [
+      {
+       "file": "photo-iphone-duo-open-home",
+       "k": 1
+      }
+     ],
+     "w": 7
     },
     {
      "set": [
@@ -2116,6 +2170,15 @@
     {
      "set": [
       {
+       "file": "photo-gaming-rog-xbox-ally-x",
+       "k": 1
+      }
+     ],
+     "w": 10
+    },
+    {
+     "set": [
+      {
        "file": "photo-gaming-switch2",
        "k": 1
       }
@@ -2139,6 +2202,15 @@
       }
      ],
      "w": 7
+    },
+    {
+     "set": [
+      {
+       "file": "photo-gaming-switch-2",
+       "k": 1
+      }
+     ],
+     "w": 6
     },
     {
      "set": [
@@ -6042,12 +6114,21 @@
    "sets": [
     [
      {
-      "file": "photo-camera-sony-a7r5",
+      "file": "photo-camera-sony-a7-v",
       "k": 1
      }
     ]
    ],
    "pool": [
+    {
+     "set": [
+      {
+       "file": "photo-camera-sony-a7-v",
+       "k": 1
+      }
+     ],
+     "w": 10
+    },
     {
      "set": [
       {

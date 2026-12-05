@@ -7860,3 +7860,47 @@ times its red in linear light, and half a stop low, so on a bright ground it rea
   `.render/camry-before-after.png` (not in git), for the owner.
 - Only a photograph that reads wrong is listed. A shop's own photograph, or one already in good
   light, is never run through it.
+
+## 192. Any device's screen takes Apple's own wallpaper, or the visitor's picture; the library keeps up with every release
+
+Added 2026-12-05. The owner: "make sure we have a wide enough access to assets", "iphone photos", "angles...
+alternate backgrounds", "be able to switch and import apple backgrounds between devices", "duos..", "new ipad
+mini a20", "macbook pro PRO OLED", "we need to keep it updated and all new releases for all categories", "more
+variety and high quality". Asked whether Apple's own wallpapers may be lifted off the storefront pictures:
+"Apple's own, on screens". (Rules 189 to 191 are taken on other branches; renumber at the merge.)
+
+- **Screens are measured, not guessed**: `scripts/measure_screens.mjs` finds the display in each straight-on
+  storefront picture of an iPad or a Mac (113 of 114; the iPad Pro 11-inch 4th gen is left out) by scanning in
+  from the silhouette through the body and the bezel, and writes `assets/screens.json` (corners, corner
+  radius, a MacBook's notch). Where a dark wallpaper runs into the black bezel, a side, a corner or a notch
+  comes from a side that could be read, the family's typical corner, or the same model's other renders.
+  Checked by eye on its `--sheet`. The storefront iPhones are a back standing in front of a front's display,
+  so their screens are not measured: the engine's iPhone fronts (motion/engine.js drawFront) take a picture
+  whole.
+- **Apple's own wallpapers, never a background**: `scripts/lift_wallpapers.mjs` writes 38 to
+  `assets/wallpapers/apple/` with `apple.json`: 13 of the Mac's own originals (Desktop Pictures, 6016 px,
+  saved at 2560: the iMac colours, the MacBook Neo's, the MacBook Air's sky blue, Sonoma) and 25 lifted off the
+  renders at their own pixels (the iPad Air, mini, Pro and A16 iPad, the MacBook Air M5 fans, the MacBook Pro M5
+  and the blue wave), one per wallpaper, from its largest picture, a copy that matches an original dropped for
+  the original. They light a display only: they are not in the background picker, and the 2026-10-11 choice of
+  drawn look-alikes stands for backgrounds.
+- **Switching between devices**: Easy Mode's row is now "On the screen" and shows on every measured iPad and
+  Mac; the full ad has the same row for the iPhones, iPads, MacBooks and Macs lines (`full-ad-studio.js`
+  screenField): OWN, Apple's 38, and the camera for a picture of one's own (kept on the device). OWN and
+  AUTO leave a storefront picture as photographed, Apple's wallpaper on it. A wallpaper picked lights every
+  display in the ad (`mac-wallpapers.js` lightPicture, a copy; the loaded pictures are untouched) and, on the
+  iPhone line, the lock screens (`lockScreen` opts.image), the set turned face up so it shows.
+- **Real pictures of the newest goods, free licence only**: `scripts/fetch_release_photos.mjs` (queries in
+  `spec/release-photo-queries.json`) keeps public domain and CC0 originals at least 2400 px on the long
+  side and lists CC BY and BY-SA ones in `credit-needed.json` without downloading them. `scripts/lift_subject.swift`
+  lifts each subject with macOS Vision; `scripts/import_release_cutouts.mjs` trims the store's display post,
+  keeps the picture's own pixels (up to 1600, never upscaled) and credits it. 25 came in: the iPhone 17 in all
+  five colours, the 17 Pro Max in its three and three fronts, the iPhone Air in its four and side on, the Duo
+  in both finishes closed, open, from behind and as a tent, the ROG Xbox Ally X, the Switch 2 and the Sony a7 V.
+  As photographed, in the store's warm light (rule 188 is the pass that would relight one).
+- **Keeping up**: `spec/releases.json` lists what each line has released (sources per entry) and
+  `scripts/check_releases.mjs` names every release with no real picture and every finish without one (a
+  painted stand-in does not count; `--strict` fails on one released in the last 90 days).
+- **Quality, not size**: marketplaces show 1080 to 2048 px, so a 4K export shows nothing more. An ad looks
+  uneven when one picture is softer than the rest, so pictures are sourced large and never upscaled: an
+  upscaler invents lens rings, logos and text, which is how a product photograph starts to look fake.

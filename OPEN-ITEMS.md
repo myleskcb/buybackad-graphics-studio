@@ -5206,3 +5206,23 @@ Open:
 - Seen locally in Chromium at 1280 and 390, light and dark, and in a contact sheet of every layout and
   background; not on a real phone or in print. A printed proof of White and Linen would show whether the
   textures read on 16 pt stock.
+
+## CP. 2026-12-05 — screens, Apple's wallpapers and the newest goods (DESIGN-LAW 192)
+
+Rule 192 and §CP: 189 to 191 and §CM to §CO are taken on other branches; renumber at the merge.
+
+- **The newest devices are on Commons under CC BY / BY-SA only**: the iPad mini (A20 Pro), the PROLED and M6
+  MacBook Pros, the iPhone 18 Pro and Pro Max, the Galaxy S26 Ultra, Fold8 and Flip8 (302 such photos listed
+  in the fetch's `credit-needed.json`, not downloaded). An ad would owe each a credit, and BY-SA asks for the
+  ad to be shared alike: the owner's call (as §BV 2). Otherwise they wait for the shop's own photos or the
+  storefront's art.
+- **The iPhone photos are in the library, not yet in an iPhone ad**: the iPhone line draws its phones
+  (motion/phones), so the 16 new iPhone photos reach no ad. Options: a share of iPhone seeds drawn from a photo
+  pool; the backs baked into motion/phones (the iPhone Air has no engine phone); model-matched grounds.
+- **Relight**: the store photos are warm and a touch dark; rule 188's pass is per picture, by eye.
+- **The video does not carry the screen yet**: "Make the video of this ad" opens the video maker on the same
+  line, words and colours, but its iPads, Macs and lock screens are as they were; the picked wallpaper is the
+  full ad's (Easy Mode) only.
+- **The first ad is the same for every visitor** (seed 1, then +1 per New look): not changed here.
+- **Not verified**: the "On the screen" row in Easy Mode's classic cards was checked in code, not clicked
+  through; the full ad's row was, on MacBooks and iPhones, at 1280 wide only.

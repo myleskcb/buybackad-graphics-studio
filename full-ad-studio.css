@@ -36,3 +36,8 @@
 #page-easy .fa-logo-row a,#fa-logo-make{text-decoration:underline;text-underline-offset:3px}
 /* Easy Mode's link to the logo maker sits among the bar's buttons and looks like them */
 #page-easy .ez-nav a.ez-logo-link{text-decoration:none;display:inline-flex;align-items:center}
+/* On the screen (2026-12-05): OWN and the camera are words and a glyph among the wallpapers' swatches,
+   12 px at the least, as every word on the site (the owner: "nothing under 12 px") */
+#page-easy .fa-screens{display:flex;flex-wrap:wrap;gap:6px}
+#page-easy .fa-screens .fa-sw-word{background:var(--surface-sunk);color:var(--text-dim);font:700 12px/1 var(--ui);display:inline-flex;align-items:center;justify-content:center}
+#page-easy #fa-screen-up{font-size:18px;background:var(--panel2)}

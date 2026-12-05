@@ -63,7 +63,7 @@ const WORD_FIELDS = [
 ];
 
 const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; } })();
-const FA = Object.assign({ on: false, line: {}, set: {}, seed: 1, pair: "", voice: "", words: {}, biz: "", recipe: {}, logo: true }, saved || {});
+const FA = Object.assign({ on: false, line: {}, set: {}, seed: 1, pair: "", voice: "", words: {}, biz: "", recipe: {}, logo: true, screen: "" }, saved || {});
 if (!FA.recipe || typeof FA.recipe !== "object") FA.recipe = {};
 const live = { holding: false, n: 0, ad: null, subjects: [], thumbs: {}, timer: 0, ready: null, loaded: {}, recipes: null, byId: {} };
 const assets = { phones: {}, index: [], accents: {} };
@@ -164,6 +164,29 @@ function areaNow() {
   return a ? [a.zip, a.home].filter(Boolean).join(" · ") : "";
 }
 
+/* ---------- on the screen (2026-12-05) ----------
+   The owner: "be able to switch and import apple backgrounds between devices"; asked, "Apple's own, on
+   screens". A line whose pictures have a display (the iPhones' lock screens, the storefront iPads and Macs
+   measured in assets/screens.json) takes one wallpaper for its screens: Apple's own (mac-wallpapers.js
+   APPLE, 38 of them) or the visitor's picture. "Own" leaves every screen as it was: the iPads and Macs as
+   photographed, Apple's wallpaper on each; the iPhones' lock screens in the card's colours. Picked, an
+   iPhone set turns face up so the screen shows. Never the ad's background: only a display takes it. */
+const SCREEN_LINES = ["iphone", "ipad", "mac", "macdesk"];
+const MW = () => (typeof window !== "undefined" && window.MAC_WALLPAPERS) || null;
+const screenKey = S => (S && SCREEN_LINES.includes(S.key) && FA.screen && MW()) ? FA.screen : "";
+/** the assets with the picked wallpaper on every screen: a copy, the loaded pictures untouched (null art: as they were) */
+function screenAssets(S, ids) {
+  const key = screenKey(S), mw = MW(); if (!key || !mw || !mw.artFor(key, 2, 2)) return assets;
+  const phones = {};
+  for (const id of ids || []) {
+    const a = assets.phones[id], name = String(id).replace(/^sub-/, "").replace(/@.*$/, ""); if (!a || !a.img) continue;
+    const lit = mw.lightPicture(a.img, name, key); if (lit) phones[id] = { ...a, img: lit };
+  }
+  return { ...assets, phones: { ...assets.phones, ...phones }, screenArt: mw.artFor(key, 660, 1432) };
+}
+/** everything a picked wallpaper needs loaded before the ad is drawn */
+const screenReady = S => { const key = screenKey(S), mw = MW(); return key && mw ? Promise.all([mw.screensReady, mw.keyReady(key)]).catch(() => null) : Promise.resolve(null); };
+
 /** The style the engine draws: the visitor's words over the line's own, the house style locked. */
 function styleNow(S, ids, set, size, R = recipeNow()) {
   const iph = S.key === "iphone", w = FA.words[S.key] || {}, rw = (R && R.words) || {}, own = !!(R && R.pictures && R.pictures.length);
@@ -199,15 +222,18 @@ function styleNow(S, ids, set, size, R = recipeNow()) {
   const kit = logoOn() ? kitNow() : null;
   const pair = FA.pair || (kit && COLOUR_OF[kit.pair] ? kit.pair : ""), voice = FA.voice === "house" ? "house" : fullVoiceOk(FA.voice) ? FA.voice : "";
   const pick = { ...(COLOUR_OF[pair] ? { palette: pair } : {}), ...(voice ? { type_pair: voice } : {}) };
-  return { st: fullStyle(base, base.seed, assets.index, pick), W: F.w, H: F.h };
+  const st = fullStyle(base, base.seed, assets.index, pick);
+  // a wallpaper picked for the screen is shown: an iPhone set that would stand back up turns face up
+  if (iph && screenKey(S) && st.end_face === "back") { st.end_face = "front"; if (/^profile/.test(String(st.pose))) st.pose = "flat"; }
+  return { st, W: F.w, H: F.h };
 }
 
 async function build(px, size) {
   const { S, ids, set, recipe } = await ready();
   const { st, W, H } = styleNow(S, ids, set, size, recipe);
-  await Promise.all([loadFonts([...fontsFor(st), "franklin"]), groundReady(st), withLogo(st)]);
+  await Promise.all([loadFonts([...fontsFor(st), "franklin"]), groundReady(st), withLogo(st), screenReady(S)]);
   const k = px / Math.min(W, H);
-  return { ad: new FullAd(st, assets, Math.round(W * k), Math.round(H * k)), st, S };
+  return { ad: new FullAd(st, screenAssets(S, ids), Math.round(W * k), Math.round(H * k)), st, S };
 }
 
 /* ---------- the preview ---------- */
@@ -293,7 +319,7 @@ function placeholder(c) {
   return "data:image/svg+xml," + encodeURIComponent(svg);
 }
 async function thumb(img, S) {
-  const k = S.key + "|" + (FA.pair || "") + "|" + (FA.voice || "") + "|" + (FA.seed | 0) + "|" + (FA.recipe[currentCat] || "") + "|" + (logoOn() ? JSON.stringify(kitNow()) : "");
+  const k = S.key + "|" + (FA.pair || "") + "|" + (FA.voice || "") + "|" + (FA.seed | 0) + "|" + (FA.recipe[currentCat] || "") + "|" + (logoOn() ? JSON.stringify(kitNow()) : "") + "|" + screenKey(S);
   if (live.thumbs[k]) { img.src = live.thumbs[k]; return; }
   if (!img.getAttribute("src")) img.src = placeholder(COLOUR_OF[FA.pair] || COLOUR_OF[COLOURWAYS[0]]);
   try {
@@ -301,8 +327,8 @@ async function thumb(img, S) {
     const { st } = styleNow(got.S, got.ids, got.set, FORMATS.square, got.recipe);
     /* the strip shows a card with the studio's sample number, as every card beside it does */
     const shown = { ...st, number: "(562) 999-4994" };
-    await Promise.all([loadFonts([...fontsFor(shown), "franklin"]), groundReady(shown), withLogo(shown)]);
-    const c = fullStill(new FullAd(shown, assets, 396, 396));
+    await Promise.all([loadFonts([...fontsFor(shown), "franklin"]), groundReady(shown), withLogo(shown), screenReady(got.S)]);
+    const c = fullStill(new FullAd(shown, screenAssets(got.S, got.ids), 396, 396));
     live.thumbs[k] = c.toDataURL("image/jpeg", .86);
     if (img.isConnected) img.src = live.thumbs[k];
   } catch (e) { /* the placeholder stays */ }
@@ -369,6 +395,11 @@ function buildForm() {
         <button type="button" data-voice="house" class="${FA.voice === "house" ? "active" : ""}" title="Chivo, the house face">House</button>`
         + voices.map(k => `<button type="button" data-voice="${k}" class="${FA.voice === k ? "active" : ""}" title="${esc(FONTS[TYPE_VOICES[k].display][0] + " + " + FONTS[TYPE_VOICES[k].label][0])}">${esc(TYPE_VOICES[k].name)}</button>`).join("")
     + `</div></div>`
+    + (SCREEN_LINES.includes(S.key) && MW() ? `<div class="ez-field"><label>On the screen <span class="fa-opt">Apple's own wallpapers, or a picture of yours</span></label>
+        <div class="ez-swatches ez-drawn fa-screens" id="fa-screens" role="group" aria-label="Picture on the screen">
+        <button type="button" class="ez-sw fa-sw-word${FA.screen ? "" : " sel"}" data-screen="" aria-pressed="${FA.screen ? "false" : "true"}" title="${S.key === "iphone" ? "The ad's own lock screen" : "As photographed: Apple's own wallpaper on each"}">OWN</button>
+        <button type="button" class="ez-sw fa-sw-word" id="fa-screen-up" title="Put a picture of yours on the screen" aria-label="Put a picture of yours on the screen">&#128247;</button>
+        </div><input type="file" id="fa-screen-file" accept="image/*,.heic,.heif" hidden></div>` : "")
     + `<div class="ez-field fa-actions"><div class="ez-fxrow"><button type="button" id="fa-shuffle" title="Another arrangement, and another colour pair unless you picked one">&#127922; New look</button>`
     + (S.key !== "iphone" && S.sets.length > 1 ? `<button type="button" id="fa-picture" title="Another picture of ${esc(S.label)}">Another picture</button>` : "")
     + `</div></div><div id="fa-say" class="fa-say" role="status" hidden></div>`;
@@ -391,6 +422,35 @@ function buildForm() {
   el("fa-shuffle").onclick = () => { FA.seed = ((FA.seed | 0) || 1) + 1; keep(); tile(); later(0); };
   const lg = el("fa-logo"); if (lg) lg.addEventListener("change", e => { FA.logo = e.target.checked; keep(); live.thumbs = {}; tile(); later(0); });
   const pic = el("fa-picture"); if (pic) pic.onclick = () => { FA.set[S.key] = ((FA.set[S.key] | 0) + 1) % S.sets.length; keep(); live.thumbs = {}; tile(); later(0); };
+  screenField();
+}
+
+/* the On the screen row: OWN, the visitor's picture once there is one, Apple's own wallpapers (their list
+   arrives after the page), the camera to add a picture */
+function screenField() {
+  const row = el("fa-screens"), mw = MW(); if (!row || !mw) return;
+  const sync = () => row.querySelectorAll("button[data-screen]").forEach(b => { const on = b.dataset.screen === (FA.screen || ""); b.classList.toggle("sel", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+  const swatch = (key, title, thumb) => { const b = document.createElement("button"); b.type = "button"; b.className = "ez-sw ez-gsw"; b.dataset.screen = key;
+    b.title = title; b.setAttribute("aria-label", title); b.style.backgroundImage = `url("${thumb}")`; b.style.backgroundSize = "cover"; b.style.backgroundPosition = "center"; return b; };
+  const up = el("fa-screen-up");
+  const ownThumb = () => { const o = mw.screen && mw.screen.own; if (!o) return null; const c = document.createElement("canvas"); c.width = 96; c.height = 60;
+    const iw = o.naturalWidth || o.width, ih = o.naturalHeight || o.height, k = Math.max(96 / iw, 60 / ih); c.getContext("2d").drawImage(o, (96 - iw * k) / 2, (60 - ih * k) / 2, iw * k, ih * k); return c.toDataURL("image/jpeg", .85); };
+  const addOwn = () => { const t = ownThumb(); if (!t) return; let b = row.querySelector('[data-screen="own"]'); if (!b) { b = swatch("own", "Your picture", t); row.insertBefore(b, row.children[1] || up); } else b.style.backgroundImage = `url("${t}")`; sync(); };
+  addOwn();
+  mw.appleReady.then(list => { (list || []).forEach(a => { if (!row.querySelector(`[data-screen="${a.key}"]`)) row.insertBefore(swatch(a.key, a.name + " (Apple)", typeof assetUrl === "function" ? assetUrl(a.thumb) : a.thumb), up); }); sync(); });
+  const use = key => { FA.screen = key; keep(); sync(); live.thumbs = {};
+    screenReady(lineNow()).then(() => { if (FA.screen === key) { tile(); later(0); } }); };
+  row.addEventListener("click", e => { const b = e.target.closest("button[data-screen]"); if (b) use(b.dataset.screen); });
+  const file = el("fa-screen-file");
+  up.onclick = () => file.click();
+  file.addEventListener("change", async e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return; e.target.value = "";
+    try {
+      const raw = await fileToDataUrl(f), url = await downscaleDataUrl(raw, 1600);
+      await mw.useOwn(url, true); addOwn(); use("own");
+    } catch (err) { if (typeof toast === "function" && !(err && err.pgxToasted)) toast("That picture could not be read, try a JPG, PNG or HEIC", "error"); }
+  });
+  sync();
 }
 
 /* ---------- on and off ---------- */

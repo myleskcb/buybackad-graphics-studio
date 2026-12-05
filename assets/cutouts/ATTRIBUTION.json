@@ -4966,5 +4966,155 @@
     "artist": "Per A.J. Andersson",
     "page": "https://commons.wikimedia.org/wiki/File:ASUS_Chromebook_C201_(PICT6638k).jpg",
     "note": "cut from assets/source-web/chromebook-asus-c201.jpg: an ASUS Chromebook C201, open; its screen (a web page with photographs of people) filled dark; cut 2026-11-18 in a browser canvas (no rembg here): the ground learnt from the frame's border (k-means in Lab), flood-filled from the border within a tolerance, the largest object kept with its holes, edges feathered and de-fringed against the ground colour"
+  },
+  "photo-iphone-17-black-back": {
+    "license": "CC0",
+    "artist": "Ahmad Ali Karim",
+    "page": "https://commons.wikimedia.org/wiki/File:Black_iPhone_17.jpg",
+    "note": "cut from \"Black iPhone 17.jpg\" by scripts/lift_subject.swift and scripts/import_release_cutouts.mjs (2026-12-05): iPhone 17 in black, back; the store's display post trimmed; as photographed, in the store's light"
+  },
+  "photo-iphone-17-white-back": {
+    "license": "CC0",
+    "artist": "Ahmad Ali Karim",
+    "page": "https://commons.wikimedia.org/wiki/File:White_iPhone_17.jpg",
+    "note": "cut from \"White iPhone 17.jpg\" by scripts/lift_subject.swift and scripts/import_release_cutouts.mjs (2026-12-05): iPhone 17 in white, back; the store's display post trimmed; as photographed, in the store's light"
+  },
+  "photo-iphone-17-sage-back": {
+    "license": "CC0",
+    "artist": "Ahmad Ali Karim",
+    "page": "https://commons.wikimedia.org/wiki/File:Sage_iPhone_17.jpg",
+    "note": "cut from \"Sage iPhone 17.jpg\" by scripts/lift_subject.swift and scripts/import_release_cutouts.mjs (2026-12-05): iPhone 17 in sage, back; the store's display post trimmed; as photographed, in the store's light"
+  },
+  "photo-iphone-17-lavender-back": {
+    "license": "CC0",
+    "artist": "Ahmad Ali Karim",
+    "page": "https://commons.wikimedia.org/wiki/File:Lavender_iPhone_17.jpg",
+    "note": "cut from \"Lavender iPhone 17.jpg\" by scripts/lift_subject.swift and scripts/import_release_cutouts.mjs (2026-12-05): iPhone 17 in lavender, back; the store's display post trimmed; as photographed, in the store's light"
+  },
+  "photo-iphone-17-mist-blue-back": {
+    "license": "CC0",
+    "artist": "Ahmad Ali Karim",
+    "page": "https://commons.wikimedia.org/wiki/File:Mist_Blue_iPhone_17.jpg",
+    "note": "cut from \"Mist Blue iPhone 17.jpg\" by scripts/lift_subject.swift and scripts/import_release_cutouts.mjs (2026-12-05): iPhone 17 in mist blue, back; the store's display post trimmed; as photographed, in the store's light"
+  },
+  "photo-iphone-17-pro-max-silver-back": {
+    "license": "CC0",
+    "artist": "Ahmad Ali Karim",
+    "page": "https://commons.wikimedia.org/wiki/File:Silver_iPhone_17_Pro_Max.jpg",
+    "note": "cut from \"Silver iPhone 17 Pro Max.jpg\" by scripts/lift_subject.swift and scripts/import_release_cutouts.mjs (2026-12-05): iPhone 17 Pro Max in silver, back; the store's display post trimmed; as photographed, in the store's light"
+  },
+  "photo-iphone-17-pro-max-cosmic-orange-back": {
+    "license": "CC0",
+    "artist": "Ahmad Ali Karim",
+    "page": "https://commons.wikimedia.org/wiki/File:Cosmic_Orange_iPhone_17_Pro_Max.jpg",
+    "note": "cut from \"Cosmic Orange iPhone 17 Pro Max.jpg\" by scripts/lift_subject.swift and scripts/import_release_cutouts.mjs (2026-12-05): iPhone 17 Pro Max in cosmic orange, back; the store's display post trimmed; as photographed, in the store's light"
+  },
+  "photo-iphone-17-pro-max-deep-blue-back": {
+    "license": "CC0",
+    "artist": "Ahmad Ali Karim",
+    "page": "https://commons.wikimedia.org/wiki/File:Deep_Blue_iPhone_17_Pro_Max.jpg",
+    "note": "cut from \"Deep Blue iPhone 17 Pro Max.jpg\" by scripts/lift_subject.swift and scripts/import_release_cutouts.mjs (2026-12-05): iPhone 17 Pro Max in deep blue, back; the store's display post trimmed; as photographed, in the store's light"
+  },
+  "photo-iphone-17-pro-max-front-off": {
+    "license": "CC0",
+    "artist": "Ahmad Ali Karim",
+    "page": "https://commons.wikimedia.org/wiki/File:IPhone_17_launch_at_Apple_TRX_Malaysia_57.jpg",
+    "note": "cut from \"IPhone 17 launch at Apple TRX Malaysia 57.jpg\" by scripts/lift_subject.swift and scripts/import_release_cutouts.mjs (2026-12-05): iPhone 17 Pro Max, front, screen off; the store's display post trimmed; as photographed, in the store's light"
+  },
+  "photo-iphone-17-pro-max-front-turned": {
+    "license": "CC0",
+    "artist": "Ahmad Ali Karim",
+    "page": "https://commons.wikimedia.org/wiki/File:IPhone_17_launch_at_Apple_TRX_Malaysia_66.jpg",
+    "note": "cut from \"IPhone 17 launch at Apple TRX Malaysia 66.jpg\" by scripts/lift_subject.swift and scripts/import_release_cutouts.mjs (2026-12-05): iPhone 17 Pro Max, front, turned, lock screen; as photographed, in the store's light"
+  },
+  "photo-iphone-17-pro-max-front-wallpaper": {
+    "license": "CC0",
+    "artist": "Ahmad Ali Karim",
+    "page": "https://commons.wikimedia.org/wiki/File:IPhone_17_launch_at_Apple_TRX_Malaysia_78.jpg",
+    "note": "cut from \"IPhone 17 launch at Apple TRX Malaysia 78.jpg\" by scripts/lift_subject.swift and scripts/import_release_cutouts.mjs (2026-12-05): iPhone 17 Pro Max, front, Apple's own wallpaper; the store's display post trimmed; as photographed, in the store's light"
+  },
+  "photo-iphone-air-sky-blue-back": {
+    "license": "CC0",
+    "artist": "Ahmad Ali Karim",
+    "page": "https://commons.wikimedia.org/wiki/File:Sky_Blue_iPhone_Air.jpg",
+    "note": "cut from \"Sky Blue iPhone Air.jpg\" by scripts/lift_subject.swift and scripts/import_release_cutouts.mjs (2026-12-05): iPhone Air in sky blue, back; the store's display post trimmed; as photographed, in the store's light"
+  },
+  "photo-iphone-air-light-gold-back": {
+    "license": "CC0",
+    "artist": "Ahmad Ali Karim",
+    "page": "https://commons.wikimedia.org/wiki/File:Light_Gold_iPhone_Air.jpg",
+    "note": "cut from \"Light Gold iPhone Air.jpg\" by scripts/lift_subject.swift and scripts/import_release_cutouts.mjs (2026-12-05): iPhone Air in light gold, back; the store's display post trimmed; as photographed, in the store's light"
+  },
+  "photo-iphone-air-cloud-white-back": {
+    "license": "CC0",
+    "artist": "Ahmad Ali Karim",
+    "page": "https://commons.wikimedia.org/wiki/File:Cloud_White_iPhone_Air.jpg",
+    "note": "cut from \"Cloud White iPhone Air.jpg\" by scripts/lift_subject.swift and scripts/import_release_cutouts.mjs (2026-12-05): iPhone Air in cloud white, back; the store's display post trimmed; as photographed, in the store's light"
+  },
+  "photo-iphone-air-space-black-back": {
+    "license": "CC0",
+    "artist": "Ahmad Ali Karim",
+    "page": "https://commons.wikimedia.org/wiki/File:Space_Black_iPhone_Air.jpg",
+    "note": "cut from \"Space Black iPhone Air.jpg\" by scripts/lift_subject.swift and scripts/import_release_cutouts.mjs (2026-12-05): iPhone Air in space black, back; the store's display post trimmed; as photographed, in the store's light"
+  },
+  "photo-iphone-air-profile": {
+    "license": "CC0",
+    "artist": "Ahmad Ali Karim",
+    "page": "https://commons.wikimedia.org/wiki/File:IPhone_17_launch_at_Apple_TRX_Malaysia_60.jpg",
+    "note": "cut from \"IPhone 17 launch at Apple TRX Malaysia 60.jpg\" by scripts/lift_subject.swift and scripts/import_release_cutouts.mjs (2026-12-05): iPhone Air, side on: how thin it is; the store's display post trimmed; as photographed, in the store's light"
+  },
+  "photo-iphone-duo-star-white-back": {
+    "license": "CC0",
+    "artist": "Ahmad Ali Karim",
+    "page": "https://commons.wikimedia.org/wiki/File:IPhone_Duo_launching_at_Apple_Store_TRX_07.jpg",
+    "note": "cut from \"IPhone Duo launching at Apple Store TRX 07.jpg\" by scripts/lift_subject.swift and scripts/import_release_cutouts.mjs (2026-12-05): iPhone Duo in star white, closed, back; the store's display post trimmed; as photographed, in the store's light"
+  },
+  "photo-iphone-duo-night-sky-back": {
+    "license": "CC0",
+    "artist": "Ahmad Ali Karim",
+    "page": "https://commons.wikimedia.org/wiki/File:IPhone_Duo_launching_at_Apple_Store_TRX_08.jpg",
+    "note": "cut from \"IPhone Duo launching at Apple Store TRX 08.jpg\" by scripts/lift_subject.swift and scripts/import_release_cutouts.mjs (2026-12-05): iPhone Duo in night sky, closed, back; the store's display post trimmed; as photographed, in the store's light"
+  },
+  "photo-iphone-duo-closed-front": {
+    "license": "CC0",
+    "artist": "Ahmad Ali Karim",
+    "page": "https://commons.wikimedia.org/wiki/File:IPhone_Duo_launching_at_Apple_Store_TRX_05.jpg",
+    "note": "cut from \"IPhone Duo launching at Apple Store TRX 05.jpg\" by scripts/lift_subject.swift and scripts/import_release_cutouts.mjs (2026-12-05): iPhone Duo, closed, the outer screen; the store's display post trimmed; as photographed, in the store's light"
+  },
+  "photo-iphone-duo-open-back": {
+    "license": "CC0",
+    "artist": "Ahmad Ali Karim",
+    "page": "https://commons.wikimedia.org/wiki/File:IPhone_Duo_launching_at_Apple_Store_TRX_06.jpg",
+    "note": "cut from \"IPhone Duo launching at Apple Store TRX 06.jpg\" by scripts/lift_subject.swift and scripts/import_release_cutouts.mjs (2026-12-05): iPhone Duo, open, from behind; the store's display post trimmed; as photographed, in the store's light"
+  },
+  "photo-iphone-duo-open-home": {
+    "license": "CC0",
+    "artist": "Ahmad Ali Karim",
+    "page": "https://commons.wikimedia.org/wiki/File:IPhone_Duo_launching_at_Apple_Store_TRX_10.jpg",
+    "note": "cut from \"IPhone Duo launching at Apple Store TRX 10.jpg\" by scripts/lift_subject.swift and scripts/import_release_cutouts.mjs (2026-12-05): iPhone Duo, open flat, home screen; as photographed, in the store's light"
+  },
+  "photo-iphone-duo-tent": {
+    "license": "CC0",
+    "artist": "Ahmad Ali Karim",
+    "page": "https://commons.wikimedia.org/wiki/File:IPhone_Duo_launching_at_Apple_Store_TRX_17.jpg",
+    "note": "cut from \"IPhone Duo launching at Apple Store TRX 17.jpg\" by scripts/lift_subject.swift and scripts/import_release_cutouts.mjs (2026-12-05): iPhone Duo standing as a tent, clock and weather; as photographed, in the store's light"
+  },
+  "photo-gaming-rog-xbox-ally-x": {
+    "license": "Public domain",
+    "artist": "XBOX 360 ONE",
+    "page": "https://commons.wikimedia.org/wiki/File:ROG_Xbox_Ally_X.png",
+    "note": "cut from \"ROG Xbox Ally X.png\" by scripts/lift_subject.swift and scripts/import_release_cutouts.mjs (2026-12-05): ROG Xbox Ally X; as photographed, in the store's light"
+  },
+  "photo-gaming-switch-2": {
+    "license": "CC0",
+    "artist": "SilviaASH",
+    "page": "https://commons.wikimedia.org/wiki/File:Nintendo_Switch_2_and_1_compared.jpg",
+    "note": "cut from \"Nintendo Switch 2 and 1 compared.jpg\" by scripts/lift_subject.swift and scripts/import_release_cutouts.mjs (2026-12-05): Nintendo Switch 2, handheld; as photographed, in the store's light"
+  },
+  "photo-camera-sony-a7-v": {
+    "license": "CC0",
+    "artist": "Palaffel",
+    "page": "https://commons.wikimedia.org/wiki/File:Sony_a7v.jpg",
+    "note": "cut from \"Sony a7v.jpg\" by scripts/lift_subject.swift and scripts/import_release_cutouts.mjs (2026-12-05): Sony a7 V, body; as photographed, in the store's light"
   }
 }
