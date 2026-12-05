@@ -7860,3 +7860,37 @@ times its red in linear light, and half a stop low, so on a bright ground it rea
   `.render/camry-before-after.png` (not in git), for the owner.
 - Only a photograph that reads wrong is listed. A shop's own photograph, or one already in good
   light, is never run through it.
+
+## 189. A place is shown by what people know it by, and the customer approves their own
+
+Added 2026-12-05. The owner: "these arial shots are looking hard to recognize", "landmarks people know or
+famous photos relevant per city.. and we can do the downloading when the person signs up and if anything
+they can approve a gallery of local city / surrounding imagery".
+
+A full ad whose area is in a metro stood on that metro's photographs (rule 161), and a third of Los Angeles'
+were aerials from a plane: a grid of rooftops that tells nobody which city it is. A place photograph is there
+to say *this shop is yours, here*; one the viewer cannot name says nothing.
+
+- **A city is its landmarks.** A place's photographs are searched by name for what the place is known by
+  (`netlify/lib/landmarks.mjs`: the Griffith Observatory, the Santa Monica Pier, the Queen Mary; fifty metros),
+  then the town's own (its skyline, pier, sign, city hall, main street), then what is near. Each is scored
+  (`netlify/lib/placephotos.mjs scorePage`): the landmark's name or the town's in it, a Quality image, the
+  Highsmith archive, a wide frame count for it; **an aerial, a drone or a satellite counts −7**, a survey
+  record or a shop window −4, a night −2.5. The house's never-list stands (people, artworks, trademarks the
+  photograph is about, maps, old prints), and only public domain and CC0 (rule 161: no credit on an ad).
+- **Flat aerials leave the library's places**: Los Angeles 6, 7, 8, 16, 17, 18, Atlanta 3, San Diego 2,
+  Seattle 8, Chicago 5, Dallas 4. An aerial of a landmark that can be named (the Santa Monica Pier from
+  above) may stay; a grid of roofs never.
+- **The customer approves their own.** Once a signed-in account has an area (right after sign-up, or when
+  the area is set or moves), a gallery of its landmarks opens once for that area (`place-gallery.js`): the
+  best twelve ticked, untick or tick, keep. The photographs kept are copied to the site (one copy for every
+  account that keeps it, after a second check on Commons) and stand behind that account's full ads **in
+  place of the library's** where the ad names an area within 60 miles of the one they were kept for
+  (`motion/own-places.js`, `fullad.js setOwnPlaces`). Moved to another city, they step aside until the
+  customer keeps that city's.
+- **Too dark is never offered.** Each one is measured in the page from its preview, as the library's are
+  (`build_full_grounds.mjs --measure`): under .14 mean luminance or over 35% near black, it shows as too dark
+  and cannot be ticked; one kept without a measure is never drawn.
+- A photograph's file and preview are served from the site (`/api/place-photos/file|thumb/<id>.jpg`), never
+  hot-linked: Commons turns away a browser that asks for many at once (its robot policy), and a canvas reads
+  only what it may.
