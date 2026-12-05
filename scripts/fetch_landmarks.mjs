@@ -56,12 +56,14 @@ const credit = JSON.parse(readFileSync(ROOT + 'assets/bg-free/ATTRIBUTION.json',
 const prev = existsSync(OUT + '/candidates.json') ? JSON.parse(readFileSync(OUT + '/candidates.json', 'utf8')) : [];
 const out = [...prev], seen = new Set([...credit.map((c) => c.title), ...prev.map((c) => c.title)]);
 const held = new Set(METROS.map((m) => m.key));
+// the ones turned down on a contact sheet do not count towards a metro's ten (a second run looks again)
+const turnedDown = new Set(existsSync(OUT + '/rejected.json') ? JSON.parse(readFileSync(OUT + '/rejected.json', 'utf8')) : []);
 for (const M of LANDMARK_METROS.filter((m) => held.has(m.key) && (!only.length || only.includes(m.key)))) {
   const group = 'geo-' + M.key;
   // the next free number for this metro's files: past every one the library has had, and every candidate here
   const used = [...credit.map((c) => c.file), ...out.map((c) => c.file)].filter((f) => f.startsWith(group + '-')).map((f) => +f.slice(group.length + 1).replace(/\.jpg$/, '') || 0);
   let n = Math.max(0, ...used);
-  let have = out.filter((c) => c.group === group).length;
+  let have = out.filter((c) => c.group === group && !turnedDown.has(c.file)).length;
   if (have >= WANT) { console.log(`== ${M.key}: ${have} already`); continue; }
   const centre = { lat: M.lat, lon: M.lon, city: M.name.split(/[–-]/)[0].trim(), state: '' };
   let found;
