@@ -6852,6 +6852,7 @@ async function loadAccount(){
   }
   if (account) jset('pgfx_seen_account', true);   // the auth dialog opens on Sign in from now on
   syncAcctUI();
+  try { window.dispatchEvent(new Event('pgfx:account')); } catch (e){}   // motion/own-places.js: this account's city photos
   return account;
 }
 ['online', 'focus'].forEach((ev) => window.addEventListener(ev, () => { if (!DEMO && !account && getToken()) loadAccount(); }));
@@ -10038,6 +10039,7 @@ function showEasy(tplId){
   if (typeof ezTagHost === 'function') ezTagHost(false);
   bindAreaDialog();
   maybeAskArea();
+  maybeAskPlaces(false);
   const b = getBrand();
   if (b){ if (!$('ez-phone').value) $('ez-phone').value = b.phone || ''; if (!$('ez-website').value) $('ez-website').value = b.website || ''; }
   selectEzTpl(tplId || ez.tpl || jget('pgfx_last', 'sell_iphone'));
@@ -13087,6 +13089,7 @@ function syncWherePill(){
 }
 function areaChanged(){
   Object.keys(THUMBS).forEach(k => delete THUMBS[k]);      // place-names are baked into thumbnails
+  try { window.dispatchEvent(new Event('pgfx:area')); } catch (e){}   // motion/own-places.js: city photos kept for another area step aside
   syncWherePill();
   const inp = $('ez-area'); if (inp) inp.value = areaLabel();
   const bk = $('bk-area'); if (bk) bk.value = areaLabel();
@@ -13148,6 +13151,19 @@ function maybeAskArea(){
   jset('pgfx_area_asked', true);
   openAreaDialog();
 }
+/* YOUR CITY'S PHOTOS (place-gallery.js, 2026-12-05; the owner: "we can do the downloading when the person
+   signs up and if anything they can approve a gallery of local city / surrounding imagery"). Once a
+   signed-in account has an area, the gallery of its landmarks opens once for that area on this device:
+   right after sign-up when the area was set before, after the area dialog's save otherwise, and again
+   when the area moves to another town. Never over the area dialog, never in demo mode. */
+function maybeAskPlaces(force){
+  const a = getArea();
+  if (DEMO || !account || !a || typeof a.lat !== 'number' || typeof window.openPlaceGallery !== 'function') return;
+  if ($('area-overlay') && $('area-overlay').classList.contains('show')) return;
+  if (!force && jget('pgfx_places_asked', '') === a.home) return;
+  jset('pgfx_places_asked', a.home);
+  window.openPlaceGallery(a);
+}
 /* the dialog edits a copy: "Not now" leaves the saved area as it was */
 function areaDraft(a){
   if (!a) return null;
@@ -13184,6 +13200,7 @@ function openAreaDialog(){
   areaSuggest($('area-add-suggest'), '');
   _areaPick = areaDraft(a);
   $('area-save').textContent = a ? 'Save' : 'Use this area';
+  if ($('area-photos')) $('area-photos').hidden = DEMO || !account || !a;   // the saved area's photographs (maybeAskPlaces)
   renderAreaEditor();
   ov.classList.add('show');
   geoLoad();
@@ -13224,11 +13241,13 @@ function bindAreaDialog(){
   inp.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); if (_areaPick) $('area-save').click(); } });
   areaListKeys(inp, $('area-suggest'));
   $('area-skip').onclick = closeAreaDialog;
+  if ($('area-photos')) $('area-photos').onclick = () => { closeAreaDialog(); maybeAskPlaces(true); };
   $('area-save').onclick = () => {
     if (!_areaPick || !_areaPick.cover.length) return;
     const a = Object.assign({}, _areaPick, { areaLine: areaLineOf(_areaPick.cover) });
     setArea(a);
     closeAreaDialog();
+    setTimeout(() => maybeAskPlaces(false), 900);   // after the toast: the area's own photographs to approve
     const names = a.cover.map(s => s.split(',')[0]);
     toast('Your ads now name ' + (names.length > 3 ? names.slice(0, 3).join(', ') + ' and ' + (names.length - 3) + ' more'
       : names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0]), 'success');

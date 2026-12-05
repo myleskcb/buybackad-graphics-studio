@@ -6,6 +6,7 @@ import { FullAd, fullStyle, fullPreflight, fullStill, fullWords, loadSubjectSet,
 import { lookPreflight, LOOK_CODES } from "./look-preflight.js";
 import { areaFrom } from "./geo.js";
 import { FULL_VOICES } from "./full-voices.js";
+import { startOwnPlaces } from "./own-places.js";
 import { AUDIENCES, MOODS } from "./audiences.js";
 import { CASTS, loadVoiceBank, clipById, voiceBank } from "./voices.js";
 import { renderSoundtrack } from "./audio.js";
@@ -2446,3 +2447,7 @@ async function start() {
   // preview first plays would stall it, and a visit starts at the top
   whenNear($("looks"), () => { if (state.galleryOn) return; state.galleryOn = true; renderGallery(true).catch(e => console.warn("Gallery:", e)); });
 }
+
+/* the account's own city photographs (own-places.js, 2026-12-05): the full ads drawn from here stand on
+   them where the ad names an area, as they do in the studio */
+startOwnPlaces();

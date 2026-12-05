@@ -7,6 +7,7 @@
    GET  /api/place-photos/mine                     the ones this account approved, and the area they are for
    POST /api/place-photos/save { area, photos }    the approved set (it replaces the last; [] clears it)
    GET  /api/place-photos/file/<id>.jpg            one photograph, 1920 pixels wide, from the site itself
+   GET  /api/place-photos/thumb/<id>.jpg           its 500-pixel preview, for the gallery
 
    A photograph is copied from Commons the first time it is asked for and kept (store pgfx-place-photos, one
    copy for every account that approves it), so an ad is drawn from the site's own address: a canvas that
@@ -36,11 +37,29 @@ const commonsJson = async (u) => {
 };
 /* the area a search is kept under: a tenth of a degree (about 7 miles) and the town's name */
 const areaKey = (lat, lon, city) => 's:' + lat.toFixed(1) + ',' + lon.toFixed(1) + ':' + String(city || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40);
+/* where the site serves a photograph, under the API's own address (the page puts its base in front:
+   /api on webuy.ad, /gfx/api under a mount): the 1920-pixel file an ad is drawn from, and the 500-pixel
+   preview the gallery shows */
+const served = (id) => ({ file: 'place-photos/file/' + id + '.jpg', preview: 'place-photos/thumb/' + id + '.jpg' });
 /* what the page is told of a photograph: enough to show it, credit it and keep it */
 const shown = (s) => ({ id: s.id, title: text(String(s.title || '').replace(/^File:/, '').replace(/\.[a-z]+$/i, ''), 140), page: s.page, license: s.license,
-  artist: text(s.artist, 120), w: s.w, h: s.h, thumb: s.thumb, landmark: s.landmark || '', src: '/api/place-photos/file/' + s.id + '.jpg' });
+  artist: text(s.artist, 120), w: s.w, h: s.h, thumb: s.thumb, landmark: s.landmark || '', ...served(s.id) });
 const placesOf = (user) => (user.places && Array.isArray(user.places.photos) ? user.places : { area: null, photos: [], at: 0 });
-const mine = (user) => { const P = placesOf(user); return { area: P.area || null, photos: P.photos, at: P.at || 0, max: PLACE_MAX }; };
+const mine = (user) => { const P = placesOf(user); return { area: P.area || null, photos: P.photos.map((x) => ({ ...x, ...served(x.id) })), at: P.at || 0, max: PLACE_MAX }; };
+/* a picture copied from Commons the first time it is asked for, then served from the store: the file (only
+   one some account approved: ok:<id>, written at save) or the preview (one some search offered: cand:<id>) */
+async function copied(store, key, ids, width) {
+  let bytes = await store.get(key, { type: 'arrayBuffer' });
+  if (bytes) return bytes;
+  let from = null;
+  for (const k of ids) { from = await store.get(k, { type: 'json' }).catch(() => null); if (from && from.thumb) break; }
+  if (!from || !from.thumb) return 404;
+  const r = await fetch(thumbAt(from.thumb, width), { headers: { 'User-Agent': PLACE_UA } }).catch(() => null);
+  const buf = r && r.ok ? new Uint8Array(await r.arrayBuffer()) : null;
+  if (!buf || !(buf[0] === 0xff && buf[1] === 0xd8)) return 502;
+  await store.set(key, buf.buffer).catch((e) => console.warn('place photo: not kept', key, e.message));
+  return buf.buffer;
+}
 
 /**
  * deps: { store (pgfx-place-photos), whoami(req) -> email|null, getUser(em), putUser(u), count(em) -> bool }
@@ -50,20 +69,15 @@ export async function placePhotosRoute(req, url, p, env, deps) {
   if (p !== '/place-photos' && !p.startsWith('/place-photos/')) return null;
   const { store } = deps;
 
-  /* one photograph: public (an ad's picture), from the store, or copied from Commons the first time */
-  const f = p.match(/^\/place-photos\/file\/(\d{1,12})\.jpg$/);
+  /* one photograph (an ad's picture) or its preview (the gallery's): public, from the store, or copied from
+     Commons the first time. Commons turns browsers away when many pictures are asked for at once (its robot
+     policy, 429), so the gallery never loads them from Commons itself. */
+  const f = p.match(/^\/place-photos\/(file|thumb)\/(\d{1,12})\.jpg$/);
   if (f && (req.method === 'GET' || req.method === 'HEAD')) {
-    const id = f[1], key = 'f:' + id;
-    let bytes = await store.get(key, { type: 'arrayBuffer' });
-    if (!bytes) {
-      const ok = await store.get('ok:' + id, { type: 'json' });     // only a file some account approved, checked at save
-      if (!ok || !ok.thumb) return reply({ error: 'No such photograph' }, 404);
-      const r = await fetch(thumbAt(ok.thumb, 1920), { headers: { 'User-Agent': PLACE_UA } }).catch(() => null);
-      const buf = r && r.ok ? new Uint8Array(await r.arrayBuffer()) : null;
-      if (!buf || !(buf[0] === 0xff && buf[1] === 0xd8)) return reply({ error: 'The photograph could not be fetched; try again in a minute' }, 502);
-      bytes = buf.buffer;
-      await store.set(key, bytes).catch((e) => console.warn('place photo: not kept', id, e.message));
-    }
+    const id = f[2], file = f[1] === 'file';
+    const bytes = file ? await copied(store, 'f:' + id, ['ok:' + id], 1920) : await copied(store, 'th:' + id, ['cand:' + id, 'ok:' + id], 500);
+    if (bytes === 404) return reply({ error: 'No such photograph' }, 404);
+    if (bytes === 502) return reply({ error: 'The photograph could not be fetched; try again in a minute' }, 502);
     return new Response(req.method === 'HEAD' ? null : bytes, {
       headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=2592000, immutable', 'X-Content-Type-Options': 'nosniff', 'Access-Control-Allow-Origin': '*' },
     });
@@ -92,6 +106,8 @@ export async function placePhotosRoute(req, url, p, env, deps) {
     catch (e) { console.error('place photos:', e); return reply({ error: 'The photo search did not answer; try again in a minute' }, 502); }
     // a search that came back thin (Commons busy) is not kept, so the next one tries again
     if (found.photos.length >= 8) await store.setJSON(key, { at: Date.now(), metro: found.metro, photos: found.photos }).catch(() => {});
+    // each one offered may have its preview served (the thumb route copies only what a search offered)
+    await Promise.all(found.photos.map((x) => store.setJSON('cand:' + x.id, { thumb: x.thumb }).catch(() => {})));
     return reply({ metro: found.metro, photos: found.photos.map(shown), mine: mine(user) });
   }
 
@@ -119,7 +135,8 @@ export async function placePhotosRoute(req, url, p, env, deps) {
       if (!base) continue;
       const m = x.measure || {};
       const measure = { L: num(m.L, 0, 1), dark: num(m.dark, 0, 1), hue: m.hue == null ? null : num(m.hue, 0, 360), C: num(m.C, 0, 1) || 0, share: num(m.share, 0, 1) || 0, focus: Array.isArray(m.focus) ? [num(m.focus[0], 0, 1) ?? .5, num(m.focus[1], 0, 1) ?? .5] : [.5, .5] };
-      photos.push({ ...base, ...(measure.L != null ? measure : (had.get(id) || {})), thumb: base.thumb });
+      const { file, preview, src, ...keep } = base;   // where it is served is worked out as it is read (mine)
+      photos.push({ ...keep, ...(measure.L != null ? measure : (had.get(id) || {})), thumb: base.thumb });
       if (!had.has(id)) await store.setJSON('ok:' + id, { thumb: base.thumb, at: Date.now() }).catch(() => {});
     }
     user.places = { area: area.home ? area : (placesOf(user).area || null), photos, at: Date.now() };

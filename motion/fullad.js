@@ -444,6 +444,25 @@ export async function fullGroundReady(st) {
   const clip = st && st.background === "photo" && clipOf(st.ground_photo);
   if (clip) { try { await loadClipSheet(clip); } catch (e) { /* read on its first frame alone */ } }
 }
+/* THE CUSTOMER'S OWN CITY PHOTOGRAPHS (2026-12-05; netlify/lib/places.mjs, place-gallery.js; the owner:
+   "landmarks people know or famous photos relevant per city", "they can approve a gallery of local city /
+   surrounding imagery"). The photographs an account approved for its area, measured by the page as they were
+   approved (L, dark, hue, C), served from the site (/api/place-photos/file/<id>.jpg). They join the area's
+   place pool ahead of the library's metro photographs, wherever the ad names an area; a dark one never (the
+   same limits as the library's: mean luminance under .14, or more than 35% near black). motion/own-places.js
+   loads them for the signed-in account and calls this. */
+const OWN_PLACES = [];
+export function setOwnPlaces(list) {
+  for (const src of OWN_PLACES) delete GROUND_PHOTOS[src];
+  OWN_PLACES.length = 0;
+  for (const x of Array.isArray(list) ? list : []) {
+    if (!x || !x.src || typeof x.L !== "number" || x.L < .14 || (x.dark || 0) > .35) continue;
+    GROUND_PHOTOS[x.src] = { focus: x.focus || [.5, .5], L: x.L, hue: x.hue == null ? null : x.hue, C: x.C || 0, w: x.w || 1920, h: x.h || 1280, shows: "scene", own: true };
+    OWN_PLACES.push(x.src);
+  }
+  return OWN_PLACES.length;
+}
+export const ownPlaces = () => OWN_PLACES.slice();
 /** A photograph whose own colour is strong suits a pair that has its family (hues within 30 degrees,
  *  as pgHuePlan counts them); one with no strong colour suits every pair. */
 function photoSuits(m, pairKey) {
@@ -504,7 +523,10 @@ export function groundFor(subject, seed, pairKey, product, lean = null, place = 
      pool three times over, a photograph is drawn more often, and the line's photographs of somewhere
      else (ground-tags' where: the Golden Gate behind a New York ad) leave it. A place is a scene, so it
      fits every product. */
-  const placed = place && !(product && product.bare) ? (GROUND_PLACES[place] || []).filter(src => GROUND_PHOTOS[src] && !GROUND_PHOTOS[src].never && suits(src)) : [];
+  /* the account's own approved photographs of its area (setOwnPlaces) stand in for the library's: the customer
+     chose them and never saw the library's; where none of theirs suits the pair, the library's are drawn */
+  const ownHere = want.area && !(product && product.bare) ? OWN_PLACES.filter(suits) : [];
+  const placed = ownHere.length ? ownHere : place && !(product && product.bare) ? (GROUND_PLACES[place] || []).filter(src => GROUND_PHOTOS[src] && !GROUND_PHOTOS[src].never && suits(src)) : [];
   // and no photograph of somewhere else that can be told (the Golden Gate behind a New York ad): ground-tags' where
   const here = src => !place || !GROUND_PHOTOS[src].where || GROUND_PHOTOS[src].where === place;
   /* an ad that shows no product (productFor: bare) never stands on a photograph (2026-11-19; the owner, of the
@@ -2378,7 +2400,7 @@ export function fullStyle(st, seed, phoneIndex = [], pick = {}, keep = [], opts 
   // the ground: a photograph given with the ad as given; otherwise the seed's own draw (groundFor), unless one was picked by hand
   if (st.ground_photo && st.ground_photo.src && (!pick.ground_kind || pick.ground_kind === "photo")) { look.background = "photo"; look.ground_photo = { ...st.ground_photo, ...(PHOTO_TREATS[pick.photo_treat] != null ? { treat: pick.photo_treat } : {}) }; }
   else if (!("background" in picked)) {
-    const gd = groundFor(st.subject, seed, key, productFor(st.subject, have), lean && H.ground && !pick.ground_kind ? { want: H.ground, photo: st.ground_hint || null, r: lr, pick: lean.pick } : null, metroOf(st.area), { kind: pick.ground_kind || "", treat: pick.photo_treat || "", clip: handClip, seedClips: !!opts.moving });
+    const gd = groundFor(st.subject, seed, key, productFor(st.subject, have), lean && H.ground && !pick.ground_kind ? { want: H.ground, photo: st.ground_hint || null, r: lr, pick: lean.pick } : null, metroOf(st.area), { kind: pick.ground_kind || "", treat: pick.photo_treat || "", clip: handClip, seedClips: !!opts.moving, area: !!String(st.area || "").trim() });
     if (gd) Object.assign(look, gd); else delete look.ground_photo;
   }
   if (look.ground_photo) { loadGroundPhoto(look.ground_photo.src).catch(() => {}); if (clipOf(look.ground_photo)) loadClipSheet(look.ground_photo.clip).catch(() => {}); }
