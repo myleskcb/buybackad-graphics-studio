@@ -21,7 +21,7 @@ export const LANDMARK_METROS = [
   { key: 'atlanta', name: 'Atlanta', lat: 33.76, lon: -84.39, r: 38, landmarks: ['"Atlanta skyline"', '"Centennial Olympic Park"', '"Piedmont Park"', '"Fox Theatre" Atlanta', '"Georgia State Capitol"', '"Atlanta BeltLine"', '"Midtown Atlanta"', '"Stone Mountain"', '"Ponce City Market"'] },
   { key: 'washington', name: 'Washington', lat: 38.9, lon: -77.05, r: 32, landmarks: ['"Washington Monument"', '"United States Capitol"', '"Lincoln Memorial"', '"Jefferson Memorial"', '"National Mall"', '"White House" exterior', '"Georgetown" Washington', '"Union Station" Washington', '"Tidal Basin" cherry blossoms', '"Arlington Memorial Bridge"'] },
   { key: 'philadelphia', name: 'Philadelphia', lat: 39.98, lon: -75.16, r: 30, landmarks: ['"Philadelphia skyline"', '"Independence Hall"', '"Liberty Bell"', '"Philadelphia City Hall"', '"Philadelphia Museum of Art" steps', '"Benjamin Franklin Bridge"', '"Boathouse Row"', '"Elfreth\'s Alley"', '"Reading Terminal Market"', '"Rittenhouse Square"'] },
-  { key: 'miami', name: 'Miami', lat: 26.15, lon: -80.2, r: 48, landmarks: ['"Miami skyline"', '"South Beach" Miami', '"Ocean Drive" Miami Beach', '"Art Deco Historic District"', '"Brickell"', '"Bayside Marketplace"', '"Fort Lauderdale beach"', '"Biscayne Bay"', '"Lummus Park"', '"Vizcaya"'] },
+  { key: 'miami', name: 'Miami', lat: 26.15, lon: -80.2, r: 48, landmarks: ['"Miami skyline"', '"South Beach" Miami', '"Ocean Drive" Miami Beach', '"Art Deco Historic District"', '"Brickell"', '"Bayside Marketplace"', '"Fort Lauderdale beach"', '"Biscayne Bay"', '"Lummus Park"', '"Vizcaya" Miami'] },
   { key: 'phoenix', name: 'Phoenix', lat: 33.45, lon: -112.0, r: 38, landmarks: ['"Phoenix skyline"', '"Camelback Mountain"', '"Papago Park"', '"Tempe Town Lake"', '"Arizona State Capitol"', '"South Mountain" Phoenix', '"Old Town Scottsdale"', '"Saguaro" Phoenix', '"Hole-in-the-Rock" Papago'] },
   { key: 'boston', name: 'Boston', lat: 42.36, lon: -71.08, r: 32, landmarks: ['"Boston skyline"', '"Zakim Bridge"', '"Faneuil Hall"', '"Quincy Market"', '"Boston Public Garden"', '"Acorn Street"', '"Massachusetts State House"', '"Charles River" Boston', '"Longfellow Bridge"', '"Old North Church"', '"Boston Common"'] },
   { key: 'inland-empire', name: 'Inland Empire', lat: 34.02, lon: -117.3, r: 34, landmarks: ['"Mission Inn"', '"Mount Rubidoux"', '"Downtown Riverside"', '"Palm Springs"', '"Big Bear Lake"', '"Lake Arrowhead"', '"Temecula" Old Town', '"Joshua Tree"', '"San Bernardino Mountains"', '"Redlands" Smiley Library'] },
@@ -65,7 +65,7 @@ export const LANDMARK_METROS = [
   { key: 'fresno', name: 'Fresno', lat: 36.74, lon: -119.79, r: 24, landmarks: ['"Fresno" "Tower District"', '"Tower Theatre" Fresno', '"Fresno skyline"', '"Woodward Park" Fresno', '"Fresno Water Tower"', '"Yosemite"'] },
 ];
 
-const milesBetween = (a, b, c, d) => {
+export const milesBetween = (a, b, c, d) => {
   const R = 3958.8, t = (x) => x * Math.PI / 180, h = Math.sin(t(c - a) / 2) ** 2 + Math.cos(t(a)) * Math.cos(t(c)) * Math.sin(t(d - b) / 2) ** 2;
   return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
 };

@@ -24,7 +24,7 @@
 
    No browser here: the brightness and colour the full ad needs (fullad.js photoSuits, the dark limits)
    are read by the page from the thumbnail when the customer approves it. */
-import { landmarkMetroAt } from './landmarks.mjs';
+import { landmarkMetroAt, milesBetween } from './landmarks.mjs';
 
 export const COMMONS_API = 'https://commons.wikimedia.org/w/api.php';
 export const PLACE_UA = 'WeBuyAdPlacePhotos/1.0 (https://webuy.ad; free-licence photographs only)';
@@ -32,13 +32,17 @@ export const PLACE_UA = 'WeBuyAdPlacePhotos/1.0 (https://webuy.ad; free-licence 
 const FREE = /^(public domain|pd\b|pd-|cc0|cc-zero|cc zero)/i;
 /* the house's never-list (scripts/fetch_free_photos.mjs NOT), less "aerial" and "museum", which are scored
    here rather than refused (an aerial of a pier can still be the pier; a museum's front can be a landmark) */
-const NEVER = /\b(reopening|press conference|speaks|speech|performance|performs|reading|portrait of|governor|mayor|senator|president|wedding|festival|marathon|courtroom|world trade center|twin towers|space needle|empire state building|hollywood sign|walk of fame|ground ?zero|infrared|map|maps|plan|diagram|logo|seal|flag|chart|drawing|painting|engraving|lithograph|illustration|postcard|poster|portrait|sculpture|statue|mural|disneyland|disney world|disney's|universal studios|cloud gate|exhibit|grave|cemetery|funeral|protest|parade|crowd|police|fire|burning|crash|accident|wreck|wreckage|disaster|fema|hurricane|flood|flooding|tornado|damage|damaged|dealey plaza|book depository|sign|signs|homeless|demolition|construction site|interior|inside|scan|negative|stereograph|glass plate|lantern slide|hdr|selfie|cosplay|in concert|game day|tailgate|tattoo|nude|beef)\b/i;
+const NEVER = /\b(reopening|press conference|speaks|speech|performance|performs|reading|portrait of|governor|mayor|senator|president|wedding|festival|marathon|courtroom|world trade center|twin towers|space needle|empire state building|hollywood sign|walk of fame|ground ?zero|infrared|map|maps|plan|diagram|logo|seal|flag|chart|drawing|painting|engraving|lithograph|illustration|postcard|poster|portrait|sculpture|statue|mural|disneyland|disney world|disney's|universal studios|cloud gate|exhibit|grave|cemetery|funeral|protest|parade|crowd|police|fire|burning|crash|accident|wreck|wreckage|disaster|fema|hurricane|flood|flooding|tornado|damage|damaged|dealey plaza|book depository|neon|homeless|demolition|construction site|interior|inside|scan|negative|stereograph|stereo|stereoview|stereoscopic|glass plate|lantern slide|hdr|selfie|cosplay|in concert|game day|tailgate|tattoo|nude|beef)\b/i;
 // people in the title: a photograph of someone, not of the place (a caption that mentions passers-by is kept)
 const PEOPLE = /\b(woman|man|men|women|girl|boy|people|couple|family|kids|children|tourists?|crowds?|dancers?|performers?|musicians?|bodybuilders?|rangers?|hikers?|visitors?|volunteers?|students?|workers?|staff|audience|inspectors?|officials?)\b/i;
 const AERIAL = /\b(aerial|from above|drone|dji|satellite|overhead|bird'?s[- ]eye|helicopter|from the air|orthophoto|landsat|sentinel|iss0\d+|nasa)\b/i;
 // a survey's record (HABS, HAER), a detail or a shop's window: true, but not what anyone knows the place by
 const DULL = /\b(habs|haer|hals|details? view|details? of|facing (north|south|east|west)\w*|looking (north|south|east|west)\w*|perspective view|elevation|display|store ?front|shop window|parking lot|intersection|signage detail)\b/i;
 const LANDMARK = /\b(skyline|downtown|pier|bridge|boardwalk|beach|sign|welcome|city hall|capitol|courthouse|observatory|tower|monument|memorial|station|depot|theat(er|re)|marquee|harbou?r|marina|waterfront|riverwalk|lighthouse|mission|cathedral|basilica|old town|main street|historic district|plaza|square|park|lake|falls|mountains?|canyon|dunes?|palms?|boulevard|market|landmark|gateway|arch|fountain|bay|river|coast|cityscape)\b/i;
+/* a sign is a shop's or a brand's, unless it is the town's own welcome (Welcome to Fabulous Las Vegas) */
+const SIGN = /\bsigns?\b/i, WELCOME = /\b(welcome|entrance|city limits|gateway)\b/i;
+/* a picture of only water, sky or sand, which could be any coast (South Beach's "blue green water") */
+const PLAIN = /\b(horizon|water|waves?|ocean|sea|sky|skies|clouds?|sand|texture|background|sunset|sunrise)\b/i;
 const NIGHT = /\b(night|nighttime|at dusk|blue hour|fireworks|lights at)\b/i;
 const QUALITY = /^Category:(Quality images|Featured pictures on Wikimedia Commons|Valued images)/;
 
@@ -64,7 +68,9 @@ export function placeQueries(city, state) {
 }
 
 /** Score one Commons page (with imageinfo and categories) for the area, or null where it is refused.
- *  near: { city }; from: { landmark } when the page came from a known landmark's search */
+ *  near: { city, lat, lon, reach }: a page whose own coordinates are more than reach miles from lat, lon is
+ *  somewhere else (the Vizcaya in Spain, not Miami's); from: { landmark } when the page came from a known
+ *  landmark's search */
 export function scorePage(p, near = {}, from = {}) {
   const ii = p.imageinfo && p.imageinfo[0]; if (!ii) return null;
   const m = ii.extmetadata || {}, lic = strip(m.LicenseShortName && m.LicenseShortName.value), restr = strip(m.Restrictions && m.Restrictions.value);
@@ -75,6 +81,10 @@ export function scorePage(p, near = {}, from = {}) {
   if (!/jpeg|png|tiff/.test(ii.mime || '') || ii.width < 1600 || ii.height < 1000) return null;
   const ratio = ii.width / ii.height; if (ratio < .62 || ratio > 2.6) return null;
   if (NEVER.test(title) || NEVER.test(desc) || PEOPLE.test(title)) return null;
+  if (SIGN.test(title) && !WELCOME.test(title)) return null;
+  if (/\bscan(ned)? by\b|\bnypl\b/i.test(artist + ' ' + title)) return null;   // an old print's scan (a library's stereo card)
+  const at = (p.coordinates || [])[0];
+  if (at && typeof near.lat === 'number' && near.reach && milesBetween(near.lat, near.lon, +at.lat, +at.lon) > near.reach) return null;
   if (y && y < 1990) return null;
   if (/\b1[89]\d\d\b/.test(title) && !/\b(199\d|20\d\d)\b/.test(title)) return null;
   const cats = (p.categories || []).map((c) => c.title);
@@ -95,6 +105,7 @@ export function scorePage(p, near = {}, from = {}) {
   else if (ratio < 1) add(-1.5, 'tall');
   if (AERIAL.test(text) || AERIAL.test(artist)) add(-7, 'aerial');
   if (DULL.test(text)) add(-4, 'survey or detail');
+  if (PLAIN.test(title.replace(/[-_]/g, ' ')) && !LANDMARK.test(title.replace(/[-_]/g, ' '))) add(-4, 'only water or sky');
   if (NIGHT.test(text)) add(-2.5, 'night');
   if (y && y >= 2010) add(.5, 'recent');
   return {
@@ -104,7 +115,7 @@ export function scorePage(p, near = {}, from = {}) {
   };
 }
 
-const IMAGEINFO = '&prop=imageinfo|categories&iiprop=url|size|mime|extmetadata&iiextmetadatafilter=LicenseShortName|Restrictions|ImageDescription|Artist|DateTimeOriginal' +
+const IMAGEINFO = '&prop=imageinfo|categories|coordinates&colimit=max&iiprop=url|size|mime|extmetadata&iiextmetadatafilter=LicenseShortName|Restrictions|ImageDescription|Artist|DateTimeOriginal' +
   '&cllimit=max&clshow=!hidden';
 const searchUrl = (q, n, tw) => `${COMMONS_API}?action=query&format=json&maxlag=5&generator=search&gsrnamespace=6&gsrlimit=${n}&gsrsearch=${encodeURIComponent(q + ' filetype:bitmap')}${IMAGEINFO}&iiurlwidth=${tw}`;
 
@@ -147,7 +158,9 @@ export async function findPlacePhotos(place, opts = {}) {
     const got = [];
     for (const p of pages) {
       if (seen.has(p.pageid)) continue;
-      const s = scorePage(p, { city }, { landmark: j.landmark });
+      // a landmark is the metro's (Joshua Tree is an Inland Empire landmark 80 miles out); the rest, the town's
+      const near = j.tier === 0 ? { city, lat: metro.lat, lon: metro.lon, reach: Math.max(metro.r * 3, 60) } : { city, lat, lon, reach: 60 };
+      const s = scorePage(p, near, { landmark: j.landmark });
       if (s && s.score >= (j.tier === 0 ? 5 : 2.5) && (j.tier !== 0 || s.why.includes('known landmark'))) { got.push({ ...s, tier: j.tier }); seen.add(p.pageid); }
     }
     got.sort((a, b) => b.score - a.score);

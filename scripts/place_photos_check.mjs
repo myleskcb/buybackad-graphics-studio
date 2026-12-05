@@ -16,7 +16,7 @@ const ok = (c, what) => { if (c) { pass++; console.log('  ok   ' + what); } else
 /* a Commons page as the API gives it */
 let pid = 1000;
 const page = (title, o = {}) => ({
-  pageid: o.id || ++pid, title: 'File:' + title, index: o.index || 1, categories: (o.cats || []).map((t) => ({ title: 'Category:' + t })),
+  pageid: o.id || ++pid, title: 'File:' + title, index: o.index || 1, ...(o.at ? { coordinates: [{ lat: o.at[0], lon: o.at[1], primary: '' }] } : {}), categories: (o.cats || []).map((t) => ({ title: 'Category:' + t })),
   imageinfo: [{ width: o.w || 4000, height: o.h || 2600, mime: o.mime || 'image/jpeg', descriptionurl: 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(title),
     thumburl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/' + encodeURIComponent(title) + '/500px-' + encodeURIComponent(title) + '?utm_source=x',
     extmetadata: { LicenseShortName: { value: o.lic || 'CC0' }, ImageDescription: { value: o.desc || '' }, Artist: { value: o.artist || 'Someone' }, DateTimeOriginal: { value: o.date || '2021-05-01' }, Restrictions: { value: o.restr || '' } } }],
@@ -39,6 +39,14 @@ const tif = scorePage(page('Skyline of Los Angeles LCCN2013631479.tif', { mime: 
 ok(tif && tif.why.includes('Highsmith'), 'a Highsmith original (a TIFF, its thumbnail a JPEG) is taken and scored up');
 const survey = scorePage(page('Exterior, north side detail view, facing southwest. - Holiday Bowl, 3730 Crenshaw Boulevard.jpg'), { city: 'Los Angeles' });
 ok(survey && survey.why.includes('survey or detail'), 'a survey record is scored down');
+const miami = { city: 'Miami', lat: 26.15, lon: -80.2, reach: 144 };
+ok(scorePage(page('Vizcaya building, Bilbao.jpg', { at: [43.26, -2.93] }), miami, { landmark: '"Vizcaya" Miami' }) === null, 'a landmark photographed in another country (Vizcaya, Spain) is refused');
+ok(scorePage(page('Vizcaya Museum and Gardens.jpg', { at: [25.744, -80.21] }), miami, { landmark: '"Vizcaya" Miami' }) !== null, 'the same landmark photographed in the metro is taken');
+ok(scorePage(page('Kroger Med Center sign.jpg'), {}) === null && scorePage(page('Boulevard Hotel neon, Ocean Drive.jpg'), {}) === null, 'a shop\'s sign or a neon one is refused');
+ok(scorePage(page('Welcome to Fabulous Las Vegas sign.jpg'), {}) !== null, 'a town\'s welcome sign is taken');
+const sea = scorePage(page('Gfp-florida-miami-blue-green-water.jpg', { cats: ['South Beach'] }), miami, { landmark: '"South Beach" Miami' });
+ok(sea && sea.score < 5, 'a picture of only water is not taken as the landmark it was filed under');
+ok(scorePage(page('Christ Church (NYPL b11707571-G90F324 015F).tiff', { mime: 'image/tiff', artist: 'Scan by NYPL' }), {}) === null, 'a library\'s scan of an old print is refused');
 ok(subjectOf('File:Santa Monica Pier 3.jpg') === subjectOf('File:Santa Monica Pier (2019).jpg'), 'two photographs of one pier are one subject');
 ok(commonsUrl(pier.thumb).startsWith('https://upload.wikimedia.org/') && !pier.thumb.includes('?'), 'a thumbnail is served from upload.wikimedia.org, without the tracking query');
 ok(/\/1920px-/.test(thumbAt(pier.thumb, 1900)) && /\/lossy-page1-1920px-/.test(thumbAt('https://upload.wikimedia.org/x/a.tif/lossy-page1-500px-a.tif.jpg', 1920)), 'thumbAt asks for a standard width (a TIFF\'s page too)');
