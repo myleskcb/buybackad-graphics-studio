@@ -7526,7 +7526,7 @@ const VIDEO_UPSELL = 'Video ads come with Pro (' + usd(PLANS.pro.price.month) + 
 const outOfDownloads = () => { const p = planOf(); openPlans("You've used all your " + (p.weekly || p.monthly) + ' ' + p.label + ' photo downloads this ' + (p.weekly ? 'week' : 'month') + ', upgrade to keep posting.'); };
 const outOfVideos = () => { const p = planOf(); openPlans("You've used " + p.label + "'s " + p.videos + ' video downloads this month. They start over on the 1st; Business has unlimited video.'); };
 /* opts.logo: the file wears the customer's logo (logo/onad.js), which is Business's (plans.mjs logoAds,
-   DESIGN-LAW 191); the function refuses it on another plan before it counts anything */
+   DESIGN-LAW 193); the function refuses it on another plan before it counts anything */
 function logoAdsUpsell(){
   openPlans('Your logo on your ads and videos comes with Business: unlimited photo and video downloads, each wearing your logo in your colours or the ad\'s.');
 }

@@ -1,4 +1,4 @@
-/* THE CUSTOMER'S LOGO ON AN AD AND ITS VIDEO (DESIGN-LAW 191).
+/* THE CUSTOMER'S LOGO ON AN AD AND ITS VIDEO (DESIGN-LAW 193).
 
    The owner, 2026-12-05: "logo implementation into buying ads and videos as a feature for the top plan", "can be
    matching colors (solid or gradient fill) to match the color kit from the theme you choose.. or check box use

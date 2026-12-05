@@ -36,7 +36,7 @@
    the logo's pair. "Your logo on the badge" turns it off; ?brand=logo (the logo maker's "Put it on my
    ads") opens Easy Mode on the full ad with it on.
 
-   ITS COLOURS, AND BUSINESS (2026-12-05, DESIGN-LAW 191). The badge is drawn by logo/onad.js, shared with
+   ITS COLOURS, AND BUSINESS (2026-12-05, DESIGN-LAW 193). The badge is drawn by logo/onad.js, shared with
    the video maker: Smart match (two or three sets of the kit's own colours that read on this ad, shown as
    swatches), the ad's colours, or the logo's own (a checkbox), solid or gradient. Anyone sees it on the
    preview; a download that wears it is Business's (plans.mjs logoAds): on another plan Download offers
@@ -76,7 +76,7 @@ const live = { holding: false, n: 0, ad: null, subjects: [], thumbs: {}, timer: 
 const assets = { phones: {}, index: [], accents: {} };
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ on: FA.on, line: FA.line, set: FA.set, seed: FA.seed, pair: FA.pair, voice: FA.voice, words: FA.words, biz: FA.biz, recipe: FA.recipe, logo: FA.logo })); } catch (e) { /* private mode */ } };
 
-/* ---------- the customer's logo on the badge (logo/onad.js, DESIGN-LAW 176 and 191) ---------- */
+/* ---------- the customer's logo on the badge (logo/onad.js, DESIGN-LAW 176 and 193) ---------- */
 /** the logo picked in the logo maker, or null */
 const kitNow = () => ONAD.kitDesign();
 /* the switch is shared with the video maker now (pgfx_logo_onad): a logo turned off here before stays off */
@@ -440,7 +440,7 @@ function ask(fixes) {
 async function download() {
   const phone = el("ez-phone").value.trim();
   if (!phone) { toast("Type your phone number first, buyers need to reach you", "error"); el("ez-phone").focus(); el("ez-phone").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
-  /* the logo on the file is Business's (rule 191): on another plan, Business or the ad without it */
+  /* the logo on the file is Business's (rule 193): on another plan, Business or the ad without it */
   let noLogo = false;
   if (logoOn() && !logoAdsAllowed()) {
     if (!account) { await gateExport(ezExportPx()); if (!account) return; }

@@ -30,7 +30,7 @@
 .fa-tip{display:none}
 .fa-on .fa-tip:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 2px;padding:9px 12px;border-radius:12px;background:var(--surface-sunk);border:1px solid var(--hairline-strong);font:500 13.5px/1.35 var(--ui);color:var(--text)}
 .fa-tip button{margin-left:auto;border:1.5px solid var(--accent);background:none;color:var(--accent);border-radius:999px;padding:6px 12px;font:700 12.5px/1 var(--ui);cursor:pointer}
-/* the customer's logo on the badge (logo/onad.js, DESIGN-LAW 176 and 191): the switch, its colourings, the kit's
+/* the customer's logo on the badge (logo/onad.js, DESIGN-LAW 176 and 193): the switch, its colourings, the kit's
    sets that match the ad as swatches, the fill */
 #fa-logo-field .lg-box{display:flex;flex-direction:column;gap:9px}
 #fa-logo-field .lg-on,#fa-logo-field .lg-own{display:flex;align-items:center;gap:9px;flex-wrap:wrap;font:650 13.5px/1.3 var(--ui);text-transform:none;letter-spacing:0;color:var(--text)}

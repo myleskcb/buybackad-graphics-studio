@@ -58,7 +58,7 @@ export function paletteOf(key) {
   return paletteFrom(p.colors, { key: p.key, name: p.name, look: p.look });
 }
 /** The same roles from any set of colours ({ ground, ink, accent, plate, plate_ink, light }: a house pair's, a
- *  video look's, an ad's), held to the same contrasts (DESIGN-LAW 191: the logo on an ad in the ad's colours). */
+ *  video look's, an ad's), held to the same contrasts (DESIGN-LAW 193: the logo on an ad in the ad's colours). */
 export function paletteFrom(c, meta = {}) {
   const G = c.ground;
   const I = contrast(c.ink, G) >= 4.5 ? c.ink : bw(G);

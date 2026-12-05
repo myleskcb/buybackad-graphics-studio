@@ -69,7 +69,7 @@ export const MODEL_COST_USD = {
  *  designs and previews a logo. Owner, 2026-11-24: "that's something you would
  *  probably be paying for". One download of the kit is one photo download.
  *  `logoAds` is whether the plan downloads ads and videos that wear the logo
- *  (logo/onad.js, DESIGN-LAW 191: the full ad's badge in Easy Mode and in the
+ *  (logo/onad.js, DESIGN-LAW 193: the full ad's badge in Easy Mode and in the
  *  video maker, in the ad's colours, smart colours from the kit or its own).
  *  Anyone puts it on a preview. Owner, 2026-12-05: "logo implementation into
  *  buying ads and videos as a feature for the top plan". */

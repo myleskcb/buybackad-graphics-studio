@@ -7865,10 +7865,10 @@ times its red in linear light, and half a stop low, so on a bright ground it rea
 - Only a photograph that reads wrong is listed. A shop's own photograph, or one already in good
   light, is never run through it.
 
-## 191. The logo on an ad and its video: Business's, in the ad's colours, colours from the kit that match it, or its own
+## 193. The logo on an ad and its video: Business's, in the ad's colours, colours from the kit that match it, or its own
 
-(Written as 191 because 189 and 190 were taken on other branches when this landed: stoic-hawking-7rl2mv and
-latest-ad-style-808147.)
+(Written as 193 because 189 to 192 were taken on other branches when this landed: stoic-hawking-7rl2mv,
+latest-ad-style-808147, color-theory-gradients-112f14 and asset-access-scope-2b2fa5.)
 
 Added 2026-12-05. The owner: "logo implementation into buying ads and videos as a feature for the top plan", then
 "can be matching colors (solid or gradient fill) to match the color kit from the theme you choose.. or check box use
@@ -7878,7 +7878,7 @@ original colors.. or smart colors and shows 2-3 colors from your kit to show wha
   st.claim_logo`), in Easy Mode as before and now in the video maker too, on the preview and on every file the maker
   makes (the MP4, its photo, Download JPG, Save to library). One module draws it for both, `logo/onad.js`; the
   choices are kept once for both (`pgfx_logo_onad`), so a logo set up in Easy Mode is the one the video wears. The
-  classic photo templates do not wear it (OPEN-ITEMS §CO).
+  classic photo templates do not wear it (OPEN-ITEMS §CQ).
 - **Three colourings**, each a set of the engine's roles (`logo/engine.js paletteFrom`, the same contrasts a pair is
   held to: words 4.5:1 on the ground and on the plate, the accent 3:1):
   - *Smart match*, the default: up to three sets made of the kit's own colours (the logo's pair) and at most one of
@@ -7908,4 +7908,4 @@ original colors.. or smart colors and shows 2-3 colors from your kit to show wha
   no undefined or NaN; the saved choices cleaned) and part 2 (Free, Starter and Pro: a photo or a video with the
   logo is 403 and counts nothing; the same ad without it is 200 on Pro; Business is 200 for both).
 
-Not done here: OPEN-ITEMS §CO.
+Not done here: OPEN-ITEMS §CQ.

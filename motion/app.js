@@ -114,7 +114,7 @@ const fullOf = st => {
   const bare = !!(R && R.words_only && !rids.length), ids = rids.length ? rids : bare ? [] : S.sets.length ? subjects.loaded[subjectKey(S, st).k] || [] : [];
   return fullStyle({ ...st, ...extra, phones: ids.length ? ids : ["none"], ...(rids.length || bare ? { subject_set: 1 } : {}) }, st.seed, state.index, pick, state.locked, opts);
 };
-/* THE CUSTOMER'S LOGO ON THE BADGE (logo/onad.js, DESIGN-LAW 191; owner, 2026-12-05: "logo implementation
+/* THE CUSTOMER'S LOGO ON THE BADGE (logo/onad.js, DESIGN-LAW 193; owner, 2026-12-05: "logo implementation
    into buying ads and videos as a feature for the top plan"). The logo picked in the logo maker, on the full
    ad's badge as Easy Mode puts it there, in the colours picked for it (Smart match from the kit, the ad's
    own, or the logo's), solid or gradient. The choices are Easy Mode's too (one switch for both). Anyone sees
@@ -1507,7 +1507,7 @@ async function planGate(next, message, kind = "video", { logo = false, without =
       "You can still make and watch videos here.",
     actions: [plans],
   });
-  /* the logo on the file is Business's (rule 191): Business, or the same ad without it */
+  /* the logo on the file is Business's (rule 193): Business, or the same ad without it */
   const logoUpsell = () => VH().show({
     title: "Your logo on your ads comes with Business",
     message: "Try it on any ad and its video here. Downloading ads and videos that wear your logo, in your colours or the ad's, comes with Business ($100 a month, unlimited photos and video).",

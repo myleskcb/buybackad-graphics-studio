@@ -5207,9 +5207,9 @@ Open:
   background; not on a real phone or in print. A printed proof of White and Linen would show whether the
   textures read on 16 pt stock.
 
-## CO. 2026-12-05 — the logo on the ads and the videos, for Business (DESIGN-LAW 191)
+## CQ. 2026-12-05 — the logo on the ads and the videos, for Business (DESIGN-LAW 193)
 
-(CO because §CM and §CN were taken on other branches when this landed.)
+(CQ because §CM to §CP were taken on other branches when this landed.)
 
 The owner: "logo implementation into buying ads and videos as a feature for the top plan", with the colours "solid
 or gradient", "to match the color kit from the theme you choose", "check box use original colors", or "smart

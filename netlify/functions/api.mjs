@@ -612,7 +612,7 @@ export default async (req, context) => {
       if (roleFor(em, env) === 'admin') return json({ user: publicUser(user, env), maxPx: 2160, watermark: false, remaining: null });
       await freshUser(user, env);
       const { kind, logo } = await req.json().catch(() => ({}));
-      /* an ad or a video that wears the customer's logo (logo/onad.js, DESIGN-LAW 191): Business (plans.mjs
+      /* an ad or a video that wears the customer's logo (logo/onad.js, DESIGN-LAW 193): Business (plans.mjs
          logoAds, owner 2026-12-05: "as a feature for the top plan"). The page says when its file carries one;
          anyone may put the logo on a preview. Asked before the meters, so a refusal counts nothing. */
       if (logo && !logoAdsOk(planOf(user))) {

@@ -141,7 +141,7 @@ const NAMES = ['Long Beach Phone Buyers', 'Gold Rush Cash', "Sam's Coins", 'MK E
   ok(E.cleanDesign({ ...fd, finish: 'nope' }).finish === 'flat' && E.cleanDesign({ ...fd, finish: 'pattern' }).finish === 'pattern', 'a design keeps its finish, and only a real one');
 }
 
-/* ---------- 1b. the logo on an ad (logo/onad.js, DESIGN-LAW 191) ---------- */
+/* ---------- 1b. the logo on an ad (logo/onad.js, DESIGN-LAW 193) ---------- */
 {
   globalThis.localStorage = globalThis.localStorage || { getItem: () => null, setItem: () => {} };
   const O = await imp('logo/onad.js');
@@ -230,7 +230,7 @@ const NAMES = ['Long Beach Phone Buyers', 'Gold Rush Cash', "Sam's Coins", 'MK E
   ok(r.status === 402 && user('logo@x.example').exports.count === 500, 'Pro with its downloads used: 402, nothing counted (' + r.status + ')');
   setPlan('logo@x.example', 'business');
   ok((await hit('/logo/file', { design }, tok)).status === 200, 'Business: 200, unlimited');
-  /* an ad or a video that wears the logo (logo/onad.js, DESIGN-LAW 191): Business's alone */
+  /* an ad or a video that wears the logo (logo/onad.js, DESIGN-LAW 193): Business's alone */
   for (const plan of ['free', 'basic', 'pro']) {
     setPlan('logo@x.example', plan, 0);
     const a = await hit('/export/check', { logo: true }, tok), v = await hit('/export', { kind: 'video', logo: true }, tok);
