@@ -57,7 +57,7 @@
     try { r = await fetch(API + path, { method: opts.method || (data !== undefined ? 'POST' : 'GET'), headers, body: data }); }
     catch (e){ throw new Error('The server did not answer. Check the connection and try again.'); }
     const j = await r.json().catch(() => ({}));
-    if (!r.ok){ const err = new Error(j.error || ('HTTP ' + r.status)); err.status = r.status; throw err; }
+    if (!r.ok){ const err = new Error(j.error || ('HTTP ' + r.status)); err.status = r.status; err.data = j; throw err; }
     return j;
   }
   async function me(){

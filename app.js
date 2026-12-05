@@ -6693,10 +6693,10 @@ const IN_IOS_APP = /\bWeBuyADApp\//.test(navigator.userAgent);
    each plan's line. Owner, 2026-10-09: $25 / $60 / $100, Free beside them;
    2026-11-18: Pro's videos limited, Business's unlimited. */
 const PLANS = {
-  free: {"label":"Free","price":{"month":0},"weekly":3,"monthly":null,"maxPx":1080,"watermark":true,"video":false,"videos":0,"credits":5,"library":12,"allDesigns":false,"qr":false,"cards":false,"logos":false},
-  basic: {"label":"Starter","price":{"month":2500,"year":25000},"weekly":null,"monthly":100,"maxPx":2160,"watermark":false,"video":false,"videos":0,"credits":50,"library":300,"allDesigns":true,"qr":false,"cards":false,"logos":false},
-  pro: {"label":"Pro","price":{"month":6000,"year":60000},"weekly":null,"monthly":500,"maxPx":2160,"watermark":false,"video":true,"videos":30,"credits":200,"library":1000,"allDesigns":true,"qr":true,"cards":true,"logos":true,"hot":true},
-  business: {"label":"Business","price":{"month":10000,"year":100000},"weekly":null,"monthly":null,"maxPx":2160,"watermark":false,"video":true,"videos":null,"credits":500,"library":3000,"allDesigns":true,"qr":true,"cards":true,"logos":true},
+  free: {"label":"Free","price":{"month":0},"weekly":3,"monthly":null,"maxPx":1080,"watermark":true,"video":false,"videos":0,"credits":5,"library":12,"allDesigns":false,"qr":false,"cards":false,"logos":false,"logoAds":false},
+  basic: {"label":"Starter","price":{"month":2500,"year":25000},"weekly":null,"monthly":100,"maxPx":2160,"watermark":false,"video":false,"videos":0,"credits":50,"library":300,"allDesigns":true,"qr":false,"cards":false,"logos":false,"logoAds":false},
+  pro: {"label":"Pro","price":{"month":6000,"year":60000},"weekly":null,"monthly":500,"maxPx":2160,"watermark":false,"video":true,"videos":30,"credits":200,"library":1000,"allDesigns":true,"qr":true,"cards":true,"logos":true,"logoAds":false,"hot":true},
+  business: {"label":"Business","price":{"month":10000,"year":100000},"weekly":null,"monthly":null,"maxPx":2160,"watermark":false,"video":true,"videos":null,"credits":500,"library":3000,"allDesigns":true,"qr":true,"cards":true,"logos":true,"logoAds":true},
 };
 const PACKS = {
   credits100: {"label":"100 AI credits","credits":100,"price":900},
@@ -6705,8 +6705,8 @@ const PACKS = {
 /* the brand kits (logo/), and what one costs added to a Starter plan's checkout */
 const KITS = {"essentials":{"label":"Brand kit: Essentials","price":1499,"files":20},"complete":{"label":"Brand kit: Complete","price":1999,"files":50}};
 const KIT_ADDON_OFF = 500;
-const PLAN_ROWS = [{"key":"photos","label":"Photo downloads","note":"","cells":{"free":"3 a week","basic":"100 a month","pro":"500 a month","business":"Unlimited"}},{"key":"videos","label":"Video ads to download","note":"Anyone can make and watch a video ad. Downloading one, with sound and no watermark, comes with Pro and Business.","cells":{"free":"No","basic":"No","pro":"30 a month","business":"Unlimited"}},{"key":"designs","label":"Designs","note":"","cells":{"free":"Every Phones design, plus the top 3 in every other category","basic":"Every design in all 13 categories","pro":"Every design in all 13 categories","business":"Every design in all 13 categories"}},{"key":"size","label":"Largest download","note":"","cells":{"free":"1080 pixels","basic":"2160 pixels","pro":"2160 pixels","business":"2160 pixels"}},{"key":"watermark","label":"Watermark","note":"","cells":{"free":"A light WeBuy.AD mark","basic":"None","pro":"None","business":"None"}},{"key":"credits","label":"AI credits a month","note":"","cells":{"free":"5","basic":"50","pro":"200","business":"500"}},{"key":"library","label":"Ads kept in your library","note":"","cells":{"free":"12","basic":"300","pro":"1,000","business":"3,000"}},{"key":"qr","label":"A QR code on your ad","note":"","cells":{"free":"No","basic":"No","pro":"Yes","business":"Yes"}},{"key":"cards","label":"Business cards to print","note":"Anyone can design a business card. Downloading the print-ready file comes with Pro and Business.","cells":{"free":"No","basic":"No","pro":"Yes","business":"Yes"}},{"key":"logos","label":"Brand kit: your logo and its files","note":"Anyone can make a logo and see the whole kit. Essentials (20 files) is $14.99 and Complete (50 files) is $19.99, once, and yours to download again any time; $5 less with Starter. Pro and Business include Complete.","cells":{"free":"From $14.99 once","basic":"$5 off a kit","pro":"Complete, included","business":"Complete, included"}}];
-const PLAN_BULLETS = {"free":["3 photo downloads a week","Every Phones design, plus the top 3 in every other category","Standard size (1080 pixels) with a light WeBuy.AD watermark","5 AI credits a month"],"basic":["100 photo downloads a month","Every design in all 13 categories","No watermark, up to double size (2160 pixels)","50 AI credits a month","Keep 300 ads in your library","$5 off a brand kit"],"pro":["500 photo downloads a month","30 video ads a month, with sound","Everything in Starter","Add a QR code people can scan","Print-ready business cards","The Complete brand kit (50 files)","200 AI credits a month","Keep 1,000 ads in your library"],"business":["Unlimited photo downloads","Unlimited video ads, with sound","Everything in Pro","500 AI credits a month","Keep 3,000 ads in your library"]};
+const PLAN_ROWS = [{"key":"photos","label":"Photo downloads","note":"","cells":{"free":"3 a week","basic":"100 a month","pro":"500 a month","business":"Unlimited"}},{"key":"videos","label":"Video ads to download","note":"Anyone can make and watch a video ad. Downloading one, with sound and no watermark, comes with Pro and Business.","cells":{"free":"No","basic":"No","pro":"30 a month","business":"Unlimited"}},{"key":"designs","label":"Designs","note":"","cells":{"free":"Every Phones design, plus the top 3 in every other category","basic":"Every design in all 13 categories","pro":"Every design in all 13 categories","business":"Every design in all 13 categories"}},{"key":"size","label":"Largest download","note":"","cells":{"free":"1080 pixels","basic":"2160 pixels","pro":"2160 pixels","business":"2160 pixels"}},{"key":"watermark","label":"Watermark","note":"","cells":{"free":"A light WeBuy.AD mark","basic":"None","pro":"None","business":"None"}},{"key":"credits","label":"AI credits a month","note":"","cells":{"free":"5","basic":"50","pro":"200","business":"500"}},{"key":"library","label":"Ads kept in your library","note":"","cells":{"free":"12","basic":"300","pro":"1,000","business":"3,000"}},{"key":"qr","label":"A QR code on your ad","note":"","cells":{"free":"No","basic":"No","pro":"Yes","business":"Yes"}},{"key":"cards","label":"Business cards to print","note":"Anyone can design a business card. Downloading the print-ready file comes with Pro and Business.","cells":{"free":"No","basic":"No","pro":"Yes","business":"Yes"}},{"key":"logos","label":"Brand kit: your logo and its files","note":"Anyone can make a logo and see the whole kit. Essentials (20 files) is $14.99 and Complete (50 files) is $19.99, once, and yours to download again any time; $5 less with Starter. Pro and Business include Complete.","cells":{"free":"From $14.99 once","basic":"$5 off a kit","pro":"Complete, included","business":"Complete, included"}},{"key":"logoAds","label":"Your logo on your ads and videos","note":"Anyone can try their logo on an ad and its video, in the ad's colours, colours from their kit that match it, or the logo's own. Downloading ads and videos that wear it comes with Business.","cells":{"free":"No","basic":"No","pro":"No","business":"Yes"}}];
+const PLAN_BULLETS = {"free":["3 photo downloads a week","Every Phones design, plus the top 3 in every other category","Standard size (1080 pixels) with a light WeBuy.AD watermark","5 AI credits a month"],"basic":["100 photo downloads a month","Every design in all 13 categories","No watermark, up to double size (2160 pixels)","50 AI credits a month","Keep 300 ads in your library","$5 off a brand kit"],"pro":["500 photo downloads a month","30 video ads a month, with sound","Everything in Starter","Add a QR code people can scan","Print-ready business cards","The Complete brand kit (50 files)","200 AI credits a month","Keep 1,000 ads in your library"],"business":["Unlimited photo downloads","Unlimited video ads, with sound","Your logo on every ad and video","Everything in Pro","500 AI credits a month","Keep 3,000 ads in your library"]};
 const PLAN_FOR = {"free":"Try every step, no card","basic":"Photo ads, every design","pro":"Photos, and a video a day","business":"Unlimited photos and video"};
 /* PLANS:END */
 const usd = (cents) => '$' + (cents / 100).toLocaleString('en-US', { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 });
@@ -7525,7 +7525,13 @@ const VIDEO_UPSELL = 'Video ads come with Pro (' + usd(PLANS.pro.price.month) + 
    used-up videos do not stop a photo (2026-11-18). The server keeps both. */
 const outOfDownloads = () => { const p = planOf(); openPlans("You've used all your " + (p.weekly || p.monthly) + ' ' + p.label + ' photo downloads this ' + (p.weekly ? 'week' : 'month') + ', upgrade to keep posting.'); };
 const outOfVideos = () => { const p = planOf(); openPlans("You've used " + p.label + "'s " + p.videos + ' video downloads this month. They start over on the 1st; Business has unlimited video.'); };
-async function gateExport(pxWanted, kind){
+/* opts.logo: the file wears the customer's logo (logo/onad.js), which is Business's (plans.mjs logoAds,
+   DESIGN-LAW 191); the function refuses it on another plan before it counts anything */
+function logoAdsUpsell(){
+  openPlans('Your logo on your ads and videos comes with Business: unlimited photo and video downloads, each wearing your logo in your colours or the ad\'s.');
+}
+async function gateExport(pxWanted, kind, opts){
+  opts = opts || {};
   if (!account) await loadAccount();
   if (!account){
     openAuth('Sign in to download, free accounts get 3 exports a week.');
@@ -7535,6 +7541,7 @@ async function gateExport(pxWanted, kind){
   if (DEMO){
     if (account.role === 'admin') return { px: pxWanted, watermark: false, video: true }; // operators: full res, no watermark, no caps
     const p = planOf();
+    if (opts.logo && !p.logoAds){ logoAdsUpsell(); return null; }
     if (video){
       if (p.video && videosRemaining() <= 0){ outOfVideos(); return null; }
       return { px: Math.min(pxWanted, p.maxPx), watermark: !!p.watermark, video: !!p.video, videosLeft: videosRemaining() };
@@ -7543,9 +7550,10 @@ async function gateExport(pxWanted, kind){
     return { px: Math.min(pxWanted, p.maxPx), watermark: !!p.watermark, video: !!p.video };
   }
   let g;
-  try { g = await api('/export/check', video ? { kind: 'video' } : {}); }
+  try { g = await api('/export/check', Object.assign(video ? { kind: 'video' } : {}, opts.logo ? { logo: true } : {})); }
   catch (e){
     if (e.data && e.data.user){ account = e.data.user; syncQuotaUI(); }
+    if (e.status === 403 && e.data && e.data.needs === 'logoAds'){ logoAdsUpsell(); return null; }
     if (e.status === 402){ if (video || (e.data && e.data.kind === 'video')) outOfVideos(); else outOfDownloads(); return null; }
     /* a plan without video: the caller offers Pro, as it does when the demo's plan says video: false */
     if (e.status === 403 && e.data && e.data.needs === 'video') return { px: Math.min(pxWanted, 1080), watermark: true, video: false };

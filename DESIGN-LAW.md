@@ -7864,3 +7864,48 @@ times its red in linear light, and half a stop low, so on a bright ground it rea
   `.render/camry-before-after.png` (not in git), for the owner.
 - Only a photograph that reads wrong is listed. A shop's own photograph, or one already in good
   light, is never run through it.
+
+## 191. The logo on an ad and its video: Business's, in the ad's colours, colours from the kit that match it, or its own
+
+(Written as 191 because 189 and 190 were taken on other branches when this landed: stoic-hawking-7rl2mv and
+latest-ad-style-808147.)
+
+Added 2026-12-05. The owner: "logo implementation into buying ads and videos as a feature for the top plan", then
+"can be matching colors (solid or gradient fill) to match the color kit from the theme you choose.. or check box use
+original colors.. or smart colors and shows 2-3 colors from your kit to show what matches".
+
+- **Where.** The full ad's badge (rule 176: the logo's side-by-side lockup on a pill, `motion/fullad.js
+  st.claim_logo`), in Easy Mode as before and now in the video maker too, on the preview and on every file the maker
+  makes (the MP4, its photo, Download JPG, Save to library). One module draws it for both, `logo/onad.js`; the
+  choices are kept once for both (`pgfx_logo_onad`), so a logo set up in Easy Mode is the one the video wears. The
+  classic photo templates do not wear it (OPEN-ITEMS §CO).
+- **Three colourings**, each a set of the engine's roles (`logo/engine.js paletteFrom`, the same contrasts a pair is
+  held to: words 4.5:1 on the ground and on the plate, the accent 3:1):
+  - *Smart match*, the default: up to three sets made of the kit's own colours (the logo's pair) and at most one of
+    the ad's (its ground, or its accent): the kit on the ad's ground; the kit with the ad's accent; the kit's accent
+    as the badge; the logo turned over. Each must stand off the ad 2.2:1 (its ground or its edge against the ad's
+    ground), and they are ranked by the words' contrast, how far the badge stands off, how its ground and accent
+    sit with the ad's (one hue family, or a grey), and how much of the kit it keeps. The form shows each as its two
+    or three distinct colours, so the customer sees which of their colours match this ad; the first is used until
+    another is tapped. Measured over every logo pair on every house colour (48 × 64 = 3,072): every one has a set,
+    97% have two or three, 8,079 sets in all.
+  - *The ad's colours*: the ad's own set (`st.colors`, which fullStyle writes for a house pair and a video look
+    alike), so a video look's red and gold, not only a house pair, reaches the logo.
+  - *My logo's own colours* (a checkbox): the logo exactly as made, its pair and its finish.
+- **Solid or gradient** for the first two. Gradient: the words a sheen of their own colour, the accent and the
+  plate running into the set's next colour that reads as well (else a sheen toward more contrast), the badge's
+  ground a sheen toward its light tone; every stop is held to its role's contrast against every stop of the
+  ground. The engine takes any role as `{ grad: [top, foot] }` and paints it as a vertical gradient; nothing else
+  in it changed (10,378 drawings, every layout, pair, finish, form and mode, byte for byte as before).
+- **Business's.** `plans.mjs logoAds` (Business only), a row in the feature breakdown and a line on Business's
+  card (`build_pricing.mjs`). Anyone puts the logo on a preview. A download that wears it asks the function
+  (`/export/check` and `/export` with `logo: true`), which answers 403 `needs: "logoAds"` on another plan before
+  it counts anything. The page then offers Business, or the same ad without the logo (built with `noLogo`, or a
+  style marked `no_logo`). This takes the badge off Free, Starter and Pro downloads, which wore it from 2026-11-24.
+  The page says which colouring it is in only in its form; the file is the preview.
+- **Held by** `scripts/logo_check.mjs` part 1b (every kit on every ad: a set exists, two or three on 95%, every set's
+  contrasts and swatches, the badge standing off the ad, every gradient stop; the gradient drawn into the SVG with
+  no undefined or NaN; the saved choices cleaned) and part 2 (Free, Starter and Pro: a photo or a video with the
+  logo is 403 and counts nothing; the same ad without it is 200 on Pro; Business is 200 for both).
+
+Not done here: OPEN-ITEMS §CO.

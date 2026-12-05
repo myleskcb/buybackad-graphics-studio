@@ -36,6 +36,12 @@
    the logo's pair. "Your logo on the badge" turns it off; ?brand=logo (the logo maker's "Put it on my
    ads") opens Easy Mode on the full ad with it on.
 
+   ITS COLOURS, AND BUSINESS (2026-12-05, DESIGN-LAW 191). The badge is drawn by logo/onad.js, shared with
+   the video maker: Smart match (two or three sets of the kit's own colours that read on this ad, shown as
+   swatches), the ad's colours, or the logo's own (a checkbox), solid or gradient. Anyone sees it on the
+   preview; a download that wears it is Business's (plans.mjs logoAds): on another plan Download offers
+   Business, or the same ad without the logo.
+
    Check: node scripts/full_ad_studio_check.mjs */
 import { loadPhones, loadFonts, fontsFor } from "./motion/engine.js";
 import { DEFAULT_STYLE, DEFAULT_PHONES, TYPE_VOICES, FONTS } from "./motion/catalog.js";
@@ -46,6 +52,7 @@ import * as FULL from "./motion/fullad.js";
    copy of fullad.js from before it draws no photograph and needs no wait */
 const groundReady = st => (typeof FULL.fullGroundReady === "function" ? FULL.fullGroundReady(st) : Promise.resolve());
 import { FULL_VOICES } from "./motion/full-voices.js";
+import * as ONAD from "./logo/onad.js";
 
 const KEY = "pgfx_full_studio", HANDOFF = "pgfx_full_handoff";
 /* ?fullad=0: Easy Mode opens on a template as it did before today, for a check of the templates'
@@ -69,38 +76,48 @@ const live = { holding: false, n: 0, ad: null, subjects: [], thumbs: {}, timer: 
 const assets = { phones: {}, index: [], accents: {} };
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ on: FA.on, line: FA.line, set: FA.set, seed: FA.seed, pair: FA.pair, voice: FA.voice, words: FA.words, biz: FA.biz, recipe: FA.recipe, logo: FA.logo })); } catch (e) { /* private mode */ } };
 
-/* ---------- the customer's logo on the badge (logo/, DESIGN-LAW 176) ---------- */
+/* ---------- the customer's logo on the badge (logo/onad.js, DESIGN-LAW 176 and 191) ---------- */
 /** the logo picked in the logo maker, or null */
-const kitNow = () => { try { const k = JSON.parse(localStorage.getItem("pgfx_logo_kit") || "null"); return k && k.design && k.design.t ? k.design : null; } catch (e) { return null; } };
-const logoOn = () => FA.logo !== false && !!kitNow();
-const logoPics = {};
-/** The badge: the logo's name beside its mark (logo/engine.js, form "horizontal") on a pill of its ground
- *  with an edge in its accent, in the pair asked for (the ad's), drawn at 240 px tall. Cached by design. */
-function logoBadge(pairKey) {
-  const k0 = kitNow(); if (!k0) return Promise.resolve(null);
-  const d = { ...k0, pair: COLOUR_OF[pairKey] ? pairKey : k0.pair }, key = JSON.stringify(d);
-  return logoPics[key] || (logoPics[key] = (async () => {
-    const E = await import("./logo/engine.js"), faces = {};
-    for (const f of E.facesOf(d)) faces[f] = (await import(`./logo/glyphs/${f}.js`)).default;
-    const r = E.logoSvg(d, faces, { form: "horizontal", bg: false, pad: 0 }), P = E.paletteOf(d.pair);
-    const url = URL.createObjectURL(new Blob([r.svg], { type: "image/svg+xml" }));
-    const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
-    const H = 240, ih = H * .62, iw = r.w * ih / r.h, W = Math.round(iw + H * .62), c = document.createElement("canvas");
-    c.width = W; c.height = H;
-    const x = c.getContext("2d"), q = H / 2;
-    x.beginPath(); x.roundRect ? x.roundRect(4, 4, W - 8, H - 8, q - 4) : x.rect(4, 4, W - 8, H - 8);
-    x.fillStyle = P.G; x.fill(); x.lineWidth = 7; x.strokeStyle = P.A; x.stroke();
-    x.drawImage(im, (W - iw) / 2, (H - ih) / 2, iw, ih);
-    URL.revokeObjectURL(url);
-    return c;
-  })().catch(e => { console.warn("full ad logo:", e); delete logoPics[key]; return null; }));
-}
-/** a style with the badge set: the logo, in the ad's pair (its own on a video look) */
-async function withLogo(st) {
-  if (!logoOn()) return st;
-  const pic = await logoBadge(st.full_colour || "");
+const kitNow = () => ONAD.kitDesign();
+/* the switch is shared with the video maker now (pgfx_logo_onad): a logo turned off here before stays off */
+if (FA.logo === false) { try { if (localStorage.getItem(ONAD.OPTS_KEY) == null) ONAD.saveOpts({ ...ONAD.readOpts(), on: false }); } catch (e) { /* private mode */ } }
+const logoOn = () => ONAD.readOpts().on && !!kitNow();
+/** The badge for a style: the logo's lockup on its pill, in the colours picked (logo/onad.js badge). A pair key
+ *  (the checks' older call) stands for that house pair's colours. */
+const logoBadge = st => ONAD.badge(kitNow(), typeof st === "string" ? (COLOUR_OF[st] || {}).colors || {} : st, ONAD.readOpts());
+/** a style with the badge set, unless the logo is off or this download goes without it */
+async function withLogo(st, noLogo) {
+  if (!logoOn() || noLogo) return st;
+  const pic = await logoBadge(st);
   if (pic) st.claim_logo = pic;
   return st;
+}
+/** whether this account's downloads may wear the logo (display only: the function decides, /export/check) */
+function logoAdsAllowed() {
+  try { return !!account && (account.role === "admin" || !!(planOf() || {}).logoAds); } catch (e) { return false; }
+}
+/** On a plan without it: Business, or this ad without the logo. Resolves "plans", "without" or "" (closed). */
+function askLogoPlan() {
+  return new Promise(res => {
+    const ov = document.createElement("div"); ov.className = "modal-overlay show"; ov.id = "fa-logo-plan";
+    ov.innerHTML = `<div class="modal" style="max-width:460px" role="dialog" aria-modal="true" aria-labelledby="fa-logo-plan-h">
+      <h3 id="fa-logo-plan-h">Your logo on your ads comes with Business</h3>
+      <div class="modal-sub">Try it on any ad and its video here. Downloading ads and videos that wear your logo, in your colours or the ad's, comes with Business ($100 a month, unlimited photos and video).</div>
+      <div class="modal-actions"><button class="btn btn-ghost" data-a="without">Download without my logo</button><button class="btn btn-primary" data-a="plans">See Business</button></div></div>`;
+    const done = v => { ov.remove(); res(v); };
+    ov.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b) done(b.dataset.a); else if (e.target === ov) done(""); });
+    document.body.appendChild(ov); const f = ov.querySelector("[data-a=plans]"); if (f) f.focus();
+  });
+}
+/** The logo's field in the form: the switch, its colourings, the kit's sets that match this ad, the fill. Drawn
+ *  again after each preview (the smart sets follow the ad's colours). */
+function logoField(force) {
+  const box = el("fa-logo-field"); if (!box) return;
+  const st = live.st || {}, key = JSON.stringify([kitNow(), ONAD.readOpts(), ONAD.themeOf(st), logoAdsAllowed()]);
+  if (!force && box.dataset.key === key) return;
+  box.dataset.key = key;
+  box.innerHTML = ONAD.formHtml(kitNow(), st, ONAD.readOpts(), { pre: "fa-logo", business: logoAdsAllowed(), logoHref: at("./logo/") });
+  ONAD.wireForm(box, "fa-logo", () => { live.thumbs = {}; logoField(true); tile(); later(0); });
 }
 
 const el = id => document.getElementById(id);
@@ -202,10 +219,10 @@ function styleNow(S, ids, set, size, R = recipeNow()) {
   return { st: fullStyle(base, base.seed, assets.index, pick), W: F.w, H: F.h };
 }
 
-async function build(px, size) {
+async function build(px, size, { noLogo = false } = {}) {
   const { S, ids, set, recipe } = await ready();
   const { st, W, H } = styleNow(S, ids, set, size, recipe);
-  await Promise.all([loadFonts([...fontsFor(st), "franklin"]), groundReady(st), withLogo(st)]);
+  await Promise.all([loadFonts([...fontsFor(st), "franklin"]), groundReady(st), withLogo(st, noLogo)]);
   const k = px / Math.min(W, H);
   return { ad: new FullAd(st, assets, Math.round(W * k), Math.round(H * k)), st, S };
 }
@@ -236,7 +253,8 @@ async function draw() {
     const { ad, st, S } = await build(filePx());
     if (n !== live.n || !FA.on) return;
     const frame = fullStill(ad);
-    live.ad = ad;
+    live.ad = ad; live.st = st;
+    try { logoField(); } catch (e) { console.warn("logo field:", e); }
     const k = Math.min(1, 900 / Math.max(frame.width, frame.height)), small = document.createElement("canvas");
     small.width = Math.round(frame.width * k); small.height = Math.round(frame.height * k);
     const sx = small.getContext("2d"); sx.imageSmoothingQuality = "high"; sx.drawImage(frame, 0, 0, small.width, small.height);
@@ -293,7 +311,7 @@ function placeholder(c) {
   return "data:image/svg+xml," + encodeURIComponent(svg);
 }
 async function thumb(img, S) {
-  const k = S.key + "|" + (FA.pair || "") + "|" + (FA.voice || "") + "|" + (FA.seed | 0) + "|" + (FA.recipe[currentCat] || "") + "|" + (logoOn() ? JSON.stringify(kitNow()) : "");
+  const k = S.key + "|" + (FA.pair || "") + "|" + (FA.voice || "") + "|" + (FA.seed | 0) + "|" + (FA.recipe[currentCat] || "") + "|" + (logoOn() ? JSON.stringify([kitNow(), ONAD.readOpts()]) : "");
   if (live.thumbs[k]) { img.src = live.thumbs[k]; return; }
   if (!img.getAttribute("src")) img.src = placeholder(COLOUR_OF[FA.pair] || COLOUR_OF[COLOURWAYS[0]]);
   try {
@@ -357,8 +375,7 @@ function buildForm() {
     (ls.length > 1 ? `<div class="ez-field"><label for="fa-line">What you buy <span class="fa-opt">its pictures and its models line come with it</span></label><select id="fa-line" class="cat-select">${ls.map(s => `<option value="${s.key}"${s === S ? " selected" : ""}>${esc(s.label)}</option>`).join("")}</select></div>` : "")
     + libraryField()
     + `<div class="ez-field"><label for="fa-biz">Your business name <span class="fa-opt">optional: it takes the badge at the top</span></label><div class="ez-fieldrow"><input id="fa-biz" type="text" maxlength="28" value="${esc(FA.biz || "")}" placeholder="Long Beach Phone Buyers"></div></div>`
-    + (kitNow() ? `<div class="ez-field"><label class="fa-logo-row"><input id="fa-logo" type="checkbox"${logoOn() ? " checked" : ""}> Your logo on the badge <a href="${esc(at("./logo/"))}" class="fa-opt">change it</a></label></div>`
-      : `<div class="ez-field"><a class="fa-opt" id="fa-logo-make" href="${esc(at("./logo/"))}">Make a logo for your ads: it takes the badge at the top</a></div>`)
+    + `<div class="ez-field" id="fa-logo-field"></div>`
     + WORD_FIELDS.map(field).join("")
     + `<div class="ez-field"><label>Colours <span class="fa-opt">${COLOURWAYS.length} pairs, light, vivid and dark</span></label><div class="ez-themes" id="fa-pairs" role="group" aria-label="Colours">
         <button type="button" class="fa-any${FA.pair ? "" : " active"}" data-pair="" aria-pressed="${FA.pair ? "false" : "true"}" title="New look picks a pair that suits what you buy">Any</button>`
@@ -389,7 +406,7 @@ function buildForm() {
   el("fa-voices").addEventListener("click", e => { const b = e.target.closest("button[data-voice]"); if (!b) return; FA.voice = b.dataset.voice; keep();
     el("fa-voices").querySelectorAll("button[data-voice]").forEach(x => x.classList.toggle("active", x === b)); tile(); later(0); });
   el("fa-shuffle").onclick = () => { FA.seed = ((FA.seed | 0) || 1) + 1; keep(); tile(); later(0); };
-  const lg = el("fa-logo"); if (lg) lg.addEventListener("change", e => { FA.logo = e.target.checked; keep(); live.thumbs = {}; tile(); later(0); });
+  logoField(true);
   const pic = el("fa-picture"); if (pic) pic.onclick = () => { FA.set[S.key] = ((FA.set[S.key] | 0) + 1) % S.sets.length; keep(); live.thumbs = {}; tile(); later(0); };
 }
 
@@ -423,8 +440,19 @@ function ask(fixes) {
 async function download() {
   const phone = el("ez-phone").value.trim();
   if (!phone) { toast("Type your phone number first, buyers need to reach you", "error"); el("ez-phone").focus(); el("ez-phone").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
-  const gate = await gateExport(ezExportPx()); if (!gate) return;
-  let made; try { made = await build(gate.px); } catch (e) { toast("The full ad could not load just now. Try again in a moment.", "error"); return; }
+  /* the logo on the file is Business's (rule 191): on another plan, Business or the ad without it */
+  let noLogo = false;
+  if (logoOn() && !logoAdsAllowed()) {
+    if (!account) { await gateExport(ezExportPx()); if (!account) return; }
+    if (!logoAdsAllowed()) {
+      const a = await askLogoPlan();
+      if (a === "plans") { openPlans("Your logo on your ads and videos comes with Business: unlimited photo and video downloads, each wearing your logo in your colours or the ad's."); return; }
+      if (a !== "without") return;
+      noLogo = true;
+    }
+  }
+  const gate = await gateExport(ezExportPx(), undefined, { logo: logoOn() && !noLogo }); if (!gate) return;
+  let made; try { made = await build(gate.px, undefined, { noLogo }); } catch (e) { toast("The full ad could not load just now. Try again in a moment.", "error"); return; }
   const { ad, st } = made, frame = fullStill(ad);
   /* the full ad's own gate: the delivered picture, measured (rule 138) */
   let pre = null; try { pre = fullPreflight(ad, frame); } catch (e) { console.warn("full ad pre-flight:", e); }
@@ -542,7 +570,7 @@ function install() {
   /* the logo maker's "Put it on my ads" (logo/, ?brand=logo): Easy Mode on the full ad, the logo on */
   if (/[?&]brand=logo\b/.test(location.search)) {
     try { const u = new URL(location.href); u.searchParams.delete("brand"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); } catch (e) { /* the address keeps it */ }
-    if (kitNow()) { FA.logo = true; keep(); setTimeout(() => { try { showEasy(); selectEzTpl("full"); } catch (e) { console.warn("brand link:", e); } }, 60); }
+    if (kitNow()) { FA.logo = true; keep(); ONAD.saveOpts({ ...ONAD.readOpts(), on: true }); setTimeout(() => { try { showEasy(); selectEzTpl("full"); } catch (e) { console.warn("brand link:", e); } }, 60); }
   }
   window.dispatchEvent(new Event("full-ad-ready"));
 }
