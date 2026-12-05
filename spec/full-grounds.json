@@ -2811,16 +2811,10 @@
       "assets/bg-free/geo-los-angeles-3.jpg",
       "assets/bg-free/geo-los-angeles-4.jpg",
       "assets/bg-free/geo-los-angeles-5.jpg",
-      "assets/bg-free/geo-los-angeles-6.jpg",
-      "assets/bg-free/geo-los-angeles-7.jpg",
-      "assets/bg-free/geo-los-angeles-8.jpg",
       "assets/bg-free/geo-los-angeles-11.jpg",
       "assets/bg-free/geo-los-angeles-12.jpg",
       "assets/bg-free/geo-los-angeles-13.jpg",
       "assets/bg-free/geo-los-angeles-15.jpg",
-      "assets/bg-free/geo-los-angeles-16.jpg",
-      "assets/bg-free/geo-los-angeles-17.jpg",
-      "assets/bg-free/geo-los-angeles-18.jpg",
       "assets/bg-free/geo-los-angeles-19.jpg"
     ],
     "new-york": [
@@ -2831,12 +2825,10 @@
     ],
     "chicago": [
       "assets/bg-free/geo-chicago-1.jpg",
-      "assets/bg-free/geo-chicago-5.jpg",
       "assets/bg-free/geo-chicago-8.jpg",
       "assets/bg-free/geo-chicago-10.jpg"
     ],
     "dallas": [
-      "assets/bg-free/geo-dallas-4.jpg",
       "assets/bg-free/geo-dallas-5.jpg",
       "assets/bg-free/geo-dallas-6.jpg"
     ],
@@ -2849,7 +2841,6 @@
     ],
     "atlanta": [
       "assets/bg-free/geo-atlanta-2.jpg",
-      "assets/bg-free/geo-atlanta-3.jpg",
       "assets/bg-free/geo-atlanta-8.jpg",
       "assets/bg-free/geo-atlanta-10.jpg"
     ],
@@ -2911,7 +2902,6 @@
     "seattle": [
       "assets/bg-free/geo-seattle-1.jpg",
       "assets/bg-free/geo-seattle-2.jpg",
-      "assets/bg-free/geo-seattle-8.jpg",
       "assets/bg-free/geo-seattle-11.jpg",
       "assets/bg-free/geo-seattle-12.jpg",
       "assets/bg-free/geo-seattle-13.jpg"
@@ -2924,7 +2914,6 @@
     ],
     "san-diego": [
       "assets/bg-free/geo-san-diego-1.jpg",
-      "assets/bg-free/geo-san-diego-2.jpg",
       "assets/bg-free/geo-san-diego-3.jpg",
       "assets/bg-free/geo-san-diego-5.jpg"
     ],
