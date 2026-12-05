@@ -7673,6 +7673,7 @@ function bindSaasUI(){
        first time the editor opens. Signed up from inside the studio (a
        download's gate), the visitor stays where they were. */
     if (!inStudio()) showEasy(null);
+    else if (!authNext) maybeAskPlaces(false);   // signed up from the studio: the area's photographs now (a download's gate goes on undisturbed)
     if (authNext) authNext();
   };
   const inStudio = () => $('page-editor').classList.contains('active') || $('page-easy').classList.contains('active');
