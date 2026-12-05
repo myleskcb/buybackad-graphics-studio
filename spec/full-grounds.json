@@ -31,32 +31,14 @@
   "pools": {
     "phones": [
       "assets/bg-web/macbook-macbook-on-desk-1.jpg",
-      "assets/bg-web/macbook-macbook-on-desk-2.jpg",
-      "assets/bg-web/wallpaper-golden-gate-bridge-sunset-3.jpg",
-      "assets/bg-web/wallpaper-golden-gate-bridge-fog-4.jpg",
-      "assets/bg-web/wallpaper-lake-tahoe-1.jpg",
-      "assets/bg-web/wallpaper-sand-harbor-lake-tahoe-3.jpg",
-      "assets/bg-web/wallpaper-lake-tahoe-sunset-4.jpg",
-      "assets/bg-free/roads-14.jpg",
-      "assets/bg-free/roads-16.jpg",
-      "assets/bg-free/roads-10.jpg"
+      "assets/bg-web/macbook-macbook-on-desk-2.jpg"
     ],
     "gaming": [
       "assets/bg-web/rooms-desk-setup-1.jpg",
-      "assets/bg-web/rooms-home-desk-setup-1.jpg",
-      "assets/bg-web/rooms-living-room-console-1.jpg",
-      "assets/bg-web/wallpaper-golden-gate-bridge-sunset-4.jpg",
-      "assets/bg-web/wallpaper-lake-tahoe-sunset-1.jpg"
+      "assets/bg-web/rooms-living-room-console-1.jpg"
     ],
     "audio": [
-      "assets/bg-web/rooms-desk-setup-1.jpg",
-      "assets/bg-web/macbook-macbook-on-desk-2.jpg",
-      "assets/bg-web/wallpaper-golden-gate-bridge-baker-beach-2.jpg",
-      "assets/bg-web/wallpaper-lake-tahoe-sunset-4.jpg",
-      "assets/bg-web/wallpaper-golden-gate-bridge-fog-4.jpg",
-      "assets/bg-free/roads-14.jpg",
-      "assets/bg-free/roads-16.jpg",
-      "assets/bg-free/roads-10.jpg"
+      "assets/bg-web/rooms-desk-setup-1.jpg"
     ],
     "computers": [
       "assets/bg-web/macbook-macbook-on-desk-1.jpg",
@@ -64,61 +46,27 @@
       "assets/bg-web/rooms-desk-setup-1.jpg",
       "assets/bg-web/rooms-home-desk-setup-1.jpg"
     ],
-    "wearables": [
-      "assets/bg-web/wallpaper-golden-gate-bridge-baker-beach-2.jpg",
-      "assets/bg-web/wallpaper-sand-harbor-lake-tahoe-3.jpg",
-      "assets/bg-web/wallpaper-lake-tahoe-boulders-2.jpg",
-      "assets/bg-web/macbook-macbook-on-desk-1.jpg",
-      "assets/bg-free/roads-14.jpg",
-      "assets/bg-free/roads-16.jpg",
-      "assets/bg-free/roads-10.jpg"
-    ],
-    "cameras": [
-      "assets/bg-web/wallpaper-emerald-bay-lake-tahoe-2.jpg",
-      "assets/bg-web/wallpaper-golden-gate-bridge-fog-4.jpg",
-      "assets/bg-web/wallpaper-golden-gate-bridge-from-battery-spencer-3.jpg",
-      "assets/bg-web/wallpaper-lake-tahoe-boulders-2.jpg",
-      "assets/bg-web/wallpaper-lake-tahoe-sunset-1.jpg",
-      "assets/bg-web/wallpaper-sand-harbor-lake-tahoe-3.jpg",
-      "assets/bg-free/roads-14.jpg",
-      "assets/bg-free/roads-16.jpg",
-      "assets/bg-free/roads-10.jpg"
-    ],
+    "wearables": [],
+    "cameras": [],
     "gold": [
       "assets/bg-web/gold-gold-jewelry-display-1.jpg",
-      "assets/bg-web/wallpaper-golden-gate-bridge-sunset-4.jpg",
-      "assets/bg-web/wallpaper-lake-tahoe-sunset-1.jpg",
-      "assets/bg-web/wallpaper-lake-tahoe-sunset-4.jpg",
       "assets/bg-free/gold-6.jpg",
       "assets/bg-free/gold-7.jpg",
       "assets/bg-free/gold-10.jpg"
     ],
     "silver": [
       "assets/bg-web/coins-coin-collection-album-1.jpg",
-      "assets/bg-web/wallpaper-golden-gate-bridge-from-battery-spencer-3.jpg",
-      "assets/bg-web/wallpaper-lake-tahoe-1.jpg",
       "assets/bg-free/coins-4.jpg",
       "assets/bg-free/coins-7.jpg",
       "assets/bg-free/coins-11.jpg"
     ],
     "coins": [
       "assets/bg-web/coins-coin-collection-album-1.jpg",
-      "assets/bg-web/wallpaper-lake-tahoe-boulders-2.jpg",
       "assets/bg-free/coins-4.jpg",
       "assets/bg-free/coins-7.jpg",
       "assets/bg-free/coins-11.jpg"
     ],
     "cars": [
-      "assets/bg-web/wallpaper-golden-gate-bridge-sunset-3.jpg",
-      "assets/bg-web/wallpaper-golden-gate-bridge-sunset-4.jpg",
-      "assets/bg-web/wallpaper-golden-gate-bridge-baker-beach-2.jpg",
-      "assets/bg-web/wallpaper-golden-gate-bridge-fog-4.jpg",
-      "assets/bg-web/wallpaper-golden-gate-bridge-from-battery-spencer-3.jpg",
-      "assets/bg-web/wallpaper-lake-tahoe-sunset-1.jpg",
-      "assets/bg-web/wallpaper-lake-tahoe-sunset-4.jpg",
-      "assets/bg-web/wallpaper-lake-tahoe-1.jpg",
-      "assets/bg-web/wallpaper-sand-harbor-lake-tahoe-3.jpg",
-      "assets/bg-web/wallpaper-emerald-bay-lake-tahoe-2.jpg",
       "assets/bg-free/geo-inland-empire-3.jpg",
       "assets/bg-free/geo-inland-empire-4.jpg",
       "assets/bg-free/geo-inland-empire-5.jpg",
@@ -129,7 +77,6 @@
       "assets/bg-free/roads-16.jpg",
       "assets/bg-free/roads-17.jpg",
       "assets/bg-free/roads-18.jpg",
-      "assets/bg-free/roads-23.jpg",
       "assets/bg-free/roads-26.jpg",
       "assets/bg-free/roads-27.jpg",
       "assets/bg-free/roads-28.jpg"

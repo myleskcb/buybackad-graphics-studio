@@ -5206,3 +5206,42 @@ Open:
 - Seen locally in Chromium at 1280 and 390, light and dark, and in a contact sheet of every layout and
   background; not on a real phone or in print. A printed proof of White and Linen would show whether the
   textures read on 16 pt stock.
+
+## CM. 2026-12-05 — a town's photos shared by its shops; relevant grounds only; two more stacks (DESIGN-LAW 189 continued, 190)
+
+The owner: "please work on latest ad style", "add more varieties as well", "and make sure background images are
+relevant"; then "location images get searched when someone enters and an approval page of photos (as many
+relevant as possible) comes up and then populates into our library so it doesn't have to be done again in the
+future or someone from the same area would get the same selections as the last person and they can pick which
+ones they like? (location based backgrounds only)", "the category based background patterns etc.. all remain".
+
+Built on the city-photos branch (`claude/stoic-hawking-7rl2mv`, rule 189, pushed the same morning), merged in whole.
+
+Done (`claude/latest-ad-style-808147`):
+- **The town's library** (`netlify/lib/places.mjs`): searched once per town and state, kept for good, the same
+  photographs for every shop there, what shops kept first and ticked; Show more searches deeper once (the
+  metro's every landmark, the area line's towns, a wider geosearch) and adds to it. `place-gallery.js` shows it;
+  `scripts/place_photos_check.mjs` 60 offline checks.
+- **Relevant grounds** (`motion/fullad.js groundFor`, `spec/full-grounds.json`, `spec/ground-tags.json`): the
+  Golden Gate and Lake Tahoe wallpapers out of every pool, place photographs only for their place, scenes only
+  for the lines they suit (recipes included), thin pools drawn from less often. 698 of 14,400 sampled draws
+  stood on another place before; none after.
+- **Two more stack orders**: poster and masthead (`FULL_LAYOUT.full_order`, `ORDER_ADDED`); `scripts/full_order_sheet.mjs`
+  draws every line in every order and holds each to `fullBlockers` and the pre-flight.
+
+Open:
+1. **Photographs for the lines left on painted grounds.** With the wallpapers gone, phones, tablets, watches and
+   cameras have no photograph of their own world when the ad names no area (a city's stand in where it does).
+   Free-licence ones (a phone counter, a repair bench, a desk with a phone on it, a camera bag) can be fetched with
+   `scripts/fetch_free_photos.mjs` and read by eye, as the place ones were: a download for the owner to approve
+   (count and size first). The shop's own photographs are better still.
+2. **The library's stills.** The recipes that stood on a wallpaper (about a hundred, mostly cars) and the seeds
+   that now draw a poster or masthead are drawn differently: `build_recipe_stills.mjs` and the library renders
+   want a redraw before this goes live (any engine change dates the landing's 665 stills).
+3. **The town's library is not yet visible to the owner.** It lives in the `pgfx-place-photos` store under
+   `area:<state>:<town>`; a page that lists each town's photographs and how many shops kept each, with a way to
+   strike one for everyone, is not built.
+4. **Two shops in one town may now post on the same photograph.** That is what was asked (the same selections);
+   if it reads as a copy between rivals, the ticks could lead with the most kept and leave the rest for each shop.
+5. Checked offline and in Chromium with a stand-in account; the Commons search itself was not run from the
+   function here (no deploy). The first real town searched after this goes live is the test of the scores.

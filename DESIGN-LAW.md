@@ -7894,3 +7894,61 @@ to say *this shop is yours, here*; one the viewer cannot name says nothing.
 - A photograph's file and preview are served from the site (`/api/place-photos/file|thumb/<id>.jpg`), never
   hot-linked: Commons turns away a browser that asks for many at once (its robot policy), and a canvas reads
   only what it may.
+
+## 189, continued (2026-12-05): a town's photographs are the town's library, shared by every shop in it
+
+The owner, the same day: "location images get searched when someone enters and an approval page of photos (as
+many relevant as possible) comes up and then populates into our library so it doesn't have to be done again in
+the future or someone from the same area would get the same selections as the last person and they can pick
+which ones they like? (location based backgrounds only)"; "the category based background patterns etc.. all
+remain".
+
+- **A town is searched once, ever.** What the first search finds is kept under the town's name and state
+  (`area:ca:long-beach` in the `pgfx-place-photos` store, `netlify/lib/places.mjs areaKey`), with no end date:
+  every ZIP code of the town shares it, and every shop there is offered the same photographs from it without a
+  search and without counting against the day's thirty. A search that found under eight is tried again after a
+  week. (It was kept thirty days, under a tenth of a degree, so two ZIP codes of one town searched twice.)
+- **What the shops kept comes first, ticked.** Each save writes the shop's picks into the town's library, one
+  list per shop under a hash of its address (a shop that saves again counts once; no address is stored there).
+  The next shop is offered the photographs the most shops kept first, and those come ticked; where none has kept
+  any, the best twelve. Each shop still keeps its own set (up to sixty), and only its own set stands behind its
+  ads; nobody is shown their own picks as other shops'.
+- **As many as are relevant.** The first search takes up to 48 (twenty of the metro's landmarks, two of each);
+  **Show more photos** searches the town deeper once (every landmark of its metro, three of each, the towns on
+  the area's line by their own names, the geosearch's 200 nearest) and adds what is new to the town's library,
+  for every shop after. The house's scores and never-list hold for all of it.
+- **Location only.** The shop's kept photographs stand in for the library's place photographs and nothing else:
+  the line's pools, its painted patterns, gradients, the product, abstract, shape and type grounds draw as they
+  did.
+- Checked offline: `scripts/place_photos_check.mjs` (60): a second shop in another ZIP code answered from the
+  library with no search, the same photographs, the first shop's pick first and ticked, a re-save counted once,
+  no address in the library, Show more searching once and the nearby towns' photographs added after the kept ones.
+
+## 190. A ground photograph is relevant to the ad or it is not drawn; the full ad stacks two more ways
+
+Added 2026-12-05. The owner: "please work on latest ad style", "add more varieties as well", "and make sure
+background images are relevant".
+
+Measured first (300 seeds a line, sixteen lines, no area and Long Beach, `motion/fullad.js fullStyle`): with no
+area, every phone, tablet, watch, earbud, camera, gold, silver and coin ad that drew a photograph drew the Golden
+Gate, Lake Tahoe or an empty highway as often as anything of its own (698 of the draws, 19 of the library's
+recipes); a gaming desk stood behind phones and watches. Every line's pool held the same ten wallpapers, tagged
+as suiting every line.
+
+- **A photograph of a place stands only behind that place's ads.** One tagged with a metro the library holds
+  (ground-tags' `where`) is that city's, never drawn for an ad that names no area or another; one of a place that
+  is no metro (a coast road) only where the ad names no metro. The Golden Gate and Lake Tahoe wallpapers left
+  every line's pool; the Route 66 sign at Lebanon, Missouri, is `never`.
+- **A scene stands only behind the lines it suits** (`suits`, now carried into `GROUND_PHOTOS`): the gaming desk
+  for computers, gaming and audio; the home office for computers; the roads for cars. The rule holds for a
+  recipe's own photograph too (`groundFor`'s lean), so the library's cards no longer bring a wallpaper back.
+- **A thin pool is drawn from less often**: the table's photo share where a pool holds four or more
+  (`PHOTO_VARIETY`), a part below (one photograph alone, a quarter), so one picture never stands behind a third of
+  a line's ads. The rest go to the painted kinds, which are the line's own (rules 161, 163).
+- Measured after: no ad on a photograph of somewhere else in 14,400 draws and 1,338 recipe draws; phones,
+  tablets, watches and cameras with no area stand on painted grounds until the library holds photographs of their
+  own world (the shop's own, or free-licence ones read by eye: OPEN-ITEMS §CM).
+- **Two more orders** (`full_order`, `ORDER_ADDED`, on a stream of their own so a seed's other choices do not
+  move): a **poster**, the product at the top over the claim, the headline and the number; a **masthead**, the
+  towns and website opening the ad over the claim (with no footer it is the classic stack). Each is a fifth of the
+  seeds, and both are in the maker's Layout under Product.

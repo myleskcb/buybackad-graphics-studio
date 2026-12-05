@@ -433,7 +433,7 @@ const fullName = st => (COLOUR_OF[st.full_colour] || {}).name || lookName(st);  
 // the full ad's layout choices, by name (fullad.js FULL_LAYOUT, rule 158)
 const LAYOUT_NAMES = {
   full_align: ["Alignment", { center: "Centred", left: "On the left edge" }],
-  full_order: ["Product", { classic: "In the middle", hero_low: "High, the headline under it", number_high: "Low, the number over it" }],
+  full_order: ["Product", { classic: "In the middle", hero_low: "High, the headline under it", number_high: "Low, the number over it", poster: "At the top, a poster", masthead: "In the middle, your towns on top" }],
   full_side: ["Selling points", { left: "Left of the product", right: "Right of the product" }],
   full_claim: ["Claim badge", { pill: "Pill", tab: "Square tab", ribbon: "Ribbon", bar: "Full-width bar" }],
   full_chips: ["Point style", { pill: "Pills", tab: "Square tabs", bare: "Ticks, no plates" }],

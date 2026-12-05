@@ -122,9 +122,6 @@
     "computers",
     "gaming",
     "audio",
-    "phones",
-    "wearables",
-    "cameras",
     "pokemon"
    ],
    "floor": 0.72
@@ -133,11 +130,6 @@
    "shows": "scene",
    "suits": [
     "computers",
-    "gaming",
-    "audio",
-    "phones",
-    "wearables",
-    "cameras",
     "pokemon"
    ],
    "floor": 0.62
@@ -488,9 +480,6 @@
     "computers",
     "gaming",
     "audio",
-    "phones",
-    "wearables",
-    "cameras",
     "pokemon"
    ],
    "floor": 0.72
@@ -499,11 +488,6 @@
    "shows": "scene",
    "suits": [
     "computers",
-    "gaming",
-    "audio",
-    "phones",
-    "wearables",
-    "cameras",
     "pokemon"
    ],
    "floor": 0.62
@@ -1739,36 +1723,64 @@
    "where": "denver"
   },
   "assets/bg-free/roads-10.jpg": {
-   "shows": "scene"
+   "shows": "scene",
+   "suits": [
+    "cars"
+   ]
   },
   "assets/bg-free/roads-14.jpg": {
    "shows": "scene",
-   "where": "california-coast"
+   "where": "california-coast",
+   "suits": [
+    "cars"
+   ]
   },
   "assets/bg-free/roads-16.jpg": {
    "shows": "scene",
-   "where": "california-coast"
+   "where": "california-coast",
+   "suits": [
+    "cars"
+   ]
   },
   "assets/bg-free/roads-17.jpg": {
    "shows": "scene",
-   "where": "alaska"
+   "where": "alaska",
+   "suits": [
+    "cars"
+   ]
   },
   "assets/bg-free/roads-18.jpg": {
    "shows": "scene",
-   "where": "alaska"
+   "where": "alaska",
+   "suits": [
+    "cars"
+   ]
   },
   "assets/bg-free/roads-23.jpg": {
    "shows": "scene",
-   "where": "missouri"
+   "where": "missouri",
+   "suits": [
+    "cars"
+   ],
+   "never": "a sign of one place (Route 66 at Lebanon, Missouri): the photograph is about the sign and the town, not a road a car could stand on (2026-12-05, relevance)"
   },
   "assets/bg-free/roads-26.jpg": {
-   "shows": "scene"
+   "shows": "scene",
+   "suits": [
+    "cars"
+   ]
   },
   "assets/bg-free/roads-27.jpg": {
-   "shows": "scene"
+   "shows": "scene",
+   "suits": [
+    "cars"
+   ]
   },
   "assets/bg-free/roads-28.jpg": {
-   "shows": "scene"
+   "shows": "scene",
+   "suits": [
+    "cars"
+   ]
   },
   "assets/bg-free/gold-10.jpg": {
    "shows": "product",

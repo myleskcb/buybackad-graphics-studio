@@ -3104,6 +3104,8 @@ a.view-item{text-decoration:none}   /* the More menus' links read as the menus' 
 .places-tile.dark .places-check,.places-tile.broken{display:none}
 .places-tile.dark .places-label::after{content:" \00b7  too dark for ads";font-weight:400;color:var(--text-dim)}
 .places-note{font-size:12px;color:var(--text-dim);margin-top:12px;line-height:1.45}
+.places-more-row{display:flex;justify-content:center;margin-top:10px}
+.places-more-row:has(> [hidden]){display:none}
 .places-count{margin-right:auto;align-self:center;font-size:13px;color:var(--text-dim)}
 .places-wait{display:contents}
 .places-wait i{display:block;aspect-ratio:4/3;border-radius:12px;background:var(--surface-raise);animation:places-pulse 1.2s ease-in-out infinite alternate}

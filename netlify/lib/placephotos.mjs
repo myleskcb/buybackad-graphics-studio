@@ -120,7 +120,9 @@ const IMAGEINFO = '&prop=imageinfo|categories|coordinates&colimit=max&iiprop=url
 const searchUrl = (q, n, tw) => `${COMMONS_API}?action=query&format=json&maxlag=5&generator=search&gsrnamespace=6&gsrlimit=${n}&gsrsearch=${encodeURIComponent(q + ' filetype:bitmap')}${IMAGEINFO}&iiurlwidth=${tw}`;
 
 /** Find the area's photographs. place: { lat, lon, city, state }; opts: { fetchJson(url) -> json, limit,
- *  thumbWidth, perSubject, concurrency, landmarks (how many of the metro's), sleep(ms) }.
+ *  thumbWidth, perSubject, concurrency, landmarks (how many of the metro's), sleep(ms), towns (the area's other
+ *  towns by name, each searched as the town is: places.mjs's "Show more"), geoLimit (how many the geosearch
+ *  takes, 60 unless given) }.
  *  Returns { metro, photos }: the known landmarks first, one landmark at a time, then the town's, then the
  *  surroundings; at most perSubject of one subject. */
 export async function findPlacePhotos(place, opts = {}) {
@@ -135,8 +137,16 @@ export async function findPlacePhotos(place, opts = {}) {
   const cityLc = String(city || '').toLowerCase();
   if (city && !(metro && metro.name.toLowerCase().startsWith(cityLc))) for (const q of placeQueries(city, state)) jobs.push({ tier: 1, url: searchUrl(q, 30, tw) });
   else if (city && !metro) for (const q of placeQueries(city, state)) jobs.push({ tier: 1, url: searchUrl(q, 30, tw) });
+  /* the area's other towns (the towns line: Carson and Torrance beside Long Beach), each searched as the town is,
+     and scored by its own name; never the metro's own big city again, nor the town itself */
+  const done = new Set([cityLc, metro ? metro.name.toLowerCase() : '']);
+  for (const t of (opts.towns || []).map((x) => String(x || '').trim()).filter(Boolean).slice(0, 6)) {
+    const lc = t.toLowerCase(); if (done.has(lc) || (metro && metro.name.toLowerCase().startsWith(lc))) continue; done.add(lc);
+    for (const q of placeQueries(t, state).slice(0, 3)) jobs.push({ tier: 1, town: t, url: searchUrl(q, 30, tw) });
+  }
   if (typeof lat === 'number' && typeof lon === 'number') {
-    jobs.push({ tier: 2, url: `${COMMONS_API}?action=query&format=json&maxlag=5&generator=geosearch&ggscoord=${lat}|${lon}&ggsradius=10000&ggsnamespace=6&ggslimit=60${IMAGEINFO}&iiurlwidth=${tw}` });
+    const gl = Math.max(10, Math.min(500, opts.geoLimit || 60));
+    jobs.push({ tier: 2, url: `${COMMONS_API}?action=query&format=json&maxlag=5&generator=geosearch&ggscoord=${lat}|${lon}&ggsradius=10000&ggsnamespace=6&ggslimit=${gl}${IMAGEINFO}&iiurlwidth=${tw}` });
   }
   const results = new Array(jobs.length);
   for (let i = 0; i < jobs.length; i += conc) {
@@ -159,9 +169,9 @@ export async function findPlacePhotos(place, opts = {}) {
     for (const p of pages) {
       if (seen.has(p.pageid)) continue;
       // a landmark is the metro's (Joshua Tree is an Inland Empire landmark 80 miles out); the rest, the town's
-      const near = j.tier === 0 ? { city, lat: metro.lat, lon: metro.lon, reach: Math.max(metro.r * 3, 60) } : { city, lat, lon, reach: 60 };
+      const near = j.tier === 0 ? { city, lat: metro.lat, lon: metro.lon, reach: Math.max(metro.r * 3, 60) } : { city: j.town || city, lat, lon, reach: 60 };
       const s = scorePage(p, near, { landmark: j.landmark });
-      if (s && s.score >= (j.tier === 0 ? 5 : 2.5) && (j.tier !== 0 || s.why.includes('known landmark'))) { got.push({ ...s, tier: j.tier }); seen.add(p.pageid); }
+      if (s && s.score >= (j.tier === 0 ? 5 : 2.5) && (j.tier !== 0 || s.why.includes('known landmark'))) { got.push({ ...s, tier: j.tier, ...(j.town ? { town: j.town } : {}) }); seen.add(p.pageid); }
     }
     got.sort((a, b) => b.score - a.score);
     tiers[j.tier].push(j.tier === 0 ? got.slice(0, perSubject) : got);

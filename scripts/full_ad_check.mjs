@@ -73,7 +73,9 @@ const fail = m => { failures.push(m); console.log('  FAIL ' + m); };
     for (const [name, words] of Object.entries(WORDS)) for (const aspect of ASPECTS) for (let s = 0; s < SEEDS; s++) {
       const seed = 9001 + n++ * 7919, model = models[n % models.length];
       const ids = index.filter(m => m.model === model).map(m => m.id), count = [3, 2, 1, 3, 2][s % 5];
-      const st = F.fullStyle({ ...C.DEFAULT_STYLE, ...words, number: '(562) 999-4994', aspect, phones: ids.slice(0, count) }, seed, index);
+      /* the area the words name (Long Beach's 562): since rule 190 a photograph of a place stands only behind its own
+         area's ads, and an iPhone ad that names no area has no photograph of its own world to stand on */
+      const st = F.fullStyle({ ...C.DEFAULT_STYLE, ...words, number: '(562) 999-4994', aspect, area: '90802', phones: ids.slice(0, count) }, seed, index);
       await F.fullGroundReady(st); await E.loadFonts([...E.fontsFor(st), 'franklin']);   // a photo ground loaded first, as a download waits for it
       const [W0, H0] = E.ASPECTS[aspect], k = 1080 / Math.min(W0, H0);
       const ad = new F.FullAd(st, assets, Math.round(W0 * k), Math.round(H0 * k));
@@ -258,6 +260,9 @@ const fail = m => { failures.push(m); console.log('  FAIL ' + m); };
   ok(!(await page.evaluate(() => [...document.querySelectorAll('#design select[data-key="palette"], #design select[data-key="text_fx"], #flags')].some(e => e.getClientRects().length))), 'the looks it does not use are put away');
   ok(await page.evaluate(() => !!document.querySelector('#design select[data-key="audience"]') && document.querySelector('#design select[data-key="audience"]').getClientRects().length > 0), 'who the ad is for stays');
   await page.fill('#f-number', '(562) 999-4994'); await page.fill('#f-headline', 'SELL YOUR IPHONE'); await page.fill('#f-towns', 'Long Beach • Lakewood • Downey'); await page.fill('#f-site', 'www.YourShop.com'); await page.fill('#f-biz', 'Your Shop');
+  /* and its area, as a Long Beach shop types it (or the studio hands it over): since rule 190 an iPhone ad's photograph
+     is its own area's, so the words of a shop in Long Beach are checked on Long Beach's grounds */
+  if (await shown('f-area')) await page.fill('#f-area', 'Long Beach');
   await page.waitForTimeout(1500);
   ok((await page.textContent('#full-note')).trim() === '', 'ordinary words fit: the page has nothing to say (' + JSON.stringify((await page.textContent('#full-note')).trim()) + ')');
   // the photo: the full ad at 1440, by the button a customer presses
