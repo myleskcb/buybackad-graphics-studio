@@ -82,7 +82,8 @@ export function scorePage(p, near = {}, from = {}) {
   const ratio = ii.width / ii.height; if (ratio < .62 || ratio > 2.6) return null;
   if (NEVER.test(title) || NEVER.test(desc) || PEOPLE.test(title)) return null;
   if (SIGN.test(title) && !WELCOME.test(title)) return null;
-  if (/\bscan(ned)? by\b|\bnypl\b/i.test(artist + ' ' + title)) return null;   // an old print's scan (a library's stereo card)
+  if (/\bscan(ned)? by\b|\bnypl\b/i.test(artist + ' ' + title)) return null;
+  if (/\b(government of|office of the governor|press office)\b/i.test(artist) || /\b(legalization|bill signing|ceremony|announcement|press)\b/i.test(title)) return null;   // a government's press photo   // an old print's scan (a library's stereo card)
   const at = (p.coordinates || [])[0];
   if (at && typeof near.lat === 'number' && near.reach && milesBetween(near.lat, near.lon, +at.lat, +at.lon) > near.reach) return null;
   if (y && y < 1990) return null;

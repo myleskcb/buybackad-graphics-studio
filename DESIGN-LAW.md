@@ -7894,3 +7894,12 @@ to say *this shop is yours, here*; one the viewer cannot name says nothing.
 - A photograph's file and preview are served from the site (`/api/place-photos/file|thumb/<id>.jpg`), never
   hot-linked: Commons turns away a browser that asks for many at once (its robot policy), and a canvas reads
   only what it may.
+- **A landmark is photographed where it stands, and is the thing itself** (added the same day, from the
+  contact sheets of the twenty metros). A page's own coordinates are read: a landmark more than three metro
+  radii (60 miles at least) from its metro, or a town's photograph more than 60 miles from the town, is
+  somewhere else (the "Vizcaya" search had found a building in Spain). Refused outright, not scored down: a
+  shop's or a brand's sign (a town's welcome sign stays), neon, a plaque or marker, a building survey (HABS,
+  HAER, HALS) or an archive's plan, a library's scan of an old print, a government's press photograph, and
+  wreckage, disaster or damage. A picture of only water or sky counts −4, so South Beach is not the sea.
+  People who are not named in the title still get through; the contact sheet and the customer's own untick
+  are what catch them.
