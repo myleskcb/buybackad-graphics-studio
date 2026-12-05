@@ -65,6 +65,7 @@
 import { getStore } from '@netlify/blobs';
 import { libraryRoute } from '../lib/library.mjs';
 import { adLibraryRoute, ownerKey } from '../lib/adlibrary.mjs';
+import { placePhotosRoute } from '../lib/places.mjs';
 import { PLANS, PACKS, KITS, KIT_UPGRADE, KIT_ADDON_OFF, kitIncluded, PAID, planId, planOf, includedPlan, RANK, videoOk, cardsOk, logosOk, creditState, backgroundCredits, creditsFor, spendCredits, refundCredits } from '../lib/plans.mjs';
 import { logoFiles, brandKitFiles, cleanKitSpec } from '../lib/logos.mjs';
 import { aiNameIdeas, namesOn, NAMES_COST_KEY } from '../lib/names.mjs';
@@ -205,6 +206,8 @@ const genStore = () => getStore({ name: 'pgfx-generated', consistency: 'strong' 
 const adStore = () => getStore({ name: 'pgfx-ad-library', consistency: 'strong' });
 // the owner's approvals (approve.html): read back at once on another device
 const approvalStore = () => getStore({ name: 'pgfx-approvals', consistency: 'strong' });
+// the area photographs customers approved (places.mjs): one copy of each, read back at once by the page
+const placeStore = () => getStore({ name: 'pgfx-place-photos', consistency: 'strong' });
 
 async function getUser(em) { return JSON.parse((await users().get('u:' + em)) || 'null'); }
 async function putUser(u) { await users().set('u:' + u.email, JSON.stringify(u)); }
@@ -311,6 +314,18 @@ export default async (req, context) => {
       },
     });
     if (ads) return ads;
+    /* the customer's own city photographs (places.mjs): a photograph's file is public, like an ad's
+       picture, so it answers before the account checks; the rest ask for a sign-in */
+    const places = await placePhotosRoute(req, url, p, env, {
+      store: placeStore(),
+      whoami: (r) => readToken(r, env),
+      getUser, putUser,
+      count: async (em) => {
+        try { return await bumpCounter('pp:' + em + ':' + isoDay(), 30); }
+        catch (e) { console.warn('place photos: the day count failed, letting it through', e); return true; }
+      },
+    });
+    if (places) return places;
     /* what the plans page shows, from the table that is enforced */
     if (p === '/plans') {
       /* billingMode and embedded say, without a secret, whether checkout is

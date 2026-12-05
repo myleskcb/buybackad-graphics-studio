@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* THE FREE-LICENCE PHOTOGRAPHS INTO THE LIBRARY (2026-11-21): assets/bg-free/, from the candidates
-   scripts/fetch_free_photos.mjs downloaded and the contact sheets passed (the ones turned down are listed in
+   scripts/fetch_free_photos.mjs or scripts/fetch_landmarks.mjs (2026-12-05) downloaded and the contact sheets passed (the ones turned down are listed in
    <staging>/rejected.json). Every photograph here is public domain or CC0: an ad needs no credit for it,
    though its ATTRIBUTION.json keeps where each came from. It writes:
      assets/bg-free/<file> and assets/bg-free/ATTRIBUTION.json;
@@ -46,7 +46,8 @@ for (const c of cand) {
     credit.push({ file: c.file, cat: c.group, query: c.query, title: c.title, artist: c.artist, license: c.license, usage: c.usage, credit: c.credit, page: c.page, width: c.width, height: c.height });
     known.add(c.file); added++;
   }
-  tags.tags[src] ||= { ...(GOODS[c.group] || { shows: 'scene' }) };
+  // a city's photograph is of that place (fullad.js: never the Golden Gate behind a New York ad)
+  tags.tags[src] ||= { ...(GOODS[c.group] || { shows: 'scene' }), ...(c.group.startsWith('geo-') ? { where: c.group.slice(4) } : {}) };
   if (c.group.startsWith('geo-')) { const m = c.group.slice(4); spec.places[m] ||= []; if (!spec.places[m].includes(src)) spec.places[m].push(src); }
   else for (const p of POOLS_OF[c.group] || []) { spec.pools[p] ||= []; if (!spec.pools[p].includes(src)) spec.pools[p].push(src); }
 }

@@ -46,6 +46,7 @@ import * as FULL from "./motion/fullad.js";
    copy of fullad.js from before it draws no photograph and needs no wait */
 const groundReady = st => (typeof FULL.fullGroundReady === "function" ? FULL.fullGroundReady(st) : Promise.resolve());
 import { FULL_VOICES } from "./motion/full-voices.js";
+import { startOwnPlaces, onOwnPlaces } from "./motion/own-places.js";
 
 const KEY = "pgfx_full_studio", HANDOFF = "pgfx_full_handoff";
 /* ?fullad=0: Easy Mode opens on a template as it did before today, for a check of the templates'
@@ -546,6 +547,11 @@ function install() {
   }
   window.dispatchEvent(new Event("full-ad-ready"));
 }
+
+/* the account's own city photographs (motion/own-places.js): a full ad open in Easy Mode is drawn again
+   when they arrive or change, so the ones just approved show at once */
+startOwnPlaces();
+onOwnPlaces(() => { if (FA.on) draw(); });
 
 fetch(at("./motion/subjects.json")).then(r => r.json()).then(j => { live.subjects = j.subjects || []; live.aliases = j.aliases || {}; install(); })
   .catch(e => console.warn("full ad in Easy Mode: not loaded", e));

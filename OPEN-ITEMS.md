@@ -5206,3 +5206,95 @@ Open:
 - Seen locally in Chromium at 1280 and 390, light and dark, and in a contact sheet of every layout and
   background; not on a real phone or in print. A printed proof of White and Linen would show whether the
   textures read on 16 pt stock.
+
+## CM. 2026-12-05 — city photos people know, and the customer's own gallery (DESIGN-LAW 189)
+
+The owner: "these arial shots are looking hard to recognize / landmarks people know or famous photos relevant per
+city.. and we can do the downloading when the person signs up and if anything they can approve a gallery of
+local city / surrounding imagery".
+
+Done (`claude/stoic-hawking-7rl2mv`):
+- **The aerials are gone** from the metros' pools (`spec/full-grounds.json` places): eleven rooftop grids from a
+  plane that no one could place.
+- **The landmarks each metro is known for** (`netlify/lib/landmarks.mjs`, fifty metros) and **one finder**
+  (`netlify/lib/placephotos.mjs`) that searches Commons for them, then the town's own name, then what is within
+  10 km: public domain and CC0 only, no trademark or personality restrictions, no people, signs, disasters,
+  night shots or aerials, at least 1600 × 1000.
+- **The library refilled** by that finder (`scripts/fetch_landmarks.mjs` → contact sheets read by eye →
+  `scripts/import_free_photos.mjs`): 172 candidates read by eye, 66 kept, 59 of them in the places after the
+  dim ones were measured out (7 kept on file, out of the pools). Every metro now has 5 to 10: the Griffith
+  Observatory, Venice Beach and City Hall; the Painted Ladies and Coit Tower; the Zakim and Longfellow bridges;
+  the Capitol and the Arlington Memorial Bridge; the Sunshine Skyway; the Stone Arch Bridge; Mount Rainier. A
+  second run counts only the ones not turned down (`<staging>/rejected.json`).
+- **The finder learned from the sheets** (rule 189's last point): a page's own coordinates must be in the
+  metro (the "Vizcaya" search had found Spain); signs, neon, plaques, building surveys, archive plans, library
+  scans, government press photos and wreckage are refused; a picture of only water or sky is scored down.
+- **The customer's own** (`netlify/lib/places.mjs`, `/api/place-photos`): at sign-up, when the area is set or
+  moved, and from the area box's "City photos" button, a gallery of the town's and metro's photographs opens
+  (`place-gallery.js`), the best twelve ticked; too-dark ones can't be ticked. What they keep (40 at most) is
+  checked again on Commons, copied to the site once (so a canvas is never tainted and Commons is asked once),
+  and drawn behind their full ads in place of the library's (`motion/own-places.js`, `fullad.js setOwnPlaces`),
+  while the brand's area is within 60 miles of where they were kept.
+- Checks: `scripts/place_photos_check.mjs` (new, offline: 47), `build_full_grounds.mjs --check`,
+  `full_ad_check`, `full_colour_check` pass. `full_type_check` reports `motion/full-voices.js` measured
+  differently in this container (fonts; nothing here touches type) and `video_photo_check` needs
+  `puppeteer-core`, which is not installed here. Seen in Chromium: sign-up → gallery → save →
+  the ad's ground; a move LA → Seattle → LA.
+
+Open:
+- **Thin towns.** A small town with few free photographs on Commons gets its metro's landmarks and little of
+  its own; outside the fifty metros, only the town's name and what is nearby. The search is kept 30 days.
+- **Commons' rate limits.** The search runs on the server at sign-up (six at a time, one retry); a busy Commons
+  gives fewer photos, and that thin answer is not kept, so the next open tries again.
+- **The owner's eye** on the library's picks (contact sheets were read here; a few skylines are at dusk) and on
+  the landmark lists by metro.
+- **Thin on Commons**: Miami gained none (its free photographs of South Beach are the sea, of Ocean Drive a
+  hotel's neon), Seattle and Orlando one each, New York and Phoenix two; their older skylines stand. Some
+  cities' best landmarks are only under licences that ask for credit (CC BY), which an ad cannot give.
+- **Seattle's older places** include the Space Needle on its skyline (from before this work); the never-list
+  refuses a photograph *about* it. The owner's call whether a skyline it stands in may stay.
+- **People not named in a title** still reach the customer's gallery (a crowd on Hole-in-the-Rock, a surfer):
+  the customer can untick them; a check on the picture itself would catch them first.
+- **The moving clip** `clip_city_aerial` still uses an LA aerial.
+- **Other surfaces** (the classic templates, the logo kit) do not use the customer's own photos yet; only the
+  full ad and the video maker.
+- Not on `main`: on the branch, for the owner to look at before it ships.
+
+## CN. 2026-12-05 — a town's photos shared by its shops; relevant grounds only; two more stacks (DESIGN-LAW 189 continued, 190)
+
+The owner: "please work on latest ad style", "add more varieties as well", "and make sure background images are
+relevant"; then "location images get searched when someone enters and an approval page of photos (as many
+relevant as possible) comes up and then populates into our library so it doesn't have to be done again in the
+future or someone from the same area would get the same selections as the last person and they can pick which
+ones they like? (location based backgrounds only)", "the category based background patterns etc.. all remain".
+
+Built on the city-photos branch (`claude/stoic-hawking-7rl2mv`, rule 189, pushed the same morning), merged in whole.
+
+Done (`claude/latest-ad-style-808147`):
+- **The town's library** (`netlify/lib/places.mjs`): searched once per town and state, kept for good, the same
+  photographs for every shop there, what shops kept first and ticked; Show more searches deeper once (the
+  metro's every landmark, the area line's towns, a wider geosearch) and adds to it. `place-gallery.js` shows it;
+  `scripts/place_photos_check.mjs` 60 offline checks.
+- **Relevant grounds** (`motion/fullad.js groundFor`, `spec/full-grounds.json`, `spec/ground-tags.json`): the
+  Golden Gate and Lake Tahoe wallpapers out of every pool, place photographs only for their place, scenes only
+  for the lines they suit (recipes included), thin pools drawn from less often. 698 of 14,400 sampled draws
+  stood on another place before; none after.
+- **Two more stack orders**: poster and masthead (`FULL_LAYOUT.full_order`, `ORDER_ADDED`); `scripts/full_order_sheet.mjs`
+  draws every line in every order and holds each to `fullBlockers` and the pre-flight.
+
+Open:
+1. **Photographs for the lines left on painted grounds.** With the wallpapers gone, phones, tablets, watches and
+   cameras have no photograph of their own world when the ad names no area (a city's stand in where it does).
+   Free-licence ones (a phone counter, a repair bench, a desk with a phone on it, a camera bag) can be fetched with
+   `scripts/fetch_free_photos.mjs` and read by eye, as the place ones were: a download for the owner to approve
+   (count and size first). The shop's own photographs are better still.
+2. **The library's stills.** The recipes that stood on a wallpaper (about a hundred, mostly cars) and the seeds
+   that now draw a poster or masthead are drawn differently: `build_recipe_stills.mjs` and the library renders
+   want a redraw before this goes live (any engine change dates the landing's 665 stills).
+3. **The town's library is not yet visible to the owner.** It lives in the `pgfx-place-photos` store under
+   `area:<state>:<town>`; a page that lists each town's photographs and how many shops kept each, with a way to
+   strike one for everyone, is not built.
+4. **Two shops in one town may now post on the same photograph.** That is what was asked (the same selections);
+   if it reads as a copy between rivals, the ticks could lead with the most kept and leave the rest for each shop.
+5. Checked offline and in Chromium with a stand-in account; the Commons search itself was not run from the
+   function here (no deploy). The first real town searched after this goes live is the test of the scores.
