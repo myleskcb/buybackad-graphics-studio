@@ -1,0 +1,167 @@
+/* THE AREA'S OWN PHOTOGRAPHS: LANDMARKS PEOPLE KNOW (2026-12-05).
+
+   The owner: "these aerial shots are looking hard to recognize", "landmarks people know or famous photos
+   relevant per city", "we can do the downloading when the person signs up and if anything they can approve
+   a gallery of local city / surrounding imagery".
+
+   One finder, used twice: by the function (api.mjs /place-photos/suggest), which offers a customer the
+   photographs of their own area to approve when they sign up or set their area, and by
+   scripts/fetch_landmarks.mjs, which fills the library's metros (spec/full-grounds.json places) the same way.
+
+   Wikimedia Commons is the only source, and only what is public domain or CC0, so an ad needs no photo
+   credit (the licence the owner approved on 2026-11-21). The searches, best first:
+     1. the landmarks the area's metro is known for (netlify/lib/landmarks.mjs: the Santa Monica Pier, the
+        Griffith Observatory...), each searched by name; the best two of each are offered, one landmark at a
+        time, so the gallery opens on the places people know;
+     2. the customer's own town by name with the words a landmark goes by (skyline, pier, sign, city hall,
+        downtown) and the Highsmith archive (the Library of Congress' Carol M. Highsmith: public domain, at
+        street level, of the places a town is known for);
+     3. the photographs taken within 10 km of the area's centre (Commons' geosearch), the surroundings.
+   Each photograph is scored: a landmark's word or the town's name in its title, a Quality or Featured image,
+   the Highsmith archive, a wide frame count for it; an aerial, a drone, a satellite, a survey photograph, a
+   shop window or a night counts against it (the owner: aerials "hard to recognize"), and the house's
+   never-list (people, artworks, trademarks, maps, old prints) leaves it out.
+
+   No browser here: the brightness and colour the full ad needs (fullad.js photoSuits, the dark limits)
+   are read by the page from the thumbnail when the customer approves it. */
+import { landmarkMetroAt } from './landmarks.mjs';
+
+export const COMMONS_API = 'https://commons.wikimedia.org/w/api.php';
+export const PLACE_UA = 'WeBuyAdPlacePhotos/1.0 (https://webuy.ad; free-licence photographs only)';
+
+const FREE = /^(public domain|pd\b|pd-|cc0|cc-zero|cc zero)/i;
+/* the house's never-list (scripts/fetch_free_photos.mjs NOT), less "aerial" and "museum", which are scored
+   here rather than refused (an aerial of a pier can still be the pier; a museum's front can be a landmark) */
+const NEVER = /\b(reopening|press conference|speaks|speech|performance|performs|reading|portrait of|governor|mayor|senator|president|wedding|festival|marathon|courtroom|world trade center|twin towers|space needle|empire state building|hollywood sign|walk of fame|ground ?zero|infrared|map|maps|plan|diagram|logo|seal|flag|chart|drawing|painting|engraving|lithograph|illustration|postcard|poster|portrait|sculpture|statue|mural|disneyland|disney world|disney's|universal studios|cloud gate|exhibit|grave|cemetery|funeral|protest|parade|crowd|police|fire|burning|crash|accident|wreck|homeless|demolition|construction site|interior|inside|scan|negative|stereograph|glass plate|lantern slide|hdr|selfie|cosplay|in concert|game day|tailgate|tattoo|nude|beef)\b/i;
+// people in the title: a photograph of someone, not of the place (a caption that mentions passers-by is kept)
+const PEOPLE = /\b(woman|man|men|women|girl|boy|people|couple|family|kids|children|tourists?|crowds?|dancers?|performers?|musicians?|bodybuilders?)\b/i;
+const AERIAL = /\b(aerial|from above|drone|dji|satellite|overhead|bird'?s[- ]eye|helicopter|from the air|orthophoto|landsat|sentinel|iss0\d+|nasa)\b/i;
+// a survey's record (HABS, HAER), a detail or a shop's window: true, but not what anyone knows the place by
+const DULL = /\b(habs|haer|hals|details? view|details? of|facing (north|south|east|west)\w*|looking (north|south|east|west)\w*|perspective view|elevation|display|store ?front|shop window|parking lot|intersection|signage detail)\b/i;
+const LANDMARK = /\b(skyline|downtown|pier|bridge|boardwalk|beach|sign|welcome|city hall|capitol|courthouse|observatory|tower|monument|memorial|station|depot|theat(er|re)|marquee|harbou?r|marina|waterfront|riverwalk|lighthouse|mission|cathedral|basilica|old town|main street|historic district|plaza|square|park|lake|falls|mountains?|canyon|dunes?|palms?|boulevard|market|landmark|gateway|arch|fountain|bay|river|coast|cityscape)\b/i;
+const NIGHT = /\b(night|nighttime|at dusk|blue hour|fireworks|lights at)\b/i;
+const QUALITY = /^Category:(Quality images|Featured pictures on Wikimedia Commons|Valued images)/;
+
+const strip = (s) => String(s || '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/\s+/g, ' ').trim();
+const yearOf = (m) => { const y = strip(m.DateTimeOriginal && m.DateTimeOriginal.value).match(/\b(1[89]\d\d|20\d\d)\b/); return y ? +y[1] : null; };
+/* a subject: the title less its numbers, dates, camera words and extension, so "Santa Monica Pier 3.jpg" and
+   "Santa Monica Pier (2019).jpg" are one subject; a survey's "Exterior, … view. - Holiday Bowl, …" is its
+   building */
+export const subjectOf = (title) => {
+  let t = String(title || '').replace(/^File:/, '').replace(/\.[a-z]+$/i, '').toLowerCase();
+  if (t.includes(' - ')) t = t.split(' - ').slice(1).join(' ');
+  return t.replace(/\(.*?\)|\[.*?\]/g, ' ').replace(/\blccn\w*|\b(img|dsc|dscn|p\d+|\d+\w*|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|january|february|march|april|june|july|august|september|october|november|december|cropped|crop|edit|edited|view|views|exterior|is|a|an|of|the|from|in|at|and|on|with|by)\b/g, ' ')
+    .replace(/[^a-z]+/g, ' ').trim().split(' ').filter(Boolean).slice(0, 3).join(' ');
+};
+
+/** The searches made for a town: its name (and its state, so Portland is the right Portland) with the words a
+ *  landmark goes by, and the Highsmith archive. */
+export function placeQueries(city, state) {
+  const c = String(city || '').trim(), q = c.includes(' ') ? `"${c}"` : c, st = String(state || '').trim();
+  if (!c) return [];
+  return [`${q} ${st} skyline OR downtown`.replace(/\s+/g, ' '), `Highsmith ${q} ${st}`.replace(/\s+/g, ' '), `${q} ${st} sign OR welcome`.replace(/\s+/g, ' '),
+    `${q} ${st} pier OR beach OR bridge OR lake OR park`.replace(/\s+/g, ' '), `${q} ${st} "city hall" OR station OR theater OR "main street"`.replace(/\s+/g, ' ')];
+}
+
+/** Score one Commons page (with imageinfo and categories) for the area, or null where it is refused.
+ *  near: { city }; from: { landmark } when the page came from a known landmark's search */
+export function scorePage(p, near = {}, from = {}) {
+  const ii = p.imageinfo && p.imageinfo[0]; if (!ii) return null;
+  const m = ii.extmetadata || {}, lic = strip(m.LicenseShortName && m.LicenseShortName.value), restr = strip(m.Restrictions && m.Restrictions.value);
+  const title = String(p.title || '').replace(/^File:/, ''), desc = strip(m.ImageDescription && m.ImageDescription.value).slice(0, 400);
+  const artist = strip(m.Artist && m.Artist.value).slice(0, 160), y = yearOf(m), text = title + ' ' + desc;
+  if (!FREE.test(lic)) return null;
+  if (/personality|trademark|insignia|ineligible/i.test(restr)) return null;
+  if (!/jpeg|png|tiff/.test(ii.mime || '') || ii.width < 1600 || ii.height < 1000) return null;
+  const ratio = ii.width / ii.height; if (ratio < .62 || ratio > 2.6) return null;
+  if (NEVER.test(title) || NEVER.test(desc) || PEOPLE.test(title)) return null;
+  if (y && y < 1990) return null;
+  if (/\b1[89]\d\d\b/.test(title) && !/\b(199\d|20\d\d)\b/.test(title)) return null;
+  const cats = (p.categories || []).map((c) => c.title);
+  let score = 0; const why = [];
+  const add = (n, w) => { score += n; why.push(w); };
+  // a known landmark's own photograph: its name in the title or the description, or one of its categories
+  const lmWords = from.landmark ? (from.landmark.match(/"([^"]+)"/) || [, from.landmark])[1].toLowerCase() : '';
+  if (lmWords && (text.toLowerCase().includes(lmWords) || cats.some((c) => c.toLowerCase().includes(lmWords)))) add(4, 'known landmark');
+  else if (from.landmark) add(1, 'landmark search');
+  if (LANDMARK.test(title)) add(2.5, 'landmark');
+  else if (LANDMARK.test(desc)) add(1, 'landmark (described)');
+  const city = String(near.city || '').toLowerCase();
+  if (city && title.toLowerCase().includes(city)) add(1.5, 'names the town');
+  else if (city && desc.toLowerCase().includes(city)) add(.75, 'describes the town');
+  if (cats.some((c) => QUALITY.test(c))) add(3, 'quality image');
+  if (/highsmith/i.test(text + ' ' + artist)) add(2, 'Highsmith');
+  if (ratio >= 1.25) add(1, 'wide');
+  else if (ratio < 1) add(-1.5, 'tall');
+  if (AERIAL.test(text) || AERIAL.test(artist)) add(-7, 'aerial');
+  if (DULL.test(text)) add(-4, 'survey or detail');
+  if (NIGHT.test(text)) add(-2.5, 'night');
+  if (y && y >= 2010) add(.5, 'recent');
+  return {
+    id: String(p.pageid), title: p.title, page: ii.descriptionurl, license: lic, artist, year: y, w: ii.width, h: ii.height,
+    thumb: commonsUrl(ii.thumburl || ii.url), subject: from.landmark ? lmWords || subjectOf(title) : subjectOf(title), landmark: from.landmark ? lmWords : '',
+    score: +score.toFixed(2), why, desc: desc.slice(0, 200),
+  };
+}
+
+const IMAGEINFO = '&prop=imageinfo|categories&iiprop=url|size|mime|extmetadata&iiextmetadatafilter=LicenseShortName|Restrictions|ImageDescription|Artist|DateTimeOriginal' +
+  '&cllimit=max&clshow=!hidden';
+const searchUrl = (q, n, tw) => `${COMMONS_API}?action=query&format=json&maxlag=5&generator=search&gsrnamespace=6&gsrlimit=${n}&gsrsearch=${encodeURIComponent(q + ' filetype:bitmap')}${IMAGEINFO}&iiurlwidth=${tw}`;
+
+/** Find the area's photographs. place: { lat, lon, city, state }; opts: { fetchJson(url) -> json, limit,
+ *  thumbWidth, perSubject, concurrency, landmarks (how many of the metro's), sleep(ms) }.
+ *  Returns { metro, photos }: the known landmarks first, one landmark at a time, then the town's, then the
+ *  surroundings; at most perSubject of one subject. */
+export async function findPlacePhotos(place, opts = {}) {
+  const { lat, lon, city, state } = place || {};
+  const limit = opts.limit || 30, perSubject = opts.perSubject || 2, tw = opts.thumbWidth || 500, conc = opts.concurrency || 4;
+  const fetchJson = opts.fetchJson || (async (u) => { const r = await fetch(u, { headers: { 'User-Agent': PLACE_UA, 'Api-User-Agent': PLACE_UA } }); if (!r.ok) throw new Error('commons ' + r.status); return r.json(); });
+  const pause = opts.sleep || (() => Promise.resolve());
+  const metro = typeof lat === 'number' && typeof lon === 'number' ? landmarkMetroAt(lat, lon) : null;
+  const jobs = [];
+  for (const l of (metro ? metro.landmarks : []).slice(0, opts.landmarks || 16)) jobs.push({ tier: 0, landmark: l, url: searchUrl(l, 30, tw) });
+  // the town's own searches, where the town is not the metro's own big city (Long Beach in Los Angeles' metro)
+  const cityLc = String(city || '').toLowerCase();
+  if (city && !(metro && metro.name.toLowerCase().startsWith(cityLc))) for (const q of placeQueries(city, state)) jobs.push({ tier: 1, url: searchUrl(q, 30, tw) });
+  else if (city && !metro) for (const q of placeQueries(city, state)) jobs.push({ tier: 1, url: searchUrl(q, 30, tw) });
+  if (typeof lat === 'number' && typeof lon === 'number') {
+    jobs.push({ tier: 2, url: `${COMMONS_API}?action=query&format=json&maxlag=5&generator=geosearch&ggscoord=${lat}|${lon}&ggsradius=10000&ggsnamespace=6&ggslimit=60${IMAGEINFO}&iiurlwidth=${tw}` });
+  }
+  const results = new Array(jobs.length);
+  for (let i = 0; i < jobs.length; i += conc) {
+    await Promise.all(jobs.slice(i, i + conc).map(async (j, k) => {
+      try { results[i + k] = await fetchJson(j.url); } catch (e) { results[i + k] = null; }
+    }));
+    await pause(300);
+  }
+  const seen = new Set(), tiers = [[], [], []];
+  jobs.forEach((j, n) => {
+    const pages = Object.values((results[n] && results[n].query && results[n].query.pages) || {}).sort((a, b) => (a.index || 0) - (b.index || 0));
+    const got = [];
+    for (const p of pages) {
+      if (seen.has(p.pageid)) continue;
+      const s = scorePage(p, { city }, { landmark: j.landmark });
+      if (s && s.score >= (j.tier === 0 ? 5 : 2.5) && (j.tier !== 0 || s.why.includes('known landmark'))) { got.push({ ...s, tier: j.tier }); seen.add(p.pageid); }
+    }
+    got.sort((a, b) => b.score - a.score);
+    tiers[j.tier].push(j.tier === 0 ? got.slice(0, perSubject) : got);
+  });
+  const per = {}, out = [];
+  // a landmark may show twice (two sides of the pier); a town's or the surroundings' subject once
+  const take = (s) => { if (out.length >= limit || (per[s.subject] = (per[s.subject] || 0) + 1) > (s.tier === 0 ? perSubject : 1)) return; out.push(s); };
+  // the landmarks a round at a time: each one's best, then each one's second
+  for (let r = 0; r < perSubject; r++) for (const L of tiers[0]) if (L[r]) take(L[r]);
+  for (const t of [1, 2]) tiers[t].flat().sort((a, b) => b.score - a.score).forEach(take);
+  return { metro: metro ? { key: metro.key, name: metro.name } : null, photos: out };
+}
+
+/** A Commons file's address on upload.wikimedia.org, without the tracking query (Commons now answers with
+ *  thumb.wikimedia.org; the same path is served from upload, the host every client already reaches). */
+export function commonsUrl(url) {
+  return String(url || '').replace(/^https:\/\/thumb\.wikimedia\.org\//, 'https://upload.wikimedia.org/').replace(/\?.*$/, '');
+}
+/** The Commons thumbnail URL of a file at a given width (the standard steps Wikimedia serves). */
+export function thumbAt(url, width) {
+  const steps = [250, 330, 500, 960, 1280, 1920, 3840], w = steps.find((s) => s >= width) || 1920;
+  return commonsUrl(url).replace(/\/((?:lossy-)?(?:page\d+-)?)(\d+)px-([^/]+)$/, `/$1${w}px-$3`);
+}
