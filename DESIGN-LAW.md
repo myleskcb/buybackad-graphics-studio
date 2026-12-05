@@ -6224,8 +6224,12 @@ and `/static/app.css`), applied to the new name, so the two read as one family.
 
 - **The wordmark** (2026-11-25, the owner picked direction D in lowercase, "Lowercase webuy.ad", from
   `tools/brand/logo-d-2026-11-23.html`; the Inter Tight "WeBuy.AD" before it was called bad): the mint
-  tag, then `webuy` and `.ad` in Inter Tight 800, -0.045em, the tag and `.ad` in the mint (#2fd58f;
-  #0e9f6a on light, `--mark`). The tag is `assets/brand/tag.svg`, its viewBox cropped to the rotated tag's own ink, drawn as a
+  tag, then `webuy` and `.ad` in Inter Tight 750, -0.035em, the tag and `.ad` in the mint (#2fd58f;
+  #0e9f6a on light, `--mark`). The weight and the tracking are Reselling.US's own (its live
+  `static/app.css` `.wordmark`, read 2026-12-05; the owner: "letter spacing in logo is off?", "match
+  reselling US?"); 800 at -0.045em had crowded b, u and y. The wide wordmark picture takes -0.04em at
+  display size, as Reselling.US's does. `.ad` sits -0.03em in (the icon's SVG -1.1 of 20), so the y and
+  the period keep the word's rhythm: the face leaves room round its period. The tag is `assets/brand/tag.svg`, its viewBox cropped to the rotated tag's own ink, drawn as a
   CSS mask .91em by .83em with .12em after it (a margin, not a flex gap, which would split `webuy` from
   `.ad`). The owner, of .28em on the 24-unit square: "in line closer?". Pages draw it
   from `pages.css` `.brand::before`; the studio from `styles.css` `.logo .logo-mark` in the family skin.
