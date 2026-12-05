@@ -5238,7 +5238,8 @@ Done (`claude/stoic-hawking-7rl2mv`):
 - Checks: `scripts/place_photos_check.mjs` (new, offline: 47), `build_full_grounds.mjs --check`,
   `full_ad_check`, `full_colour_check` pass. `full_type_check` reports `motion/full-voices.js` measured
   differently in this container (fonts; nothing here touches type) and `video_photo_check` needs
-  `puppeteer-core`, which is not installed here. Seen in Chromium: sign-up → gallery → save →
+  `puppeteer-core`, which is not installed here. `full_style_check` crashes its browser tab at the same step
+  (its 600-seed tally) on this branch and on the commit before it, so in this container, not from this work. Seen in Chromium: sign-up → gallery → save →
   the ad's ground; a move LA → Seattle → LA.
 
 Open:
