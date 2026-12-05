@@ -134,6 +134,13 @@ export async function findPlacePhotos(place, opts = {}) {
     }));
     await pause(300);
   }
+  // a search Commons turned away (busy: 429) is asked once more, two at a time, after a pause
+  const failed = results.map((r, n) => (r ? -1 : n)).filter((n) => n >= 0);
+  if (failed.length) await pause(1000);
+  for (let i = 0; i < failed.length; i += 2) {
+    await Promise.all(failed.slice(i, i + 2).map(async (n) => { try { results[n] = await fetchJson(jobs[n].url); } catch (e) { /* left out */ } }));
+    await pause(400);
+  }
   const seen = new Set(), tiers = [[], [], []];
   jobs.forEach((j, n) => {
     const pages = Object.values((results[n] && results[n].query && results[n].query.pages) || {}).sort((a, b) => (a.index || 0) - (b.index || 0));
