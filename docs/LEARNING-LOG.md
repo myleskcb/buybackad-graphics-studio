@@ -7086,7 +7086,7 @@ Found:
 RESUME HERE: OPEN-ITEMS §CI 1, when the owner says the panel is done (§BZ 1 for the grounds).
 
 
-## 2026-12-05 — the latest ad style: relevant grounds, a town's photos shared, two more stacks (DESIGN-LAW 189 continued, 190; OPEN-ITEMS CM)
+## 2026-12-05 — the latest ad style: relevant grounds, a town's photos shared, two more stacks (DESIGN-LAW 189 continued, 190; OPEN-ITEMS CN)
 
 Asked: work on the latest ad style, add more variety, make sure background images are relevant; then a town's
 photos searched when someone enters it, approved on a page, kept in the library for the next shop there.
@@ -7103,5 +7103,5 @@ Found:
   - New layout choices added to a weighted table move every seed's other draws; drawn on a stream of their own,
     only the seeds that take a new order change.
 
-RESUME HERE: OPEN-ITEMS §CM 1 (photographs for phones, watches and cameras: a download to approve) and §CM 2
+RESUME HERE: OPEN-ITEMS §CN 1 (photographs for phones, watches and cameras: a download to approve) and §CN 2
 (redraw the stills before this goes live).

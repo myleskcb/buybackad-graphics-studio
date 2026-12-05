@@ -7894,6 +7894,15 @@ to say *this shop is yours, here*; one the viewer cannot name says nothing.
 - A photograph's file and preview are served from the site (`/api/place-photos/file|thumb/<id>.jpg`), never
   hot-linked: Commons turns away a browser that asks for many at once (its robot policy), and a canvas reads
   only what it may.
+- **A landmark is photographed where it stands, and is the thing itself** (added the same day, from the
+  contact sheets of the twenty metros). A page's own coordinates are read: a landmark more than three metro
+  radii (60 miles at least) from its metro, or a town's photograph more than 60 miles from the town, is
+  somewhere else (the "Vizcaya" search had found a building in Spain). Refused outright, not scored down: a
+  shop's or a brand's sign (a town's welcome sign stays), neon, a plaque or marker, a building survey (HABS,
+  HAER, HALS) or an archive's plan, a library's scan of an old print, a government's press photograph, and
+  wreckage, disaster or damage. A picture of only water or sky counts −4, so South Beach is not the sea.
+  People who are not named in the title still get through; the contact sheet and the customer's own untick
+  are what catch them.
 
 ## 189, continued (2026-12-05): a town's photographs are the town's library, shared by every shop in it
 
@@ -7947,7 +7956,7 @@ as suiting every line.
   a line's ads. The rest go to the painted kinds, which are the line's own (rules 161, 163).
 - Measured after: no ad on a photograph of somewhere else in 14,400 draws and 1,338 recipe draws; phones,
   tablets, watches and cameras with no area stand on painted grounds until the library holds photographs of their
-  own world (the shop's own, or free-licence ones read by eye: OPEN-ITEMS §CM).
+  own world (the shop's own, or free-licence ones read by eye: OPEN-ITEMS §CN).
 - **Two more orders** (`full_order`, `ORDER_ADDED`, on a stream of their own so a seed's other choices do not
   move): a **poster**, the product at the top over the claim, the headline and the number; a **masthead**, the
   towns and website opening the ad over the claim (with no footer it is the classic stack). Each is a fifth of the

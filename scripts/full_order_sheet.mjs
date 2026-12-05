@@ -60,8 +60,12 @@ const got = await page.evaluate(async ({ LINES, ORDERS, ASPECT }) => {
   return { rows, sheet: sheet.toDataURL('image/jpeg', .86) };
 }, { LINES, ORDERS, ASPECT });
 writeFileSync(OUT + 'full-order-sheet.jpg', Buffer.from(got.sheet.split(',')[1], 'base64'));
+/* a small product is said to the customer, not failed, as full_ad_check counts it (a models line two rows long
+   costs a square's product some height); anything else fails */
+const soft = /^product \d+% of the height$/;
 let bad = 0;
 for (const r of got.rows) {
+  r.why = r.why.filter(w => !soft.test(w) || (console.log('note ' + r.key.padEnd(9) + r.order.padEnd(12) + w), false));
   const broke = r.why.length || r.failed.length;
   if (broke) bad++;
   console.log((broke ? 'FAIL ' : 'ok   ') + r.key.padEnd(9) + r.order.padEnd(12) + r.drawn + (broke ? '  ' + [...r.why, ...r.failed].join('; ') : ''));
