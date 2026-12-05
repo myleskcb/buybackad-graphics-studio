@@ -48,6 +48,7 @@ const sea = scorePage(page('Gfp-florida-miami-blue-green-water.jpg', { cats: ['S
 ok(sea && sea.score < 5, 'a picture of only water is not taken as the landmark it was filed under');
 ok(scorePage(page('Christ Church (NYPL b11707571-G90F324 015F).tiff', { mime: 'image/tiff', artist: 'Scan by NYPL' }), {}) === null, 'a library\'s scan of an old print is refused');
 ok(scorePage(page('Mission Inn City Landmark Plaque.jpg'), {}) === null, 'a landmark\'s plaque is refused');
+ok(scorePage(page('LARIMER SQUARE - Larimer Street, Denver, CO HABS COLO,16-DENV,18-1.tif', { mime: 'image/tiff' }), {}) === null, 'a building survey\'s black-and-white record is refused');
 ok(subjectOf('File:Santa Monica Pier 3.jpg') === subjectOf('File:Santa Monica Pier (2019).jpg'), 'two photographs of one pier are one subject');
 ok(commonsUrl(pier.thumb).startsWith('https://upload.wikimedia.org/') && !pier.thumb.includes('?'), 'a thumbnail is served from upload.wikimedia.org, without the tracking query');
 ok(/\/1920px-/.test(thumbAt(pier.thumb, 1900)) && /\/lossy-page1-1920px-/.test(thumbAt('https://upload.wikimedia.org/x/a.tif/lossy-page1-500px-a.tif.jpg', 1920)), 'thumbAt asks for a standard width (a TIFF\'s page too)');
