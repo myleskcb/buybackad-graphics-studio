@@ -74,6 +74,10 @@ WordArt. Past **40° of hue travel** it is flattened to its dominant stop.
 A gradient from a neutral into a colour (white into gold) is left alone. That
 is the money-word treatment, not a rainbow.
 
+> Superseded in part (rule 191, 2026-12-05): what read as WordArt was hue travelled in sRGB and the wrong way
+> round, not hue travel itself. A gradient sampled in OKLCH along a clean route (colour-science.js `ramp`) may
+> travel hue on a ground, a plate or a movement look's lettering; a seed's one money word still does not.
+
 (2026-09-27: this holds for one money word. A cohesive sweep repeated on every
 selling line, carried by a rim, is the owner's pick and may travel hue: the
 street, gradient and pair tagline styles, rule 83.)
@@ -7860,3 +7864,68 @@ times its red in linear light, and half a stop low, so on a bright ground it rea
   `.render/camry-before-after.png` (not in git), for the owner.
 - Only a photograph that reads wrong is listed. A shop's own photograph, or one already in good
   light, is never run through it.
+
+## 191. Colour travels in OKLCH, the clean way round; famous styles are looks of their own, held for the owner's pick
+
+Added 2026-12-05. The owner: "learn more color theory, good color matches, good contrasts.. good rainbows?
+irredescent? multi gradients", then "more styles.. like cartoon lettering/theme ... pop styling...
+minimal... show us new ways to re invent the themes or really create some style", "these are designer
+styled", "avant garde.. neo expressionist.. what else? comic styles the 80s dot patterns? what other
+famous styles could we apply to our themes..", "recognizable". The colour study is docs/COLOR-THEORY.md
+("Gradients that travel..."); the catalogue of styles is docs/STYLE-MOVEMENTS.md.
+
+**Colour (`motion/colour-science.js`, pure, shared by painters, audits and Node).**
+
+1. **A gradient that crosses hues is sampled in OKLCH** (24-48 stops, so the canvas's own sRGB blending
+   between neighbours cannot show), **by the clean route**: the shorter way round unless that passes
+   through the yellows and yellow-greens under L .72 (khaki, olive, brown), in which case the other way,
+   through red, magenta and violet (`safeTurn`). Navy to orange: sRGB's midpoint is brown `#854d1d`;
+   this route's is violet and rose.
+2. **Vividness is held as a share of what each hue can reach** (`vivid`), and **stops are spaced by
+   perceived distance** (`even`), so no band of a rainbow is wider than its neighbours and no middle goes
+   dull where the gamut narrows. No sample is ever muddy (rule 103's floors): a warm sample under its
+   floor is lifted until it is its colour.
+3. **Words on a travelling gradient: hold the value, move the hue** (`holdFor`): every stop at least APCA
+   Lc 60 from the ink. A warm stop that must deepen turns toward orange and red (`shadeShift`, the
+   painter's hue shift), never down into khaki.
+4. **APCA alongside WCAG.** WCAG 2's ratio still gates small print (rules 113, 138); for display type the
+   house also reads APCA Lc (90 any size, 75 body, 60 headline, 45 display over 36 px, 30 a shape), which
+   knows white on a mid orange reads as well as black on it (Lc 55 and 54; WCAG says 2.6 and 8.0).
+5. **Rainbows** are six kinds (vivid, even, pastel, neon for black, deep for white words, spectral), every
+   one with equal bands; **iridescence is thin-film interference** (`thinFilm`: Airy reflectance against
+   the CIE 1931 observer), redrawn in a lightness band a design can use, in Newton's order of colours:
+   soap, foil, pearl, oil on black, beetle (green, teal, blue, violet, magenta).
+6. **Fourteen named gradients** (`GRADIENTS`), each a path in OKLCH with the ink that reads on it; all
+   fourteen 0 muddy samples, widest step between 32 samples .036 (under two just-noticeable steps).
+7. **Vibration is a ground's, never the words'** (`vibrates`): two vivid hues far apart at one lightness
+   buzz where they meet. The psychedelic and Op Art grounds use it; their words sit on a plate.
+
+**Famous styles (`motion/movement-themes.js`, `movement-grounds.js`, `movement-lettering.js`).**
+
+8. **A movement is drawn from its public grammar** (its palette, its kind of lettering, its kind of
+   ground, its layout habit), never from one artist's work, a named painting, a brand's identity or a
+   game's art (rule 159). Seventeen looks in two families: *Art movements* (Comic book, Memphis 80s,
+   Bauhaus, Constructivist, De Stijl, Art Deco, Op Art, Psychedelic 60s, Neo-expressionist, Punk zine,
+   Risograph) and *Designer* (Cartoon bubble, Neo-brutal, Tonal minimal, Iridescent, Prism gradient,
+   Rainbow pop). Each is a theme in the shape of themes.js: palettes, a ground, faces, a lettering, the
+   number, motion, sound and copy in English and Spanish.
+9. **Seventeen grounds and eleven letterings** are painted for them: Ben-Day screens and a comic panel,
+   Memphis confetti, Bauhaus primaries, a Constructivist wedge, a De Stijl grid, an Art Deco fan, Op Art
+   rings, a psychedelic spiral, neo-expressionist brushwork, a zine's photocopy, a riso overprint, a
+   cartoon sky, neo-brutal blocks, a tonal field, a thin-film foil, a designer gradient with grain,
+   rainbow arcs; comic, cartoon, brutal, riso, scrawl, iridescent, rainbow, rainbow stack, deco, ransom
+   and psychedelic rings. A painter draws on layers of its own and lays them down whole: a brush's bristle
+   streaks cut from the ground left it see-through, and the pre-flight read the delivered picture as
+   different from it at the edges.
+10. **None of it is in any shuffle until the owner approves it, look by look** (`MOVEMENT_REVIEW` in
+    movement-themes.js). The palettes are always known (a look saved with one draws); an approved look
+    joins `VIBES` and its ground `OPTIONS.background`. Until then the option lists are exactly main's (91
+    vibes, 114 grounds, 124 palettes, 25 letterings), so every look number draws what it drew before.
+    The owner picks on the "Style Movements" artifact (https://claude.ai/artifact/2gk9LdsyfJMNoACecie7cS,
+    collection `picks`, one document per look: `pick` keep | maybe | drop, `note`).
+
+Checked: `scripts/movement_looks_sheet.mjs` draws every look on each of its palettes as a full ad at 1080
+and reads each through `fullPreflight`: 32 of 32 pass (the neo-expressionist ad failed `edge` until its
+brush strokes were painted on their own layers), plus the colour study (`.render/movements/colour.png`).
+Read by eye as well: the pearl iridescent ad's thin chrome lettering passed the pre-flight and washed out
+on the foil, so the look wears the iridescent lettering in a heavier face.

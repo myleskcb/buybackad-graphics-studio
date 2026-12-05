@@ -14,6 +14,7 @@
 // of what it draws toward the frame's edges and corners, and leaves its middle calm, where the words
 // and the product stand; the full ad evens the ground under a small line where it must (rule 158).
 import { canvas, rgba, mix, lum, noiseTile } from "./engine.js";
+import { movementGround } from "./movement-grounds.js";
 
 const TAU = Math.PI * 2;
 const shade = (h, k) => mix(h, k < 0 ? "#000000" : "#ffffff", Math.abs(k));
@@ -253,7 +254,7 @@ export function styleGround(kind, x, st, p, W, H, sc, r) {
       grain(x, W, H, r, 20, .22); return true;
     }
   }
-  return false;
+  return movementGround(kind, x, st, p, W, H, sc, r);   // the movements' grounds (rule 191)
 }
 
 /** A monstera leaf from (cx, cy) toward angle a, L long: a broad heart, its splits cut in, its midrib drawn. */

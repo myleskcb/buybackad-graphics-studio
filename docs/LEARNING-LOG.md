@@ -7085,3 +7085,38 @@ Found:
 
 RESUME HERE: OPEN-ITEMS §CI 1, when the owner says the panel is done (§BZ 1 for the grounds).
 
+
+## 2026-12-05 — colour that travels; famous styles as looks (DESIGN-LAW 191; OPEN-ITEMS CO; claude/color-theory-gradients-112f14)
+
+Studied:
+  OKLab/OKLCH gamut mapping (CSS Color 4's chroma reduction), interpolation routes round the hue wheel,
+  relative chroma, perceptual re-spacing; APCA 0.0.98G; thin-film interference (Airy reflectance) against the
+  CIE 1931 observer (Wyman, Sloan & Shirley's analytic fit); the hue shift painters use when shading; the public
+  grammar of 26 art and design movements (docs/STYLE-MOVEMENTS.md).
+
+Measured:
+  - sRGB navy→orange midpoint `#854d1d` (brown); OKLCH by the clean route passes violet and rose.
+  - Cusps: yellow L .97, green .87, orange .74, red .63, violet .55, blue .49 (why one-lightness rainbows are
+    dull or out of gamut).
+  - APCA white on `#ff7a00` Lc 55, black Lc 54 (WCAG 2.6 and 8.0).
+  - 14 named gradients: 0 muddy samples, widest step .036 at 32 samples.
+  - 32 movement ads (17 looks × their palettes) through fullPreflight: 32 pass.
+  - Main's option lists unchanged with the looks held back: 91 vibes, 114 grounds, 124 palettes, 25 letterings.
+
+Changed:
+  motion/colour-science.js, movement-themes.js, movement-grounds.js, movement-lettering.js (new); engine.js hands
+  unknown letterings to movementInk; style-grounds.js hands unknown grounds to movementGround; catalog.js merges
+  the movement palettes and, once approved, the looks. scripts/movement_looks_sheet.mjs. docs/COLOR-THEORY.md,
+  docs/STYLE-MOVEMENTS.md. The "Style Movements" artifact for the owner's picks.
+
+Rejected:
+  - A raw physical film for the iridescent presets: true in hue, but its grey and bronze bands read as dirt at
+    ad size. Each band keeps its hue and order and is lifted to 60% of the preset's strength or more.
+  - The beetle film at 560-900 nm, then 600-770: brown and khaki bands. Its second order (430 down to 325 nm,
+    n 1.56) runs green, teal, blue, violet, magenta, which is what a scarab shows.
+  - Chrome lettering on the pearl foil: passed the pre-flight, washed out by eye.
+  - Cutting a brush's bristles out of the ground canvas (destination-out): left the ground see-through, and the
+    pre-flight's edge check read the delivered picture as different from it.
+  - Rule 189 and 190: taken on claude/latest-ad-style-808147 the same week; this is 191.
+
+RESUME HERE: OPEN-ITEMS §CO 1: read the owner's picks from the Style Movements artifact and approve the Keeps.
