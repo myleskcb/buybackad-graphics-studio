@@ -69,7 +69,8 @@ ok(landmarkMetroAt(44.31, -69.78) === null, 'Augusta, Maine is in none');
 const answers = (u) => {
   const q = decodeURIComponent((u.match(/gsrsearch=([^&]+)/) || [, ''])[1]);
   const pages = [];
-  if (/Santa Monica Pier/.test(q)) pages.push(page('Santa Monica Pier from the beach.jpg', { id: 11 }), page('Aerial view of Santa Monica Pier.jpg', { id: 12, index: 2 }));
+  if (/Santa Monica Pier/.test(q)) pages.push(page('Santa Monica Pier from the beach.jpg', { id: 11, desc: 'Santa Monica, California' }), page('Aerial view of Santa Monica Pier.jpg', { id: 12, index: 2, desc: 'Santa Monica, California' }));
+  if (/Newport Harbor/.test(q)) pages.push(page('Newport Harbor Light.jpg', { id: 41, desc: 'Newport, Rhode Island' }), page('Newport Harbor from Balboa Island.jpg', { id: 42, desc: 'Newport Beach, California' }));
   if (/Griffith Observatory/.test(q)) pages.push(page('Griffith Observatory facade.jpg', { id: 21 }), page('Griffith Observatory at night.jpg', { id: 22, index: 2 }));
   if (/geosearch/.test(u)) pages.push(page('Los Angeles River bridge.jpg', { id: 31 }));
   if (/pageids=/.test(u)) { for (const id of u.match(/pageids=([^&]+)/)[1].split('|')) pages.push(page(id === '11' ? 'Santa Monica Pier from the beach.jpg' : id === '666' ? 'Some poster.jpg' : 'Griffith Observatory facade.jpg', { id: +id })); }
@@ -90,6 +91,9 @@ ok(found.photos.length && found.photos[0].landmark, 'the landmarks come first');
 ok(found.photos.findIndex((x) => x.id === '11') < found.photos.findIndex((x) => x.id === '12') || !found.photos.some((x) => x.id === '12'), 'the pier from the beach comes before the pier from the air');
 ok(!found.photos.some((x) => x.id === '12' && x.tier === 0 && x.score < 5), 'a landmark photograph that scores under 5 is not offered among the landmarks');
 ok(found.photos[0].ring === 1 && found.photos[0].miles <= 1, 'the pier in the customer\'s own town comes first, a mile away at most');
+const newport = await findPlacePhotos({ lat: 33.6, lon: -117.9, city: 'Newport Beach', state: 'CA' }, { limit: 100 });
+ok(newport.photos.some((x) => x.id === '42') && !newport.photos.some((x) => x.id === '41'), 'a local landmark\'s photograph from another state (Newport, Rhode Island) is refused');
+ok(scorePage(page('Marines at the Port of Long Beach.jpg', { artist: 'U.S. Marine Corps photo by Lance Cpl. A' }), {}) === null, 'a service photographer\'s picture (its people) is refused');
 const asked = async (where, limit) => { const urls = []; await findPlacePhotos(where, { limit, fetchJson: async (u) => { urls.push(decodeURIComponent(u)); return answers(u); } }); return urls; };
 let urls = await asked({ lat: 33.77, lon: -118.19, city: 'Long Beach', state: 'CA' }, 2);
 ok(urls.some((u) => /Queen Mary/.test(u)) && !urls.some((u) => /Griffith|Santa Monica Pier/.test(u)), 'from Long Beach the Queen Mary is searched, and the Griffith Observatory is not while the town has enough');

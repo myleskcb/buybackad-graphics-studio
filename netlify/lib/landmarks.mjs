@@ -89,7 +89,7 @@ export const LOCAL_LANDMARKS = [
   { q: '"Seal Beach Pier"', lat: 33.7372, lon: -118.1076 }, { q: '"Huntington Beach Pier"', lat: 33.6556, lon: -118.005 },
   { q: '"Main Street" "Huntington Beach"', lat: 33.659, lon: -118.0005 }, { q: '"Bolsa Chica"', lat: 33.69, lon: -118.04 },
   { q: '"Newport Beach Pier" OR "Newport Pier"', lat: 33.6072, lon: -117.93 }, { q: '"Balboa Pier"', lat: 33.5995, lon: -117.9005 },
-  { q: '"Balboa Island"', lat: 33.607, lon: -117.894 }, { q: '"Newport Harbor"', lat: 33.605, lon: -117.89 },
+  { q: '"Balboa Island"', lat: 33.607, lon: -117.894 }, { q: '"Newport Harbor" "Newport Beach"', lat: 33.605, lon: -117.89 },
   { q: '"Crystal Cove"', lat: 33.5735, lon: -117.84 }, { q: '"Laguna Beach" "Main Beach"', lat: 33.5425, lon: -117.7855 },
   { q: '"Heisler Park"', lat: 33.545, lon: -117.7905 }, { q: '"Dana Point Harbor"', lat: 33.46, lon: -117.698 },
   { q: '"San Clemente Pier"', lat: 33.419, lon: -117.6205 }, { q: '"Mission San Juan Capistrano"', lat: 33.502, lon: -117.6625 },
@@ -106,7 +106,7 @@ export const LOCAL_LANDMARKS = [
 ];
 /** The landmarks within LOCAL_MILES of a point, nearest first, each with its distance in miles. */
 export function localLandmarksAt(lat, lon) {
-  return LOCAL_LANDMARKS.map((l) => ({ ...l, miles: milesBetween(lat, lon, l.lat, l.lon) })).filter((l) => l.miles <= LOCAL_MILES).sort((a, b) => a.miles - b.miles);
+  return LOCAL_LANDMARKS.map((l) => ({ state: 'California|Calif\\.|CA', ...l, miles: milesBetween(lat, lon, l.lat, l.lon) })).filter((l) => l.miles <= LOCAL_MILES).sort((a, b) => a.miles - b.miles);
 }
 
 export const milesBetween = (a, b, c, d) => {

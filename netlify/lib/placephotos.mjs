@@ -34,7 +34,7 @@ const FREE = /^(public domain|pd\b|pd-|cc0|cc-zero|cc zero)/i;
    here rather than refused (an aerial of a pier can still be the pier; a museum's front can be a landmark) */
 const NEVER = /\b(reopening|press conference|speaks|speech|performance|performs|reading|portrait of|governor|mayor|senator|president|wedding|festival|marathon|courtroom|world trade center|twin towers|space needle|empire state building|hollywood sign|walk of fame|ground ?zero|infrared|map|maps|plan|diagram|logo|seal|flag|chart|drawing|painting|engraving|lithograph|illustration|postcard|poster|portrait|sculpture|statue|mural|disneyland|disney world|disney's|universal studios|cloud gate|exhibit|grave|cemetery|funeral|protest|parade|crowd|police|fire|burning|crash|accident|wreck|wreckage|disaster|fema|hurricane|flood|flooding|tornado|damage|damaged|dealey plaza|book depository|neon|homeless|demolition|construction site|interior|inside|scan|negative|stereograph|habs|haer|hals|dpla|scale indeterminable|plaque|plaques|historical marker|marker|stereo|stereoview|stereoscopic|glass plate|lantern slide|hdr|selfie|cosplay|in concert|game day|tailgate|tattoo|nude|beef)\b/i;
 // people in the title: a photograph of someone, not of the place (a caption that mentions passers-by is kept)
-const PEOPLE = /\b(woman|man|men|women|girl|boy|people|couple|family|kids|children|tourists?|crowds?|dancers?|performers?|musicians?|bodybuilders?|rangers?|hikers?|visitors?|volunteers?|students?|workers?|staff|audience|inspectors?|officials?)\b/i;
+const PEOPLE = /\b(woman|man|men|women|girl|boy|people|couple|family|kids|children|tourists?|crowds?|dancers?|performers?|musicians?|bodybuilders?|rangers?|hikers?|visitors?|volunteers?|students?|workers?|staff|audience|inspectors?|officials?|marines?|soldiers?|sailors?|troops|airmen|firefighters?|officers?)\b/i;
 const AERIAL = /\b(aerial|from above|drone|dji|satellite|overhead|bird'?s[- ]eye|helicopter|from the air|orthophoto|landsat|sentinel|iss0\d+|nasa)\b/i;
 // a survey's record (HABS, HAER), a detail or a shop's window: true, but not what anyone knows the place by
 const DULL = /\b(habs|haer|hals|details? view|details? of|facing (north|south|east|west)\w*|looking (north|south|east|west)\w*|perspective view|elevation|display|store ?front|shop window|parking lot|intersection|signage detail)\b/i;
@@ -89,6 +89,8 @@ export function scorePage(p, near = {}, from = {}) {
   if (NEVER.test(title) || NEVER.test(desc) || PEOPLE.test(title)) return null;
   if (SIGN.test(title) && !WELCOME.test(title)) return null;
   if (/\bscan(ned)? by\b|\bnypl\b/i.test(artist + ' ' + title)) return null;
+  // a service's own photographer (Lance Cpl., Petty Officer, Sgt.): its people and its equipment, not the place
+  if (/\b(lance cpl|cpl\.|sgt\.|sergeant|petty officer|airman|seaman|pfc|spc\.|ensign|lt\.|dvids)\b/i.test(artist + ' ' + desc)) return null;
   if (/\b(government of|office of the governor|press office)\b/i.test(artist) || /\b(legalization|bill signing|ceremony|announcement|press)\b/i.test(title)) return null;   // a government's press photo   // an old print's scan (a library's stereo card)
   const at = (p.coordinates || [])[0];
   if (at && typeof near.lat === 'number' && near.reach && milesBetween(near.lat, near.lon, +at.lat, +at.lon) > near.reach) return null;
@@ -220,6 +222,9 @@ export async function findPlacePhotos(place, opts = {}) {
           : j.tier === 0 && M ? { city, lat: M.lat, lon: M.lon, reach: Math.max(M.r * 3, 60) } : { city, lat, lon, reach: 60 + (ring >= 3 ? 30 : 0) };
         const s = scorePage(p, near, { landmark: j.landmark });
         if (!s || s.score < (j.tier === 0 ? 5 : 2.5) || (j.tier === 0 && !s.why.includes('known landmark'))) continue;
+        // a local landmark's photograph that says nowhere where it was taken must name its state (Newport Harbor
+        // is also in Rhode Island)
+        if (j.point && !s.at && j.point.state && !new RegExp('\\b(' + j.point.state + ')\\b', 'i').test(p.title + ' ' + s.desc + ' ' + (p.categories || []).map((c) => c.title).join(' '))) continue;
         // how far from the customer: where it was taken, or where its landmark stands (a metro's centre is no
         // landmark's place: the Griffith Observatory is not 13 miles from Long Beach because Los Angeles' centre is)
         const from = s.at || j.point || null;
