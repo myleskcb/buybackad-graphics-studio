@@ -491,9 +491,6 @@ function photoSuits(m, pairKey) {
    vehicle or a phone. A photograph of goods stands behind an ad only when they are the ad's own: the
    same make and model of a vehicle or a phone, the same kind of goods otherwise (never a MacBook
    behind an iPhone, a gold coin behind silver flatware, a Ford behind a RAM). A scene goes with any. */
-/* the metros the library holds photographs of (spec/full-grounds.json places): a photograph tagged with one of
-   them is that city's, and stands only behind its ads (groundFor's here) */
-const METROS_HELD = new Set(Object.keys(GROUND_PLACES));
 /* how many photographs a pool holds before a seed draws one as often as the table's share says (groundFor) */
 const PHOTO_VARIETY = 4;
 const GROUND_KIND = { ipad: ["ipad"], mac: ["mac"], watch: ["watch"], smartwatch: ["watch"], headphones: ["headphones"], headset: ["headphones"], earbuds: ["earbuds"], speaker: ["speaker"],
@@ -556,10 +553,14 @@ export function groundFor(subject, seed, pairKey, product, lean = null, place = 
   /* and no photograph of somewhere else that can be told (the Golden Gate behind a New York ad): ground-tags' where.
      RELEVANT, OR NOT AT ALL (2026-12-05; the owner: "make sure background images are relevant", "location based
      backgrounds only"): a photograph of one of the metros the library holds stands only behind that metro's ads,
-     never behind an ad that names no area or another (the Golden Gate behind every line's ad with no area); one
-     of a place that is no metro (a coast road, an Alaska highway) only where the ad names no metro; and a scene
-     only behind the lines ground-tags says it suits (a gaming desk behind a console, never behind an iPhone). */
-  const here = src => { const w = GROUND_PHOTOS[src].where; return !w || w === place || (!METROS_HELD.has(w) && !place); };
+     never behind an ad that names no area or another (the Golden Gate behind every line's ad with no area); and a
+     scene only behind the lines ground-tags says it suits (a gaming desk behind a console, never behind an iPhone).
+     A PLACE ONLY FOR ITS PLACE (2026-12-06, the backgrounds audit; the owner: "my auto post iphones LA ... is posting
+     bad background posts still today"): one of a place that is no metro (Big Sur's coast road, an Alaska highway,
+     Lake Tahoe) had stood behind every ad that named no metro, a car ad in Missoula on Alaska and a recipe on Lake
+     Tahoe. A place photograph is a claim of being local (rule 183); no ad's area is one of those places, so none
+     is drawn. A photograph tagged with a metro stands only behind that metro's ads. */
+  const here = src => { const w = GROUND_PHOTOS[src].where; return !w || w === place; };
   const lineSuits = src => { const sv = GROUND_PHOTOS[src].suits; return !sv || !cat || sv.includes(cat); };
   /* an ad that shows no product (productFor: bare) never stands on a photograph (2026-11-19; the owner, of the
      VR headset ad: "clearly wasn't audited or ever rebuilt"): with nothing in front of it, a room or a desk is

@@ -87,7 +87,26 @@ const lineCat = Object.fromEntries(subjects.map(s => [s.key, s.cat]));
 const TAGS = existsSync(ROOT + 'spec/ground-tags.json') ? JSON.parse(readFileSync(ROOT + 'spec/ground-tags.json', 'utf8')).tags : {};
 const TAG_KEYS = ['shows', 'subject', 'make', 'model', 'vehicle', 'floor', 'never', 'cuts', 'where', 'suits'];
 const dim = m => m.L < spec.limits.minL || m.dark > spec.limits.maxDark;
-const photos = Object.fromEntries([...pooled, ...carded].filter(f => spec.photos[f] && !spec.photos[f].error).map(f => {
+/* FREE LICENCE, OR NOT DRAWN (2026-12-06; the owner's rule since 2026-11-21, DESIGN-LAW 161 and 170: a photograph
+   behind a paid ad is public domain or CC0 and needs no credit). The table had kept credited bg-web and bg-offer
+   photographs (a CC BY-SA coin album, a gold display, a gaming room; the cards' own AirPods and Ray-Ban shots) in
+   the pools and as recipes' hints, so an ad could stand on one. A photograph's licence is its folder's
+   ATTRIBUTION.json; the studio's own drawings and renders (assets/bg, assets/scenes, assets/showcase/bg) are the
+   house's. Only a free one, never retired (ground-tags never), reaches GROUND_PHOTOS, and the pools and places
+   the site reads hold only those; --check fails a pool or place that still names another. */
+const HOUSE = /^assets\/(bg|scenes|showcase\/bg)\//;
+const LICENCES = {};
+for (const dir of ['bg-free', 'bg-web', 'bg-offer']) {
+  let A; try { A = JSON.parse(readFileSync(`${ROOT}assets/${dir}/ATTRIBUTION.json`, 'utf8')); } catch (e) { continue; }
+  for (const r of Array.isArray(A) ? A : Object.values(A.items || A)) {
+    if (!r || !r.file) continue;
+    LICENCES[`assets/${dir}/${r.file}`] = r.license ? String(r.license) : r.from && HOUSE.test(r.from) ? 'house' : '';
+  }
+}
+const licenceOf = f => HOUSE.test(f) ? 'house' : LICENCES[f] || '';
+const FREE = /^(house|cc0|public domain)$/i;
+const drawable = f => FREE.test(licenceOf(f)) && !(TAGS[f] && TAGS[f].never);
+const photos = Object.fromEntries([...pooled, ...carded].filter(f => spec.photos[f] && !spec.photos[f].error && drawable(f)).map(f => {
   const m = spec.photos[f], t = TAGS[f] || {}, card = !pooled.includes(f);
   return [f, { focus: m.focus || [.5, .5], L: m.L, hue: m.hue, C: m.C, w: m.w, h: m.h, ...Object.fromEntries(TAG_KEYS.filter(k => t[k] != null && t[k] !== '').map(k => [k, t[k]])), ...(card ? { card: true } : {}), ...(card && dim(m) ? { dim: true } : {}) }];
 }));
@@ -101,8 +120,8 @@ export const GROUND_HOUSE = ${JSON.stringify(spec.house)};
 export const GROUND_SCENES = ${JSON.stringify(spec.scenes)};
 export const GROUND_GRADIENTS = ${JSON.stringify(spec.gradients || [])};
 export const GROUND_PATTERNS = ${JSON.stringify(spec.patterns || [])};
-export const GROUND_POOLS = ${JSON.stringify(spec.pools)};
-export const GROUND_PLACES = ${JSON.stringify(spec.places || {})};
+export const GROUND_POOLS = ${JSON.stringify(Object.fromEntries(Object.entries(spec.pools).map(([k, L]) => [k, L.filter(f => photos[f])])))};
+export const GROUND_PLACES = ${JSON.stringify(Object.fromEntries(Object.entries(spec.places || {}).map(([k, L]) => [k, L.filter(f => photos[f])])))};
 export const GROUND_LINE_PATTERNS = ${JSON.stringify(spec.line_patterns || {})};
 export const GROUND_LINE_CAT = ${JSON.stringify(lineCat)};
 export const GROUND_PAINTED = ${JSON.stringify(PAINTED)};
@@ -128,6 +147,8 @@ if (process.argv.includes('--check')) {
     else if (!m || m.L == null) bad.push(`${f}: not measured (run --measure)`);
     else if (m.L < spec.limits.minL || m.dark > spec.limits.maxDark) bad.push(`${f}: too dark (L ${m.L}, ${Math.round(m.dark * 100)}% near black)`);
     if (!credited(f)) bad.push(`${f}: no credit in its folder's ATTRIBUTION.json`);
+    else if (!FREE.test(licenceOf(f))) bad.push(`${f}: pooled, but its licence is ${licenceOf(f) || 'unknown'}: a paid ad stands only on public domain, CC0 or the house's own (rules 161, 170)`);
+    if (TAGS[f] && TAGS[f].never) bad.push(`${f}: pooled, but retired in spec/ground-tags.json (${String(TAGS[f].never).slice(0, 80)})`);
   }
   // every gradient and pattern the table names is one the engine paints (motion/decor.js PAIR_GRADIENTS, FULL_PATTERNS)
   const decor = readFileSync(ROOT + 'motion/decor.js', 'utf8'), listed = name => JSON.parse((new RegExp(`export const ${name} = (\\[[^\\]]*\\])`).exec(decor) || [, '[]'])[1].replace(/\s+/g, ' '));

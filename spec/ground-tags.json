@@ -1,6 +1,6 @@
 {
  "_doc": "What each ground photograph shows, read by eye on contact sheets (2026-11-18), so the ground and the product line up (the owner: \"ideally bg and assets line up\"; DESIGN-LAW 145). shows: 'scene' (a world the product stands in: a landscape, a desk, a field, a texture; suits: the categories it fits) or 'product' (it shows goods itself: subject is the line or kind it shows, make and model where it is a vehicle or a phone, vehicle: pickup or van). floor: where a surface the product can stand on meets the eye, 0 to 1 of the photograph's height; FullAd frames a scene so this line is the foot of the product band. never: a reason the photograph is not used at all. The full ad's pools (scripts/build_full_grounds.mjs) and the recipes (scripts/build_recipes.mjs) read this table; each --check fails a ground it does not tag. A car photograph may list cuts: the cut-outs that are that very car (a model name can span generations or bodies: an E46 and a G80 M3, a Transit Connect and a Courier); only those stand on it. where: the place a photograph shows, where it can be told (a metro of motion/metros.js, or another place): an ad whose area is in a metro stands on no photograph of somewhere else (rule 161).",
- "version": "2026-11-18",
+ "version": "2026-12-06",
  "tags": {
   "assets/bg-offer/apple-macbook-air-m2-1.jpg": {
    "shows": "product",
@@ -1300,7 +1300,8 @@
   },
   "assets/bg-free/geo-los-angeles-1.jpg": {
    "shows": "scene",
-   "where": "los-angeles"
+   "where": "los-angeles",
+   "never": "haze from the Griffith Observatory terrace, the city a grey band under people at the rail: no one names it in the square crop (2026-12-06, the backgrounds audit; rule 183)"
   },
   "assets/bg-free/geo-los-angeles-2.jpg": {
    "shows": "scene",
@@ -1604,7 +1605,8 @@
   },
   "assets/bg-free/geo-chicago-10.jpg": {
    "shows": "scene",
-   "where": "chicago"
+   "where": "chicago",
+   "never": "a lakefront path under generic towers: a park trail, not Chicago at a glance (2026-12-06, the backgrounds audit; rule 183)"
   },
   "assets/bg-free/geo-atlanta-8.jpg": {
    "shows": "scene",
@@ -1644,7 +1646,8 @@
   },
   "assets/bg-free/geo-phoenix-8.jpg": {
    "shows": "scene",
-   "where": "phoenix"
+   "where": "phoenix",
+   "never": "open Sonoran desert in Scottsdale: desert, not the city (2026-12-06, the backgrounds audit; rule 183)"
   },
   "assets/bg-free/geo-phoenix-9.jpg": {
    "shows": "scene",
@@ -1804,7 +1807,8 @@
   },
   "assets/bg-free/geo-los-angeles-29.jpg": {
    "shows": "scene",
-   "where": "los-angeles"
+   "where": "los-angeles",
+   "never": "Echo Park lake under a green scum, the palms and fountain small: reads as a neglected pond, not the city (2026-12-06, the backgrounds audit; rule 183)"
   },
   "assets/bg-free/geo-new-york-12.jpg": {
    "shows": "scene",
@@ -1952,7 +1956,8 @@
   },
   "assets/bg-free/geo-san-francisco-16.jpg": {
    "shows": "scene",
-   "where": "san-francisco"
+   "where": "san-francisco",
+   "never": "a palm silhouette under a sunset (NOAA's library, the place unnamed): nothing says San Francisco (2026-12-06, the backgrounds audit; rule 183)"
   },
   "assets/bg-free/geo-san-francisco-18.jpg": {
    "shows": "scene",
@@ -2044,7 +2049,8 @@
   },
   "assets/bg-free/geo-los-angeles-31.jpg": {
    "shows": "scene",
-   "where": "los-angeles"
+   "where": "los-angeles",
+   "never": "a wide empty beach under sky (Venice from the sand): a horizon sliver any coast could be (2026-12-06, the backgrounds audit; rule 183)"
   },
   "assets/bg-free/geo-los-angeles-33.jpg": {
    "shows": "scene",
