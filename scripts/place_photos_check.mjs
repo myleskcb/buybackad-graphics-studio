@@ -54,6 +54,8 @@ ok(scorePage(page('Hole-in-the-Rock 2021.jpg', { cats: ['People at Papago Park']
 const watched = scorePage(page('Hole-in-the-Rock sunset.jpg', { desc: 'Visitors watch the sunset from the rock' }), {}), empty = scorePage(page('Hole-in-the-Rock sunset.jpg', { desc: 'The rock at sunset' }), {});
 ok(watched && empty && watched.score < empty.score, 'people named in the description score it down');
 ok(scorePage(page('Seattle from Kerry Park.jpg', { cats: ['Space Needle'] }), {}) === null && scorePage(page('Disney Concert Hall by Carol Highsmith.jpg'), {}) === null, 'a photograph about a trademarked building is refused');
+const duck = scorePage(page('027 - AMERICAN WIGEON (1-30-13) encanto park, phoenix.jpg'), { city: 'Phoenix' }, { landmark: '"Encanto Park"' });
+ok(duck && duck.why.includes('an animal') && duck.score < 5, 'a bird filed under the park it was seen in is not taken as the park');
 ok(subjectOf('File:Santa Monica Pier 3.jpg') === subjectOf('File:Santa Monica Pier (2019).jpg'), 'two photographs of one pier are one subject');
 ok(commonsUrl(pier.thumb).startsWith('https://upload.wikimedia.org/') && !pier.thumb.includes('?'), 'a thumbnail is served from upload.wikimedia.org, without the tracking query');
 ok(/\/1920px-/.test(thumbAt(pier.thumb, 1900)) && /\/lossy-page1-1920px-/.test(thumbAt('https://upload.wikimedia.org/x/a.tif/lossy-page1-500px-a.tif.jpg', 1920)), 'thumbAt asks for a standard width (a TIFF\'s page too)');

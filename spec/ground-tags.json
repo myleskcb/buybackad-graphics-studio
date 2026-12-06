@@ -2037,6 +2037,46 @@
   "assets/bg-free/geo-los-angeles-33.jpg": {
    "shows": "scene",
    "where": "los-angeles"
+  },
+  "assets/bg-free/geo-new-york-18.jpg": {
+   "shows": "scene",
+   "where": "new-york"
+  },
+  "assets/bg-free/geo-new-york-19.jpg": {
+   "shows": "scene",
+   "where": "new-york"
+  },
+  "assets/bg-free/geo-miami-16.jpg": {
+   "shows": "scene",
+   "where": "miami"
+  },
+  "assets/bg-free/geo-miami-17.jpg": {
+   "shows": "scene",
+   "where": "miami"
+  },
+  "assets/bg-free/geo-miami-18.jpg": {
+   "shows": "scene",
+   "where": "miami"
+  },
+  "assets/bg-free/geo-miami-20.jpg": {
+   "shows": "scene",
+   "where": "miami"
+  },
+  "assets/bg-free/geo-phoenix-16.jpg": {
+   "shows": "scene",
+   "where": "phoenix"
+  },
+  "assets/bg-free/geo-seattle-19.jpg": {
+   "shows": "scene",
+   "where": "seattle"
+  },
+  "assets/bg-free/geo-orlando-18.jpg": {
+   "shows": "scene",
+   "where": "orlando"
+  },
+  "assets/bg-free/geo-orlando-21.jpg": {
+   "shows": "scene",
+   "where": "orlando"
   }
  }
 }

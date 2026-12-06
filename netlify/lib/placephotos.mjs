@@ -47,6 +47,8 @@ const PEOPLE_CAT = /^Category:(.*\b(people|men|women|girls|boys|children|familie
 /* buildings and signs whose look is a registered mark: a photograph about one (its name in the title, the
    description or a category) is not the house's to sell with */
 const TRADEMARK = /\b(space needle|empire state building|hollywood sign|capitol records|walt disney concert hall|disney concert hall|chrysler building|transamerica pyramid|flatiron building)\b/i;
+/* a bird, a fish or a beast filed under the park it was seen in (Encanto Park's wigeons) */
+const ANIMAL = /\b(wigeon|ducks?|mallard|heron|egret|ibis|pelicans?|gulls?|birds?|owl|hawk|squirrels?|manatees?|alligators?|lizard|butterfl(y|ies)|insect|deer|coyote|rabbit|dog|cat)\b/i;
 const NIGHT = /\b(night|nighttime|at dusk|blue hour|fireworks|lights at)\b/i;
 const QUALITY = /^Category:(Quality images|Featured pictures on Wikimedia Commons|Valued images)/;
 
@@ -117,6 +119,7 @@ export function scorePage(p, near = {}, from = {}) {
   if (PLAIN.test(title.replace(/[-_]/g, ' ')) && !LANDMARK.test(title.replace(/[-_]/g, ' '))) add(-4, 'only water or sky');
   if (NIGHT.test(text)) add(-2.5, 'night');
   if (PEOPLE.test(desc)) add(-3, 'people (described)');
+  if (ANIMAL.test(title) || cats.some((c) => /^Category:(Anas|Ardea|Aves|Mammals|Birds|Animals)\b/.test(c))) add(-7, 'an animal');
   if (y && y >= 2010) add(.5, 'recent');
   return {
     id: String(p.pageid), title: p.title, page: ii.descriptionurl, license: lic, artist, year: y, w: ii.width, h: ii.height,
