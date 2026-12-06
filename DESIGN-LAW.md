@@ -7903,3 +7903,12 @@ to say *this shop is yours, here*; one the viewer cannot name says nothing.
   wreckage, disaster or damage. A picture of only water or sky counts −4, so South Beach is not the sea.
   People who are not named in the title still get through; the contact sheet and the customer's own untick
   are what catch them.
+- **A set per area** (2026-12-06). The photographs a customer keeps are kept for the area they chose them in,
+  one set per area, the last five areas (`places.mjs PLACE_AREAS`): moved from Long Beach to Seattle and back,
+  Long Beach's come back without asking again; in an area with none kept, the library's stand. A save
+  replaces only the set within 60 miles of it.
+- **Refused by what Commons files it under**, not only its title: a category of people ("People at Papago
+  Park", "Surfers in San Diego", "Crowds in …"), or one naming a building whose look is a registered mark (the
+  Space Needle, Capitol Records, the Disney Concert Hall, the Chrysler, Flatiron and Transamerica buildings).
+  People named in the description count −3. Those landmarks, Times Square's billboards and Hollywood
+  Boulevard's stars are no longer searched for.

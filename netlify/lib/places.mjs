@@ -4,8 +4,13 @@
 
    GET  /api/place-photos?lat=&lon=&city=&state=   the area's photographs to approve (placephotos.mjs), best
                                                    first; kept 30 days per area, so a town is searched once
-   GET  /api/place-photos/mine                     the ones this account approved, and the area they are for
-   POST /api/place-photos/save { area, photos }    the approved set (it replaces the last; [] clears it)
+   GET  /api/place-photos/mine?lat=&lon=           the ones this account approved for the area there (the
+                                                   latest set without lat and lon), and the area they are for
+   POST /api/place-photos/save { area, photos }    the approved set for that area (it replaces the one kept
+                                                   within 60 miles of it; [] clears it)
+
+   An account keeps one set per area, the last PLACE_AREAS of them: moved from Long Beach to Seattle and back,
+   its Long Beach photographs come back with it.
    GET  /api/place-photos/file/<id>.jpg            one photograph, 1920 pixels wide, from the site itself
    GET  /api/place-photos/thumb/<id>.jpg           its 500-pixel preview, for the gallery
 
@@ -18,8 +23,11 @@
    the page from the thumbnail as it is approved, as scripts/build_full_grounds.mjs --measure does for the
    library's, and kept with the photograph. */
 import { findPlacePhotos, scorePage, thumbAt, PLACE_UA, COMMONS_API } from './placephotos.mjs';
+import { milesBetween } from './landmarks.mjs';
 
-export const PLACE_MAX = 40;                 // photographs one account keeps
+export const PLACE_MAX = 40;                 // photographs one account keeps for one area
+export const PLACE_AREAS = 5;                // areas it keeps a set for (the oldest goes)
+const AREA_MILES = 60;                       // one set stands for the area within this of where it was kept
 const SUGGEST_DAYS = 30, SUGGEST_DAILY = 30; // a town's search is kept a month; an account asks 30 times a day at most
 const ID_RE = /^\d{1,12}$/;
 
@@ -44,8 +52,24 @@ const served = (id) => ({ file: 'place-photos/file/' + id + '.jpg', preview: 'pl
 /* what the page is told of a photograph: enough to show it, credit it and keep it */
 const shown = (s) => ({ id: s.id, title: text(String(s.title || '').replace(/^File:/, '').replace(/\.[a-z]+$/i, ''), 140), page: s.page, license: s.license,
   artist: text(s.artist, 120), w: s.w, h: s.h, thumb: s.thumb, landmark: s.landmark || '', ...served(s.id) });
-const placesOf = (user) => (user.places && Array.isArray(user.places.photos) ? user.places : { area: null, photos: [], at: 0 });
-const mine = (user) => { const P = placesOf(user); return { area: P.area || null, photos: P.photos.map((x) => ({ ...x, ...served(x.id) })), at: P.at || 0, max: PLACE_MAX }; };
+/* the account's sets, one per area, newest first (an account saved before 2026-12-06 has its one set in places) */
+const setsOf = (user) => {
+  const list = Array.isArray(user.placeSets) ? user.placeSets.filter((x) => x && Array.isArray(x.photos)) : [];
+  if (!list.length && user.places && Array.isArray(user.places.photos) && user.places.photos.length) list.push(user.places);
+  return list.slice().sort((a, b) => (b.at || 0) - (a.at || 0));
+};
+const where = (a) => (a && typeof a.lat === 'number' && typeof a.lon === 'number' ? a : null);
+const near = (a, b) => !!where(a) && !!where(b) && milesBetween(a.lat, a.lon, b.lat, b.lon) <= AREA_MILES;
+/* the set for an area: the nearest kept within 60 miles; with no area, the latest */
+const setFor = (user, at) => {
+  const sets = setsOf(user);
+  if (!where(at)) return sets[0] || null;
+  let best = null, bd = 1e9;
+  for (const x of sets) if (near(x.area, at)) { const d = milesBetween(x.area.lat, x.area.lon, at.lat, at.lon); if (d < bd) { bd = d; best = x; } }
+  return best;
+};
+const mine = (user, at) => { const P = setFor(user, at) || { area: null, photos: [], at: 0 };
+  return { area: P.area || null, photos: P.photos.map((x) => ({ ...x, ...served(x.id) })), at: P.at || 0, max: PLACE_MAX, areas: setsOf(user).length }; };
 /* a picture copied from Commons the first time it is asked for, then served from the store: the file (only
    one some account approved: ok:<id>, written at save) or the preview (one some search offered: cand:<id>) */
 async function copied(store, key, ids, width) {
@@ -88,7 +112,10 @@ export async function placePhotosRoute(req, url, p, env, deps) {
   const user = await deps.getUser(em);
   if (!user) return reply({ error: 'Account not found' }, 404);
 
-  if (p === '/place-photos/mine' && req.method === 'GET') return reply(mine(user));
+  // the area the page asks about (none sent: the latest set); Number(null) is 0, so an absent one is null here
+  const param = (k, lo, hi) => (url.searchParams.has(k) && url.searchParams.get(k) !== '' ? num(url.searchParams.get(k), lo, hi) : null);
+  const askedAt = { lat: param('lat', -90, 90), lon: param('lon', -180, 180) };
+  if (p === '/place-photos/mine' && req.method === 'GET') return reply(mine(user, askedAt));
 
   /* the area's photographs to approve */
   if (p === '/place-photos' && req.method === 'GET') {
@@ -98,7 +125,7 @@ export async function placePhotosRoute(req, url, p, env, deps) {
     const key = areaKey(lat, lon, city);
     const kept = await store.get(key, { type: 'json' }).catch(() => null);
     if (kept && kept.at > Date.now() - SUGGEST_DAYS * 864e5 && kept.photos && kept.photos.length) {
-      return reply({ metro: kept.metro, photos: kept.photos.map(shown), mine: mine(user), cached: true });
+      return reply({ metro: kept.metro, photos: kept.photos.map(shown), mine: mine(user, askedAt), cached: true });
     }
     if (!(await deps.count(em))) return reply({ error: 'That is enough searching for today; try again tomorrow' }, 429);
     let found;
@@ -108,7 +135,7 @@ export async function placePhotosRoute(req, url, p, env, deps) {
     if (found.photos.length >= 8) await store.setJSON(key, { at: Date.now(), metro: found.metro, photos: found.photos }).catch(() => {});
     // each one offered may have its preview served (the thumb route copies only what a search offered)
     await Promise.all(found.photos.map((x) => store.setJSON('cand:' + x.id, { thumb: x.thumb }).catch(() => {})));
-    return reply({ metro: found.metro, photos: found.photos.map(shown), mine: mine(user) });
+    return reply({ metro: found.metro, photos: found.photos.map(shown), mine: mine(user, askedAt) });
   }
 
   /* the approved set: each photograph checked again on Commons (one request for all), then kept */
@@ -119,7 +146,8 @@ export async function placePhotosRoute(req, url, p, env, deps) {
     const a = body.area || {};
     const area = { home: text(a.home, 80), zip: /^\d{5}$/.test(String(a.zip || '')) ? String(a.zip) : null, lat: num(a.lat, -90, 90), lon: num(a.lon, -180, 180) };
     const ids = [...new Set(list.map((x) => String(x && x.id || '')).filter((id) => ID_RE.test(id)))];
-    const had = new Map(placesOf(user).photos.map((x) => [x.id, x]));
+    // a photograph already kept for any area was checked then, and keeps its measure
+    const had = new Map(setsOf(user).flatMap((x) => x.photos).map((x) => [x.id, x]));
     const fresh = ids.filter((id) => !had.has(id));
     const checked = new Map();
     for (let i = 0; i < fresh.length; i += 25) {
@@ -139,9 +167,15 @@ export async function placePhotosRoute(req, url, p, env, deps) {
       photos.push({ ...keep, ...(measure.L != null ? measure : (had.get(id) || {})), thumb: base.thumb });
       if (!had.has(id)) await store.setJSON('ok:' + id, { thumb: base.thumb, at: Date.now() }).catch(() => {});
     }
-    user.places = { area: area.home ? area : (placesOf(user).area || null), photos, at: Date.now() };
+    // the set for this area replaces the one kept within 60 miles of it; an area named by neither its place
+    // nor a town (an old page) replaces the latest
+    const forArea = area.home && where(area) ? area : ((setsOf(user)[0] || {}).area || null);
+    const set = { area: forArea, photos, at: Date.now() };
+    const others = setsOf(user).filter((x) => (where(forArea) ? !near(x.area, forArea) : x !== setsOf(user)[0]));
+    user.placeSets = [set, ...others].filter((x) => x.photos.length || x === set).slice(0, PLACE_AREAS);
+    delete user.places;
     await deps.putUser(user);
-    return reply({ ...mine(user), refused: ids.length - photos.length });
+    return reply({ ...mine(user, forArea), refused: ids.length - photos.length });
   }
 
   return reply({ error: 'Not found' }, 404);

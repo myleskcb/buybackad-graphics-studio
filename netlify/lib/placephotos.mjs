@@ -43,6 +43,10 @@ const LANDMARK = /\b(skyline|downtown|pier|bridge|boardwalk|beach|sign|welcome|c
 const SIGN = /\bsigns?\b/i, WELCOME = /\b(welcome|entrance|city limits|gateway)\b/i;
 /* a picture of only water, sky or sand, which could be any coast (South Beach's "blue green water") */
 const PLAIN = /\b(horizon|water|waves?|ocean|sea|sky|skies|clouds?|sand|texture|background|sunset|sunrise)\b/i;
+const PEOPLE_CAT = /^Category:(.*\b(people|men|women|girls|boys|children|families|couples|crowds?|tourists|visitors|surfers|swimmers|sunbathers|cyclists|runners|skateboarders|musicians|performers|dancers|audiences?|spectators|portraits?|selfies|groups of|pedestrians)\b|Unidentified )/i;
+/* buildings and signs whose look is a registered mark: a photograph about one (its name in the title, the
+   description or a category) is not the house's to sell with */
+const TRADEMARK = /\b(space needle|empire state building|hollywood sign|capitol records|walt disney concert hall|disney concert hall|chrysler building|transamerica pyramid|flatiron building)\b/i;
 const NIGHT = /\b(night|nighttime|at dusk|blue hour|fireworks|lights at)\b/i;
 const QUALITY = /^Category:(Quality images|Featured pictures on Wikimedia Commons|Valued images)/;
 
@@ -89,6 +93,10 @@ export function scorePage(p, near = {}, from = {}) {
   if (y && y < 1990) return null;
   if (/\b1[89]\d\d\b/.test(title) && !/\b(199\d|20\d\d)\b/.test(title)) return null;
   const cats = (p.categories || []).map((c) => c.title);
+  // people the title does not name are often in the file's categories ("People at Papago Park", "Surfers in
+  // San Diego", "Crowds in Times Square") or its description ("visitors watch the sunset")
+  if (cats.some((c) => PEOPLE_CAT.test(c))) return null;
+  if (TRADEMARK.test(text) || cats.some((c) => TRADEMARK.test(c))) return null;
   let score = 0; const why = [];
   const add = (n, w) => { score += n; why.push(w); };
   // a known landmark's own photograph: its name in the title or the description, or one of its categories
@@ -108,6 +116,7 @@ export function scorePage(p, near = {}, from = {}) {
   if (DULL.test(text)) add(-4, 'survey or detail');
   if (PLAIN.test(title.replace(/[-_]/g, ' ')) && !LANDMARK.test(title.replace(/[-_]/g, ' '))) add(-4, 'only water or sky');
   if (NIGHT.test(text)) add(-2.5, 'night');
+  if (PEOPLE.test(desc)) add(-3, 'people (described)');
   if (y && y >= 2010) add(.5, 'recent');
   return {
     id: String(p.pageid), title: p.title, page: ii.descriptionurl, license: lic, artist, year: y, w: ii.width, h: ii.height,
