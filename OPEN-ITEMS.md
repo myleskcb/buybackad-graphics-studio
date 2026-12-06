@@ -5207,6 +5207,37 @@ Open:
   background; not on a real phone or in print. A printed proof of White and Linen would show whether the
   textures read on 16 pt stock.
 
+## CQ. 2026-12-05 — the logo on the ads and the videos, for Business (DESIGN-LAW 193)
+
+(CQ because §CM to §CP were taken on other branches when this landed.)
+
+The owner: "logo implementation into buying ads and videos as a feature for the top plan", with the colours "solid
+or gradient", "to match the color kit from the theme you choose", "check box use original colors", or "smart
+colors and shows 2-3 colors from your kit to show what matches".
+
+Done:
+- **`logo/onad.js`**: the badge, the three colourings, solid or gradient, the form, shared by Easy Mode's full ad
+  and the video maker (which wore no logo before: §CC "next steps").
+- **Business only**: `plans.mjs logoAds`, the breakdown's row and Business's bullet; `/export/check` and `/export`
+  refuse `logo: true` below Business (403 `logoAds`); both pages offer Business or the ad without the logo.
+- Checks: `logo_check.mjs` 153 passed (browser included), `build_pricing --check`, `plan_economics`.
+
+Open, the owner's call:
+- **Pro loses the badge on its downloads.** From 2026-11-24 any plan's full-ad download wore the logo; now only
+  Business's does. Pro keeps the logo files and the brand kit. If Pro should keep it, `logoAds: true` on Pro.
+- **The default colouring** is Smart match. The ad's colours were the only colouring before.
+
+Open, next steps:
+- **The classic photo templates** (Easy Mode's cards and the Advanced editor) still wear no logo. The editor could
+  take it as a layer, as it takes the QR code (`addQrLayer`), gated the same way; Easy Mode's cards would need a
+  place on each layout that the pre-flight measures.
+- **The video maker's gallery** draws a look's logo only once its badge has been drawn for that look's colours;
+  the look opened always waits for it.
+- The plan check is the page's word that its file wears the logo (as `kind: "video"` is): a visitor who edits the
+  page's code can leave it out. The previews are drawn in the browser, as every ad is.
+- Seen in Chromium at 1024 (Easy Mode and the video maker, demo mode); not on a phone, and not against the live
+  function.
+
 ## CM. 2026-12-05 — city photos people know, and the customer's own gallery (DESIGN-LAW 189)
 
 The owner: "these arial shots are looking hard to recognize / landmarks people know or famous photos relevant per

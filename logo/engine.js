@@ -54,14 +54,20 @@ const bw = g => contrast("#ffffff", g) >= contrast("#111214", g) ? "#ffffff" : "
  *  the words' colour), P a plate (a bar, a ribbon, a tag) that stands off the ground, Q the words on the
  *  plate (4.5:1), S the plate's fold (a shade of it), L the ground's own light tone. */
 export function paletteOf(key) {
-  const p = PAIR_OF[key] || PAIR_OF.navy_gold, c = p.colors, G = c.ground;
+  const p = PAIR_OF[key] || PAIR_OF.navy_gold;
+  return paletteFrom(p.colors, { key: p.key, name: p.name, look: p.look });
+}
+/** The same roles from any set of colours ({ ground, ink, accent, plate, plate_ink, light }: a house pair's, a
+ *  video look's, an ad's), held to the same contrasts (DESIGN-LAW 193: the logo on an ad in the ad's colours). */
+export function paletteFrom(c, meta = {}) {
+  const G = c.ground;
   const I = contrast(c.ink, G) >= 4.5 ? c.ink : bw(G);
   const A = contrast(c.accent, G) >= 3 ? c.accent : I;
   const P = contrast(c.plate, G) >= 2 ? c.plate : A;
   const Q = contrast(c.plate_ink, P) >= 4.5 ? c.plate_ink : bw(P);
   const S = mixHex(P, "#000000", lumOf(P) > .5 ? .3 : .38), T = mixHex(P, "#000000", .55);
   const L = c.light && contrast(c.light, G) < 2.2 ? c.light : mixHex(G, I, .14);
-  return { key: p.key, name: p.name, G, I, A, P, Q, S, T, L, dark: lumOf(G) < .18, look: p.look };
+  return { key: meta.key || "", name: meta.name || "", G, I, A, P, Q, S, T, L, dark: lumOf(G) < .18, look: meta.look || "" };
 }
 
 /* ---------- the words ---------- */
@@ -871,16 +877,21 @@ let UID = 0;
 /** One logo as an SVG document. mode: "colour" (with its ground unless bg is false), "transparent"
  *  (colour, no ground), "black" or "white" (one colour, the knock-outs cut through). pad: the margin round the
  *  artwork, of its larger side. */
-export function logoSvg(design, faces, { form = "primary", mode = "colour", bg = mode === "colour", pad = .08, mark = null } = {}) {
+export function logoSvg(design, faces, { form = "primary", mode = "colour", bg = mode === "colour", pad = .08, mark = null, palette = null } = {}) {
   const d = cleanDesign(design), c = ctxOf(d, faces), L = LAYOUTS[d.t] || LAYOUTS.seal;
+  // palette: the roles in other colours (paletteFrom; logo/onad.js), any of them a gradient ({ grad: [top, foot] })
+  if (palette) c.P = { ...c.P, ...palette };
   const r = form === "mark" ? drawMark(c, L.shape) : form === "horizontal" ? drawHorizontal(c, L.shape) : L.draw(c);
   applyFinish(r.it, c);
   return svgOf(r, c.P, { mode, bg, pad, mark, title: c.N.full + " logo" });
 }
 function svgOf(r, P, { mode, bg, pad, mark, title, size }) {
   const p = Math.round(Math.max(r.w, r.h) * pad), W = Math.round(r.w + 2 * p), H = Math.round(r.h + 2 * p);
-  const mono = mode === "black" || mode === "white", col = k => P[k] || k, id = "k" + (++UID).toString(36) + Math.random().toString(36).slice(2, 6);
+  const id = "k" + (++UID).toString(36) + Math.random().toString(36).slice(2, 6), mono = mode === "black" || mode === "white";
   const defs = []; let nd = 0;
+  // a role may be a gradient ({ grad: [top, foot] }, logo/onad.js): one definition each, down the shape it paints
+  const grads = new Map(), gradOf = g => { const k = g.grad.join(); if (!grads.has(k)) { const gid = id + "r" + (nd++); defs.push(`<linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${g.grad[0]}"/><stop offset="1" stop-color="${g.grad[1]}"/></linearGradient>`); grads.set(k, `url(#${gid})`); } return grads.get(k); };
+  const col = k => { const v = P[k] || k; return v && typeof v === "object" && Array.isArray(v.grad) ? gradOf(v) : v; };
   const fillOf = (f, tone) => {
     if (tone) return tone;
     if (f && typeof f === "object" && f.grad) { const gid = id + "g" + (nd++); defs.push(`<linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${f.grad[0]}"/><stop offset="1" stop-color="${f.grad[1]}"/></linearGradient>`); return `url(#${gid})`; }
@@ -909,10 +920,10 @@ function svgOf(r, P, { mode, bg, pad, mark, title, size }) {
   if (mono) {
     const ink = mode === "black" ? "#111214" : "#ffffff";
     body = `<defs><mask id="${id}" maskUnits="userSpaceOnUse" x="${-p}" y="${-p}" width="${W}" height="${H}"><rect x="${-p}" y="${-p}" width="${W}" height="${H}" fill="#000"/>${items.map(x => paint(x, true)).join("")}</mask></defs><rect x="${-p}" y="${-p}" width="${W}" height="${H}" fill="${ink}" mask="url(#${id})"/>`;
-  } else { body = (bg ? `<rect x="${-p}" y="${-p}" width="${W}" height="${H}" fill="${typeof bg === "string" ? bg : P.G}"/>` : "") + items.map(x => paint(x, false)).join(""); if (defs.length) body = `<defs>${defs.join("")}</defs>` + body; }
+  } else { body = (bg ? `<rect x="${-p}" y="${-p}" width="${W}" height="${H}" fill="${typeof bg === "string" ? bg : col("G")}"/>` : "") + items.map(x => paint(x, false)).join(""); if (defs.length) body = `<defs>${defs.join("")}</defs>` + body; }
   const sz = size ? ` width="${size[0]}" height="${size[1]}"` : ` width="${W}" height="${H}"`;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-p} ${-p} ${W} ${H}"${sz}><title>${esc(title)}</title>${body}${mark || ""}</svg>`;
-  return { svg, w: W, h: H, ok: r.ok !== false, word: !!r.word, ground: P.G, art: { w: r.w, h: r.h } };
+  return { svg, w: W, h: H, ok: r.ok !== false, word: !!r.word, ground: typeof P.G === "string" ? P.G : P.G.grad[1], art: { w: r.w, h: r.h } };
 }
 const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
 
