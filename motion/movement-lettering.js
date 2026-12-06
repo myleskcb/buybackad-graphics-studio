@@ -1,4 +1,4 @@
-// THE MOVEMENTS' LETTERING (DESIGN-LAW 191, docs/STYLE-MOVEMENTS.md): the headline treatments the
+// THE MOVEMENTS' LETTERING (DESIGN-LAW 194, docs/STYLE-MOVEMENTS.md): the headline treatments the
 // movement looks wear, painted for the engine's inkSprite (engine.js), which hands any treatment it does
 // not know to movementInk. None of them is drawn by a shuffle: a look carries one only once the owner
 // approves the look (MOVEMENT_REVIEW, movement-themes.js), so every seed draws what it drew before.
@@ -14,7 +14,7 @@
 //   rainbow_stack  the seventies stack: copies in rainbow bands set down behind the letters
 //   deco           Art Deco: a gold fill, an inline of the ground, a fine gold ring round each letter
 //   ransom         a punk zine's ransom note: every letter on its own torn scrap, tilted
-//   psy_rings      psychedelic: rings of vibrating colour round the letters (never the fill: rule 191)
+//   psy_rings      psychedelic: rings of vibrating colour round the letters (never the fill: rule 194)
 import { iridescent, rainbow, holdFor, shadeShift, oklch, fromOklch, apca, addStops, hexToRgb } from "./colour-science.js";
 
 export const MOVEMENT_FX = ["cartoon", "comic", "brutal", "riso", "scrawl", "iridescent", "rainbow", "rainbow_stack", "deco", "ransom", "psy_rings"];

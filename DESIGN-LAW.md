@@ -74,7 +74,7 @@ WordArt. Past **40° of hue travel** it is flattened to its dominant stop.
 A gradient from a neutral into a colour (white into gold) is left alone. That
 is the money-word treatment, not a rainbow.
 
-> Superseded in part (rule 191, 2026-12-05): what read as WordArt was hue travelled in sRGB and the wrong way
+> Superseded in part (rule 194, 2026-12-05): what read as WordArt was hue travelled in sRGB and the wrong way
 > round, not hue travel itself. A gradient sampled in OKLCH along a clean route (colour-science.js `ramp`) may
 > travel hue on a ground, a plate or a movement look's lettering; a seed's one money word still does not.
 
@@ -7865,7 +7865,7 @@ times its red in linear light, and half a stop low, so on a bright ground it rea
 - Only a photograph that reads wrong is listed. A shop's own photograph, or one already in good
   light, is never run through it.
 
-## 191. Colour travels in OKLCH, the clean way round; famous styles are looks of their own, held for the owner's pick
+## 194. Colour travels in OKLCH, the clean way round; famous styles are looks of their own, held for the owner's pick
 
 Added 2026-12-05. The owner: "learn more color theory, good color matches, good contrasts.. good rainbows?
 irredescent? multi gradients", then "more styles.. like cartoon lettering/theme ... pop styling...

@@ -9,7 +9,7 @@ A movement is recognisable from a handful of signatures, never from one artist's
 below is built from the movement's **public grammar** (its palette, its kind of lettering, its
 kind of ground, its layout habit) and never from a named artist's motifs, a specific artwork, a
 brand's identity or a game's art (rule 159). Each row says what the eye recognises first, and how
-the house engine draws it. The law that admits them is DESIGN-LAW 191.
+the house engine draws it. The law that admits them is DESIGN-LAW 194.
 
 ## How a movement becomes a look
 
@@ -27,7 +27,7 @@ book" or "that's 80s" in a second.
 
 ## The catalogue
 
-Status: **new** (added with rule 191, held for the owner's pick: `MOVEMENT_REVIEW`), **upgraded**, **exists** (already a theme), or **later**.
+Status: **new** (added with rule 194, held for the owner's pick: `MOVEMENT_REVIEW`), **upgraded**, **exists** (already a theme), or **later**.
 
 | Movement | Era | What the eye recognises first | Palette | Lettering | Ground | Status |
 |---|---|---|---|---|---|---|
@@ -66,4 +66,4 @@ Status: **new** (added with rule 191, held for the owner's pick: `MOVEMENT_REVIE
 - A brand's or a game's identity (rule 159), a comic publisher's logo or characters.
 - Anything that buries the offer. Every look still carries every element of the full ad (rule
   137) and passes its pre-flight (rule 138); a gradient under its words is held at APCA Lc 60
-  (`holdFor`, rule 191).
+  (`holdFor`, rule 194).

@@ -1,5 +1,5 @@
 // COLOUR SCIENCE: the maths under the house's gradients, rainbows, iridescence and contrast
-// (DESIGN-LAW 191; docs/COLOR-THEORY.md, "Gradients that travel", "Iridescence", "Contrast that sells").
+// (DESIGN-LAW 194; docs/COLOR-THEORY.md, "Gradients that travel", "Iridescence", "Contrast that sells").
 //
 // The owner, 2026-12-05: "learn more color theory, good color matches, good contrasts.. good rainbows?
 // irredescent? multi gradients", then "more styles.. like cartoon lettering/theme ... pop styling...

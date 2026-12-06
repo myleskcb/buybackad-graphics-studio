@@ -7086,7 +7086,7 @@ Found:
 RESUME HERE: OPEN-ITEMS §CI 1, when the owner says the panel is done (§BZ 1 for the grounds).
 
 
-## 2026-12-05 — colour that travels; famous styles as looks (DESIGN-LAW 191; OPEN-ITEMS CO; claude/color-theory-gradients-112f14)
+## 2026-12-05 — colour that travels; famous styles as looks (DESIGN-LAW 194; OPEN-ITEMS CS; claude/color-theory-gradients-112f14)
 
 Studied:
   OKLab/OKLCH gamut mapping (CSS Color 4's chroma reduction), interpolation routes round the hue wheel,
@@ -7117,11 +7117,11 @@ Rejected:
   - Chrome lettering on the pearl foil: passed the pre-flight, washed out by eye.
   - Cutting a brush's bristles out of the ground canvas (destination-out): left the ground see-through, and the
     pre-flight's edge check read the delivered picture as different from it.
-  - Rule 189 and 190: taken on claude/latest-ad-style-808147 the same week; this is 191.
+  - Rules 189 to 193 and §CM to §CR were taken on main and other branches while this was built; this is rule 194 and §CS.
 
-RESUME HERE: OPEN-ITEMS §CO 1: read the owner's picks from the Style Movements artifact and approve the Keeps.
+RESUME HERE: OPEN-ITEMS §CS 1: read the owner's picks from the Style Movements artifact and approve the Keeps.
 
-## 2026-12-06 — audit before going live: colour and the movement looks (DESIGN-LAW 191; OPEN-ITEMS CO)
+## 2026-12-06 — audit before going live: colour and the movement looks (DESIGN-LAW 194; OPEN-ITEMS CS)
 
 Asked: the owner, "audit and deploy", after "these are cool but gradient is out of place?" (each look now directs
 its own chips, sticker and badges).
@@ -7143,4 +7143,4 @@ Found (an independent review of both commits, then the checks):
     of 77 and `full_style_check` crashed whole: the first in each category passed, and the style check ran in three
     parts.
 
-RESUME HERE: OPEN-ITEMS §CO 1: read the owner's picks from the Style Movements artifact and approve the Keeps.
+RESUME HERE: OPEN-ITEMS §CS 1: read the owner's picks from the Style Movements artifact and approve the Keeps.

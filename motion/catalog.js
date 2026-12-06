@@ -665,7 +665,7 @@ for (const g of THEME_GROUNDS) if (!OPTIONS.background.includes(g)) OPTIONS.back
 // Owner, 2026-10-02: "approve all" (all fifty, after the review page and the 3-D phone fix)
 export const THEME_REVIEW = { approved: Object.keys(THEMES), rejected: [] };
 for (const id of THEME_REVIEW.approved) if (THEMES[id]) { VIBES[id] = THEMES[id]; if (!OPTIONS.vibe.includes(id)) OPTIONS.vibe.push(id); }
-// The movement looks (rule 191, movement-themes.js): famous styles, from comic book to Art Deco. Their
+// The movement looks (rule 194, movement-themes.js): famous styles, from comic book to Art Deco. Their
 // palettes are always known, so a look saved with one draws; a look joins the vibes, and its ground the
 // maker's grounds, only once the owner approves it (MOVEMENT_REVIEW), so until then no shuffle draws one
 // and every look number draws what it drew before.

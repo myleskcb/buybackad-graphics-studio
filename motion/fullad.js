@@ -2405,7 +2405,7 @@ export function fullStyle(st, seed, phoneIndex = [], pick = {}, keep = [], opts 
   // the number's mark stay the seed's
   // (not under a moving scene picked: a video look's own palette may have dark words, which wash a clip milky)
   const vid = opts.look && !wantsClip ? videoLookFor(st, seed, opts.look) : null;
-  // a movement look's own art direction for the parts the house otherwise draws by seed (rule 191: the chips' and
+  // a movement look's own art direction for the parts the house otherwise draws by seed (rule 194: the chips' and
   // the sticker's fill and shape, the claim's and the chips' layout); only a movement look carries one
   const art = vid && VIBES[vid.vibe] && VIBES[vid.vibe].full || null;
   if (vid && PALETTES[vid.palette]) {
@@ -2418,7 +2418,7 @@ export function fullStyle(st, seed, phoneIndex = [], pick = {}, keep = [], opts 
     // behind them, which reached the frame's edges and sank the small lines under it. Such a palette's words take
     // near-black or white, whichever reads, as the house's two-colour pairs do (Black on Orange)
     let cm = vid.color_mode;
-    // (a movement's lettering that carries its own keyline or scrap reads by it: comic, cartoon, brutal, ransom, rule 191)
+    // (a movement's lettering that carries its own keyline or scrap reads by it: comic, cartoon, brutal, ransom, rule 194)
     if (contrastOf(colors.ink, colors.ground) < 4.5 && !MOVEMENT_PLATED.includes(vid.text_fx)) {
       colors.ink = contrastOf(colors.ground, "#111111") >= contrastOf(colors.ground, "#ffffff") ? "#111111" : "#ffffff";
       if (contrastOf(colors.accent, colors.ground) < 3) cm = "mono";   // an accent word that would be lost on the ground goes with the rest

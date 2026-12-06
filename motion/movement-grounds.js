@@ -1,4 +1,4 @@
-// THE MOVEMENTS' GROUNDS (DESIGN-LAW 191, docs/STYLE-MOVEMENTS.md). The owner, 2026-12-05: "more
+// THE MOVEMENTS' GROUNDS (DESIGN-LAW 194, docs/STYLE-MOVEMENTS.md). The owner, 2026-12-05: "more
 // styles.. like cartoon lettering/theme ... pop styling... minimal", "these are designer styled",
 // "avant garde.. neo expressionist.. what else? comic styles the 80s dot patterns? what other famous
 // styles could we apply to our themes..", "recognizable".

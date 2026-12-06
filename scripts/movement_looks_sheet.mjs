@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* THE MOVEMENT LOOKS, DRAWN (DESIGN-LAW 191; motion/movement-themes.js, movement-grounds.js,
+/* THE MOVEMENT LOOKS, DRAWN (DESIGN-LAW 194; motion/movement-themes.js, movement-grounds.js,
    movement-lettering.js, colour-science.js).
 
    Every movement look on each of its palettes, as a full ad (the house's FullAd, its pre-flight

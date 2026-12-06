@@ -254,7 +254,7 @@ export function styleGround(kind, x, st, p, W, H, sc, r) {
       grain(x, W, H, r, 20, .22); return true;
     }
   }
-  return movementGround(kind, x, st, p, W, H, sc, r);   // the movements' grounds (rule 191)
+  return movementGround(kind, x, st, p, W, H, sc, r);   // the movements' grounds (rule 194)
 }
 
 /** A monstera leaf from (cx, cy) toward angle a, L long: a broad heart, its splits cut in, its midrib drawn. */

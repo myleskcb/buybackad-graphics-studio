@@ -92,7 +92,7 @@ The owner: "learn more color theory, good color matches, good contrasts.. good r
 irredescent? multi gradients". Rule 5 kept every gradient inside one hue because the only
 multi-hue gradients the library had ever drawn were sRGB blends. What it saw was real, but the
 cause was the colour space and the route, not the travel. The maths is `motion/colour-science.js`
-(pure, so painters, audits and Node agree); the law is DESIGN-LAW 191.
+(pure, so painters, audits and Node agree); the law is DESIGN-LAW 194.
 
 ### Why sRGB gradients look cheap, measured
 

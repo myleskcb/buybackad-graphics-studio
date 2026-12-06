@@ -5207,7 +5207,7 @@ Open:
   background; not on a real phone or in print. A printed proof of White and Linen would show whether the
   textures read on 16 pt stock.
 
-## CO. 2026-12-05 — colour that travels, and seventeen famous styles held for the owner's pick (DESIGN-LAW 191)
+## CS. 2026-12-05 — colour that travels, and seventeen famous styles held for the owner's pick (DESIGN-LAW 194)
 
 The owner: "learn more color theory, good color matches, good contrasts.. good rainbows? irredescent? multi
 gradients", "more styles.. like cartoon lettering/theme ... pop styling... minimal...", "these are designer
@@ -5225,7 +5225,7 @@ Done (`claude/color-theory-gradients-112f14`):
 - **Each look's own chips, sticker and badges** (the owner, of the zine's glossy pink chips: "these are cool but
   gradient is out of place?"): a look's `full` art direction and its palettes' `hot` replace the full ad's seeded
   fills and shapes; redrawn, 32 of 32 pass again.
-- **Audit, 2026-12-06** (DESIGN-LAW 191, last paragraph): an independent review; its findings fixed; the sheet now
+- **Audit, 2026-12-06** (DESIGN-LAW 194, last paragraph): an independent review; its findings fixed; the sheet now
   draws each look through the real own-look path.
 
 Open:

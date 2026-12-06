@@ -1,4 +1,4 @@
-// THE MOVEMENT LOOKS (DESIGN-LAW 191, docs/STYLE-MOVEMENTS.md): famous, recognisable styles as whole
+// THE MOVEMENT LOOKS (DESIGN-LAW 194, docs/STYLE-MOVEMENTS.md): famous, recognisable styles as whole
 // art directions, the way every theme in themes.js is one: a palette, a face, a lettering, a ground,
 // the number, the motion and the sound, and copy in English and Spanish.
 //
