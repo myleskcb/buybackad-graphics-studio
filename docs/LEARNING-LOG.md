@@ -7120,3 +7120,27 @@ Rejected:
   - Rule 189 and 190: taken on claude/latest-ad-style-808147 the same week; this is 191.
 
 RESUME HERE: OPEN-ITEMS §CO 1: read the owner's picks from the Style Movements artifact and approve the Keeps.
+
+## 2026-12-06 — audit before going live: colour and the movement looks (DESIGN-LAW 191; OPEN-ITEMS CO)
+
+Asked: the owner, "audit and deploy", after "these are cool but gradient is out of place?" (each look now directs
+its own chips, sticker and badges).
+
+Found (an independent review of both commits, then the checks):
+  - Nothing live moves: 2,000 styles replayed against main byte for byte; option lists, VIBES and THEME_FAMILIES equal.
+  - The sheet had forced each style past the path an approved look takes. Through fullStyle's own-look path six
+    palettes' letters went black (its rule trades an ink under 4.5:1 for black or white). Keyline letterings now keep
+    their colour there; the sheet draws through that path.
+  - The Deco frame's corner order was never reversed (a crooked frame with knotted corners); the oil film kept a pale
+    khaki stop (a dark film now turns its straw bands to copper at their own depth); the spiral had a flat disc at its
+    middle; `ramp(…, 1)`, `hueTurn(a, a, "ccw")` and an unknown rainbow kind failed.
+  - Doc lines that said more than the code: APCA as a gate (it is only `holdFor`'s), the gradients' "ink that reads on
+    all of it" (five do; nine need `holdFor` or a plate), the iridescent look's "chrome caps", approval's reach (it
+    puts a look straight into the maker's mixed full ads, about 35%).
+  - `full_ad_studio_check` and `ez_download_is_preview` fail under `pw_local.cjs` without FABRIC_JS (a TDZ on
+    TYPE_VOICES and "fabric is not defined"): an environment fault, not the code. Served for real on a port of its
+    own (8967) they pass. Under memory pressure (swap 22.8 of 23.5 GB) `ez_download_is_preview` crashed at card 72
+    of 77 and `full_style_check` crashed whole: the first in each category passed, and the style check ran in three
+    parts.
+
+RESUME HERE: OPEN-ITEMS §CO 1: read the owner's picks from the Style Movements artifact and approve the Keeps.

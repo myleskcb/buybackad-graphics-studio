@@ -45,9 +45,9 @@ Status: **new** (added with rule 191, held for the owner's pick: `MOVEMENT_REVIE
 | Cartoon bubble | Saturday-morning TV | inflated, bouncing letters with a shine | sky blue, sunshine, cherry, black keyline | bubble caps, thick keyline, per-letter bounce | cel sky with clouds and bursts | **new** (`cartoon`) |
 | Neo-brutalism | 2020s web | flat colour blocks, thick black borders, hard shadows | lemon, pink, periwinkle, black | grotesk bold, black stroke, hard black offset | flat blocks on a grid | **new** (`neo_brutal`) |
 | Minimal tonal | 2010s-now | one colour in five depths, a lot of space | one hue, tonal | light grotesk, tracked, no effects | one tone, a soft step of the same hue | **new** (`tonal_minimal`) |
-| Iridescent / Y2K holo | 1998-2004, 2020s revival | foil that shifts colour like a soap film | thin-film colours (Newton's order) | chrome caps | thin-film foil with a white streak | **upgraded** (`iridescent`); `y2k_chrome` exists |
+| Iridescent / Y2K holo | 1998-2004, 2020s revival | foil that shifts colour like a soap film | thin-film colours (Newton's order) | iridescent film letters | thin-film foil with a white streak | **upgraded** (`iridescent`); `y2k_chrome` exists |
 | Rainbow pop | 1970s and now | rainbow arcs out of a corner, letters stacked in rainbow bands | a rainbow equal to the eye on cream or black | stacked rainbow copies, or a rainbow fill held on the ground | arcs out of a corner | **new** (`rainbow_pop`) |
-| Prism / designer gradient | 2015-now | a smooth multi-hue gradient with grain | the fourteen named gradients | bold sans, ink held | OKLCH multi-stop field + grain | **new** (`prism`) |
+| Prism / designer gradient | 2015-now | a smooth multi-hue gradient with grain | four of the named gradients (Ultraviolet, Night heat, Sorbet, Ocean drive) | bold sans, ink held | OKLCH multi-stop field + grain | **new** (`prism`) |
 | Swiss / International | 1950s-60s | grid, flush-left grotesk, red, black, white | red, black, white | grotesk, flush left | plain field, one rule | exists (`swiss_mono`) |
 | Mid-century atomic | 1950s | boomerangs, atomic stars, kidney shapes | teal, mustard, orange, cream | script + sans | scattered atoms on cream | exists in part (`diner_50s`); later |
 | Synthwave / outrun | 1980s, 2010s revival | grid floor, chrome sun, magenta-cyan | magenta, cyan, purple | chrome italic | grid horizon | exists (`arcade_80s`) |
@@ -65,4 +65,5 @@ Status: **new** (added with rule 191, held for the owner's pick: `MOVEMENT_REVIE
   composition). A movement's grammar is public; one person's marks are theirs.
 - A brand's or a game's identity (rule 159), a comic publisher's logo or characters.
 - Anything that buries the offer. Every look still carries every element of the full ad (rule
-  137), its contrast (APCA Lc 60 for the headline, rule 191) and its pre-flight (rule 138).
+  137) and passes its pre-flight (rule 138); a gradient under its words is held at APCA Lc 60
+  (`holdFor`, rule 191).

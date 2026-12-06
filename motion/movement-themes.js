@@ -18,7 +18,7 @@ const P = (ground, light, ink, accent, plate, plate_ink, more = {}) => ({ ground
 
 export const MOVEMENT_PALETTES = {
   // comic book: newsprint, process red and cyan, black keylines
-  comic_news: P("#ffe14d", "#fbf3dc", "#d6001c", "#111111", "#1f6fd1", "#ffffff", { inks: ["#e4002b", "#00a6d6"] }),
+  comic_news: P("#fbf3dc", "#fbf3dc", "#d6001c", "#111111", "#1f6fd1", "#ffffff", { inks: ["#e4002b", "#00a6d6"] }),
   comic_cyan: P("#00a6d6", "#f3f6f2", "#ffe14d", "#ffffff", "#d6001c", "#ffffff", { inks: ["#00a6d6", "#e4002b"], keyline: "#111111" }),
   // Memphis: candy grounds, cobalt, lemon, mint and black
   memphis_pink: P("#ffc7df", "#fff4f9", "#141414", "#2b59ff", "#141414", "#ffffff", { shapes: ["#ffd400", "#00c2a8", "#2b59ff", "#ff5ea8", "#141414"] }),
@@ -43,7 +43,7 @@ export const MOVEMENT_PALETTES = {
   zine_pink: P("#e9e8e3", "#ffffff", "#111111", "#ff2bd6", "#111111", "#ffffff", { scraps: ["#ffffff", "#111111", "#ff2bd6", "#ece5d0", "#ffffff"] }),
   zine_yellow: P("#e6e4dc", "#ffffff", "#111111", "#ffe600", "#111111", "#ffffff", { scraps: ["#ffffff", "#111111", "#ffe600", "#ece5d0", "#ffffff"] }),
   // risograph: paper and two spot inks (fluoro pink and blue; orange and federal blue)
-  riso_pink_blue: P("#f4efe4", "#f4efe4", "#0078bf", "#ff48b0", "#0078bf", "#f4efe4", { inks: ["#ff48b0", "#0078bf"] }),
+  riso_pink_blue: P("#f4efe4", "#f4efe4", "#3255a4", "#ff48b0", "#3255a4", "#f4efe4", { inks: ["#ff48b0", "#3255a4"] }),
   riso_orange_navy: P("#f3eee2", "#f3eee2", "#3d5588", "#ff6c2f", "#3d5588", "#f3eee2", { inks: ["#ff6c2f", "#3d5588"] }),
   // cartoon: sky, sunshine letters, cherry, a deep keyline
   cartoon_sky: P("#3fb6ff", "#bfe9ff", "#ffe14d", "#ff4f5e", "#ff4f5e", "#ffffff", { keyline: "#1b1033" }),

@@ -15,7 +15,8 @@
 //                           held relative to what each hue can reach, stops spaced by perceived distance
 //   rainbow                 even, vivid, pastel, neon and spectral rainbows, equal bands to the eye
 //   thinFilm / iridescent   soap-bubble and oil-slick colour from thin-film interference, not guessed
-//   GRADIENTS               named designer gradients, each with the ink that reads on all of it
+//   GRADIENTS               named designer gradients, each with the ink that reads best on it (words that sit
+//                           on one hold it with holdFor: no one ink reads on both a light end and a deep one)
 //   wcag / apca / bestInk   contrast as a ratio and as APCA's Lc, the ink that wins on a whole ramp
 //   harmony                 the colour schemes, solved in OKLCH and fitted to the screen
 //   vibrates / muddy / twin the three faults: complements that buzz, warm hues gone brown, near-twins
@@ -100,7 +101,7 @@ export function cusp(h) {
 export function hueTurn(a, b, way = "shorter") {
   const d = ((b - a) % 360 + 360) % 360;                       // 0..360, rising
   if (way === "cw") return d;
-  if (way === "ccw") return d - 360;
+  if (way === "ccw") return d ? d - 360 : 0;                  // the same hue is no turn, not a full loop
   const short = d > 180 ? d - 360 : d;
   return way === "longer" ? (short > 0 ? short - 360 : short + 360) : short;
 }
@@ -138,9 +139,15 @@ function asLch(s) {
  *    screen can show less: the difference between a rainbow and a muddy one.
  *  opts.even: re-space the samples so each step is the same perceived distance, so no band (green in a
  *    naive rainbow) looks wider than the rest.
+ *    The spacing is measured on the path as asked, before gamut mapping: equal for a vivid path (in gamut
+ *    by construction), only near-equal for one that asks for more chroma than the screen holds.
  *  opts.ease: a function of t for the whole ramp (e.g. smoothstep for a softer middle).
- *  Returns [{ t, hex }] with t in 0..1. */
+ *  opts.mud: what a muddy sample does (rule 103's floors): "lift" (default) raises it to where its hue is
+ *    still its colour; "turn" first turns it toward copper (hue 40) at its own depth, as a painter's
+ *    shadow does, for a dark ramp where a lifted stop would be a pale stripe; "allow" leaves it.
+ *  Returns [{ t, hex }] with t in 0..1; n is at least 2. */
 export function ramp(stops, n = 32, opts = {}) {
+  n = Math.max(2, Math.round(n) || 2);
   const S = stops.map(asLch), segs = S.length - 1, way = opts.way || "safe", vivid = !!opts.vivid;
   if (!segs) return [{ t: 0, hex: fromOklch(S[0].L, S[0].C, S[0].h) }, { t: 1, hex: fromOklch(S[0].L, S[0].C, S[0].h) }];
   const turns = S.slice(0, -1).map((a, i) => {
@@ -176,10 +183,13 @@ export function ramp(stops, n = 32, opts = {}) {
   return us.map((u, k) => {
     const c = at(u);
     let hex = fromOklch(c.L, c.C, c.h), L = c.L;
-    // never a muddy sample (opts.mud to allow it): a warm hue under its floor is lifted to where it is
-    // still its colour, so a ramp may pass through the yellows only as light as yellow can be
-    if (!opts.mud) for (let i = 0; i < 40 && muddy(hex); i++) { L = Math.min(.98, L + .01); hex = fromOklch(L, Math.min(c.C, maxChroma(L, c.h)), c.h); }
-    return { t: k / (n - 1), hex, L, C: c.C, h: c.h };
+    // never a muddy sample (unless opts.mud is "allow"): a warm hue under its floor is lifted to where it is
+    // still its colour, so a ramp passes through the yellows only as light as yellow can be; or, "turn",
+    // it turns toward copper at its own depth first
+    let h = c.h;
+    if (opts.mud === "turn") for (let i = 0; i < 40 && muddy(hex) && Math.abs(h - 40) > 2; i++) { h += h > 40 && h < 220 ? -3 : 3; hex = fromOklch(L, Math.min(c.C, maxChroma(L, h)), h); }
+    if (opts.mud !== "allow") for (let i = 0; i < 40 && muddy(hex); i++) { L = Math.min(.98, L + .01); hex = fromOklch(L, Math.min(c.C, maxChroma(L, h)), h); }
+    return { t: k / (n - 1), hex, L, C: c.C, h };
   });
 }
 /** Colour stops on a canvas gradient (linear, radial or conic) from a ramp. */
@@ -203,6 +213,7 @@ export function rampAt(rampStops, t) {
  *  kind "spectral": the colour of each wavelength 420-650 nm, as a prism shows it, lightness levelled.
  *  Stops are re-spaced to equal perceived distance. */
 export function rainbow(n = 24, { kind = "vivid", from = 25, span = 300, L = .72, share = .92 } = {}) {
+  if (!["vivid", "even", "pastel", "neon", "deep", "spectral"].includes(kind)) kind = "vivid";
   if (kind === "spectral") {
     const raw = Array.from({ length: 64 }, (_, i) => { const lam = 420 + 230 * i / 63, [X, Y, Z] = cmf(lam); return linToLab(xyzToLin([X, Y, Z])); });
     const stops = raw.map(([, a, b]) => { const h = (Math.atan2(b, a) / D + 360) % 360, C = Math.hypot(a, b); return { L: .7, h, rel: Math.min(1, .55 + 4 * C) }; });
@@ -280,14 +291,17 @@ export function iridescent(n = 32, preset = "soap", over = {}) {
   });
   const Ls = raw.map(r => r.L), lo = Math.min(...Ls), hi = Math.max(...Ls), Cmax = Math.max(...raw.map(r => r.C)) || 1;
   const stops = raw.map(r => {
-    // a film's straw and amber bands drawn dark are brown and olive: lifted to where they are gold
-    const L0 = lerp(P.L[0], P.L[1], hi > lo ? (r.L - lo) / (hi - lo) : .5), L = r.h >= 55 && r.h <= 135 ? Math.max(L0, .74) : L0;
+    // a film's straw and amber bands drawn dark are brown and olive. On a light film (soap, foil, pearl) they are
+    // lifted to where they are gold; a dark film (oil, beetle) has no room to lift them without a pale khaki stripe
+    // among its deep bands, so there they turn to copper (hue 40) at their own depth, as an oil slick's bronze does
+    const L0 = lerp(P.L[0], P.L[1], hi > lo ? (r.L - lo) / (hi - lo) : .5), yellow = r.h >= 55 && r.h <= 135, light = P.L[1] >= .8;
+    const L = yellow && light ? Math.max(L0, .74) : L0, h = yellow && !light ? 40 : r.h;
     // the film's weakest bands are lifted toward its strongest (a real film's grey and bronze bands read as dirt
     // at design size): every band keeps its hue and its order, none falls under 60% of the preset's strength
-    return { L, h: r.h, rel: clamp(P.share * (.6 + .4 * r.C / Cmax), 0, 1) };
+    return { L, h, rel: clamp(P.share * (.6 + .4 * r.C / Cmax), 0, 1) };
   });
   // every few nanometres the hue may run round the short way only: Newton's order, never a jump
-  return ramp(stops.filter((_, i) => i % 3 === 0), n, { way: "shorter", vivid: true, even: true });
+  return ramp(stops.filter((_, i) => i % 3 === 0), n, { way: "shorter", vivid: true, even: true, mud: P.L[1] >= .8 ? "lift" : "turn" });
 }
 
 // ------------------------------------------------------------------ contrast

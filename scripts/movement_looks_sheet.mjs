@@ -11,6 +11,7 @@
      .render/movements/sheet-<family>.jpg       a contact sheet per family
      .render/movements/colour.png               the colour studies
      .render/movements/report.json              each ad's pre-flight findings
+   Each look is drawn as an approved look would be (approved in this page only), through fullStyle's own-look path.
 
    usage:  PLAYWRIGHT_MODULE=$PWD/scripts/pw_local.cjs NODE_PATH=<dir with playwright> \
              node scripts/movement_looks_sheet.mjs [--only comic_book,cartoon] [--size 1080]   exit 1 on a pre-flight fix */
@@ -37,23 +38,25 @@ const res = await page.evaluate(async ({ ONLY, SIZE }) => {
   const { phones, index } = await E.loadPhones('/motion/phones/');
   const assets = { phones, index, accents: await A.loadAccents('/assets/cutouts/') };
   const ids = C.DEFAULT_PHONES.filter(id => index.some(m => m.id === id));
-  const NUMBER = { plain: 'underline', stacked: 'box', sticker: 'pill', chrome: 'pill', gold: 'pill', neon: 'pill', outline: 'box' };
+  /* Drawn the way an approved look is drawn, not forced: every look is approved here, in this page only (the
+     maker's VIBES; the site's own MOVEMENT_REVIEW is untouched), and the ad is made by fullStyle with the look as
+     the video maker hands it over (look "own"), so its palette, its ink rule, its art direction (`full`) and the
+     house's harmonise all run as they would on the site. The audit of 2026-12-06 found the forced sheet hid six
+     palettes whose letters the real path would have turned black. */
+  for (const [k, T] of Object.entries(M.MOVEMENT_THEMES)) C.VIBES[k] = T;
   const ads = [], thumbs = [];
   for (const [key, T] of Object.entries(M.MOVEMENT_THEMES)) {
     if (ONLY.length && !ONLY.includes(key)) continue;
     for (const [pi, pal] of T.palettes.entries()) {
-      const colors = { ...C.PALETTES[pal] }, en = T.copy.en, seed = 900 + pi * 131 + key.length * 17;
+      const en = T.copy.en, seed = 900 + pi * 131 + key.length * 17;
       const fx = T.fx[pi % T.fx.length], font = T.fonts[pi % T.fonts.length];
-      const head = en.headlines[pi % en.headlines.length];
-      const art = T.full || {}, force = { colors, background: T.backgrounds[0], text_fx: fx, type_pair: 'house', font, type_any: true,
-        ...art, plate_grad: ['gradient', 'foil'].includes(art.plate_fill), sticker_grad: art.sticker_fill === 'gradient',
-        number_style: NUMBER[T.numbers[0]] || T.numbers[0], scrim: ['flat', 'shadow', 'box', 'cutout'].includes(fx) ? .3 : 0,
-        ...(T.skew ? { skew: T.skew[0] } : {}), ...(T.style && T.style.tracking ? { tracking: T.style.tracking[0] } : {}),
-        ...(T.style && T.style.color_mode ? { color_mode: T.style.color_mode[0] } : {}), ...(T.style && T.style.case ? { case: T.style.case[0] } : {}) };
-      const st = F.fullStyle({ ...C.DEFAULT_STYLE, headline: head, tag: 'IPHONE 13 AND NEWER', number: '(562) 555-0142', number_label: 'CALL OR TEXT',
-        points: 'FREE QUOTE, TOP DOLLAR PAID, MEET LOCALLY', feed_where: 'LONG BEACH • LAKEWOOD • DOWNEY', site: 'www.YourShop.com', aspect: '1:1', phones: ids.slice(0, 2) },
-        seed, index, { type_pair: 'house', type_any: true, ...force });
-      Object.assign(st, force);
+      const head = en.headlines[pi % en.headlines.length], sty = T.style || {};
+      const look = { ...C.DEFAULT_STYLE, vibe: key, palette: pal, background: T.backgrounds[0], text_fx: fx, font, number_style: T.numbers[0],
+        ...(T.skew ? { skew: T.skew[0] } : {}), ...(sty.tracking ? { tracking: sty.tracking[0] } : {}),
+        ...(sty.color_mode ? { color_mode: sty.color_mode[0] } : {}), ...(sty.case ? { case: sty.case[0] } : {}),
+        headline: head, tag: 'IPHONE 13 AND NEWER', number: '(562) 555-0142', number_label: 'CALL OR TEXT',
+        points: 'FREE QUOTE, TOP DOLLAR PAID, MEET LOCALLY', feed_where: 'LONG BEACH • LAKEWOOD • DOWNEY', site: 'www.YourShop.com', aspect: '1:1', phones: ids.slice(0, 2) };
+      const st = F.fullStyle(look, seed, index, { type_pair: 'house', type_any: true, font }, [], { look: 'own' });
       try {
         await E.loadFonts([...E.fontsFor(st), 'franklin']); await F.fullGroundReady(st);
         const ad = new F.FullAd(st, assets, SIZE, SIZE), c = F.fullStill(ad), pre = F.fullPreflight(ad, c);

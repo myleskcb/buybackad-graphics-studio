@@ -5225,16 +5225,20 @@ Done (`claude/color-theory-gradients-112f14`):
 - **Each look's own chips, sticker and badges** (the owner, of the zine's glossy pink chips: "these are cool but
   gradient is out of place?"): a look's `full` art direction and its palettes' `hot` replace the full ad's seeded
   fills and shapes; redrawn, 32 of 32 pass again.
+- **Audit, 2026-12-06** (DESIGN-LAW 191, last paragraph): an independent review; its findings fixed; the sheet now
+  draws each look through the real own-look path.
 
 Open:
 1. **The owner's picks.** Read `picks` (ArtifactData list); put each Keep into `MOVEMENT_REVIEW.approved`. Then an
    approved look joins `VIBES` and `OPTIONS.background`, which moves Any-look seeds (rule 154): redraw the
    library renders and landing stills after, and run `full_ad_check`, `quick_ad_check`, `buylist_check`,
    `look_preflight_check`, `ground_light_audit`. A Maybe gets its note's change and a new render on the page.
-2. **The full ad's own draw.** A seeded full ad never wears a movement look today; only the video maker's
-   theme route (`look: "own"`) and a forced pick do. Once looks are approved: give them a share in the video
-   looks the full ad borrows (`VIDEO_SHARE`), and decide with the owner whether the new letterings join
-   `spec/full-styles.json` (any new row moves every seed's draw).
+2. **What approval does at once.** The maker's full ad draws `look: "mix"` (motion/app.js), so about 35% of its
+   seeded full ads (`VIDEO_SHARE`) wear a video look drawn from `OPTIONS.vibe`: an approved look joins those
+   straight away, its art direction (`full`) applied. Easy Mode's own seeded full ad does not wear video looks.
+   Decide with the owner whether the new letterings join `spec/full-styles.json` (any new row moves every
+   seed's draw). The maker's lettering list is built from `OPTIONS.text_fx`, so an approved look's lettering
+   shows there as no choice until it is listed (appending to `OPTIONS.text_fx` moves Any-look seeds: rule 154).
    In the maker's own shuffle (all seventeen approved in a test, 40 seeds each), 364 of 680 draws keep the look's
    lettering; the dark-ink looks (Memphis, Bauhaus, De Stijl, neo-expressionist, risograph) take a plate under
    their headline by the engine's dark-type rule (harmonise `onPlate`), as every theme does. The keyline

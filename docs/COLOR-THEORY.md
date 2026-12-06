@@ -156,7 +156,7 @@ colour's hue and relative colourfulness and redraws it in a lightness band:
 | soap | 250-750 nm, n 1.33 | .70-.90 | a bubble's sheen |
 | foil | 350-1000 nm, n 1.38 | .78-.92 | holographic sticker, strongest colour |
 | pearl | 200-520 nm, n 1.5 | .86-.96 | nacre, barely coloured |
-| oil | 300-900 nm, n 1.45 | .30-.62 | oil on wet asphalt, on a dark ground |
+| oil | 300-900 nm, n 1.45 | .30-.62 | oil on wet asphalt, on a dark ground; its straw bands turn copper |
 | beetle | 430 down to 325 nm, n 1.56 | .36-.60 | a scarab shell: green, teal, blue, violet, magenta |
 
 What makes it read as iridescent on screen, beyond the order: the colour must **shift with
@@ -203,5 +203,8 @@ triad is as vivid in its blue as in its yellow:
 Fourteen, each a path in OKLCH and audited (`auditRamp`: 0 muddy stops in all fourteen; the widest
 step between 32 samples .036, under two just-noticeable steps, so no banding): Sunset strip, Ultraviolet, Aurora, Ocean drive, Citrus,
 Social glow, Lagoon, Volcano, Sorbet, Electric, Candy, Lime mint, Night heat, Mint lilac.
-Light ones (Sorbet, Mint lilac, Lime mint, Ocean drive, Citrus) take dark ink; deep ones
-(Ultraviolet, Night heat) white; the rest hold for their ink with `holdFor` or carry words on a plate.
+Five read one ink end to end at APCA Lc 60 or better: Sorbet (dark, Lc 85), Mint lilac (dark, 78),
+Night heat (white, 71), Lime mint (dark, 67), Ultraviolet (white, 66). The other nine run from a
+light end to a deep one that no single ink reads on (weakest Lc: Candy 58, Ocean drive 44, Citrus 43,
+Volcano 41, Aurora 40, Electric 24, Social glow 24, Sunset strip 22, Lagoon 21): words over them are
+held with `holdFor` (the prism look does, Lc 60 at every stop) or carried on a plate.

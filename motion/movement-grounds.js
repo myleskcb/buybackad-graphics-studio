@@ -13,6 +13,7 @@
 // style grounds beside them (style-grounds.js hands any kind it does not paint on to this module).
 import { canvas, rgba, mix, lum, noiseTile } from "./engine.js";
 import { ramp, rainbow, iridescent, GRADIENTS, holdFor, oklch, fromOklch, maxChroma, hexToRgb, relLum } from "./colour-science.js";
+import { MOVEMENT_GROUND_KINDS } from "./movement-themes.js";
 
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -20,9 +21,8 @@ const shade = (h, k) => mix(h, k < 0 ? "#000000" : "#ffffff", Math.abs(k));
 const pickOf = (r, a) => a[Math.floor(r() * a.length) % a.length];
 const smooth = (e0, e1, v) => { const t = clamp((v - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); };
 
-export const MOVEMENT_GROUNDS = ["benday", "memphis_scatter", "bauhaus_shapes", "constructivist", "de_stijl", "deco_fan", "op_stripes",
-  "psy_swirl", "neo_strokes", "zine_xerox", "riso_overprint", "cartoon_sky", "brutal_blocks", "tonal_field", "iridescent_film",
-  "prism_field", "rainbow_arcs"];
+// the one list of these grounds lives with the looks (movement-themes.js, data only, so importing it adds no cycle)
+export const MOVEMENT_GROUNDS = MOVEMENT_GROUND_KINDS;
 
 function grain(x, W, H, r, amp = 22, alpha = .3, op = "source-over") {
   const n = noiseTile(256, (r() * 1e6) | 0, amp);
@@ -238,22 +238,18 @@ export function movementGround(kind, x, st, p, W, H, sc, r) {
         x.lineTo(fx0 + Math.cos(a - w) * D, fy0 + Math.sin(a - w) * D); x.lineTo(fx0 + Math.cos(a + w) * D, fy0 + Math.sin(a + w) * D); x.closePath(); x.fill();
       }
       x.strokeStyle = gold; for (let k = 0; k < 3; k++) { x.lineWidth = U * (k === 1 ? .006 : .003); x.beginPath(); x.arc(fx0, fy0, U * (.16 + k * .028), Math.PI, TAU); x.stroke(); }
-      // the stepped frame: two gold lines, their corners notched in three steps
-      const step = (m, s) => { x.beginPath(); x.moveTo(m + 3 * s, m); x.lineTo(W - m - 3 * s, m);
-        for (const [X, Y, dx, dy] of [[W - m, m, -1, 1], [W - m, H - m, -1, -1], [m, H - m, 1, -1], [m, m, 1, 1]]) { /* drawn per corner below */ }
-        x.closePath(); };
+      // the stepped frame: two gold lines, each a closed outline whose four corners are notched in three steps. Going
+      // round clockwise, a corner reached along a horizontal edge steps in from the edge (A); one reached along a
+      // vertical edge steps out to it (A reversed)
       x.lineWidth = U * .004; x.strokeStyle = gold;
+      const A = [[3, 0], [3, 1], [2, 1], [2, 2], [1, 2], [1, 3], [0, 3]];
       for (const [m, s] of [[U * .03, U * .022], [U * .046, U * .016]]) {
         x.beginPath();
-        const cs = [[m, m, 1, 1], [W - m, m, -1, 1], [W - m, H - m, -1, -1], [m, H - m, 1, -1]];
-        cs.forEach(([X, Y, dx, dy], i) => {
-          const pts = [[X, Y + dy * 3 * s], [X + dx * s, Y + dy * 3 * s], [X + dx * s, Y + dy * 2 * s], [X + dx * 2 * s, Y + dy * 2 * s], [X + dx * 2 * s, Y + dy * s], [X + dx * 3 * s, Y + dy * s], [X + dx * 3 * s, Y]];
-          const ordered = i % 2 ? pts : pts;
-          ordered.forEach(([px, py], k) => (i === 0 && k === 0 ? x.moveTo(px, py) : x.lineTo(px, py)));
+        [[m, m, 1, 1, true], [W - m, m, -1, 1, false], [W - m, H - m, -1, -1, true], [m, H - m, 1, -1, false]].forEach(([X, Y, sx, sy, out], i) => {
+          (out ? A.slice().reverse() : A).forEach(([a, b], k) => { const px = X + sx * a * s, py = Y + sy * b * s; if (i === 0 && k === 0) x.moveTo(px, py); else x.lineTo(px, py); });
         });
         x.closePath(); x.stroke();
       }
-      void step;
       grain(x, W, H, r, 10, .14); return true;
     }
     case "op_stripes": {
@@ -277,12 +273,12 @@ export function movementGround(kind, x, st, p, W, H, sc, r) {
       // a psychedelic poster: a spiral of bands in colours of one lightness, so neighbours buzz where they
       // meet (the one place the house lets colours vibrate: never under the words, which sit on a plate)
       const cols = (p.inks && p.inks.length > 2 ? p.inks : [p.accent, p.plate, p.light, p.ground]);
-      const stops = []; for (let k = 0; k <= 8; k++) stops.push({ hex: cols[k % cols.length] }, { hex: cols[k % cols.length] });
+      const B = cols.length * 2, stops = []; for (let k = 0; k < B; k++) stops.push({ hex: cols[k % cols.length] }, { hex: cols[k % cols.length] });
       const table = lut(stops), arms = 2 + Math.floor(r() * 3), tw = 5 + r() * 4, ux = cx / W, uy = cy / H, asp = H / W, rot = r() * TAU;
       paintField(x, W, H, Math.min(900, W), table, (u, v) => {
         const dx = u - ux, dy = (v - uy) * asp, d = Math.hypot(dx, dy) + 1e-4, th = Math.atan2(dy, dx) + rot;
-        const s = ((th / TAU) * arms + Math.log(d) * tw / 4 + 8) % 1;
-        return (Math.floor(s * 9) + .5) / 9;
+        const s = (((th / TAU) * arms + Math.log(d) * tw / 4) % 1 + 1) % 1;
+        return (Math.floor(s * B) + .5) / B;
       });
       grain(x, W, H, r, 14, .16); return true;
     }

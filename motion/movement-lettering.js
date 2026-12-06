@@ -15,19 +15,19 @@
 //   deco           Art Deco: a gold fill, an inline of the ground, a fine gold ring round each letter
 //   ransom         a punk zine's ransom note: every letter on its own torn scrap, tilted
 //   psy_rings      psychedelic: rings of vibrating colour round the letters (never the fill: rule 191)
-import { iridescent, rainbow, holdFor, shadeShift, oklch, fromOklch, apca, addStops } from "./colour-science.js";
+import { iridescent, rainbow, holdFor, shadeShift, oklch, fromOklch, apca, addStops, hexToRgb } from "./colour-science.js";
 
 export const MOVEMENT_FX = ["cartoon", "comic", "brutal", "riso", "scrawl", "iridescent", "rainbow", "rainbow_stack", "deco", "ransom", "psy_rings"];
 /** What a treatment's own outline adds round each letter, both sides together, in ems (engine.js
  *  FX_OUTLINE), so the tracking opens enough that keylines never fuse two letters. */
 export const MOVEMENT_OUTLINE = { cartoon: .2, comic: .14, brutal: .08, deco: .11, psy_rings: .34, rainbow_stack: .06 };
-/** Treatments whose letters carry their own ground (a scrap, a keyline thick enough to be one), so the
- *  pre-flight reads the letters against that and not against the photograph (look-preflight.js PAINTED). */
+/** Treatments whose letters carry their own ground (a scrap, a keyline thick enough to be one): the engine's
+ *  dark-type rule counts them as plates (engine.js harmonise onPlate), and a movement look's full ad keeps its
+ *  letters' own colour with them (fullad.js fullStyle) instead of trading it for black or white. */
 export const MOVEMENT_PLATED = ["ransom", "cartoon", "comic", "brutal"];
 
 const hash = (i, k, s = 1) => { const v = Math.sin(i * 12.9898 + k * 78.233 + s * 3.17) * 43758.5453; return v - Math.floor(v); };
-const lin = hex => { const v = parseInt(hex.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; };
-const lumOf = hex => { const [r, g, b] = lin(hex); return (.2126 * r + .7152 * g + .0722 * b) / 255; };
+const lumOf = hex => { const [r, g, b] = hexToRgb(hex || "#000000"); return (.2126 * r + .7152 * g + .0722 * b) / 255; };
 
 /** Paints treatment fx with the sprite's own tools (A, from inkSprite); false for one it does not know. */
 export function movementInk(fx, A) {

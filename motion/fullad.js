@@ -16,6 +16,7 @@
 import { Ad, inkSprite, splitLines, trim, canvas, lum, prog, outBack, rng, clamp, contrastOf, fontCss, applyCase, labelFont, burstFontFor,
   headlineLines, numberSprite, perksSprite, pointsOf, randomize, harmonise, formatNumber, oklchOf } from "./engine.js";
 import { FONTS, FINE_FACES, PALETTES, DEFAULT_STYLE, TYPE_VOICES, DEFAULT_PHONES, VIBES } from "./catalog.js";
+import { MOVEMENT_PLATED } from "./movement-lettering.js";
 import { drawChevrons, fillGradient, fillTexture, okHex } from "./decor.js";
 import { FULL_STYLES, pickFullStyles } from "./full-styles.js";
 import { placeAccents, timeAccents } from "./accents.js";
@@ -2417,7 +2418,8 @@ export function fullStyle(st, seed, phoneIndex = [], pick = {}, keep = [], opts 
     // behind them, which reached the frame's edges and sank the small lines under it. Such a palette's words take
     // near-black or white, whichever reads, as the house's two-colour pairs do (Black on Orange)
     let cm = vid.color_mode;
-    if (contrastOf(colors.ink, colors.ground) < 4.5) {
+    // (a movement's lettering that carries its own keyline or scrap reads by it: comic, cartoon, brutal, ransom, rule 191)
+    if (contrastOf(colors.ink, colors.ground) < 4.5 && !MOVEMENT_PLATED.includes(vid.text_fx)) {
       colors.ink = contrastOf(colors.ground, "#111111") >= contrastOf(colors.ground, "#ffffff") ? "#111111" : "#ffffff";
       if (contrastOf(colors.accent, colors.ground) < 3) cm = "mono";   // an accent word that would be lost on the ground goes with the rest
     }

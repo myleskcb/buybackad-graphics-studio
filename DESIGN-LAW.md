@@ -7876,7 +7876,7 @@ famous styles could we apply to our themes..", "recognizable". The colour study 
 
 **Colour (`motion/colour-science.js`, pure, shared by painters, audits and Node).**
 
-1. **A gradient that crosses hues is sampled in OKLCH** (24-48 stops, so the canvas's own sRGB blending
+1. **A gradient that crosses hues is sampled in OKLCH** (14 stops or more, so the canvas's own sRGB blending
    between neighbours cannot show), **by the clean route**: the shorter way round unless that passes
    through the yellows and yellow-greens under L .72 (khaki, olive, brown), in which case the other way,
    through red, magenta and violet (`safeTurn`). Navy to orange: sRGB's midpoint is brown `#854d1d`;
@@ -7898,7 +7898,8 @@ famous styles could we apply to our themes..", "recognizable". The colour study 
 6. **Fourteen named gradients** (`GRADIENTS`), each a path in OKLCH with the ink that reads on it; all
    fourteen 0 muddy samples, widest step between 32 samples .036 (under two just-noticeable steps).
 7. **Vibration is a ground's, never the words'** (`vibrates`): two vivid hues far apart at one lightness
-   buzz where they meet. The psychedelic and Op Art grounds use it; their words sit on a plate.
+   buzz where they meet. The psychedelic and Op Art grounds use it; their words never sit on it bare (Op Art's on
+   a box, the psychedelic headline inside its own rings of colour, the small lines on the ground's evening).
 
 **Famous styles (`motion/movement-themes.js`, `movement-grounds.js`, `movement-lettering.js`).**
 
@@ -7931,8 +7932,20 @@ famous styles could we apply to our themes..", "recognizable". The colour study 
     The owner picks on the "Style Movements" artifact (https://claude.ai/artifact/2gk9LdsyfJMNoACecie7cS,
     collection `picks`, one document per look: `pick` keep | maybe | drop, `note`).
 
-Checked: `scripts/movement_looks_sheet.mjs` draws every look on each of its palettes as a full ad at 1080
-and reads each through `fullPreflight`: 32 of 32 pass (the neo-expressionist ad failed `edge` until its
-brush strokes were painted on their own layers), plus the colour study (`.render/movements/colour.png`).
+Checked: `scripts/movement_looks_sheet.mjs` draws every look on each of its palettes as a full ad at 1080,
+the way an approved look is drawn (approved in its page only, through fullStyle's own-look path, so the ink
+rule, the art direction and harmonise all run), and reads each through `fullPreflight`, plus the colour study
+(`.render/movements/colour.png`). The neo-expressionist ad failed `edge` until its brush strokes were painted on
+their own layers.
+
+An audit before going live (2026-12-06, an independent review of both commits) replayed 2,000 styles against
+main byte for byte (nothing a current seed or look draws moved) and found, all in code off until approval: the
+Deco frame drawn crooked (a corner order never reversed); the first sheet forcing its styles past the real
+path, which would have turned six palettes' letters black (the keyline letterings, comic, cartoon, brutal and
+ransom, now keep their own colour in the full ad: they read by the keyline, as in the engine's dark-type rule;
+the risograph's blue was deepened to Medium Blue and the comic's ground made the newsprint it is painted as);
+a pale khaki stripe in the oil film (a dark film now turns its straw bands to copper at their own depth); the
+spiral's flat disc at its middle; and doc lines that said more than the code. Cost on the live site: four
+modules, about 28 KB with brotli (some 6% of the engine), loaded with the engine before any look is approved.
 Read by eye as well: the pearl iridescent ad's thin chrome lettering passed the pre-flight and washed out
 on the foil, so the look wears the iridescent lettering in a heavier face.
