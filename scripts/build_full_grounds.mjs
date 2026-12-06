@@ -91,21 +91,11 @@ const dim = m => m.L < spec.limits.minL || m.dark > spec.limits.maxDark;
    behind a paid ad is public domain or CC0 and needs no credit). The table had kept credited bg-web and bg-offer
    photographs (a CC BY-SA coin album, a gold display, a gaming room; the cards' own AirPods and Ray-Ban shots) in
    the pools and as recipes' hints, so an ad could stand on one. A photograph's licence is its folder's
-   ATTRIBUTION.json; the studio's own drawings and renders (assets/bg, assets/scenes, assets/showcase/bg) are the
-   house's. Only a free one, never retired (ground-tags never), reaches GROUND_PHOTOS, and the pools and places
-   the site reads hold only those; --check fails a pool or place that still names another. */
-const HOUSE = /^assets\/(bg|scenes|showcase\/bg)\//;
-const LICENCES = {};
-for (const dir of ['bg-free', 'bg-web', 'bg-offer']) {
-  let A; try { A = JSON.parse(readFileSync(`${ROOT}assets/${dir}/ATTRIBUTION.json`, 'utf8')); } catch (e) { continue; }
-  for (const r of Array.isArray(A) ? A : Object.values(A.items || A)) {
-    if (!r || !r.file) continue;
-    LICENCES[`assets/${dir}/${r.file}`] = r.license ? String(r.license) : r.from && HOUSE.test(r.from) ? 'house' : '';
-  }
-}
-const licenceOf = f => HOUSE.test(f) ? 'house' : LICENCES[f] || '';
-const FREE = /^(house|cc0|public domain)$/i;
-const drawable = f => FREE.test(licenceOf(f)) && !(TAGS[f] && TAGS[f].never);
+   ATTRIBUTION.json (scripts/_ground_licence.mjs). Only a free one, never retired (ground-tags never), reaches
+   GROUND_PHOTOS, and the pools and places the site reads hold only those; --check fails a pool or place that
+   still names another. */
+const { licenceOf, freeLicence } = await import(new URL('./_ground_licence.mjs', import.meta.url).href);
+const drawable = f => freeLicence(f) && !(TAGS[f] && TAGS[f].never);
 const photos = Object.fromEntries([...pooled, ...carded].filter(f => spec.photos[f] && !spec.photos[f].error && drawable(f)).map(f => {
   const m = spec.photos[f], t = TAGS[f] || {}, card = !pooled.includes(f);
   return [f, { focus: m.focus || [.5, .5], L: m.L, hue: m.hue, C: m.C, w: m.w, h: m.h, ...Object.fromEntries(TAG_KEYS.filter(k => t[k] != null && t[k] !== '').map(k => [k, t[k]])), ...(card ? { card: true } : {}), ...(card && dim(m) ? { dim: true } : {}) }];
@@ -147,7 +137,7 @@ if (process.argv.includes('--check')) {
     else if (!m || m.L == null) bad.push(`${f}: not measured (run --measure)`);
     else if (m.L < spec.limits.minL || m.dark > spec.limits.maxDark) bad.push(`${f}: too dark (L ${m.L}, ${Math.round(m.dark * 100)}% near black)`);
     if (!credited(f)) bad.push(`${f}: no credit in its folder's ATTRIBUTION.json`);
-    else if (!FREE.test(licenceOf(f))) bad.push(`${f}: pooled, but its licence is ${licenceOf(f) || 'unknown'}: a paid ad stands only on public domain, CC0 or the house's own (rules 161, 170)`);
+    else if (!freeLicence(f)) bad.push(`${f}: pooled, but its licence is ${licenceOf(f) || 'unknown'}: a paid ad stands only on public domain, CC0 or the house's own (rules 161, 170)`);
     if (TAGS[f] && TAGS[f].never) bad.push(`${f}: pooled, but retired in spec/ground-tags.json (${String(TAGS[f].never).slice(0, 80)})`);
   }
   // every gradient and pattern the table names is one the engine paints (motion/decor.js PAIR_GRADIENTS, FULL_PATTERNS)

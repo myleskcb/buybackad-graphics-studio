@@ -8013,7 +8013,11 @@ what every line stands on, 30 seeds in seven areas (none, Long Beach, New York, 
 Missoula), and every recipe with no area and in Long Beach, and holds every photograph drawn to the rules below.
 On main 888 of 10,094 draws broke one, on 32 photographs: the Golden Gate and Lake Tahoe behind iPhones with no
 area, Big Sur's coast road and a car road's sky behind phones, credited stadium and ball photographs behind card
-ads. With 177 and 190 merged, 128 draws (10 photographs). After this, none.
+ads. With 177 and 190 merged, 128 draws (10 photographs). After this, none. What a Long Beach ad stood on (the
+auto-post's own area) was not a rule break the census could name but the same thing by eye: main's Los Angeles
+pool still held the sixteen photographs of before rule 189's refill, rooftop grids from a plane (7, 8, 16, 17,
+18), the Griffith Observatory's lettering and a "TO TELESCOPES" sign close up (3, 12, 13), a blue-tinted haze (6)
+and a lawn (5), and a cloudy sky (roads 10) stood behind phones there.
 
 - **Free licence, or not drawn** (rules 161, 170). `build_full_grounds.mjs` reads each photograph's licence from
   its folder's `ATTRIBUTION.json` (the studio's own `assets/bg`, `assets/scenes` and `assets/showcase/bg` are the
@@ -8033,6 +8037,12 @@ ads. With 177 and 190 merged, 128 draws (10 photographs). After this, none.
 - **The designer layouts** (`app.js BG_REAL`, the 77 kept by rule 155) stand only on free photographs of their
   own goods: 56 of 74 pool entries were CC BY or BY-SA, an iPhone 8, or of no stated licence. Their shades were
   solved again (`naturalize_classics.mjs --ids`); two gold layouts keep their graded look.
+- **A recipe carries only a ground the engine would draw** (`build_recipes.mjs usableGround`, the licence from
+  `scripts/_ground_licence.mjs`, one copy for the table, the recipes and the census): free, not retired, of no one
+  place, and a scene only for its lines. It had kept any scene a card stood on and swapped others for wallpapers;
+  now no recipe names a wallpaper or a city, and each swap says why (credited, one place, another line's scene).
+- **A partner render goes stale when its ground does** (`_rebuilt.mjs stampOf` now stamps the photograph a
+  recipe leans to and its lean): 46 library recipes took a new ground and no render had gone stale.
 - **What was drawn before is drawn again**: the partner library's rebuilt ads (`render_rebuilt_ads.mjs`) and the
   landing's recipe stills (`build_recipe_stills.mjs --all`). The hero wall's three photograph tiles stand on Los
   Angeles landmarks the rule keeps (Griffith Observatory, the skyline from Griffith Park, Santa Monica's beach);

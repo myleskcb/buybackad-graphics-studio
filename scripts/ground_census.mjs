@@ -91,22 +91,8 @@ if (errors.length) console.log('page errors: ' + errors.slice(0, 3).join(' | '))
 
 /* the rules, held to every photograph drawn */
 const catOf = line => line === 'iphone' ? 'phones' : out.lineCat[line] || '';
-/* a photograph's licence, from its folder's ATTRIBUTION.json (bg-free, bg-web, bg-offer); the studio's own
-   drawings and renders (assets/bg, assets/scenes, assets/showcase/bg) are the house's */
-const LICENCE = {};
-for (const dir of ['bg-free', 'bg-web', 'bg-offer']) {
-  let d; try { d = JSON.parse(readFileSync(`${ROOT}/assets/${dir}/ATTRIBUTION.json`, 'utf8')); } catch (e) { continue; }
-  const items = Array.isArray(d) ? d : d.items || d;
-  for (const v of Array.isArray(items) ? items : Object.values(items)) {
-    if (!v || !v.file) continue;
-    const src = `assets/${dir}/${v.file}`;
-    if (v.license) LICENCE[src] = v.license;
-    else if (v.from && LICENCE[v.from] === undefined && /^assets\/(bg|scenes|showcase\/bg)\//.test(v.from)) LICENCE[src] = 'house';
-  }
-}
-const HOUSE = /^assets\/(bg|scenes|showcase\/bg)\//;
-const licenceOf = src => HOUSE.test(src) ? 'house' : LICENCE[src] || '';
-const freeLicence = src => /^(house|cc0|public domain)$/i.test(licenceOf(src));
+/* a photograph's licence, from its folder's ATTRIBUTION.json (scripts/_ground_licence.mjs) */
+const { licenceOf, freeLicence } = await import(new URL('./_ground_licence.mjs', import.meta.url).href);
 function breaks(r) {
   if (!r.src || r.clip) return [];
   const t = { ...(tags[r.src] || {}), ...(table.photos[r.src] || {}) }, why = [], cat = catOf(r.line);

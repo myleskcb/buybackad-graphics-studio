@@ -5393,7 +5393,9 @@ webuy ad is posting bad background posts still today and we need to fix this".
 How the auto-post gets its pictures: iPhones LA's "BUYBACK.AD studio feed" lane (its `app/buyback_ad_feed.py`)
 reads this studio's library link (`/api/ads/feed/fd_…`) every ten minutes and posts each approved ad at its daily
 slot, seven days from its save (`netlify/lib/adlibrary.mjs`). The pictures are the JPEGs as saved, drawn by the
-site at the time. The site's engine still drew the old grounds: rules 177 and 190 had never reached main.
+site at the time. The site's engine still drew the old grounds: rules 177 and 190 had never reached main, and a
+Long Beach ad drew from main's sixteen Los Angeles photographs, rooftop grids from a plane and sign close-ups among
+them (rule 190 continued says which).
 
 Done (`claude/backgrounds-audit-246ac2`):
 - Merged `claude/latest-ad-style-808147` (189, 190, §CM, §CN) and `claude/card-ads-painted-grounds` (177, §CE);
@@ -5403,8 +5405,13 @@ Done (`claude/backgrounds-audit-246ac2`):
 - Free licence enforced in `build_full_grounds.mjs` (licence from ATTRIBUTION.json; `--check` fails a credited or
   retired photograph in a pool or place); a place photograph only for its own place; six weak city photographs
   retired; the designer layouts on free photographs of their goods, shades solved again.
-- Redrawn: the partner library's 366 rebuilt ads, the landing's recipe stills. The hero wall is unchanged (its
-  photograph tiles stand on kept Los Angeles landmarks).
+- The recipes carry only grounds the engine draws (`build_recipes.mjs`, `_ground_licence.mjs`); a partner render
+  is stamped with its recipe's ground (`_rebuilt.mjs`).
+- Redrawn: the partner library's 366 rebuilt ads, the landing's 665 recipe stills. The hero wall is unchanged
+  (its photograph tiles stand on kept Los Angeles landmarks).
+- Checked: `ground_census --gate` (0 of 10,094), `full_ad_check` all parts, `library_api_check`,
+  `clip_grounds_check`, `place_photos_check` (61), `build_full_grounds --check`, `build_recipes --check`,
+  `build_recipe_stills --check`, `tests-iphonesla-link` (68).
 
 Open:
 1. **The ads already saved in the library.** Each keeps the picture it was saved with, and the feed offers it for

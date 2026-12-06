@@ -3306,6 +3306,24 @@
       "hue": null,
       "C": 0,
       "share": 0.01
+    },
+    "assets/bg-web/gold-gold-coins-1.jpg": {
+      "w": 2048,
+      "h": 1070,
+      "L": 0.187,
+      "dark": 0.084,
+      "hue": 92,
+      "C": 0.093,
+      "share": 0.24
+    },
+    "assets/bg-web/gold-gold-coins-3.jpg": {
+      "w": 2048,
+      "h": 1401,
+      "L": 0.394,
+      "dark": 0,
+      "hue": null,
+      "C": 0,
+      "share": 0.06
     }
   },
   "gradients": [

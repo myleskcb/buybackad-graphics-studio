@@ -7105,3 +7105,28 @@ Found:
 
 RESUME HERE: OPEN-ITEMS §CN 1 (photographs for phones, watches and cameras: a download to approve) and §CN 2
 (redraw the stills before this goes live).
+
+
+## 2026-12-06 — the backgrounds audit (DESIGN-LAW 190 continued; OPEN-ITEMS CS)
+
+Asked: a backgrounds audit; then "proper background fix into all designs", because iPhones LA's auto-post was
+still posting ads on bad backgrounds.
+
+Found:
+  - The fixes existed and had never shipped. Rule 177 (cards painted, 11-24) and rule 190 (relevant grounds,
+    12-05) sat on unmerged branches, and the memory said 177 was "engine-enforced". Before trusting a rule, check
+    that `git branch -a --contains` its commit includes main.
+  - The auto-post posts JPEGs saved in the studio's library, so a fix to the engine only reaches posts saved after
+    it goes live. The saved ones need the owner (signed in) to remove them; reading iPhones LA's admin API with
+    the Mac's token was refused by the permission check, and the master library asked for a sign-in.
+  - A census against main's code (motion/ and spec/ from `git archive`, the rest symlinked, served on its own port)
+    gives the before and after in the same numbers: 888 rule-breaking draws of 10,094, then 128 after the merges,
+    then 0.
+  - "Free licence" needs each file's own record: bg-web is half CC0 and public domain, bg-offer mostly CC BY-SA.
+    Judging by folder flagged good photographs and missed bad ones.
+  - Rule 190 still let a place of no metro stand behind ads that named no metro (Lake Tahoe, Big Sur, Alaska).
+    A place photograph is a claim of being local; only its own place's ads get it.
+  - Recipes copy their card's photograph (build_recipes reads the templates' bg.src), so a change to the designer
+    layouts' pools makes the recipes stale: rebuild the recipes before drawing the stills, not after.
+
+RESUME HERE: OPEN-ITEMS §CS 1 (the saved ads on old grounds, with the owner signed in) and §CS 2 (go-live).
