@@ -5277,8 +5277,10 @@ Open:
 3. **Lettering in motion.** The per-letter entrances draw each glyph alone, so the cartoon bounce and the
    scrawl's tilt are the same for every letter while it animates in; it settles right on the still.
 4. **The engine stamp moved** (scripts/engine_stamp.mjs hashes motion/*.js), so the still builders' `--check`
-   reports every landing still stale, though nothing a seed draws has changed (the option lists are main's).
-   Redraw the stills when this merges, as after any merge (the merge's own redraw covers it).
+   reports the landing stills stale (665 recipe stills, 139 library looks), though nothing a seed draws has
+   changed (600 styles hash equal to main's). Main's own were already stale before this merged: drawn
+   2026-11-25 (engine `00daa8c2c6c3`), main's engine since `aa79a604a751`. A redraw (`build_recipe_stills.mjs`,
+   `build_library_looks.mjs`, one page) is its own task, not done with this push.
 5. **Later styles** (docs/STYLE-MOVEMENTS.md): mid-century atomic, cut-paper, Ukiyo-e print, Art Nouveau.
 6. **The house's other gradients.** The pair_* grounds already paint every pixel in OKLCH; the theme `holo`
    ground (five fixed stops), the engine's `mesh`, the plates' `fillGradient` and the `gradient`, `foil`,
