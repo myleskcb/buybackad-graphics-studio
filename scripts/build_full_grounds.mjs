@@ -77,7 +77,7 @@ const lineCat = Object.fromEntries(subjects.map(s => [s.key, s.cat]));
    floor a scene's product stands on; fullad.js draws a photograph only beside a product it shows,
    and frames a scene so its floor is the product's foot */
 const TAGS = existsSync(ROOT + 'spec/ground-tags.json') ? JSON.parse(readFileSync(ROOT + 'spec/ground-tags.json', 'utf8')).tags : {};
-const TAG_KEYS = ['shows', 'subject', 'make', 'model', 'vehicle', 'floor', 'never', 'cuts', 'where'];
+const TAG_KEYS = ['shows', 'subject', 'make', 'model', 'vehicle', 'floor', 'never', 'cuts', 'where', 'suits'];
 const dim = m => m.L < spec.limits.minL || m.dark > spec.limits.maxDark;
 const photos = Object.fromEntries([...pooled, ...carded].filter(f => spec.photos[f] && !spec.photos[f].error).map(f => {
   const m = spec.photos[f], t = TAGS[f] || {}, card = !pooled.includes(f);

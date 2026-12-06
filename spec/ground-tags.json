@@ -122,9 +122,6 @@
     "computers",
     "gaming",
     "audio",
-    "phones",
-    "wearables",
-    "cameras",
     "pokemon"
    ],
    "floor": 0.72
@@ -133,11 +130,6 @@
    "shows": "scene",
    "suits": [
     "computers",
-    "gaming",
-    "audio",
-    "phones",
-    "wearables",
-    "cameras",
     "pokemon"
    ],
    "floor": 0.62
@@ -488,9 +480,6 @@
     "computers",
     "gaming",
     "audio",
-    "phones",
-    "wearables",
-    "cameras",
     "pokemon"
    ],
    "floor": 0.72
@@ -499,11 +488,6 @@
    "shows": "scene",
    "suits": [
     "computers",
-    "gaming",
-    "audio",
-    "phones",
-    "wearables",
-    "cameras",
     "pokemon"
    ],
    "floor": 0.62
@@ -1739,40 +1723,332 @@
    "where": "denver"
   },
   "assets/bg-free/roads-10.jpg": {
-   "shows": "scene"
+   "shows": "scene",
+   "suits": [
+    "cars"
+   ]
   },
   "assets/bg-free/roads-14.jpg": {
    "shows": "scene",
-   "where": "california-coast"
+   "where": "california-coast",
+   "suits": [
+    "cars"
+   ]
   },
   "assets/bg-free/roads-16.jpg": {
    "shows": "scene",
-   "where": "california-coast"
+   "where": "california-coast",
+   "suits": [
+    "cars"
+   ]
   },
   "assets/bg-free/roads-17.jpg": {
    "shows": "scene",
-   "where": "alaska"
+   "where": "alaska",
+   "suits": [
+    "cars"
+   ]
   },
   "assets/bg-free/roads-18.jpg": {
    "shows": "scene",
-   "where": "alaska"
+   "where": "alaska",
+   "suits": [
+    "cars"
+   ]
   },
   "assets/bg-free/roads-23.jpg": {
    "shows": "scene",
-   "where": "missouri"
+   "where": "missouri",
+   "suits": [
+    "cars"
+   ],
+   "never": "a sign of one place (Route 66 at Lebanon, Missouri): the photograph is about the sign and the town, not a road a car could stand on (2026-12-05, relevance)"
   },
   "assets/bg-free/roads-26.jpg": {
-   "shows": "scene"
+   "shows": "scene",
+   "suits": [
+    "cars"
+   ]
   },
   "assets/bg-free/roads-27.jpg": {
-   "shows": "scene"
+   "shows": "scene",
+   "suits": [
+    "cars"
+   ]
   },
   "assets/bg-free/roads-28.jpg": {
-   "shows": "scene"
+   "shows": "scene",
+   "suits": [
+    "cars"
+   ]
   },
   "assets/bg-free/gold-10.jpg": {
    "shows": "product",
    "subject": "gold"
+  },
+  "assets/bg-free/geo-los-angeles-20.jpg": {
+   "shows": "scene",
+   "where": "los-angeles"
+  },
+  "assets/bg-free/geo-los-angeles-23.jpg": {
+   "shows": "scene",
+   "where": "los-angeles"
+  },
+  "assets/bg-free/geo-los-angeles-26.jpg": {
+   "shows": "scene",
+   "where": "los-angeles"
+  },
+  "assets/bg-free/geo-los-angeles-27.jpg": {
+   "shows": "scene",
+   "where": "los-angeles"
+  },
+  "assets/bg-free/geo-los-angeles-29.jpg": {
+   "shows": "scene",
+   "where": "los-angeles"
+  },
+  "assets/bg-free/geo-new-york-12.jpg": {
+   "shows": "scene",
+   "where": "new-york"
+  },
+  "assets/bg-free/geo-new-york-13.jpg": {
+   "shows": "scene",
+   "where": "new-york"
+  },
+  "assets/bg-free/geo-chicago-12.jpg": {
+   "shows": "scene",
+   "where": "chicago"
+  },
+  "assets/bg-free/geo-chicago-13.jpg": {
+   "shows": "scene",
+   "where": "chicago"
+  },
+  "assets/bg-free/geo-chicago-15.jpg": {
+   "shows": "scene",
+   "where": "chicago"
+  },
+  "assets/bg-free/geo-chicago-16.jpg": {
+   "shows": "scene",
+   "where": "chicago"
+  },
+  "assets/bg-free/geo-chicago-18.jpg": {
+   "shows": "scene",
+   "where": "chicago"
+  },
+  "assets/bg-free/geo-dallas-8.jpg": {
+   "shows": "scene",
+   "where": "dallas"
+  },
+  "assets/bg-free/geo-dallas-11.jpg": {
+   "shows": "scene",
+   "where": "dallas"
+  },
+  "assets/bg-free/geo-dallas-14.jpg": {
+   "shows": "scene",
+   "where": "dallas"
+  },
+  "assets/bg-free/geo-houston-7.jpg": {
+   "shows": "scene",
+   "where": "houston"
+  },
+  "assets/bg-free/geo-houston-9.jpg": {
+   "shows": "scene",
+   "where": "houston"
+  },
+  "assets/bg-free/geo-houston-14.jpg": {
+   "shows": "scene",
+   "where": "houston"
+  },
+  "assets/bg-free/geo-atlanta-12.jpg": {
+   "shows": "scene",
+   "where": "atlanta"
+  },
+  "assets/bg-free/geo-atlanta-15.jpg": {
+   "shows": "scene",
+   "where": "atlanta"
+  },
+  "assets/bg-free/geo-atlanta-16.jpg": {
+   "shows": "scene",
+   "where": "atlanta"
+  },
+  "assets/bg-free/geo-washington-9.jpg": {
+   "shows": "scene",
+   "where": "washington"
+  },
+  "assets/bg-free/geo-washington-10.jpg": {
+   "shows": "scene",
+   "where": "washington"
+  },
+  "assets/bg-free/geo-washington-15.jpg": {
+   "shows": "scene",
+   "where": "washington"
+  },
+  "assets/bg-free/geo-washington-18.jpg": {
+   "shows": "scene",
+   "where": "washington"
+  },
+  "assets/bg-free/geo-philadelphia-12.jpg": {
+   "shows": "scene",
+   "where": "philadelphia"
+  },
+  "assets/bg-free/geo-philadelphia-14.jpg": {
+   "shows": "scene",
+   "where": "philadelphia"
+  },
+  "assets/bg-free/geo-philadelphia-17.jpg": {
+   "shows": "scene",
+   "where": "philadelphia"
+  },
+  "assets/bg-free/geo-philadelphia-18.jpg": {
+   "shows": "scene",
+   "where": "philadelphia"
+  },
+  "assets/bg-free/geo-phoenix-10.jpg": {
+   "shows": "scene",
+   "where": "phoenix"
+  },
+  "assets/bg-free/geo-phoenix-12.jpg": {
+   "shows": "scene",
+   "where": "phoenix"
+  },
+  "assets/bg-free/geo-boston-12.jpg": {
+   "shows": "scene",
+   "where": "boston"
+  },
+  "assets/bg-free/geo-boston-13.jpg": {
+   "shows": "scene",
+   "where": "boston"
+  },
+  "assets/bg-free/geo-boston-14.jpg": {
+   "shows": "scene",
+   "where": "boston"
+  },
+  "assets/bg-free/geo-inland-empire-8.jpg": {
+   "shows": "scene",
+   "where": "inland-empire"
+  },
+  "assets/bg-free/geo-inland-empire-9.jpg": {
+   "shows": "scene",
+   "where": "inland-empire"
+  },
+  "assets/bg-free/geo-inland-empire-11.jpg": {
+   "shows": "scene",
+   "where": "inland-empire"
+  },
+  "assets/bg-free/geo-inland-empire-14.jpg": {
+   "shows": "scene",
+   "where": "inland-empire"
+  },
+  "assets/bg-free/geo-san-francisco-10.jpg": {
+   "shows": "scene",
+   "where": "san-francisco"
+  },
+  "assets/bg-free/geo-san-francisco-11.jpg": {
+   "shows": "scene",
+   "where": "san-francisco"
+  },
+  "assets/bg-free/geo-san-francisco-13.jpg": {
+   "shows": "scene",
+   "where": "san-francisco"
+  },
+  "assets/bg-free/geo-san-francisco-16.jpg": {
+   "shows": "scene",
+   "where": "san-francisco"
+  },
+  "assets/bg-free/geo-san-francisco-18.jpg": {
+   "shows": "scene",
+   "where": "san-francisco"
+  },
+  "assets/bg-free/geo-detroit-5.jpg": {
+   "shows": "scene",
+   "where": "detroit"
+  },
+  "assets/bg-free/geo-detroit-6.jpg": {
+   "shows": "scene",
+   "where": "detroit"
+  },
+  "assets/bg-free/geo-detroit-10.jpg": {
+   "shows": "scene",
+   "where": "detroit"
+  },
+  "assets/bg-free/geo-detroit-11.jpg": {
+   "shows": "scene",
+   "where": "detroit"
+  },
+  "assets/bg-free/geo-detroit-12.jpg": {
+   "shows": "scene",
+   "where": "detroit"
+  },
+  "assets/bg-free/geo-seattle-18.jpg": {
+   "shows": "scene",
+   "where": "seattle"
+  },
+  "assets/bg-free/geo-minneapolis-7.jpg": {
+   "shows": "scene",
+   "where": "minneapolis"
+  },
+  "assets/bg-free/geo-minneapolis-8.jpg": {
+   "shows": "scene",
+   "where": "minneapolis"
+  },
+  "assets/bg-free/geo-minneapolis-10.jpg": {
+   "shows": "scene",
+   "where": "minneapolis"
+  },
+  "assets/bg-free/geo-minneapolis-12.jpg": {
+   "shows": "scene",
+   "where": "minneapolis"
+  },
+  "assets/bg-free/geo-tampa-8.jpg": {
+   "shows": "scene",
+   "where": "tampa"
+  },
+  "assets/bg-free/geo-tampa-9.jpg": {
+   "shows": "scene",
+   "where": "tampa"
+  },
+  "assets/bg-free/geo-tampa-10.jpg": {
+   "shows": "scene",
+   "where": "tampa"
+  },
+  "assets/bg-free/geo-tampa-13.jpg": {
+   "shows": "scene",
+   "where": "tampa"
+  },
+  "assets/bg-free/geo-san-diego-7.jpg": {
+   "shows": "scene",
+   "where": "san-diego"
+  },
+  "assets/bg-free/geo-san-diego-8.jpg": {
+   "shows": "scene",
+   "where": "san-diego"
+  },
+  "assets/bg-free/geo-san-diego-10.jpg": {
+   "shows": "scene",
+   "where": "san-diego"
+  },
+  "assets/bg-free/geo-denver-10.jpg": {
+   "shows": "scene",
+   "where": "denver"
+  },
+  "assets/bg-free/geo-denver-11.jpg": {
+   "shows": "scene",
+   "where": "denver"
+  },
+  "assets/bg-free/geo-denver-17.jpg": {
+   "shows": "scene",
+   "where": "denver"
+  },
+  "assets/bg-free/geo-orlando-15.jpg": {
+   "shows": "scene",
+   "where": "orlando"
+  },
+  "assets/bg-free/geo-los-angeles-31.jpg": {
+   "shows": "scene",
+   "where": "los-angeles"
+  },
+  "assets/bg-free/geo-los-angeles-33.jpg": {
+   "shows": "scene",
+   "where": "los-angeles"
   }
  }
 }

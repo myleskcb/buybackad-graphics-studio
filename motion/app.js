@@ -6,6 +6,7 @@ import { FullAd, fullStyle, fullPreflight, fullStill, fullWords, loadSubjectSet,
 import { lookPreflight, LOOK_CODES } from "./look-preflight.js";
 import { areaFrom } from "./geo.js";
 import { FULL_VOICES } from "./full-voices.js";
+import { startOwnPlaces } from "./own-places.js";
 import { AUDIENCES, MOODS } from "./audiences.js";
 import { CASTS, loadVoiceBank, clipById, voiceBank } from "./voices.js";
 import { renderSoundtrack } from "./audio.js";
@@ -471,7 +472,7 @@ const fullName = st => (COLOUR_OF[st.full_colour] || {}).name || lookName(st);  
 // the full ad's layout choices, by name (fullad.js FULL_LAYOUT, rule 158)
 const LAYOUT_NAMES = {
   full_align: ["Alignment", { center: "Centred", left: "On the left edge" }],
-  full_order: ["Product", { classic: "In the middle", hero_low: "High, the headline under it", number_high: "Low, the number over it" }],
+  full_order: ["Product", { classic: "In the middle", hero_low: "High, the headline under it", number_high: "Low, the number over it", poster: "At the top, a poster", masthead: "In the middle, your towns on top" }],
   full_side: ["Selling points", { left: "Left of the product", right: "Right of the product" }],
   full_claim: ["Claim badge", { pill: "Pill", tab: "Square tab", ribbon: "Ribbon", bar: "Full-width bar" }],
   full_chips: ["Point style", { pill: "Pills", tab: "Square tabs", bare: "Ticks, no plates" }],
@@ -2495,3 +2496,7 @@ async function start() {
   // preview first plays would stall it, and a visit starts at the top
   whenNear($("looks"), () => { if (state.galleryOn) return; state.galleryOn = true; renderGallery(true).catch(e => console.warn("Gallery:", e)); });
 }
+
+/* the account's own city photographs (own-places.js, 2026-12-05): the full ads drawn from here stand on
+   them where the ad names an area, as they do in the studio */
+startOwnPlaces();
