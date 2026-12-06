@@ -75,7 +75,7 @@ export const LANDMARK_METROS = [
 export const LOCAL_MILES = 25;
 export const LOCAL_LANDMARKS = [
   // Long Beach
-  { q: '"Queen Mary" Long Beach', lat: 33.7529, lon: -118.1897 }, { q: '"Long Beach skyline"', lat: 33.765, lon: -118.19 },
+  { q: '"Welcome to Long Beach" OR "Long Beach" welcome sign', lat: 33.77, lon: -118.19 }, { q: '"Queen Mary" Long Beach', lat: 33.7529, lon: -118.1897 }, { q: '"Long Beach skyline"', lat: 33.765, lon: -118.19 },
   { q: '"Shoreline Village"', lat: 33.7615, lon: -118.1883 }, { q: '"Rainbow Harbor"', lat: 33.762, lon: -118.192 },
   { q: '"Belmont Pier" OR "Belmont Veterans Memorial Pier"', lat: 33.7578, lon: -118.1462 }, { q: '"Naples" "Long Beach" canal', lat: 33.7553, lon: -118.1236 },
   { q: '"Belmont Shore" "Second Street"', lat: 33.759, lon: -118.137 }, { q: '"Pine Avenue" Long Beach', lat: 33.7695, lon: -118.1925 },

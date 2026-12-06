@@ -324,6 +324,11 @@ export default async (req, context) => {
         try { return await bumpCounter('pp:' + em + ':' + isoDay(), 30); }
         catch (e) { console.warn('place photos: the day count failed, letting it through', e); return true; }
       },
+      // the photo check (placevision.mjs) at the house's cost: 60 asks a day an account, 16 photographs each
+      countJudge: async (em) => {
+        try { return await bumpCounter('pj:' + em + ':' + isoDay(), 60); }
+        catch (e) { console.warn('place photos: the check count failed, letting it through', e); return true; }
+      },
     });
     if (places) return places;
     /* what the plans page shows, from the table that is enforced */

@@ -7917,3 +7917,25 @@ to say *this shop is yours, here*; one the viewer cannot name says nothing.
   picked is used as an upload is, shaded until the copy reads. A seed never puts one behind a classic card on
   its own: those stand on their goods (rule 161).
 - **The moving aerial** (`clip_city_aerial`) is picked by hand only; a seed no longer draws it.
+- **Nearest first, and further when a place has few** (2026-12-06; the owner: "would the shots be only proper
+  recognizable landmarks in our city / locality?", "orange county / beach cities.. piers?", "if rural or no
+  imagery distance goes further", "I'd need like 25-100 images"). Landmarks carry where they stand
+  (`landmarks.mjs LOCAL_LANDMARKS`, Southern California first: Long Beach, the South Bay, Orange County's piers
+  and beach towns, Los Angeles). The search goes out in rings: the town and what is within 10 miles, then 25,
+  then the metro's own list, then 15 miles out and the nearest metros within 120. It answers a step at a time
+  (a function answers in seconds); the gallery shows each as it comes, forty by itself, more with "Show more,
+  further out", up to a hundred, each with its distance and its time of day. A local landmark's photograph
+  that says nowhere where it was taken must name its state (Newport Harbor is also in Rhode Island).
+- **More sources** (the owner: "we need more sources for images too"). Commons, Openverse and Flickr (public
+  domain and CC0; Flickr by its own geotags, near the town) and Pexels (its licence: free for commercial use, no
+  credit, changes allowed; "Photos provided by Pexels" in the gallery, the photographer in each title). Each
+  is held to the same never-list (`placephotos.mjs scoreParts`); a person tagged or described is refused.
+  Unsplash is not used: its API asks that photographs be shown from its own servers.
+- **Sunrise, sunset and night count no less than day** (the owner: "and other times of day?"): whether a
+  photograph is light enough for an ad's words is measured from the picture, as before.
+- **Not recommended, and why** (the owner: "show not recommended?", "these aren't recognizable"). A photograph's
+  words say what it was filed under, not what it shows: a Marine's back filed under a bridge, a stall of pottery
+  under a street. Claude looks at each preview (`placevision.mjs`, once per photograph, for every account) and
+  says whether someone who lives there would know the place at a glance; one turned down, or one the words
+  already mark (from the air, people in it, far away, not a landmark), stands under "Not recommended" with its
+  reason, unticked, still the customer's to take.

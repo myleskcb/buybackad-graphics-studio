@@ -3114,3 +3114,9 @@ a.view-item{text-decoration:none}   /* the More menus' links read as the menus' 
   .places-grid{grid-template-columns:repeat(2,1fr);gap:8px}
 }
 .modal-actions .area-photos{margin-right:auto}
+/* the city photos the gallery does not recommend, apart and below, each with its reason (DESIGN-LAW 189,
+   2026-12-06: "show not recommended?"); and the button that looks further out */
+.places-weak-head{grid-column:1/-1;margin:14px 0 2px;font-size:13px;font-weight:700;color:var(--text)}
+.places-weak-head span{font-weight:400;color:var(--text-dim)}
+.places-why{font-size:11.5px;line-height:1.3;color:var(--text-dim);margin-top:-3px}
+.places-more{grid-column:1/-1;justify-self:center;margin:12px 0 4px}

@@ -22,7 +22,12 @@
   /* the owner, 2026-12-06: "if I signed up now I'd need like 25-100 images". The search comes a step at a time,
      nearest first (places.mjs step), until WANT are found or it has gone as far as it goes; the nearest
      PRESELECT come ticked */
-  const PRESELECT = 25, MAX = 100, WANT = 100, STEPS = 8;
+  const PRESELECT = 25, MAX = 100, WANT = 100, STEPS = 12;
+  /* the search shows AUTO by itself, nearest first; "Show more, further out" goes on, MORE_STEPS at a time */
+  const AUTO = 40, MORE_STEPS = 3, MORE_EACH = 20;
+  /* a photograph the gallery does not recommend (placephotos.mjs adviseOf, or the photo check: placevision.mjs)
+     stands under "Not recommended", unticked; reasons the photo check may overturn are the words' own */
+  const WORDS_ONLY = ['not a landmark', 'a weak match', 'mostly sea or sky'];
   const DARK = { L: .14, dark: .35 };   // the library's limits (spec/full-grounds.json limits)
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const titleCase = (s) => String(s || '').replace(/\b[a-z]/g, (c) => c.toUpperCase()).replace(/\bOf\b/g, 'of').replace(/\bThe\b(?!^)/g, 'the');
@@ -68,7 +73,7 @@
       <div class="modal-sub" id="places-sub"></div>
       <div class="places-status" id="places-status" role="status" aria-live="polite"></div>
       <div class="places-grid" id="places-grid" role="group" aria-labelledby="places-title"></div>
-      <div class="places-note">Public domain and CC0 photographs from Wikimedia Commons: free to use in your ads, no credit needed. We keep a copy for your account.</div>
+      <div class="places-note">Free to use in your ads, no credit needed: public domain and CC0 photographs from Wikimedia Commons, Openverse and Flickr, and <a href="https://www.pexels.com" target="_blank" rel="noopener">photos provided by Pexels</a>. Each photo's title names its photographer. We keep a copy for your account.</div>
       <div class="modal-actions">
         <span class="places-count" id="places-count"></span>
         <button class="btn btn-ghost" id="places-skip" type="button">Not now</button>
@@ -98,10 +103,11 @@
   function tile(x, i) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'places-tile'; b.dataset.id = x.id;
-    const label = (titleCase(x.landmark) || x.title.replace(/\s*\(.*$/, '').slice(0, 60)) + (typeof x.miles === 'number' ? ' · ' + (x.miles < 1 ? 'here' : x.miles + ' mi') : '');
+    const label = (titleCase(x.landmark) || x.title.replace(/\s*\(.*$/, '').slice(0, 60)) + (typeof x.miles === 'number' ? ' · ' + (x.miles < 1 ? 'here' : x.miles + ' mi') : '') + (x.time ? ' · ' + x.time : '');
     b.setAttribute('aria-pressed', String(state.picked.has(x.id)));
-    b.title = x.title + (x.artist ? ' · ' + x.artist : '') + ' · ' + x.license;
-    b.innerHTML = `<span class="places-img"><img alt="" decoding="async" loading="${i < 9 ? 'eager' : 'lazy'}"></span><span class="places-check" aria-hidden="true"></span><span class="places-label">${esc(label)}</span>`;
+    b.title = x.title + (x.artist ? ' · ' + x.artist : '') + ' · ' + x.license + (x.source && x.source !== 'commons' ? ' · ' + x.source : '');
+    b.innerHTML = `<span class="places-img"><img alt="" decoding="async" loading="${i < 9 ? 'eager' : 'lazy'}"></span><span class="places-check" aria-hidden="true"></span><span class="places-label">${esc(label)}</span><span class="places-why" hidden></span>`;
+    setWhy(b, weakOf(x));
     const img = b.querySelector('img');
     // the preview from the site itself (places.mjs copies it from Commons once), so the canvas may read it
     const at = ((window.pgfxAccount && window.pgfxAccount.API) || '/api') + '/' + x.preview;
@@ -120,6 +126,7 @@
     img.src = at;
     b.onclick = () => {
       if (b.disabled) return;
+      state.touched.add(x.id);
       if (state.picked.has(x.id)) state.picked.delete(x.id);
       else if (state.picked.size < MAX) state.picked.add(x.id);
       b.setAttribute('aria-pressed', String(state.picked.has(x.id)));
@@ -127,15 +134,58 @@
     };
     return b;
   }
+  /* recommended first; then "Not recommended", each with its reason */
+  const weakOf = (x) => (state.verdict.has(x.id) ? state.verdict.get(x.id) : x.advice && x.advice.ok === false ? x.advice.reason : '');
+  function setWhy(b, why) {
+    const w = b.querySelector('.places-why');
+    b.classList.toggle('weak', !!why); w.hidden = !why; w.textContent = why ? 'Not recommended · ' + why : '';
+  }
+  function head() {
+    const g = $('places-grid');
+    let h = g.querySelector('.places-weak-head');
+    if (!h) { h = document.createElement('div'); h.className = 'places-weak-head'; h.innerHTML = 'Not recommended <span>· not ticked, but yours to take</span>'; g.appendChild(h); }
+    return h;
+  }
+  function place(b, why) {
+    const g = $('places-grid'), h = head(), more = g.querySelector('.places-more');
+    if (why) g.insertBefore(b, more || null); else g.insertBefore(b, h);
+    h.hidden = !g.querySelector('.places-tile.weak');
+  }
   function render(list) {
     const g = $('places-grid'); g.innerHTML = '';
-    list.forEach((x, i) => g.appendChild(tile(x, i)));
+    list.forEach((x, i) => place(tile(x, i), weakOf(x)));
     count();
   }
   function append(list, from) {
-    const g = $('places-grid');
-    list.forEach((x, i) => g.appendChild(tile(x, from + i)));
+    list.forEach((x, i) => place(tile(x, from + i), weakOf(x)));
     count();
+  }
+  /* the photo check's verdict on one: turned down, it goes below, unticked unless the customer ticked it or kept
+     it before; passed, one turned down only on its words comes up */
+  function verdict(id, v) {
+    if (!state) return;
+    const x = state.list.find((y) => y.id === id), b = $('places-grid').querySelector('.places-tile[data-id="' + id + '"]');
+    if (!x || !b || !v) return;
+    const before = weakOf(x);
+    if (v.ok && before && !WORDS_ONLY.includes(before)) return;   // far away, or from the air: the words stand
+    state.verdict.set(id, v.ok ? '' : (v.reason || 'not recognizable'));
+    const why = weakOf(x);
+    setWhy(b, why); place(b, why);
+    if (why && state.picked.has(id) && !state.had.has(id) && !state.touched.has(id)) { state.picked.delete(id); b.setAttribute('aria-pressed', 'false'); }
+    if (!why && !state.picked.has(id) && !state.touched.has(id) && !state.kept && state.picked.size < PRESELECT && !b.disabled) { state.picked.add(id); b.setAttribute('aria-pressed', 'true'); }
+    count();
+  }
+  /* each step's photographs are looked at (places.mjs judge), sixteen at a time, after the previews are asked for */
+  async function judge(fresh, me, town) {
+    const A = window.pgfxAccount;
+    const ids = fresh.filter((x) => !me.had.has(x.id)).map((x) => x.id);
+    for (let i = 0; i < ids.length; i += 16) {
+      let j;
+      try { j = await A.api('/place-photos/judge', { ids: ids.slice(i, i + 16), town }); } catch (e) { return; }
+      if (state !== me || !j || j.off) return;
+      for (const [id, v] of Object.entries(j.verdicts || {})) verdict(id, v);
+      if (j.busy) return;
+    }
   }
   async function save() {
     if (!state || state.saving) return;
@@ -166,7 +216,7 @@
     if (state && state.resolve) state.resolve(null);
     const town = String(area.home || '').split(',')[0].trim(), st = String(area.st || String(area.home || '').split(',')[1] || '').trim();
     return new Promise((resolve) => {
-      state = { area, list: [], picked: new Set(), had: new Set(), measure: new Map(), resolve, saving: false };
+      state = { area, list: [], picked: new Set(), had: new Set(), touched: new Set(), verdict: new Map(), measure: new Map(), resolve, saving: false };
       const me = state;
       $('places-title').textContent = 'Photos of ' + (town || 'your city') + ' for your ads';
       $('places-sub').textContent = 'Landmarks your customers know, to stand behind your ads. Tap a photo to take it off or put it on.';
@@ -184,8 +234,9 @@
       };
       const seen = new Set();
       // step 0 brings the town and what the account kept here; each next step goes further out
-      (async () => {
-        for (let step = 0; step < STEPS; step++) {
+      const go = async (first) => {
+        for (let step = first; step < STEPS; step++) {
+          if (first && step >= first + (me.stepsLeft || MORE_STEPS)) break;
           let j;
           try { j = await A.api(q + '&step=' + step); }
           catch (e) {
@@ -203,16 +254,29 @@
             for (const x of mine) if (!seen.has(x.id)) { seen.add(x.id); fresh.push(x); }
           }
           for (const x of j.photos || []) if (!seen.has(x.id)) { seen.add(x.id); fresh.push(x); }
-          if (!me.kept) for (const x of fresh) if (me.picked.size < PRESELECT) me.picked.add(x.id);
+          if (!me.kept) for (const x of fresh) if (me.picked.size < PRESELECT && !weakOf(x)) me.picked.add(x.id);
           const from = me.list.length; me.list.push(...fresh);
           // the placeholder stays until there is something to show
           if (me.list.length && (!from || $('places-grid').querySelector('.places-wait'))) render(me.list); else if (fresh.length) append(fresh, from);
-          const more = !!j.more && me.list.length < WANT;
+          setTimeout(() => judge(fresh, me, town), 1200);   // after the previews have been asked for (the server copies them once)
+          me.step = step + 1; me.more = !!j.more;
+          const more = me.more && me.list.length < (me.until || AUTO);
           say(more);
-          if (!more) return;
+          if (!more) break;
+          if (me.list.length >= WANT) break;
         }
+        // further out, when the customer asks
+        const g = $('places-grid');
+        let btn = g.querySelector('.places-more');
+        if (me.more && me.list.length < WANT && me.step < STEPS) {
+          if (!btn) { btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn btn-outline places-more'; g.appendChild(btn); }
+          btn.textContent = 'Show more, further out'; btn.disabled = false;
+          btn.onclick = () => { btn.disabled = true; btn.textContent = 'Looking further…'; me.until = me.list.length + MORE_EACH; me.stepsLeft = MORE_STEPS; go(me.step); };
+        } else if (btn) btn.remove();
+        if (!me.list.length) g.innerHTML = '';
         say(false);
-      })();
+      };
+      go(0);
     });
   };
 })();

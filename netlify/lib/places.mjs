@@ -13,6 +13,8 @@
 
    An account keeps one set per area, the last PLACE_AREAS of them: moved from Long Beach to Seattle and back,
    its Long Beach photographs come back with it.
+   POST /api/place-photos/judge { ids, town }      whether each (16 at most) is a place a local knows at a
+                                                   glance (placevision.mjs), each looked at once and kept
    GET  /api/place-photos/file/<id>.jpg            one photograph, 1920 pixels wide, from the site itself
    GET  /api/place-photos/thumb/<id>.jpg           its 500-pixel preview, for the gallery
 
@@ -26,6 +28,7 @@
    library's, and kept with the photograph. */
 import { findPlacePhotos, scorePage, thumbAt, PLACE_UA, COMMONS_API } from './placephotos.mjs';
 import { milesBetween } from './landmarks.mjs';
+import { judgeBatch, visionOn, VISION_BATCH } from './placevision.mjs';
 
 export const PLACE_MAX = 100;                // photographs one account keeps for one area (the owner: "25-100 images")
 export const PLACE_OFFER = 100;              // photographs a search offers, nearest first
@@ -144,8 +147,39 @@ export async function placePhotosRoute(req, url, p, env, deps) {
     if (found.photos.length >= 8 || (step && found.photos.length)) await store.setJSON(key, { at: Date.now(), metro: found.metro, photos: found.photos, more: found.more }).catch(() => {});
     // each one offered may have its preview served (the thumb route copies only what a search offered)
     // (another source's is kept whole: a save takes it from here, as Commons is asked again for its own)
-    await Promise.all(found.photos.map((x) => store.setJSON('cand:' + x.id, isCommons(x.id) ? { thumb: x.thumb } : { ...shown(x), thumb: x.thumb, full: x.full || null, source: x.source }).catch(() => {})));
+    await Promise.all(found.photos.map((x) => store.setJSON('cand:' + x.id, isCommons(x.id) ? { thumb: x.thumb, title: x.title, landmark: x.landmark || '' } : { ...shown(x), thumb: x.thumb, full: x.full || null, source: x.source }).catch(() => {})));
     return reply({ metro: found.metro, photos: found.photos.map(shown), more: !!found.more, step, mine: mine(user, askedAt) });
+  }
+
+  /* does a local know the place at a glance (placevision.mjs): each photograph a search here offered, looked at
+     once from the site's own preview, its verdict kept for every account */
+  if (p === '/place-photos/judge' && req.method === 'POST') {
+    const body = await req.json().catch(() => ({}));
+    const ids = [...new Set((Array.isArray(body.ids) ? body.ids : []).map(String).filter((id) => ID_RE.test(id)))].slice(0, 2 * VISION_BATCH);
+    const town = text(body.town, 60);
+    const verdicts = {}, todo = [];
+    for (const id of ids) {
+      const v = await store.get('v:' + id, { type: 'json' }).catch(() => null);
+      if (v && typeof v.ok === 'boolean') verdicts[id] = { ok: v.ok, reason: v.reason || '' }; else todo.push(id);
+    }
+    if (!todo.length) return reply({ verdicts });
+    if (!visionOn(env) && !deps.vision) return reply({ verdicts, off: true });
+    if (deps.countJudge && !(await deps.countJudge(em))) return reply({ verdicts, busy: true });
+    // each one's preview, from the store (the gallery has asked for it already), and what it was filed under
+    const items = [];
+    for (const id of todo) {
+      const bytes = await copied(store, 'th:' + id, ['cand:' + id, 'ok:' + id], 500);
+      if (typeof bytes === 'number') continue;
+      const c = (await store.get('cand:' + id, { type: 'json' }).catch(() => null)) || {};
+      items.push({ id, bytes, filed: c.landmark || String(c.title || '').replace(/^File:/, '').replace(/\.[a-z]+$/i, ''), town });
+    }
+    const batches = []; for (let i = 0; i < items.length; i += VISION_BATCH) batches.push(items.slice(i, i + VISION_BATCH));
+    const got = await Promise.all(batches.map((b) => judgeBatch(env, b, deps.vision).catch((e) => { console.warn('place photos: the check failed', e.message); return {}; })));
+    for (const part of got) for (const [id, v] of Object.entries(part)) {
+      verdicts[id] = v;
+      await store.setJSON('v:' + id, { ...v, at: Date.now() }).catch(() => {});
+    }
+    return reply({ verdicts });
   }
 
   /* the approved set: each photograph checked again on Commons (one request for all), then kept */
