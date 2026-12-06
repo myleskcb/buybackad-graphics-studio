@@ -84,11 +84,19 @@ globalThis.fetch = async (u) => {
 };
 
 console.log('the finder');
-const found = await findPlacePhotos({ lat: 33.95, lon: -118.15, city: 'Los Angeles', state: 'CA' }, {});
+const found = await findPlacePhotos({ lat: 34.01, lon: -118.49, city: 'Santa Monica', state: 'CA' }, {});
 ok(found.metro && found.metro.key === 'los-angeles', 'it knows the metro');
 ok(found.photos.length && found.photos[0].landmark, 'the landmarks come first');
 ok(found.photos.findIndex((x) => x.id === '11') < found.photos.findIndex((x) => x.id === '12') || !found.photos.some((x) => x.id === '12'), 'the pier from the beach comes before the pier from the air');
 ok(!found.photos.some((x) => x.id === '12' && x.tier === 0 && x.score < 5), 'a landmark photograph that scores under 5 is not offered among the landmarks');
+ok(found.photos[0].ring === 1 && found.photos[0].miles <= 1, 'the pier in the customer\'s own town comes first, a mile away at most');
+const asked = async (where, limit) => { const urls = []; await findPlacePhotos(where, { limit, fetchJson: async (u) => { urls.push(decodeURIComponent(u)); return answers(u); } }); return urls; };
+let urls = await asked({ lat: 33.77, lon: -118.19, city: 'Long Beach', state: 'CA' }, 2);
+ok(urls.some((u) => /Queen Mary/.test(u)) && !urls.some((u) => /Griffith|Santa Monica Pier/.test(u)), 'from Long Beach the Queen Mary is searched, and the Griffith Observatory is not while the town has enough');
+urls = await asked({ lat: 33.77, lon: -118.19, city: 'Long Beach', state: 'CA' }, 100);
+ok(urls.findIndex((u) => /Huntington Beach Pier/.test(u)) > urls.findIndex((u) => /Queen Mary/.test(u)) && urls.some((u) => /Huntington Beach Pier/.test(u)), 'wanting more, it goes on down the coast: the Huntington Beach Pier after the Queen Mary');
+urls = await asked({ lat: 34.9, lon: -117.02, city: 'Barstow', state: 'CA' }, 100);
+ok(urls.filter((u) => /geosearch/.test(u)).length === 5 && urls.some((u) => /Inland Empire|Mission Inn|Big Bear/.test(u)), 'from a desert town it goes further: four points 15 miles out and the nearest metros\' landmarks');
 
 console.log('the routes');
 const mem = new Map();
@@ -104,7 +112,7 @@ const call = async (method, path, body, auth = true) => {
 };
 ok((await call('GET', '/place-photos?lat=33.95&lon=-118.15&city=Los%20Angeles', null, false)).status === 401, 'a search asks for a sign-in');
 ok(await placePhotosRoute(new Request('https://x.test/api/me'), new URL('https://x.test/api/me'), '/me', {}, deps) === null, 'another path is left to the rest of the function');
-let r = await call('GET', '/place-photos?lat=33.95&lon=-118.15&city=Los%20Angeles&state=CA'), j = await r.json();
+let r = await call('GET', '/place-photos?lat=34.01&lon=-118.49&city=Santa%20Monica&state=CA'), j = await r.json();
 ok(r.status === 200 && j.photos.length >= 2 && j.photos[0].preview === 'place-photos/thumb/' + j.photos[0].id + '.jpg', 'a search answers with the photographs and where their previews are');
 ok(j.mine && Array.isArray(j.mine.photos), 'and what the account keeps, apart');
 ok((await call('GET', '/place-photos/thumb/11.jpg', null, false)).status === 200, 'a photograph a search offered has its preview served');
@@ -133,7 +141,7 @@ ok(users['a@b.co'].placeSets.length === 5, 'an account keeps a set for five area
 users['a@b.co'] = { email: 'a@b.co', places: { area: { home: 'Long Beach, CA', lat: 33.77, lon: -118.19 }, photos: [{ id: '11', L: .3 }], at: 1 } };
 j = await (await call('GET', '/place-photos/mine?lat=33.8&lon=-118.2')).json();
 ok(j.photos.length === 1 && j.photos[0].id === '11', 'a set saved before sets were per area is read as one');
-const before = counted; await call('GET', '/place-photos?lat=33.95&lon=-118.15&city=Los%20Angeles&state=CA');
+const before = counted; await call('GET', '/place-photos?lat=34.01&lon=-118.49&city=Santa%20Monica&state=CA');
 ok(counted === before + 1 && ![...mem.keys()].some((k) => k.startsWith('s:')), 'a search that came back thin (under 8) is not kept: the next one searches again');
 r = await call('POST', '/place-photos/save', { photos: [] }); j = await r.json();
 ok(j.photos.length === 0, 'an empty save clears them');

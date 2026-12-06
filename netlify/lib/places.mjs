@@ -2,8 +2,10 @@
    relevant per city.. and we can do the downloading when the person signs up and if anything they can approve
    a gallery of local city / surrounding imagery").
 
-   GET  /api/place-photos?lat=&lon=&city=&state=   the area's photographs to approve (placephotos.mjs), best
-                                                   first; kept 30 days per area, so a town is searched once
+   GET  /api/place-photos?lat=&lon=&city=&state=&step=   the area's photographs to approve (placephotos.mjs),
+                                                   nearest first, one step of the search at a time (step 0, 1 …
+                                                   while the answer says more); each step kept 30 days per area,
+                                                   so a town is searched once
    GET  /api/place-photos/mine?lat=&lon=           the ones this account approved for the area there (the
                                                    latest set without lat and lon), and the area they are for
    POST /api/place-photos/save { area, photos }    the approved set for that area (it replaces the one kept
@@ -25,7 +27,8 @@
 import { findPlacePhotos, scorePage, thumbAt, PLACE_UA, COMMONS_API } from './placephotos.mjs';
 import { milesBetween } from './landmarks.mjs';
 
-export const PLACE_MAX = 40;                 // photographs one account keeps for one area
+export const PLACE_MAX = 100;                // photographs one account keeps for one area (the owner: "25-100 images")
+export const PLACE_OFFER = 100;              // photographs a search offers, nearest first
 export const PLACE_AREAS = 5;                // areas it keeps a set for (the oldest goes)
 const AREA_MILES = 60;                       // one set stands for the area within this of where it was kept
 const SUGGEST_DAYS = 30, SUGGEST_DAILY = 30; // a town's search is kept a month; an account asks 30 times a day at most
@@ -51,7 +54,7 @@ const areaKey = (lat, lon, city) => 's:' + lat.toFixed(1) + ',' + lon.toFixed(1)
 const served = (id) => ({ file: 'place-photos/file/' + id + '.jpg', preview: 'place-photos/thumb/' + id + '.jpg' });
 /* what the page is told of a photograph: enough to show it, credit it and keep it */
 const shown = (s) => ({ id: s.id, title: text(String(s.title || '').replace(/^File:/, '').replace(/\.[a-z]+$/i, ''), 140), page: s.page, license: s.license,
-  artist: text(s.artist, 120), w: s.w, h: s.h, thumb: s.thumb, landmark: s.landmark || '', ...served(s.id) });
+  artist: text(s.artist, 120), w: s.w, h: s.h, thumb: s.thumb, landmark: s.landmark || '', ...(typeof s.miles === 'number' ? { miles: s.miles } : {}), ...served(s.id) });
 /* the account's sets, one per area, newest first (an account saved before 2026-12-06 has its one set in places) */
 const setsOf = (user) => {
   const list = Array.isArray(user.placeSets) ? user.placeSets.filter((x) => x && Array.isArray(x.photos)) : [];
@@ -122,20 +125,22 @@ export async function placePhotosRoute(req, url, p, env, deps) {
     const lat = num(url.searchParams.get('lat'), -90, 90), lon = num(url.searchParams.get('lon'), -180, 180);
     const city = text(url.searchParams.get('city'), 60), state = text(url.searchParams.get('state'), 3).toUpperCase();
     if (lat === null || lon === null || !city) return reply({ error: 'Send the area: lat, lon and city' }, 400);
-    const key = areaKey(lat, lon, city);
+    const step = Math.min(12, Math.max(0, Math.floor(num(url.searchParams.get('step'), 0, 12) || 0)));
+    const key = areaKey(lat, lon, city) + (step ? ':' + step : '');
     const kept = await store.get(key, { type: 'json' }).catch(() => null);
     if (kept && kept.at > Date.now() - SUGGEST_DAYS * 864e5 && kept.photos && kept.photos.length) {
-      return reply({ metro: kept.metro, photos: kept.photos.map(shown), mine: mine(user, askedAt), cached: true });
+      return reply({ metro: kept.metro, photos: kept.photos.map(shown), more: !!kept.more, step, mine: mine(user, askedAt), cached: true });
     }
-    if (!(await deps.count(em))) return reply({ error: 'That is enough searching for today; try again tomorrow' }, 429);
+    // a search is counted once, at its first step
+    if (!step && !(await deps.count(em))) return reply({ error: 'That is enough searching for today; try again tomorrow' }, 429);
     let found;
-    try { found = await findPlacePhotos({ lat, lon, city, state }, { fetchJson: commonsJson, limit: 36, concurrency: 6, landmarks: 16, sleep: (ms) => new Promise((r) => setTimeout(r, ms)) }); }
+    try { found = await findPlacePhotos({ lat, lon, city, state }, { fetchJson: commonsJson, limit: PLACE_OFFER, step, stepSize: 16, concurrency: 8, landmarks: 48, sleep: (ms) => new Promise((r) => setTimeout(r, ms)) }); }
     catch (e) { console.error('place photos:', e); return reply({ error: 'The photo search did not answer; try again in a minute' }, 502); }
     // a search that came back thin (Commons busy) is not kept, so the next one tries again
-    if (found.photos.length >= 8) await store.setJSON(key, { at: Date.now(), metro: found.metro, photos: found.photos }).catch(() => {});
+    if (found.photos.length >= 8 || (step && found.photos.length)) await store.setJSON(key, { at: Date.now(), metro: found.metro, photos: found.photos, more: found.more }).catch(() => {});
     // each one offered may have its preview served (the thumb route copies only what a search offered)
     await Promise.all(found.photos.map((x) => store.setJSON('cand:' + x.id, { thumb: x.thumb }).catch(() => {})));
-    return reply({ metro: found.metro, photos: found.photos.map(shown), mine: mine(user, askedAt) });
+    return reply({ metro: found.metro, photos: found.photos.map(shown), more: !!found.more, step, mine: mine(user, askedAt) });
   }
 
   /* the approved set: each photograph checked again on Commons (one request for all), then kept */

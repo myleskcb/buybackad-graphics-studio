@@ -65,6 +65,50 @@ export const LANDMARK_METROS = [
   { key: 'fresno', name: 'Fresno', lat: 36.74, lon: -119.79, r: 24, landmarks: ['"Fresno" "Tower District"', '"Tower Theatre" Fresno', '"Fresno skyline"', '"Woodward Park" Fresno', '"Fresno Water Tower"', '"Yosemite"'] },
 ];
 
+/* LANDMARKS BY WHERE THEY STAND (2026-12-06; the owner: "would the shots be only proper recognizable landmarks in
+   our city / locality?", "Like orange county / beach cities.. piers?"). A metro's list is what the whole metro is
+   known by, and a shop in Long Beach is not near the Griffith Observatory: its customers know the Queen Mary, the
+   Belmont Pier, Second Street, the piers down the coast. Where a town has landmarks of its own within LOCAL_MILES,
+   these are searched instead, nearest first (placephotos.mjs). Each is a search and the point it stands at.
+   Only public places outdoors: no mall (a mall is a private property dressed in its tenants' marks, and its own
+   name is one), no stadium, no theme park. Southern California first, where the house's own customers are. */
+export const LOCAL_MILES = 25;
+export const LOCAL_LANDMARKS = [
+  // Long Beach
+  { q: '"Queen Mary" Long Beach', lat: 33.7529, lon: -118.1897 }, { q: '"Long Beach skyline"', lat: 33.765, lon: -118.19 },
+  { q: '"Shoreline Village"', lat: 33.7615, lon: -118.1883 }, { q: '"Rainbow Harbor"', lat: 33.762, lon: -118.192 },
+  { q: '"Belmont Pier" OR "Belmont Veterans Memorial Pier"', lat: 33.7578, lon: -118.1462 }, { q: '"Naples" "Long Beach" canal', lat: 33.7553, lon: -118.1236 },
+  { q: '"Belmont Shore" "Second Street"', lat: 33.759, lon: -118.137 }, { q: '"Pine Avenue" Long Beach', lat: 33.7695, lon: -118.1925 },
+  { q: '"Bluff Park" Long Beach', lat: 33.762, lon: -118.163 }, { q: '"El Dorado" park "Long Beach"', lat: 33.81, lon: -118.09 },
+  { q: '"Vincent Thomas Bridge"', lat: 33.749, lon: -118.272 }, { q: '"Long Beach International Gateway" OR "Gerald Desmond Bridge"', lat: 33.765, lon: -118.217 },
+  // the South Bay and the harbour
+  { q: '"Redondo Beach Pier"', lat: 33.8395, lon: -118.3925 }, { q: '"Hermosa Beach Pier"', lat: 33.8618, lon: -118.4012 },
+  { q: '"Manhattan Beach Pier"', lat: 33.884, lon: -118.412 }, { q: '"Point Vicente Lighthouse"', lat: 33.742, lon: -118.411 },
+  { q: '"Point Fermin Lighthouse"', lat: 33.7055, lon: -118.2937 }, { q: '"Cabrillo Beach"', lat: 33.709, lon: -118.285 },
+  // Orange County
+  { q: '"Seal Beach Pier"', lat: 33.7372, lon: -118.1076 }, { q: '"Huntington Beach Pier"', lat: 33.6556, lon: -118.005 },
+  { q: '"Main Street" "Huntington Beach"', lat: 33.659, lon: -118.0005 }, { q: '"Bolsa Chica"', lat: 33.69, lon: -118.04 },
+  { q: '"Newport Beach Pier" OR "Newport Pier"', lat: 33.6072, lon: -117.93 }, { q: '"Balboa Pier"', lat: 33.5995, lon: -117.9005 },
+  { q: '"Balboa Island"', lat: 33.607, lon: -117.894 }, { q: '"Newport Harbor"', lat: 33.605, lon: -117.89 },
+  { q: '"Crystal Cove"', lat: 33.5735, lon: -117.84 }, { q: '"Laguna Beach" "Main Beach"', lat: 33.5425, lon: -117.7855 },
+  { q: '"Heisler Park"', lat: 33.545, lon: -117.7905 }, { q: '"Dana Point Harbor"', lat: 33.46, lon: -117.698 },
+  { q: '"San Clemente Pier"', lat: 33.419, lon: -117.6205 }, { q: '"Mission San Juan Capistrano"', lat: 33.502, lon: -117.6625 },
+  { q: '"Old Towne Orange" OR "Orange Plaza"', lat: 33.7875, lon: -117.853 }, { q: '"Downtown Fullerton"', lat: 33.8703, lon: -117.9243 },
+  { q: '"Old Orange County Courthouse"', lat: 33.7493, lon: -117.8673 },
+  // Los Angeles and the Westside
+  { q: '"Griffith Observatory"', lat: 34.1184, lon: -118.3004 }, { q: '"Santa Monica Pier"', lat: 34.0086, lon: -118.4986 },
+  { q: '"Venice Beach"', lat: 33.985, lon: -118.4725 }, { q: '"Los Angeles City Hall"', lat: 34.0537, lon: -118.2427 },
+  { q: '"Union Station" Los Angeles', lat: 34.056, lon: -118.2365 }, { q: '"Angels Flight"', lat: 34.0513, lon: -118.2502 },
+  { q: '"Echo Park Lake"', lat: 34.0726, lon: -118.2606 }, { q: '"Olvera Street"', lat: 34.0575, lon: -118.2377 },
+  { q: '"Downtown Los Angeles" skyline', lat: 34.05, lon: -118.25 }, { q: '"Marina del Rey"', lat: 33.98, lon: -118.45 },
+  { q: '"Malibu Pier"', lat: 34.0378, lon: -118.6773 }, { q: '"Pasadena City Hall"', lat: 34.1478, lon: -118.1437 },
+  { q: '"Colorado Street Bridge"', lat: 34.1453, lon: -118.1655 },
+];
+/** The landmarks within LOCAL_MILES of a point, nearest first, each with its distance in miles. */
+export function localLandmarksAt(lat, lon) {
+  return LOCAL_LANDMARKS.map((l) => ({ ...l, miles: milesBetween(lat, lon, l.lat, l.lon) })).filter((l) => l.miles <= LOCAL_MILES).sort((a, b) => a.miles - b.miles);
+}
+
 export const milesBetween = (a, b, c, d) => {
   const R = 3958.8, t = (x) => x * Math.PI / 180, h = Math.sin(t(c - a) / 2) ** 2 + Math.cos(t(a)) * Math.cos(t(c)) * Math.sin(t(d - b) / 2) ** 2;
   return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));

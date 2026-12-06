@@ -24,7 +24,7 @@
 
    No browser here: the brightness and colour the full ad needs (fullad.js photoSuits, the dark limits)
    are read by the page from the thumbnail when the customer approves it. */
-import { landmarkMetroAt, milesBetween } from './landmarks.mjs';
+import { landmarkMetroAt, milesBetween, localLandmarksAt, LANDMARK_METROS } from './landmarks.mjs';
 
 export const COMMONS_API = 'https://commons.wikimedia.org/w/api.php';
 export const PLACE_UA = 'WeBuyAdPlacePhotos/1.0 (https://webuy.ad; free-licence photographs only)';
@@ -125,6 +125,7 @@ export function scorePage(p, near = {}, from = {}) {
     id: String(p.pageid), title: p.title, page: ii.descriptionurl, license: lic, artist, year: y, w: ii.width, h: ii.height,
     thumb: commonsUrl(ii.thumburl || ii.url), subject: from.landmark ? lmWords || subjectOf(title) : subjectOf(title), landmark: from.landmark ? lmWords : '',
     score: +score.toFixed(2), why, desc: desc.slice(0, 200),
+    ...(at ? { at: { lat: +(+at.lat).toFixed(4), lon: +(+at.lon).toFixed(4) } } : {}),
   };
 }
 
@@ -132,60 +133,107 @@ const IMAGEINFO = '&prop=imageinfo|categories|coordinates&colimit=max&iiprop=url
   '&cllimit=max&clshow=!hidden';
 const searchUrl = (q, n, tw) => `${COMMONS_API}?action=query&format=json&maxlag=5&generator=search&gsrnamespace=6&gsrlimit=${n}&gsrsearch=${encodeURIComponent(q + ' filetype:bitmap')}${IMAGEINFO}&iiurlwidth=${tw}`;
 
-/** Find the area's photographs. place: { lat, lon, city, state }; opts: { fetchJson(url) -> json, limit,
- *  thumbWidth, perSubject, concurrency, landmarks (how many of the metro's), sleep(ms) }.
- *  Returns { metro, photos }: the known landmarks first, one landmark at a time, then the town's, then the
- *  surroundings; at most perSubject of one subject. */
+/** Find the area's photographs, nearest first, going further out until there are enough (the owner, 2026-12-06:
+ *  "would the shots be only proper recognizable landmarks in our city / locality?", "if rural or no imagery
+ *  distance goes further", "if I signed up now I'd need like 25-100 images").
+ *  place: { lat, lon, city, state }; opts: { fetchJson(url) -> json, limit (how many wanted), thumbWidth,
+ *  perSubject, concurrency, landmarks (how many landmark searches at most), sleep(ms), step, stepSize }.
+ *  With step (0, 1, 2 …) only that step's searches are made, stepSize of them (16) in the rings' order: a page
+ *  asks step by step, nearest first, and shows each as it comes (a function answers in seconds, not a minute).
+ *  The search goes out in rings and stops at the first that brings the count to limit:
+ *    1. the town: its own landmarks within 10 miles (landmarks.mjs LOCAL_LANDMARKS), its name's searches and
+ *       what Commons has within 10 km of it;
+ *    2. the landmarks within 25 miles (the piers down the coast from Long Beach);
+ *    3. the metro's own list (what the whole metro is known by), where the town is in one;
+ *    4. further: what Commons has around four points 15 miles out, and the nearest other metros' lists
+ *       within 120 miles (a rural town's nearest cities).
+ *  Returns { metro, photos, more }: ring by ring, in a ring the landmarks one at a time (nearest first), then the
+ *  rest by score; each with the ring it came from and, where known, how many miles from the customer. */
 export async function findPlacePhotos(place, opts = {}) {
   const { lat, lon, city, state } = place || {};
-  const limit = opts.limit || 30, perSubject = opts.perSubject || 2, tw = opts.thumbWidth || 500, conc = opts.concurrency || 4;
+  const limit = opts.limit || 30, tw = opts.thumbWidth || 500, conc = opts.concurrency || 4;
+  const perSubject = opts.perSubject || (limit > 40 ? 3 : 2), maxLandmarks = opts.landmarks || (limit > 40 ? 48 : 16);
   const fetchJson = opts.fetchJson || (async (u) => { const r = await fetch(u, { headers: { 'User-Agent': PLACE_UA, 'Api-User-Agent': PLACE_UA } }); if (!r.ok) throw new Error('commons ' + r.status); return r.json(); });
   const pause = opts.sleep || (() => Promise.resolve());
-  const metro = typeof lat === 'number' && typeof lon === 'number' ? landmarkMetroAt(lat, lon) : null;
-  const jobs = [];
-  for (const l of (metro ? metro.landmarks : []).slice(0, opts.landmarks || 16)) jobs.push({ tier: 0, landmark: l, url: searchUrl(l, 30, tw) });
-  // the town's own searches, where the town is not the metro's own big city (Long Beach in Los Angeles' metro)
+  const placed = typeof lat === 'number' && typeof lon === 'number';
+  const metro = placed ? landmarkMetroAt(lat, lon) : null;
+  const local = placed ? localLandmarksAt(lat, lon) : [];
   const cityLc = String(city || '').toLowerCase();
-  if (city && !(metro && metro.name.toLowerCase().startsWith(cityLc))) for (const q of placeQueries(city, state)) jobs.push({ tier: 1, url: searchUrl(q, 30, tw) });
-  else if (city && !metro) for (const q of placeQueries(city, state)) jobs.push({ tier: 1, url: searchUrl(q, 30, tw) });
-  if (typeof lat === 'number' && typeof lon === 'number') {
-    jobs.push({ tier: 2, url: `${COMMONS_API}?action=query&format=json&maxlag=5&generator=geosearch&ggscoord=${lat}|${lon}&ggsradius=10000&ggsnamespace=6&ggslimit=60${IMAGEINFO}&iiurlwidth=${tw}` });
+  const geo = (a, b) => ({ tier: 2, point: null, url: `${COMMONS_API}?action=query&format=json&maxlag=5&generator=geosearch&ggscoord=${a}|${b}&ggsradius=10000&ggsnamespace=6&ggslimit=60${IMAGEINFO}&iiurlwidth=${tw}` });
+  const lm = (q, point, m) => ({ tier: 0, landmark: q, point, metro: m || null, url: searchUrl(q, 30, tw) });
+  let budget = maxLandmarks;
+  const lms = (list) => { const out = list.slice(0, Math.max(0, budget)); budget -= out.length; return out; };
+  const rings = [];
+  // 1. the town
+  const r1 = lms(local.filter((l) => l.miles <= 10)).map((l) => lm(l.q, l));
+  // its name's searches, where the town is not its metro's own big city (Long Beach in Los Angeles' metro)
+  if (city && !(metro && metro.name.toLowerCase().startsWith(cityLc))) for (const q of placeQueries(city, state)) r1.push({ tier: 1, url: searchUrl(q, 30, tw) });
+  if (placed) r1.push(geo(lat, lon));
+  rings.push(r1);
+  // 2. the landmarks within 25 miles
+  rings.push(lms(local.filter((l) => l.miles > 10)).map((l) => lm(l.q, l)));
+  // 3. the metro's list, where the town is in one
+  if (metro) rings.push(lms(metro.landmarks).map((q) => lm(q, null, metro)));
+  // 4. further out: around four points 15 miles away, and the nearest other metros within 120 miles
+  if (placed) {
+    const r4 = [], dLat = 15 / 69, dLon = 15 / (69 * Math.max(.2, Math.cos(lat * Math.PI / 180)));
+    for (const [a, b] of [[dLat, 0], [0, dLon], [-dLat, 0], [0, -dLon]]) r4.push(geo(+(lat + a).toFixed(4), +(lon + b).toFixed(4)));
+    const others = LANDMARK_METROS.filter((m) => m !== metro).map((m) => ({ m, d: milesBetween(lat, lon, m.lat, m.lon) })).filter((x) => x.d <= 120).sort((a, b) => a.d - b.d).slice(0, 2);
+    for (const { m } of others) for (const q of lms(m.landmarks.slice(0, 6))) r4.push(lm(q, null, m));
+    rings.push(r4);
   }
-  const results = new Array(jobs.length);
-  for (let i = 0; i < jobs.length; i += conc) {
-    await Promise.all(jobs.slice(i, i + conc).map(async (j, k) => {
-      try { results[i + k] = await fetchJson(j.url); } catch (e) { results[i + k] = null; }
-    }));
-    await pause(300);
-  }
-  // a search Commons turned away (busy: 429) is asked once more, two at a time, after a pause
-  const failed = results.map((r, n) => (r ? -1 : n)).filter((n) => n >= 0);
-  if (failed.length) await pause(1000);
-  for (let i = 0; i < failed.length; i += 2) {
-    await Promise.all(failed.slice(i, i + 2).map(async (n) => { try { results[n] = await fetchJson(jobs[n].url); } catch (e) { /* left out */ } }));
-    await pause(400);
-  }
-  const seen = new Set(), tiers = [[], [], []];
-  jobs.forEach((j, n) => {
-    const pages = Object.values((results[n] && results[n].query && results[n].query.pages) || {}).sort((a, b) => (a.index || 0) - (b.index || 0));
-    const got = [];
-    for (const p of pages) {
-      if (seen.has(p.pageid)) continue;
-      // a landmark is the metro's (Joshua Tree is an Inland Empire landmark 80 miles out); the rest, the town's
-      const near = j.tier === 0 ? { city, lat: metro.lat, lon: metro.lon, reach: Math.max(metro.r * 3, 60) } : { city, lat, lon, reach: 60 };
-      const s = scorePage(p, near, { landmark: j.landmark });
-      if (s && s.score >= (j.tier === 0 ? 5 : 2.5) && (j.tier !== 0 || s.why.includes('known landmark'))) { got.push({ ...s, tier: j.tier }); seen.add(p.pageid); }
+
+  // the searches in order, each with its ring; a step is a slice of them
+  const plan = rings.flatMap((r, n) => r.map((j) => ({ ...j, ring: n })));
+  const size = opts.stepSize || 16, stepped = Number.isInteger(opts.step);
+  const mine = stepped ? plan.slice(opts.step * size, (opts.step + 1) * size) : plan;
+  const more = stepped ? plan.length > (opts.step + 1) * size : false;
+  const groups = []; for (const j of mine) { if (!groups.length || groups[groups.length - 1][0].ring !== j.ring) groups.push([]); groups[groups.length - 1].push(j); }
+
+  const seen = new Set(), per = {}, out = [];
+  const take = (s) => { if (out.length >= limit) return; const k = s.subject; if ((per[k] = (per[k] || 0) + 1) > (s.tier === 0 ? perSubject : 1)) return; out.push(s); };
+  for (const jobs of groups) {
+    if (out.length >= limit) break;
+    const ring = jobs[0].ring;
+    const results = new Array(jobs.length);
+    for (let i = 0; i < jobs.length; i += conc) {
+      await Promise.all(jobs.slice(i, i + conc).map(async (j, k) => { try { results[i + k] = await fetchJson(j.url); } catch (e) { results[i + k] = null; } }));
+      await pause(300);
     }
-    got.sort((a, b) => b.score - a.score);
-    tiers[j.tier].push(j.tier === 0 ? got.slice(0, perSubject) : got);
-  });
-  const per = {}, out = [];
-  // a landmark may show twice (two sides of the pier); a town's or the surroundings' subject once
-  const take = (s) => { if (out.length >= limit || (per[s.subject] = (per[s.subject] || 0) + 1) > (s.tier === 0 ? perSubject : 1)) return; out.push(s); };
-  // the landmarks a round at a time: each one's best, then each one's second
-  for (let r = 0; r < perSubject; r++) for (const L of tiers[0]) if (L[r]) take(L[r]);
-  for (const t of [1, 2]) tiers[t].flat().sort((a, b) => b.score - a.score).forEach(take);
-  return { metro: metro ? { key: metro.key, name: metro.name } : null, photos: out };
+    // a search Commons turned away (busy: 429) is asked once more, two at a time, after a pause
+    const failed = results.map((r, n) => (r ? -1 : n)).filter((n) => n >= 0);
+    if (failed.length) await pause(1000);
+    for (let i = 0; i < failed.length; i += 2) {
+      await Promise.all(failed.slice(i, i + 2).map(async (n) => { try { results[n] = await fetchJson(jobs[n].url); } catch (e) { /* left out */ } }));
+      await pause(400);
+    }
+    const landmarks = [], rest = [];
+    jobs.forEach((j, n) => {
+      const pages = Object.values((results[n] && results[n].query && results[n].query.pages) || {}).sort((a, b) => (a.index || 0) - (b.index || 0));
+      const got = [];
+      for (const p of pages) {
+        if (seen.has(p.pageid)) continue;
+        // a landmark with a place of its own is photographed within 8 miles of it; one of a metro's, in that
+        // metro; anything else within 60 miles of the customer
+        const M = j.metro || metro;
+        const near = j.point ? { city, lat: j.point.lat, lon: j.point.lon, reach: 8 }
+          : j.tier === 0 && M ? { city, lat: M.lat, lon: M.lon, reach: Math.max(M.r * 3, 60) } : { city, lat, lon, reach: 60 + (ring >= 3 ? 30 : 0) };
+        const s = scorePage(p, near, { landmark: j.landmark });
+        if (!s || s.score < (j.tier === 0 ? 5 : 2.5) || (j.tier === 0 && !s.why.includes('known landmark'))) continue;
+        // how far from the customer: where it was taken, or where its landmark stands (a metro's centre is no
+        // landmark's place: the Griffith Observatory is not 13 miles from Long Beach because Los Angeles' centre is)
+        const from = s.at || j.point || null;
+        got.push({ ...s, tier: j.tier, ring: ring + 1, ...(from && placed ? { miles: Math.round(milesBetween(lat, lon, from.lat, from.lon)) } : {}) });
+        seen.add(p.pageid);
+      }
+      got.sort((a, b) => b.score - a.score);
+      if (j.tier === 0) landmarks.push(got.slice(0, perSubject)); else rest.push(...got);
+    });
+    // the landmarks a round at a time (each one's best, then each one's second), nearest first; then the rest
+    for (let r = 0; r < perSubject; r++) for (const L of landmarks) if (L[r]) take(L[r]);
+    rest.sort((a, b) => b.score - a.score).forEach(take);
+  }
+  return { metro: metro ? { key: metro.key, name: metro.name } : null, photos: out, more };
 }
 
 /** A Commons file's address on upload.wikimedia.org, without the tracking query (Commons now answers with

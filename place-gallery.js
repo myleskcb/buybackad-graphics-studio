@@ -8,9 +8,10 @@
 
    Opened by app.js when a signed-in account has an area and has not seen this gallery for it (right after
    sign-up, or after the area is set or changed), and from the area dialog's "City photos" any time.
-   The server finds the area's photographs on Wikimedia Commons (netlify/lib/places.mjs: the landmarks the
-   metro is known for first, then the town's own, then the surroundings; public domain and CC0 only). The
-   best twelve come ticked; the customer unticks what they do not want, or ticks more, and keeps them. Each
+   The server finds the area's photographs on Wikimedia Commons (netlify/lib/places.mjs: the town's own
+   landmarks first, then its neighbours' nearest first, the metro's, and further out where a town has few;
+   public domain and CC0 only), a step at a time, and each step's are shown as they come. The nearest
+   twenty-five come ticked; the customer unticks what they do not want, or ticks more, and keeps them. Each
    one kept is measured here from its thumbnail (brightness and colour, as scripts/build_full_grounds.mjs
    --measure does for the library's), and one too dark for an ad's words is shown but cannot be ticked.
 
@@ -18,7 +19,10 @@
    After a save: window event "pgfx:places" { photos } (motion/own-places.js hands them to the full ad).
    ═══════════════════════════════════════════════════════ */
 (() => {
-  const PRESELECT = 12, MAX = 40;
+  /* the owner, 2026-12-06: "if I signed up now I'd need like 25-100 images". The search comes a step at a time,
+     nearest first (places.mjs step), until WANT are found or it has gone as far as it goes; the nearest
+     PRESELECT come ticked */
+  const PRESELECT = 25, MAX = 100, WANT = 100, STEPS = 8;
   const DARK = { L: .14, dark: .35 };   // the library's limits (spec/full-grounds.json limits)
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const titleCase = (s) => String(s || '').replace(/\b[a-z]/g, (c) => c.toUpperCase()).replace(/\bOf\b/g, 'of').replace(/\bThe\b(?!^)/g, 'the');
@@ -94,7 +98,7 @@
   function tile(x, i) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'places-tile'; b.dataset.id = x.id;
-    const label = titleCase(x.landmark) || x.title.replace(/\s*\(.*$/, '').slice(0, 60);
+    const label = (titleCase(x.landmark) || x.title.replace(/\s*\(.*$/, '').slice(0, 60)) + (typeof x.miles === 'number' ? ' · ' + (x.miles < 1 ? 'here' : x.miles + ' mi') : '');
     b.setAttribute('aria-pressed', String(state.picked.has(x.id)));
     b.title = x.title + (x.artist ? ' · ' + x.artist : '') + ' · ' + x.license;
     b.innerHTML = `<span class="places-img"><img alt="" decoding="async" loading="${i < 9 ? 'eager' : 'lazy'}"></span><span class="places-check" aria-hidden="true"></span><span class="places-label">${esc(label)}</span>`;
@@ -126,6 +130,11 @@
   function render(list) {
     const g = $('places-grid'); g.innerHTML = '';
     list.forEach((x, i) => g.appendChild(tile(x, i)));
+    count();
+  }
+  function append(list, from) {
+    const g = $('places-grid');
+    list.forEach((x, i) => g.appendChild(tile(x, from + i)));
     count();
   }
   async function save() {
@@ -167,25 +176,43 @@
       $('places-save').disabled = true;
       ov.classList.add('show');
       const q = '/place-photos?lat=' + area.lat.toFixed(4) + '&lon=' + area.lon.toFixed(4) + '&city=' + encodeURIComponent(town) + '&state=' + encodeURIComponent(st);
-      A.api(q).then((j) => {
-        if (state !== me) return;
-        const mine = j.mine && j.mine.photos && sameArea(j.mine.area, area) ? j.mine.photos : [];
-        // the ones already kept first, then the new ones; nothing twice
-        const seen = new Set(), list = [];
-        for (const x of [...mine, ...(j.photos || [])]) if (!seen.has(x.id)) { seen.add(x.id); list.push(x); }
-        me.list = list;
-        mine.forEach((x) => { me.picked.add(x.id); me.had.add(x.id); if (typeof x.L === 'number') me.measure.set(x.id, { L: x.L, dark: x.dark, hue: x.hue, C: x.C, share: x.share }); });
-        if (!mine.length) list.slice(0, PRESELECT).forEach((x) => me.picked.add(x.id));
-        const metro = j.metro && j.metro.name && !town.toLowerCase().startsWith(j.metro.name.toLowerCase().split(/[–-]/)[0]) ? j.metro.name : '';
-        $('places-status').textContent = list.length
-          ? list.length + ' photos of ' + (town || 'your area') + (metro ? ' and the ' + metro + ' area' : '') + (mine.length ? '. The ones you kept are ticked.' : '. The best are ticked.')
-          : 'We did not find free photographs of ' + (town || 'your area') + ' yet. Your ads keep the library’s backgrounds.';
-        render(list);
-      }).catch((e) => {
-        if (state !== me) return;
-        $('places-grid').innerHTML = '';
-        $('places-status').textContent = (e && e.message) || 'The photo search did not answer. Try again in a minute.';
-      });
+      const say = (more) => {
+        const n = me.list.length, far = me.list.reduce((m, x) => (typeof x.miles === 'number' ? Math.max(m, x.miles) : m), 0);
+        $('places-status').textContent = n
+          ? n + ' photos of ' + (town || 'your area') + (far > 3 ? ' and around it, up to ' + far + ' miles out' : '') + (me.kept ? '. The ones you kept are ticked.' : '. The nearest are ticked.') + (more ? ' Looking further…' : '')
+          : more ? 'Finding landmarks near ' + (town || 'you') + '…' : 'We did not find free photographs of ' + (town || 'your area') + ' yet. Your ads keep the library’s backgrounds.';
+      };
+      const seen = new Set();
+      // step 0 brings the town and what the account kept here; each next step goes further out
+      (async () => {
+        for (let step = 0; step < STEPS; step++) {
+          let j;
+          try { j = await A.api(q + '&step=' + step); }
+          catch (e) {
+            if (state !== me) return;
+            if (!me.list.length) { $('places-grid').innerHTML = ''; $('places-status').textContent = (e && e.message) || 'The photo search did not answer. Try again in a minute.'; }
+            else say(false);
+            return;
+          }
+          if (state !== me) return;
+          const fresh = [];
+          if (!step) {
+            const mine = j.mine && j.mine.photos && sameArea(j.mine.area, area) ? j.mine.photos : [];
+            me.kept = mine.length;
+            mine.forEach((x) => { me.picked.add(x.id); me.had.add(x.id); if (typeof x.L === 'number') me.measure.set(x.id, { L: x.L, dark: x.dark, hue: x.hue, C: x.C, share: x.share }); });
+            for (const x of mine) if (!seen.has(x.id)) { seen.add(x.id); fresh.push(x); }
+          }
+          for (const x of j.photos || []) if (!seen.has(x.id)) { seen.add(x.id); fresh.push(x); }
+          if (!me.kept) for (const x of fresh) if (me.picked.size < PRESELECT) me.picked.add(x.id);
+          const from = me.list.length; me.list.push(...fresh);
+          // the placeholder stays until there is something to show
+          if (me.list.length && (!from || $('places-grid').querySelector('.places-wait'))) render(me.list); else if (fresh.length) append(fresh, from);
+          const more = !!j.more && me.list.length < WANT;
+          say(more);
+          if (!more) return;
+        }
+        say(false);
+      })();
     });
   };
 })();
