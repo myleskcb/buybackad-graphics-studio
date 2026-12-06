@@ -184,5 +184,46 @@ export const MOVEMENT_THEMES = {
       { headlines: ["VENDE TU IPHONE", "COMPRAMOS IPHONES"], tags: ["COTIZACIÓN GRATIS"] }) }),
 };
 
+/* Each palette's loud colour (engine.js hotColour reads p.hot): the selling points' chips, the call to action's
+   marks, the towns' pin. A look's own, never the house's stock pink or yellow: a zine's chips are black tabs,
+   a comic's are process blue, a Deco card's are gold. */
+const HOT = {
+  comic_news: "#1f6fd1", comic_cyan: "#e4002b", memphis_pink: "#2b59ff", memphis_mint: "#ff3d8b", bauhaus_cream: "#d7261e",
+  constructivist_red: "#c8102e", destijl_white: "#d62718", deco_emerald: "#d4af37", deco_onyx: "#e0b84a", op_mono: "#ff2e63",
+  psy_sunset: "#ffe14d", psy_acid: "#ff5fd2", neo_canvas: "#e0301e", zine_pink: "#111111", zine_yellow: "#111111",
+  riso_pink_blue: "#ff48b0", riso_orange_navy: "#ff6c2f", cartoon_sky: "#ff4f5e", cartoon_grape: "#ffe14d", brutal_lemon: "#ff90e8",
+  brutal_peri: "#ffe14a", tonal_cobalt: "#dfe5ff", tonal_tangerine: "#2a0d03", tonal_sand: "#2b2620", irid_oil: "#c9b8ff",
+  irid_pearl: "#6d28d9", prism_ultraviolet: "#ffe14d", prism_night_heat: "#ffd23f", prism_sorbet: "#e0218a", prism_ocean: "#7b3fe4",
+  rainbow_cream: "#ff3d6e", rainbow_night: "#ffe14d",
+};
+for (const [k, h] of Object.entries(HOT)) MOVEMENT_PALETTES[k].hot = h;
+
+/* Each look's art direction for the parts of a full ad the house otherwise draws by seed (fullad.js fullStyle reads
+   `full`; the owner, 2026-12-05, of the punk zine's glossy pink chips: "these are cool but gradient is out of
+   place?"): the plates' fill (the chips, the number, the claim), the sticker's shape and fill, the chips' and the
+   claim's form, the call to action's mark. Flat wherever the movement printed flat; a gradient or a foil only where
+   the look is one (iridescent). */
+const F = (plate_fill, sticker_shape, sticker_fill, full_chips, full_claim, cta_mark) => ({ plate_fill, sticker_shape, sticker_fill, full_chips, full_claim, cta_mark });
+const FULL = {
+  comic_book: F("solid", "starburst", "dots", "tab", "ribbon", "arrows"),
+  memphis: F("solid", "pill", "dots", "pill", "pill", "curved"),
+  bauhaus: F("solid", "badge", "solid", "tab", "tab", "arrow"),
+  constructivist: F("solid", "ribbon", "solid", "tab", "bar", "arrow"),
+  de_stijl: F("solid", "stamp", "solid", "tab", "bar", "none"),
+  art_deco: F("solid", "seal", "solid", "tab", "ribbon", "none"),
+  op_art: F("solid", "badge", "stripes", "tab", "bar", "arrows"),
+  psychedelic: F("solid", "seal", "solid", "pill", "pill", "curved"),
+  neo_expressionist: F("solid", "stamp", "solid", "tab", "bar", "arrow"),
+  punk_zine: F("solid", "stamp", "solid", "tab", "bar", "arrow"),
+  risograph: F("solid", "badge", "dots", "tab", "tab", "arrow"),
+  cartoon: F("solid", "seal", "solid", "pill", "pill", "chevrons"),
+  neo_brutal: F("solid", "tag", "solid", "tab", "tab", "arrow"),
+  tonal_minimal: F("solid", "pill", "outline", "bare", "tab", "none"),
+  iridescent: F("foil", "pill", "foil", "pill", "pill", "chevrons"),
+  prism: F("solid", "pill", "solid", "pill", "pill", "chevrons"),
+  rainbow_pop: F("solid", "badge", "stripes", "pill", "pill", "curved"),
+};
+for (const [k, f] of Object.entries(FULL)) MOVEMENT_THEMES[k].full = f;
+
 /** The owner's decision, id by id. Nothing here is drawn by a shuffle until it is approved. */
 export const MOVEMENT_REVIEW = { approved: [], rejected: [] };

@@ -5222,6 +5222,9 @@ Done (`claude/color-theory-gradients-112f14`):
 - **Held for the owner's pick**: the "Style Movements" artifact, https://claude.ai/artifact/2gk9LdsyfJMNoACecie7cS
   (collection `picks`). Nothing is in a shuffle; main's option lists are unchanged.
 - `scripts/movement_looks_sheet.mjs`: every look as a full ad through the pre-flight (32 of 32), plus the colour study.
+- **Each look's own chips, sticker and badges** (the owner, of the zine's glossy pink chips: "these are cool but
+  gradient is out of place?"): a look's `full` art direction and its palettes' `hot` replace the full ad's seeded
+  fills and shapes; redrawn, 32 of 32 pass again.
 
 Open:
 1. **The owner's picks.** Read `picks` (ArtifactData list); put each Keep into `MOVEMENT_REVIEW.approved`. Then an

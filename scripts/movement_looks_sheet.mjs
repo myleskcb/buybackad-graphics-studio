@@ -45,7 +45,8 @@ const res = await page.evaluate(async ({ ONLY, SIZE }) => {
       const colors = { ...C.PALETTES[pal] }, en = T.copy.en, seed = 900 + pi * 131 + key.length * 17;
       const fx = T.fx[pi % T.fx.length], font = T.fonts[pi % T.fonts.length];
       const head = en.headlines[pi % en.headlines.length];
-      const force = { colors, background: T.backgrounds[0], text_fx: fx, type_pair: 'house', font, type_any: true,
+      const art = T.full || {}, force = { colors, background: T.backgrounds[0], text_fx: fx, type_pair: 'house', font, type_any: true,
+        ...art, plate_grad: ['gradient', 'foil'].includes(art.plate_fill), sticker_grad: art.sticker_fill === 'gradient',
         number_style: NUMBER[T.numbers[0]] || T.numbers[0], scrim: ['flat', 'shadow', 'box', 'cutout'].includes(fx) ? .3 : 0,
         ...(T.skew ? { skew: T.skew[0] } : {}), ...(T.style && T.style.tracking ? { tracking: T.style.tracking[0] } : {}),
         ...(T.style && T.style.color_mode ? { color_mode: T.style.color_mode[0] } : {}), ...(T.style && T.style.case ? { case: T.style.case[0] } : {}) };

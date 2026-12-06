@@ -7917,7 +7917,14 @@ famous styles could we apply to our themes..", "recognizable". The colour study 
    and psychedelic rings. A painter draws on layers of its own and lays them down whole: a brush's bristle
    streaks cut from the ground left it see-through, and the pre-flight read the delivered picture as
    different from it at the edges.
-10. **None of it is in any shuffle until the owner approves it, look by look** (`MOVEMENT_REVIEW` in
+10. **A look directs every part of the ad, not only its headline and ground** (`full` in movement-themes.js,
+    read by fullad.js `fullStyle` for a movement look): the plates' fill, the sticker's shape and fill, the
+    chips' and the claim's form, the call to action's mark, and its own loud colour (`hot`: the chips, the
+    marks, the pin). The owner, 2026-12-05, of the punk zine's glossy pink chips the full ad had drawn by seed:
+    "these are cool but gradient is out of place?". Flat where the movement printed flat (a zine's black tabs
+    and rubber stamp, a comic's process-blue tabs and a dotted burst, Deco's gold tabs and seal); a gradient
+    or a foil only where the look is one (iridescent).
+11. **None of it is in any shuffle until the owner approves it, look by look** (`MOVEMENT_REVIEW` in
     movement-themes.js). The palettes are always known (a look saved with one draws); an approved look
     joins `VIBES` and its ground `OPTIONS.background`. Until then the option lists are exactly main's (91
     vibes, 114 grounds, 124 palettes, 25 letterings), so every look number draws what it drew before.

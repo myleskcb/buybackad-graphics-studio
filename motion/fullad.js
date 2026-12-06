@@ -15,7 +15,7 @@
 // keeps small or leaves out.
 import { Ad, inkSprite, splitLines, trim, canvas, lum, prog, outBack, rng, clamp, contrastOf, fontCss, applyCase, labelFont, burstFontFor,
   headlineLines, numberSprite, perksSprite, pointsOf, randomize, harmonise, formatNumber, oklchOf } from "./engine.js";
-import { FONTS, FINE_FACES, PALETTES, DEFAULT_STYLE, TYPE_VOICES, DEFAULT_PHONES } from "./catalog.js";
+import { FONTS, FINE_FACES, PALETTES, DEFAULT_STYLE, TYPE_VOICES, DEFAULT_PHONES, VIBES } from "./catalog.js";
 import { drawChevrons, fillGradient, fillTexture, okHex } from "./decor.js";
 import { FULL_STYLES, pickFullStyles } from "./full-styles.js";
 import { placeAccents, timeAccents } from "./accents.js";
@@ -2404,6 +2404,9 @@ export function fullStyle(st, seed, phoneIndex = [], pick = {}, keep = [], opts 
   // the number's mark stay the seed's
   // (not under a moving scene picked: a video look's own palette may have dark words, which wash a clip milky)
   const vid = opts.look && !wantsClip ? videoLookFor(st, seed, opts.look) : null;
+  // a movement look's own art direction for the parts the house otherwise draws by seed (rule 191: the chips' and
+  // the sticker's fill and shape, the claim's and the chips' layout); only a movement look carries one
+  const art = vid && VIBES[vid.vibe] && VIBES[vid.vibe].full || null;
   if (vid && PALETTES[vid.palette]) {
     // a kind of ground locked in the maker's Background panel (rule 161) holds under a video look too
     const heldGround = pick.ground_kind ? { background: look.background, ground_photo: look.ground_photo } : null;
@@ -2430,6 +2433,10 @@ export function fullStyle(st, seed, phoneIndex = [], pick = {}, keep = [], opts 
     // sky runs light under the number, asphalt and a spotlight's falloff are busy: the figures stopped reading)
     if (["glass", "outline"].includes(look.plate_fill)) { look.plate_fill = "solid"; look.plate_grad = false; }
     if (look.number_style === "underline" && !("number_style" in picked)) look.number_style = "pill";
+    if (art) {
+      for (const [k, v] of Object.entries(art)) if (!(k in FULL_LAYOUT) && !(k in picked)) look[k] = v;
+      look.plate_grad = ["gradient", "foil"].includes(look.plate_fill); look.sticker_grad = look.sticker_fill === "gradient";
+    }
     delete look.ground_photo;
     if (heldGround) { look.background = heldGround.background; if (heldGround.ground_photo) look.ground_photo = heldGround.ground_photo; }
     if (!fullVoiceOk(pick.type_pair, pick.type_any) && fullVoiceOk(vid.type_pair, true)) {
@@ -2448,6 +2455,7 @@ export function fullStyle(st, seed, phoneIndex = [], pick = {}, keep = [], opts 
   }
   // the layout (rule 158), on a stream of its own: what the seed drew above does not move
   Object.assign(look, drawLayout(seed, pick));
+  if (art) for (const k of Object.keys(FULL_LAYOUT)) if (art[k] != null && pick[k] == null) look[k] = art[k];
   const area = (st.area || "").trim();
   // What the customer left empty is filled from the lists, each line chosen so that it does not
   // repeat a promise the lines before it already make (the customer's own words are never changed:
