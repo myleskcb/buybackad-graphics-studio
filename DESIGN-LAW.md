@@ -7912,3 +7912,8 @@ to say *this shop is yours, here*; one the viewer cannot name says nothing.
   Space Needle, Capitol Records, the Disney Concert Hall, the Chrysler, Flatiron and Transamerica buildings).
   People named in the description count −3. Those landmarks, Times Square's billboards and Hollywood
   Boulevard's stars are no longer searched for.
+- **The classic templates may stand on them too** (2026-12-06). The editor's "Your backgrounds" shows the
+  city photographs kept for the brand's area, marked City, beside the uploads (`app.js bgCityPhotos`); one
+  picked is used as an upload is, shaded until the copy reads. A seed never puts one behind a classic card on
+  its own: those stand on their goods (rule 161).
+- **The moving aerial** (`clip_city_aerial`) is picked by hand only; a seed no longer draws it.

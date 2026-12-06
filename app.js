@@ -5392,8 +5392,27 @@ async function refreshBgLibrary(){
      palette. Rule 86 retired them: the Grounds above paint every kind in this
      card's colours, or its theme's. PROC_BGS and drawProcBg are no longer
      offered anywhere. */
-  if (!saved.length) grid.innerHTML = '<div class="empty-hint" style="grid-column:1/-1">Your uploads and the AI backgrounds you save land here.</div>';
+  /* the city photographs the account kept for the brand's area (DESIGN-LAW 189, place-gallery.js): the
+     classic templates may stand on them too, picked here like an upload */
+  const city = await bgCityPhotos();
+  city.forEach(x => grid.appendChild(bgLibItem(x.thumb, x.name, () => { edUsePhoto(x.src); toast('Background applied'); }, null, 'City')));
+  if (!saved.length && !city.length) grid.innerHTML = '<div class="empty-hint" style="grid-column:1/-1">Your uploads and the AI backgrounds you save land here.</div>';
 }
+/* The account's kept city photographs for the brand's area, as the library shows them: the 500-pixel preview
+   and the 1920-pixel file, both served by the site (places.mjs), so the canvas is never tainted. None signed
+   out, in demo mode, or with none kept for this area. */
+async function bgCityPhotos(){
+  const A = window.pgfxAccount, a = getArea && getArea();
+  if (DEMO || !A || A.demo || !A.signedIn || !A.signedIn()) return [];
+  const q = a && typeof a.lat === 'number' ? '?lat=' + a.lat.toFixed(4) + '&lon=' + a.lon.toFixed(4) : '';
+  let j = null;
+  try { j = await A.api('/place-photos/mine' + q); } catch (e){ return []; }
+  const base = A.API || '/api';
+  return ((j && j.photos) || []).filter(x => x && x.file && typeof x.L === 'number' && x.L >= .14 && !(x.dark > .35))
+    .map(x => ({ thumb: base + '/' + x.preview, src: base + '/' + x.file, name: (x.landmark ? x.landmark.replace(/\b\w/g, c => c.toUpperCase()) : x.title) || 'City photo' }));
+}
+// kept, moved or signed in or out: the library shows the area's city photographs again
+['pgfx:places', 'pgfx:area', 'pgfx:account'].forEach(ev => window.addEventListener(ev, () => { if ($('bg-lib-grid')) refreshBgLibrary().catch(() => {}); }));
 function bgLibItem(thumb, name, onUse, onDel, badge){
   const b = document.createElement('button');
   b.className = 'bg-lib-item'; b.title = name;
