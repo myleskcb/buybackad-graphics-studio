@@ -5237,3 +5237,44 @@ Open, next steps:
   page's code can leave it out. The previews are drawn in the browser, as every ad is.
 - Seen in Chromium at 1024 (Easy Mode and the video maker, demo mode); not on a phone, and not against the live
   function.
+
+## CR. 2026-12-06 — the background picker refreshed, the full ad's photo lists filled
+
+The owner: "show me all the categories we have for background images", then "what's new and good design versus
+what's cheesy", "or played out", "or looks generic / unattractive", "but we'd lose so much of our variety", and
+"fix and audit".
+
+Done:
+- **Ten new drawn grounds** (`grounds.js`): Grainy gradient, Grain glow, Grain duotone, Bold ring, Bold arc,
+  Colour blocks, Cut paper, Riso print, Terrazzo, Metal leaf. Printed, not glowing: flat inks, hard edges, grain.
+- **The picker** (`EZ_GROUND_STYLES`): they take the places of Mesh, Aurora, Soft blobs, Concentric rings, Arc
+  outlines, Chevron, Sparse confetti, Frosted glass and Starfield; Gradient + vignette (a near-copy of Linear),
+  Bokeh, Low-poly, Carbon weave, City dusk and Window blinds leave it; Spotlight, Linen and Cast shadow (drawn,
+  never listed) join it. 35 drawn grounds in four groups (37 before), with the scene groups below them as they
+  were. **Every old kind still draws**: no card or saved design on one changes.
+- **Not added, already there**: wood, concrete, holographic foil, neon and a product stand are the video maker's
+  scenes in the picker (Materials, Walls & street, Pop & print, Glow & lines, Fresh & clean).
+- **Legibility, measured**: every drawn kind in the picker on all 64 colour themes' fitted palettes, ink against
+  every pixel. The new kinds put 0.6 to 6% of the card under 4.5:1 on average (worst theme 4 to 38%), inside the
+  range of the kinds kept. Marble stays out: it paints pale stone under light ink, 56% of the card under 4.5:1 on
+  average and all of it on the worst themes.
+- **The full ad's photo lists** (`spec/full-grounds.json` pools): Diabetic Supplies had none; it has six of its
+  own goods and four tagged scenes. 46 more photographs of each line's own goods join their lines (phones,
+  audio, computers, wearables, cameras, gold, silver, coins, Pokémon, a BMW key), each tagged, credited, bright
+  enough and read by eye. `build_full_grounds.mjs --check` and `full_colour_check.mjs` pass.
+
+Open, the owner's call:
+- **The falling-money ground** (rule 59, 52 cards) was on the "cheesy" list; it is the owner's own rule, so it is
+  unchanged.
+- **The scene groups** carry looks the same review calls played out (City bokeh, Glow orbs, Pastel clouds,
+  Confetti, Sprinkles, Streamers, Candy paint flames, Starfield, Carbon, Sunset retro grid); the owner approved
+  them (2026-10-04), so they are unchanged.
+- **Kept kinds that read poorly on some themes**: Glow ground, Paper texture, Velvet, Diagonal split, Soft waves
+  and Corner sweep put 19 to 56% of the card under 4.5:1 on average.
+
+Open, next steps:
+- **Car photographs**: 14 tagged with make and model are not in the cars list; a licence plate cannot be read
+  at contact-sheet size, so each needs a look at full size first.
+- **Sports and gaming** have no photograph of their own goods that may be used (the sports ones are generated,
+  rule 117; the gaming rooms in `assets/bg-offer` are illustrations and too dark).
+- **Untagged**: about 530 photographs in `assets/bg-web` have no tag, so no list can take them.

@@ -18487,10 +18487,19 @@ const EZ_GROUND_STYLES = [
   { key:'photo',    label:'Photos' },
   { key:'blurred',  label:'Blurred photos' },
   { key:'solid',    label:'Solid' },
-  { key:'gradient', label:'Gradient', kinds:['linear','duo','mesh','sweep','glow','vignetteG','aurora','blobs'] },
-  { key:'sunburst', label:'Sunburst', kinds:['sunburst','burst','burstTop','rays','rings','arcs'] },
-  { key:'pattern',  label:'Pattern',  kinds:['dotgrid','finegrid','halftone','stripes','bands','chevron','topo','lowpoly','confetti','waves','curves'] },
-  { key:'texture',  label:'Texture',  kinds:['grainy','paperTex','brushed','carbon','velvet','frost','bokeh','stars','skyline','duneshade','split','blinds'] },
+  /* 2026-12-06 (the owner: "what's new and good design versus what's cheesy, played out, generic", then
+     "fix and audit"): the dated kinds give way in the picker to printed ones (grainGrad for mesh,
+     grainOrb and grainDuo for aurora and blobs, posterRing and posterArc for rings and arcs, blocks for
+     chevron, cutPaper for confetti, riso for frost, terrazzo for stars); Gradient + vignette (a near-copy
+     of Linear), Bokeh, Low-poly, Carbon weave, City dusk and Window blinds leave it. Every old kind still
+     draws, so no card on one changes. Spotlight, Linen and Cast shadow, drawn but never listed, join it,
+     with Metal leaf (Marble stays out: it paints pale stone under light ink, more than half the card
+     under 4.5:1 on half the themes; Fresh & clean's Soft marble is the look). Wood, concrete, holographic foil, neon and a stand are in the scene
+     groups below (Materials, Pop & print, Glow & lines, Fresh & clean). */
+  { key:'gradient', label:'Gradient', kinds:['linear','duo','grainGrad','grainOrb','grainDuo','sweep','glow','spotlight'] },
+  { key:'sunburst', label:'Sunburst', kinds:['sunburst','burst','burstTop','rays','posterRing','posterArc'] },
+  { key:'pattern',  label:'Pattern',  kinds:['dotgrid','finegrid','halftone','stripes','bands','blocks','topo','cutPaper','riso','waves','curves'] },
+  { key:'texture',  label:'Texture',  kinds:['grainy','paperTex','linen','terrazzo','goldLeaf','brushed','velvet','duneshade','split','shadowcast'] },
 ];
 let ezGroundStyle = 'sunburst';
 function ezMixHex(a, b, t){ const A = scHexRgb(a), B = scHexRgb(b); return '#' + [0, 1, 2].map(i => Math.round(A[i] + (B[i] - A[i]) * t).toString(16).padStart(2, '0')).join(''); }

@@ -39,7 +39,13 @@
       "assets/bg-web/wallpaper-lake-tahoe-sunset-4.jpg",
       "assets/bg-free/roads-14.jpg",
       "assets/bg-free/roads-16.jpg",
-      "assets/bg-free/roads-10.jpg"
+      "assets/bg-free/roads-10.jpg",
+      "assets/bg-web/phones-apple-iphone-15-1.jpg",
+      "assets/bg-web/phones-apple-iphone-15-2.jpg",
+      "assets/bg-web/phones-iphone-13-pro-1.jpg",
+      "assets/bg-web/phones-iphone-13-pro-3.jpg",
+      "assets/bg-web/phones-iphone-14-pro-2.jpg",
+      "assets/bg-web/phones-iphone-14-pro-3.jpg"
     ],
     "gaming": [
       "assets/bg-web/rooms-desk-setup-1.jpg",
@@ -56,13 +62,23 @@
       "assets/bg-web/wallpaper-golden-gate-bridge-fog-4.jpg",
       "assets/bg-free/roads-14.jpg",
       "assets/bg-free/roads-16.jpg",
-      "assets/bg-free/roads-10.jpg"
+      "assets/bg-free/roads-10.jpg",
+      "assets/bg-offer/audio-airpods-4-1.jpg",
+      "assets/bg-offer/audio-airpods-pro-4.jpg",
+      "assets/bg-offer/audio-beats-fit-pro-1.jpg",
+      "assets/bg-offer/audio-airpods-max-1.jpg",
+      "assets/bg-offer/audio-airpods-max-2.jpg",
+      "assets/bg-offer/audio-bose-quietcomfort-headphones-2.jpg",
+      "assets/bg-offer/audio-sonos-speaker-4.jpg"
     ],
     "computers": [
       "assets/bg-web/macbook-macbook-on-desk-1.jpg",
       "assets/bg-web/macbook-macbook-on-desk-2.jpg",
       "assets/bg-web/rooms-desk-setup-1.jpg",
-      "assets/bg-web/rooms-home-desk-setup-1.jpg"
+      "assets/bg-web/rooms-home-desk-setup-1.jpg",
+      "assets/bg-offer/apple-macbook-air-m2-1.jpg",
+      "assets/bg-offer/macbook-macbook-pro-16-inch-2.jpg",
+      "assets/bg-offer/macbook-macbook-pro-m3-1.jpg"
     ],
     "wearables": [
       "assets/bg-web/wallpaper-golden-gate-bridge-baker-beach-2.jpg",
@@ -71,7 +87,9 @@
       "assets/bg-web/macbook-macbook-on-desk-1.jpg",
       "assets/bg-free/roads-14.jpg",
       "assets/bg-free/roads-16.jpg",
-      "assets/bg-free/roads-10.jpg"
+      "assets/bg-free/roads-10.jpg",
+      "assets/bg-offer/wearables-apple-watch-series-9-4.jpg",
+      "assets/bg-offer/wearables-meta-ray-ban-1.jpg"
     ],
     "cameras": [
       "assets/bg-web/wallpaper-emerald-bay-lake-tahoe-2.jpg",
@@ -82,7 +100,10 @@
       "assets/bg-web/wallpaper-sand-harbor-lake-tahoe-3.jpg",
       "assets/bg-free/roads-14.jpg",
       "assets/bg-free/roads-16.jpg",
-      "assets/bg-free/roads-10.jpg"
+      "assets/bg-free/roads-10.jpg",
+      "assets/bg-offer/cameras-fujifilm-x-t5-2.jpg",
+      "assets/bg-offer/cameras-leica-q2-4.jpg",
+      "assets/bg-offer/cameras-dji-mini-4-pro-2.jpg"
     ],
     "gold": [
       "assets/bg-web/gold-gold-jewelry-display-1.jpg",
@@ -91,7 +112,20 @@
       "assets/bg-web/wallpaper-lake-tahoe-sunset-4.jpg",
       "assets/bg-free/gold-6.jpg",
       "assets/bg-free/gold-7.jpg",
-      "assets/bg-free/gold-10.jpg"
+      "assets/bg-free/gold-10.jpg",
+      "assets/bg-offer/gold-gold-bracelet-4.jpg",
+      "assets/bg-web/gold-gold-bracelet-2.jpg",
+      "assets/bg-web/gold-gold-bracelet-3.jpg",
+      "assets/bg-web/gold-gold-bullion-bar-2.jpg",
+      "assets/bg-web/gold-gold-bullion-bars-2.jpg",
+      "assets/bg-web/gold-gold-bullion-bars-3.jpg",
+      "assets/bg-web/gold-gold-coins-1.jpg",
+      "assets/bg-web/gold-gold-coins-2.jpg",
+      "assets/bg-web/gold-gold-coins-3.jpg",
+      "assets/bg-web/gold-gold-jewelry-rings-3.jpg",
+      "assets/bg-web/gold-gold-ring-wedding-band-1.jpg",
+      "assets/bg-web/gold-gold-ring-wedding-band-2.jpg",
+      "assets/bg-web/gold-gold-ring-wedding-band-3.jpg"
     ],
     "silver": [
       "assets/bg-web/coins-coin-collection-album-1.jpg",
@@ -99,14 +133,23 @@
       "assets/bg-web/wallpaper-lake-tahoe-1.jpg",
       "assets/bg-free/coins-4.jpg",
       "assets/bg-free/coins-7.jpg",
-      "assets/bg-free/coins-11.jpg"
+      "assets/bg-free/coins-11.jpg",
+      "assets/bg-web/silver-silver-bullion-bars-3.jpg",
+      "assets/bg-web/silver-silver-jewelry-rings-2.jpg",
+      "assets/bg-web/silver-silver-necklace-chain-1.jpg",
+      "assets/bg-web/silver-silver-tea-set-5.jpg",
+      "assets/bg-web/silver-silverware-set-1.jpg",
+      "assets/bg-web/silver-silverware-set-3.jpg"
     ],
     "coins": [
       "assets/bg-web/coins-coin-collection-album-1.jpg",
       "assets/bg-web/wallpaper-lake-tahoe-boulders-2.jpg",
       "assets/bg-free/coins-4.jpg",
       "assets/bg-free/coins-7.jpg",
-      "assets/bg-free/coins-11.jpg"
+      "assets/bg-free/coins-11.jpg",
+      "assets/bg-offer/coins-american-gold-eagle-coin-1.jpg",
+      "assets/bg-web/coins-american-gold-eagle-coin-3.jpg",
+      "assets/bg-web/coins-old-coins-2.jpg"
     ],
     "cars": [
       "assets/bg-web/wallpaper-golden-gate-bridge-sunset-3.jpg",
@@ -132,13 +175,27 @@
       "assets/bg-free/roads-23.jpg",
       "assets/bg-free/roads-26.jpg",
       "assets/bg-free/roads-27.jpg",
-      "assets/bg-free/roads-28.jpg"
+      "assets/bg-free/roads-28.jpg",
+      "assets/bg-web/cars-bmw-key-2.jpg"
     ],
-    "strips": [],
+    "strips": [
+      "assets/bg-web/strips-blood-glucose-test-strips-2.jpg",
+      "assets/bg-web/strips-blood-glucose-test-strips-3.jpg",
+      "assets/bg-web/strips-contour-next-test-strips-1.jpg",
+      "assets/bg-web/strips-contour-next-test-strips-2.jpg",
+      "assets/bg-web/strips-contour-next-test-strips-3.jpg",
+      "assets/bg-offer/strips-blood-glucose-meter-1.jpg",
+      "assets/bg-web/wallpaper-lake-tahoe-1.jpg",
+      "assets/bg-web/wallpaper-sand-harbor-lake-tahoe-3.jpg",
+      "assets/bg-web/wallpaper-emerald-bay-lake-tahoe-2.jpg",
+      "assets/bg-web/wallpaper-golden-gate-bridge-sunset-3.jpg"
+    ],
     "pokemon": [
       "assets/bg-web/rooms-living-room-console-1.jpg",
       "assets/bg-web/rooms-desk-setup-1.jpg",
-      "assets/bg-web/rooms-home-desk-setup-1.jpg"
+      "assets/bg-web/rooms-home-desk-setup-1.jpg",
+      "assets/bg-web/pokemon-slabs-display-1.jpg",
+      "assets/bg-web/pokemon-slabs-display-2.jpg"
     ],
     "sports": [
       "assets/bg-web/sports-baseball-on-grass-1.jpg",
@@ -565,20 +622,20 @@
     "assets/bg-offer/pokemon-slabs-display-1.jpg": {
       "w": 1080,
       "h": 1080,
-      "L": 0.344,
-      "dark": 0.063,
+      "L": 0.411,
+      "dark": 0.032,
       "hue": null,
       "C": 0,
-      "share": 0.06
+      "share": 0.09
     },
     "assets/bg-offer/pokemon-slabs-display-2.jpg": {
       "w": 1080,
       "h": 1080,
-      "L": 0.397,
-      "dark": 0.172,
+      "L": 0.429,
+      "dark": 0.063,
       "hue": null,
       "C": 0,
-      "share": 0.1
+      "share": 0.07
     },
     "assets/bg-offer/rooms-desk-setup-1.jpg": {
       "w": 1080,
@@ -934,20 +991,20 @@
     "assets/bg-web/pokemon-slabs-display-1.jpg": {
       "w": 1920,
       "h": 1280,
-      "L": 0.301,
-      "dark": 0.113,
+      "L": 0.354,
+      "dark": 0.084,
       "hue": null,
       "C": 0,
-      "share": 0.04
+      "share": 0.06
     },
     "assets/bg-web/pokemon-slabs-display-2.jpg": {
       "w": 1920,
       "h": 1280,
-      "L": 0.386,
-      "dark": 0.173,
+      "L": 0.404,
+      "dark": 0.067,
       "hue": null,
       "C": 0,
-      "share": 0.07
+      "share": 0.05
     },
     "assets/bg-web/popular2-dodge-challenger-1.jpg": {
       "w": 1920,
@@ -2772,6 +2829,42 @@
       "h": 1280,
       "L": 0.243,
       "dark": 0,
+      "hue": null,
+      "C": 0,
+      "share": 0
+    },
+    "assets/bg-web/gold-gold-coins-1.jpg": {
+      "w": 2048,
+      "h": 1070,
+      "L": 0.187,
+      "dark": 0.084,
+      "hue": 92,
+      "C": 0.093,
+      "share": 0.24
+    },
+    "assets/bg-web/gold-gold-coins-2.jpg": {
+      "w": 2048,
+      "h": 1777,
+      "L": 0.187,
+      "dark": 0.177,
+      "hue": 59,
+      "C": 0.113,
+      "share": 0.31
+    },
+    "assets/bg-web/gold-gold-coins-3.jpg": {
+      "w": 2048,
+      "h": 1401,
+      "L": 0.394,
+      "dark": 0,
+      "hue": null,
+      "C": 0,
+      "share": 0.06
+    },
+    "assets/bg-web/cars-bmw-key-2.jpg": {
+      "w": 1920,
+      "h": 1017,
+      "L": 0.34,
+      "dark": 0.089,
       "hue": null,
       "C": 0,
       "share": 0
