@@ -8001,6 +8001,48 @@ as suiting every line.
   towns and website opening the ad over the claim (with no footer it is the classic stack). Each is a fifth of the
   seeds, and both are in the maker's Layout under Product.
 
+## 190, continued (2026-12-06): every ground free to use and of the ad's own place; the census that holds it
+
+The owner: "backgrounds audit", then "proper background fix into all designs.. my auto post iphones LA linked to
+webuy ad is posting bad background posts still today and we need to fix this".
+
+What was found. Rules 177 (card ads painted, 2026-11-24) and 190 (2026-12-05) were built on branches and never
+merged, so the site still drew the old grounds, and iPhones LA's auto-post took them from the ads saved in the
+studio's library. `scripts/ground_census.mjs` asks the engine (`fullStyle`, as Easy Mode's `styleNow` calls it)
+what every line stands on, 30 seeds in seven areas (none, Long Beach, New York, San Francisco, Chicago, Phoenix,
+Missoula), and every recipe with no area and in Long Beach, and holds every photograph drawn to the rules below.
+On main 888 of 10,094 draws broke one, on 32 photographs: the Golden Gate and Lake Tahoe behind iPhones with no
+area, Big Sur's coast road and a car road's sky behind phones, credited stadium and ball photographs behind card
+ads. With 177 and 190 merged, 128 draws (10 photographs). After this, none.
+
+- **Free licence, or not drawn** (rules 161, 170). `build_full_grounds.mjs` reads each photograph's licence from
+  its folder's `ATTRIBUTION.json` (the studio's own `assets/bg`, `assets/scenes` and `assets/showcase/bg` are the
+  house's) and lets only public domain, CC0 and the house's own into `GROUND_PHOTOS`, the pools and the places;
+  a retired one (`never`) never. `--check` fails a pool or place that names another. Out: the CC BY-SA coin album,
+  gold display and gaming room from the pools, and the cards' credited AirPods Max, Ray-Ban and silver ring
+  photographs from the recipes' hints.
+- **A place only for its place.** A photograph tagged with a place that is no metro (Big Sur, an Alaska highway,
+  Lake Tahoe) had stood behind every ad that named no metro. A place photograph claims the shop is local (rule
+  183), and no ad's area is one of those places, so none is drawn (`groundFor`'s `here`).
+- **Six weak city photographs retired**, read in the square crop with words over the middle (rule 183): Los
+  Angeles 1 (haze off the Griffith terrace), 29 (Echo Park under scum), 31 (an empty beach), Phoenix 8 (desert),
+  San Francisco 16 (a palm at sunset, the place unnamed), Chicago 10 (a lakefront path). Los Angeles keeps six:
+  the skyline under the mountains, City Hall, the Santa Monica pier, the skyline from Griffith Park and the
+  observatory twice. A Long Beach iPhone ad stands on one of them about half the time, on painted grounds otherwise.
+- **The moving aerial of Los Angeles is by hand only** (from rule 189's branch): roofs from a plane name no city.
+- **The designer layouts** (`app.js BG_REAL`, the 77 kept by rule 155) stand only on free photographs of their
+  own goods: 56 of 74 pool entries were CC BY or BY-SA, an iPhone 8, or of no stated licence. Their shades were
+  solved again (`naturalize_classics.mjs --ids`); two gold layouts keep their graded look.
+- **What was drawn before is drawn again**: the partner library's rebuilt ads (`render_rebuilt_ads.mjs`) and the
+  landing's recipe stills (`build_recipe_stills.mjs --all`). The hero wall's three photograph tiles stand on Los
+  Angeles landmarks the rule keeps (Griffith Observatory, the skyline from Griffith Park, Santa Monica's beach);
+  it is not redrawn (rule 154: only with the owner's word).
+- **Run it** after a change to the grounds, the tags, the places or the recipes:
+  `GFX_BASE=… node scripts/ground_census.mjs --gate` (exits 1 on any draw that breaks a rule).
+- **An ad already saved keeps its picture.** The studio's library holds the JPEG as downloaded, and iPhones LA's
+  feed offers each one daily for seven days from its save; one saved before this went live may stand on an old
+  ground until it is removed from the library or its days run out (OPEN-ITEMS §CS).
+
 ## 193. The logo on an ad and its video: Business's, in the ad's colours, colours from the kit that match it, or its own
 
 (Written as 193 because 189 to 192 were taken on other branches when this landed: stoic-hawking-7rl2mv,

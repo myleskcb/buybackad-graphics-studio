@@ -5384,3 +5384,43 @@ Open, next steps:
   page's code can leave it out. The previews are drawn in the browser, as every ad is.
 - Seen in Chromium at 1024 (Easy Mode and the video maker, demo mode); not on a phone, and not against the live
   function.
+
+## CS. 2026-12-06 — the backgrounds audit: every ground free to use and of the ad's own place (DESIGN-LAW 190, continued)
+
+The owner: "backgrounds audit", then "proper background fix into all designs.. my auto post iphones LA linked to
+webuy ad is posting bad background posts still today and we need to fix this".
+
+How the auto-post gets its pictures: iPhones LA's "BUYBACK.AD studio feed" lane (its `app/buyback_ad_feed.py`)
+reads this studio's library link (`/api/ads/feed/fd_…`) every ten minutes and posts each approved ad at its daily
+slot, seven days from its save (`netlify/lib/adlibrary.mjs`). The pictures are the JPEGs as saved, drawn by the
+site at the time. The site's engine still drew the old grounds: rules 177 and 190 had never reached main.
+
+Done (`claude/backgrounds-audit-246ac2`):
+- Merged `claude/latest-ad-style-808147` (189, 190, §CM, §CN) and `claude/card-ads-painted-grounds` (177, §CE);
+  cherry-picked the Los Angeles aerial clip's by-hand rule from `claude/stoic-hawking-7rl2mv`.
+- `scripts/ground_census.mjs`: what every line (30 seeds, seven areas) and every recipe stands on, held to the
+  rules; `--gate`. Main: 888 of 10,094 draws broke one (32 photographs). Now: none (48 photographs drawn).
+- Free licence enforced in `build_full_grounds.mjs` (licence from ATTRIBUTION.json; `--check` fails a credited or
+  retired photograph in a pool or place); a place photograph only for its own place; six weak city photographs
+  retired; the designer layouts on free photographs of their goods, shades solved again.
+- Redrawn: the partner library's 366 rebuilt ads, the landing's recipe stills. The hero wall is unchanged (its
+  photograph tiles stand on kept Los Angeles landmarks).
+
+Open:
+1. **The ads already saved in the library.** Each keeps the picture it was saved with, and the feed offers it for
+   seven days from the save. The library could not be read from here (the master library asks for the owner's
+   sign-in; iPhones LA's admin API was not called). The owner, signed in at `master-library.html`, can remove any
+   saved ad on an old ground (Golden Gate, Lake Tahoe, a coast road, a credited photograph); iPhones LA's Ad
+   Generator (`/ads`, the BUYBACK.AD panel) can pause one already approved. The twelve December WE BUY ads
+   scheduled by `~/.config/iphonesla/webuy-december/schedule_later.py` (ids 151 to 167, first posts from 12-10) are
+   worth a look there for the same reason.
+2. **Go-live.** Nothing here is on webuy.ad until it is merged to main and deployed (one deploy, 15 credits).
+   Ads saved before the deploy keep their grounds (item 1).
+3. **Photographs for the lines left on painted grounds** (§CN 1): phones, tablets, watches and cameras have no
+   photograph of their own world when the ad names no area. Free-licence ones read by eye, or the shop's own, are
+   a download for the owner to approve first.
+4. **Los Angeles holds six photographs, three of them Griffith Observatory** (§CE lists the observatory for the
+   owner). Long Beach's own (the Queen Mary, the shoreline) come through the town gallery (rule 189) once a shop
+   there keeps them.
+5. **The census does not see** a photograph a visitor uploads or keeps from their town's gallery (theirs by
+   choice), or the retired templates (`?noretire=1`).
