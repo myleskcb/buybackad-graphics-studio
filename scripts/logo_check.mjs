@@ -141,6 +141,41 @@ const NAMES = ['Long Beach Phone Buyers', 'Gold Rush Cash', "Sam's Coins", 'MK E
   ok(E.cleanDesign({ ...fd, finish: 'nope' }).finish === 'flat' && E.cleanDesign({ ...fd, finish: 'pattern' }).finish === 'pattern', 'a design keeps its finish, and only a real one');
 }
 
+/* ---------- 1b. the logo on an ad (logo/onad.js, DESIGN-LAW 193) ---------- */
+{
+  globalThis.localStorage = globalThis.localStorage || { getItem: () => null, setItem: () => {} };
+  const O = await imp('logo/onad.js');
+  const { HOUSE_COLOURS } = await imp('motion/house-colours.js');
+  const val = (v) => (typeof v === 'string' ? [v] : v.grad);
+  let sets = 0, none = 0, few = 0, bad = [], gradBad = [], ownBad = 0;
+  for (const kp of E.LOGO_PAIRS) for (const ad of HOUSE_COLOURS) {
+    const d = { t: 'seal', name: 'Long Beach Phone Buyers', cat: 'phones', voice: 'bold', pair: kp }, st = { colors: ad.colors };
+    const S = O.smartSets(d, st); sets += S.length; if (!S.length) none++; if (S.length < 2) few++;
+    for (const set of [...S, O.setFor(d, st, { colours: 'theme' })]) {
+      const P = set.P;
+      if (E.contrast(P.I, P.G) < 4.5 || E.contrast(P.A, P.G) < 3 || E.contrast(P.Q, P.P) < 4.5) bad.push(kp + ' on ' + ad.key + ' ' + set.id);
+      if (set.swatches.length < 2 || set.swatches.length > 3) bad.push(kp + ' on ' + ad.key + ' ' + set.id + ': ' + set.swatches.length + ' swatches');
+      const g = O.gradientRoles(P, Object.values(set.colors || {}));
+      for (const gc of val(g.G)) { if (val(g.I).some((c) => E.contrast(c, gc) < 4.5 - 1e-9) || val(g.A).some((c) => E.contrast(c, P.G) < 3 - 1e-9)) gradBad.push(kp + ' on ' + ad.key + ' ' + set.id); }
+    }
+    for (const s of S) if (s.stand < 2.2) bad.push(kp + ' on ' + ad.key + ' ' + s.id + ': stands ' + s.stand.toFixed(2));
+    if (O.setFor(d, st, { colours: 'original' }).P.G !== E.paletteOf(kp).G) ownBad++;
+  }
+  const n = E.LOGO_PAIRS.length * HOUSE_COLOURS.length;
+  ok(none === 0, 'every kit on every ad has a smart set (' + none + ' of ' + n + ' have none)');
+  ok(few / n < .05, 'two or three smart sets on 95% of kit and ad pairs (' + (n - few) + ' of ' + n + ')');
+  ok(bad.length === 0, 'every smart and theme set: words 4.5:1, accent 3:1, plate words 4.5:1, 2 or 3 swatches, the badge stands off the ad 2.2:1 (' + bad.slice(0, 3).join('; ') + ')');
+  ok(gradBad.length === 0, 'the gradient fill keeps every stop at its contrast (' + gradBad.slice(0, 3).join('; ') + ')');
+  ok(ownBad === 0, 'My logo\'s own colours is the logo\'s own pair');
+  const d = { t: 'stamp', name: 'Long Beach Phone Buyers', cat: 'phones', voice: 'stadium', pair: 'black_cyan', icon: 'phone', seed: 3 };
+  const P = O.gradientRoles(O.setFor(d, { colors: HOUSE_COLOURS[0].colors }, { colours: 'theme' }).P, Object.values(HOUSE_COLOURS[0].colors));
+  const svg = E.logoSvg(d, faces, { form: 'horizontal', bg: false, pad: 0, palette: P }).svg;
+  ok(/<linearGradient/.test(svg) && !/\[object|undefined|NaN/.test(svg), 'a gradient set draws as gradients in the SVG, with no undefined or NaN');
+  const o = O.cleanOpts({ colours: 'nope', fill: 'x', pick: 9, on: 0 });
+  ok(o.colours === 'smart' && o.fill === 'solid' && o.pick === 2 && o.on === true, 'the saved choices are held to what exists (' + JSON.stringify(o) + ')');
+  console.log('  the logo on an ad: ' + sets + ' smart sets over ' + n + ' kit and ad pairs');
+}
+
 /* ---------- 2. the function ---------- */
 {
   const T = join(tmpdir(), 'logo-check-' + process.pid);
@@ -195,6 +230,17 @@ const NAMES = ['Long Beach Phone Buyers', 'Gold Rush Cash', "Sam's Coins", 'MK E
   ok(r.status === 402 && user('logo@x.example').exports.count === 500, 'Pro with its downloads used: 402, nothing counted (' + r.status + ')');
   setPlan('logo@x.example', 'business');
   ok((await hit('/logo/file', { design }, tok)).status === 200, 'Business: 200, unlimited');
+  /* an ad or a video that wears the logo (logo/onad.js, DESIGN-LAW 193): Business's alone */
+  for (const plan of ['free', 'basic', 'pro']) {
+    setPlan('logo@x.example', plan, 0);
+    const a = await hit('/export/check', { logo: true }, tok), v = await hit('/export', { kind: 'video', logo: true }, tok);
+    ok(a.status === 403 && a.json.needs === 'logoAds' && v.status === 403 && v.json.needs === 'logoAds' && user('logo@x.example').exports.count === 0 && ((user('logo@x.example').videos || {}).count | 0) === 0,
+      plan + ': a photo or a video with the logo is 403 logoAds, nothing counted (' + a.status + ', ' + v.status + ')');
+  }
+  setPlan('logo@x.example', 'pro', 0);
+  ok((await hit('/export/check', {}, tok)).status === 200, 'Pro: the same ad without the logo is 200');
+  setPlan('logo@x.example', 'business', 0);
+  ok((await hit('/export/check', { logo: true }, tok)).status === 200 && (await hit('/export/check', { kind: 'video', logo: true }, tok)).status === 200, 'Business: a photo and a video with the logo are 200');
   const boss = await signup('boss@studio.example');
   r = await hit('/logo/file', { design }, boss);
   ok(r.status === 200 && ((user('boss@studio.example').exports || { count: 0 }).count | 0) === 0, 'an operator: drawn, never counted');
@@ -444,7 +490,7 @@ if (!NO_BROWSER) {
       document.getElementById('ez-phone').value = '(562) 999-4994';
       const out = [];
       for (const seed of [1, 2, 3]) { FullAdStudio.state.seed = seed; const { ad } = await FullAdStudio.build(1080); const c = await FullAdStudio.check(1080); out.push({ logo: !!(ad.claim && ad.claim.logo), ok: c.ok, fixes: c.fixes, colour: c.colour }); }
-      return { on: FullAdStudio.logoOn(), out, field: !!document.getElementById('fa-logo') };
+      return { on: FullAdStudio.logoOn(), out, field: !!document.getElementById('fa-logo-on') };
     });
     ok(r.on && r.field && r.out.every((x) => x.logo), 'the full ad wears the logo on its badge, and says so in its form');
     ok(r.out.every((x) => x.ok), 'the full ad with the logo passes its pre-flight (' + r.out.map((x) => x.fixes.join('; ')).filter(Boolean).join(' | ') + ')');
