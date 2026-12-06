@@ -32,7 +32,9 @@ export const PLACE_OFFER = 100;              // photographs a search offers, nea
 export const PLACE_AREAS = 5;                // areas it keeps a set for (the oldest goes)
 const AREA_MILES = 60;                       // one set stands for the area within this of where it was kept
 const SUGGEST_DAYS = 30, SUGGEST_DAILY = 30; // a town's search is kept a month; an account asks 30 times a day at most
-const ID_RE = /^\d{1,12}$/;
+// a Commons page id, or another source's (photosources.mjs: ov-, fl-, px-)
+const ID_RE = /^(\d{1,12}|(ov|fl|px)-[A-Za-z0-9-]{1,40})$/;
+const isCommons = (id) => /^\d+$/.test(id);
 
 const reply = (data, status, extra) => new Response(JSON.stringify(data), {
   status: status || 200,
@@ -53,8 +55,8 @@ const areaKey = (lat, lon, city) => 's:' + lat.toFixed(1) + ',' + lon.toFixed(1)
    preview the gallery shows */
 const served = (id) => ({ file: 'place-photos/file/' + id + '.jpg', preview: 'place-photos/thumb/' + id + '.jpg' });
 /* what the page is told of a photograph: enough to show it, credit it and keep it */
-const shown = (s) => ({ id: s.id, title: text(String(s.title || '').replace(/^File:/, '').replace(/\.[a-z]+$/i, ''), 140), page: s.page, license: s.license,
-  artist: text(s.artist, 120), w: s.w, h: s.h, thumb: s.thumb, landmark: s.landmark || '', ...(typeof s.miles === 'number' ? { miles: s.miles } : {}), ...served(s.id) });
+const shown = (s) => ({ id: s.id, source: s.source || 'commons', title: text(String(s.title || '').replace(/^File:/, '').replace(/\.[a-z]+$/i, ''), 140), page: s.page, license: s.license,
+  artist: text(s.artist, 120), w: s.w, h: s.h, thumb: s.thumb, landmark: s.landmark || '', ...(typeof s.miles === 'number' ? { miles: s.miles } : {}), ...(s.advice ? { advice: s.advice } : {}), ...(s.time ? { time: s.time } : {}), ...served(s.id) });
 /* the account's sets, one per area, newest first (an account saved before 2026-12-06 has its one set in places) */
 const setsOf = (user) => {
   const list = Array.isArray(user.placeSets) ? user.placeSets.filter((x) => x && Array.isArray(x.photos)) : [];
@@ -81,7 +83,9 @@ async function copied(store, key, ids, width) {
   let from = null;
   for (const k of ids) { from = await store.get(k, { type: 'json' }).catch(() => null); if (from && from.thumb) break; }
   if (!from || !from.thumb) return 404;
-  const r = await fetch(thumbAt(from.thumb, width), { headers: { 'User-Agent': PLACE_UA } }).catch(() => null);
+  // a Commons file at a standard width; another source's at the addresses its search gave (photosources.mjs)
+  const at = from.source && from.source !== 'commons' ? (width > 600 && from.full ? from.full : from.thumb) : thumbAt(from.thumb, width);
+  const r = await fetch(at, { headers: { 'User-Agent': PLACE_UA } }).catch(() => null);
   const buf = r && r.ok ? new Uint8Array(await r.arrayBuffer()) : null;
   if (!buf || !(buf[0] === 0xff && buf[1] === 0xd8)) return 502;
   await store.set(key, buf.buffer).catch((e) => console.warn('place photo: not kept', key, e.message));
@@ -99,7 +103,7 @@ export async function placePhotosRoute(req, url, p, env, deps) {
   /* one photograph (an ad's picture) or its preview (the gallery's): public, from the store, or copied from
      Commons the first time. Commons turns browsers away when many pictures are asked for at once (its robot
      policy, 429), so the gallery never loads them from Commons itself. */
-  const f = p.match(/^\/place-photos\/(file|thumb)\/(\d{1,12})\.jpg$/);
+  const f = p.match(/^\/place-photos\/(file|thumb)\/(\d{1,12}|(?:ov|fl|px)-[A-Za-z0-9-]{1,40})\.jpg$/);
   if (f && (req.method === 'GET' || req.method === 'HEAD')) {
     const id = f[2], file = f[1] === 'file';
     const bytes = file ? await copied(store, 'f:' + id, ['ok:' + id], 1920) : await copied(store, 'th:' + id, ['cand:' + id, 'ok:' + id], 500);
@@ -134,12 +138,13 @@ export async function placePhotosRoute(req, url, p, env, deps) {
     // a search is counted once, at its first step
     if (!step && !(await deps.count(em))) return reply({ error: 'That is enough searching for today; try again tomorrow' }, 429);
     let found;
-    try { found = await findPlacePhotos({ lat, lon, city, state }, { fetchJson: commonsJson, limit: PLACE_OFFER, step, stepSize: 16, concurrency: 8, landmarks: 48, sleep: (ms) => new Promise((r) => setTimeout(r, ms)) }); }
+    try { found = await findPlacePhotos({ lat, lon, city, state }, { fetchJson: commonsJson, env, limit: PLACE_OFFER, step, stepSize: 16, concurrency: 8, landmarks: 48, sleep: (ms) => new Promise((r) => setTimeout(r, ms)) }); }
     catch (e) { console.error('place photos:', e); return reply({ error: 'The photo search did not answer; try again in a minute' }, 502); }
     // a search that came back thin (Commons busy) is not kept, so the next one tries again
     if (found.photos.length >= 8 || (step && found.photos.length)) await store.setJSON(key, { at: Date.now(), metro: found.metro, photos: found.photos, more: found.more }).catch(() => {});
     // each one offered may have its preview served (the thumb route copies only what a search offered)
-    await Promise.all(found.photos.map((x) => store.setJSON('cand:' + x.id, { thumb: x.thumb }).catch(() => {})));
+    // (another source's is kept whole: a save takes it from here, as Commons is asked again for its own)
+    await Promise.all(found.photos.map((x) => store.setJSON('cand:' + x.id, isCommons(x.id) ? { thumb: x.thumb } : { ...shown(x), thumb: x.thumb, full: x.full || null, source: x.source }).catch(() => {})));
     return reply({ metro: found.metro, photos: found.photos.map(shown), more: !!found.more, step, mine: mine(user, askedAt) });
   }
 
@@ -153,7 +158,7 @@ export async function placePhotosRoute(req, url, p, env, deps) {
     const ids = [...new Set(list.map((x) => String(x && x.id || '')).filter((id) => ID_RE.test(id)))];
     // a photograph already kept for any area was checked then, and keeps its measure
     const had = new Map(setsOf(user).flatMap((x) => x.photos).map((x) => [x.id, x]));
-    const fresh = ids.filter((id) => !had.has(id));
+    const fresh = ids.filter((id) => !had.has(id) && isCommons(id));
     const checked = new Map();
     for (let i = 0; i < fresh.length; i += 25) {
       const u = `${COMMONS_API}?action=query&format=json&pageids=${fresh.slice(i, i + 25).join('|')}&prop=imageinfo|categories&iiprop=url|size|mime|extmetadata` +
@@ -164,13 +169,15 @@ export async function placePhotosRoute(req, url, p, env, deps) {
     const photos = [];
     for (const x of list) {
       const id = String(x && x.id || ''); if (!ids.includes(id) || photos.some((y) => y.id === id)) continue;
-      const base = had.get(id) || (checked.has(id) ? shown({ ...checked.get(id), landmark: text(x.landmark, 60) }) : null);
+      // another source's: only one a search here offered (its cand: record, written by the server)
+      const offered = !had.has(id) && !isCommons(id) ? await store.get('cand:' + id, { type: 'json' }).catch(() => null) : null;
+      const base = had.get(id) || (checked.has(id) ? shown({ ...checked.get(id), landmark: text(x.landmark, 60) }) : offered && offered.source ? { ...offered, landmark: text(x.landmark, 60) || offered.landmark || '' } : null);
       if (!base) continue;
       const m = x.measure || {};
       const measure = { L: num(m.L, 0, 1), dark: num(m.dark, 0, 1), hue: m.hue == null ? null : num(m.hue, 0, 360), C: num(m.C, 0, 1) || 0, share: num(m.share, 0, 1) || 0, focus: Array.isArray(m.focus) ? [num(m.focus[0], 0, 1) ?? .5, num(m.focus[1], 0, 1) ?? .5] : [.5, .5] };
       const { file, preview, src, ...keep } = base;   // where it is served is worked out as it is read (mine)
-      photos.push({ ...keep, ...(measure.L != null ? measure : (had.get(id) || {})), thumb: base.thumb });
-      if (!had.has(id)) await store.setJSON('ok:' + id, { thumb: base.thumb, at: Date.now() }).catch(() => {});
+      photos.push({ ...keep, ...(measure.L != null ? measure : (had.get(id) || {})), thumb: base.thumb, ...(base.full ? { full: base.full } : {}) });
+      if (!had.has(id)) await store.setJSON('ok:' + id, { thumb: base.thumb, ...(base.full ? { full: base.full, source: base.source } : {}), at: Date.now() }).catch(() => {});
     }
     // the set for this area replaces the one kept within 60 miles of it; an area named by neither its place
     // nor a town (an old page) replaces the latest

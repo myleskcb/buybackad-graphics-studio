@@ -6,9 +6,10 @@
    motion/fullad.js setOwnPlaces (a dark one never drawn; kept ones stand in for the library's).
 
    usage:  node scripts/place_photos_check.mjs */
-import { scorePage, findPlacePhotos, thumbAt, commonsUrl, subjectOf } from '../netlify/lib/placephotos.mjs';
+import { scorePage, scoreParts, findPlacePhotos, thumbAt, commonsUrl, subjectOf, adviseOf } from '../netlify/lib/placephotos.mjs';
 import { landmarkMetroAt } from '../netlify/lib/landmarks.mjs';
 import { placePhotosRoute } from '../netlify/lib/places.mjs';
+import { searchSource, sourceOn } from '../netlify/lib/photosources.mjs';
 
 let pass = 0, fail = 0;
 const ok = (c, what) => { if (c) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what); } };
@@ -56,6 +57,11 @@ ok(watched && empty && watched.score < empty.score, 'people named in the descrip
 ok(scorePage(page('Seattle from Kerry Park.jpg', { cats: ['Space Needle'] }), {}) === null && scorePage(page('Disney Concert Hall by Carol Highsmith.jpg'), {}) === null, 'a photograph about a trademarked building is refused');
 const duck = scorePage(page('027 - AMERICAN WIGEON (1-30-13) encanto park, phoenix.jpg'), { city: 'Phoenix' }, { landmark: '"Encanto Park"' });
 ok(duck && duck.why.includes('an animal') && duck.score < 5, 'a bird filed under the park it was seen in is not taken as the park');
+const sunset = scorePage(page('Queen Mary at sunset.jpg'), {}, { landmark: '"Queen Mary" Long Beach' }), day = scorePage(page('Queen Mary.jpg'), {}, { landmark: '"Queen Mary" Long Beach' });
+ok(sunset && day && sunset.score === day.score && sunset.time === 'sunset' && !day.time, 'a sunset counts no less than the day, and is tagged as one');
+ok((scorePage(page('Long Beach skyline at night.jpg'), {}) || {}).time === 'night', 'a night skyline is taken and tagged (the picture\'s own brightness decides)');
+const adv = (o) => adviseOf({ why: [], tier: 0, score: 8, ...o });
+ok(adv({}).ok && adv({ why: ['aerial'] }).reason === 'from the air' && adv({ tier: 1 }).reason === 'not a landmark' && adv({ miles: 40 }).reason === '40 mi away' && adv({ score: 5.5 }).reason === 'a weak match', 'not recommended, with its reason in a customer\'s words');
 ok(subjectOf('File:Santa Monica Pier 3.jpg') === subjectOf('File:Santa Monica Pier (2019).jpg'), 'two photographs of one pier are one subject');
 ok(commonsUrl(pier.thumb).startsWith('https://upload.wikimedia.org/') && !pier.thumb.includes('?'), 'a thumbnail is served from upload.wikimedia.org, without the tracking query');
 ok(/\/1920px-/.test(thumbAt(pier.thumb, 1900)) && /\/lossy-page1-1920px-/.test(thumbAt('https://upload.wikimedia.org/x/a.tif/lossy-page1-500px-a.tif.jpg', 1920)), 'thumbAt asks for a standard width (a TIFF\'s page too)');
@@ -76,11 +82,11 @@ const answers = (u) => {
   if (/pageids=/.test(u)) { for (const id of u.match(/pageids=([^&]+)/)[1].split('|')) pages.push(page(id === '11' ? 'Santa Monica Pier from the beach.jpg' : id === '666' ? 'Some poster.jpg' : 'Griffith Observatory facade.jpg', { id: +id })); }
   return { query: { pages: Object.fromEntries(pages.map((p) => [p.pageid, p])) } };
 };
-const realFetch = globalThis.fetch;
+const realFetch = globalThis.fetch, fetched = [];
 globalThis.fetch = async (u) => {
   u = String(u);
   if (u.startsWith('https://commons.wikimedia.org/')) return new Response(JSON.stringify(answers(u)), { headers: { 'content-type': 'application/json' } });
-  if (u.startsWith('https://upload.wikimedia.org/')) return new Response(new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]), { headers: { 'content-type': 'image/jpeg' } });
+  if (u.startsWith('https://upload.wikimedia.org/') || u.startsWith('https://images.pexels.com/')) { fetched.push(u); return new Response(new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]), { headers: { 'content-type': 'image/jpeg' } }); }
   return realFetch(u);
 };
 
@@ -101,6 +107,29 @@ urls = await asked({ lat: 33.77, lon: -118.19, city: 'Long Beach', state: 'CA' }
 ok(urls.findIndex((u) => /Huntington Beach Pier/.test(u)) > urls.findIndex((u) => /Queen Mary/.test(u)) && urls.some((u) => /Huntington Beach Pier/.test(u)), 'wanting more, it goes on down the coast: the Huntington Beach Pier after the Queen Mary');
 urls = await asked({ lat: 34.9, lon: -117.02, city: 'Barstow', state: 'CA' }, 100);
 ok(urls.filter((u) => /geosearch/.test(u)).length === 5 && urls.some((u) => /Inland Empire|Mission Inn|Big Bear/.test(u)), 'from a desert town it goes further: four points 15 miles out and the nearest metros\' landmarks');
+
+console.log('the other sources');
+const srcAnswers = (u) => {
+  if (u.startsWith('https://api.openverse.org/')) return { results: [
+    { id: 'a1b2', title: 'Queen Mary at sunset, Long Beach, California', url: 'https://live.staticflickr.com/1/qm_b.jpg', thumbnail: 'https://api.openverse.org/v1/images/a1b2/thumb/', foreign_landing_url: 'https://flickr.com/x', creator: 'Someone', license: 'cc0', width: 2048, height: 1365, filetype: 'jpg', tags: [{ name: 'ship' }] },
+    { id: 'c3d4', title: 'Queen Mary deck', url: 'https://live.staticflickr.com/1/deck.jpg', license: 'by', width: 2048, height: 1365, tags: [{ name: 'woman' }] } ] };
+  if (u.startsWith('https://api.pexels.com/')) return { photos: [
+    { id: 777, width: 6000, height: 4000, url: 'https://www.pexels.com/photo/777/', photographer: 'Ana', alt: 'Queen Mary ship docked in Long Beach California', src: { original: 'https://images.pexels.com/photos/777/a.jpeg', large: 'https://images.pexels.com/photos/777/a.jpeg?h=650' } },
+    { id: 778, width: 6000, height: 4000, url: 'https://www.pexels.com/photo/778/', photographer: 'Bo', alt: 'Woman smiling on the beach', src: { original: 'https://images.pexels.com/photos/778/b.jpeg', large: 'https://images.pexels.com/photos/778/b.jpeg?h=650' } } ] };
+  if (u.startsWith('https://api.flickr.com/')) return { photos: { photo: [
+    { id: '555', owner: 'o1', title: 'Belmont Pier morning', license: '9', ownername: 'Cam', tags: 'pier longbeach', latitude: '33.757', longitude: '-118.146', url_k: 'https://live.staticflickr.com/5/555_k.jpg', width_k: '2048', height_k: '1365', url_z: 'https://live.staticflickr.com/5/555_z.jpg' } ] } };
+  return {};
+};
+const srcJson = async (u) => srcAnswers(u);
+const keys = { PEXELS_API_KEY: 'k', FLICKR_API_KEY: 'k' };
+ok(!sourceOn('pexels', {}) && !sourceOn('flickr', {}) && sourceOn('openverse', {}) && !sourceOn('openverse', { OPENVERSE_OFF: '1' }), 'Pexels and Flickr only with their keys; Openverse needs none');
+const ov = await searchSource('openverse', { q: '"Queen Mary" Long Beach' }, {}, srcJson), px = await searchSource('pexels', { q: 'x' }, keys, srcJson), fl = await searchSource('flickr', { lat: 33.77, lon: -118.19 }, keys, srcJson);
+ok(ov[0].id === 'ov-a1b2' && ov[0].lic === 'CC0' && px[0].id === 'px-777' && /w=1920/.test(px[0].full) && fl[0].id === 'fl-555' && fl[0].at.lat === 33.757, 'each source answers in one shape: ids, licences, the ad\'s size, where it was taken');
+ok(scoreParts(ov[1], {}) === null && scoreParts(px[1], {}) === null, 'a licence that asks for credit, and a person tagged or described, are refused from any source');
+const lbAll = await findPlacePhotos({ lat: 33.77, lon: -118.19, city: 'Long Beach', state: 'CA' }, { limit: 100, env: { ...keys, OPENVERSE_OFF: '' }, sourceJson: srcJson, fetchJson: async () => ({}) });
+const srcs = new Set(lbAll.photos.map((x) => x.source));
+ok(srcs.has('openverse') && srcs.has('pexels') && srcs.has('flickr'), `from Long Beach the Queen Mary comes from Openverse and Pexels, the Belmont Pier from Flickr's geotags (${[...srcs].join(', ')})`);
+ok(!lbAll.photos.some((x) => x.id === 'px-778' || x.id === 'ov-c3d4'), 'and nothing the never-list refuses');
 
 console.log('the routes');
 const mem = new Map();
@@ -147,6 +176,14 @@ j = await (await call('GET', '/place-photos/mine?lat=33.8&lon=-118.2')).json();
 ok(j.photos.length === 1 && j.photos[0].id === '11', 'a set saved before sets were per area is read as one');
 const before = counted; await call('GET', '/place-photos?lat=34.01&lon=-118.49&city=Santa%20Monica&state=CA');
 ok(counted === before + 1 && ![...mem.keys()].some((k) => k.startsWith('s:')), 'a search that came back thin (under 8) is not kept: the next one searches again');
+users['a@b.co'] = { email: 'a@b.co' };
+r = await call('POST', '/place-photos/save', { area: { home: 'Long Beach, CA', lat: 33.77, lon: -118.19 }, photos: [{ id: 'px-777', measure: { L: .3, dark: .02 } }] }); j = await r.json();
+ok(j.photos.length === 0 && j.refused === 1, 'another source\'s photograph no search here offered is refused');
+mem.set('cand:px-777', JSON.stringify({ id: 'px-777', source: 'pexels', title: 'Queen Mary ship', page: 'https://www.pexels.com/photo/777/', license: 'Pexels License', artist: 'Ana', w: 6000, h: 4000, thumb: 'https://images.pexels.com/photos/777/a.jpeg?h=650', full: 'https://images.pexels.com/photos/777/a.jpeg?auto=compress&w=1920', landmark: 'queen mary' }));
+r = await call('POST', '/place-photos/save', { area: { home: 'Long Beach, CA', lat: 33.77, lon: -118.19 }, photos: [{ id: 'px-777', measure: { L: .3, dark: .02 } }] }); j = await r.json();
+ok(j.photos.length === 1 && j.photos[0].source === 'pexels' && j.photos[0].artist === 'Ana', 'one a search offered is kept, with its source and photographer');
+r = await call('GET', '/place-photos/file/px-777.jpg', null, false);
+ok(r.status === 200 && fetched.includes('https://images.pexels.com/photos/777/a.jpeg?auto=compress&w=1920'), 'and its file is copied from the source\'s own 1920-pixel address');
 r = await call('POST', '/place-photos/save', { photos: [] }); j = await r.json();
 ok(j.photos.length === 0, 'an empty save clears them');
 globalThis.fetch = realFetch;
