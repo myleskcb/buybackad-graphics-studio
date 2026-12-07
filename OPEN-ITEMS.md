@@ -5273,8 +5273,71 @@ Open, the owner's call:
   and Corner sweep put 19 to 56% of the card under 4.5:1 on average.
 
 Open, next steps:
-- **Car photographs**: 14 tagged with make and model are not in the cars list; a licence plate cannot be read
-  at contact-sheet size, so each needs a look at full size first.
+- **Car photographs**: done in §CR.1 below.
 - **Sports and gaming** have no photograph of their own goods that may be used (the sports ones are generated,
   rule 117; the gaming rooms in `assets/bg-offer` are illustrations and too dark).
 - **Untagged**: about 530 photographs in `assets/bg-web` have no tag, so no list can take them.
+
+### CR.1 2026-12-07 — car photographs by market importance, Tacoma first; LA areas reach LA
+
+The owner: "we need tacomas", then "prioritize in a scale of popularity in US markets and particularly socal..
+aspirational cars.. classic cars that are highly regarded.. and general cars that have good public opinion or easy
+to flip", "it needs to be relevant to market importance", and "make sure it properly communicates with iPhones LA".
+
+Done:
+- **The 14 tagged car photographs** in `assets/bg-web`, read at full size: five pass into the cars pool
+  (Wrangler, M3 G80, Civic Type R FL5, '72 Challenger, Aventador). Nine are out: legible plates, faces in the
+  cab, a dealer's domain on a plate frame, and a Transit Connect tagged as a Transit.
+- **38 car search groups** (`spec/free-photo-queries.json`, `car`), public domain and CC0 only. Each group is
+  tied to cut-outs the library has, in three tiers:
+  - 1: trucks and easy flips, Tacoma first;
+  - 2: aspirational cars;
+  - 3: classics.
+- **97 candidates fetched; 32 photographs in** (`assets/bg-free/auto-*.jpg`). Each was read at full size, and
+  18 were retouched. The retouching blanked licence plates and blurred signs, dealer marks, stickers, banners
+  and bystanders. What was done to each photograph is kept in its `ATTRIBUTION.json` entry (`retouched`).
+- **Tag fixes where a photograph shows a different car from its search's cut-outs**: a Bronco Sport, an A80
+  Supra, a third-generation Range Rover Sport and a 992 911. Each stands only behind its own cut-outs (the
+  `cuts` field). `import_free_photos.mjs` now reads `overrides.json` and `retouched.json` from the staging
+  folder, so these are part of the import.
+- **Two left out after measuring**: a black Tacoma at night and a dark G63 were too dim for the ad's words
+  (L .11 and dark .38).
+- **Coverage now**, counting the bg-web photographs above:
+
+  | Model | Photographs |
+  |---|---|
+  | Tacoma | 4 |
+  | F-150 | 2 |
+  | Silverado | 2 |
+  | Model 3 | 2 |
+  | Prius | 2 |
+  | G63 | 2 |
+  | Tundra, Ram 1500, 4Runner, Bronco Sport, Model Y, RAV4, Highlander, Wrangler, Civic | 1 each |
+  | 911, C8, Mustang, Range Rover Sport, R1T, Urus | 1 each |
+  | A80 Supra, 356, 2002 Turbo, S2000, R34 | 1 each |
+
+- **Tested**:
+  - every one of 337 car cut-outs as a full ad: 539,200 seeded ads in LA, the Inland Empire, Chicago and no
+    place. Not one stood on another car's photograph, and every new photograph is drawn by its own cut-outs;
+  - nine real ads rendered on the new photographs, with no pre-flight fixes;
+  - `build_full_grounds.mjs --check`, `full_colour_check.mjs` and `retired_grounds_check.mjs` pass.
+- **iPhones LA**:
+  - `metroOf` read "Pasadena, CA" as Houston, "Glendale, CA" as Phoenix, "Hollywood" as Miami and "Beverly
+    Hills" as Detroit. All four now read as LA (`build_metros.mjs`: a state after a comma counts, and LA's
+    neighbourhoods and missing cities are named). "Baton Rouge, LA" stays Louisiana.
+  - The link's tests gain one: a background photograph is never sent to iPhones LA as goods the picture shows.
+    69 of 69 pass.
+  - 72,000 seeded iPhone ads for LA drew only LA's places and photographs of their own model.
+
+Open, the owner's call:
+- **Commons has no free photograph that passes for these models**: Camry, Corolla, CR-V, Accord, Escalade,
+  Cybertruck, Huracán, FJ40, the first Bronco, the '69 Camaro, the C1 Corvette and the Golf Mk1. Nearly every
+  car photograph on Commons is CC BY-SA, which asks for a credit line. Allowing CC BY-SA (a small credit on the
+  ad, or in the shop's listing) would fill most of these gaps. The free ones that came back were museum
+  pieces, auction lots, crowded shows, a scale model, a rusted Rabbit and a 2007 Rabbit.
+- **A bare "Pasadena"** (no state) still reads as Houston, because the larger namesake wins.
+- **The brief's `area` from iPhones LA** is shown but not applied to the ad's area. Applying it needs iPhones
+  LA's format.
+- **Sports, surfaces and gaming**: all 16 candidates were turned down (artworks, people, trademarks), and the
+  surfaces group was never fetched.
+

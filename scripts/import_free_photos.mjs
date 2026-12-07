@@ -43,6 +43,11 @@ if (process.argv.includes('--prune')) {
 const STG = process.argv[2]; if (!STG) { console.error('usage: node scripts/import_free_photos.mjs <staging dir> | --prune'); process.exit(2); }
 const cand = JSON.parse(readFileSync(STG + '/candidates.json', 'utf8'));
 const rejected = new Set(existsSync(STG + '/rejected.json') ? JSON.parse(readFileSync(STG + '/rejected.json', 'utf8')) : []);
+/* read by eye too (2026-12-07): <staging>/overrides.json, file -> tag fields that differ from the group's (a Bronco
+   Sport in the Bronco search stands behind the Bronco Sport cut-outs only), and <staging>/retouched.json, file -> what
+   was blurred or blanked (licence plates, signs, bystanders), kept with the photograph's credit */
+const readOpt = f => existsSync(STG + '/' + f) ? JSON.parse(readFileSync(STG + '/' + f, 'utf8')) : {};
+const overrides = readOpt('overrides.json'), retouched = readOpt('retouched.json');
 mkdirSync(ROOT + DIR, { recursive: true });
 const credit = existsSync(ROOT + DIR + 'ATTRIBUTION.json') ? JSON.parse(readFileSync(ROOT + DIR + 'ATTRIBUTION.json', 'utf8')) : [];
 const known = new Set(credit.map(c => c.file));
@@ -53,10 +58,11 @@ for (const c of cand) {
   const src = DIR + c.file;
   if (!known.has(c.file)) {
     copyFileSync(STG + '/' + c.file, ROOT + src);
-    credit.push({ file: c.file, cat: c.group, query: c.query, title: c.title, artist: c.artist, license: c.license, usage: c.usage, credit: c.credit, page: c.page, width: c.width, height: c.height });
+    credit.push({ file: c.file, cat: c.group, query: c.query, title: c.title, artist: c.artist, license: c.license, usage: c.usage, credit: c.credit, page: c.page, width: c.width, height: c.height,
+      ...(retouched[c.file] ? { retouched: retouched[c.file] } : {}) });
     known.add(c.file); added++;
   }
-  tags.tags[src] ||= { ...(GOODS[c.group] || { shows: 'scene' }) };
+  tags.tags[src] ||= { ...(GOODS[c.group] || { shows: 'scene' }), ...(overrides[c.file] || {}) };
   if (c.group.startsWith('geo-')) { const m = c.group.slice(4); spec.places[m] ||= []; if (!spec.places[m].includes(src)) spec.places[m].push(src); }
   else for (const p of POOLS_OF[c.group] || []) { spec.pools[p] ||= []; if (!spec.pools[p].includes(src)) spec.pools[p].push(src); }
 }
