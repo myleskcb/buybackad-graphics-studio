@@ -28,10 +28,13 @@ const NOT = /\b(reopening|press conference|speaks|speech|performance|performs|re
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const strip = s => String(s || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 
-async function getJSON(url, tries = 4) {
+/* a 429 waits as long as Commons asks (Retry-After, at most a minute) or longer each time: a shared network
+   address meets the limit often (2026-12-07) */
+const backoff = (r, i) => { const ra = +r.headers.get('retry-after'); return Math.min(60000, ra > 0 ? ra * 1000 : 5000 * 2 ** i); };
+async function getJSON(url, tries = 6) {
   for (let i = 0; i < tries; i++) {
     const r = await fetch(url, { headers: { 'User-Agent': UA } });
-    if (r.status === 429 || r.status >= 500) { await sleep(2000 * (i + 1)); continue; }
+    if (r.status === 429 || r.status >= 500) { await sleep(backoff(r, i)); continue; }
     if (!r.ok) throw new Error(r.status + ' ' + url);
     return r.json();
   }
@@ -40,7 +43,7 @@ async function getJSON(url, tries = 4) {
 async function getFile(url, to, tries = 4) {
   for (let i = 0; i < tries; i++) {
     const r = await fetch(url, { headers: { 'User-Agent': UA } });
-    if (r.status === 429 || r.status >= 500) { await sleep(3000 * (i + 1)); continue; }
+    if (r.status === 429 || r.status >= 500) { if (i < tries - 1) await sleep(backoff(r, i)); continue; }
     if (!r.ok) return false;
     const buf = Buffer.from(await r.arrayBuffer());
     // a JPEG or a PNG, by its first bytes, or nothing
@@ -88,9 +91,10 @@ for (const g of spec.groups) {
       /* the 1920 thumbnail, from its own host (thumb.wikimedia.org since late 2026) or upload.wikimedia.org's
          thumb path, else the original (re-encoded to 1920 below): a network that reaches one host may not reach
          another (2026-12-07) */
-      const urls = [ii.thumburl, ii.thumburl && ii.thumburl.replace('//thumb.wikimedia.org/', '//upload.wikimedia.org/'), ii.url].filter((u, i, a) => u && a.indexOf(u) === i);
+      const up = ii.thumburl && ii.thumburl.replace('//thumb.wikimedia.org/', '//upload.wikimedia.org/').replace(/\?.*$/, '');
+      const urls = [up, ii.thumburl, ii.url].filter((u, i, a) => u && a.indexOf(u) === i);
       let got = false;
-      for (const u of urls) { try { if (await getFile(u, raw, u === ii.url ? 4 : 1)) { got = true; break; } } catch (e) {} }
+      for (const u of urls) { try { if (await getFile(u, raw, u === up ? 4 : 2)) { got = true; break; } } catch (e) {} }
       if (!got) { console.warn('download failed:', title); continue; }
       // sips on a Mac; elsewhere ImageMagick, to the same JPEG 64 at 1920 pixels at most (2026-12-07)
       try { if (existsSync('/usr/bin/sips')) execFileSync('/usr/bin/sips', ['-s', 'format', 'jpeg', '-s', 'formatOptions', '64', '-Z', '1920', raw, '--out', `${OUT}/${file}`], { stdio: 'ignore' });
