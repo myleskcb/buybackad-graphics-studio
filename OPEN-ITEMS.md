@@ -5428,6 +5428,8 @@ Open:
    changed (600 styles hash equal to main's). Main's own were already stale before this merged: drawn
    2026-11-25 (engine `00daa8c2c6c3`), main's engine since `aa79a604a751`. A redraw (`build_recipe_stills.mjs`,
    `build_library_looks.mjs`, one page) is its own task, not done with this push.
+   **Done 2026-12-07** with the backgrounds audit (§CT): 665 recipe stills, 280 library looks and the 366 partner
+   renders drawn on the merged engine; both `--check`s pass.
 5. **Later styles** (docs/STYLE-MOVEMENTS.md): mid-century atomic, cut-paper, Ukiyo-e print, Art Nouveau.
 6. **The house's other gradients.** The pair_* grounds already paint every pixel in OKLCH; the theme `holo`
    ground (five fixed stops), the engine's `mesh`, the plates' `fillGradient` and the `gradient`, `foil`,
@@ -5470,8 +5472,9 @@ Open:
    Generator (`/ads`, the BUYBACK.AD panel) can pause one already approved. The twelve December WE BUY ads
    scheduled by `~/.config/iphonesla/webuy-december/schedule_later.py` (ids 151 to 167, first posts from 12-10) are
    worth a look there for the same reason.
-2. **Go-live.** Nothing here is on webuy.ad until it is merged to main and deployed (one deploy, 15 credits).
-   Ads saved before the deploy keep their grounds (item 1).
+2. **Go-live.** The owner: "Yes, go live" (2026-12-07). Pushed to main as one fast-forward with main's style
+   movements and pull request 36's branch (the latest ad style) inside it. Ads saved before the deploy keep their
+   grounds (item 1).
 3. **Photographs for the lines left on painted grounds** (§CN 1): phones, tablets, watches and cameras have no
    photograph of their own world when the ad names no area. Free-licence ones read by eye, or the shop's own, are
    a download for the owner to approve first.
