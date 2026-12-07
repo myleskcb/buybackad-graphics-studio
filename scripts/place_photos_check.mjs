@@ -225,6 +225,16 @@ for (let s = 1; s <= 200; s++) {
 }
 ok(own > 20 && lib === 0, `with an area, the kept photograph stands in for the library's (${own} of 200 seeds, the library's ${lib})`);
 ok(noArea === 0, 'an ad that names no area never stands on it');
+{
+  F.setOwnPlaces([]);
+  const M = await import('../motion/metros.js');
+  ok(M.metroOf('90802') === 'long-beach' && M.metroOf('Huntington Beach, CA') === 'orange-county' && M.metroOf('90012') === 'los-angeles' && M.parentOf('long-beach') === 'los-angeles', 'Long Beach and Orange County are areas of their own, inside Los Angeles');
+  const G = await import('../motion/full-grounds.js');
+  const lbOwn = (G.GROUND_PLACES['long-beach'] || []).length;
+  let la = 0, lb = 0;
+  for (let s = 1; s <= 300; s++) { const g = F.fullStyle({ subject: '', area: '90802', aspect: '1:1' }, s), src = g.background === 'photo' ? g.ground_photo.src : ''; if (/geo-los-angeles/.test(src)) la++; if (/geo-long-beach/.test(src)) lb++; }
+  ok(lbOwn >= 4 ? lb > 0 : la > 0, `a Long Beach ad stands on Long Beach's own (${lb}), or Los Angeles' while it has fewer than four (${la} of 300 seeds; ${lbOwn} of its own)`);
+}
 F.setOwnPlaces([]);
 
 console.log(`\nplace_photos_check: ${pass} passed, ${fail} failed`);

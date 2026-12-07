@@ -26,7 +26,7 @@ import { PHONE_WEIGHT, PHONE_REST, PHONE_VIEWS, PHONE_COUNTS, PHONE_LINEUP, pick
 import { GROUND_SHARES, GROUND_SCENES, GROUND_GRADIENTS, GROUND_PATTERNS, GROUND_POOLS, GROUND_LINE_CAT, GROUND_PHOTOS, GROUND_PLACES, GROUND_LINE_PATTERNS } from "./full-grounds.js";
 import { FAMILY_GROUNDS, FAMILY_OF } from "./full-families.js";
 import { drawPoints, OLD_DEFAULTS, kindOf } from "./full-points.js";
-import { metroOf } from "./metros.js";
+import { metroOf, parentOf } from "./metros.js";
 import { leanStream, leanPick, pairAnswers } from "./recipe-lean.js";
 import { CLIPS, CLIP_SHARE, clipsFor, clipStill, clipOf, clipTime, loadClipSheet, clipSheet, sheetTile, SHEET, SHEET_KIND, ClipPlayer } from "./clips.js";
 
@@ -526,9 +526,13 @@ export function groundFor(subject, seed, pairKey, product, lean = null, place = 
   /* the account's own approved photographs of its area (setOwnPlaces) stand in for the library's: the customer
      chose them and never saw the library's; where none of theirs suits the pair, the library's are drawn */
   const ownHere = want.area && !(product && product.bare) ? OWN_PLACES.filter(suits) : [];
-  const placed = ownHere.length ? ownHere : place && !(product && product.bare) ? (GROUND_PLACES[place] || []).filter(src => GROUND_PHOTOS[src] && !GROUND_PHOTOS[src].never && suits(src)) : [];
+  /* an area inside a metro (motion/metros.js SUB_AREAS: Long Beach, Orange County) stands on its own landmarks,
+     and on its metro's too while it has fewer than four (2026-12-07) */
+  const parent = place ? parentOf(place) : "";
+  const placesFor = p => { const own = GROUND_PLACES[p] || []; return own.length >= 4 || !parent ? own : [...own, ...(GROUND_PLACES[parent] || [])]; };
+  const placed = ownHere.length ? ownHere : place && !(product && product.bare) ? placesFor(place).filter(src => GROUND_PHOTOS[src] && !GROUND_PHOTOS[src].never && suits(src)) : [];
   // and no photograph of somewhere else that can be told (the Golden Gate behind a New York ad): ground-tags' where
-  const here = src => !place || !GROUND_PHOTOS[src].where || GROUND_PHOTOS[src].where === place;
+  const here = src => !place || !GROUND_PHOTOS[src].where || GROUND_PHOTOS[src].where === place || GROUND_PHOTOS[src].where === parent;
   /* an ad that shows no product (productFor: bare) never stands on a photograph (2026-11-19; the owner, of the
      VR headset ad: "clearly wasn't audited or ever rebuilt"): with nothing in front of it, a room or a desk is
      the picture, and the VR headsets' words stood on a dim room with a console in it. Its words stand on a
