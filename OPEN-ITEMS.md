@@ -5294,7 +5294,8 @@ Done:
   - 2: aspirational cars;
   - 3: classics.
 - **97 candidates fetched; 32 photographs in** (`assets/bg-free/auto-*.jpg`). Each was read at full size, and
-  18 were retouched. The retouching blanked licence plates and blurred signs, dealer marks, stickers, banners
+  20 were retouched (a second full-size audit found three misses: registration stickers on a Bronco Sport
+  and a Model 3, and a dealer's sign behind the Mustang). The retouching blanked licence plates and blurred signs, dealer marks, stickers, banners
   and bystanders. What was done to each photograph is kept in its `ATTRIBUTION.json` entry (`retouched`).
 - **Tag fixes where a photograph shows a different car from its search's cut-outs**: a Bronco Sport, an A80
   Supra, a third-generation Range Rover Sport and a 992 911. Each stands only behind its own cut-outs (the

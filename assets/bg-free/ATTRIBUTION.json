@@ -1664,7 +1664,8 @@
   "credit": "Own work",
   "page": "https://commons.wikimedia.org/wiki/File:2021_Ford_Bronco_Sport_Big_Bend,_front_right,_3-16-2021.jpg",
   "width": 4032,
-  "height": 3024
+  "height": 3024,
+  "retouched": "a windscreen registration sticker blurred"
  },
  {
   "file": "auto-tesla-model-3-1.jpg",
@@ -1690,7 +1691,8 @@
   "credit": "Own work",
   "page": "https://commons.wikimedia.org/wiki/File:Tesla_Model_3_facelift_2023112701.jpg",
   "width": 3615,
-  "height": 2711
+  "height": 2711,
+  "retouched": "a windscreen registration sticker and a dashboard note blurred"
  },
  {
   "file": "auto-tesla-model-y-1.jpg",
@@ -1828,7 +1830,7 @@
   "page": "https://commons.wikimedia.org/wiki/File:2024_Ford_Mustang_GT_5.0_v8.jpg",
   "width": 4032,
   "height": 3024,
-  "retouched": "three plates on cars behind blurred"
+  "retouched": "three plates on cars behind blurred; a dealer's sign blurred"
  },
  {
   "file": "auto-range-rover-2.jpg",
