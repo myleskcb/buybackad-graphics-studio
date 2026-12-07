@@ -5385,7 +5385,56 @@ Open, next steps:
 - Seen in Chromium at 1024 (Easy Mode and the video maker, demo mode); not on a phone, and not against the live
   function.
 
-## CS. 2026-12-06 — the backgrounds audit: every ground free to use and of the ad's own place (DESIGN-LAW 190, continued)
+## CS. 2026-12-05 — colour that travels, and seventeen famous styles held for the owner's pick (DESIGN-LAW 194)
+
+The owner: "learn more color theory, good color matches, good contrasts.. good rainbows? irredescent? multi
+gradients", "more styles.. like cartoon lettering/theme ... pop styling... minimal...", "these are designer
+styled", "avant garde.. neo expressionist.. what else? comic styles the 80s dot patterns? what other famous
+styles could we apply to our themes..", "recognizable".
+
+Done (`claude/color-theory-gradients-112f14`):
+- **`motion/colour-science.js`**: OKLCH ramps by the clean route, rainbows with equal bands, thin-film
+  iridescence, APCA, `holdFor`, `shadeShift`, harmony schemes, fourteen named gradients. docs/COLOR-THEORY.md.
+- **Seventeen movement looks** (`motion/movement-themes.js`), their grounds (`movement-grounds.js`) and
+  letterings (`movement-lettering.js`); the catalogue and what is left for later in docs/STYLE-MOVEMENTS.md.
+- **Held for the owner's pick**: the "Style Movements" artifact, https://claude.ai/artifact/2gk9LdsyfJMNoACecie7cS
+  (collection `picks`). Nothing is in a shuffle; main's option lists are unchanged.
+- `scripts/movement_looks_sheet.mjs`: every look as a full ad through the pre-flight (32 of 32), plus the colour study.
+- **Each look's own chips, sticker and badges** (the owner, of the zine's glossy pink chips: "these are cool but
+  gradient is out of place?"): a look's `full` art direction and its palettes' `hot` replace the full ad's seeded
+  fills and shapes; redrawn, 32 of 32 pass again.
+- **Audit, 2026-12-06** (DESIGN-LAW 194, last paragraph): an independent review; its findings fixed; the sheet now
+  draws each look through the real own-look path.
+
+Open:
+1. **The owner's picks.** Read `picks` (ArtifactData list); put each Keep into `MOVEMENT_REVIEW.approved`. Then an
+   approved look joins `VIBES` and `OPTIONS.background`, which moves Any-look seeds (rule 154): redraw the
+   library renders and landing stills after, and run `full_ad_check`, `quick_ad_check`, `buylist_check`,
+   `look_preflight_check`, `ground_light_audit`. A Maybe gets its note's change and a new render on the page.
+2. **What approval does at once.** The maker's full ad draws `look: "mix"` (motion/app.js), so about 35% of its
+   seeded full ads (`VIDEO_SHARE`) wear a video look drawn from `OPTIONS.vibe`: an approved look joins those
+   straight away, its art direction (`full`) applied. Easy Mode's own seeded full ad does not wear video looks.
+   Decide with the owner whether the new letterings join `spec/full-styles.json` (any new row moves every
+   seed's draw). The maker's lettering list is built from `OPTIONS.text_fx`, so an approved look's lettering
+   shows there as no choice until it is listed (appending to `OPTIONS.text_fx` moves Any-look seeds: rule 154).
+   In the maker's own shuffle (all seventeen approved in a test, 40 seeds each), 364 of 680 draws keep the look's
+   lettering; the dark-ink looks (Memphis, Bauhaus, De Stijl, neo-expressionist, risograph) take a plate under
+   their headline by the engine's dark-type rule (harmonise `onPlate`), as every theme does. The keyline
+   letterings (comic, cartoon, brutal, ransom) count as plates there.
+3. **Lettering in motion.** The per-letter entrances draw each glyph alone, so the cartoon bounce and the
+   scrawl's tilt are the same for every letter while it animates in; it settles right on the still.
+4. **The engine stamp moved** (scripts/engine_stamp.mjs hashes motion/*.js), so the still builders' `--check`
+   reports the landing stills stale (665 recipe stills, 139 library looks), though nothing a seed draws has
+   changed (600 styles hash equal to main's). Main's own were already stale before this merged: drawn
+   2026-11-25 (engine `00daa8c2c6c3`), main's engine since `aa79a604a751`. A redraw (`build_recipe_stills.mjs`,
+   `build_library_looks.mjs`, one page) is its own task, not done with this push.
+5. **Later styles** (docs/STYLE-MOVEMENTS.md): mid-century atomic, cut-paper, Ukiyo-e print, Art Nouveau.
+6. **The house's other gradients.** The pair_* grounds already paint every pixel in OKLCH; the theme `holo`
+   ground (five fixed stops), the engine's `mesh`, the plates' `fillGradient` and the `gradient`, `foil`,
+   `chrome` and `gold` letterings still let the canvas blend in sRGB. Moving them onto `ramp` changes how
+   every such ad draws, so it waits for the owner's word with before-and-after sheets.
+
+## CT. 2026-12-06 — the backgrounds audit: every ground free to use and of the ad's own place (DESIGN-LAW 190, continued)
 
 The owner: "backgrounds audit", then "proper background fix into all designs.. my auto post iphones LA linked to
 webuy ad is posting bad background posts still today and we need to fix this".

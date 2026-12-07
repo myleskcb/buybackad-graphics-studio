@@ -2,7 +2,7 @@
 // Ported from iphoneslainv scripts/phone-ad/adengine (the Mac engine).
 
 import { FONTS, FINE_FACES, PALETTES, FINISH_PALETTES, OPTIONS, WEIGHTS, FLAGS, HEADLINES, TAGS,
-  NUMBER_LABELS, DEFAULT_STYLE, HOOKS, VIBES, BOARDS, COPY, GROUND_CANDIDATES, THEME_GROUNDS, SOUND_ALIASES, LATE_OPTIONS, KEPT_OPTIONS, KIT_BPM,
+  NUMBER_LABELS, DEFAULT_STYLE, HOOKS, VIBES, BOARDS, COPY, GROUND_CANDIDATES, THEME_GROUNDS, MOVEMENT_GROUND_KINDS, SOUND_ALIASES, LATE_OPTIONS, KEPT_OPTIONS, KIT_BPM,
   SEASON_TUNES, SEASON_ACCENTS, SEASON_TRACKS, CLASSICAL_TUNES, TRACKS, TYPE_VOICES, VOICE_OF_FONT, STAND_INS, RETIRED_AXES, HOOK_MODE, HOOK_PAIR, KIT_MODE } from "./catalog.js";
 import { AUDIENCES, GENERAL } from "./audiences.js";
 import { pickVoice, voiceFits } from "./voices.js";
@@ -11,6 +11,7 @@ import { vibeBackground, candidateGround, themeGround, freshGround, sceneryOver,
   drawAwning, drawNeonArrow, buildTicker, drawTicker, drawTape, buildStamp, drawStamp, chevronRoom, drawChevrons, drawFlashBorder, beatPulse,
   drawSticker, pairGradientGround, fillGradient, fullPatternGround, toneOf as okTone } from "./decor.js";
 import { familyGround } from "./full-families.js";   // the full ad's product, abstract, shape and type grounds (rule 163)
+import { movementInk, MOVEMENT_OUTLINE, MOVEMENT_PLATED } from "./movement-lettering.js";   // the movements' lettering (rule 194)
 
 // ------------------------------------------------------------ small tools
 
@@ -235,6 +236,7 @@ const VIBE_GROUNDS = new Set(["cork", "stucco", "concrete", "brick_night", "cand
 // a spin-off of a vibe's ground belongs to the vibe as its parent does
 for (const [id, c] of Object.entries(GROUND_CANDIDATES)) if (VIBE_GROUNDS.has(c.parent)) VIBE_GROUNDS.add(id);
 for (const id of THEME_GROUNDS) VIBE_GROUNDS.add(id);     // the themes' materials belong to the themes
+for (const id of MOVEMENT_GROUND_KINDS) VIBE_GROUNDS.add(id);   // and the movements' grounds to the movement looks (rule 194)
 
 function vibeInto(out, r, locked) {
   const v = VIBES[out.vibe];
@@ -464,7 +466,8 @@ export function harmonise(st, locked = new Set(), phoneIndex = {}) {
     st.skew = 0;
   } else {
     // dark type crosses black glass somewhere in almost every layout (a spray halo carries it instead)
-    const onPlate = ["sticker", "box", "highlighter", "cutout", "double_outline", "glass", "outline_shadow", "underline_bar"];
+    // (a movement's lettering with its own keyline or scrap counts: comic, cartoon, brutal, ransom; rule 194)
+    const onPlate = ["sticker", "box", "highlighter", "cutout", "double_outline", "glass", "outline_shadow", "underline_bar", ...MOVEMENT_PLATED];
     if (darkInk && !halo && !onPlate.includes(st.text_fx) && !locked.has("text_fx")) st.text_fx = ["sticker", "box", "highlighter", "double_outline"][st.seed % 4];
     if (darkInk && st.text_fx === "neon") st.text_fx = "sticker";
     if (!darkInk && lum(p.accent) < 0.42 && st.color_mode !== "mono" && st.text_fx !== "box" && !locked.has("color_mode")) st.color_mode = "mono";
@@ -1950,7 +1953,7 @@ function glyphRows(fontName, ch) {
 // what a treatment's own outline adds round each letter, both sides together, in ems (inkSprite's
 // line widths): a stroke is centred on the letter's edge, so two neighbours each give half of it to the
 // gap. A sticker's plate and a double outline's outer ring join the word into one shape by design.
-const FX_OUTLINE = { outline: .05, chrome: .07, gold: .07, neon: .085, outline_shadow: .12, double_outline: .14 };
+const FX_OUTLINE = { outline: .05, chrome: .07, gold: .07, neon: .085, outline_shadow: .12, double_outline: .14, ...MOVEMENT_OUTLINE };
 function openTracking(m, chars, size, tracking, fontName, fx) {
   if ((FONTS[fontName] || [])[3] === "script") return tracking;
   const allow = FX_OUTLINE[fx] || 0;
@@ -2159,7 +2162,8 @@ export function inkSprite(chars, colors, fontName, size, tracking, fx, p, skew =
       ctx.translate(-size * .012, -size * .012); strokeAll(darkInk ? "#ffffff" : mix(ink, p.ground, .5), Math.max(1, size * .014)); ctx.restore();
       break;
     }
-    default: fillAll();
+    // the movements' lettering (rule 194, movement-lettering.js); anything else is a plain fill
+    default: if (!movementInk(fx, { ctx, each, fillAll, strokeAll, noShadow, chars, size, pad, asc, desc, inkW, by, p, ink, darkInk, accent, shadowCol, shade, contrastOf, rrect, canvas })) fillAll();
   }
   return { c, pad, inkW, xs, asc, desc, extra };
 }

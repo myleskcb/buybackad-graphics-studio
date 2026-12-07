@@ -7086,6 +7086,65 @@ Found:
 RESUME HERE: OPEN-ITEMS §CI 1, when the owner says the panel is done (§BZ 1 for the grounds).
 
 
+## 2026-12-05 — colour that travels; famous styles as looks (DESIGN-LAW 194; OPEN-ITEMS CS; claude/color-theory-gradients-112f14)
+
+Studied:
+  OKLab/OKLCH gamut mapping (CSS Color 4's chroma reduction), interpolation routes round the hue wheel,
+  relative chroma, perceptual re-spacing; APCA 0.0.98G; thin-film interference (Airy reflectance) against the
+  CIE 1931 observer (Wyman, Sloan & Shirley's analytic fit); the hue shift painters use when shading; the public
+  grammar of 26 art and design movements (docs/STYLE-MOVEMENTS.md).
+
+Measured:
+  - sRGB navy→orange midpoint `#854d1d` (brown); OKLCH by the clean route passes violet and rose.
+  - Cusps: yellow L .97, green .87, orange .74, red .63, violet .55, blue .49 (why one-lightness rainbows are
+    dull or out of gamut).
+  - APCA white on `#ff7a00` Lc 55, black Lc 54 (WCAG 2.6 and 8.0).
+  - 14 named gradients: 0 muddy samples, widest step .036 at 32 samples.
+  - 32 movement ads (17 looks × their palettes) through fullPreflight: 32 pass.
+  - Main's option lists unchanged with the looks held back: 91 vibes, 114 grounds, 124 palettes, 25 letterings.
+
+Changed:
+  motion/colour-science.js, movement-themes.js, movement-grounds.js, movement-lettering.js (new); engine.js hands
+  unknown letterings to movementInk; style-grounds.js hands unknown grounds to movementGround; catalog.js merges
+  the movement palettes and, once approved, the looks. scripts/movement_looks_sheet.mjs. docs/COLOR-THEORY.md,
+  docs/STYLE-MOVEMENTS.md. The "Style Movements" artifact for the owner's picks.
+
+Rejected:
+  - A raw physical film for the iridescent presets: true in hue, but its grey and bronze bands read as dirt at
+    ad size. Each band keeps its hue and order and is lifted to 60% of the preset's strength or more.
+  - The beetle film at 560-900 nm, then 600-770: brown and khaki bands. Its second order (430 down to 325 nm,
+    n 1.56) runs green, teal, blue, violet, magenta, which is what a scarab shows.
+  - Chrome lettering on the pearl foil: passed the pre-flight, washed out by eye.
+  - Cutting a brush's bristles out of the ground canvas (destination-out): left the ground see-through, and the
+    pre-flight's edge check read the delivered picture as different from it.
+  - Rules 189 to 193 and §CM to §CR were taken on main and other branches while this was built; this is rule 194 and §CS.
+
+RESUME HERE: OPEN-ITEMS §CS 1: read the owner's picks from the Style Movements artifact and approve the Keeps.
+
+## 2026-12-06 — audit before going live: colour and the movement looks (DESIGN-LAW 194; OPEN-ITEMS CS)
+
+Asked: the owner, "audit and deploy", after "these are cool but gradient is out of place?" (each look now directs
+its own chips, sticker and badges).
+
+Found (an independent review of both commits, then the checks):
+  - Nothing live moves: 2,000 styles replayed against main byte for byte; option lists, VIBES and THEME_FAMILIES equal.
+  - The sheet had forced each style past the path an approved look takes. Through fullStyle's own-look path six
+    palettes' letters went black (its rule trades an ink under 4.5:1 for black or white). Keyline letterings now keep
+    their colour there; the sheet draws through that path.
+  - The Deco frame's corner order was never reversed (a crooked frame with knotted corners); the oil film kept a pale
+    khaki stop (a dark film now turns its straw bands to copper at their own depth); the spiral had a flat disc at its
+    middle; `ramp(…, 1)`, `hueTurn(a, a, "ccw")` and an unknown rainbow kind failed.
+  - Doc lines that said more than the code: APCA as a gate (it is only `holdFor`'s), the gradients' "ink that reads on
+    all of it" (five do; nine need `holdFor` or a plate), the iridescent look's "chrome caps", approval's reach (it
+    puts a look straight into the maker's mixed full ads, about 35%).
+  - `full_ad_studio_check` and `ez_download_is_preview` fail under `pw_local.cjs` without FABRIC_JS (a TDZ on
+    TYPE_VOICES and "fabric is not defined"): an environment fault, not the code. Served for real on a port of its
+    own (8967) they pass. Under memory pressure (swap 22.8 of 23.5 GB) `ez_download_is_preview` crashed at card 72
+    of 77 and `full_style_check` crashed whole: the first in each category passed, and the style check ran in three
+    parts.
+
+RESUME HERE: OPEN-ITEMS §CS 1: read the owner's picks from the Style Movements artifact and approve the Keeps.
+
 ## 2026-12-05 — the latest ad style: relevant grounds, a town's photos shared, two more stacks (DESIGN-LAW 189 continued, 190; OPEN-ITEMS CN)
 
 Asked: work on the latest ad style, add more variety, make sure background images are relevant; then a town's
@@ -7107,7 +7166,7 @@ RESUME HERE: OPEN-ITEMS §CN 1 (photographs for phones, watches and cameras: a d
 (redraw the stills before this goes live).
 
 
-## 2026-12-06 — the backgrounds audit (DESIGN-LAW 190 continued; OPEN-ITEMS CS)
+## 2026-12-06 — the backgrounds audit (DESIGN-LAW 190 continued; OPEN-ITEMS CT)
 
 Asked: a backgrounds audit; then "proper background fix into all designs", because iPhones LA's auto-post was
 still posting ads on bad backgrounds.
@@ -7129,4 +7188,4 @@ Found:
   - Recipes copy their card's photograph (build_recipes reads the templates' bg.src), so a change to the designer
     layouts' pools makes the recipes stale: rebuild the recipes before drawing the stills, not after.
 
-RESUME HERE: OPEN-ITEMS §CS 1 (the saved ads on old grounds, with the owner signed in) and §CS 2 (go-live).
+RESUME HERE: OPEN-ITEMS §CT 1 (the saved ads on old grounds, with the owner signed in) and §CT 2 (go-live).
