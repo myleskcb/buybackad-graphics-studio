@@ -7869,19 +7869,45 @@ mini a20", "macbook pro PRO OLED", "we need to keep it updated and all new relea
 variety and high quality". Asked whether Apple's own wallpapers may be lifted off the storefront pictures:
 "Apple's own, on screens". (Rules 189 to 191 are taken on other branches; renumber at the merge.)
 
-- **Screens are measured, not guessed**: `scripts/measure_screens.mjs` finds the display in each straight-on
-  storefront picture of an iPad or a Mac (113 of 114; the iPad Pro 11-inch 4th gen is left out) by scanning in
-  from the silhouette through the body and the bezel, and writes `assets/screens.json` (corners, corner
-  radius, a MacBook's notch). Where a dark wallpaper runs into the black bezel, a side, a corner or a notch
-  comes from a side that could be read, the family's typical corner, or the same model's other renders.
-  Checked by eye on its `--sheet`. The storefront iPhones are a back standing in front of a front's display,
-  so their screens are not measured: the engine's iPhone fronts (motion/engine.js drawFront) take a picture
-  whole.
-- **Apple's own wallpapers, never a background**: `scripts/lift_wallpapers.mjs` writes 38 to
+- **Screens are measured, not guessed, to a fraction of a pixel**: `scripts/measure_screens.mjs` finds the
+  display in each straight-on storefront picture of an iPad or a Mac, and in each front of its own (below): 191
+  of 192 (the iPad Pro 11-inch 4th gen pair is left out; its front of its own is in), by scanning in from the
+  silhouette through the body and the bezel, and writes `assets/screens.json`. The owner, 2026-12-06, of a MacBook and an iPad lit with corners far too round: "fix
+  the corners", "make sure qualities look perfect". So each edge is then placed by how much wallpaper its
+  blended edge pixel holds, measured against the picture's own black (a dark grey wallpaper, the iPad mini's,
+  is wallpaper, not bezel) and believed only where most rows put it on one straight line; an iMac's picture
+  starts inside the dark hairline its white bezel has. The corner is the radius whose rounded rectangle agrees
+  best with the picture's own corner pixels, and one model has one corner: the middle of what its pictures
+  read (about 1% of the display's width on a MacBook, top corners only; 2% on an iPad Air, 3% on a mini). A
+  wallpaper black at an edge or a corner says nothing there: that side follows the display's own aspect, that
+  corner its model's, a notch its model's. Every display comes out within 0.5% of its true aspect. Checked on
+  corners enlarged nine times, the original beside the lit, and by sampling just outside each lit display for
+  any of the old wallpaper (none on 113). An iPhone's notch or Dynamic Island is read off its picture and drawn
+  back over a lit display. A front of its own is one device, so its display stands the same distance in from
+  all four sides: a side out of step is set by the others, and a front nothing can be read on (the iPhone 15
+  Pro Max, dark blue inside dark blue) is placed by its outline and its aspect alone. On an iPad or a Mac every
+  scan of a side must agree, or a wallpaper's own straight bands pass for the display's edge (the MacBook Pro
+  M5 stood 11 px short each side when six in ten were enough); a phone's sides are read clear of its buttons,
+  its top clear of its notch.
+- **A back and a front of their own** (the owner, 2026-12-06: "do we have each model separate front and back
+  yet?", "we need that as well", "this angle is good but for any 2 angle photos we need the separates as well"):
+  `scripts/split_pairs.mjs` cuts out of each storefront pair whichever device stands whole in it, at its own
+  pixels, nothing invented, the pair kept. An iPhone's back stands in front on 13 pairs (the 11s, the 12s, the
+  Pros of 13, 17 and 18); its front on 16 (the 13 and 13 mini, the 14s, 15s and 16s, the 16e and 17e), complete
+  with its own wallpaper and its notch or island; an iPad's front on all 62. The inner edge is placed by the
+  device's own shape (a front's left side is as far outside its display as its right side is), not by the
+  strongest edge, which on a bright wallpaper is the display's (three fronts lost their left bezel that way).
+  The five pairs turned in space (XS, XS Max, XR, 17, Air) stay pairs. Not here, because a pair does not show
+  them: a front where the back stands in front, a back where the front does (27 backs by colour exist for
+  eight models; the engine draws 89), an iPad's back.
+- **A lit display's edge is art over bezel, never art over the old wallpaper**: `mac-wallpapers.js` lays the
+  display black one pixel wider than it is, then the art clipped to its measured shape, so the soft edge
+  blends with the bezel; an iMac keeps its hairline.
+- **Apple's own wallpapers, never a background**: `scripts/lift_wallpapers.mjs` writes 49 to
   `assets/wallpapers/apple/` with `apple.json`: 13 of the Mac's own originals (Desktop Pictures, 6016 px,
-  saved at 2560: the iMac colours, the MacBook Neo's, the MacBook Air's sky blue, Sonoma) and 25 lifted off the
-  renders at their own pixels (the iPad Air, mini, Pro and A16 iPad, the MacBook Air M5 fans, the MacBook Pro M5
-  and the blue wave), one per wallpaper, from its largest picture, a copy that matches an original dropped for
+  saved at 2560: the iMac colours, the MacBook Neo's, the MacBook Air's sky blue, Sonoma) and 36 lifted off the
+  renders at their own pixels (twelve iPhones' off the fronts of their own, the iPad Air, mini, Pro and A16
+  iPad, the MacBook Air M5 fans, the MacBook Pro M5 and the blue wave), one per wallpaper, from its largest picture, a copy that matches an original dropped for
   the original. They light a display only: they are not in the background picker, and the 2026-10-11 choice of
   drawn look-alikes stands for backgrounds.
 - **Switching between devices**: Easy Mode's row is now "On the screen" and shows on every measured iPad and
@@ -7894,13 +7920,24 @@ variety and high quality". Asked whether Apple's own wallpapers may be lifted of
   `spec/release-photo-queries.json`) keeps public domain and CC0 originals at least 2400 px on the long
   side and lists CC BY and BY-SA ones in `credit-needed.json` without downloading them. `scripts/lift_subject.swift`
   lifts each subject with macOS Vision; `scripts/import_release_cutouts.mjs` trims the store's display post,
-  keeps the picture's own pixels (up to 1600, never upscaled) and credits it. 25 came in: the iPhone 17 in all
+  keeps the picture's own pixels (up to 1600, never upscaled) and credits it. 24 came in: the iPhone 17 in all
   five colours, the 17 Pro Max in its three and three fronts, the iPhone Air in its four and side on, the Duo
-  in both finishes closed, open, from behind and as a tent, the ROG Xbox Ally X, the Switch 2 and the Sony a7 V.
+  in both finishes closed, open, from behind and as a tent, the Switch 2 and the Sony a7 V (24; the ROG Xbox Ally X was dropped at the audit: its "public domain" file is a composite with the makers' logos laid on).
   As photographed, in the store's warm light (rule 188 is the pass that would relight one).
 - **Keeping up**: `spec/releases.json` lists what each line has released (sources per entry) and
   `scripts/check_releases.mjs` names every release with no real picture and every finish without one (a
   painted stand-in does not count; `--strict` fails on one released in the last 90 days).
 - **Quality, not size**: marketplaces show 1080 to 2048 px, so a 4K export shows nothing more. An ad looks
-  uneven when one picture is softer than the rest, so pictures are sourced large and never upscaled: an
-  upscaler invents lens rings, logos and text, which is how a product photograph starts to look fake.
+  uneven when one picture is softer than the rest, so pictures are sourced large. A product photograph is
+  never upscaled: an upscaler invents lens rings, logos and text, which is how it starts to look fake.
+- **The lifted wallpapers are enlarged, edges only** (the owner, 2026-12-06: "and we can upscale", "while
+  maintaining original quality and styling?"): a wallpaper lifted off a 560 px render is 210 to 480 px wide and
+  goes soft on another device's display. `scripts/upscale_image.swift` takes all colour and every gradient from
+  a plain Lanczos resize and uses Apple's on-device stills model (VideoToolbox, macOS 26) only to place edges,
+  only where the source itself has one, and never outside the range of the pixels round it; `lift_wallpapers.mjs
+  --upscale` enlarges the 36 lifted ones three times (four where under 330 px wide), to 844 to 1434 px. Measured
+  against Lanczos: edges 27 to 50% steeper, flat areas and mean colour within half a level. On a Mac without
+  the stills model the tool uses the small one macOS ships; it never fetches one. What a lift cannot show is
+  left out or filled from beside it, never invented: the pixel ring where bezel and wallpaper blend, the strip
+  a notch hangs in (about 4% of an iPhone's wallpaper), a line of bezel at an edge; a corner takes the colour
+  just inside its arc, a Dynamic Island the wallpaper round it.

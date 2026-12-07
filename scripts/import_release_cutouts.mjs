@@ -44,7 +44,6 @@ const PICKS = [
   ['iphone-duo-4-1', 'photo-iphone-duo-open-back', 'iPhone Duo, open, from behind', true],
   ['iphone-duo-6-1', 'photo-iphone-duo-open-home', 'iPhone Duo, open flat, home screen', false],
   ['iphone-duo-7-1', 'photo-iphone-duo-tent', 'iPhone Duo standing as a tent, clock and weather', false],
-  ['rog-xbox-ally-1-1', 'photo-gaming-rog-xbox-ally-x', 'ROG Xbox Ally X', false],
   ['switch-2-1-3', 'photo-gaming-switch-2', 'Nintendo Switch 2, handheld', false],
   ['sony-a7-v-1-1', 'photo-camera-sony-a7-v', 'Sony a7 V, body', false],
 ];

@@ -161,11 +161,16 @@
    "key": "macbook-air",
    "name": "MacBook Air",
    "kind": "lifted",
-   "w": 482,
-   "h": 312,
+   "w": 1434,
+   "h": 897,
    "src": "assets/wallpapers/apple/macbook-air.webp",
    "thumb": "assets/wallpapers/apple/thumbs/macbook-air.webp",
    "lifted": "qs-macbook-pro-16--silver",
+   "native": [
+    478,
+    299
+   ],
+   "enlarged": "3x, stills model",
    "from": [
     "qs-device-macbook-air",
     "qs-device-macbook-pro",
@@ -200,11 +205,16 @@
    "key": "ipad-a16",
    "name": "iPad (A16)",
    "kind": "lifted",
-   "w": 365,
-   "h": 525,
+   "w": 1098,
+   "h": 1584,
    "src": "assets/wallpapers/apple/ipad-a16.webp",
    "thumb": "assets/wallpapers/apple/thumbs/ipad-a16.webp",
    "lifted": "qs-ipad-11-a16--silver",
+   "native": [
+    366,
+    528
+   ],
+   "enlarged": "3x, stills model",
    "from": [
     "qs-family-ipad-11-a16",
     "qs-ipad-10",
@@ -216,11 +226,16 @@
    "key": "ipad-air-m2-to-m4",
    "name": "iPad Air (M2 to M4)",
    "kind": "lifted",
-   "w": 458,
-   "h": 611,
+   "w": 1365,
+   "h": 1821,
    "src": "assets/wallpapers/apple/ipad-air-m2-to-m4.webp",
    "thumb": "assets/wallpapers/apple/thumbs/ipad-air-m2-to-m4.webp",
    "lifted": "qs-ipad-air-13-m2--space-gray",
+   "native": [
+    455,
+    607
+   ],
+   "enlarged": "3x, stills model",
    "from": [
     "qs-family-ipad-air-11-m3",
     "qs-ipad-air-11-m2",
@@ -241,26 +256,37 @@
    "key": "ipad-mini-a17-pro",
    "name": "iPad mini (A17 Pro)",
    "kind": "lifted",
-   "w": 326,
-   "h": 496,
+   "w": 993,
+   "h": 1518,
    "src": "assets/wallpapers/apple/ipad-mini-a17-pro.webp",
    "thumb": "assets/wallpapers/apple/thumbs/ipad-mini-a17-pro.webp",
    "lifted": "qs-family-ipad-mini-7-a17-pro",
+   "native": [
+    331,
+    506
+   ],
+   "enlarged": "3x, stills model",
    "from": [
     "qs-family-ipad-mini-7-a17-pro",
     "qs-ipad-mini-6",
-    "qs-ipad-mini-7-a17-pro"
+    "qs-ipad-mini-7-a17-pro",
+    "qs-ipad-mini-7-a17-pro--space-gray"
    ]
   },
   {
    "key": "ipad-pro-m4-m5",
    "name": "iPad Pro (M4, M5)",
    "kind": "lifted",
-   "w": 454,
-   "h": 606,
+   "w": 1368,
+   "h": 1827,
    "src": "assets/wallpapers/apple/ipad-pro-m4-m5.webp",
    "thumb": "assets/wallpapers/apple/thumbs/ipad-pro-m4-m5.webp",
    "lifted": "qs-ipad-pro-13-m4--silver",
+   "native": [
+    456,
+    609
+   ],
+   "enlarged": "3x, stills model",
    "from": [
     "qs-family-ipad-pro-13-m5",
     "qs-ipad-pro-11-m4",
@@ -279,11 +305,16 @@
    "key": "ipad-a16-blue",
    "name": "iPad (A16), blue",
    "kind": "lifted",
-   "w": 365,
-   "h": 525,
+   "w": 1095,
+   "h": 1581,
    "src": "assets/wallpapers/apple/ipad-a16-blue.webp",
    "thumb": "assets/wallpapers/apple/thumbs/ipad-a16-blue.webp",
    "lifted": "qs-ipad-11-a16--blue",
+   "native": [
+    365,
+    527
+   ],
+   "enlarged": "3x, stills model",
    "from": [
     "qs-ipad-11-a16--blue"
    ]
@@ -292,11 +323,16 @@
    "key": "ipad-a16-pink",
    "name": "iPad (A16), pink",
    "kind": "lifted",
-   "w": 365,
-   "h": 525,
+   "w": 1089,
+   "h": 1566,
    "src": "assets/wallpapers/apple/ipad-a16-pink.webp",
    "thumb": "assets/wallpapers/apple/thumbs/ipad-a16-pink.webp",
    "lifted": "qs-ipad-11-a16--pink",
+   "native": [
+    363,
+    522
+   ],
+   "enlarged": "3x, stills model",
    "from": [
     "qs-ipad-11-a16--pink"
    ]
@@ -305,11 +341,16 @@
    "key": "ipad-a16-yellow",
    "name": "iPad (A16), yellow",
    "kind": "lifted",
-   "w": 365,
-   "h": 525,
+   "w": 1095,
+   "h": 1581,
    "src": "assets/wallpapers/apple/ipad-a16-yellow.webp",
    "thumb": "assets/wallpapers/apple/thumbs/ipad-a16-yellow.webp",
    "lifted": "qs-ipad-11-a16--yellow",
+   "native": [
+    365,
+    527
+   ],
+   "enlarged": "3x, stills model",
    "from": [
     "qs-ipad-11-a16--yellow"
    ]
@@ -318,11 +359,16 @@
    "key": "ipad-air-m2-to-m4-blue",
    "name": "iPad Air (M2 to M4), blue",
    "kind": "lifted",
-   "w": 458,
-   "h": 611,
+   "w": 1365,
+   "h": 1821,
    "src": "assets/wallpapers/apple/ipad-air-m2-to-m4-blue.webp",
    "thumb": "assets/wallpapers/apple/thumbs/ipad-air-m2-to-m4-blue.webp",
    "lifted": "qs-ipad-air-13-m2--blue",
+   "native": [
+    455,
+    607
+   ],
+   "enlarged": "3x, stills model",
    "from": [
     "qs-ipad-air-11-m2--blue",
     "qs-ipad-air-11-m3--blue",
@@ -336,11 +382,16 @@
    "key": "ipad-air-m2-to-m4-purple",
    "name": "iPad Air (M2 to M4), purple",
    "kind": "lifted",
-   "w": 458,
-   "h": 611,
+   "w": 1365,
+   "h": 1821,
    "src": "assets/wallpapers/apple/ipad-air-m2-to-m4-purple.webp",
    "thumb": "assets/wallpapers/apple/thumbs/ipad-air-m2-to-m4-purple.webp",
    "lifted": "qs-ipad-air-13-m2--purple",
+   "native": [
+    455,
+    607
+   ],
+   "enlarged": "3x, stills model",
    "from": [
     "qs-ipad-air-11-m2--purple",
     "qs-ipad-air-11-m3--purple",
@@ -354,11 +405,16 @@
    "key": "ipad-air-m2-to-m4-starlight",
    "name": "iPad Air (M2 to M4), starlight",
    "kind": "lifted",
-   "w": 458,
-   "h": 611,
+   "w": 1365,
+   "h": 1824,
    "src": "assets/wallpapers/apple/ipad-air-m2-to-m4-starlight.webp",
    "thumb": "assets/wallpapers/apple/thumbs/ipad-air-m2-to-m4-starlight.webp",
    "lifted": "qs-ipad-air-13-m2--starlight",
+   "native": [
+    455,
+    608
+   ],
+   "enlarged": "3x, stills model",
    "from": [
     "qs-ipad-air-11-m2--starlight",
     "qs-ipad-air-11-m3--starlight",
@@ -372,11 +428,16 @@
    "key": "ipad-air-4th-gen",
    "name": "iPad Air (4th gen)",
    "kind": "lifted",
-   "w": 312,
-   "h": 449,
+   "w": 1240,
+   "h": 1788,
    "src": "assets/wallpapers/apple/ipad-air-4th-gen.webp",
    "thumb": "assets/wallpapers/apple/thumbs/ipad-air-4th-gen.webp",
    "lifted": "qs-ipad-air-4",
+   "native": [
+    310,
+    447
+   ],
+   "enlarged": "4x, stills model",
    "from": [
     "qs-ipad-air-4"
    ]
@@ -385,11 +446,16 @@
    "key": "ipad-air-5th-gen",
    "name": "iPad Air (5th gen)",
    "kind": "lifted",
-   "w": 312,
-   "h": 449,
+   "w": 1240,
+   "h": 1788,
    "src": "assets/wallpapers/apple/ipad-air-5th-gen.webp",
    "thumb": "assets/wallpapers/apple/thumbs/ipad-air-5th-gen.webp",
    "lifted": "qs-ipad-air-5",
+   "native": [
+    310,
+    447
+   ],
+   "enlarged": "4x, stills model",
    "from": [
     "qs-ipad-air-5"
    ]
@@ -398,11 +464,16 @@
    "key": "ipad-mini-a17-pro-blue",
    "name": "iPad mini (A17 Pro), blue",
    "kind": "lifted",
-   "w": 278,
-   "h": 424,
+   "w": 1100,
+   "h": 1680,
    "src": "assets/wallpapers/apple/ipad-mini-a17-pro-blue.webp",
    "thumb": "assets/wallpapers/apple/thumbs/ipad-mini-a17-pro-blue.webp",
    "lifted": "qs-ipad-mini-7-a17-pro--blue",
+   "native": [
+    275,
+    420
+   ],
+   "enlarged": "4x, stills model",
    "from": [
     "qs-ipad-mini-7-a17-pro--blue"
    ]
@@ -411,37 +482,34 @@
    "key": "ipad-mini-a17-pro-purple",
    "name": "iPad mini (A17 Pro), purple",
    "kind": "lifted",
-   "w": 277,
-   "h": 422,
+   "w": 1096,
+   "h": 1680,
    "src": "assets/wallpapers/apple/ipad-mini-a17-pro-purple.webp",
    "thumb": "assets/wallpapers/apple/thumbs/ipad-mini-a17-pro-purple.webp",
    "lifted": "qs-ipad-mini-7-a17-pro--purple",
+   "native": [
+    274,
+    420
+   ],
+   "enlarged": "4x, stills model",
    "from": [
     "qs-ipad-mini-7-a17-pro--purple"
-   ]
-  },
-  {
-   "key": "ipad-mini-a17-pro-space-gray",
-   "name": "iPad mini (A17 Pro), space gray",
-   "kind": "lifted",
-   "w": 272,
-   "h": 414,
-   "src": "assets/wallpapers/apple/ipad-mini-a17-pro-space-gray.webp",
-   "thumb": "assets/wallpapers/apple/thumbs/ipad-mini-a17-pro-space-gray.webp",
-   "lifted": "qs-ipad-mini-7-a17-pro--space-gray",
-   "from": [
-    "qs-ipad-mini-7-a17-pro--space-gray"
    ]
   },
   {
    "key": "ipad-mini-a17-pro-starlight",
    "name": "iPad mini (A17 Pro), starlight",
    "kind": "lifted",
-   "w": 277,
-   "h": 422,
+   "w": 1096,
+   "h": 1676,
    "src": "assets/wallpapers/apple/ipad-mini-a17-pro-starlight.webp",
    "thumb": "assets/wallpapers/apple/thumbs/ipad-mini-a17-pro-starlight.webp",
    "lifted": "qs-ipad-mini-7-a17-pro--starlight",
+   "native": [
+    274,
+    419
+   ],
+   "enlarged": "4x, stills model",
    "from": [
     "qs-ipad-mini-7-a17-pro--starlight"
    ]
@@ -450,11 +518,16 @@
    "key": "ipad-pro-12-9-inch-3rd-gen",
    "name": "iPad Pro 12.9-inch (3rd gen)",
    "kind": "lifted",
-   "w": 392,
-   "h": 523,
+   "w": 1164,
+   "h": 1557,
    "src": "assets/wallpapers/apple/ipad-pro-12-9-inch-3rd-gen.webp",
    "thumb": "assets/wallpapers/apple/thumbs/ipad-pro-12-9-inch-3rd-gen.webp",
    "lifted": "qs-ipad-pro-12-9-3rd-gen",
+   "native": [
+    388,
+    519
+   ],
+   "enlarged": "3x, stills model",
    "from": [
     "qs-ipad-pro-12-9-3rd-gen"
    ]
@@ -463,11 +536,16 @@
    "key": "ipad-pro-12-9-inch-4th-gen",
    "name": "iPad Pro 12.9-inch (4th gen)",
    "kind": "lifted",
-   "w": 392,
-   "h": 523,
+   "w": 1164,
+   "h": 1554,
    "src": "assets/wallpapers/apple/ipad-pro-12-9-inch-4th-gen.webp",
    "thumb": "assets/wallpapers/apple/thumbs/ipad-pro-12-9-inch-4th-gen.webp",
    "lifted": "qs-ipad-pro-12-9-4th-gen",
+   "native": [
+    388,
+    518
+   ],
+   "enlarged": "3x, stills model",
    "from": [
     "qs-ipad-pro-12-9-4th-gen"
    ]
@@ -476,11 +554,16 @@
    "key": "ipad-pro-12-9-inch-5th-gen",
    "name": "iPad Pro 12.9-inch (5th gen)",
    "kind": "lifted",
-   "w": 392,
-   "h": 523,
+   "w": 1164,
+   "h": 1554,
    "src": "assets/wallpapers/apple/ipad-pro-12-9-inch-5th-gen.webp",
    "thumb": "assets/wallpapers/apple/thumbs/ipad-pro-12-9-inch-5th-gen.webp",
    "lifted": "qs-ipad-pro-12-9-5th-gen",
+   "native": [
+    388,
+    518
+   ],
+   "enlarged": "3x, stills model",
    "from": [
     "qs-ipad-pro-12-9-5th-gen"
    ]
@@ -489,24 +572,254 @@
    "key": "ipad-pro-12-9-inch-6th-gen",
    "name": "iPad Pro 12.9-inch (6th gen)",
    "kind": "lifted",
-   "w": 391,
-   "h": 522,
+   "w": 1164,
+   "h": 1554,
    "src": "assets/wallpapers/apple/ipad-pro-12-9-inch-6th-gen.webp",
    "thumb": "assets/wallpapers/apple/thumbs/ipad-pro-12-9-inch-6th-gen.webp",
    "lifted": "qs-ipad-pro-12-9-6th-gen",
+   "native": [
+    388,
+    518
+   ],
+   "enlarged": "3x, stills model",
    "from": [
     "qs-ipad-pro-12-9-6th-gen"
+   ]
+  },
+  {
+   "key": "iphone-13",
+   "name": "iPhone 13",
+   "kind": "lifted",
+   "w": 872,
+   "h": 1840,
+   "src": "assets/wallpapers/apple/iphone-13.webp",
+   "thumb": "assets/wallpapers/apple/thumbs/iphone-13.webp",
+   "lifted": "qs-iphone-13-front",
+   "native": [
+    218,
+    460
+   ],
+   "enlarged": "4x, stills model",
+   "from": [
+    "qs-iphone-13-front"
+   ]
+  },
+  {
+   "key": "iphone-13-mini",
+   "name": "iPhone 13 Mini",
+   "kind": "lifted",
+   "w": 780,
+   "h": 1628,
+   "src": "assets/wallpapers/apple/iphone-13-mini.webp",
+   "thumb": "assets/wallpapers/apple/thumbs/iphone-13-mini.webp",
+   "lifted": "qs-iphone-13-mini-front",
+   "native": [
+    195,
+    407
+   ],
+   "enlarged": "4x, stills model",
+   "from": [
+    "qs-iphone-13-mini-front"
+   ]
+  },
+  {
+   "key": "iphone-14",
+   "name": "iPhone 14",
+   "kind": "lifted",
+   "w": 952,
+   "h": 1996,
+   "src": "assets/wallpapers/apple/iphone-14.webp",
+   "thumb": "assets/wallpapers/apple/thumbs/iphone-14.webp",
+   "lifted": "qs-iphone-14-plus-front",
+   "native": [
+    238,
+    499
+   ],
+   "enlarged": "4x, stills model",
+   "from": [
+    "qs-iphone-14-front",
+    "qs-iphone-14-plus-front"
+   ]
+  },
+  {
+   "key": "iphone-14-pro",
+   "name": "iPhone 14 Pro",
+   "kind": "lifted",
+   "w": 964,
+   "h": 2100,
+   "src": "assets/wallpapers/apple/iphone-14-pro.webp",
+   "thumb": "assets/wallpapers/apple/thumbs/iphone-14-pro.webp",
+   "lifted": "qs-iphone-14-pro-max-front",
+   "native": [
+    241,
+    525
+   ],
+   "enlarged": "4x, stills model",
+   "from": [
+    "qs-iphone-14-pro-front",
+    "qs-iphone-14-pro-max-front"
+   ]
+  },
+  {
+   "key": "iphone-15",
+   "name": "iPhone 15",
+   "kind": "lifted",
+   "w": 884,
+   "h": 1932,
+   "src": "assets/wallpapers/apple/iphone-15.webp",
+   "thumb": "assets/wallpapers/apple/thumbs/iphone-15.webp",
+   "lifted": "qs-iphone-15-front",
+   "native": [
+    221,
+    483
+   ],
+   "enlarged": "4x, stills model",
+   "from": [
+    "qs-iphone-15-front"
+   ]
+  },
+  {
+   "key": "iphone-15-plus",
+   "name": "iPhone 15 Plus",
+   "kind": "lifted",
+   "w": 912,
+   "h": 1996,
+   "src": "assets/wallpapers/apple/iphone-15-plus.webp",
+   "thumb": "assets/wallpapers/apple/thumbs/iphone-15-plus.webp",
+   "lifted": "qs-iphone-15-plus-front",
+   "native": [
+    228,
+    499
+   ],
+   "enlarged": "4x, stills model",
+   "from": [
+    "qs-iphone-15-plus-front"
+   ]
+  },
+  {
+   "key": "iphone-15-pro",
+   "name": "iPhone 15 Pro",
+   "kind": "lifted",
+   "w": 960,
+   "h": 2092,
+   "src": "assets/wallpapers/apple/iphone-15-pro.webp",
+   "thumb": "assets/wallpapers/apple/thumbs/iphone-15-pro.webp",
+   "lifted": "qs-iphone-15-pro-max-front",
+   "native": [
+    240,
+    523
+   ],
+   "enlarged": "4x, stills model",
+   "from": [
+    "qs-iphone-15-pro-front",
+    "qs-iphone-15-pro-max-front"
+   ]
+  },
+  {
+   "key": "iphone-16",
+   "name": "iPhone 16",
+   "kind": "lifted",
+   "w": 848,
+   "h": 1848,
+   "src": "assets/wallpapers/apple/iphone-16.webp",
+   "thumb": "assets/wallpapers/apple/thumbs/iphone-16.webp",
+   "lifted": "qs-iphone-16-front",
+   "native": [
+    212,
+    462
+   ],
+   "enlarged": "4x, stills model",
+   "from": [
+    "qs-iphone-16-front"
+   ]
+  },
+  {
+   "key": "iphone-16-plus",
+   "name": "iPhone 16 Plus",
+   "kind": "lifted",
+   "w": 964,
+   "h": 2100,
+   "src": "assets/wallpapers/apple/iphone-16-plus.webp",
+   "thumb": "assets/wallpapers/apple/thumbs/iphone-16-plus.webp",
+   "lifted": "qs-iphone-16-plus-front",
+   "native": [
+    241,
+    525
+   ],
+   "enlarged": "4x, stills model",
+   "from": [
+    "qs-iphone-16-plus-front"
+   ]
+  },
+  {
+   "key": "iphone-16-pro",
+   "name": "iPhone 16 Pro",
+   "kind": "lifted",
+   "w": 980,
+   "h": 2152,
+   "src": "assets/wallpapers/apple/iphone-16-pro.webp",
+   "thumb": "assets/wallpapers/apple/thumbs/iphone-16-pro.webp",
+   "lifted": "qs-iphone-16-pro-max-front",
+   "native": [
+    245,
+    538
+   ],
+   "enlarged": "4x, stills model",
+   "from": [
+    "qs-iphone-16-pro-front",
+    "qs-iphone-16-pro-max-front"
+   ]
+  },
+  {
+   "key": "iphone-16e",
+   "name": "iPhone 16e",
+   "kind": "lifted",
+   "w": 844,
+   "h": 1768,
+   "src": "assets/wallpapers/apple/iphone-16e.webp",
+   "thumb": "assets/wallpapers/apple/thumbs/iphone-16e.webp",
+   "lifted": "qs-iphone-16e-front",
+   "native": [
+    211,
+    442
+   ],
+   "enlarged": "4x, stills model",
+   "from": [
+    "qs-iphone-16e-front"
+   ]
+  },
+  {
+   "key": "iphone-17e",
+   "name": "iPhone 17e",
+   "kind": "lifted",
+   "w": 872,
+   "h": 1828,
+   "src": "assets/wallpapers/apple/iphone-17e.webp",
+   "thumb": "assets/wallpapers/apple/thumbs/iphone-17e.webp",
+   "lifted": "qs-iphone-17e-front",
+   "native": [
+    218,
+    457
+   ],
+   "enlarged": "4x, stills model",
+   "from": [
+    "qs-iphone-17e-front"
    ]
   },
   {
    "key": "macbook-air-m5-midnight",
    "name": "MacBook Air (M5), midnight",
    "kind": "lifted",
-   "w": 457,
-   "h": 296,
+   "w": 1365,
+   "h": 849,
    "src": "assets/wallpapers/apple/macbook-air-m5-midnight.webp",
    "thumb": "assets/wallpapers/apple/thumbs/macbook-air-m5-midnight.webp",
    "lifted": "qs-macbook-air-15-m5--midnight",
+   "native": [
+    455,
+    283
+   ],
+   "enlarged": "3x, stills model",
    "from": [
     "qs-macbook-air-13-m5--midnight",
     "qs-macbook-air-15-m5--midnight"
@@ -516,11 +829,16 @@
    "key": "macbook-air-m5-silver",
    "name": "MacBook Air (M5), silver",
    "kind": "lifted",
-   "w": 457,
-   "h": 296,
+   "w": 1365,
+   "h": 849,
    "src": "assets/wallpapers/apple/macbook-air-m5-silver.webp",
    "thumb": "assets/wallpapers/apple/thumbs/macbook-air-m5-silver.webp",
    "lifted": "qs-macbook-air-15-m5--silver",
+   "native": [
+    455,
+    283
+   ],
+   "enlarged": "3x, stills model",
    "from": [
     "qs-macbook-air-13-m5--silver",
     "qs-macbook-air-15-m5--silver"
@@ -530,11 +848,16 @@
    "key": "macbook-air-m5-starlight",
    "name": "MacBook Air (M5), starlight",
    "kind": "lifted",
-   "w": 457,
-   "h": 296,
+   "w": 1362,
+   "h": 849,
    "src": "assets/wallpapers/apple/macbook-air-m5-starlight.webp",
    "thumb": "assets/wallpapers/apple/thumbs/macbook-air-m5-starlight.webp",
    "lifted": "qs-macbook-air-15-m5--starlight",
+   "native": [
+    454,
+    283
+   ],
+   "enlarged": "3x, stills model",
    "from": [
     "qs-macbook-air-13-m5--starlight",
     "qs-macbook-air-15-m5--starlight"
@@ -544,11 +867,16 @@
    "key": "macbook-pro-m5-silver",
    "name": "MacBook Pro (M5), silver",
    "kind": "lifted",
-   "w": 455,
-   "h": 294,
+   "w": 1359,
+   "h": 846,
    "src": "assets/wallpapers/apple/macbook-pro-m5-silver.webp",
    "thumb": "assets/wallpapers/apple/thumbs/macbook-pro-m5-silver.webp",
    "lifted": "qs-macbook-pro-16-m5--space-black",
+   "native": [
+    453,
+    282
+   ],
+   "enlarged": "3x, stills model",
    "from": [
     "qs-macbook-pro-14-m5--silver",
     "qs-macbook-pro-14-m5--space-black",

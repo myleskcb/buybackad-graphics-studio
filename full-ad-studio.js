@@ -67,7 +67,7 @@ const FA = Object.assign({ on: false, line: {}, set: {}, seed: 1, pair: "", voic
 if (!FA.recipe || typeof FA.recipe !== "object") FA.recipe = {};
 const live = { holding: false, n: 0, ad: null, subjects: [], thumbs: {}, timer: 0, ready: null, loaded: {}, recipes: null, byId: {} };
 const assets = { phones: {}, index: [], accents: {} };
-const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ on: FA.on, line: FA.line, set: FA.set, seed: FA.seed, pair: FA.pair, voice: FA.voice, words: FA.words, biz: FA.biz, recipe: FA.recipe, logo: FA.logo })); } catch (e) { /* private mode */ } };
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ on: FA.on, line: FA.line, set: FA.set, seed: FA.seed, pair: FA.pair, voice: FA.voice, words: FA.words, biz: FA.biz, recipe: FA.recipe, logo: FA.logo, screen: FA.screen })); } catch (e) { /* private mode */ } };
 
 /* ---------- the customer's logo on the badge (logo/, DESIGN-LAW 176) ---------- */
 /** the logo picked in the logo maker, or null */
@@ -223,8 +223,9 @@ function styleNow(S, ids, set, size, R = recipeNow()) {
   const pair = FA.pair || (kit && COLOUR_OF[kit.pair] ? kit.pair : ""), voice = FA.voice === "house" ? "house" : fullVoiceOk(FA.voice) ? FA.voice : "";
   const pick = { ...(COLOUR_OF[pair] ? { palette: pair } : {}), ...(voice ? { type_pair: voice } : {}) };
   const st = fullStyle(base, base.seed, assets.index, pick);
-  // a wallpaper picked for the screen is shown: an iPhone set that would stand back up turns face up
-  if (iph && screenKey(S) && st.end_face === "back") { st.end_face = "front"; if (/^profile/.test(String(st.pose))) st.pose = "flat"; }
+  // a wallpaper picked for the screen is shown: an iPhone set the seed drew that would stand back up turns face
+  // up. Phones the customer picked keep their backs (the finish they picked: fullad.js phoneView `backs`)
+  if (iph && screenKey(S) && st.end_face === "back" && FULL.phonesUnpicked(base.phones)) { st.end_face = "front"; if (/^profile/.test(String(st.pose))) st.pose = "flat"; }
   return { st, W: F.w, H: F.h };
 }
 
@@ -438,6 +439,10 @@ function screenField() {
   const addOwn = () => { const t = ownThumb(); if (!t) return; let b = row.querySelector('[data-screen="own"]'); if (!b) { b = swatch("own", "Your picture", t); row.insertBefore(b, row.children[1] || up); } else b.style.backgroundImage = `url("${t}")`; sync(); };
   addOwn();
   mw.appleReady.then(list => { (list || []).forEach(a => { if (!row.querySelector(`[data-screen="${a.key}"]`)) row.insertBefore(swatch(a.key, a.name + " (Apple)", typeof assetUrl === "function" ? assetUrl(a.thumb) : a.thumb), up); }); sync(); });
+  // a key from before that is no longer one of Apple's (a later lift renamed it) is dropped for OWN
+  mw.appleReady.then(list => { if (/^ap:/.test(FA.screen) && list.length && !list.some(a => a.key === FA.screen)) use(""); });
+  // a picture of one's own picked last visit arrives from the device's store after the page: draw again then
+  if (FA.screen === "own" && mw.ownReady) mw.ownReady.then(im => { if (im && FA.screen === "own") { addOwn(); live.thumbs = {}; tile(); later(0); } });
   const use = key => { FA.screen = key; keep(); sync(); live.thumbs = {};
     screenReady(lineNow()).then(() => { if (FA.screen === key) { tile(); later(0); } }); };
   row.addEventListener("click", e => { const b = e.target.closest("button[data-screen]"); if (b) use(b.dataset.screen); });

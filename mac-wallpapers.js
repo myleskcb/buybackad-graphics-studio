@@ -471,10 +471,10 @@
   };
   /* and every straight-on storefront picture of an iPad or a Mac (2026-12-05, scripts/measure_screens.mjs,
      assets/screens.json: 113 of them, checked by eye on the script's sheet). These already show Apple's own
-     wallpaper (own): AUTO and OFF leave them as photographed; a wallpaper picked lights them. An iPad's
-     display is rounded at all four corners (all), a Mac's at the top only. */
+     wallpaper (own): AUTO and OFF leave them as photographed; a wallpaper picked lights them. Each carries its
+     top and bottom corner radius (an iPad's alike, a MacBook's bottom corners square) and, an iMac, `white`. */
   const screensReady = (typeof fetch === 'function' ? fetch(url('assets/screens.json')).then(r => r.ok ? r.json() : null) : Promise.resolve(null))
-    .then(d => { Object.entries((d && d.screens) || {}).forEach(([n, s]) => { if (!SCREENS[n]) SCREENS[n] = Object.assign({ own: true, all: /ipad/.test(n) }, s); }); return SCREENS; })
+    .then(d => { Object.entries((d && d.screens) || {}).forEach(([n, s]) => { if (!SCREENS[n]) SCREENS[n] = Object.assign({ own: true }, s); }); return SCREENS; })
     .catch(() => SCREENS);
   const fileOf = src => (String(src || '').split('?')[0].match(/\/cutouts\/([^/]+)\.[a-z0-9]+$/i) || [])[1] || '';
   const screenOf = src => SCREENS[fileOf(src)] || null;
@@ -525,8 +525,19 @@
     const g = c.getContext('2d'); g.drawImage(base, 0, 0, w, h);
     g.save(); g.beginPath();
     if (spec.round || !spec.art){                                       // straight on (a measured storefront display: no art size, maybe no rounding)
-      const [x0, y0] = q[0], x1 = q[1][0], y2 = q[2][1], r = spec.round;
-      if (spec.all){ g.moveTo(x0 + r, y0); g.arcTo(x1, y0, x1, y2, r); g.arcTo(x1, y2, x0, y2, r); g.arcTo(x0, y2, x0, y0, r); g.arcTo(x0, y0, x1, y0, r); g.closePath(); }   // an iPad's display
+      const [x0, y0] = q[0], x1 = q[1][0], y2 = q[2][1], r = spec.round || 0;
+      if (spec.own){
+        /* a measured storefront display (assets/screens.json): its edges to a fraction of a pixel, its top and
+           bottom corners each at their own radius. First the display is laid black a pixel wider than it is,
+           so the edge the art is clipped to blends art with bezel, never with the wallpaper that was there (a
+           ring of the old one showed along the edge, 2026-12-06: "fix the corners"); an iMac's display keeps
+           the dark hairline inside its white bezel, so nothing is laid under it. */
+        const rb = spec.roundBottom == null ? (spec.all ? r : 0) : spec.roundBottom;
+        const path = e => { const a = x0 - e, b = y0 - e, c2 = x1 + e, d2 = y2 + e, rt = r ? r + e : 0, rbb = rb ? rb + e : 0;
+          g.beginPath(); g.moveTo(a + rt, b); g.arcTo(c2, b, c2, d2, rt); g.arcTo(c2, d2, a, d2, rbb); g.arcTo(a, d2, a, b, rbb); g.arcTo(a, b, c2, b, rt); g.closePath(); };
+        if (!spec.white){ path(1); g.fillStyle = '#020203'; g.fill(); }
+        path(0);
+      }
       else { g.moveTo(x0, y2); g.lineTo(x0, y0 + r); g.quadraticCurveTo(x0, y0, x0 + r, y0); g.lineTo(x1 - r, y0); g.quadraticCurveTo(x1, y0, x1, y0 + r); g.lineTo(x1, y2); g.closePath(); }
       g.clip();
       const aw = x1 - x0, ah = y2 - y0, art = artOf(aw, ah); if (!art) return null;
@@ -544,6 +555,11 @@
       const n = spec.notch, x = n.cx - n.w / 2, y = q[0][1] - 1;
       g.fillStyle = '#050506'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + n.w, y); g.lineTo(x + n.w, y + n.h - n.r);
       g.quadraticCurveTo(x + n.w, y + n.h, x + n.w - n.r, y + n.h); g.lineTo(x + n.r, y + n.h); g.quadraticCurveTo(x, y + n.h, x, y + n.h - n.r); g.closePath(); g.fill();
+    }
+    if (spec.island){                                                      // an iPhone's Dynamic Island: a black pill, where its picture has it
+      const s = spec.island; g.fillStyle = '#030304'; g.beginPath();
+      if (g.roundRect) g.roundRect(s.cx - s.w / 2, s.cy - s.h / 2, s.w, s.h, s.h / 2); else g.rect(s.cx - s.w / 2, s.cy - s.h / 2, s.w, s.h);
+      g.fill();
     }
     if (spec.notchUV){                                                     // a notch seen at an angle: its corners through the screen's own map
       const P = homography(q), [u0, u1, vh] = spec.notchUV;
@@ -841,8 +857,11 @@
   buildRow();
   if (ST.key && ST.key !== 'own' && ST.key !== 'off') keyReady(ST.key).then(el => { if (el) schedEzPreview(0); });    // a photograph or an Apple wallpaper chosen last visit
   screensReady.then(() => { try { syncRow(); } catch (e){} });                                          // the iPads and Macs measured since: their cards show the row
-  if (typeof bgList === 'function') bgList().then(all => { const r = (all || []).find(x => x.id === OWN_ID);
-    if (r && typeof r.data === 'string' && /^data:image\//.test(r.data)) useOwn(r.data, false); }).catch(() => {});
+  /* the visitor's own picture from last visit, from the device's store; ownReady says when (the full ad waits on it) */
+  const ownReady = typeof bgList === 'function' ? bgList().then(all => { const r = (all || []).find(x => x.id === OWN_ID);
+    return r && typeof r.data === 'string' && /^data:image\//.test(r.data) ? useOwn(r.data, false) : null; }).catch(() => null) : Promise.resolve(null);
+  /* an Apple wallpaper picked before that is no longer in the list (a later lift renamed it) goes back to AUTO */
+  appleReady.then(list => { if (/^ap:/.test(String(ST.key || '')) && list.length && !appleOf(ST.key)){ ST.key = null; js('pgfx_ez_screen', null); try { syncRow(); schedEzPreview(0); } catch (e){} } });
 
-  window.MAC_WALLPAPERS = Object.assign(api(), { BG_SCREENS, bgScreenOf, useOwn });
+  window.MAC_WALLPAPERS = Object.assign(api(), { BG_SCREENS, bgScreenOf, useOwn, ownReady });
 })();

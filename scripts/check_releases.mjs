@@ -23,8 +23,11 @@ const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const rows = R.releases.slice().sort((a, b) => String(b.released).localeCompare(String(a.released))).map(r => {
   const re = new RegExp(r.match, 'i'), pics = CUTS.filter(f => re.test(f)), real = pics.filter(f => !painted.has(f) && !/^painted-/.test(f));
   const engine = r.phones ? PHONES.filter(p => p.model === r.phones && p.ok !== false) : [];
-  const shown = new Set([...real.map(norm), ...engine.map(p => norm(p.finish))].join('|').split('|'));
-  const missing = (r.finishes || []).filter(f => ![...shown].some(s => s.includes(norm(f))));
+  // a finish is shown when a picture's name holds it as whole words ("blue" is not "sky-blue", "white" not "cloud-white")
+  const names = [...real.map(norm), ...engine.map(p => norm(p.finish))];
+  const MOD = 'sky|mist|cloud|star|deep|space|cosmic|light|dark|soft|night|pearl|radiant|cobalt|alpine|sierra|rose|natural|desert|white|black|blue';
+  const missing = (r.finishes || []).filter(f => { const t = norm(f), whole = new RegExp('(^|-)' + t + '(-|$)'), modified = new RegExp('(^|-)(' + MOD + ')-' + t + '(-|$)');
+    return !names.some(s => whole.test(s) && !modified.test(s)); });
   return { r, pics, real, engine, missing, age: days(r.released) };
 });
 let worst = 0;

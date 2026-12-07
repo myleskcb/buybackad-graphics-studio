@@ -2170,15 +2170,6 @@
     {
      "set": [
       {
-       "file": "photo-gaming-rog-xbox-ally-x",
-       "k": 1
-      }
-     ],
-     "w": 10
-    },
-    {
-     "set": [
-      {
        "file": "photo-gaming-switch2",
        "k": 1
       }

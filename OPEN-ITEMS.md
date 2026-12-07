@@ -5219,6 +5219,18 @@ Rule 192 and §CP: 189 to 191 and §CM to §CO are taken on other branches; renu
 - **The iPhone photos are in the library, not yet in an iPhone ad**: the iPhone line draws its phones
   (motion/phones), so the 16 new iPhone photos reach no ad. Options: a share of iPhone seeds drawn from a photo
   pool; the backs baked into motion/phones (the iPhone Air has no engine phone); model-matched grounds.
+- **The other half of each pair** (2026-12-07): `scripts/split_pairs.mjs` gives a back for 13 iPhone models and
+  a front for 16, an iPad front for all 62; the half a pair hides is not made. A front for the 11s, 12s and the
+  Pros of 13, 17 and 18 would be rebuilt (its hidden side mirrored from the side that shows, its display lit); a
+  back for the 14s, 15s and 16s exists only as the engine's. The five pairs turned in space have no separates.
+  No maker row yet lets a visitor step through models: the separates are in the library, in no ad.
+- **Upscaling** (the owner, 2026-12-06: "we can upscale", "while maintaining original quality and styling?"):
+  the 36 lifted wallpapers are enlarged (rule 192); the device pictures themselves (about 560 px) are not, and
+  are the softer part of an ad now. Asking macOS whether its stills model was there made macOS fetch it
+  (132 MB, `/System/Library/AssetsV2/com_apple_MobileAsset_VideoEffect`), unasked; the owner then said to try
+  it. `--stills` reads that status again, so on a Mac without the model it may fetch it again.
+- **"have the 3d renders"** (the owner, 2026-12-06): not understood: larger renders of the devices to come, or
+  the storefront's small ones enlarged? Asked, unanswered.
 - **Relight**: the store photos are warm and a touch dark; rule 188's pass is per picture, by eye.
 - **The video does not carry the screen yet**: "Make the video of this ad" opens the video maker on the same
   line, words and colours, but its iPads, Macs and lock screens are as they were; the picked wallpaper is the
