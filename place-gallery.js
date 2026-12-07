@@ -167,7 +167,8 @@
     const x = state.list.find((y) => y.id === id), b = $('places-grid').querySelector('.places-tile[data-id="' + id + '"]');
     if (!x || !b || !v) return;
     const before = weakOf(x);
-    if (v.ok && before && !WORDS_ONLY.includes(before)) return;   // far away, or from the air: the words stand
+    // far away: the words stand; from the air: only the photo check's "unmistakable from above" lifts it
+    if (v.ok && before && !WORDS_ONLY.includes(before) && !(before === 'from the air' && v.aerial)) return;
     state.verdict.set(id, v.ok ? '' : (v.reason || 'not recognizable'));
     const why = weakOf(x);
     setWhy(b, why); place(b, why);

@@ -143,7 +143,9 @@ export function scoreParts(o, near = {}, from = {}) {
   if (/highsmith/i.test(text + ' ' + artist)) add(2, 'Highsmith');
   if (ratio >= 1.25) add(1, 'wide');
   else if (ratio < 1) add(-1.5, 'tall');
-  if (AERIAL.test(text) || AERIAL.test(artist)) add(-7, 'aerial');
+  // a view from the air only of a landmark that is unmistakable from above (the owner, 2026-12-07: "minimize
+  // aerial shots if possible unless extremely recognizable"): one that is not a known landmark's own is refused
+  if (AERIAL.test(text) || AERIAL.test(artist)) { if (!why.includes('known landmark')) return null; add(-7, 'aerial'); }
   if (DULL.test(text)) add(-4, 'survey or detail');
   if (PLAIN.test(title.replace(/[-_]/g, ' ')) && !LANDMARK.test(title.replace(/[-_]/g, ' '))) add(-4, 'only water or sky');
   if (PEOPLE.test(desc)) add(-3, 'people (described)');
@@ -162,6 +164,9 @@ const IMAGEINFO = '&prop=imageinfo|categories|coordinates&colimit=max&iiprop=url
 /* how many of the nearest landmarks are also searched on Openverse and Pexels (their rate limits: Pexels 200 an
    hour on a free key) */
 const SOURCE_LANDMARKS = 12;
+/* views from the air one answer may offer (each a known landmark's own, under Not recommended until the photo
+   check calls it unmistakable from above) */
+const MAX_AERIAL = 2;
 const searchUrl = (q, n, tw) => `${COMMONS_API}?action=query&format=json&maxlag=5&generator=search&gsrnamespace=6&gsrlimit=${n}&gsrsearch=${encodeURIComponent(q + ' filetype:bitmap')}${IMAGEINFO}&iiurlwidth=${tw}`;
 
 /** Whether the gallery recommends a photograph, and if not why, in the customer's words (the owner, 2026-12-06:
@@ -257,7 +262,12 @@ export async function findPlacePhotos(place, opts = {}) {
   // a Commons search answers pages; another source's, its items ({ items })
   const ask = (j) => (j.src ? searchSource(j.src, { q: j.q, lat: j.lat, lon: j.lon, radiusKm: j.radiusKm }, env, opts.sourceJson).then((items) => ({ items })) : fetchJson(j.url));
   const seen = new Set(), per = {}, out = [];
-  const take = (s) => { if (out.length >= limit) return; const k = s.subject; if ((per[k] = (per[k] || 0) + 1) > (s.tier === 0 ? perSubject : 1)) return; out.push(s); };
+  const take = (s) => {
+    if (out.length >= limit) return;
+    // two views from the air in an answer at most
+    if (s.why.includes('aerial') && (per['\u0000aerial'] = (per['\u0000aerial'] || 0) + 1) > MAX_AERIAL) return;
+    const k = s.subject; if ((per[k] = (per[k] || 0) + 1) > (s.tier === 0 ? perSubject : 1)) return; out.push(s);
+  };
   for (const jobs of groups) {
     if (out.length >= limit) break;
     const ring = jobs[0].ring;

@@ -29,7 +29,9 @@ const aerial = scorePage(page('Aerial view of Santa Monica Pier.jpg'), { city: '
 const grid = scorePage(page('South-Los-Angeles-Aerial-view-from-north-August-2014.jpg'), { city: 'Los Angeles' });
 ok(pier && pier.why.includes('known landmark') && pier.score >= 8, `a landmark's own photograph scores high (${pier && pier.score})`);
 ok(aerial && aerial.score < pier.score - 6, `the same landmark from the air scores 7 lower (${aerial && aerial.score})`);
-ok(!grid || grid.score <= 0, `a rooftop grid from a plane scores nothing (${grid && grid.score})`);
+ok(grid === null, 'a view from the air that is no known landmark\'s own is refused outright (the owner: "minimize aerial shots")');
+ok(scorePage(page('Aerial view of Long Beach port.jpg'), { city: 'Long Beach' }, { landmark: '"Long Beach skyline"' }) === null, 'and one a landmark\'s search found but that does not name it, too');
+ok(adviseOf({ ...aerial, tier: 0 }).reason === 'from the air', 'a landmark\'s own view from the air is not recommended (the photo check may lift it)');
 ok(scorePage(page('Santa Monica Pier.jpg', { lic: 'CC BY-SA 4.0' }), {}) === null, 'a licence that asks for credit is refused');
 ok(scorePage(page('Santa Monica Pier.jpg', { restr: 'trademarked' }), {}) === null, 'a trademark restriction is refused');
 ok(scorePage(page('Hollywood Sign from Griffith Park.jpg'), {}) === null, 'the Hollywood Sign is refused');
@@ -62,6 +64,15 @@ ok(sunset && day && sunset.score === day.score && sunset.time === 'sunset' && !d
 ok((scorePage(page('Long Beach skyline at night.jpg'), {}) || {}).time === 'night', 'a night skyline is taken and tagged (the picture\'s own brightness decides)');
 const adv = (o) => adviseOf({ why: [], tier: 0, score: 8, ...o });
 ok(adv({}).ok && adv({ why: ['aerial'] }).reason === 'from the air' && adv({ tier: 1 }).reason === 'not a landmark' && adv({ miles: 40 }).reason === '40 mi away' && adv({ score: 5.5 }).reason === 'a weak match', 'not recommended, with its reason in a customer\'s words');
+{
+  const many = await findPlacePhotos({ lat: 34.01, lon: -118.49, city: 'Santa Monica', state: 'CA' }, { limit: 100, perSubject: 5, fetchJson: async (u) => {
+    const q = decodeURIComponent((u.match(/gsrsearch=([^&]+)/) || [, ''])[1]);
+    if (!/Santa Monica Pier/.test(q)) return {};
+    const ps = [1, 2, 3, 4].map((i) => page(`Aerial view of Santa Monica Pier ${i}.jpg`, { id: 900 + i, index: i, desc: 'Santa Monica, California', cats: ['Quality images'] }));
+    return { query: { pages: Object.fromEntries(ps.map((p) => [p.pageid, p])) } };
+  } });
+  ok(many.photos.filter((x) => x.why.includes('aerial')).length === 2, 'an answer offers two views from the air at most');
+}
 ok(subjectOf('File:Santa Monica Pier 3.jpg') === subjectOf('File:Santa Monica Pier (2019).jpg'), 'two photographs of one pier are one subject');
 ok(commonsUrl(pier.thumb).startsWith('https://upload.wikimedia.org/') && !pier.thumb.includes('?'), 'a thumbnail is served from upload.wikimedia.org, without the tracking query');
 ok(/\/1920px-/.test(thumbAt(pier.thumb, 1900)) && /\/lossy-page1-1920px-/.test(thumbAt('https://upload.wikimedia.org/x/a.tif/lossy-page1-500px-a.tif.jpg', 1920)), 'thumbAt asks for a standard width (a TIFF\'s page too)');

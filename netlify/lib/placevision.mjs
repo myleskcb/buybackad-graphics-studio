@@ -24,14 +24,16 @@ For each numbered photograph, decide whether someone who lives there would recog
 Not recognisable, or not fit to stand behind an ad:
 - the place is not the subject: goods on a stall, a vehicle, a boat, aircraft or animal in the foreground or in open water, a person or a crowd (above all one seen from behind or close up);
 - a close-up, a detail, a plaque, a sign or a logo as the subject, or another firm's brand names prominent;
-- an interior; seen from high above (an aerial grid); mostly sky, sea, sand, grass or trees with no landmark;
+- an interior; mostly sky, sea, sand, grass or trees with no landmark;
+- seen from the air (a drone, a plane, a high tower looking down): recognisable only when the landmark is unmistakable from above and fills the view (the Queen Mary from above, a famous pier); a grid of roofs, a port, a freeway or a district from above is not;
 - black and white, blurred, very dark, or a different place than the one it is filed under.
 "reason": when not recognisable, at most five plain words for the shop owner ("a man's back, no landmark", "goods on a stall", "mostly open water"); when recognisable, what it shows in at most five words ("the Queen Mary at dusk").
+"aerial": whether it is seen from the air or from high above, looking down.
 The words given with each photograph are only what it was filed under, and may be wrong: judge the picture.`;
 
 const SCHEMA = {
   type: 'object',
-  properties: { photos: { type: 'array', items: { type: 'object', properties: { n: { type: 'integer' }, recognizable: { type: 'boolean' }, reason: { type: 'string' } }, required: ['n', 'recognizable', 'reason'], additionalProperties: false } } },
+  properties: { photos: { type: 'array', items: { type: 'object', properties: { n: { type: 'integer' }, recognizable: { type: 'boolean' }, aerial: { type: 'boolean' }, reason: { type: 'string' } }, required: ['n', 'recognizable', 'aerial', 'reason'], additionalProperties: false } } },
   required: ['photos'],
   additionalProperties: false,
 };
@@ -81,7 +83,7 @@ export async function judgeBatch(env, items, client) {
   const out = {};
   for (const v of Array.isArray(list) ? list : []) {
     const x = items[(v && v.n) - 1]; if (!x) continue;
-    out[x.id] = { ok: !!v.recognizable, reason: clean(v.reason, 60) };
+    out[x.id] = { ok: !!v.recognizable, aerial: !!v.aerial, reason: clean(v.reason, 60) };
   }
   return out;
 }

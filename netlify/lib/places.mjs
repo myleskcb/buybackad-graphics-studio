@@ -160,7 +160,7 @@ export async function placePhotosRoute(req, url, p, env, deps) {
     const verdicts = {}, todo = [];
     for (const id of ids) {
       const v = await store.get('v:' + id, { type: 'json' }).catch(() => null);
-      if (v && typeof v.ok === 'boolean') verdicts[id] = { ok: v.ok, reason: v.reason || '' }; else todo.push(id);
+      if (v && typeof v.ok === 'boolean') verdicts[id] = { ok: v.ok, aerial: !!v.aerial, reason: v.reason || '' }; else todo.push(id);
     }
     if (!todo.length) return reply({ verdicts });
     if (!visionOn(env) && !deps.vision) return reply({ verdicts, off: true });

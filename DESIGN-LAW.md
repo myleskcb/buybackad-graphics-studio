@@ -7939,3 +7939,11 @@ to say *this shop is yours, here*; one the viewer cannot name says nothing.
   says whether someone who lives there would know the place at a glance; one turned down, or one the words
   already mark (from the air, people in it, far away, not a landmark), stands under "Not recommended" with its
   reason, unticked, still the customer's to take.
+- **Views from the air, only when unmistakable** (2026-12-07; the owner: "minimize aerial shots if possible
+  unless extremely recognizable"). A search refuses a view from the air that is not a known landmark's own
+  photograph, offers two at most in an answer, and the gallery puts those under Not recommended ("from the
+  air") unless the photo check says the landmark is unmistakable from above and fills the view. The photo
+  check also names the views from the air the words did not. The library keeps two: the Griffith Observatory
+  and the Lincoln Memorial from above. Out: the Santa Monica Pier from the air (the pier small in it), two looks
+  down from Reunion Tower, Atlanta's stadium district, the Mall from the Monument, Boston's roofs, Riverside's
+  grid from Mount Rubidoux, a hilltop sprawl of San Francisco, Seattle's streets from above.
