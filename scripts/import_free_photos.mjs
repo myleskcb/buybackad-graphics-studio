@@ -18,9 +18,19 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync } from
 const ROOT = new URL('../', import.meta.url).pathname, DIR = 'assets/bg-free/';
 const SPEC = ROOT + 'spec/full-grounds.json', TAGS = ROOT + 'spec/ground-tags.json';
 const spec = JSON.parse(readFileSync(SPEC, 'utf8')), tags = JSON.parse(readFileSync(TAGS, 'utf8'));
-const POOLS_OF = { roads: ['cars'], gaming: ['gaming'], coins: ['coins', 'silver'], collect: ['pokemon', 'sports'], gold: ['gold'] };
+const POOLS_OF = { roads: ['cars'], gaming: ['gaming'], coins: ['coins', 'silver'], collect: ['pokemon', 'sports'], gold: ['gold'],
+  // 2026-12-07: empty fields and courts behind the sports cards; clean tables and walls behind the lines with the fewest photographs
+  sports: ['sports'], surfaces: ['computers', 'strips', 'pokemon', 'sports', 'gaming'] };
 // a photograph of goods stands only behind an ad for those goods (fullad.js groundFits: never a coin behind gold jewellery)
 const GOODS = { coins: { shows: 'product', subject: 'coins' }, gold: { shows: 'product', subject: 'gold' } };
+/* A car group (spec/free-photo-queries.json, g.car: make, model, and for a classic the cut-outs it may stand behind):
+   its photographs are that car, so they stand only behind an ad for the same make and model (fullad.js groundFits),
+   in the cars pool (2026-12-07). */
+const CARS = Object.fromEntries(JSON.parse(readFileSync(ROOT + 'spec/free-photo-queries.json', 'utf8')).groups.filter(g => g.car).map(g => [g.cat, g.car]));
+for (const [k, c] of Object.entries(CARS)) {
+  POOLS_OF[k] = ['cars'];
+  GOODS[k] = { shows: 'product', subject: 'car', make: c.make, model: c.model, ...(c.cuts ? { cuts: c.cuts } : {}), ...(c.vehicle ? { vehicle: c.vehicle } : {}), ...(c.note ? { note: c.note } : {}) };
+}
 const save = () => { writeFileSync(SPEC, JSON.stringify(spec, null, 2) + '\n'); writeFileSync(TAGS, JSON.stringify(tags, null, 1) + '\n'); };
 
 if (process.argv.includes('--prune')) {

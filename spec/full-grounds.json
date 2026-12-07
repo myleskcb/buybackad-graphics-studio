@@ -176,7 +176,12 @@
       "assets/bg-free/roads-26.jpg",
       "assets/bg-free/roads-27.jpg",
       "assets/bg-free/roads-28.jpg",
-      "assets/bg-web/cars-bmw-key-2.jpg"
+      "assets/bg-web/cars-bmw-key-2.jpg",
+      "assets/bg-web/colours-jeep-wrangler-red-1.jpg",
+      "assets/bg-web/popular-bmw-m3-competition-g80-1.jpg",
+      "assets/bg-web/popular-honda-civic-type-r-fl5-1.jpg",
+      "assets/bg-web/popular2-dodge-challenger-1.jpg",
+      "assets/bg-web/popular2-lamborghini-aventador-2.jpg"
     ],
     "strips": [
       "assets/bg-web/strips-blood-glucose-test-strips-2.jpg",
@@ -2868,6 +2873,24 @@
       "hue": null,
       "C": 0,
       "share": 0
+    },
+    "assets/bg-web/popular-bmw-m3-competition-g80-1.jpg": {
+      "w": 1920,
+      "h": 916,
+      "L": 0.218,
+      "dark": 0.139,
+      "hue": null,
+      "C": 0,
+      "share": 0.05
+    },
+    "assets/bg-web/popular-honda-civic-type-r-fl5-1.jpg": {
+      "w": 1920,
+      "h": 1171,
+      "L": 0.311,
+      "dark": 0.235,
+      "hue": null,
+      "C": 0,
+      "share": 0.01
     }
   },
   "gradients": [

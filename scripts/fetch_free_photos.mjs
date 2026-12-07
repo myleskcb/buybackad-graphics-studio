@@ -63,7 +63,9 @@ for (const g of spec.groups) {
   const perQuery = Math.max(2, Math.ceil(g.want / g.queries.length) + 1);
   for (const q of [...g.queries, ...(g.more || [])]) {
     if (have >= g.want) break;
-    const url = `${API}?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=50&gsrsearch=${encodeURIComponent(q + ' filetype:bitmap')}` +
+    /* a group's own search words after each query (g.suffix): a car group asks Commons for its public-domain and
+       CC0 files only (structured data), since nearly every car photograph there is CC BY-SA (2026-12-07) */
+    const url = `${API}?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=50&gsrsearch=${encodeURIComponent(q + ' filetype:bitmap' + (g.suffix ? ' ' + g.suffix : ''))}` +
       `&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=1920`;
     let data; try { data = await getJSON(url); } catch (e) { console.warn('search failed:', q, e.message); continue; }
     const pages = Object.values((data.query && data.query.pages) || {}).sort((a, b) => (a.index || 0) - (b.index || 0));
@@ -79,11 +81,20 @@ for (const g of spec.groups) {
       const ratio = ii.width / ii.height; if (ratio < .62 || ratio > 2.4) continue;
       if (NOT.test(title) || NOT.test(desc)) continue;
       if (y && y < 1990) continue;
-      if (/\b1[89]\d\d\b/.test(title) && !/\b(19[9]\d|20\d\d)\b/.test(title)) continue;
+      // a year in the title is an old photograph's, except a car's: "1967 Ford Mustang" is the car's year
+      if (!g.car && /\b1[89]\d\d\b/.test(title) && !/\b(19[9]\d|20\d\d)\b/.test(title)) continue;
       const n = out.filter(c => c.group === name).length + 1, file = `${name}-${n}.jpg`, raw = `${OUT}/.raw-${n}-${name}`;
       await sleep(400);
-      if (!(await getFile(ii.thumburl || ii.url, raw))) { console.warn('download failed:', title); continue; }
-      try { execFileSync('/usr/bin/sips', ['-s', 'format', 'jpeg', '-s', 'formatOptions', '64', '-Z', '1920', raw, '--out', `${OUT}/${file}`], { stdio: 'ignore' }); }
+      /* the 1920 thumbnail, from its own host (thumb.wikimedia.org since late 2026) or upload.wikimedia.org's
+         thumb path, else the original (re-encoded to 1920 below): a network that reaches one host may not reach
+         another (2026-12-07) */
+      const urls = [ii.thumburl, ii.thumburl && ii.thumburl.replace('//thumb.wikimedia.org/', '//upload.wikimedia.org/'), ii.url].filter((u, i, a) => u && a.indexOf(u) === i);
+      let got = false;
+      for (const u of urls) { try { if (await getFile(u, raw, u === ii.url ? 4 : 1)) { got = true; break; } } catch (e) {} }
+      if (!got) { console.warn('download failed:', title); continue; }
+      // sips on a Mac; elsewhere ImageMagick, to the same JPEG 64 at 1920 pixels at most (2026-12-07)
+      try { if (existsSync('/usr/bin/sips')) execFileSync('/usr/bin/sips', ['-s', 'format', 'jpeg', '-s', 'formatOptions', '64', '-Z', '1920', raw, '--out', `${OUT}/${file}`], { stdio: 'ignore' });
+            else execFileSync('convert', [raw + '[0]', '-auto-orient', '-resize', '1920x1920>', '-quality', '64', '-strip', `${OUT}/${file}`], { stdio: 'ignore' }); }
       catch (e) { console.warn('re-encode failed:', title); try { unlinkSync(raw); } catch (_) {} continue; }
       unlinkSync(raw);
       const kb = Math.round(statSync(`${OUT}/${file}`).size / 1024);
