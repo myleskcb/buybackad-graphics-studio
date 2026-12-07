@@ -7947,3 +7947,7 @@ to say *this shop is yours, here*; one the viewer cannot name says nothing.
   and the Lincoln Memorial from above. Out: the Santa Monica Pier from the air (the pier small in it), two looks
   down from Reunion Tower, Atlanta's stadium district, the Mall from the Monument, Boston's roofs, Riverside's
   grid from Mount Rubidoux, a hilltop sprawl of San Francisco, Seattle's streets from above.
+- **The owner's own read of the nine** (2026-12-07, "ok nvm to 3 4 5 7 8"): back in the library, the Santa
+  Monica Pier from the air, Atlanta's stadium district (the Georgia Dome, since pulled down, no marks on it),
+  the Mall from the Monument and Seattle from above; out stay the San Francisco hilltop, the two from Reunion
+  Tower, Boston's roofs and Riverside's grid. A view from above people know stays; a grid nobody can name goes.
