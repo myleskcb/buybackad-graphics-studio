@@ -47,7 +47,9 @@ Multipart: `file`, `family, target, angle, tone, headline, models` (JSON),
 `source_ref`, `graphic`. The `graphic` tag file is `{v:1, category, template,
 texts:[{role,text}], products:[slug]}` (`graphicFor`), read only by iPLA's
 `buy_ad_graphic.clean`, which decides what the picture shows and refuses a
-picture of something the shop does not buy. iPLA's limits: 8 MB, a 4,096 px
+picture of something the shop does not buy. A background photograph is never named in it: the
+editor keeps it in `backgroundImage`, outside `objects`, and Easy Mode reads cut-out layers only
+(a Tacoma or a skyline behind the phones is not goods; test added 2026-12-07). iPLA's limits: 8 MB, a 4,096 px
 edge, 8 megapixels, 60 an hour and 300 a day per token, a 60 MB library unless
 its media host holds the files. Answers 200 `{photo, duplicate}`, 401, 413, 429,
 503, 507. Pictures land unselected on `/ads`.

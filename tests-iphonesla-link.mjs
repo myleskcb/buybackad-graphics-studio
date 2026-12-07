@@ -347,6 +347,21 @@ test('an Advanced export reads the canvas: text objects, images inside groups, a
   assert.deepEqual(plain(g.products), ['game-console-pair'], 'a pasted data image names no product');
 });
 
+test('a background photograph is never told to iPhones LA as goods the picture shows (2026-12-07)', async () => {
+  // the editor keeps a background photo in canvas.backgroundImage, outside json.objects: a car or a skyline
+  // behind the phones must not reach buy_ad_graphic.clean as a product the shop is said to buy
+  const s = studio({ local: linked(), templates: [CONSOLE_TPL] });
+  await settle();
+  const g = s.ctx.iplaLink.graphicFor({ kind: 'adv', tplId: 'sc-console', json: {
+    backgroundImage: { type: 'image', src: 'https://studio.example/assets/bg-free/auto-toyota-tacoma-1.jpg' },
+    objects: [
+      { type: 'i-text', pgRole: 'headline', text: 'WE BUY IPHONES' },
+      { type: 'image', pgRole: 'photo', src: 'https://studio.example/assets/cutouts/iphone-17-pro-back-orange.webp' },
+    ] } });
+  assert.deepEqual(plain(g.products), ['iphone-17-pro-back-orange']);
+  assert.ok(!JSON.stringify(plain(g)).includes('tacoma'), 'the background names nothing');
+});
+
 test('the tag file rides on the upload as JSON and is capped', async () => {
   const many = { id: 'many', name: 'Many', cat: 'phones', layers: Array.from({ length: 40 }, (_, i) => ({ kind: 'text', name: 'L' + i, role: 'info', text: 'LINE ' + i + ' ' + 'x'.repeat(400) })) };
   const s = studio({ local: linked(), templates: [many], respond: url => (url === IMAGES ? { status: 200, body: { photo: { id: 1 } } } : { status: 200, body: {} }) });
