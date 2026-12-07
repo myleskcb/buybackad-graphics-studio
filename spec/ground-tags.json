@@ -2077,6 +2077,86 @@
   "assets/bg-free/geo-orlando-21.jpg": {
    "shows": "scene",
    "where": "orlando"
+  },
+  "assets/bg-free/geo-long-beach-1.jpg": {
+   "shows": "scene",
+   "where": "long-beach"
+  },
+  "assets/bg-free/geo-long-beach-2.jpg": {
+   "shows": "scene",
+   "where": "long-beach"
+  },
+  "assets/bg-free/geo-long-beach-3.jpg": {
+   "shows": "scene",
+   "where": "long-beach"
+  },
+  "assets/bg-free/geo-long-beach-4.jpg": {
+   "shows": "scene",
+   "where": "long-beach"
+  },
+  "assets/bg-free/geo-long-beach-5.jpg": {
+   "shows": "scene",
+   "where": "long-beach"
+  },
+  "assets/bg-free/geo-orange-county-3.jpg": {
+   "shows": "scene",
+   "where": "orange-county"
+  },
+  "assets/bg-free/geo-orange-county-4.jpg": {
+   "shows": "scene",
+   "where": "orange-county"
+  },
+  "assets/bg-free/geo-orange-county-6.jpg": {
+   "shows": "scene",
+   "where": "orange-county"
+  },
+  "assets/bg-free/geo-new-york-21.jpg": {
+   "shows": "scene",
+   "where": "new-york"
+  },
+  "assets/bg-free/geo-new-york-23.jpg": {
+   "shows": "scene",
+   "where": "new-york"
+  },
+  "assets/bg-free/geo-chicago-19.jpg": {
+   "shows": "scene",
+   "where": "chicago"
+  },
+  "assets/bg-free/geo-houston-17.jpg": {
+   "shows": "scene",
+   "where": "houston"
+  },
+  "assets/bg-free/geo-atlanta-19.jpg": {
+   "shows": "scene",
+   "where": "atlanta"
+  },
+  "assets/bg-free/geo-washington-19.jpg": {
+   "shows": "scene",
+   "where": "washington"
+  },
+  "assets/bg-free/geo-philadelphia-22.jpg": {
+   "shows": "scene",
+   "where": "philadelphia"
+  },
+  "assets/bg-free/geo-phoenix-21.jpg": {
+   "shows": "scene",
+   "where": "phoenix"
+  },
+  "assets/bg-free/geo-inland-empire-15.jpg": {
+   "shows": "scene",
+   "where": "inland-empire"
+  },
+  "assets/bg-free/geo-inland-empire-19.jpg": {
+   "shows": "scene",
+   "where": "inland-empire"
+  },
+  "assets/bg-free/geo-san-francisco-21.jpg": {
+   "shows": "scene",
+   "where": "san-francisco"
+  },
+  "assets/bg-free/geo-san-diego-11.jpg": {
+   "shows": "scene",
+   "where": "san-diego"
   }
  }
 }
