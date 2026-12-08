@@ -38,7 +38,9 @@ export const CLIPS = {
     scene: { moment: 1.33, light: "#8fdcff", sfx: "data", kit: { text_in: ["mask_words", "rise_mask"], phone_idle: ["pulse", "breathe"], sound_kit: ["deep_house", "minimal", "future_bass"], hit: ["bass_drop", "impact"], number_sfx: ["ticks", "tick_boom"], sting: ["chime_logo"] } } },
   clip_city_gold: { label: "City at golden hour", L: .306, hue: 62, C: .105, w: 768, shows: "scene", where: "los-angeles",   // drawn, no landmark, but palm-lined: it reads as Los Angeles
     scene: { moment: null, light: "#ffd9a0", sfx: "air", kit: { text_in: ["rise_mask", "slide"], phone_idle: ["float", "breathe"], sound_kit: ["cinematic", "uplift", "rnb"], hit: ["swell", "cymbal"], number_sfx: ["chime_strings"], sting: ["chime_strings"] } } },
-  clip_city_aerial: { label: "Los Angeles from the air", L: .297, hue: 247, C: .153, w: 1080, shows: "scene", where: "los-angeles",   // assets/bg-free/geo-los-angeles-6.jpg, on Pro
+  // assets/bg-free/geo-los-angeles-6.jpg, on Pro. By hand only since 2026-12-06 (DESIGN-LAW 189: a grid of roofs from a
+  // plane tells nobody which city it is; that photograph left the places, and a seed no longer draws its clip)
+  clip_city_aerial: { label: "Los Angeles from the air", L: .297, hue: 247, C: .153, w: 1080, shows: "scene", where: "los-angeles", byHand: true,
     scene: { moment: 1.79, light: "#ffffff", sfx: "wind", kit: { text_in: ["mask_words", "slide"], phone_idle: ["float"], sound_kit: ["trailer", "epic", "cinematic"], hit: ["braam", "swell"], number_sfx: ["whoosh_boom", "chime_brass"], sting: ["chime_brass"] } } },
   clip_gold_bars: { label: "Gold bars", L: .492, hue: 80, C: .104, w: 768, shows: "product", lines: ["gold"],   // assets/bg-free/gold-6.jpg
     scene: { moment: .79, light: "#ffe08a", sfx: "flare", kit: { text_in: ["slam", "word_pop"], phone_idle: ["breathe"], sound_kit: ["trailer", "hiphop", "epic"], hit: ["riser", "braam"], number_sfx: ["chime_piano", "whoosh_boom"], sting: ["chime_brass"] } } },

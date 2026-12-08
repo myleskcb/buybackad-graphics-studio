@@ -77,6 +77,7 @@ ok(lb(draws.zip).length > 0, `a Long Beach ZIP (90803) draws them too (${JSON.st
 ok(!lb(draws.pasadena).length && !lb(draws.ny).length, `elsewhere in Los Angeles (Pasadena) and in Brooklyn, no Long Beach clip (${JSON.stringify(draws.pasadena.clips)})`);
 ok(!draws.la.clips.clip_gold_bars && !draws.ny.clips.clip_gold_bars, `the gold bars never behind an iPhone ad (a gold ad drew ${JSON.stringify(draws.gold.clips)})`);
 ok(![draws.la, draws.ny, draws.gold].some(g => g.clips.clip_phone_light), 'the phone is never drawn by a seed (by hand only)');
+ok(![draws.la, draws.ny, draws.gold].some(g => g.clips.clip_city_aerial), 'Los Angeles from the air is never drawn by a seed (by hand only: rule 189)');
 ok(![draws.la, draws.ny, draws.gold].some(g => g.darkWords), 'a seed draws a clip only under light words');
 ok(!Object.keys(draws.still.clips).length, 'without opts.moving (a still made anywhere but the video maker) no seed draws a clip');
 ok(draws.sameOtherwise.same === draws.sameOtherwise.n, `every other seed draws the ground and colours it drew before (${draws.sameOtherwise.same} of ${draws.sameOtherwise.n})`);
