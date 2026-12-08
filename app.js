@@ -6579,6 +6579,7 @@ function loadQrLib(){
   if (_qrLoad) return _qrLoad;
   _qrLoad = new Promise((res, rej) => {
     const urls = [
+      '/vendor/qrcode-generator-1.4.4.js',   // ours first: ad blockers and office networks stop CDNs
       'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js',
       'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js',
       'https://unpkg.com/qrcode-generator@1.4.4/qrcode.js',
@@ -10720,7 +10721,7 @@ async function exportCategoryPack(){
   try {
     if (!window.JSZip) await new Promise((res, rej) => {
       const s = document.createElement('script');
-      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+      s.src = '/vendor/jszip-3.10.1.min.js';
       s.onload = res; s.onerror = () => rej(new Error('could not load the zip library'));
       document.head.appendChild(s);
     });
