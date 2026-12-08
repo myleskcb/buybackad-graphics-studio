@@ -796,7 +796,12 @@ function buildPanel() {
     pushHistory();
     const keep = state.style.lang_mode, lk = new Set([...state.locked, ...WORD_KEYS, "cta", "urgent", "stamp_text", "burst_text", "ticker_items"]);
     lk.delete(key);
-    state.style = { ...applyCopy({ ...state.style, lang_mode: state.style.lang || "en" }, (Math.random() * 1e9) | 0, lk, true), lang_mode: keep };
+    // "Another" means another: a draw that lands on the line already there is drawn again (up to 12 tries;
+    // a line with one wording in its language keeps it)
+    const was = String(state.style[key] || "").toUpperCase(), base = { ...state.style, lang_mode: state.style.lang || "en" };
+    let next = null;
+    for (let i = 0; i < 12; i++) { next = applyCopy(base, (Math.random() * 1e9) | 0, lk, true); if (String(next[key] || "").toUpperCase() !== was) break; }
+    state.style = { ...next, lang_mode: keep };
     state.locked.add(key); save(); syncWords(); rebuild();
   };
   $("new-hook").addEventListener("click", () => anotherLine("hook_text"));
