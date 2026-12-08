@@ -565,20 +565,20 @@
     "assets/bg-offer/pokemon-slabs-display-1.jpg": {
       "w": 1080,
       "h": 1080,
-      "L": 0.344,
-      "dark": 0.063,
+      "L": 0.411,
+      "dark": 0.032,
       "hue": null,
       "C": 0,
-      "share": 0.06
+      "share": 0.09
     },
     "assets/bg-offer/pokemon-slabs-display-2.jpg": {
       "w": 1080,
       "h": 1080,
-      "L": 0.397,
-      "dark": 0.172,
+      "L": 0.429,
+      "dark": 0.063,
       "hue": null,
       "C": 0,
-      "share": 0.1
+      "share": 0.07
     },
     "assets/bg-offer/rooms-desk-setup-1.jpg": {
       "w": 1080,
@@ -934,20 +934,20 @@
     "assets/bg-web/pokemon-slabs-display-1.jpg": {
       "w": 1920,
       "h": 1280,
-      "L": 0.301,
-      "dark": 0.113,
+      "L": 0.354,
+      "dark": 0.084,
       "hue": null,
       "C": 0,
-      "share": 0.04
+      "share": 0.06
     },
     "assets/bg-web/pokemon-slabs-display-2.jpg": {
       "w": 1920,
       "h": 1280,
-      "L": 0.386,
-      "dark": 0.173,
+      "L": 0.404,
+      "dark": 0.067,
       "hue": null,
       "C": 0,
-      "share": 0.07
+      "share": 0.05
     },
     "assets/bg-web/popular2-dodge-challenger-1.jpg": {
       "w": 1920,
@@ -2775,6 +2775,222 @@
       "hue": null,
       "C": 0,
       "share": 0
+    },
+    "assets/landmarks/anaheim--artic-station.jpg": {
+      "w": 2000,
+      "h": 1500,
+      "L": 0.288,
+      "dark": 0.134,
+      "hue": null,
+      "C": 0,
+      "share": 0.01
+    },
+    "assets/landmarks/burbank--valley-dusk.jpg": {
+      "w": 2000,
+      "h": 1333,
+      "L": 0.447,
+      "dark": 0.285,
+      "hue": null,
+      "C": 0,
+      "share": 0
+    },
+    "assets/landmarks/carlsbad--coast.jpg": {
+      "w": 2000,
+      "h": 1194,
+      "L": 0.269,
+      "dark": 0.003,
+      "hue": null,
+      "C": 0,
+      "share": 0.14
+    },
+    "assets/landmarks/carson--sports-park.jpg": {
+      "w": 2000,
+      "h": 1125,
+      "L": 0.244,
+      "dark": 0.064,
+      "hue": null,
+      "C": 0,
+      "share": 0.06
+    },
+    "assets/landmarks/garden-grove--christ-cathedral.jpg": {
+      "w": 2000,
+      "h": 1333,
+      "L": 0.183,
+      "dark": 0.032,
+      "hue": 254,
+      "C": 0.113,
+      "share": 0.41
+    },
+    "assets/landmarks/irvine--fountain.jpg": {
+      "w": 2000,
+      "h": 1333,
+      "L": 0.229,
+      "dark": 0.27,
+      "hue": null,
+      "C": 0,
+      "share": 0.09
+    },
+    "assets/landmarks/irvine--palms.jpg": {
+      "w": 2000,
+      "h": 1346,
+      "L": 0.238,
+      "dark": 0.096,
+      "hue": null,
+      "C": 0,
+      "share": 0
+    },
+    "assets/landmarks/long-beach--downtown-palms.jpg": {
+      "w": 2000,
+      "h": 1500,
+      "L": 0.268,
+      "dark": 0.2,
+      "hue": null,
+      "C": 0,
+      "share": 0.09
+    },
+    "assets/landmarks/long-beach--lions-lighthouse.jpg": {
+      "w": 1500,
+      "h": 2000,
+      "L": 0.164,
+      "dark": 0.019,
+      "hue": 248,
+      "C": 0.13,
+      "share": 0.7
+    },
+    "assets/landmarks/long-beach--queen-mary-1.jpg": {
+      "w": 2000,
+      "h": 1500,
+      "L": 0.302,
+      "dark": 0.047,
+      "hue": null,
+      "C": 0,
+      "share": 0
+    },
+    "assets/landmarks/long-beach--queen-mary-2.jpg": {
+      "w": 2000,
+      "h": 1500,
+      "L": 0.306,
+      "dark": 0.037,
+      "hue": 248,
+      "C": 0.113,
+      "share": 0.76
+    },
+    "assets/landmarks/long-beach--rainbow-harbor.jpg": {
+      "w": 2000,
+      "h": 1500,
+      "L": 0.235,
+      "dark": 0.047,
+      "hue": 255,
+      "C": 0.144,
+      "share": 0.53
+    },
+    "assets/landmarks/los-angeles--venice-beach.jpg": {
+      "w": 2000,
+      "h": 776,
+      "L": 0.249,
+      "dark": 0.003,
+      "hue": 250,
+      "C": 0.137,
+      "share": 0.43
+    },
+    "assets/landmarks/moreno-valley--city-hall.jpg": {
+      "w": 2000,
+      "h": 1500,
+      "L": 0.2,
+      "dark": 0.076,
+      "hue": null,
+      "C": 0,
+      "share": 0.04
+    },
+    "assets/landmarks/newport-beach--pier-sunset-1.jpg": {
+      "w": 2000,
+      "h": 1499,
+      "L": 0.304,
+      "dark": 0.238,
+      "hue": null,
+      "C": 0,
+      "share": 0.01
+    },
+    "assets/landmarks/newport-beach--pier-sunset-2.jpg": {
+      "w": 2000,
+      "h": 1333,
+      "L": 0.201,
+      "dark": 0.332,
+      "hue": 264,
+      "C": 0.098,
+      "share": 0.26
+    },
+    "assets/landmarks/oceanside--pier-sunset.jpg": {
+      "w": 2000,
+      "h": 1500,
+      "L": 0.189,
+      "dark": 0.222,
+      "hue": null,
+      "C": 0,
+      "share": 0.12
+    },
+    "assets/landmarks/pasadena--city-hall.jpg": {
+      "w": 2000,
+      "h": 1500,
+      "L": 0.187,
+      "dark": 0.111,
+      "hue": null,
+      "C": 0,
+      "share": 0
+    },
+    "assets/landmarks/pasadena--colorado-street-bridge.jpg": {
+      "w": 2000,
+      "h": 1392,
+      "L": 0.27,
+      "dark": 0.16,
+      "hue": 259,
+      "C": 0.127,
+      "share": 0.34
+    },
+    "assets/landmarks/riverside--mission-inn.jpg": {
+      "w": 2000,
+      "h": 1500,
+      "L": 0.235,
+      "dark": 0.248,
+      "hue": null,
+      "C": 0,
+      "share": 0.05
+    },
+    "assets/landmarks/riverside--mount-rubidoux.jpg": {
+      "w": 2000,
+      "h": 1452,
+      "L": 0.24,
+      "dark": 0.042,
+      "hue": 262,
+      "C": 0.088,
+      "share": 0.18
+    },
+    "assets/landmarks/santa-monica--pier-aerial.jpg": {
+      "w": 2000,
+      "h": 884,
+      "L": 0.282,
+      "dark": 0.079,
+      "hue": null,
+      "C": 0,
+      "share": 0
+    },
+    "assets/landmarks/south-gate--city-hall.jpg": {
+      "w": 2000,
+      "h": 1333,
+      "L": 0.31,
+      "dark": 0.162,
+      "hue": null,
+      "C": 0,
+      "share": 0.1
+    },
+    "assets/landmarks/torrance--torrance-beach.jpg": {
+      "w": 2000,
+      "h": 1126,
+      "L": 0.458,
+      "dark": 0.014,
+      "hue": null,
+      "C": 0,
+      "share": 0.09
     }
   },
   "gradients": [
@@ -2980,6 +3196,64 @@
     "cars": [
       "pat_road",
       "pat_tread"
+    ]
+  },
+  "towns": {
+    "anaheim": [
+      "assets/landmarks/anaheim--artic-station.jpg"
+    ],
+    "burbank": [
+      "assets/landmarks/burbank--valley-dusk.jpg"
+    ],
+    "carlsbad": [
+      "assets/landmarks/carlsbad--coast.jpg"
+    ],
+    "carson": [
+      "assets/landmarks/carson--sports-park.jpg"
+    ],
+    "garden-grove": [
+      "assets/landmarks/garden-grove--christ-cathedral.jpg"
+    ],
+    "irvine": [
+      "assets/landmarks/irvine--fountain.jpg",
+      "assets/landmarks/irvine--palms.jpg"
+    ],
+    "long-beach": [
+      "assets/landmarks/long-beach--downtown-palms.jpg",
+      "assets/landmarks/long-beach--lions-lighthouse.jpg",
+      "assets/landmarks/long-beach--queen-mary-1.jpg",
+      "assets/landmarks/long-beach--queen-mary-2.jpg",
+      "assets/landmarks/long-beach--rainbow-harbor.jpg"
+    ],
+    "los-angeles": [
+      "assets/landmarks/los-angeles--venice-beach.jpg"
+    ],
+    "moreno-valley": [
+      "assets/landmarks/moreno-valley--city-hall.jpg"
+    ],
+    "newport-beach": [
+      "assets/landmarks/newport-beach--pier-sunset-1.jpg",
+      "assets/landmarks/newport-beach--pier-sunset-2.jpg"
+    ],
+    "oceanside": [
+      "assets/landmarks/oceanside--pier-sunset.jpg"
+    ],
+    "pasadena": [
+      "assets/landmarks/pasadena--city-hall.jpg",
+      "assets/landmarks/pasadena--colorado-street-bridge.jpg"
+    ],
+    "riverside": [
+      "assets/landmarks/riverside--mission-inn.jpg",
+      "assets/landmarks/riverside--mount-rubidoux.jpg"
+    ],
+    "santa-monica": [
+      "assets/landmarks/santa-monica--pier-aerial.jpg"
+    ],
+    "south-gate": [
+      "assets/landmarks/south-gate--city-hall.jpg"
+    ],
+    "torrance": [
+      "assets/landmarks/torrance--torrance-beach.jpg"
     ]
   }
 }

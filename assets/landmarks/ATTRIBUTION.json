@@ -6,7 +6,9 @@
   "license": "CC0",
   "artist": "Andrek02",
   "page": "https://commons.wikimedia.org/wiki/File%3ARainbow_Harbor_in_Long_Beach.jpg",
-  "source": "Wikimedia Commons"
+  "source": "Wikimedia Commons",
+  "width": 2000,
+  "height": 1500
  },
  {
   "file": "long-beach--queen-mary-1.jpg",
@@ -15,7 +17,9 @@
   "license": "Public domain",
   "artist": "E090 at English Wikipedia",
   "page": "https://commons.wikimedia.org/wiki/File%3ARMS_Queen_Mary_Long_Beach.jpg",
-  "source": "Wikimedia Commons"
+  "source": "Wikimedia Commons",
+  "width": 2000,
+  "height": 1500
  },
  {
   "file": "long-beach--queen-mary-2.jpg",
@@ -24,7 +28,9 @@
   "license": "CC0",
   "artist": "Andrek02",
   "page": "https://commons.wikimedia.org/wiki/File%3ARMS_Queen_Mary_in_Long_Beach.jpg",
-  "source": "Wikimedia Commons"
+  "source": "Wikimedia Commons",
+  "width": 2000,
+  "height": 1500
  },
  {
   "file": "long-beach--downtown-palms.jpg",
@@ -33,7 +39,9 @@
   "license": "Public domain",
   "artist": "MatthewAndrew at English Wikipedia",
   "page": "https://commons.wikimedia.org/wiki/File%3ASkylineofLongbeach.jpg",
-  "source": "Wikimedia Commons"
+  "source": "Wikimedia Commons",
+  "width": 2000,
+  "height": 1500
  },
  {
   "file": "carson--sports-park.jpg",
@@ -42,7 +50,9 @@
   "license": "CC0",
   "artist": "TortelliniAlfredo",
   "page": "https://commons.wikimedia.org/wiki/File%3ADHSP29MAY2021.png",
-  "source": "Wikimedia Commons"
+  "source": "Wikimedia Commons",
+  "width": 2000,
+  "height": 1125
  },
  {
   "file": "torrance--torrance-beach.jpg",
@@ -51,7 +61,9 @@
   "license": "Public domain",
   "artist": "Cardinalngold at English Wikipedia",
   "page": "https://commons.wikimedia.org/wiki/File%3ATorranceca.jpg",
-  "source": "Wikimedia Commons"
+  "source": "Wikimedia Commons",
+  "width": 2000,
+  "height": 1126
  },
  {
   "file": "south-gate--city-hall.jpg",
@@ -60,25 +72,9 @@
   "license": "CC0",
   "artist": "Thomson200",
   "page": "https://commons.wikimedia.org/wiki/File%3ASouth_Gate%2C_California_City_Hall_Nov_2026.jpg",
-  "source": "Wikimedia Commons"
- },
- {
-  "file": "los-angeles--city-hall-night.jpg",
-  "city": "Los Angeles",
-  "title": "File:Los Angeles City Hall in respect to Prince.jpg",
-  "license": "Public domain",
-  "artist": "Office of Los Angeles Mayor",
-  "page": "https://commons.wikimedia.org/wiki/File%3ALos_Angeles_City_Hall_in_respect_to_Prince.jpg",
-  "source": "Wikimedia Commons"
- },
- {
-  "file": "los-angeles--disney-hall.jpg",
-  "city": "Los Angeles",
-  "title": "File:Image-Disney Concert Hall by Carol Highsmith edit.jpg",
-  "license": "Public domain",
-  "artist": "Carol M. Highsmith",
-  "page": "https://commons.wikimedia.org/wiki/File%3AImage-Disney_Concert_Hall_by_Carol_Highsmith_edit.jpg",
-  "source": "Wikimedia Commons"
+  "source": "Wikimedia Commons",
+  "width": 2000,
+  "height": 1333
  },
  {
   "file": "los-angeles--venice-beach.jpg",
@@ -87,7 +83,9 @@
   "license": "Public domain",
   "artist": "Zachiroth at English Wikipedia",
   "page": "https://commons.wikimedia.org/wiki/File%3AVenice_pano.jpg",
-  "source": "Wikimedia Commons"
+  "source": "Wikimedia Commons",
+  "width": 2000,
+  "height": 776
  },
  {
   "file": "santa-monica--pier-aerial.jpg",
@@ -96,7 +94,9 @@
   "license": "Public domain",
   "artist": "Jelson25",
   "page": "https://commons.wikimedia.org/wiki/File%3AAerial_Photo_of_Santa_Monica_Pier.jpg",
-  "source": "Wikimedia Commons"
+  "source": "Wikimedia Commons",
+  "width": 2000,
+  "height": 884
  },
  {
   "file": "pasadena--city-hall.jpg",
@@ -105,7 +105,9 @@
   "license": "Public domain",
   "artist": "Oleknutlee",
   "page": "https://commons.wikimedia.org/wiki/File%3APasadena_City_Hall_2.jpg",
-  "source": "Wikimedia Commons"
+  "source": "Wikimedia Commons",
+  "width": 2000,
+  "height": 1500
  },
  {
   "file": "pasadena--colorado-street-bridge.jpg",
@@ -114,7 +116,9 @@
   "license": "CC0",
   "artist": "Mcbruin12",
   "page": "https://commons.wikimedia.org/wiki/File%3AColorado_Street_Bridge_In_Pasadena.jpg",
-  "source": "Wikimedia Commons"
+  "source": "Wikimedia Commons",
+  "width": 2000,
+  "height": 1392
  },
  {
   "file": "burbank--valley-dusk.jpg",
@@ -123,7 +127,9 @@
   "license": "CC0",
   "artist": "Junkyardsparkle",
   "page": "https://commons.wikimedia.org/wiki/File%3ABurbank_media_district_from_Griffith_Park_2015-11-07.jpg",
-  "source": "Wikimedia Commons"
+  "source": "Wikimedia Commons",
+  "width": 2000,
+  "height": 1333
  },
  {
   "file": "garden-grove--christ-cathedral.jpg",
@@ -132,7 +138,9 @@
   "license": "Public domain",
   "artist": "Ischa1",
   "page": "https://commons.wikimedia.org/wiki/File%3ACrystalCathedralTotaalplaatje.JPG",
-  "source": "Wikimedia Commons"
+  "source": "Wikimedia Commons",
+  "width": 2000,
+  "height": 1333
  },
  {
   "file": "anaheim--artic-station.jpg",
@@ -141,7 +149,9 @@
   "license": "CC0",
   "artist": "EEJCC",
   "page": "https://commons.wikimedia.org/wiki/File%3AARTIC_front_fa%C3%A7ade.jpg",
-  "source": "Wikimedia Commons"
+  "source": "Wikimedia Commons",
+  "width": 2000,
+  "height": 1500
  },
  {
   "file": "irvine--fountain.jpg",
@@ -150,7 +160,9 @@
   "license": "Public domain",
   "artist": "Carol M. Highsmith",
   "page": "https://commons.wikimedia.org/wiki/File%3AFountain_at_shopping_Center_in_Irvine%2C_California_located_in_Orange_County_LCCN2013633166.tif",
-  "source": "Wikimedia Commons"
+  "source": "Wikimedia Commons",
+  "width": 2000,
+  "height": 1333
  },
  {
   "file": "irvine--palms.jpg",
@@ -159,16 +171,9 @@
   "license": "Public domain",
   "artist": "Carol M. Highsmith",
   "page": "https://commons.wikimedia.org/wiki/File%3APalm_tree_palms_form_line_in_a_shopping_center_in_Irvine%2C_California_LCCN2013633163.tif",
-  "source": "Wikimedia Commons"
- },
- {
-  "file": "orange--old-towne-plaza.jpg",
-  "city": "Orange",
-  "title": "File:Park in the center of Old Town Orange in Orange County, California LCCN2013633273.tif",
-  "license": "Public domain",
-  "artist": "Carol M. Highsmith",
-  "page": "https://commons.wikimedia.org/wiki/File%3APark_in_the_center_of_Old_Town_Orange_in_Orange_County%2C_California_LCCN2013633273.tif",
-  "source": "Wikimedia Commons"
+  "source": "Wikimedia Commons",
+  "width": 2000,
+  "height": 1346
  },
  {
   "file": "newport-beach--pier-sunset-1.jpg",
@@ -177,7 +182,9 @@
   "license": "CC0",
   "artist": "Derek Liang derekrliang",
   "page": "https://commons.wikimedia.org/wiki/File%3ANewport_Pier_Sunset_%28Unsplash%29.jpg",
-  "source": "Wikimedia Commons"
+  "source": "Wikimedia Commons",
+  "width": 2000,
+  "height": 1499
  },
  {
   "file": "newport-beach--pier-sunset-2.jpg",
@@ -186,7 +193,9 @@
   "license": "CC0",
   "artist": "Jeremy Bishop tidesinourveins",
   "page": "https://commons.wikimedia.org/wiki/File%3ANewport_Reflections_%28Unsplash%29.jpg",
-  "source": "Wikimedia Commons"
+  "source": "Wikimedia Commons",
+  "width": 2000,
+  "height": 1333
  },
  {
   "file": "riverside--mission-inn.jpg",
@@ -195,7 +204,9 @@
   "license": "Public domain",
   "artist": "",
   "page": "https://commons.wikimedia.org/wiki/File%3AMissionInn_SpanishWing.jpg",
-  "source": "Wikimedia Commons"
+  "source": "Wikimedia Commons",
+  "width": 2000,
+  "height": 1500
  },
  {
   "file": "riverside--mount-rubidoux.jpg",
@@ -204,7 +215,9 @@
   "license": "Public domain",
   "artist": "Carol M. Highsmith",
   "page": "https://commons.wikimedia.org/wiki/File%3AMount_Rubidoux_is_a_hill_within_the_city_of_Riverside%2C_California_LCCN2013634917.tif",
-  "source": "Wikimedia Commons"
+  "source": "Wikimedia Commons",
+  "width": 2000,
+  "height": 1452
  },
  {
   "file": "moreno-valley--city-hall.jpg",
@@ -213,7 +226,9 @@
   "license": "CC0",
   "artist": "Z3lvs",
   "page": "https://commons.wikimedia.org/wiki/File%3AMoreno_Valley%2C_California_City_Hall.jpg",
-  "source": "Wikimedia Commons"
+  "source": "Wikimedia Commons",
+  "width": 2000,
+  "height": 1500
  },
  {
   "file": "oceanside--pier-sunset.jpg",
@@ -222,7 +237,9 @@
   "license": "CC0",
   "artist": "JAFactsDude",
   "page": "https://commons.wikimedia.org/wiki/File%3AOceanside_Pier_Sunset.jpg",
-  "source": "Wikimedia Commons"
+  "source": "Wikimedia Commons",
+  "width": 2000,
+  "height": 1500
  },
  {
   "file": "carlsbad--coast.jpg",
@@ -231,7 +248,9 @@
   "license": "CC0",
   "artist": "Marcel Fuentes marcel_fuentes",
   "page": "https://commons.wikimedia.org/wiki/File%3APowerplant_Paradise_%28Unsplash%29.jpg",
-  "source": "Wikimedia Commons"
+  "source": "Wikimedia Commons",
+  "width": 2000,
+  "height": 1194
  },
  {
   "file": "long-beach--lions-lighthouse.jpg",
@@ -240,6 +259,8 @@
   "license": "CC0",
   "artist": "",
   "page": "https://commons.wikimedia.org/wiki/File%3ALions_Lighthouse_%28Long_Beach%2C_California%29_July_2023.jpg",
-  "source": "Wikimedia Commons"
+  "source": "Wikimedia Commons",
+  "width": 1500,
+  "height": 2000
  }
 ]

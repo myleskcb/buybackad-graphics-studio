@@ -25,6 +25,7 @@ import { FULL_VOICES } from "./full-voices.js";
 import { bannedIn } from "./banned-words.js";
 import { PHONE_WEIGHT, PHONE_REST, PHONE_VIEWS, PHONE_COUNTS, PHONE_LINEUP, pickWeighted } from "./product-demand.js";
 import { GROUND_SHARES, GROUND_SCENES, GROUND_GRADIENTS, GROUND_PATTERNS, GROUND_POOLS, GROUND_LINE_CAT, GROUND_PHOTOS, GROUND_PLACES, GROUND_LINE_PATTERNS } from "./full-grounds.js";
+import * as FULL_GROUNDS from "./full-grounds.js";
 import { FAMILY_GROUNDS, FAMILY_OF } from "./full-families.js";
 import { drawPoints, OLD_DEFAULTS, kindOf } from "./full-points.js";
 import { metroOf } from "./metros.js";
@@ -488,6 +489,26 @@ export function groundFits(t, P) {
   if (P.kind === "iphone") return t.subject === "iphone" && !!t.model && P.models.length > 0 && P.models.every(m => m === t.model);
   return (GROUND_KIND[P.kind] || []).includes(t.subject);
 }
+/* A TOWN'S OWN LANDMARKS (2026-12-07; the owner: "Long Beach specific", "clean good looking landmarks per
+   location", "make it look bright vibrant and natural"). spec/full-grounds.json towns lists, per town, photographs
+   of its landmarks chosen by eye: free to use with no credit, no readable sign, no people in front, nothing
+   cluttered. An ad whose area names one of those towns stands on that town's landmarks alone, in place of its
+   metro's, and they are drawn in their own colours: graded only lightly (TOWN_SCRIM) and never tinted toward
+   the pair, because a landmark painted magenta is no longer the place anyone knows. A town with none falls
+   back to its metro (GROUND_PLACES), as every ad did before. */
+const GROUND_TOWNS = FULL_GROUNDS.GROUND_TOWNS || {};
+export const TOWN_SCRIM = .1;
+const TOWN_NAMES = Object.keys(GROUND_TOWNS).map(k => [k, new RegExp("(^|[^a-z])" + k.replace(/-/g, "[ -]") + "([^a-z]|$)")]).sort((a, b) => b[0].length - a[0].length);
+/** The town an ad's area names that has landmarks ("90802 · Long Beach" is long-beach), or "". */
+export function townOf(area) {
+  const s = String(area || "").toLowerCase();
+  for (const [k, re] of TOWN_NAMES) if (re.test(s)) return k;
+  return "";
+}
+const townPhoto = (src, tf) => GROUND_PHOTOS[src] && GROUND_PHOTOS[src].town
+  ? { src, focus: GROUND_PHOTOS[src].focus || [.5, .5], treat: "grade", scrim: TOWN_SCRIM }
+  : { src, focus: GROUND_PHOTOS[src].focus || [.5, .5], ...tf };
+
 /** The ground a seed draws for a line and the pair it drew: { background, ground_photo? }, or null
  *  for the house gradient the seed already drew. product (productFor): only a photograph that agrees
  *  with it is drawn. */
@@ -505,7 +526,9 @@ export function groundFor(subject, seed, pairKey, product, lean = null, place = 
      pool three times over, a photograph is drawn more often, and the line's photographs of somewhere
      else (ground-tags' where: the Golden Gate behind a New York ad) leave it. A place is a scene, so it
      fits every product. */
-  const placed = place && !(product && product.bare) ? (GROUND_PLACES[place] || []).filter(src => GROUND_PHOTOS[src] && !GROUND_PHOTOS[src].never && suits(src)) : [];
+  // a town's own landmarks first, in their own colours (so the pair's colour test does not apply); else the metro's
+  const townPics = want.town && !(product && product.bare) ? (GROUND_TOWNS[want.town] || []).filter(src => GROUND_PHOTOS[src] && !GROUND_PHOTOS[src].never && !GROUND_PHOTOS[src].dim) : [];
+  const placed = townPics.length ? townPics : place && !(product && product.bare) ? (GROUND_PLACES[place] || []).filter(src => GROUND_PHOTOS[src] && !GROUND_PHOTOS[src].never && suits(src)) : [];
   // and no photograph of somewhere else that can be told (the Golden Gate behind a New York ad): ground-tags' where
   const here = src => !place || !GROUND_PHOTOS[src].where || GROUND_PHOTOS[src].where === place;
   /* an ad that shows no product (productFor: bare) never stands on a photograph (2026-11-19; the owner, of the
@@ -533,7 +556,7 @@ export function groundFor(subject, seed, pairKey, product, lean = null, place = 
     const can = [...(own || pool.length ? ["photo"] : []), ...(share.scene ? ["scene", ...GROUND_SCENES] : []), ...(share.gradient ? ["gradient", ...GROUND_GRADIENTS] : []),
       ...(share.pattern ? ["pattern", ...GROUND_PATTERNS] : []), "house", ...GROUNDS];
     const got = lean.pick(can, lean.want, "ground"), of = L => L[Math.floor(lean.r() * L.length) % L.length];
-    if (got === "photo") { if (own) return { background: "photo", ground_photo: { ...own, ...tf } }; const src = of(pool); return { background: "photo", ground_photo: { src, focus: GROUND_PHOTOS[src].focus || [.5, .5], ...tf } }; }
+    if (got === "photo") { if (own) return { background: "photo", ground_photo: { ...own, ...tf } }; const src = of(pool); return { background: "photo", ground_photo: townPhoto(src, tf) }; }
     if (got) return { background: got === "scene" ? of(GROUND_SCENES) : got === "gradient" ? of(GROUND_GRADIENTS) : got === "pattern" ? of(GROUND_PATTERNS) : got === "house" ? of(GROUNDS) : got };
   }
   /* A MOVING GROUND (rule 175, motion/clips.js): the clip picked in the maker (want.clip); one that suits when
@@ -563,7 +586,7 @@ export function groundFor(subject, seed, pairKey, product, lean = null, place = 
   /* a kind of ground picked in the maker (Background, want.kind): only that kind is drawn, where the ad has one */
   if (want.kind && share[want.kind] > 0) for (const k of Object.keys(share)) if (k !== want.kind) share[k] = 0;
   let u = g() * Object.values(share).reduce((a, b) => a + b, 0);
-  if ((u -= share.photo) < 0) { const src = pool[Math.floor(g() * pool.length) % pool.length]; return { background: "photo", ground_photo: { src, focus: GROUND_PHOTOS[src].focus || [.5, .5], ...tf } }; }
+  if ((u -= share.photo) < 0) { const src = pool[Math.floor(g() * pool.length) % pool.length]; return { background: "photo", ground_photo: townPhoto(src, tf) }; }
   if ((u -= share.scene) < 0) return { background: GROUND_SCENES[Math.floor(g() * GROUND_SCENES.length) % GROUND_SCENES.length] };
   // a vivid gradient in the pair's own two families (decor.js pairGradientGround; the owner: "Also don't see any gradients really?")
   if ((u -= share.gradient) < 0) return { background: GROUND_GRADIENTS[Math.floor(g() * GROUND_GRADIENTS.length) % GROUND_GRADIENTS.length] };
@@ -1053,7 +1076,7 @@ export class FullAd extends Ad {
       ox.fillStyle = wg; ox.fillRect(0, 0, W, H);
     }
     const D = Math.hypot(W, H), vg = ox.createRadialGradient(W / 2, H / 2, D * .28, W / 2, H / 2, D * .72);
-    vg.addColorStop(0, rgba(this.p.ground, 0)); vg.addColorStop(1, rgba(this.p.ground, (darkPair ? .5 : .35) * (treat === "grade" ? 1 : .6)));
+    vg.addColorStop(0, rgba(this.p.ground, 0)); vg.addColorStop(1, rgba(this.p.ground, (darkPair ? .5 : .35) * (treat === "grade" ? 1 : .6) * (m.town ? .35 : 1)));   // a town's landmark keeps its own colour to the edge
     ox.fillStyle = vg; ox.fillRect(0, 0, W, H);
     if (treat === "pattern") photoPattern(ox, W, H, this.p, gp.pattern || "dots", (st.seed | 0) >>> 0);
     this.groundOver = over; this.groundEven = {};   // the evening behind each block of words, kept apart: each comes in with its words
@@ -2379,7 +2402,7 @@ export function fullStyle(st, seed, phoneIndex = [], pick = {}, keep = [], opts 
   // the ground: a photograph given with the ad as given; otherwise the seed's own draw (groundFor), unless one was picked by hand
   if (st.ground_photo && st.ground_photo.src && (!pick.ground_kind || pick.ground_kind === "photo")) { look.background = "photo"; look.ground_photo = { ...st.ground_photo, ...(PHOTO_TREATS[pick.photo_treat] != null ? { treat: pick.photo_treat } : {}) }; }
   else if (!("background" in picked)) {
-    const gd = groundFor(st.subject, seed, key, productFor(st.subject, have), lean && H.ground && !pick.ground_kind ? { want: H.ground, photo: st.ground_hint || null, r: lr, pick: lean.pick } : null, metroOf(st.area), { kind: pick.ground_kind || "", treat: pick.photo_treat || "", clip: handClip, seedClips: !!opts.moving });
+    const gd = groundFor(st.subject, seed, key, productFor(st.subject, have), lean && H.ground && !pick.ground_kind ? { want: H.ground, photo: st.ground_hint || null, r: lr, pick: lean.pick } : null, metroOf(st.area), { kind: pick.ground_kind || "", treat: pick.photo_treat || "", clip: handClip, seedClips: !!opts.moving, town: townOf(st.area) });
     if (gd) Object.assign(look, gd); else delete look.ground_photo;
   }
   if (look.ground_photo) { loadGroundPhoto(look.ground_photo.src).catch(() => {}); if (clipOf(look.ground_photo)) loadClipSheet(look.ground_photo.clip).catch(() => {}); }

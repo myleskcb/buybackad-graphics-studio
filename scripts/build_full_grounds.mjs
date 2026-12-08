@@ -24,7 +24,10 @@ const spec = JSON.parse(readFileSync(SRC, 'utf8'));
 const subjects = JSON.parse(readFileSync(ROOT + 'motion/subjects.json', 'utf8')).subjects;
 /* the areas' own places (2026-11-21, spec.places: a metro's skyline, aerials and landmarks, joined to every
    line's pool where the ad's area is in that metro, motion/metros.js) are pooled photographs too */
-const pooled = [...new Set([...Object.values(spec.pools).flat(), ...Object.values(spec.places || {}).flat()])];
+/* the towns' own landmarks (2026-12-07, spec.towns: the owner, "Long Beach specific", "clean good looking
+   landmarks per location"): an ad whose area names a town that has some stands on its town's, drawn in their
+   own colours (fullad.js groundFor: town), so they are pooled, measured and credited like any other */
+const pooled = [...new Set([...Object.values(spec.pools).flat(), ...Object.values(spec.places || {}).flat(), ...Object.values(spec.towns || {}).flat()])];
 /* the cards' own photographs (motion/recipes.json, the rebuild of 2026-11-18): a rebuilt recipe may stand
    on the photograph its card stood on, where that fits the product its seed drew and is not dim (the
    owner: "not low exposure dark images..."); measured here as the pools are, and marked dim where under
@@ -77,7 +80,7 @@ const lineCat = Object.fromEntries(subjects.map(s => [s.key, s.cat]));
    floor a scene's product stands on; fullad.js draws a photograph only beside a product it shows,
    and frames a scene so its floor is the product's foot */
 const TAGS = existsSync(ROOT + 'spec/ground-tags.json') ? JSON.parse(readFileSync(ROOT + 'spec/ground-tags.json', 'utf8')).tags : {};
-const TAG_KEYS = ['shows', 'subject', 'make', 'model', 'vehicle', 'floor', 'never', 'cuts', 'where'];
+const TAG_KEYS = ['shows', 'subject', 'make', 'model', 'vehicle', 'floor', 'never', 'cuts', 'where', 'town'];
 const dim = m => m.L < spec.limits.minL || m.dark > spec.limits.maxDark;
 const photos = Object.fromEntries([...pooled, ...carded].filter(f => spec.photos[f] && !spec.photos[f].error).map(f => {
   const m = spec.photos[f], t = TAGS[f] || {}, card = !pooled.includes(f);
@@ -95,6 +98,7 @@ export const GROUND_GRADIENTS = ${JSON.stringify(spec.gradients || [])};
 export const GROUND_PATTERNS = ${JSON.stringify(spec.patterns || [])};
 export const GROUND_POOLS = ${JSON.stringify(spec.pools)};
 export const GROUND_PLACES = ${JSON.stringify(spec.places || {})};
+export const GROUND_TOWNS = ${JSON.stringify(spec.towns || {})};
 export const GROUND_LINE_PATTERNS = ${JSON.stringify(spec.line_patterns || {})};
 export const GROUND_LINE_CAT = ${JSON.stringify(lineCat)};
 export const GROUND_PHOTOS = ${JSON.stringify(photos)};

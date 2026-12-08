@@ -1316,7 +1316,8 @@
   },
   "assets/bg-free/geo-los-angeles-1.jpg": {
    "shows": "scene",
-   "where": "los-angeles"
+   "where": "los-angeles",
+   "never": "people in the frame (the owner, 2026-12-07: confusing backgrounds)"
   },
   "assets/bg-free/geo-los-angeles-2.jpg": {
    "shows": "scene",
@@ -1324,15 +1325,18 @@
   },
   "assets/bg-free/geo-los-angeles-3.jpg": {
    "shows": "scene",
-   "where": "los-angeles"
+   "where": "los-angeles",
+   "never": "a readable sign (GRIFFITH OBSERVATORY) (the owner, 2026-12-07: confusing backgrounds)"
   },
   "assets/bg-free/geo-los-angeles-4.jpg": {
    "shows": "scene",
-   "where": "los-angeles"
+   "where": "los-angeles",
+   "never": "people on a landmark's lawn: a tourist photo, not a ground (the owner, 2026-12-07: confusing backgrounds)"
   },
   "assets/bg-free/geo-los-angeles-5.jpg": {
    "shows": "scene",
-   "where": "los-angeles"
+   "where": "los-angeles",
+   "never": "people and a monument: a tourist photo, not a ground (the owner, 2026-12-07: confusing backgrounds)"
   },
   "assets/bg-free/geo-los-angeles-6.jpg": {
    "shows": "scene",
@@ -1340,11 +1344,13 @@
   },
   "assets/bg-free/geo-los-angeles-7.jpg": {
    "shows": "scene",
-   "where": "los-angeles"
+   "where": "los-angeles",
+   "never": "a grey street grid from the air: noise behind words (the owner, 2026-12-07: confusing backgrounds)"
   },
   "assets/bg-free/geo-los-angeles-8.jpg": {
    "shows": "scene",
-   "where": "los-angeles"
+   "where": "los-angeles",
+   "never": "a grey street grid from the air: noise behind words (the owner, 2026-12-07: confusing backgrounds)"
   },
   "assets/bg-free/geo-new-york-5.jpg": {
    "shows": "scene",
@@ -1360,11 +1366,13 @@
   },
   "assets/bg-free/geo-los-angeles-12.jpg": {
    "shows": "scene",
-   "where": "los-angeles"
+   "where": "los-angeles",
+   "never": "a readable sign (GRIFFITH OBSERVATORY) (the owner, 2026-12-07: confusing backgrounds)"
   },
   "assets/bg-free/geo-los-angeles-13.jpg": {
    "shows": "scene",
-   "where": "los-angeles"
+   "where": "los-angeles",
+   "never": "a readable sign (TO TELESCOPE) (the owner, 2026-12-07: confusing backgrounds)"
   },
   "assets/bg-free/geo-chicago-1.jpg": {
    "shows": "scene",
@@ -1596,19 +1604,23 @@
   },
   "assets/bg-free/geo-los-angeles-15.jpg": {
    "shows": "scene",
-   "where": "los-angeles"
+   "where": "los-angeles",
+   "never": "people and a monument: a tourist photo, not a ground (the owner, 2026-12-07: confusing backgrounds)"
   },
   "assets/bg-free/geo-los-angeles-16.jpg": {
    "shows": "scene",
-   "where": "los-angeles"
+   "where": "los-angeles",
+   "never": "a grey street grid from the air: noise behind words (the owner, 2026-12-07: confusing backgrounds)"
   },
   "assets/bg-free/geo-los-angeles-17.jpg": {
    "shows": "scene",
-   "where": "los-angeles"
+   "where": "los-angeles",
+   "never": "a grey street grid from the air: noise behind words (the owner, 2026-12-07: confusing backgrounds)"
   },
   "assets/bg-free/geo-los-angeles-18.jpg": {
    "shows": "scene",
-   "where": "los-angeles"
+   "where": "los-angeles",
+   "never": "a grey street grid from the air: noise behind words (the owner, 2026-12-07: confusing backgrounds)"
   },
   "assets/bg-free/geo-los-angeles-19.jpg": {
    "shows": "scene",
@@ -1773,6 +1785,126 @@
   "assets/bg-free/gold-10.jpg": {
    "shows": "product",
    "subject": "gold"
+  },
+  "assets/landmarks/anaheim--artic-station.jpg": {
+   "shows": "scene",
+   "where": "los-angeles",
+   "town": "anaheim"
+  },
+  "assets/landmarks/burbank--valley-dusk.jpg": {
+   "shows": "scene",
+   "where": "los-angeles",
+   "town": "burbank"
+  },
+  "assets/landmarks/carlsbad--coast.jpg": {
+   "shows": "scene",
+   "where": "san-diego",
+   "town": "carlsbad"
+  },
+  "assets/landmarks/carson--sports-park.jpg": {
+   "shows": "scene",
+   "where": "los-angeles",
+   "town": "carson"
+  },
+  "assets/landmarks/garden-grove--christ-cathedral.jpg": {
+   "shows": "scene",
+   "where": "los-angeles",
+   "town": "garden-grove"
+  },
+  "assets/landmarks/irvine--fountain.jpg": {
+   "shows": "scene",
+   "where": "los-angeles",
+   "town": "irvine"
+  },
+  "assets/landmarks/irvine--palms.jpg": {
+   "shows": "scene",
+   "where": "los-angeles",
+   "town": "irvine"
+  },
+  "assets/landmarks/long-beach--downtown-palms.jpg": {
+   "shows": "scene",
+   "where": "los-angeles",
+   "town": "long-beach"
+  },
+  "assets/landmarks/long-beach--lions-lighthouse.jpg": {
+   "shows": "scene",
+   "where": "los-angeles",
+   "town": "long-beach"
+  },
+  "assets/landmarks/long-beach--queen-mary-1.jpg": {
+   "shows": "scene",
+   "where": "los-angeles",
+   "town": "long-beach"
+  },
+  "assets/landmarks/long-beach--queen-mary-2.jpg": {
+   "shows": "scene",
+   "where": "los-angeles",
+   "town": "long-beach"
+  },
+  "assets/landmarks/long-beach--rainbow-harbor.jpg": {
+   "shows": "scene",
+   "where": "los-angeles",
+   "town": "long-beach"
+  },
+  "assets/landmarks/los-angeles--venice-beach.jpg": {
+   "shows": "scene",
+   "where": "los-angeles",
+   "town": "los-angeles"
+  },
+  "assets/landmarks/moreno-valley--city-hall.jpg": {
+   "shows": "scene",
+   "where": "inland-empire",
+   "town": "moreno-valley"
+  },
+  "assets/landmarks/newport-beach--pier-sunset-1.jpg": {
+   "shows": "scene",
+   "where": "los-angeles",
+   "town": "newport-beach"
+  },
+  "assets/landmarks/newport-beach--pier-sunset-2.jpg": {
+   "shows": "scene",
+   "where": "los-angeles",
+   "town": "newport-beach"
+  },
+  "assets/landmarks/oceanside--pier-sunset.jpg": {
+   "shows": "scene",
+   "where": "san-diego",
+   "town": "oceanside"
+  },
+  "assets/landmarks/pasadena--city-hall.jpg": {
+   "shows": "scene",
+   "where": "los-angeles",
+   "town": "pasadena"
+  },
+  "assets/landmarks/pasadena--colorado-street-bridge.jpg": {
+   "shows": "scene",
+   "where": "los-angeles",
+   "town": "pasadena"
+  },
+  "assets/landmarks/riverside--mission-inn.jpg": {
+   "shows": "scene",
+   "where": "inland-empire",
+   "town": "riverside"
+  },
+  "assets/landmarks/riverside--mount-rubidoux.jpg": {
+   "shows": "scene",
+   "where": "inland-empire",
+   "town": "riverside"
+  },
+  "assets/landmarks/santa-monica--pier-aerial.jpg": {
+   "shows": "scene",
+   "where": "los-angeles",
+   "town": "santa-monica"
+  },
+  "assets/landmarks/south-gate--city-hall.jpg": {
+   "shows": "scene",
+   "where": "los-angeles",
+   "town": "south-gate"
+  },
+  "assets/landmarks/torrance--torrance-beach.jpg": {
+   "shows": "scene",
+   "where": "los-angeles",
+   "town": "torrance"
   }
  }
 }
