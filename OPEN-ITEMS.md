@@ -5483,3 +5483,37 @@ Open:
    there keeps them.
 5. **The census does not see** a photograph a visitor uploads or keeps from their town's gallery (theirs by
    choice), or the retired templates (`?noretire=1`).
+
+## CU. 2026-12-08 — the whole suite run in a cloud session; what a reviewer would hit, fixed
+
+(CU because §CT was the last on `main` when this was written.) The owner: "make product more full and
+finished", "test and audit ALL features", "in case someone was judging our product".
+
+Done (`claude/awesome-knuth-l9hitv`):
+- **The editor no longer depends on cdnjs.** fabric 5.3.1, qrcode-generator 1.4.4 and JSZip 3.10.1 are in
+  `vendor/` under versioned names (cached for good, as the video encoder is); the QR loaders keep the CDNs as
+  fallbacks. An ad blocker, an office network or a cdnjs outage had left a visitor with a studio that could not
+  draw; it also failed every browser check in a cloud session. The privacy page says where each comes from.
+- **The brand kit prints only what the customer gave** (§CL "the other kit files still print samples"): no
+  "(555) 555-0123", "123 Main St" or "MON-SAT 10AM-7PM" in a paid file. A line that asks for one contact takes
+  another the customer gave, and is left off when there is none. `scripts/kit_details_check.mjs` (2150 passed;
+  the old code fails 241).
+- **A picture that does not arrive is never shown broken, on every page** (§BY 2): `picture-guard.js` in the head
+  of the studio, the video maker, the card maker, the logo maker, the Look Book, the library and the approvals
+  page. `scripts/picture_guard_check.mjs` (24 passed).
+- **Change password while signed in** (§CJ 3): both account menus, the current password first, every other
+  device signed out, `/api/auth/password`, ten tries an hour for an account. A Google- or Apple-only account is
+  sent to Forgot password?. `scripts/password_change_check.mjs` (25 passed).
+- **`business_card_check`'s "on a Mac" steps** name a Mac's user agent, so they pass off the Mac (14 fewer
+  failures; the page is unchanged).
+
+Open:
+1. **GitHub Pages is switched on for this repository** and runs Jekyll over it on every push to `main`; it fails
+   (a `{{` in a markdown file) and the run shows red. If it ever built, it would publish `DESIGN-LAW.md`, `docs/`
+   and `scripts/`, which `netlify.toml` keeps off the site. **owner**: Settings, Pages, turn it off. Do not add
+   `.nojekyll` to quiet it: that makes it publish.
+2. **`full_type_check`** measures Flyer as passing in a Linux container, where the Mac's run left it out of
+   `motion/full-voices.js`. Adding it moves which voice an Any-look seed draws (rule 154): the owner's call, with
+   the sheet, on the Mac.
+3. **The deploy job's Netlify step still skips** (no `NETLIFY_AUTH_TOKEN` / `NETLIFY_SITE_ID` on the repository);
+   the site is built by Netlify from the branch the second job moves to `main`.
