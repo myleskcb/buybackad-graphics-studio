@@ -5377,3 +5377,30 @@ Open:
   ATTRIBUTION entry can carry `credit_name` read from the file page; that page was rate-limited when this was
   written.
 
+
+### CR.3 2026-12-08 — iPhones LA's library ads drawn again with the current full ad
+
+The owner: "audit and make sure iphones LA gets the new ads".
+
+Found: the partner library (`/api/library/v1/ads`, iPhones LA's feed) served the 366 rebuilt library ads as drawn
+on 2026-11-25. Each render's stamp (`_rebuilt.mjs` `stampOf`) moves only with its recipe, so two weeks of changes
+to the drawing itself (grounds, looks, plates, the photo pools and LA's places, the credit line) never made them
+stale, and `library_api_check` passed.
+
+Done:
+- All 366 drawn again as iPhones LA's copy (Long Beach, (562) 999-4994, www.iPhones.LA); every one came out
+  different (the 21 iPhone ads by 4 to 28% RMSE: plate shapes, phone sizes, stickers). Each keeps its `created`
+  date; `updated` and `uploaded` (and the EXIF) are now, so `?since=2026-12-08` hands iPhones LA all 366 and the
+  feed's links carry the new sha1.
+- `render_rebuilt_ads.mjs`: a picture that comes out the same as the file already there keeps that file and its
+  dates (`exifStrip`), so a later run only moves what changed; `updated` is when the picture last changed.
+- The index records `engine`, one sha1 of the full ad's scripts and tables in `motion/` (`_rebuilt.mjs`
+  `engineOf`; not the video page's engine, sound or export). `library_api_check` fails when the drawing has moved
+  since: run `render_rebuilt_ads.mjs`.
+
+Open:
+- `ad_library_check` needs `FABRIC_JS` pointing at a local fabric.js where the CDN is blocked (without it app.js
+  stops at line 21228 and the check reports "TYPE_VOICES before initialization"). With it, two video-upload
+  steps fail here because this browser decodes no MP4; not the library ads.
+- The landing's recipe stills (`assets/recipe-stills/`) have the same blind spot; not redrawn here.
+- **owner**: whether the 299 rebuilt offer cards join the partner feed (still only library cards).
