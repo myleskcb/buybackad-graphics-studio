@@ -7144,3 +7144,48 @@ Found (an independent review of both commits, then the checks):
     parts.
 
 RESUME HERE: OPEN-ITEMS §CS 1: read the owner's picks from the Style Movements artifact and approve the Keeps.
+
+## 2026-12-05 — the latest ad style: relevant grounds, a town's photos shared, two more stacks (DESIGN-LAW 189 continued, 190; OPEN-ITEMS CN)
+
+Asked: work on the latest ad style, add more variety, make sure background images are relevant; then a town's
+photos searched when someone enters it, approved on a page, kept in the library for the next shop there.
+
+Found:
+  - A cloud session had built most of the town gallery the same morning (`claude/stoic-hawking-7rl2mv`, rule 189,
+    unmerged). Merged it whole and built on it rather than a second one; check unmerged branches for today's
+    dates before starting.
+  - "Relevant" was measurable: sampling `fullStyle` over seeds, lines and areas in Node (with `phones` set from
+    `subjects.json`, or every line reads as showing nothing and draws no photograph at all) showed the same ten
+    wallpapers behind every line. Tags said they suited every line; the tag, not the engine, was wrong.
+  - Removing photographs from a pool concentrates the rest: a line left with one picture showed it on a third of
+    its ads. The photo share now scales with the pool's size.
+  - New layout choices added to a weighted table move every seed's other draws; drawn on a stream of their own,
+    only the seeds that take a new order change.
+
+RESUME HERE: OPEN-ITEMS §CN 1 (photographs for phones, watches and cameras: a download to approve) and §CN 2
+(redraw the stills before this goes live).
+
+
+## 2026-12-06 — the backgrounds audit (DESIGN-LAW 190 continued; OPEN-ITEMS CT)
+
+Asked: a backgrounds audit; then "proper background fix into all designs", because iPhones LA's auto-post was
+still posting ads on bad backgrounds.
+
+Found:
+  - The fixes existed and had never shipped. Rule 177 (cards painted, 11-24) and rule 190 (relevant grounds,
+    12-05) sat on unmerged branches, and the memory said 177 was "engine-enforced". Before trusting a rule, check
+    that `git branch -a --contains` its commit includes main.
+  - The auto-post posts JPEGs saved in the studio's library, so a fix to the engine only reaches posts saved after
+    it goes live. The saved ones need the owner (signed in) to remove them; reading iPhones LA's admin API with
+    the Mac's token was refused by the permission check, and the master library asked for a sign-in.
+  - A census against main's code (motion/ and spec/ from `git archive`, the rest symlinked, served on its own port)
+    gives the before and after in the same numbers: 888 rule-breaking draws of 10,094, then 128 after the merges,
+    then 0.
+  - "Free licence" needs each file's own record: bg-web is half CC0 and public domain, bg-offer mostly CC BY-SA.
+    Judging by folder flagged good photographs and missed bad ones.
+  - Rule 190 still let a place of no metro stand behind ads that named no metro (Lake Tahoe, Big Sur, Alaska).
+    A place photograph is a claim of being local; only its own place's ads get it.
+  - Recipes copy their card's photograph (build_recipes reads the templates' bg.src), so a change to the designer
+    layouts' pools makes the recipes stale: rebuild the recipes before drawing the stills, not after.
+
+RESUME HERE: OPEN-ITEMS §CT 1 (the saved ads on old grounds, with the owner signed in) and §CT 2 (go-live).

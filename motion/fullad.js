@@ -24,7 +24,7 @@ import { HOUSE_COLOURS, LINES, PAIR_LOOKS } from "./house-colours.js";
 import { FULL_VOICES } from "./full-voices.js";
 import { bannedIn } from "./banned-words.js";
 import { PHONE_WEIGHT, PHONE_REST, PHONE_VIEWS, PHONE_COUNTS, PHONE_LINEUP, pickWeighted } from "./product-demand.js";
-import { GROUND_SHARES, GROUND_SCENES, GROUND_GRADIENTS, GROUND_PATTERNS, GROUND_POOLS, GROUND_LINE_CAT, GROUND_PHOTOS, GROUND_PLACES, GROUND_LINE_PATTERNS } from "./full-grounds.js";
+import { GROUND_SHARES, GROUND_SCENES, GROUND_GRADIENTS, GROUND_PATTERNS, GROUND_POOLS, GROUND_LINE_CAT, GROUND_PHOTOS, GROUND_PLACES, GROUND_LINE_PATTERNS, GROUND_PAINTED } from "./full-grounds.js";
 import * as FULL_GROUNDS from "./full-grounds.js";
 import { FAMILY_GROUNDS, FAMILY_OF } from "./full-families.js";
 import { drawPoints, OLD_DEFAULTS, kindOf } from "./full-points.js";
@@ -307,6 +307,10 @@ export const CHEVRON_STEP = [.7, .85, 1];
    colours, ground, face, product and words a seed drew do not move), or picked and locked in the maker:
    - full_align: one alignment to a card, centred or every block on the column's left edge (rule 109);
    - full_order: the product's band in the middle, high (the headline under it) or low (the number over it);
+     and since 2026-12-05 (the owner: "add more varieties as well") two more: a poster, the product at the top
+     over the claim, the headline and the number; and a masthead, the towns and website opening the ad over
+     the claim, as a paper's name stands over its page. They are drawn on a stream of their own
+     (ORDER_ADDED), so a seed's other choices do not move; a masthead with no footer is the classic stack;
    - full_side: the selling points left or right of the product (a wide frame: the product's side);
    - full_claim: the claim's badge a pill, a square tab, a ribbon with notched ends, or a bar the column's width;
    - full_chips: the points as pills, square tabs, or bare ticks on the ground;
@@ -315,17 +319,27 @@ export const CHEVRON_STEP = [.7, .85, 1];
    The sticker's shape and fill and the number's mark stay rule 154's and 157's. */
 export const FULL_LAYOUT = {
   full_align: { center: 3, left: 2 },
-  full_order: { classic: 3, hero_low: 2, number_high: 2 },
+  full_order: { classic: 3, hero_low: 2, number_high: 2, poster: 2, masthead: 2 },
   full_side: { left: 1, right: 1 },
   full_claim: { pill: 3, tab: 2, ribbon: 2, bar: 2 },
   full_chips: { pill: 3, tab: 2, bare: 1 },
   full_cta: { line: 3, bubble: 1 },
   full_foot: { rows: 2, line: 2, band: 1 },
 };
+/* the orders added on 2026-12-05: drawn after the others, on a stream of their own, for their part of the weights */
+const ORDER_ADDED = { poster: 2, masthead: 2 };
 /** A seed's layout (or the choices picked), on a stream of its own. */
 export function drawLayout(seed, pick = {}) {
   const r = rng(((seed >>> 0) ^ 0x2545f491) * 37 + 9), out = {};
-  for (const [k, w] of Object.entries(FULL_LAYOUT)) { const v = r.weighted(Object.keys(w), w); out[k] = pick[k] != null && w[pick[k]] != null ? pick[k] : v; }
+  for (const [k, w0] of Object.entries(FULL_LAYOUT)) {
+    const w = k === "full_order" ? Object.fromEntries(Object.entries(w0).filter(([o]) => !(o in ORDER_ADDED))) : w0;
+    const v = r.weighted(Object.keys(w), w); out[k] = pick[k] != null && w0[pick[k]] != null ? pick[k] : v;
+  }
+  if (pick.full_order == null || FULL_LAYOUT.full_order[pick.full_order] == null) {
+    const r2 = rng(((seed >>> 0) ^ 0x6a09e667) * 41 + 3), all = Object.values(FULL_LAYOUT.full_order).reduce((a, b) => a + b, 0);
+    r2();
+    if (r2() < Object.values(ORDER_ADDED).reduce((a, b) => a + b, 0) / all) out.full_order = r2.weighted(Object.keys(ORDER_ADDED), ORDER_ADDED);
+  }
   return out;
 }
 /** The layout a style carries, made consistent with itself and the frame (a style made before rule 158 is the centred stack). */
@@ -446,6 +460,25 @@ export async function fullGroundReady(st) {
   const clip = st && st.background === "photo" && clipOf(st.ground_photo);
   if (clip) { try { await loadClipSheet(clip); } catch (e) { /* read on its first frame alone */ } }
 }
+/* THE CUSTOMER'S OWN CITY PHOTOGRAPHS (2026-12-05; netlify/lib/places.mjs, place-gallery.js; the owner:
+   "landmarks people know or famous photos relevant per city", "they can approve a gallery of local city /
+   surrounding imagery"). The photographs an account approved for its area, measured by the page as they were
+   approved (L, dark, hue, C), served from the site (/api/place-photos/file/<id>.jpg). They join the area's
+   place pool ahead of the library's metro photographs, wherever the ad names an area; a dark one never (the
+   same limits as the library's: mean luminance under .14, or more than 35% near black). motion/own-places.js
+   loads them for the signed-in account and calls this. */
+const OWN_PLACES = [];
+export function setOwnPlaces(list) {
+  for (const src of OWN_PLACES) delete GROUND_PHOTOS[src];
+  OWN_PLACES.length = 0;
+  for (const x of Array.isArray(list) ? list : []) {
+    if (!x || !x.src || typeof x.L !== "number" || x.L < .14 || (x.dark || 0) > .35) continue;
+    GROUND_PHOTOS[x.src] = { focus: x.focus || [.5, .5], L: x.L, hue: x.hue == null ? null : x.hue, C: x.C || 0, w: x.w || 1920, h: x.h || 1280, shows: "scene", own: true };
+    OWN_PLACES.push(x.src);
+  }
+  return OWN_PLACES.length;
+}
+export const ownPlaces = () => OWN_PLACES.slice();
 /** A photograph whose own colour is strong suits a pair that has its family (hues within 30 degrees,
  *  as pgHuePlan counts them); one with no strong colour suits every pair. */
 function photoSuits(m, pairKey) {
@@ -460,6 +493,8 @@ function photoSuits(m, pairKey) {
    vehicle or a phone. A photograph of goods stands behind an ad only when they are the ad's own: the
    same make and model of a vehicle or a phone, the same kind of goods otherwise (never a MacBook
    behind an iPhone, a gold coin behind silver flatware, a Ford behind a RAM). A scene goes with any. */
+/* how many photographs a pool holds before a seed draws one as often as the table's share says (groundFor) */
+const PHOTO_VARIETY = 4;
 const GROUND_KIND = { ipad: ["ipad"], mac: ["mac"], watch: ["watch"], smartwatch: ["watch"], headphones: ["headphones"], headset: ["headphones"], earbuds: ["earbuds"], speaker: ["speaker"],
   camera: ["camera"], drone: ["drone"], gold: ["gold"], silver: ["silver", "coins"], coins: ["coins"], strips: ["strips"], pokemon: ["pokemon"], sports: ["sports"], metaglasses: ["metaglasses"] };
 const carOf = f => { const m = /^car-([a-z]+)-([a-z0-9]+)/.exec(f || ""); return m ? { make: m[1] === "chevrolet" ? "chevy" : m[1], model: m[2], van: /van|transit|sprinter|promaster/.test(f) } : null; };
@@ -492,10 +527,10 @@ export function groundFits(t, P) {
 /* A TOWN'S OWN LANDMARKS (2026-12-07; the owner: "Long Beach specific", "clean good looking landmarks per
    location", "make it look bright vibrant and natural"). spec/full-grounds.json towns lists, per town, photographs
    of its landmarks chosen by eye: free to use with no credit, no readable sign, no people in front, nothing
-   cluttered. An ad whose area names one of those towns stands on that town's landmarks alone, in place of its
-   metro's, and they are drawn in their own colours: graded only lightly (TOWN_SCRIM) and never tinted toward
-   the pair, because a landmark painted magenta is no longer the place anyone knows. A town with none falls
-   back to its metro (GROUND_PLACES), as every ad did before. */
+   cluttered. An ad whose area names one of those towns stands on that town's landmarks, after the account's own
+   photographs and in place of its metro's, and they are drawn in their own colours: graded only lightly
+   (TOWN_SCRIM) and never tinted toward the pair, because a landmark painted magenta is no longer the place anyone
+   knows. A town with none falls back to its metro (GROUND_PLACES), as every ad did before. */
 const GROUND_TOWNS = FULL_GROUNDS.GROUND_TOWNS || {};
 export const TOWN_SCRIM = .1;
 const TOWN_NAMES = Object.keys(GROUND_TOWNS).map(k => [k, new RegExp("(^|[^a-z])" + k.replace(/-/g, "[ -]") + "([^a-z]|$)")]).sort((a, b) => b[0].length - a[0].length);
@@ -507,13 +542,20 @@ export function townOf(area) {
 }
 const townPhoto = (src, tf) => GROUND_PHOTOS[src] && GROUND_PHOTOS[src].town
   ? { src, focus: GROUND_PHOTOS[src].focus || [.5, .5], treat: "grade", scrim: TOWN_SCRIM }
-  : { src, focus: GROUND_PHOTOS[src].focus || [.5, .5], ...tf };
+  : { src, focus: (GROUND_PHOTOS[src] && GROUND_PHOTOS[src].focus) || [.5, .5], ...tf };
 
+/* A CARD AD STANDS ON A PAINTED GROUND (DESIGN-LAW 177, 2026-11-24; the owner's rule, 161 and 170: photographs
+   behind paid ads are public domain or CC0 and need no credit, and the cards stand on painted grounds until the
+   shop shoots its own). The card lines' pools held credited bg-web photographs, the area's city photographs joined
+   them three times over, and a rebuilt recipe leaned to its card's photograph: a sports-card library ad stood on
+   the Griffith Observatory. A line whose goods are trading cards (full-points.js kindOf, or a category the table
+   paints: spec/full-grounds.json painted) is never drawn on a photograph, whatever it was handed. */
+export const paintedLine = subject => !!subject && subject !== "iphone" && (kindOf(subject) === "cards" || GROUND_PAINTED.includes(GROUND_LINE_CAT[subject]));
 /** The ground a seed draws for a line and the pair it drew: { background, ground_photo? }, or null
  *  for the house gradient the seed already drew. product (productFor): only a photograph that agrees
  *  with it is drawn. */
 export function groundFor(subject, seed, pairKey, product, lean = null, place = "", want = {}) {
-  const cat = !subject || subject === "iphone" ? "phones" : (GROUND_LINE_CAT[subject] || "");
+  const cat = !subject || subject === "iphone" ? "phones" : (GROUND_LINE_CAT[subject] || ""), painted = paintedLine(subject);
   /* the photograph's treatment (photoTreatFor, on a stream of its own); a duotone lays the pair's own two
      colours into the picture, so its own colour does not count against the card's two families (a tint
      keeps half of it, so a tinted photograph is held to rule 139 as a graded one is: full_colour_check) */
@@ -526,22 +568,39 @@ export function groundFor(subject, seed, pairKey, product, lean = null, place = 
      pool three times over, a photograph is drawn more often, and the line's photographs of somewhere
      else (ground-tags' where: the Golden Gate behind a New York ad) leave it. A place is a scene, so it
      fits every product. */
-  // a town's own landmarks first, in their own colours (so the pair's colour test does not apply); else the metro's
-  const townPics = want.town && !(product && product.bare) ? (GROUND_TOWNS[want.town] || []).filter(src => GROUND_PHOTOS[src] && !GROUND_PHOTOS[src].never && !GROUND_PHOTOS[src].dim) : [];
-  const placed = townPics.length ? townPics : place && !(product && product.bare) ? (GROUND_PLACES[place] || []).filter(src => GROUND_PHOTOS[src] && !GROUND_PHOTOS[src].never && suits(src)) : [];
-  // and no photograph of somewhere else that can be told (the Golden Gate behind a New York ad): ground-tags' where
-  const here = src => !place || !GROUND_PHOTOS[src].where || GROUND_PHOTOS[src].where === place;
+  /* the account's own approved photographs of its area (setOwnPlaces) stand in for the library's: the customer
+     chose them and never saw the library's; where none of theirs suits the pair, the library's are drawn */
+  const ownHere = want.area && !(product && product.bare) ? OWN_PLACES.filter(suits) : [];
+  // then a town's own landmarks, in their own colours (so the pair's colour test does not apply); else the metro's
+  const townPics = !ownHere.length && want.town && !(product && product.bare) ? (GROUND_TOWNS[want.town] || []).filter(src => GROUND_PHOTOS[src] && !GROUND_PHOTOS[src].never && !GROUND_PHOTOS[src].dim) : [];
+  const placed = ownHere.length ? ownHere : townPics.length ? townPics : place && !(product && product.bare) ? (GROUND_PLACES[place] || []).filter(src => GROUND_PHOTOS[src] && !GROUND_PHOTOS[src].never && suits(src)) : [];
+  /* and no photograph of somewhere else that can be told (the Golden Gate behind a New York ad): ground-tags' where.
+     RELEVANT, OR NOT AT ALL (2026-12-05; the owner: "make sure background images are relevant", "location based
+     backgrounds only"): a photograph of one of the metros the library holds stands only behind that metro's ads,
+     never behind an ad that names no area or another (the Golden Gate behind every line's ad with no area); and a
+     scene only behind the lines ground-tags says it suits (a gaming desk behind a console, never behind an iPhone).
+     A PLACE ONLY FOR ITS PLACE (2026-12-06, the backgrounds audit; the owner: "my auto post iphones LA ... is posting
+     bad background posts still today"): one of a place that is no metro (Big Sur's coast road, an Alaska highway,
+     Lake Tahoe) had stood behind every ad that named no metro, a car ad in Missoula on Alaska and a recipe on Lake
+     Tahoe. A place photograph is a claim of being local (rule 183); no ad's area is one of those places, so none
+     is drawn. A photograph tagged with a metro stands only behind that metro's ads. */
+  const here = src => { const w = GROUND_PHOTOS[src].where; return !w || w === place; };
+  const lineSuits = src => { const sv = GROUND_PHOTOS[src].suits; return !sv || !cat || sv.includes(cat); };
   /* an ad that shows no product (productFor: bare) never stands on a photograph (2026-11-19; the owner, of the
      VR headset ad: "clearly wasn't audited or ever rebuilt"): with nothing in front of it, a room or a desk is
      the picture, and the VR headsets' words stood on a dim room with a console in it. Its words stand on a
      painted ground: a gradient, a pattern, a scene or the house's own. */
   const bare = !!(product && product.bare);
-  const pool = bare ? [] : [...placed, ...placed, ...placed, ...(GROUND_POOLS[cat] || []).filter(src => GROUND_PHOTOS[src] && suits(src) && here(src) && groundFits(GROUND_PHOTOS[src], product))];
+  // a card ad stands on no photograph: not its line's, not its area's (rule 177)
+  const pool = bare || painted ? [] : [...placed, ...placed, ...placed, ...(GROUND_POOLS[cat] || []).filter(src => GROUND_PHOTOS[src] && suits(src) && here(src) && lineSuits(src) && groundFits(GROUND_PHOTOS[src], product))];
   // the drawn scenes are night skies, auroras and glows made for light words: under dark words (a light pair,
   // a lime or aqua ground: rule 154) their deep tones turn grey and the shade behind the words runs to the
   // frame's edge (full_ad_check, 2026-11-18), so those pairs stand on the other kinds
   const pc = COLOUR_OF[pairKey], darkWords = !!pc && lum(pc.colors.ink) < lum(pc.colors.ground);
-  const share = { photo: pool.length ? (placed.length ? Math.max(GROUND_SHARES.photo, .55) : GROUND_SHARES.photo) : 0, scene: GROUND_SCENES.length && !darkWords ? GROUND_SHARES.scene : 0, gradient: GROUND_GRADIENTS.length ? (GROUND_SHARES.gradient || 0) : 0,
+  /* a pool of a few photographs is drawn from less often (2026-12-05): the table's share where it holds PHOTO_VARIETY or
+     more, a part of it below (one photograph alone, a quarter), so one picture never stands behind a third of a line's ads */
+  const variety = Math.min(1, new Set(pool).size / PHOTO_VARIETY);
+  const share = { photo: pool.length ? (placed.length ? Math.max(GROUND_SHARES.photo, .55) : GROUND_SHARES.photo) * variety : 0, scene: GROUND_SCENES.length && !darkWords ? GROUND_SHARES.scene : 0, gradient: GROUND_GRADIENTS.length ? (GROUND_SHARES.gradient || 0) : 0,
     pattern: GROUND_PATTERNS.length ? (GROUND_SHARES.pattern || 0) : 0, house: GROUND_SHARES.house,
     /* the four families of 2026-11-22 (rule 163; motion/full-families.js): abstract, shape and type are painted in the
        pair's own colours; the product ones paint the ad's own pictures, so an ad that shows none has none */
@@ -552,7 +611,7 @@ export function groundFor(subject, seed, pairKey, product, lean = null, place = 
      dim, fits the product drawn and keeps the card to two families, else one of the line's */
   if (lean && lean.want && lean.want.length) {
     const p0 = lean.photo && lean.photo.src, m0 = p0 ? GROUND_PHOTOS[p0] : null;
-    const own = !bare && m0 && !m0.dim && groundFits({ ...m0, ...lean.photo }, product) && photoSuits(m0, pairKey) ? { src: p0, focus: lean.photo.focus || m0.focus || [.5, .5] } : null;   // the engine's own shade, for this pair (its card's was for its card)
+    const own = !bare && !painted && m0 && !m0.dim && here(p0) && lineSuits(p0) && groundFits({ ...m0, ...lean.photo }, product) && photoSuits(m0, pairKey) ? { src: p0, focus: lean.photo.focus || m0.focus || [.5, .5] } : null;   // the engine's own shade, for this pair (its card's was for its card)
     const can = [...(own || pool.length ? ["photo"] : []), ...(share.scene ? ["scene", ...GROUND_SCENES] : []), ...(share.gradient ? ["gradient", ...GROUND_GRADIENTS] : []),
       ...(share.pattern ? ["pattern", ...GROUND_PATTERNS] : []), "house", ...GROUNDS];
     const got = lean.pick(can, lean.want, "ground"), of = L => L[Math.floor(lean.r() * L.length) % L.length];
@@ -584,9 +643,15 @@ export function groundFor(subject, seed, pairKey, product, lean = null, place = 
   let h = 0x811c9dc5; for (const ch of String(subject || "iphone")) { h ^= ch.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
   const g = rng(mixSeed((mixSeed(seed >>> 0) ^ h) >>> 0)); g();
   /* a kind of ground picked in the maker (Background, want.kind): only that kind is drawn, where the ad has one */
-  if (want.kind && share[want.kind] > 0) for (const k of Object.keys(share)) if (k !== want.kind) share[k] = 0;
-  let u = g() * Object.values(share).reduce((a, b) => a + b, 0);
+  const only = !!want.kind && share[want.kind] > 0;
+  if (only) for (const k of Object.keys(share)) if (k !== want.kind) share[k] = 0;
+  /* a card ad keeps the photograph's part of the draw and paints it (rule 177): a seed that drew a photograph draws
+     again among the painted kinds, and one that drew a painted ground keeps it, so the card ads already seen stay */
+  const held = painted && !bare && !only ? (placed.length ? Math.max(GROUND_SHARES.photo, .55) : GROUND_SHARES.photo) : 0;
+  const painting = Object.values(share).reduce((a, b) => a + b, 0);
+  let u = g() * (painting + held);
   if ((u -= share.photo) < 0) { const src = pool[Math.floor(g() * pool.length) % pool.length]; return { background: "photo", ground_photo: townPhoto(src, tf) }; }
+  if ((u -= held) < 0) u = g() * painting;
   if ((u -= share.scene) < 0) return { background: GROUND_SCENES[Math.floor(g() * GROUND_SCENES.length) % GROUND_SCENES.length] };
   // a vivid gradient in the pair's own two families (decor.js pairGradientGround; the owner: "Also don't see any gradients really?")
   if ((u -= share.gradient) < 0) return { background: GROUND_GRADIENTS[Math.floor(g() * GROUND_GRADIENTS.length) % GROUND_GRADIENTS.length] };
@@ -1504,12 +1569,16 @@ export class FullAd extends Ad {
     const seq = [];
     if (claim) seq.push("claim");
     const ctaSeq = [...(labB ? ["call to action"] : []), "number"];
+    const masthead = Lay.order === "masthead" && !!foot;
+    if (Lay.order === "poster") seq.unshift("band");   // the product first, over the claim (a poster)
+    if (masthead) seq.unshift("footer");               // the towns and website over everything (a masthead)
     if (Lay.order === "hero_low") seq.push("band", "headline", ...ctaSeq);
     else if (Lay.order === "number_high") seq.push("headline", ...ctaSeq, "band");
+    else if (Lay.order === "poster") seq.push("headline", ...ctaSeq);
     else seq.push("headline", "band", ...ctaSeq);
-    if (foot) seq.push("footer");
+    if (foot && !masthead) seq.push("footer");
     const gClaim = 1.15, gBand = 1.4, gLab = .8, gFoot = 1.1;
-    const gapIn = (a, b) => a === "band" || b === "band" ? [gBand, .5] : a === "call to action" ? [labB && labB.bubble ? .45 : gLab, 1] : b === "footer" ? [gFoot, 1] : a === "claim" ? [gClaim, 1] : [gBand, 1];
+    const gapIn = (a, b) => a === "band" || b === "band" ? [gBand, .5] : a === "call to action" ? [labB && labB.bubble ? .45 : gLab, 1] : b === "footer" || a === "footer" ? [gFoot, 1] : a === "claim" ? [gClaim, 1] : [gBand, 1];
     const sizeOf = (name, hd) => ({ claim: claim && claim.c.height, headline: headH(hd), "call to action": labB && labB.c.height, number: num.h, footer: foot && foot.c.height })[name] || 0;
     const fixedOf = hd => seq.reduce((s, n, i) => s + sizeOf(n, hd) + (i ? g * gapIn(seq[i - 1], n)[0] + (n === "headline" ? overClaim(hd) : 0) : 0), 0);
 
@@ -2352,7 +2421,9 @@ export function fullStyle(st, seed, phoneIndex = [], pick = {}, keep = [], opts 
   const idx = Object.fromEntries(phoneIndex.map(m => [m.id, m]));
   const bold = subject ? [] : have.map(id => (idx[id] || {}).body).filter(b => b && b.C >= BOLD_C).map(b => b.h);
   // a photograph given with the ad whose colour is strong counts toward the two families, as a bold phone does
-  const given = st.ground_photo && st.ground_photo.src ? GROUND_PHOTOS[st.ground_photo.src] : null;
+  // (never on a card ad, which stands on a painted ground whatever it was handed: rule 177)
+  const cardGround = paintedLine(st.subject), photoGiven = !cardGround && !!(st.ground_photo && st.ground_photo.src);
+  const given = photoGiven ? GROUND_PHOTOS[st.ground_photo.src] : null;
   if (given && given.C >= .08 && given.hue != null) bold.push(given.hue);
   /* A REBUILT RECIPE'S LEAN (motion/recipe-lean.js, spec/recipe-looks.json; the owner, 2026-11-18, of the
      library cards and the offer family: "take them as inspiration but rebuild them all"): st.hint names
@@ -2400,9 +2471,9 @@ export function fullStyle(st, seed, phoneIndex = [], pick = {}, keep = [], opts 
   const look = { palette: "midnight", colors: { ...COLOUR_OF[key].colors }, full_colour: key, background: one(GROUNDS), arrangement: one(ARRANGEMENTS), feed_icon: one(ICONS), ...view, ...type, ...picked };
   if (lean && !("arrangement" in picked)) look.arrangement = lean.pick(ARRANGEMENTS, H.arrangement, "arrangement") || look.arrangement;
   // the ground: a photograph given with the ad as given; otherwise the seed's own draw (groundFor), unless one was picked by hand
-  if (st.ground_photo && st.ground_photo.src && (!pick.ground_kind || pick.ground_kind === "photo")) { look.background = "photo"; look.ground_photo = { ...st.ground_photo, ...(PHOTO_TREATS[pick.photo_treat] != null ? { treat: pick.photo_treat } : {}) }; }
+  if (photoGiven && (!pick.ground_kind || pick.ground_kind === "photo")) { look.background = "photo"; look.ground_photo = { ...st.ground_photo, ...(PHOTO_TREATS[pick.photo_treat] != null ? { treat: pick.photo_treat } : {}) }; }
   else if (!("background" in picked)) {
-    const gd = groundFor(st.subject, seed, key, productFor(st.subject, have), lean && H.ground && !pick.ground_kind ? { want: H.ground, photo: st.ground_hint || null, r: lr, pick: lean.pick } : null, metroOf(st.area), { kind: pick.ground_kind || "", treat: pick.photo_treat || "", clip: handClip, seedClips: !!opts.moving, town: townOf(st.area) });
+    const gd = groundFor(st.subject, seed, key, productFor(st.subject, have), lean && H.ground && !pick.ground_kind ? { want: H.ground, photo: st.ground_hint || null, r: lr, pick: lean.pick } : null, metroOf(st.area), { kind: pick.ground_kind || "", treat: pick.photo_treat || "", clip: handClip, seedClips: !!opts.moving, area: !!String(st.area || "").trim(), town: townOf(st.area) });
     if (gd) Object.assign(look, gd); else delete look.ground_photo;
   }
   if (look.ground_photo) { loadGroundPhoto(look.ground_photo.src).catch(() => {}); if (clipOf(look.ground_photo)) loadClipSheet(look.ground_photo.clip).catch(() => {}); }
@@ -2469,6 +2540,12 @@ export function fullStyle(st, seed, phoneIndex = [], pick = {}, keep = [], opts 
       Object.assign(look, { type_pair: vid.type_pair, font: v.display, number_font: v.numberRead ? v.label : "same", full_pair: true });
     }
   } else look.full_look = false;
+  // a look handed in on a photograph (a video look kept as its own, a ground picked by hand) gives a card ad the seed's painted ground
+  if (cardGround && (look.background === "photo" || look.ground_photo)) {
+    delete look.ground_photo;
+    const gd = groundFor(st.subject, seed, key, productFor(st.subject, have), null, metroOf(st.area));
+    look.background = gd ? gd.background : GROUNDS[(seed >>> 0) % GROUNDS.length];
+  }
   /* a moving scene's own kit (rule 179, motion/clips.js CLIPS[…].scene.kit): its entrance, the phone's move, its bed, its
      hits and its chimes, one of each drawn on a stream of its own, so every other draw of the seed stays. What was picked
      by hand stays, and a video look keeps its own art direction. The light sweep is on: the scene's moment crosses the words. */
@@ -2533,7 +2610,9 @@ export function fullStyle(st, seed, phoneIndex = [], pick = {}, keep = [], opts 
   // what it stands on, by kind, and a photograph's treatment: the maker's Background panel shows them (rule 161)
   const bgk = look.background, moving = clipOf(look.ground_photo), drawnGround = { full_clip: moving || "", full_ground: bgk === "photo" ? (moving ? "moving" : "photo") : /^pat_/.test(bgk) ? "pattern" : /^pair_/.test(bgk) ? "gradient" : GROUND_SCENES.includes(bgk) ? "scene" : GROUNDS.includes(bgk) ? "house" : FAMILY_OF[bgk] || "look",
     full_treat: (look.ground_photo && look.ground_photo.treat) || "grade" };
-  return { ...out, ...QUIET, ...look, ...words, ...quiet, ...drawnGround, full: true, phones: subject ? have : (out.phones || []).slice(0, most) };
+  const done = { ...out, ...QUIET, ...look, ...words, ...quiet, ...drawnGround, full: true, phones: subject ? have : (out.phones || []).slice(0, most) };
+  if (cardGround) delete done.ground_photo;   // nor carries one it was handed (rule 177)
+  return done;
 }
 
 /** What would stop this ad going out, in words: a block left out for want of room, a block

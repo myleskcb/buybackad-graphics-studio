@@ -7492,6 +7492,41 @@ something you would probably be paying for". OPEN-ITEMS §BU had planned it. The
 
 Not done here: OPEN-ITEMS §CC.
 
+## 177. A card ad stands on a painted ground, never a photograph
+
+Added 2026-11-24. The owner's rule since 2026-11-21 (rules 161 and 170): photographs behind paid ads are public domain
+or CC0, read by eye, with no trademarked landmark, and the card ads stand on painted grounds until the shop shoots its
+own. The full ad still stood card ads on photographs: the sports line's pool held four credited `bg-web` ball
+photographs and the Pokémon line's three `bg-web` rooms (CC BY, a credit rule 170 keeps off a card ad), the area's city
+photographs joined every line's pool three times over, and a rebuilt recipe leaned to its card's photograph. A redraw on
+2026-11-24 put the sports-card library ad `r-voltStack-ca07-15` on the Griffith Observatory, its name across the frame.
+
+- **No card ad on a photograph, at any seed** (`motion/fullad.js` `paintedLine`, `groundFor`, `fullStyle`): a line
+  whose goods are trading cards (`motion/full-points.js` `kindOf`: Pokémon and sports cards) or whose category the table
+  paints (`spec/full-grounds.json` `painted`) draws no photograph of its line, of its area or of its recipe's card. One
+  handed to it (a `ground_photo` in the style, a look kept as its own, a ground picked by hand) gives way to the seed's
+  painted ground, and the style it returns carries none. It stands on its line's own painted grounds (slabs, binder,
+  cards, foil, stitch), a gradient, a pattern, a drawn scene, one of the four families of rule 163 or the house's own.
+- **The card ads already seen stay as they were**: a card ad keeps the photograph's part of the draw and paints it. A
+  seed that drew a photograph draws again among the painted kinds; one that drew a painted ground keeps it (1,401 of
+  1,408 in the comparison; the other seven, recipes whose lean listed a photograph, moved within their kind). No other
+  line's draw moved: 42,744 draws compared across every line, nine areas and every recipe, a photograph still 35.5% of
+  them.
+- **At the source**: the card pools are empty in `spec/full-grounds.json`; `scripts/build_recipes.mjs` carries no
+  card's photograph into a card recipe (111 left out: the `bg-web` ball and room photographs, the old designers'
+  backgrounds, and rule 170's painted slab displays, which drawn through a photograph's path read as a photograph of a
+  shop); `scripts/build_full_grounds.mjs --check` fails a painted category with a pooled photograph, a card line whose
+  category is not painted, and a card recipe that carries a photograph.
+- **The maker says so**: under Background, *A photograph* and the photo treatment are greyed out on a card ad, and the
+  panel's note says card ads always stand on a painted ground.
+- **Held by** `scripts/full_ad_check.mjs` (part `cards`): both card lines in every metro the library holds photographs
+  of and in none, 120 seeds each, with the Background set to a photograph, a photograph given with the ad, a look kept
+  as its own on one, a photograph picked by hand, and every card recipe as Easy Mode draws it. On the code before, 4,809
+  of 8,150 such card ads stood on a photograph. The 27 library ads whose ground moved were drawn again, and 6 card
+  renders still carrying rule 171's retired words with them; every card library render now matches the engine's draw.
+- **Not decided yet** (OPEN-ITEMS §CE): the place photographs about one named landmark building, which still stand
+  behind every other line's ads.
+
 ## 178. The maker's toolbar holds three things you do to the ad; where you are lives in the numbered steps
 
 Added 2026-11-25. The owner, of the video maker's bar: "Why does the top bar
@@ -7868,6 +7903,159 @@ times its red in linear light, and half a stop low, so on a bright ground it rea
   `.render/camry-before-after.png` (not in git), for the owner.
 - Only a photograph that reads wrong is listed. A shop's own photograph, or one already in good
   light, is never run through it.
+
+## 189. A place is shown by what people know it by, and the customer approves their own
+
+Added 2026-12-05. The owner: "these arial shots are looking hard to recognize", "landmarks people know or
+famous photos relevant per city.. and we can do the downloading when the person signs up and if anything
+they can approve a gallery of local city / surrounding imagery".
+
+A full ad whose area is in a metro stood on that metro's photographs (rule 161), and a third of Los Angeles'
+were aerials from a plane: a grid of rooftops that tells nobody which city it is. A place photograph is there
+to say *this shop is yours, here*; one the viewer cannot name says nothing.
+
+- **A city is its landmarks.** A place's photographs are searched by name for what the place is known by
+  (`netlify/lib/landmarks.mjs`: the Griffith Observatory, the Santa Monica Pier, the Queen Mary; fifty metros),
+  then the town's own (its skyline, pier, sign, city hall, main street), then what is near. Each is scored
+  (`netlify/lib/placephotos.mjs scorePage`): the landmark's name or the town's in it, a Quality image, the
+  Highsmith archive, a wide frame count for it; **an aerial, a drone or a satellite counts −7**, a survey
+  record or a shop window −4, a night −2.5. The house's never-list stands (people, artworks, trademarks the
+  photograph is about, maps, old prints), and only public domain and CC0 (rule 161: no credit on an ad).
+- **Flat aerials leave the library's places**: Los Angeles 6, 7, 8, 16, 17, 18, Atlanta 3, San Diego 2,
+  Seattle 8, Chicago 5, Dallas 4. An aerial of a landmark that can be named (the Santa Monica Pier from
+  above) may stay; a grid of roofs never.
+- **The customer approves their own.** Once a signed-in account has an area (right after sign-up, or when
+  the area is set or moves), a gallery of its landmarks opens once for that area (`place-gallery.js`): the
+  best twelve ticked, untick or tick, keep. The photographs kept are copied to the site (one copy for every
+  account that keeps it, after a second check on Commons) and stand behind that account's full ads **in
+  place of the library's** where the ad names an area within 60 miles of the one they were kept for
+  (`motion/own-places.js`, `fullad.js setOwnPlaces`). Moved to another city, they step aside until the
+  customer keeps that city's.
+- **Too dark is never offered.** Each one is measured in the page from its preview, as the library's are
+  (`build_full_grounds.mjs --measure`): under .14 mean luminance or over 35% near black, it shows as too dark
+  and cannot be ticked; one kept without a measure is never drawn.
+- A photograph's file and preview are served from the site (`/api/place-photos/file|thumb/<id>.jpg`), never
+  hot-linked: Commons turns away a browser that asks for many at once (its robot policy), and a canvas reads
+  only what it may.
+- **A landmark is photographed where it stands, and is the thing itself** (added the same day, from the
+  contact sheets of the twenty metros). A page's own coordinates are read: a landmark more than three metro
+  radii (60 miles at least) from its metro, or a town's photograph more than 60 miles from the town, is
+  somewhere else (the "Vizcaya" search had found a building in Spain). Refused outright, not scored down: a
+  shop's or a brand's sign (a town's welcome sign stays), neon, a plaque or marker, a building survey (HABS,
+  HAER, HALS) or an archive's plan, a library's scan of an old print, a government's press photograph, and
+  wreckage, disaster or damage. A picture of only water or sky counts −4, so South Beach is not the sea.
+  People who are not named in the title still get through; the contact sheet and the customer's own untick
+  are what catch them.
+
+## 189, continued (2026-12-05): a town's photographs are the town's library, shared by every shop in it
+
+The owner, the same day: "location images get searched when someone enters and an approval page of photos (as
+many relevant as possible) comes up and then populates into our library so it doesn't have to be done again in
+the future or someone from the same area would get the same selections as the last person and they can pick
+which ones they like? (location based backgrounds only)"; "the category based background patterns etc.. all
+remain".
+
+- **A town is searched once, ever.** What the first search finds is kept under the town's name and state
+  (`area:ca:long-beach` in the `pgfx-place-photos` store, `netlify/lib/places.mjs areaKey`), with no end date:
+  every ZIP code of the town shares it, and every shop there is offered the same photographs from it without a
+  search and without counting against the day's thirty. A search that found under eight is tried again after a
+  week. (It was kept thirty days, under a tenth of a degree, so two ZIP codes of one town searched twice.)
+- **What the shops kept comes first, ticked.** Each save writes the shop's picks into the town's library, one
+  list per shop under a hash of its address (a shop that saves again counts once; no address is stored there).
+  The next shop is offered the photographs the most shops kept first, and those come ticked; where none has kept
+  any, the best twelve. Each shop still keeps its own set (up to sixty), and only its own set stands behind its
+  ads; nobody is shown their own picks as other shops'.
+- **As many as are relevant.** The first search takes up to 48 (twenty of the metro's landmarks, two of each);
+  **Show more photos** searches the town deeper once (every landmark of its metro, three of each, the towns on
+  the area's line by their own names, the geosearch's 200 nearest) and adds what is new to the town's library,
+  for every shop after. The house's scores and never-list hold for all of it.
+- **Location only.** The shop's kept photographs stand in for the library's place photographs and nothing else:
+  the line's pools, its painted patterns, gradients, the product, abstract, shape and type grounds draw as they
+  did.
+- Checked offline: `scripts/place_photos_check.mjs` (60): a second shop in another ZIP code answered from the
+  library with no search, the same photographs, the first shop's pick first and ticked, a re-save counted once,
+  no address in the library, Show more searching once and the nearby towns' photographs added after the kept ones.
+
+## 190. A ground photograph is relevant to the ad or it is not drawn; the full ad stacks two more ways
+
+Added 2026-12-05. The owner: "please work on latest ad style", "add more varieties as well", "and make sure
+background images are relevant".
+
+Measured first (300 seeds a line, sixteen lines, no area and Long Beach, `motion/fullad.js fullStyle`): with no
+area, every phone, tablet, watch, earbud, camera, gold, silver and coin ad that drew a photograph drew the Golden
+Gate, Lake Tahoe or an empty highway as often as anything of its own (698 of the draws, 19 of the library's
+recipes); a gaming desk stood behind phones and watches. Every line's pool held the same ten wallpapers, tagged
+as suiting every line.
+
+- **A photograph of a place stands only behind that place's ads.** One tagged with a metro the library holds
+  (ground-tags' `where`) is that city's, never drawn for an ad that names no area or another; one of a place that
+  is no metro (a coast road) only where the ad names no metro. The Golden Gate and Lake Tahoe wallpapers left
+  every line's pool; the Route 66 sign at Lebanon, Missouri, is `never`.
+- **A scene stands only behind the lines it suits** (`suits`, now carried into `GROUND_PHOTOS`): the gaming desk
+  for computers, gaming and audio; the home office for computers; the roads for cars. The rule holds for a
+  recipe's own photograph too (`groundFor`'s lean), so the library's cards no longer bring a wallpaper back.
+- **A thin pool is drawn from less often**: the table's photo share where a pool holds four or more
+  (`PHOTO_VARIETY`), a part below (one photograph alone, a quarter), so one picture never stands behind a third of
+  a line's ads. The rest go to the painted kinds, which are the line's own (rules 161, 163).
+- Measured after: no ad on a photograph of somewhere else in 14,400 draws and 1,338 recipe draws; phones,
+  tablets, watches and cameras with no area stand on painted grounds until the library holds photographs of their
+  own world (the shop's own, or free-licence ones read by eye: OPEN-ITEMS §CN).
+- **Two more orders** (`full_order`, `ORDER_ADDED`, on a stream of their own so a seed's other choices do not
+  move): a **poster**, the product at the top over the claim, the headline and the number; a **masthead**, the
+  towns and website opening the ad over the claim (with no footer it is the classic stack). Each is a fifth of the
+  seeds, and both are in the maker's Layout under Product.
+
+## 190, continued (2026-12-06): every ground free to use and of the ad's own place; the census that holds it
+
+The owner: "backgrounds audit", then "proper background fix into all designs.. my auto post iphones LA linked to
+webuy ad is posting bad background posts still today and we need to fix this".
+
+What was found. Rules 177 (card ads painted, 2026-11-24) and 190 (2026-12-05) were built on branches and never
+merged, so the site still drew the old grounds, and iPhones LA's auto-post took them from the ads saved in the
+studio's library. `scripts/ground_census.mjs` asks the engine (`fullStyle`, as Easy Mode's `styleNow` calls it)
+what every line stands on, 30 seeds in seven areas (none, Long Beach, New York, San Francisco, Chicago, Phoenix,
+Missoula), and every recipe with no area and in Long Beach, and holds every photograph drawn to the rules below.
+On main 888 of 10,094 draws broke one, on 32 photographs: the Golden Gate and Lake Tahoe behind iPhones with no
+area, Big Sur's coast road and a car road's sky behind phones, credited stadium and ball photographs behind card
+ads. With 177 and 190 merged, 128 draws (10 photographs). After this, none. What a Long Beach ad stood on (the
+auto-post's own area) was not a rule break the census could name but the same thing by eye: main's Los Angeles
+pool still held the sixteen photographs of before rule 189's refill, rooftop grids from a plane (7, 8, 16, 17,
+18), the Griffith Observatory's lettering and a "TO TELESCOPES" sign close up (3, 12, 13), a blue-tinted haze (6)
+and a lawn (5), and a cloudy sky (roads 10) stood behind phones there.
+
+- **Free licence, or not drawn** (rules 161, 170). `build_full_grounds.mjs` reads each photograph's licence from
+  its folder's `ATTRIBUTION.json` (the studio's own `assets/bg`, `assets/scenes` and `assets/showcase/bg` are the
+  house's) and lets only public domain, CC0 and the house's own into `GROUND_PHOTOS`, the pools and the places;
+  a retired one (`never`) never. `--check` fails a pool or place that names another. Out: the CC BY-SA coin album,
+  gold display and gaming room from the pools, and the cards' credited AirPods Max, Ray-Ban and silver ring
+  photographs from the recipes' hints.
+- **A place only for its place.** A photograph tagged with a place that is no metro (Big Sur, an Alaska highway,
+  Lake Tahoe) had stood behind every ad that named no metro. A place photograph claims the shop is local (rule
+  183), and no ad's area is one of those places, so none is drawn (`groundFor`'s `here`).
+- **Six weak city photographs retired**, read in the square crop with words over the middle (rule 183): Los
+  Angeles 1 (haze off the Griffith terrace), 29 (Echo Park under scum), 31 (an empty beach), Phoenix 8 (desert),
+  San Francisco 16 (a palm at sunset, the place unnamed), Chicago 10 (a lakefront path). Los Angeles keeps six:
+  the skyline under the mountains, City Hall, the Santa Monica pier, the skyline from Griffith Park and the
+  observatory twice. A Long Beach iPhone ad stands on one of them about half the time, on painted grounds otherwise.
+- **The moving aerial of Los Angeles is by hand only** (from rule 189's branch): roofs from a plane name no city.
+- **The designer layouts** (`app.js BG_REAL`, the 77 kept by rule 155) stand only on free photographs of their
+  own goods: 56 of 74 pool entries were CC BY or BY-SA, an iPhone 8, or of no stated licence. Their shades were
+  solved again (`naturalize_classics.mjs --ids`); two gold layouts keep their graded look.
+- **A recipe carries only a ground the engine would draw** (`build_recipes.mjs usableGround`, the licence from
+  `scripts/_ground_licence.mjs`, one copy for the table, the recipes and the census): free, not retired, of no one
+  place, and a scene only for its lines. It had kept any scene a card stood on and swapped others for wallpapers;
+  now no recipe names a wallpaper or a city, and each swap says why (credited, one place, another line's scene).
+- **A partner render goes stale when its ground does** (`_rebuilt.mjs stampOf` now stamps the photograph a
+  recipe leans to and its lean): 46 library recipes took a new ground and no render had gone stale.
+- **What was drawn before is drawn again**: the partner library's rebuilt ads (`render_rebuilt_ads.mjs`) and the
+  landing's recipe stills (`build_recipe_stills.mjs --all`). The hero wall's three photograph tiles stand on Los
+  Angeles landmarks the rule keeps (Griffith Observatory, the skyline from Griffith Park, Santa Monica's beach);
+  it is not redrawn (rule 154: only with the owner's word).
+- **Run it** after a change to the grounds, the tags, the places or the recipes:
+  `GFX_BASE=… node scripts/ground_census.mjs --gate` (exits 1 on any draw that breaks a rule).
+- **An ad already saved keeps its picture.** The studio's library holds the JPEG as downloaded, and iPhones LA's
+  feed offers each one daily for seven days from its save; one saved before this went live may stand on an old
+  ground until it is removed from the library or its days run out (OPEN-ITEMS §CT).
 
 ## 193. The logo on an ad and its video: Business's, in the ad's colours, colours from the kit that match it, or its own
 
