@@ -620,6 +620,12 @@
    "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
    "queries": [
     "Toyota Camry"
+   ],
+   "credit_queries": [
+    "Toyota Camry XV70",
+    "Toyota Camry XV80",
+    "2023 Toyota Camry",
+    "2025 Toyota Camry"
    ]
   },
   {
@@ -637,6 +643,12 @@
    "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
    "queries": [
     "Toyota Corolla sedan"
+   ],
+   "credit_queries": [
+    "Toyota Corolla E210",
+    "2023 Toyota Corolla",
+    "Toyota Corolla sedan 2020",
+    "Toyota Corolla hatchback"
    ]
   },
   {
@@ -663,6 +675,12 @@
    "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
    "queries": [
     "Honda CR-V"
+   ],
+   "credit_queries": [
+    "Honda CR-V sixth generation",
+    "2023 Honda CR-V",
+    "Honda CR-V fifth generation",
+    "2020 Honda CR-V"
    ]
   },
   {
@@ -676,6 +694,12 @@
    "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
    "queries": [
     "Honda Accord"
+   ],
+   "credit_queries": [
+    "Honda Accord eleventh generation",
+    "2023 Honda Accord",
+    "Honda Accord tenth generation",
+    "2019 Honda Accord"
    ]
   },
   {
@@ -793,6 +817,12 @@
    "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
    "queries": [
     "Cadillac Escalade"
+   ],
+   "credit_queries": [
+    "Cadillac Escalade 2021",
+    "Cadillac Escalade fifth generation",
+    "2023 Cadillac Escalade",
+    "Cadillac Escalade ESV"
    ]
   },
   {
@@ -819,6 +849,12 @@
    "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
    "queries": [
     "Tesla Cybertruck"
+   ],
+   "credit_queries": [
+    "Tesla Cybertruck",
+    "Cybertruck street",
+    "Tesla Cybertruck parked",
+    "Cybertruck 2024"
    ]
   },
   {
@@ -858,6 +894,12 @@
    "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
    "queries": [
     "Lamborghini Huracan"
+   ],
+   "credit_queries": [
+    "Lamborghini Huracan EVO",
+    "Lamborghini Huracan parked",
+    "Lamborghini Huracan STO",
+    "Lamborghini Huracan Performante"
    ]
   },
   {
@@ -875,6 +917,12 @@
    "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
    "queries": [
     "Toyota Land Cruiser FJ40"
+   ],
+   "credit_queries": [
+    "Toyota FJ40",
+    "Land Cruiser FJ40",
+    "Toyota Land Cruiser 40 series",
+    "FJ40 Land Cruiser restored"
    ]
   },
   {
@@ -893,6 +941,12 @@
    "queries": [
     "1970 Ford Bronco",
     "first generation Ford Bronco"
+   ],
+   "credit_queries": [
+    "1970 Ford Bronco",
+    "1st generation Ford Bronco",
+    "Ford Bronco 1966",
+    "classic Ford Bronco"
    ]
   },
   {
@@ -911,6 +965,12 @@
    "queries": [
     "1969 Chevrolet Camaro",
     "1968 Chevrolet Camaro"
+   ],
+   "credit_queries": [
+    "1969 Chevrolet Camaro",
+    "1968 Chevrolet Camaro",
+    "1967 Chevrolet Camaro",
+    "first generation Camaro"
    ]
   },
   {
@@ -928,6 +988,12 @@
    "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
    "queries": [
     "1960 Chevrolet Corvette",
+    "Chevrolet Corvette C1"
+   ],
+   "credit_queries": [
+    "1957 Chevrolet Corvette",
+    "1959 Chevrolet Corvette",
+    "1962 Chevrolet Corvette",
     "Chevrolet Corvette C1"
    ]
   },
@@ -1013,8 +1079,15 @@
    "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
    "queries": [
     "Volkswagen Golf Mk1"
+   ],
+   "credit_queries": [
+    "Volkswagen Golf Mk1",
+    "Volkswagen Golf I GTI",
+    "Volkswagen Rabbit 1980",
+    "Volkswagen Golf 1 cabriolet"
    ]
   }
  ],
- "_cars": "Car groups (auto-*, 2026-12-07; the owner: \"we need tacomas\", \"prioritize in a scale of popularity in US markets and particularly socal.. aspirational cars.. classic cars that are highly regarded.. and general cars that have good public opinion or easy to flip\", \"it needs to be relevant to market importance\"): tier 1 the trucks and commuters that sell and flip, tier 2 the aspirational, tier 3 the respected classics; only cars the library has cut-outs of, since a car photograph stands only behind the same make and model. Each is searched for public-domain and CC0 files only (suffix), and read at full size for plates, faces and dealer marks before import."
+ "_cars": "Car groups (auto-*, 2026-12-07; the owner: \"we need tacomas\", \"prioritize in a scale of popularity in US markets and particularly socal.. aspirational cars.. classic cars that are highly regarded.. and general cars that have good public opinion or easy to flip\", \"it needs to be relevant to market importance\"): tier 1 the trucks and commuters that sell and flip, tier 2 the aspirational, tier 3 the respected classics; only cars the library has cut-outs of, since a car photograph stands only behind the same make and model. Each is searched for public-domain and CC0 files only (suffix), and read at full size for plates, faces and dealer marks before import.",
+ "_credit": "credit_queries (2026-12-08): searched only with --credit, where CC BY and CC BY-SA are taken and the ad carries a credit line; the CC0 search's licence suffix is left off"
 }

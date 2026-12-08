@@ -17,13 +17,18 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync, renameSyn
 import { execFileSync } from 'node:child_process';
 
 const ROOT = new URL('../', import.meta.url).pathname;
-const OUT = process.argv[2]; if (!OUT) { console.error('usage: node scripts/fetch_free_photos.mjs <staging dir> [group ...]'); process.exit(2); }
-const only = process.argv.slice(3);
+const OUT = process.argv[2]; if (!OUT) { console.error('usage: node scripts/fetch_free_photos.mjs <staging dir> [--credit] [group ...]'); process.exit(2); }
+/* --credit (2026-12-08, the owner's yes to credited Commons photographs): CC BY and CC BY-SA are taken too, for
+   the car models Commons has no public-domain or CC0 photograph of. Their ad carries a credit line (artist and
+   licence, from the candidate's own fields), so the artist and licence must be read off the file page. */
+const CREDIT = process.argv.includes('--credit');
+const only = process.argv.slice(3).filter(a => a !== '--credit');
 mkdirSync(OUT, { recursive: true });
 const spec = JSON.parse(readFileSync(ROOT + 'spec/free-photo-queries.json', 'utf8'));
 const UA = 'GraphicsStudioPhotoFetch/1.0 (internal background library; free-licence photographs only)';
 const API = 'https://commons.wikimedia.org/w/api.php';
-const FREE = /^(public domain|pd\b|pd-|cc0|cc-zero|cc zero)/i;
+const FREE = /^(public domain|pd\b|pd-|cc0|cc-zero|cc zero)/i, CREDITED = /^cc[ -]by(-sa)?[ -]\d/i;
+const usable = lic => FREE.test(lic) || (CREDIT && CREDITED.test(lic));
 const NOT = /\b(reopening|press conference|speaks|speech|performance|performs|reading|woman|portrait of|governor|mayor|senator|president|wedding|festival|marathon|kayak|courtroom|airport|world trade center|twin towers|space needle|ground ?zero|music project|mopop|infrared|map|maps|plan|diagram|logo|seal|flag|chart|drawing|painting|engraving|lithograph|illustration|postcard|poster|portrait|sculpture|statue|mural|hollywood sign|disney|disneyland|universal studios|cloud gate|museum|exhibit|grave|cemetery|funeral|protest|parade|crowd|police|fire|burning|crash|accident|wreck|homeless|demolition|construction site|interior of|aerial photograph of .* \(19|scan|negative|stereograph|glass plate|lantern slide|hdr)\b/i;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const strip = s => String(s || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
@@ -62,23 +67,27 @@ const seen = new Set(prev.map(c => c.title)), out = [...prev];
 for (const g of spec.groups) {
   const name = g.metro ? 'geo-' + g.metro : g.cat;
   if (only.length && !only.includes(name)) continue;
+  // credited candidates are turned down more often (dealer lots, plates, people): twice as many are fetched to read
+  const want = CREDIT ? g.want * 2 : g.want;
   let have = out.filter(c => c.group === name && !rejected.has(c.file)).length;
-  const perQuery = Math.max(2, Math.ceil(g.want / g.queries.length) + 1);
-  for (const q of [...g.queries, ...(g.more || [])]) {
-    if (have >= g.want) break;
+  const perQuery = Math.max(2, Math.ceil(want / g.queries.length) + 1);
+  for (const q of [...g.queries, ...(g.more || []), ...(CREDIT ? g.credit_queries || [] : [])]) {
+    if (have >= want) break;
     /* a group's own search words after each query (g.suffix): a car group asks Commons for its public-domain and
        CC0 files only (structured data), since nearly every car photograph there is CC BY-SA (2026-12-07) */
-    const url = `${API}?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=50&gsrsearch=${encodeURIComponent(q + ' filetype:bitmap' + (g.suffix ? ' ' + g.suffix : ''))}` +
+    const url = `${API}?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=50&gsrsearch=${encodeURIComponent(q + ' filetype:bitmap' + (g.suffix && !CREDIT ? ' ' + g.suffix : ''))}` +
       `&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=1920`;
     let data; try { data = await getJSON(url); } catch (e) { console.warn('search failed:', q, e.message); continue; }
     const pages = Object.values((data.query && data.query.pages) || {}).sort((a, b) => (a.index || 0) - (b.index || 0));
     let took = 0;
     for (const p of pages) {
-      if (have >= g.want || took >= perQuery) break;
+      if (have >= want || took >= perQuery) break;
       const ii = p.imageinfo && p.imageinfo[0]; if (!ii || seen.has(p.title)) continue;
       const m = ii.extmetadata || {}, lic = strip(m.LicenseShortName && m.LicenseShortName.value), restr = strip(m.Restrictions && m.Restrictions.value);
       const title = p.title.replace(/^File:/, ''), desc = strip(m.ImageDescription && m.ImageDescription.value).slice(0, 300), y = yearOf(m);
-      if (!FREE.test(lic)) continue;
+      if (!usable(lic)) continue;
+      // a credit names its artist: a credited file whose artist cannot be read is no use
+      if (!FREE.test(lic) && !strip(m.Artist && m.Artist.value)) continue;
       if (/personality|trademark|insignia|ineligible/i.test(restr)) continue;
       if (!/jpeg|png/.test(ii.mime) || ii.width < 1800 || ii.height < 1100) continue;
       const ratio = ii.width / ii.height; if (ratio < .62 || ratio > 2.4) continue;
@@ -110,7 +119,7 @@ for (const g of spec.groups) {
     }
     await sleep(300);
   }
-  console.log(`== ${name}: ${have} of ${g.want}`);
+  console.log(`== ${name}: ${have} of ${want}`);
 }
 const total = out.reduce((s, c) => s + (c.kb || 0), 0);
 console.log(`done: ${out.length} candidates, ${(total / 1024).toFixed(1)} MB in ${OUT}`);

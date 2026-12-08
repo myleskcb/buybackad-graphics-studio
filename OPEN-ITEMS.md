@@ -5342,3 +5342,28 @@ Open, the owner's call:
 - **Sports, surfaces and gaming**: all 16 candidates were turned down (artworks, people, trademarks), and the
   surfaces group was never fetched.
 
+### CR.2 2026-12-08 — photo credits on the ad; credited Commons car photographs
+
+Pexels' API is closed to new keys and Openverse throttles this network, so the owner chose credited Commons
+photographs (CC BY and CC BY-SA) for the cars Commons has no free photograph of.
+
+Done:
+- **The credit line** (`fullad.js` `photoCredit`): a photograph whose licence asks for one carries "Photo: artist /
+  licence (modified)", small and up the ad's right edge inside the margin the layout keeps clear, in stills and
+  videos alike. `build_full_grounds.mjs` writes it into `GROUND_PHOTOS` (`credit`) from each library's
+  `ATTRIBUTION.json` (`creditOf`); public domain, CC0 and the owner's own work carry none.
+- **82 photographs already in use needed a credit and drew none** (55 of them in the pools: gold, silver, coins,
+  phones, audio, cameras, strips, the Golden Gate and Tahoe wallpapers, and four cars added in §CR.1). They carry
+  it now.
+- `fetch_free_photos.mjs --credit` also takes CC BY and CC BY-SA (only where the artist can be read), searches each
+  gap group's `credit_queries`, and reads twice as many candidates. Pixabay's hosts are allowed in this repo's
+  environment; its key, which goes in the URL, has to be an environment variable the owner adds (PIXABAY_KEY).
+
+Open:
+- **ShareAlike**: a CC BY-SA photograph asks that what is made from it be shared under the same licence. An ad that
+  uses one as its background may count as made from it. CC BY photographs do not ask this; the owner may prefer
+  CC BY where there is a choice, or keep CC BY-SA photographs out of ads they would not share that way.
+- **One credit names a file's title, not its artist** (`phones-apple-iphone-15-1.jpg`: "IPHONE 15"). An
+  ATTRIBUTION entry can carry `credit_name` read from the file page; that page was rate-limited when this was
+  written.
+

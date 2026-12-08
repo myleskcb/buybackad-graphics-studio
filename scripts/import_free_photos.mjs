@@ -31,6 +31,7 @@ for (const [k, c] of Object.entries(CARS)) {
   POOLS_OF[k] = ['cars'];
   GOODS[k] = { shows: 'product', subject: 'car', make: c.make, model: c.model, ...(c.cuts ? { cuts: c.cuts } : {}), ...(c.vehicle ? { vehicle: c.vehicle } : {}), ...(c.note ? { note: c.note } : {}) };
 }
+const FREE = /^(public domain|pd|cc0|cc-zero|cc zero)/i, CREDITED = /^cc[ -]by(-sa)?[ -]\d/i;
 const save = () => { writeFileSync(SPEC, JSON.stringify(spec, null, 2) + '\n'); writeFileSync(TAGS, JSON.stringify(tags, null, 1) + '\n'); };
 
 if (process.argv.includes('--prune')) {
@@ -54,7 +55,9 @@ const known = new Set(credit.map(c => c.file));
 spec.places ||= {};
 let added = 0;
 for (const c of cand) {
-  if (rejected.has(c.file) || !/^(public domain|pd|cc0|cc-zero|cc zero)/i.test(c.license)) continue;
+  /* public domain and CC0 need no credit; CC BY and CC BY-SA (the owner's yes, 2026-12-08, for the cars Commons
+     has no free photograph of) carry one on the ad (build_full_grounds.mjs creditOf, drawn by fullad.js) */
+  if (rejected.has(c.file) || !(FREE.test(c.license) || CREDITED.test(c.license))) continue;
   const src = DIR + c.file;
   if (!known.has(c.file)) {
     copyFileSync(STG + '/' + c.file, ROOT + src);

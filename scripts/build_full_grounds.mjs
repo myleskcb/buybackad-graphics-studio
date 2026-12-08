@@ -79,9 +79,27 @@ const lineCat = Object.fromEntries(subjects.map(s => [s.key, s.cat]));
 const TAGS = existsSync(ROOT + 'spec/ground-tags.json') ? JSON.parse(readFileSync(ROOT + 'spec/ground-tags.json', 'utf8')).tags : {};
 const TAG_KEYS = ['shows', 'subject', 'make', 'model', 'vehicle', 'floor', 'never', 'cuts', 'where'];
 const dim = m => m.L < spec.limits.minL || m.dark > spec.limits.maxDark;
+/* A photograph whose licence asks for a credit (CC BY, CC BY-SA) carries its line, and fullad.js draws it small on
+   the ad (2026-12-08: the owner's yes to credited car photographs, and 55 credited photographs already in the
+   pools had drawn none). Read from each library's ATTRIBUTION.json: its artist and licence, and "modified",
+   since the ad crops and grades every photograph. Public domain, CC0 and the owner's own work need none. */
+const FREE_LICENCE = /^(public domain|pd\b|pd-|cc0|cc-zero|cc zero|own work)/i;
+export const creditOf = c => {
+  // the artist as Commons gives it, tidied: no talk links, wiki signatures ("--Name 02:50, 18 March"), Flickr's
+  // "from Place" or stray punctuation; credit_name, where a file's own field is wrong, is read by eye from its page
+  const who = String(c.credit_name || c.artist || '').replace(/\s*\((talk|contribs?)\)/gi, '').replace(/^(photo|own work)\s*(by|:)?\s*/i, '')
+    .replace(/\s+--.*$/, '').replace(/\s+from\s+.*$/i, '').replace(/\s+/g, ' ').replace(/^[\s\u2013\u2014:,-]+|[\s\u2013\u2014:;,.-]+$/g, '').trim().slice(0, 40);
+  const lic = String(c.license || '').replace(/^cc[ -]/i, 'CC ').replace(/-sa/i, '-SA').replace(/\bby\b/i, 'BY').replace(/-(\d)/, ' $1');
+  return `Photo: ${who || 'Wikimedia Commons'} / ${lic} (modified)`;
+};
+const CREDITS = {};
+for (const d of ['bg-web', 'bg-offer', 'bg-free']) {
+  const f = ROOT + 'assets/' + d + '/ATTRIBUTION.json'; if (!existsSync(f)) continue;
+  for (const c of JSON.parse(readFileSync(f, 'utf8'))) if (c.file && c.license && !FREE_LICENCE.test(c.license)) CREDITS['assets/' + d + '/' + c.file] = creditOf(c);
+}
 const photos = Object.fromEntries([...pooled, ...carded].filter(f => spec.photos[f] && !spec.photos[f].error).map(f => {
   const m = spec.photos[f], t = TAGS[f] || {}, card = !pooled.includes(f);
-  return [f, { focus: m.focus || [.5, .5], L: m.L, hue: m.hue, C: m.C, w: m.w, h: m.h, ...Object.fromEntries(TAG_KEYS.filter(k => t[k] != null && t[k] !== '').map(k => [k, t[k]])), ...(card ? { card: true } : {}), ...(card && dim(m) ? { dim: true } : {}) }];
+  return [f, { focus: m.focus || [.5, .5], L: m.L, hue: m.hue, C: m.C, w: m.w, h: m.h, ...Object.fromEntries(TAG_KEYS.filter(k => t[k] != null && t[k] !== '').map(k => [k, t[k]])), ...(card ? { card: true } : {}), ...(card && dim(m) ? { dim: true } : {}), ...(CREDITS[f] ? { credit: CREDITS[f] } : {}) }];
 }));
 const untagged = pooled.filter(f => !TAGS[f]);
 const text = `/* MADE FROM spec/full-grounds.json BY scripts/build_full_grounds.mjs (version ${spec.version}).

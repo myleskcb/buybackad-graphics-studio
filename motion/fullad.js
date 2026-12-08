@@ -615,6 +615,22 @@ export function treatedPhoto(img, treat, p) {
   x.globalCompositeOperation = "source-over"; x.globalAlpha = 1;
   per.set(key, c); return c;
 }
+/* A credited photograph's line (2026-12-08: the owner's yes to CC BY and CC BY-SA photographs, which ask for
+   their artist and licence): small, up the ad's right edge, inside the 1.6% margin the layout keeps clear of
+   words and products, light with a soft dark edge so it reads on any picture without drawing the eye. */
+export function photoCredit(ctx, W, H, text) {
+  const S = Math.min(W, H), px = Math.max(9, Math.round(S * .0115));
+  ctx.save();
+  ctx.translate(W - S * .005, H - S * .02);
+  ctx.rotate(-Math.PI / 2);
+  ctx.font = `500 ${px}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
+  ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+  ctx.shadowColor = "rgba(0,0,0,.6)"; ctx.shadowBlur = Math.max(2, px * .35);
+  ctx.fillStyle = "rgba(255,255,255,.85)";
+  ctx.fillText(String(text), 0, 0, H * .6);
+  ctx.restore();
+}
+
 /** A fine screen laid over a graded photograph in the words' ink, thinned behind the product. */
 function photoPattern(ox, W, H, p, kind, seed) {
   const U = Math.min(W, H), D = Math.hypot(W, H), c = canvas(W, H), m = c.getContext("2d"), r = rng((seed ^ 0x27d4eb2f) >>> 0);
@@ -1055,6 +1071,8 @@ export class FullAd extends Ad {
     vg.addColorStop(0, rgba(this.p.ground, 0)); vg.addColorStop(1, rgba(this.p.ground, (darkPair ? .5 : .35) * (treat === "grade" ? 1 : .6)));
     ox.fillStyle = vg; ox.fillRect(0, 0, W, H);
     if (treat === "pattern") photoPattern(ox, W, H, this.p, gp.pattern || "dots", (st.seed | 0) >>> 0);
+    // a photograph whose licence asks for a credit (CC BY, CC BY-SA) carries it: GROUND_PHOTOS credit
+    if (m.credit) photoCredit(ox, W, H, m.credit);
     this.groundOver = over; this.groundEven = {};   // the evening behind each block of words, kept apart: each comes in with its words
     const bg = canvas(W, H), bx = bg.getContext("2d");
     this._drawPhoto(bx, this.tHold); bx.drawImage(over, 0, 0);
