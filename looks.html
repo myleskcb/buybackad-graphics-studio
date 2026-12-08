@@ -34,6 +34,7 @@ a{color:inherit}
 .brand b{font:700 28px/1 var(--display);letter-spacing:-.035em}
 .brand i{font:750 15px/1 var(--brand);font-style:normal;letter-spacing:-.035em;color:var(--ink)}.brand i em{font-style:normal;color:var(--mint)}
 .brand span{font:500 13px var(--body);color:var(--dim)}
+.brand-h{margin:0 auto 0 0;font:inherit}   /* the page's one heading, for screen readers and search; it looks as it did */
 .back{font:600 14px var(--body);text-decoration:none;border:0;background:var(--veil);padding:7px 14px;border-radius:999px}
 .tabs{display:flex;flex-wrap:wrap;gap:8px}
 .tabs button,.chips button{font:600 15px var(--body);color:var(--ink);background:var(--veil);border:0;border-radius:999px;padding:7px 15px;cursor:pointer}
@@ -70,7 +71,7 @@ footer{margin:48px 0 24px;color:var(--dim);font-size:13px}
 </head><body>
 <header class="mast"><div class="wrap">
   <div class="row">
-    <a class="brand" href="./"><b>Look Book</b><i>webuy<em>.ad</em></i></a>
+    <h1 class="brand-h"><a class="brand" href="./"><b>Look Book</b><i>webuy<em>.ad</em></i></a></h1>
     <a class="back" href="motion/">Video maker</a>
     <a class="back" href="./">Image studio</a>
   </div>
