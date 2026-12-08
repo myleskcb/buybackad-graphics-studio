@@ -149,6 +149,7 @@
           <button class="view-item" id="lpam-plans">💳 Plan &amp; billing</button>
           <button class="view-item" id="lpam-exports">🕘 My downloads</button>
           <button class="view-item" id="lpam-adlib" style="display:none">📚 Ad library</button>
+          <button class="view-item" id="lpam-password">🔑 Change password</button>
           <button class="view-item" id="lpam-signout">↪ Sign out</button>
           <button class="view-item am-delete" id="lpam-delete">Delete account</button>
         </div>
@@ -509,6 +510,7 @@
           <button class="view-item" id="am-exports">🕘 My downloads</button>
           <button class="view-item" id="am-adlib" style="display:none">📚 Ad library</button>
           <button class="view-item" id="am-admin" style="display:none">🛠 AI Studio</button>
+          <button class="view-item" id="am-password">🔑 Change password</button>
           <button class="view-item" id="am-signout">↪ Sign out</button>
           <button class="view-item am-delete" id="am-delete">Delete account</button>
         </div>
@@ -1132,6 +1134,26 @@
 
 <!-- tutorial -->
 
+<!-- Change password while signed in (OPEN-ITEMS §CJ 3): the current one first; every other device is signed out -->
+<div class="modal-overlay" id="pw-overlay" role="dialog" aria-modal="true" aria-labelledby="pw-title">
+  <div class="modal auth-modal">
+    <h3 id="pw-title">Change your password</h3>
+    <div class="modal-sub" id="pw-sub">Your other devices are signed out when it changes. This one stays signed in.</div>
+    <form id="pw-form" autocomplete="on" novalidate>
+      <input type="email" id="pw-user" autocomplete="username" hidden>
+      <label for="pw-current">Current password</label>
+      <input type="password" id="pw-current" autocomplete="current-password" required>
+      <label for="pw-new">New password</label>
+      <input type="password" id="pw-new" autocomplete="new-password" minlength="8" required>
+      <div class="auth-hint">At least 8 characters.</div>
+      <div class="auth-err" id="pw-err" role="alert"></div>
+    </form>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-ghost" id="pw-cancel">Cancel</button>
+      <button type="submit" form="pw-form" class="btn btn-primary" id="pw-go">Change password</button>
+    </div>
+  </div>
+</div>
 <div class="modal-overlay" id="auth-overlay">
   <div class="modal auth-modal">
     <div class="auth-brand"><span class="logo-mark">▰</span></div>

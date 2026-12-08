@@ -116,11 +116,13 @@ export async function windowLimit(store, key, max, ms) {
 
 /* the limits (DESIGN-LAW 182): reset links 3 an hour for an address, 10 an
    hour from an IP; confirmation links 3 an hour for an account and 10 an hour
-   from an IP (sign-ups included); tries at a link 30 an hour from an IP */
+   from an IP (sign-ups included); tries at a link 30 an hour from an IP; a password
+   changed while signed in, 10 tries an hour for an account (OPEN-ITEMS §CJ 3) */
 export const LIMITS = {
   forgotAddress: [3, 3600e3],
   forgotIp: [10, 3600e3],
   confirmAccount: [3, 3600e3],
   confirmIp: [10, 3600e3],
   linkIp: [30, 3600e3],
+  passwordAccount: [10, 3600e3],
 };

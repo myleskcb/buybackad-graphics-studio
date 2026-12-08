@@ -160,6 +160,7 @@ const publicUser = (u, env) => ({
   credits: roleFor(u.email, env) === 'admin' ? { ...creditState(u), unlimited: true } : creditState(u),
   sub: u.sub && u.sub.id ? { plan: u.sub.plan, interval: u.sub.interval, status: u.sub.status, periodEnd: u.sub.periodEnd, cancelAt: u.sub.cancelAt } : null,
   confirmed: confirmedOf(u), askConfirm: mailOn(env) && !confirmedOf(u) && !!u.hash,
+  password: !!u.hash,   // Change password asks for the current one; a Google or Apple account without one is sent to the reset link
 });
 /* the download meter of an account's plan: this period's count, its cap */
 function exportMeter(user) {
@@ -435,6 +436,33 @@ export default async (req, context) => {
       if (!user.confirmed) { user.confirmed = Date.now(); await spendLink(user, 'confirm'); }
       await putUser(user);
       return json({ token: await makeToken(user.email, env), user: publicUser(user, env) });
+    }
+
+    /* CHANGE THE PASSWORD WHILE SIGNED IN (OPEN-ITEMS §CJ 3). The current password
+       is asked for, so a phone left signed in cannot be used to take the account.
+       Like a reset it signs every other device out (passwordAt) and answers with a
+       new token for this one. An account that signs in with Google or Apple and has
+       no password yet is sent to the reset link, which can add one (rule 182).
+       The tries count against the link limit of the IP and of the account. */
+    if (p === '/auth/password' && req.method === 'POST') {
+      const em = await readToken(req, env);
+      if (!em) return json({ error: 'Sign in first' }, 401);
+      const { current, password } = await req.json().catch(() => ({}));
+      for (const [key, lim] of [['rl:pi:' + (await sha256(ipOf(req, context))), LIMITS.linkIp], ['rl:pa:' + (await sha256(em)), LIMITS.passwordAccount]]) {
+        const r = await limited(key, lim);
+        if (!r.ok) return json({ error: 'Too many tries. Try again in ' + r.retry + ' minute' + (r.retry === 1 ? '' : 's') + '.', retry: r.retry }, 429);
+      }
+      const user = await seenUser(req, em);
+      if (!user) return json({ error: 'Account not found' }, 404);
+      if (!user.hash) return json({ error: 'This account signs in with ' + (user.provider === 'apple' ? 'Apple' : 'Google') + '. To add a password, sign out and use Forgot password? with ' + user.email + '.', needs: 'reset' }, 400);
+      if (user.hash !== await pbkdf2(String(current || ''), user.salt)) return json({ error: 'Your current password is not right' }, 401);
+      if (!password || String(password).length < 8) return json({ error: 'The new password needs at least 8 characters' }, 400);
+      if (String(password) === String(current)) return json({ error: 'The new password is the same as the current one' }, 400);
+      user.salt = hex(crypto.getRandomValues(new Uint8Array(16)));
+      user.hash = await pbkdf2(String(password), user.salt);
+      user.passwordAt = Date.now();
+      await putUser(user);
+      return json({ ok: true, token: await makeToken(user.email, env), user: publicUser(user, env) });
     }
 
     /* the address check: the link from the sign-up mail, no sign-in needed */
