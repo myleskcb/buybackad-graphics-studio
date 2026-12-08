@@ -5358,6 +5358,16 @@ Done:
 - `fetch_free_photos.mjs --credit` also takes CC BY and CC BY-SA (only where the artist can be read), searches each
   gap group's `credit_queries`, and reads twice as many candidates. Pixabay's hosts are allowed in this repo's
   environment; its key, which goes in the URL, has to be an environment variable the owner adds (PIXABAY_KEY).
+- **52 credited Commons candidates read at full size; 16 kept, 14 pooled** (`assets/bg-free/auto-*`, each behind
+  its own car only, credit on the ad): Camry 2 (XV80, XV70), CR-V 2 (sixth generation), Escalade 2 (fifth
+  generation), Cybertruck 2, Huracan 1 (an STO), first-generation Bronco 2, a 1968 Camaro Z28, a C1 Corvette, a Mk1
+  Golf GTI cabriolet. CR-V 1 (fifth generation) and Corvette C1 2 measured too dark and left the pools. Retouched
+  as `ATTRIBUTION.json` `retouched` says: plates blanked, signs, papers, show cards and bystanders blurred, and a
+  foreign flag painted out of one Cybertruck sky (the US flag stays). Where a candidate was the very file a
+  cut-out was made from (Cybertruck IMG 0642, the Corolla, a Huracan Tecnica pair), it was rejected or keeps off
+  that cut-out (`cuts`). `car_sim`: 337 cut-outs, 539,200 ads, wrong car 0.
+- **Still no photograph**: Accord (all four candidates were older generations), FJ40 (none fit), Corolla (the one
+  good candidate is its cut-out's own source).
 
 Open:
 - **ShareAlike**: a CC BY-SA photograph asks that what is made from it be shared under the same licence. An ad that
