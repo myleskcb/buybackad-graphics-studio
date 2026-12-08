@@ -5552,6 +5552,9 @@ Chromium, `FABRIC_JS` the vendored copy). Every failure left was run again again
   - `full_type_check`: Flyer (item 2 below).
   - `landing_check`: one console error, a third-party host this container cannot reach.
 - **Timing checks** (`typing_pause_check`) fail when the machine is busy and pass when it is quiet.
+- **No verdict here:** `full_style_check` (its tab crashed after 30 minutes of 600 seeds, the container's
+  memory); `ad_library_check`'s browser part waits forever in a container (its function part: no failures). Run
+  both on the Mac.
 - **New on `main` at 8b2c2223 (the town landmarks, §CU), not this work:** `full_ad_check` fails "ordinary words
   fit": a seeded full ad's pre-flight finds something to say (a long headline set small, or no business name).
   It passed here before that merge and fails the same on `main` alone. For the landmarks' session to look at.
