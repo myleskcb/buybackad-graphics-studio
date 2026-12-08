@@ -5552,6 +5552,9 @@ Chromium, `FABRIC_JS` the vendored copy). Every failure left was run again again
   - `full_type_check`: Flyer (item 2 below).
   - `landing_check`: one console error, a third-party host this container cannot reach.
 - **Timing checks** (`typing_pause_check`) fail when the machine is busy and pass when it is quiet.
+- **New on `main` at 8b2c2223 (the town landmarks, §CU), not this work:** `full_ad_check` fails "ordinary words
+  fit": a seeded full ad's pre-flight finds something to say (a long headline set small, or no business name).
+  It passed here before that merge and fails the same on `main` alone. For the landmarks' session to look at.
 
 Open:
 1. **GitHub Pages is switched on for this repository** and runs Jekyll over it on every push to `main`; it fails
