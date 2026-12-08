@@ -741,7 +741,8 @@ export const WEIGHTS = {
   // by hand, a holiday's only in a holiday ad, the user's own only when they add one. Since
   // 2026-11-19 the jazz is a stand-in's (STAND_INS): a trailer's bed, or the look's own music.
   track: { none: 10, upload: 0, ...Object.fromEntries(TRACKS.map(t => [t.id,
-    ["gladiators", "can_can", "william_tell", "mountain_king"].includes(t.id) || ["christmas", "halloween"].includes(t.kind) ? 0
+    // a credited (CC BY) piece is drawn through the jazz's stand-in below, so no other draw moves
+    ["gladiators", "can_can", "william_tell", "mountain_king"].includes(t.id) || ["christmas", "halloween"].includes(t.kind) || t.credit ? 0
       : t.kind === "jazz" ? 2.5 : t.id === "fur_elise" ? .4 : 1])) },
 };
 
@@ -837,7 +838,11 @@ export const STAND_INS = {
   accent: [{ gone: OPTIONS.accent.filter(a => a !== "none"), to: { none: 1 } }],
   // the big-band jazz, and the retired pieces that play it: the music made here, half the time
   // a trailer's bed, else one of the most popular genres
-  track: [{ gone: TRACKS.filter(t => JAZZ.includes(t.id) || JAZZ.includes(SOUND_ALIASES.track[t.id])).map(t => t.id), to: { none: 1 },
+  // Since 2026-12-08 (owner: "new modern unlicensed music", "trendy music", "kevin macleod"), one look in
+  // five that drew the jazz plays one of Kevin MacLeod's modern pieces instead (CC BY: the video and the
+  // listing credit him, engine.js musicCredit); the rest the music made here, as before.
+  track: [{ gone: TRACKS.filter(t => JAZZ.includes(t.id) || JAZZ.includes(SOUND_ALIASES.track[t.id])).map(t => t.id),
+    to: { none: 4, ...Object.fromEntries(TRACKS.filter(t => t.credit).map(t => [t.id, 1 / TRACKS.filter(x => x.credit).length])) },
     kit: { trailer: 2, pop: .5, deep_house: .4, rnb: .3, future_bass: .3, reggaeton: .2, synthwave: .2, nu_disco: .1 } }],
 };
 // The axes whose retired sounds a shuffle never leaves in place (standIns plays the stand-in)
@@ -924,7 +929,7 @@ export const LABELS = {
   accents: "Accents", accent_set: "Accent topic", accent_kind: "Accents drawn as", accent_in: "Accents enter by", accent_idle: "Accents move", accent_out: "Accents leave by", entry: "Phones enter by", end_face: "Phones end on", phone_idle: "Phones once landed",
   front_glimpse: "Screens shown", background: "Background", palette: "Palette", camera: "Camera", shake: "Impact shake",
   sound_kit: "Music", melody: "Famous tune (public domain)", lead: "Tune played on", accent: "Opening sound", season: "Holiday music", tone: "Mix tone",
-  track: "Real recording (public domain)", sting: "End chime", hit: "Headline hit sound", number_sfx: "Number sound", glare: "Screen glare", overlay: "Overlay effect", hook: "Opening hook (first second)",
+  track: "Real recording (free to use)", sting: "End chime", hit: "Headline hit sound", number_sfx: "Number sound", glare: "Screen glare", overlay: "Overlay effect", hook: "Opening hook (first second)",
   vibe: "Vibe", board: "Sign board", urgency: "Urgency",
   audience: "Made for", voice: "Voiceover", voice_mood: "Voice mood", voice_cast: "Voice",
   grade: "Colour grade", depth: "Phone depth", transition: "Hook transition", outro: "Ending",

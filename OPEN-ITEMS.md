@@ -5543,6 +5543,18 @@ Done (`claude/awesome-knuth-l9hitv`):
   **owner, by ear:** the new loops and the two new grooves; whether corridos joins the Spanish-speaking families'
   music, and Afrobeats others' (rule 154 moves those audiences' draws); whether the retired `afrobeat` alias
   should now play Afrobeats.
+- **Kevin MacLeod's modern pieces** (owner: "new modern unlicensed music", "trendy music", "kevin macleod",
+  "all the good stuff"). FreePD, his public-domain site, has closed; his incompetech.com pieces are CC BY 4.0, free
+  in an ad on condition it credits him. 19 added as real recordings (house, EDM, funk, disco, chill hip-hop, lo-fi,
+  R&B, upbeat, world, trailer: `km_*`, `scripts/build_motion_tracks.py --add-ccby`), each with a credit line the
+  video draws in its bottom-right corner for its last 3 seconds and the listing and the saved ad's caption end
+  with ("incompetech", no ".com": the marketplaces refuse a web address). Offered by hand; a shuffle plays one in
+  about one look in ten (a stand-in for the retired jazz, so no other draw moves). `scripts/music_credit_check.mjs`
+  (109 passed); `motion_music_check` all clear (trailer bed 211 of 1000, hooks 207). **owner, by ear:** the 19.
+- **iPhones LA gets the ads** (owner: "make sure iphones LA gets the new ads", "communicate for the auto ad
+  posts"): iPLA's server refused the live studio on webuy.ad (CORS 400) and its library link; fixed on iPLA's
+  branch `claude/webuy-ad-feed`, with the feed read `?due=1`. **owner:** merge it there; the steps and the test
+  are in `docs/IPHONESLA-CONNECTION.md` ("Audit, 2026-12-08").
 
 The suite, in a cloud session (Chromium; `puppeteer-core` installed without saving it, `CHROME` the container's
 Chromium, `FABRIC_JS` the vendored copy). Every failure left was run again against an untouched copy of `main`:

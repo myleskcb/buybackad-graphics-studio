@@ -2612,6 +2612,13 @@ export function planFor(style, assets) {
   return plan;
 }
 
+/** The credit line a look's music asks for: the recording's own (CC BY), when the recording
+ *  plays and is heard; else "". */
+export function musicCredit(st) {
+  const rec = st && st.track && st.track !== "none" ? TRACKS.find(x => x.id === st.track) : null;
+  return rec && rec.credit && (st.music_volume ?? .5) > 0 ? rec.credit : "";
+}
+
 export class Ad {
   /** assets: { phones: {id: {img, meta}} } */
   constructor(style, assets, width, height, opts = {}) {
@@ -2622,6 +2629,10 @@ export class Ad {
        do (_camera). */
     style = { ...style, camera: "still" };
     this.st = { ...DEFAULT_STYLE, ...style };
+    // A recording that must be credited (CC BY: Kevin MacLeod's, motion/tracks.js `credit`) is
+    // credited on the video itself, in its last seconds, after whatever a look of any kind draws
+    // (Ad, FeedAd, FullAd), so the credit travels with the file wherever it is posted.
+    { const own = this.frame; this.frame = (ctx, t, ...rest) => { own.call(this, ctx, t, ...rest); this._musicCredit(ctx, t); }; }
     let st = this.st;
     this.W = width || (ASPECTS[st.aspect] || ASPECTS["1:1"])[0];
     this.H = height || (ASPECTS[st.aspect] || ASPECTS["1:1"])[1];
@@ -4050,6 +4061,23 @@ export class Ad {
     if (Lc) { const ls = Math.min(s * .8, W * .8 / Lc.width); ctx.save(); ctx.globalAlpha = u; ctx.translate(cx, cy - c.height * s / 2 - Lc.height * ls * .75); ctx.scale(ls, ls); ctx.drawImage(Lc, -Lc.width / 2, -Lc.height / 2); ctx.restore(); }
     const sp = prog(t, T + .45, .7);
     if (sp > 0 && sp < 1) { ctx.save(); ctx.translate(cx - c.width * s / 2, cy - c.height * s / 2); ctx.scale(s, s); this._shine(ctx, 0, 0, c.width, c.height, sp, c); ctx.restore(); }
+  }
+
+  /** The credit a CC BY recording asks for (musicCredit), small in the foot's right corner for the last 3 s,
+   *  on a soft plate so it reads over any ground. Not on a still: a picture plays no music. */
+  _musicCredit(ctx, t) {
+    const line = musicCredit(this.st); if (!line || this._still) return;
+    const d = this.st.duration || 10, t0 = Math.max(0, d - 3), u = prog(t, t0, .35);
+    if (u <= 0) return;
+    // in the bottom right corner, off the area pin and the number that sit low on the left
+    const W = this.W, H = this.H, fs = Math.max(9, Math.round(Math.min(W, H) * .018));
+    ctx.save(); ctx.globalAlpha = u; ctx.font = `500 ${fs}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    const w = Math.min(W * .96, ctx.measureText(line).width + fs * 1.2), h = fs * 1.6, x = W - w - fs * .6, y = H - h - fs * .4;
+    ctx.fillStyle = "rgba(0,0,0,.55)";
+    if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(x, y, w, h, h / 2); ctx.fill(); } else ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = "#ffffff"; ctx.fillText(line, x + w / 2, y + h / 2, w - fs);
+    ctx.restore();
   }
 
   /** The whole frame's colour, last of all: one grade across every layer, the way a finished film has one. */

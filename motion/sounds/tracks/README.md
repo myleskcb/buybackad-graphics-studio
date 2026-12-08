@@ -12,6 +12,15 @@ What qualifies (scripts/build_motion_tracks.py checks the licence of every file)
 - Musopen recordings, released to the public domain.
 - Recordings published before 1926 (public domain in the US).
 - Performers who released their own recordings to the public domain.
+- Kevin MacLeod's pieces from incompetech.com (2026-12-08), under **CC BY 4.0**: free in an
+  ad, sold or not, on condition the ad credits him. Each carries a `credit` line
+  (`motion/tracks.js`): the video draws it along its foot for its last 3 seconds
+  (`engine.js` `musicCredit`), and the listing's description and the saved ad's caption end
+  with it. The credit says "incompetech", not the web address: the marketplaces refuse a
+  link in a listing and take down pictures that carry one. Built with `python3 scripts/build_motion_tracks.py <ffmpeg> --add-ccby`. A shuffle
+  plays one in about one look in five of those that drew the retired jazz
+  (`catalog.js` STAND_INS); every one is offered by hand. Never remove the credit: without
+  it the licence does not hold.
 
 What never goes in: "PDP-CH" transfers (public domain in Switzerland, not the US),
 "European Archive" LP transfers, synthesiser renditions, covers of songs still under
