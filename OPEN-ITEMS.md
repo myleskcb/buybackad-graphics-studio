@@ -5506,6 +5506,35 @@ Done (`claude/awesome-knuth-l9hitv`):
   sent to Forgot password?. `scripts/password_change_check.mjs` (25 passed).
 - **`business_card_check`'s "on a Mac" steps** name a Mac's user agent, so they pass off the Mac (14 fewer
   failures; the page is unchanged).
+- **The Look Book's Image ads tab said 0** on the live site: every library card it read was retired for its
+  rebuilt ad (rule 147). It lists the 665 rebuilt ads now, each opening in Easy Mode; its title is the page's h1.
+- **↻ Another headline / Another hook** could hand back the line already there; it draws again until it changes.
+
+The suite, in a cloud session (Chromium; `puppeteer-core` installed without saving it, `CHROME` the container's
+Chromium, `FABRIC_JS` the vendored copy). Every failure left was run again against an untouched copy of `main`:
+- **Pass:** appleid, approve, area_dialog, audience, bggen, billing (192), brand_card, buylist, business_card
+  (100, alone; `main` fails 17), clip_grounds, full_ad, full_ad_studio, full_colour, googleid, hero_wall,
+  kit_details, library_api, library_handoff, listing, logo (incl. browser), look_preflight, mac_wallpapers, mail
+  (115), make_match, mix, motion_finish, motion_music, password_change, picture_guard, place_photos, quick_ad,
+  retired_grounds, rsus_link, social_signin, social_studio, type_voices, typing_pause (alone), wall_pictures,
+  words; build_pricing --check, plan_economics, tests-iphonesla-link. A crawl of 468 internal links and assets
+  from every customer page: none broken. Every customer page at 390 and 1366: no page errors, no sideways scroll,
+  no broken picture shown; labels, alt text, one h1 and `lang` on each.
+- **Fail the same on `main` (not this work):**
+  - `motion_export_check` and `video_photo_check` open `glassCard-cd06-15`, a card retired on 2026-11-18, and the
+    studio now opens cards on the full ad: the checks need rewriting for the full ad.
+  - `device_picker_check` stops on a field that is no longer on the page (null `classList`): stale the same way.
+  - `motion_sound_check`: seven audience looks play the `pop` music kit, which is not in their own kits list
+    (`motion/catalog.js` AUDIENCES). The music was approved by ear (§BO 1), so the list or the draw is the
+    owner's call.
+  - `motion_phone_check`: two spin steps on the midnight phones under the bar (known, §BJ's notes).
+  - `watermark_check`: on dl_phones_neonNight_royal the mark moves 0.7% of one ninth of the picture where 0.75%
+    is asked (one corner over a dark plate).
+  - `tagline_panel_check` opens `stepsFlow-nn05-30` the old way and finds none of its controls: stale like
+    the two above.
+  - `full_type_check`: Flyer (item 2 below).
+  - `landing_check`: one console error, a third-party host this container cannot reach.
+- **Timing checks** (`typing_pause_check`) fail when the machine is busy and pass when it is quiet.
 
 Open:
 1. **GitHub Pages is switched on for this repository** and runs Jekyll over it on every push to `main`; it fails
