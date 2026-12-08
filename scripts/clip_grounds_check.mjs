@@ -2,7 +2,8 @@
    under its words. What this holds:
 
    1. Who draws a clip. Seeds draw one only for the video maker (fullStyle's opts.moving), never under dark
-      words, never a clip of somewhere else (the two Los Angeles ones for Los Angeles alone), the gold bars
+      words, never a clip of somewhere else (the two Los Angeles ones for Los Angeles alone, the four Long Beach
+      ones for Long Beach alone, by name or 908xx ZIP), the gold bars
       for gold alone, and the phone only by hand; every other seed draws the ground it drew before.
    2. Every line reads on every moment. For each clip and 13 seeds, each line that stands on the ground (the
       headline at 3:1, the small lines at 4.5:1, both x1.15 on a busy ground, as _evenGround asks) is read on
@@ -31,6 +32,8 @@ const errors = []; page.on('pageerror', e => errors.push(String(e)));
 await page.goto(BASE + 'motion/?full=1', { waitUntil: 'load', timeout: 120000 });
 await page.waitForFunction(() => document.getElementById('loading').hidden, null, { timeout: 120000 });
 
+const NCLIPS = await page.evaluate(async () => Object.keys((await import('/motion/clips.js')).CLIPS).length);   // the library's size
+
 /* ---------- 1. who draws a clip ---------- */
 console.log('1. who draws a clip');
 const draws = await page.evaluate(async () => {
@@ -49,6 +52,8 @@ const draws = await page.evaluate(async () => {
   return {
     la: run({ area: 'Long Beach, CA' }, { moving: true }),
     ny: run({ area: 'Brooklyn, NY' }, { moving: true }),
+    pasadena: run({ area: 'Pasadena, CA' }, { moving: true }),
+    zip: run({ area: '90803' }, { moving: true }, 300),
     gold: run({ area: 'Brooklyn, NY', subject: 'gold' }, { moving: true }, 300),
     still: run({ area: 'Long Beach, CA' }, {}),
     sameOtherwise: (() => {   // a seed that draws no clip draws what it drew with clips off
@@ -66,6 +71,10 @@ const draws = await page.evaluate(async () => {
 const share = g => Object.values(g.clips).reduce((a, b) => a + b, 0) / 600;
 ok(share(draws.la) > .02 && share(draws.la) < .2, `an iPhone ad in Long Beach stands on a clip for some seeds (${(share(draws.la) * 100).toFixed(1)}%: ${JSON.stringify(draws.la.clips)})`);
 ok(!draws.ny.clips.clip_city_gold && !draws.ny.clips.clip_city_aerial, `in Brooklyn no Los Angeles clip (${JSON.stringify(draws.ny.clips)})`);
+const lb = g => Object.keys(g.clips).filter(id => /^clip_lb_/.test(id));
+ok(lb(draws.la).length === 4, `an ad in Long Beach draws each of the four Long Beach clips (${JSON.stringify(draws.la.clips)})`);
+ok(lb(draws.zip).length > 0, `a Long Beach ZIP (90803) draws them too (${JSON.stringify(draws.zip.clips)})`);
+ok(!lb(draws.pasadena).length && !lb(draws.ny).length, `elsewhere in Los Angeles (Pasadena) and in Brooklyn, no Long Beach clip (${JSON.stringify(draws.pasadena.clips)})`);
 ok(!draws.la.clips.clip_gold_bars && !draws.ny.clips.clip_gold_bars, `the gold bars never behind an iPhone ad (a gold ad drew ${JSON.stringify(draws.gold.clips)})`);
 ok(![draws.la, draws.ny, draws.gold].some(g => g.clips.clip_phone_light), 'the phone is never drawn by a seed (by hand only)');
 ok(![draws.la, draws.ny, draws.gold].some(g => g.darkWords), 'a seed draws a clip only under light words');
@@ -109,7 +118,7 @@ const reads = await page.evaluate(async () => {
   }
   return { ads, under, closest };
 });
-ok(reads.ads === 78 && !reads.under.length, `${reads.ads} ads, every line at or over its bar on all 24 moments${reads.under.length ? ':\n       ' + reads.under.join('\n       ') : ''}`);
+ok(reads.ads === 13 * NCLIPS && !reads.under.length, `${reads.ads} ads, every line at or over its bar on all 24 moments${reads.under.length ? ':\n       ' + reads.under.join('\n       ') : ''}`);
 console.log('       closest to its bar: ' + Object.entries(reads.closest).map(([n, v]) => `${n} x${v.x} (${v.at})`).join(', '));
 
 /* ---------- 3. the export ---------- */
@@ -139,7 +148,7 @@ ok(exp.put, 'the export puts its own player away');
 /* ---------- 4. the maker ---------- */
 console.log('4. the maker');
 const opts = await page.evaluate(() => [...(document.querySelector('#design select[data-key="full_clip"]') || { options: [] }).options].map(o => o.value));
-ok(opts.length === 7 && opts[0] === '', `Background > Moving scene offers Any and the six scenes (${opts.length})`);
+ok(opts.length === NCLIPS + 1 && opts[0] === '', `Background > Moving scene offers Any and every scene (${opts.length - 1} of ${NCLIPS})`);
 // a number typed, as a customer would (without one the panel rightly asks for it), then a scene picked
 await page.evaluate(() => { const n = document.getElementById('f-number'); n.value = '(562) 999-4994'; n.dispatchEvent(new Event('input', { bubbles: true })); });
 await page.waitForTimeout(800);

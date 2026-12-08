@@ -7418,6 +7418,35 @@ Not done: the looks under Any look (the plain engine) have no moving ground; a
 story or a wide frame crops the square clip (a story shows its middle 56%, at
 2.5 times), softer than a square.
 
+**Long Beach** (2026-12-07). The owner, seeing the two Los Angeles clips: "not
+just scrolling fake videos", "for background images", "particularly locations",
+"long beach particularly". Measured first: frame to frame the golden-hour city
+changes 0.21 of a level and the aerial 0.42, where only its traffic moves (as
+the red-bar artefact). Given the same picture as first and last frame, Hailuo
+holds the camera still. So four Long Beach scenes were drawn (Seedream v4) and
+animated (Hailuo 02 Standard) with a camera move written into the prompt and no
+end frame: the harbor and lighthouse at dusk, the port's cranes and bridge at
+night, the bluff over the beach with the oil islands offshore, the marina under
+the downtown towers. They change 1.5 to 7.9 levels a frame. A clip's first 16
+frames are dissolved over its last 16, so it loops with its seam within an
+ordinary step. The port's first take rolled mist under the bridge, "just slightly
+cheesy" (the owner), and was redrawn with clear air and a slower drift. The
+four, with the redraw and a neon street not kept, cost about $1.50 on fal.
+
+- **Only for Long Beach**: a clip may name a town within its metro
+  (`town: "long-beach"`; `townOf`, a 908xx ZIP or the name), and a seed draws it
+  only for an ad whose area is that town. Pasadena and the rest of Los Angeles
+  draw the two Los Angeles clips alone.
+- **No moment**: none has a sharp peak (their brightness drifts 7 to 18 levels),
+  so, as the golden-hour city, the ad's own light and sound make the beat.
+- Drawn, not filmed: they read as Long Beach, but a local can tell the details
+  are not exact.
+
+Checked by the same script, its counts now following the library: 130 ads (13
+on each of the ten clips) read on all 24 moments, the closest the marina's
+headline at 1.10 times its bar; an ad in Long Beach (by name, and by 90803)
+draws all four, Pasadena and Brooklyn none.
+
 ## 176. A logo is drawn, never generated: hand-made layouts in the house's type and colours, picked from finished results, paid for as files
 
 (Written as 176 because rules 170 to 175 were taken on other branches when this landed: full-ad-looks-layout,

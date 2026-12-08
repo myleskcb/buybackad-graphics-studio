@@ -30,7 +30,7 @@ export const SHEET_KIND = 1.25;
    moment, from its sheet: the gold bars' flare runs .29 to .49); shows "scene" goes with any goods,
    "product" only with its own; lines: the GROUND_LINE_CAT categories it suits (none: every line),
    not: those it never stands behind; where: the metro it can be told to be (a seed draws it only for
-   an ad there); byHand: never drawn by a seed, only picked in the maker's Background panel. */
+   an ad there); town: the town within it (townOf: only an ad whose area is that town); byHand: never drawn by a seed, only picked in the maker's Background panel. */
 export const CLIPS = {
   clip_neon_street: { label: "Neon street at night", L: .057, hue: 276, C: .135, w: 768, shows: "scene", not: ["cars"],   // generic cars, but cars: never behind a car ad
     scene: { moment: .96, light: "#7fe8ff", sfx: "pass", kit: { text_in: ["slam", "elastic"], phone_idle: ["pulse", "float"], sound_kit: ["synthwave", "future_bass"], hit: ["bass_drop", "riser"], number_sfx: ["whoosh_boom"], sting: ["chime_brass"] } } },
@@ -42,6 +42,22 @@ export const CLIPS = {
     scene: { moment: 1.79, light: "#ffffff", sfx: "wind", kit: { text_in: ["mask_words", "slide"], phone_idle: ["float"], sound_kit: ["trailer", "epic", "cinematic"], hit: ["braam", "swell"], number_sfx: ["whoosh_boom", "chime_brass"], sting: ["chime_brass"] } } },
   clip_gold_bars: { label: "Gold bars", L: .492, hue: 80, C: .104, w: 768, shows: "product", lines: ["gold"],   // assets/bg-free/gold-6.jpg
     scene: { moment: .79, light: "#ffe08a", sfx: "flare", kit: { text_in: ["slam", "word_pop"], phone_idle: ["breathe"], sound_kit: ["trailer", "hiphop", "epic"], hit: ["riser", "braam"], number_sfx: ["chime_piano", "whoosh_boom"], sting: ["chime_brass"] } } },
+  /* LONG BEACH (2026-12-07; the owner: "not just scrolling fake videos", "particularly locations", "long beach
+     particularly"). Drawn on Seedream v4 and animated on Hailuo 02 Standard with a camera move in the prompt and no end
+     frame, so they move as footage does (frame to frame they change 3 to 40 times what the Los Angeles two do); a
+     dissolve of a clip's opening over its end loops it, the seam within an ordinary step. Drawn, not filmed: the
+     lighthouse on its hill, the port's cranes and bridge, the bluff with the oil islands offshore, the marina under the
+     downtown towers. Only for an ad in Long Beach (town), and only under light words, as every clip. No sharp peak in
+     any of them (their brightness drifts 7 to 18 levels), so, as the golden-hour city, no moment. The port's first take
+     was redrawn: its mist rolling under the bridge was "just slightly cheesy" (the owner). */
+  clip_lb_harbor: { label: "Long Beach harbor at dusk", L: .100, hue: 256, C: .149, w: 768, shows: "scene", where: "los-angeles", town: "long-beach",
+    scene: { moment: null, light: "#ffe2b0", sfx: "air", kit: { text_in: ["rise_mask", "slide"], phone_idle: ["float", "breathe"], sound_kit: ["cinematic", "uplift", "rnb"], hit: ["swell", "cymbal"], number_sfx: ["chime_strings"], sting: ["chime_strings"] } } },
+  clip_lb_port: { label: "Port of Long Beach at night", L: .088, hue: null, C: 0, w: 768, shows: "scene", where: "los-angeles", town: "long-beach",
+    scene: { moment: null, light: "#ffc27a", sfx: "wind", kit: { text_in: ["mask_words", "slam"], phone_idle: ["float", "pulse"], sound_kit: ["trailer", "epic", "cinematic"], hit: ["braam", "impact"], number_sfx: ["whoosh_boom", "chime_brass"], sting: ["chime_brass"] } } },
+  clip_lb_bluff: { label: "Long Beach bluff at sunset", L: .352, hue: 59, C: .1, w: 768, shows: "scene", where: "los-angeles", town: "long-beach",
+    scene: { moment: null, light: "#ffd9a0", sfx: "air", kit: { text_in: ["rise_mask", "slide"], phone_idle: ["float", "breathe"], sound_kit: ["uplift", "rnb", "deep_house"], hit: ["swell", "cymbal"], number_sfx: ["chime_strings", "chime_piano"], sting: ["chime_strings"] } } },
+  clip_lb_marina: { label: "Long Beach marina at dusk", L: .136, hue: 326, C: .138, w: 768, shows: "scene", where: "los-angeles", town: "long-beach",
+    scene: { moment: null, light: "#ffd0f0", sfx: "wind", kit: { text_in: ["mask_words", "rise_mask"], phone_idle: ["float", "breathe"], sound_kit: ["deep_house", "uplift", "synthwave"], hit: ["swell", "cymbal"], number_sfx: ["chime_piano", "chime_strings"], sting: ["chime_piano"] } } },
   // a drawn phone of no model you can name: a photograph of goods stands behind an ad only when they are its own (rule 161)
   clip_phone_light: { label: "Light across a phone", L: .205, hue: null, C: 0, w: 768, shows: "product", lines: ["phones"], byHand: true,
     scene: { moment: 2.04, light: "#e8f4ff", sfx: "sweep", kit: { text_in: ["rise_mask", "mask_words"], phone_idle: ["breathe", "float"], sound_kit: ["deep_house", "minimal", "rnb"], hit: ["cymbal", "swell"], number_sfx: ["chime_piano", "chime_logo"], sting: ["chime_piano"] } } },
@@ -75,11 +91,19 @@ export const clipOf = gp => (gp && CLIPS[gp.clip] ? gp.clip : null);
 export const clipTime = t => ((t % CLIP_SECS) + CLIP_SECS) % CLIP_SECS;
 const fileUrl = (id, ext) => new URL("./clips/" + id + ext, import.meta.url).href;
 
-/** The clips a seed may draw for a line's category and a metro (byHand ones never). */
-export function clipsFor(cat, place) {
+/** The town a clip may be told to be, for an ad's area: "long-beach" for a Long Beach ZIP (908xx) or the name
+ *  ("Long Beach, CA", "Long Beach and Carson"), else "". */
+export function townOf(area) {
+  const s = String(area || "").toLowerCase();
+  return /\b908\d\d\b/.test(s) || /\blong\s*beach\b/.test(s) ? "long-beach" : "";
+}
+/** A clip that is not of somewhere else: its metro is the ad's, and its town, if it has one, the ad's. */
+export const clipHere = (c, place, town = "") => (!c.where || c.where === place) && (!c.town || c.town === town);
+/** The clips a seed may draw for a line's category, a metro and a town (byHand ones never). */
+export function clipsFor(cat, place, town = "") {
   return CLIP_IDS.filter(id => {
     const c = CLIPS[id];
-    return !c.byHand && (!c.lines || c.lines.includes(cat)) && !(c.not || []).includes(cat) && (!c.where || c.where === place);
+    return !c.byHand && (!c.lines || c.lines.includes(cat)) && !(c.not || []).includes(cat) && clipHere(c, place, town);
   });
 }
 
