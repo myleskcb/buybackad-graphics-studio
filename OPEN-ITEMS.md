@@ -5526,6 +5526,23 @@ Done (`claude/awesome-knuth-l9hitv`):
 - **The Look Book's Image ads tab said 0** on the live site: every library card it read was retired for its
   rebuilt ad (rule 147). It lists the 665 rebuilt ads now, each opening in Easy Mode; its title is the page's h1.
 - **↻ Another headline / Another hook** could hand back the line already there; it draws again until it changes.
+- **The music** (owner: "audit music and add better types", "music theory", "and variations";
+  `docs/MUSIC-THEORY.md`). Before, every groove drew its chords from five shared families (eleven grooves played
+  the same four minor loops), in seven chord qualities, with the bass on the root. Now:
+  - each groove has its genre's own progressions besides the family's (215 loops; drill's Phrygian bII, gospel's
+    6-2-5-1 and walking bass, Pachelbel, the twelve-bar blues, the bossa tritone substitute, and so on), written
+    as Roman numerals and read by `roman()`;
+  - 22 chord qualities (sus, add9, 6, 6/9, 9, 13, 7b9, m11, dim, dim7, half-diminished, aug), inversions in the
+    bass, an approach note into each change;
+  - half the looks play a verse and a lift (two loops in one mode); the six scored beds have 5 to 7 loops each;
+  - two new grooves, offered by hand: **Afrobeats** and **Corridos (regional Mexican)**.
+  The key, tempo, instrument and every other draw stay where the seed put them (the loop has its own stream). A
+  saved look can play a different chord loop: that is the variation asked for. `scripts/music_theory_check.mjs`
+  (27,248 passed, including every groove rendered on three seeds); `motion_music_check` all clear;
+  `motion_sound_check` passes, except one console error from a host the container cannot reach.
+  **owner, by ear:** the new loops and the two new grooves; whether corridos joins the Spanish-speaking families'
+  music, and Afrobeats others' (rule 154 moves those audiences' draws); whether the retired `afrobeat` alias
+  should now play Afrobeats.
 
 The suite, in a cloud session (Chromium; `puppeteer-core` installed without saving it, `CHROME` the container's
 Chromium, `FABRIC_JS` the vendored copy). Every failure left was run again against an untouched copy of `main`:
@@ -5541,9 +5558,8 @@ Chromium, `FABRIC_JS` the vendored copy). Every failure left was run again again
   - `motion_export_check` and `video_photo_check` open `glassCard-cd06-15`, a card retired on 2026-11-18, and the
     studio now opens cards on the full ad: the checks need rewriting for the full ad.
   - `device_picker_check` stops on a field that is no longer on the page (null `classList`): stale the same way.
-  - `motion_sound_check`: seven audience looks play the `pop` music kit, which is not in their own kits list
-    (`motion/catalog.js` AUDIENCES). The music was approved by ear (§BO 1), so the list or the draw is the
-    owner's call.
+  - ~~`motion_sound_check`: audience looks play the `pop` music kit~~ (fixed below, "The music"): the check
+    predated the stand-ins of DESIGN-LAW 174 and now accepts a stand-in for one of the audience's kits.
   - `motion_phone_check`: two spin steps on the midnight phones under the bar (known, §BJ's notes).
   - `watermark_check`: on dl_phones_neonNight_royal the mark moves 0.7% of one ninth of the picture where 0.75%
     is asked (one corner over a dark plate).

@@ -10,7 +10,8 @@
 
    1. The maker: the page opens without an error, the Audience and voice
       controls are there, and picking each audience by hand gives an ad in
-      that audience's looks, music, words and voice.
+      that audience's looks, music (or the stand-in a retired one plays:
+      catalog.js STAND_INS), words and voice.
    2. The mix: a take laid over four different music kits (held to the music
       made here: a shuffle can draw a real recording in its place) and over a
       real recording (motion/tracks.js), rendered as stems (voice alone, bed
@@ -111,7 +112,13 @@ const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new'
   await p.waitForFunction(() => document.querySelector('#loading') && document.querySelector('#loading').hidden, { timeout: 120000 });
   const groups = await p.$$eval('#design summary', s => s.map(x => x.textContent));
   expect(groups[0] === 'Audience and voice', `the first panel group is "${groups[0]}", not Audience and voice`);
-  const { AUDIENCES } = await import('../motion/audiences.js'), { VIBES } = await import('../motion/catalog.js');
+  const { AUDIENCES } = await import('../motion/audiences.js'), { VIBES, STAND_INS } = await import('../motion/catalog.js');
+  // a shuffle that lands on a retired sound plays its stand-in (catalog.js STAND_INS, DESIGN-LAW
+  // 174, after the audiences were written): an audience's music is its own kits, a stand-in for
+  // one of them, or the music a stand-in for a jazz recording brings
+  const musicOf = a => new Set([...a.looks.sound_kit,
+    ...STAND_INS.sound_kit.filter(S => S.gone.some(g => a.looks.sound_kit.includes(g))).flatMap(S => Object.keys(S.to)),
+    ...Object.values(STAND_INS).flat().flatMap(S => Object.keys(S.kit || {}))]);
   for (const [key, a] of Object.entries(AUDIENCES)) {
     // the rebuild this pick causes writes the line again; cleared first, so the check never
     // reads the line before it (the attention audit of the last pick can hold the page a second or two)
@@ -124,7 +131,7 @@ const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new'
       headline: document.querySelector('#f-headline').value, vo: document.querySelector('#vo-line q') ? document.querySelector('#vo-line q').textContent : '' }));
     const lines = Object.values(a.copy).flatMap(c => c.headlines);
     expect(a.looks.vibes.includes(got.vibe), `${key}: vibe ${got.vibe} is not one of its looks`);
-    expect(a.looks.sound_kit.includes(got.kit), `${key}: music ${got.kit} is not one of its kits`);
+    expect(musicOf(a).has(got.kit), `${key}: music ${got.kit} is neither one of its kits nor a stand-in for one`);
     expect(a.moods.includes(got.mood) && a.casts.includes(got.cast), `${key}: voice ${got.cast}/${got.mood} is not one of its casts and moods`);
     expect(Object.values(a.vo).flat().includes(got.vo), `${key}: the voice line "${got.vo}" is not one of its scripts`);
     const own = Object.values((VIBES[got.vibe] || {}).copy || {}).flatMap(c => c.headlines || []).flatMap(h => [h.replace('{AREA}', 'LA'), h.replace('{AREA}', 'L.A.')]);

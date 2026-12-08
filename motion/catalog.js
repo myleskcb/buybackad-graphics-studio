@@ -554,7 +554,10 @@ export const OPTIONS = {
     "reggaeton", "jersey_club", "drill", "phonk", "baile_funk", "amapiano", "cumbia", "disco", "uk_garage", "swing", "epic", "march", "bossa",
     "pop", "rnb", "motown", "gospel", "classical", "synthwave", "gfunk", "future_bass", "deep_house", "trance", "nu_disco", "none",
     // 2026-11-19 (DESIGN-LAW 174): a trailer's pulse, drums and low strings, last so every earlier look draws as it did
-    "trailer"],
+    "trailer",
+    // 2026-12-08 (owner: "audit music and add better types"): West African pop and Mexican
+    // regional, last for the same reason, offered by hand (weight 0)
+    "afrobeats", "corridos"],
   // braam (2026-11-19): a trailer's brass blast, last for the same reason
   hit: ["impact", "riser", "cymbal", "bass_drop", "gong", "timpani", "whip", "anvil", "crash", "swell", "orchestra", "braam"],
   // confetti: the party popper an ad with falling confetti plays as its number lands (engine.js
@@ -715,7 +718,7 @@ export const WEIGHTS = {
   // stand-in instead (STAND_INS, below). The trailer's own sounds (2026-11-19) weigh nothing
   // here: they come in as stand-ins.
   sound_kit: { uplift: 3, house: 2, hiphop: 2, lofi: 1, minimal: 2, cinematic: 2, none: .5,
-    pop: 0, rnb: 0, motown: 0, gospel: 0, classical: 0, synthwave: 0, gfunk: 0, future_bass: 0, deep_house: 0, trance: 0, nu_disco: 0, trailer: 0 },
+    pop: 0, rnb: 0, motown: 0, gospel: 0, classical: 0, synthwave: 0, gfunk: 0, future_bass: 0, deep_house: 0, trance: 0, nu_disco: 0, trailer: 0, afrobeats: 0, corridos: 0 },
   hit: { braam: 0 },
   // a message ding or a phone buzzing only by hand: a viewer takes them for a real phone near
   // them (owner, 2026-10-11, of the pop that sounded like a voice memo starting: "I actually
@@ -768,7 +771,7 @@ export const KIT_BPM = { reggaeton: [88, 100], jersey_club: [136, 144], drill: [
   amapiano: [110, 115], cumbia: [90, 100], disco: [116, 124], uk_garage: [130, 134], swing: [140, 168], epic: [88, 108], march: [112, 126], bossa: [120, 136],
   pop: [100, 122], rnb: [68, 80], motown: [100, 120], gospel: [88, 104], classical: [72, 100],
   synthwave: [100, 118], gfunk: [88, 98], future_bass: [140, 152], deep_house: [118, 124], trance: [134, 140], nu_disco: [112, 122],
-  trailer: [100, 112] };
+  trailer: [100, 112], afrobeats: [100, 112], corridos: [100, 116] };
 
 // Sounds retired in the commercial pass (owner, 2026-09-30) play as the nearest one
 // still offered, so a saved or locked look keeps working.
@@ -801,7 +804,8 @@ export const HOOK_MODE = { lift: "major", skyline: "major", golden: "major", bri
 export const HOOK_PAIR = { lift: "night_drive", skyline: "rise", golden: "street", bright_pluck: "pulse_hook", night_drive: "lift", rise: "skyline", street: "golden", pulse_hook: "bright_pluck" };
 export const KIT_MODE = { uplift: "major", lofi: "major", house: "minor", hiphop: "minor", minimal: "minor", cinematic: "minor", trailer: "minor",
   reggaeton: "minor", jersey_club: "minor", drill: "minor", phonk: "minor", baile_funk: "minor", disco: "minor", epic: "minor", synthwave: "minor",
-  trance: "minor", nu_disco: "minor", cumbia: "major", march: "major", pop: "major", motown: "major", gospel: "major", classical: "major", future_bass: "major" };
+  trance: "minor", nu_disco: "minor", cumbia: "major", march: "major", pop: "major", motown: "major", gospel: "major", classical: "major", future_bass: "major",
+  afrobeats: "major", corridos: "minor" };
 // A trailer, not a game (owner, 2026-11-18: "funny and cheerful but not always professional",
 // "like I'm playing mario kart", "I need like trailer commercial professional"; 2026-11-19, of
 // building a trailer's sounds, dropping the jazz and evening the number sound: "best suggestion
@@ -845,7 +849,8 @@ export const SOUND_NAMES = {
     jersey_club: "Jersey club", baile_funk: "Baile funk", uk_garage: "UK garage", swing: "Swing jazz", epic: "Epic drums", march: "March / circus",
     bossa: "Bossa nova", pop: "Radio pop", rnb: "R&B slow jam", motown: "Motown soul", classical: "Classical (no drums)",
     synthwave: "Synthwave (80s)", gfunk: "G-funk (West Coast)", future_bass: "Future bass", deep_house: "Deep house, synth bass",
-    nu_disco: "Nu-disco", none: "No music", trailer: "Trailer: pulse, drums, low strings" },
+    nu_disco: "Nu-disco", none: "No music", trailer: "Trailer: pulse, drums, low strings",
+    afrobeats: "Afrobeats", corridos: "Corridos (regional Mexican)" },
   hit: { impact: "Low hit", riser: "Swell into a hit", cymbal: "Reverse cymbal", bass_drop: "Sub drop", swell: "Cymbal swell", orchestra: "Orchestra hit", braam: "Braam (trailer brass)" },
   number_sfx: { pop: "Pop", confetti: "Party popper and confetti", chime: "Two bells", register: "Cash register", whoosh_ding: "Whoosh and bell", ticks: "Soft typing",
     shave_haircut: "Shave and a haircut", cash_counter: "Bill counter", text_ding: "Message ding", phone_buzz: "Phone buzz",
