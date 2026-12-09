@@ -2615,6 +2615,13 @@ export function planFor(style, assets) {
   return plan;
 }
 
+/** The credit line a look's music asks for: the recording's own (CC BY), when the recording
+ *  plays and is heard; else "". */
+export function musicCredit(st) {
+  const rec = st && st.track && st.track !== "none" ? TRACKS.find(x => x.id === st.track) : null;
+  return rec && rec.credit && (st.music_volume ?? .5) > 0 ? rec.credit : "";
+}
+
 export class Ad {
   /** assets: { phones: {id: {img, meta}} } */
   constructor(style, assets, width, height, opts = {}) {
@@ -2625,6 +2632,10 @@ export class Ad {
        do (_camera). */
     style = { ...style, camera: "still" };
     this.st = { ...DEFAULT_STYLE, ...style };
+    // A recording that must be credited (CC BY: Kevin MacLeod's, motion/tracks.js `credit`) is
+    // credited on the video itself, in its last seconds, after whatever a look of any kind draws
+    // (Ad, FeedAd, FullAd), so the credit travels with the file wherever it is posted.
+    { const own = this.frame; this.frame = (ctx, t, ...rest) => { own.call(this, ctx, t, ...rest); this._musicCredit(ctx, t); }; }
     let st = this.st;
     this.W = width || (ASPECTS[st.aspect] || ASPECTS["1:1"])[0];
     this.H = height || (ASPECTS[st.aspect] || ASPECTS["1:1"])[1];
@@ -3036,8 +3047,8 @@ export class Ad {
     // the number lands on the music's next eighth note after the headline's last line (the bed puts a bar line on the
     // hit), so its sound lands on the music, not a flam beside the kick (DESIGN-LAW 196; a median 140 ms off the beat,
     // now at most a quarter of a beat later than 0.25 s after the last line)
-    const eighth = 30 / (st.bpm || 112);
-    this.tl.tag = last + .12; this.tl.number = this.tl.hit + Math.ceil((last + .25 - this.tl.hit) / eighth - 1e-6) * eighth;
+    const eighth = 30 / (st.bpm || 112), numberAt = last + .25;   // numberAt: where it landed before (the photo keeps to it)
+    this.tl.tag = last + .12; this.tl.number = this.tl.hit + Math.ceil((numberAt - this.tl.hit) / eighth - 1e-6) * eighth;
     this.tl.shine = this.tl.number + .5; this.tl.sparkle = this.tl.number + .35;
     this.tl.still = Math.max(this.tl.still, this.tl.revealEnd + .25);
     // phones that turn once they settle keep moving until the turn is done (a turntable never stops)
@@ -3046,7 +3057,9 @@ export class Ad {
     if (turnEnd) this.tl.still = Math.max(this.tl.still, ...this.phones.map(p => settled(p) + turnEnd + p.order * .07));
     // then, every phone down and done turning, they move as the look says, all together (phoneIdle)
     const idle = this.phones.length > 0 && !!st.phone_idle && st.phone_idle !== "still";
-    this.tl.idle = idle ? Math.max(this.tl.still, this.tl.number + IDLE.hold) : null;
+    // (from where the number landed before the music's grid moved it, so a photo catches the phones where it did; they
+    // still wait 0.74 s or more after the number is in)
+    this.tl.idle = idle ? Math.max(this.tl.still, numberAt + IDLE.hold) : null;
     for (const p of this.phones) { p.tIdle = this.tl.idle; p.beat0 = this.tl.hit; }
     this.livePhones = this.phones.length > 0 && (st.pose === "turntable" || idle);
     // an ending only where the number has had its time on screen first. It falls on the beat nearest 1.1 s from the end,
@@ -3054,7 +3067,22 @@ export class Ad {
     const beat = 60 / (st.bpm || 112);
     let tO = this.tl.hit + Math.round((st.duration - 1.1 - this.tl.hit) / beat) * beat;
     if (st.duration - tO < .9) tO -= beat;
-    this.tOutro = st.outro && st.outro !== "none" && st.duration >= 4.5 && tO >= this.tl.number + 1.4 ? tO : null;
+    const ending = t => st.outro && st.outro !== "none" && st.duration >= 4.5 && t >= this.tl.number + 1.4;
+    this.tOutro = ending(tO) ? tO : null;
+    // The photo's moment is measured from where the number and the end card stood before they moved onto the music's
+    // grid (fullad.js photoAt, stillAt), so a picture (the landing's stills, a library's ads) never moves with the music.
+    const tO0 = st.duration - 1.1;
+    this.photo = { number: numberAt, outro: st.outro && st.outro !== "none" && st.duration >= 4.5 && tO0 >= numberAt + 1.4 ? tO0 : null };
+    // the accents leave half a second before that end card too (accents.js timeAccents): the photo catches them as it did
+    this.tAccentsOut = this.photo.outro ?? this.tOutro;
+  }
+
+  /** When a photo of the ad is taken, from fullad.js's rule (every block landed, before the end card): the moments
+   *  before the music's grid moved the number and the end card (this.photo), never inside the end card as it now is. */
+  photoAt() {
+    const P = this.photo || { number: this.tl.number, outro: this.tOutro };
+    const t = Math.max(isFinite(P.number) ? P.number + 1.2 : 0, (this.tLanded || 0) + .6, (P.outro != null ? P.outro : this.st.duration) - .4);
+    return this.tOutro != null ? Math.min(t, this.tOutro - 1 / 60) : t;   // a frame before it at the latest
   }
 
   /** The number never sits on a phone. Where it shares the phones' width it goes UNDER
@@ -3693,8 +3721,8 @@ export class Ad {
     if (this.arrowsMode || st.urgency === "arrows") keep.push([nb[0] - size * 1.4, nb[1] - size * .8, nb[2] + size * 1.4, nb[3] + size * .4]);
     if (this.arrow) keep.push([Math.min(this.arrow.from[0], this.arrow.to[0]) - size * .3, Math.min(this.arrow.from[1], this.arrow.to[1]) - size * .3, Math.max(this.arrow.from[0], this.arrow.to[0]) + size * .3, Math.max(this.arrow.from[1], this.arrow.to[1]) + size * .3]);
     if (this.tape) { const c = this.tape.corner; keep.push([c.includes("l") ? 0 : W * .55, c.includes("t") ? 0 : H * .55, c.includes("l") ? W * .45 : W, c.includes("t") ? H * .45 : H]); }
-    if (PL) { this.accents = timeAccents(PL.accents.map(a => ({ ...a, x: a.x * W, y: a.y * H, R: a.R * U })), tl, this.tOutro); return; }
-    this.accents = timeAccents(placeAccents(st, W, H, keep, this.board ? [o[0], o[1] - size * .5, o[2], o[3]] : o, (this.assets || {}).accents, rng(st.seed * 61 + 3), this.insetTop, this.phones.length ? onCamera([this.stageC], W, H, settleZoom(st))[0] : null), tl, this.tOutro);
+    if (PL) { this.accents = timeAccents(PL.accents.map(a => ({ ...a, x: a.x * W, y: a.y * H, R: a.R * U })), tl, this.tAccentsOut); return; }
+    this.accents = timeAccents(placeAccents(st, W, H, keep, this.board ? [o[0], o[1] - size * .5, o[2], o[3]] : o, (this.assets || {}).accents, rng(st.seed * 61 + 3), this.insetTop, this.phones.length ? onCamera([this.stageC], W, H, settleZoom(st))[0] : null), tl, this.tAccentsOut);
   }
 
   /** Measure the pixels that will actually sit behind the headline once the
@@ -4061,6 +4089,23 @@ export class Ad {
     if (Lc) { const ls = Math.min(s * .8, W * .8 / Lc.width); ctx.save(); ctx.globalAlpha = u; ctx.translate(cx, cy - c.height * s / 2 - Lc.height * ls * .75); ctx.scale(ls, ls); ctx.drawImage(Lc, -Lc.width / 2, -Lc.height / 2); ctx.restore(); }
     const sp = prog(t, T + .45, .7);
     if (sp > 0 && sp < 1) { ctx.save(); ctx.translate(cx - c.width * s / 2, cy - c.height * s / 2); ctx.scale(s, s); this._shine(ctx, 0, 0, c.width, c.height, sp, c); ctx.restore(); }
+  }
+
+  /** The credit a CC BY recording asks for (musicCredit), small in the foot's right corner for the last 3 s,
+   *  on a soft plate so it reads over any ground. Not on a still: a picture plays no music. */
+  _musicCredit(ctx, t) {
+    const line = musicCredit(this.st); if (!line || this._still) return;
+    const d = this.st.duration || 10, t0 = Math.max(0, d - 3), u = prog(t, t0, .35);
+    if (u <= 0) return;
+    // in the bottom right corner, off the area pin and the number that sit low on the left
+    const W = this.W, H = this.H, fs = Math.max(9, Math.round(Math.min(W, H) * .018));
+    ctx.save(); ctx.globalAlpha = u; ctx.font = `500 ${fs}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    const w = Math.min(W * .96, ctx.measureText(line).width + fs * 1.2), h = fs * 1.6, x = W - w - fs * .6, y = H - h - fs * .4;
+    ctx.fillStyle = "rgba(0,0,0,.55)";
+    if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(x, y, w, h, h / 2); ctx.fill(); } else ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = "#ffffff"; ctx.fillText(line, x + w / 2, y + h / 2, w - fs);
+    ctx.restore();
   }
 
   /** The whole frame's colour, last of all: one grade across every layer, the way a finished film has one. */
@@ -4524,7 +4569,9 @@ export class Ad {
   /** A still of the finished ad, for galleries, its phones at rest (not caught mid-turn or mid-swell). */
   stillAt(ctx, t) {
     const was = this.restPhones; this.still = null; this.restPhones = true;
-    try { this.frame(ctx, t ?? (this.tOutro != null ? this.tOutro - .05 : this.st.duration - .1), { subsFly: 1, subsMove: 1 }); }
+    // (just before the end card as it stood before the music's grid moved it, and never inside it as it now is)
+    const o = this.photo && this.photo.outro != null ? this.photo.outro : this.tOutro;
+    try { this.frame(ctx, t ?? (o != null ? Math.min(o, this.tOutro ?? Infinity) - .05 : this.st.duration - .1), { subsFly: 1, subsMove: 1 }); }
     finally { this.restPhones = was; this.still = null; }
   }
 }

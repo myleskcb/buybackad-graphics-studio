@@ -46,7 +46,10 @@ The owner, of the five recommended below: "Yes, apply them". A, B, C, E and G ar
 `motion_music_check.mjs` part 9 holds them. F and the classical recordings stay open (OPEN-ITEMS §CY); D is not
 needed with A and B. The proposal diffs stay here as the record of what was rendered; the applied code differs only in
 small ways (the end card never leaves less than 0.9 s; the bed's stop is a 10 ms time constant from whatever level
-it is at, and cancels a voice's later automation).
+it is at, and cancels a voice's later automation; a picture keeps the moment it had, so the photo of an ad, the
+landing's stills and a library's ads do not move with the music: 61 of 61 sampled recipes drew byte for byte as on
+main). Merged with main's own music change (160d7b588, genre progressions and verse/lift forms): the home-chord rule
+applies to its progressions too.
 
 ## Fixed on this branch (commit 2f9e56d9b)
 

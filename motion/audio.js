@@ -40,13 +40,13 @@ import { rng, clamp } from "./engine.js";
 import { SOUND_ALIASES } from "./catalog.js";
 import { TRACKS } from "./tracks.js";
 import { clipById, VO_START, voWindow } from "./voices.js";
-import { soundManifest, sampleBuffer, sampler, arrange, playTune, groove, KITS, SHAVE, LEADS, SYNTHS, STRINGS } from "./music.js";
+import { soundManifest, sampleBuffer, sampler, arrange, playTune, groove, KITS, SHAVE, LEADS, SYNTHS, STRINGS, QUAL as MQUAL, roman } from "./music.js";
 
 const SR = 44100, TARGET_LUFS = -16, QUIET_LUFS = -19, CEILING = .891;   // .891 = -1 dBFS
 
 // "7" and M9 are how music.js names a dominant seventh (d7 here) and a major ninth
-const QUAL = { M: [0, 4, 7], m: [0, 3, 7], M7: [0, 4, 7, 11], m7: [0, 3, 7, 10], d7: [0, 4, 7, 10], "7": [0, 4, 7, 10],
-  add9: [0, 4, 7, 14], m9: [0, 3, 7, 10, 14], M9: [0, 4, 7, 11, 14], sus: [0, 5, 7] };
+// (every quality music.js writes, so a groove's genre progression voices here too: 2026-12-08)
+const QUAL = { ...MQUAL, d7: [0, 4, 7, 10], sus: [0, 5, 7] };
 // [semitones above the key's tonic, chord quality], one chord per bar
 const PROGS = {
   uplift: [[[0, "add9"], [7, "M"], [9, "m7"], [5, "add9"]], [[0, "add9"], [5, "add9"], [9, "m7"], [7, "sus"]], [[9, "m7"], [5, "M7"], [0, "add9"], [7, "M"]]],
@@ -56,6 +56,18 @@ const PROGS = {
   minimal: [[[0, "m"], [0, "m"], [8, "M"], [8, "M"]], [[0, "m7"], [0, "m7"], [5, "m7"], [5, "m7"]]],
   cinematic: [[[0, "m"], [8, "M"], [3, "M"], [10, "M"]], [[0, "m"], [5, "m"], [8, "M"], [7, "M"]]],
 };
+// More loops for the six scored beds, in each one's mode (2026-12-08, docs/MUSIC-THEORY.md), on a
+// stream of their own: the pick above is still drawn, so nothing else the seed drew moves.
+const MORE_PROGS = {
+  uplift: ["Iadd9 V:1 vi7 IVadd9", "vi7 IVM7 Iadd9 V", "Iadd9 iii7 IVM7 Vsus4", "IVadd9 Iadd9 V vi7"],
+  house: ["i9 bVIM7 bVII i9", "i7 IV9 i7 IV9", "i9 bIIIM7 iv9 bVII"],
+  hiphop: ["i7 bVIM7 bIIIM7 bVII", "i9 iv7 i9 bVIM7", "i7 bII i7 bII", "i9 bVIM7 iv7 V7b9"],
+  lofi: ["ii9 V13 IM9 vi9", "IVM9 iii7 ii7 IM9", "IM7 vi7 ii7 V7b9", "IM9 IV9 IM9 IV9"],
+  minimal: ["i i bVII bVII", "i i iv iv", "i7 i7 bVIM7 bVIM7"],
+  cinematic: ["i bVI bVII i", "i bIII bVII IV", "i bVI bIII bVII"],
+};
+const FIRST_PROGS = Object.fromEntries(Object.entries(PROGS).map(([k, v]) => [k, v.length]));
+for (const [k, list] of Object.entries(MORE_PROGS)) PROGS[k] = [...PROGS[k], ...list.map(roman)];
 // how far the bed opens after the hit: the lo-fi kit stays dark on purpose
 const OPEN_HZ = { lofi: 5200, cinematic: 9000, minimal: 12000 };
 // the kits whose progressions sit in a major key; the rest are minor (a sound that plays
@@ -140,7 +152,10 @@ function bedHarmony(st, kit, hit, r, recording) {
   const drawn = r.pick([57, 58, 60, 62, 55, 53]);          // A, Bb, C, D, G, F
   const heard = recording ? recordingKey(recording) : null;
   const tonic = heard ? 53 + ((heard.pc - 53) % 12 + 12) % 12 : drawn;
-  const prog = PROGS[kit] ? r.pick(PROGS[kit]) : PROGS.uplift[0];
+  // (the first draw keeps its place on the seed's stream; the loop itself comes from a stream of
+  // its own, over the loops added since: 2026-12-08, docs/MUSIC-THEORY.md)
+  const old = PROGS[kit] ? r.pick(PROGS[kit].slice(0, FIRST_PROGS[kit])) : PROGS.uplift[0];
+  const prog = PROGS[kit] ? rng(st.seed * 977 + 17).pick(PROGS[kit]) : old;
   const bpm = st.bpm || 112, b = 60 / bpm, bar = 4 * b;
   const start = hit - Math.ceil(hit / bar) * bar;            // a bar line lands exactly on the headline hit
   const A = arrange(st, start, hit, tonic % 12);
@@ -1087,8 +1102,8 @@ function score(M, kit, chordAt, tonic, start, total, b, hit, under = 1) {
     for (let i = 0; i < 4; i++) {
       const t = t0 + i * b;
       if (t > total) break;
-      const [deg, q] = chordAt(t + 1e-4), root = tonic + deg;
-      const keys = voicing(root, q, 60), bassF = hz(voicing(root, "M", 36)[0]);
+      const [deg, q, over] = chordAt(t + 1e-4), root = tonic + deg;   // over: an inversion's bass note
+      const keys = voicing(root, q, 60), bassF = hz(voicing(tonic + (over ?? deg), "M", 36)[0]);
       const turn = i > 0 && !same(chordAt(t + 1e-4), chordAt(t - b + 1e-4)), held = d => hold(t, d - i * b);
       switch (kit) {
         case "uplift":

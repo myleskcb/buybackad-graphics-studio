@@ -8187,6 +8187,25 @@ modules, about 28 KB with brotli (some 6% of the engine), loaded with the engine
 Read by eye as well: the pearl iridescent ad's thin chrome lettering passed the pre-flight and washed out
 on the foil, so the look wears the iridescent lettering in a heavier face.
 
+## 193, continued (2026-12-09): the logo is the account's, on every device
+
+The owner: "do logos show in our ads", "do we know our logo properly?". They showed, but only in the browser the
+logo was picked in: the ads read `pgfx_logo_kit` from that browser, and a brand kit saved on the account reached
+a new phone or computer only when the customer opened the logo maker there and tapped Open on it.
+
+- **The account's kit is the logo.** `account.js logoKit()`, on every page that loads it (the studio, the video
+  maker, the logo maker, the card maker), asks `/kits` once a sign-in: where this browser has no logo, or one
+  picked before the newest kit was saved, that kit's design is kept as a pick is (`from: "account"`, its id and
+  its saved time) and the pages are told (`pgfx:logo-kit`); Easy Mode's full ad and the video maker draw again
+  with it. It runs on load, on a sign-in through either dialog (app.js's, through `syncAcctUI`, and
+  account.js's own), and on a sign-out.
+- **A pick on the device stands** when it is newer than the newest saved kit: the customer's last choice there.
+- **Signed out, a logo that came from an account goes**, so the next person on a shared device does not wear it.
+  A logo picked on the device stays.
+- **Held by** `scripts/logo_check.mjs` part 3: a device with no logo keeps the newest saved kit and Easy Mode's
+  full ad wears it with its form; the video maker shows its field; a newer pick stands; signed out, the account's
+  logo is gone (160 passed).
+
 ## 196. The music lands with the ad: the drop on its home chord, the number and the end card on the beat, a button ending
 
 (Written as 196 because 195 and §CX were taken on another branch when this landed.)
@@ -8234,6 +8253,12 @@ the hold change alone, 190 rendered identically (within 1.3e-5); the ten that mo
 and by `clip_grounds_check` (rule 179's moments on the beat, no still stretch over its limit, the scene's sound
 heard, every scene ad levelled), `full_ad_check`, `quick_ad_check`, `buylist_check` and `motion_sound_check` parts 0
 and 2 (40 of 40 open on a hit; the voice 5.7 to 6.9 dB over the bed), all passing; its part 1 fails as it did before
-(OPEN-ITEMS §CY 3). The landing's stills are stale by the engine's stamp (engine.js moved, as any engine change
-moves it) and are drawn where main's are; the still's moment follows the end card, so a breathing phone may sit a
-hair larger or smaller in one, nothing else.
+(OPEN-ITEMS §CY 3).
+
+**A picture never moves with the music.** A video's photo (the landing's stills, a library's ads, a download's JPG)
+is taken when every block has landed, before the end card (`Ad.photoAt`, `fullad.js fullStill`), and the phones'
+idle moves and the accents' exit are timed from the number and the end card. Those are measured from where the
+number and the end card stood before they moved onto the beat (`Ad.photo`, `tAccentsOut`), and the photo is a frame
+before the end card at the latest. Drawn through Easy Mode's own path at 1080, 61 of the landing's recipes (every
+eleventh) came out byte for byte as main's engine draws them (the first cut moved three: a breathing phone and a
+fanned-cash accent caught at another moment, and one photo pulled 0.02 s earlier).

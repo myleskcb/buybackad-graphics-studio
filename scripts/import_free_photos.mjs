@@ -18,9 +18,20 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync } from
 const ROOT = new URL('../', import.meta.url).pathname, DIR = 'assets/bg-free/';
 const SPEC = ROOT + 'spec/full-grounds.json', TAGS = ROOT + 'spec/ground-tags.json';
 const spec = JSON.parse(readFileSync(SPEC, 'utf8')), tags = JSON.parse(readFileSync(TAGS, 'utf8'));
-const POOLS_OF = { roads: ['cars'], gaming: ['gaming'], coins: ['coins', 'silver'], collect: ['pokemon', 'sports'], gold: ['gold'] };
+const POOLS_OF = { roads: ['cars'], gaming: ['gaming'], coins: ['coins', 'silver'], collect: ['pokemon', 'sports'], gold: ['gold'],
+  // 2026-12-07: empty fields and courts behind the sports cards; clean tables and walls behind the lines with the fewest photographs
+  sports: ['sports'], surfaces: ['computers', 'strips', 'pokemon', 'sports', 'gaming'] };
 // a photograph of goods stands only behind an ad for those goods (fullad.js groundFits: never a coin behind gold jewellery)
 const GOODS = { coins: { shows: 'product', subject: 'coins' }, gold: { shows: 'product', subject: 'gold' } };
+/* A car group (spec/free-photo-queries.json, g.car: make, model, and for a classic the cut-outs it may stand behind):
+   its photographs are that car, so they stand only behind an ad for the same make and model (fullad.js groundFits),
+   in the cars pool (2026-12-07). */
+const CARS = Object.fromEntries(JSON.parse(readFileSync(ROOT + 'spec/free-photo-queries.json', 'utf8')).groups.filter(g => g.car).map(g => [g.cat, g.car]));
+for (const [k, c] of Object.entries(CARS)) {
+  POOLS_OF[k] = ['cars'];
+  GOODS[k] = { shows: 'product', subject: 'car', make: c.make, model: c.model, ...(c.cuts ? { cuts: c.cuts } : {}), ...(c.vehicle ? { vehicle: c.vehicle } : {}), ...(c.note ? { note: c.note } : {}) };
+}
+const FREE = /^(public domain|pd|cc0|cc-zero|cc zero)/i, CREDITED = /^cc[ -]by(-sa)?[ -]\d/i;
 const save = () => { writeFileSync(SPEC, JSON.stringify(spec, null, 2) + '\n'); writeFileSync(TAGS, JSON.stringify(tags, null, 1) + '\n'); };
 
 if (process.argv.includes('--prune')) {
@@ -33,21 +44,29 @@ if (process.argv.includes('--prune')) {
 const STG = process.argv[2]; if (!STG) { console.error('usage: node scripts/import_free_photos.mjs <staging dir> | --prune'); process.exit(2); }
 const cand = JSON.parse(readFileSync(STG + '/candidates.json', 'utf8'));
 const rejected = new Set(existsSync(STG + '/rejected.json') ? JSON.parse(readFileSync(STG + '/rejected.json', 'utf8')) : []);
+/* read by eye too (2026-12-07): <staging>/overrides.json, file -> tag fields that differ from the group's (a Bronco
+   Sport in the Bronco search stands behind the Bronco Sport cut-outs only), and <staging>/retouched.json, file -> what
+   was blurred or blanked (licence plates, signs, bystanders), kept with the photograph's credit */
+const readOpt = f => existsSync(STG + '/' + f) ? JSON.parse(readFileSync(STG + '/' + f, 'utf8')) : {};
+const overrides = readOpt('overrides.json'), retouched = readOpt('retouched.json');
 mkdirSync(ROOT + DIR, { recursive: true });
 const credit = existsSync(ROOT + DIR + 'ATTRIBUTION.json') ? JSON.parse(readFileSync(ROOT + DIR + 'ATTRIBUTION.json', 'utf8')) : [];
 const known = new Set(credit.map(c => c.file));
 spec.places ||= {};
 let added = 0;
 for (const c of cand) {
-  if (rejected.has(c.file) || !/^(public domain|pd|cc0|cc-zero|cc zero)/i.test(c.license)) continue;
+  /* public domain and CC0 need no credit; CC BY and CC BY-SA (the owner's yes, 2026-12-08, for the cars Commons
+     has no free photograph of) carry one on the ad (build_full_grounds.mjs creditOf, drawn by fullad.js) */
+  if (rejected.has(c.file) || !(FREE.test(c.license) || CREDITED.test(c.license))) continue;
   const src = DIR + c.file;
   if (!known.has(c.file)) {
     copyFileSync(STG + '/' + c.file, ROOT + src);
-    credit.push({ file: c.file, cat: c.group, query: c.query, title: c.title, artist: c.artist, license: c.license, usage: c.usage, credit: c.credit, page: c.page, width: c.width, height: c.height });
+    credit.push({ file: c.file, cat: c.group, query: c.query, title: c.title, artist: c.artist, license: c.license, usage: c.usage, credit: c.credit, page: c.page, width: c.width, height: c.height,
+      ...(retouched[c.file] ? { retouched: retouched[c.file] } : {}) });
     known.add(c.file); added++;
   }
   // a city's photograph is of that place (fullad.js: never the Golden Gate behind a New York ad)
-  tags.tags[src] ||= { ...(GOODS[c.group] || { shows: 'scene' }), ...(c.group.startsWith('geo-') ? { where: c.group.slice(4) } : {}) };
+  tags.tags[src] ||= { ...(GOODS[c.group] || { shows: 'scene' }), ...(c.group.startsWith('geo-') ? { where: c.group.slice(4) } : {}), ...(overrides[c.file] || {}) };
   if (c.group.startsWith('geo-')) { const m = c.group.slice(4); spec.places[m] ||= []; if (!spec.places[m].includes(src)) spec.places[m].push(src); }
   else for (const p of POOLS_OF[c.group] || []) { spec.pools[p] ||= []; if (!spec.pools[p].includes(src)) spec.pools[p].push(src); }
 }

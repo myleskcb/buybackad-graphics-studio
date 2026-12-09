@@ -25,6 +25,7 @@ import { FULL_VOICES } from "./full-voices.js";
 import { bannedIn } from "./banned-words.js";
 import { PHONE_WEIGHT, PHONE_REST, PHONE_VIEWS, PHONE_COUNTS, PHONE_LINEUP, pickWeighted } from "./product-demand.js";
 import { GROUND_SHARES, GROUND_SCENES, GROUND_GRADIENTS, GROUND_PATTERNS, GROUND_POOLS, GROUND_LINE_CAT, GROUND_PHOTOS, GROUND_PLACES, GROUND_LINE_PATTERNS, GROUND_PAINTED } from "./full-grounds.js";
+import * as FULL_GROUNDS from "./full-grounds.js";
 import { FAMILY_GROUNDS, FAMILY_OF } from "./full-families.js";
 import { drawPoints, OLD_DEFAULTS, kindOf } from "./full-points.js";
 import { metroOf } from "./metros.js";
@@ -523,6 +524,26 @@ export function groundFits(t, P) {
   if (P.kind === "iphone") return t.subject === "iphone" && !!t.model && P.models.length > 0 && P.models.every(m => m === t.model);
   return (GROUND_KIND[P.kind] || []).includes(t.subject);
 }
+/* A TOWN'S OWN LANDMARKS (2026-12-07; the owner: "Long Beach specific", "clean good looking landmarks per
+   location", "make it look bright vibrant and natural"). spec/full-grounds.json towns lists, per town, photographs
+   of its landmarks chosen by eye: free to use with no credit, no readable sign, no people in front, nothing
+   cluttered. An ad whose area names one of those towns stands on that town's landmarks, after the account's own
+   photographs and in place of its metro's, and they are drawn in their own colours: graded only lightly
+   (TOWN_SCRIM) and never tinted toward the pair, because a landmark painted magenta is no longer the place anyone
+   knows. A town with none falls back to its metro (GROUND_PLACES), as every ad did before. */
+const GROUND_TOWNS = FULL_GROUNDS.GROUND_TOWNS || {};
+export const TOWN_SCRIM = .1;
+const TOWN_NAMES = Object.keys(GROUND_TOWNS).map(k => [k, new RegExp("(^|[^a-z])" + k.replace(/-/g, "[ -]") + "([^a-z]|$)")]).sort((a, b) => b[0].length - a[0].length);
+/** The town an ad's area names that has landmarks ("90802 · Long Beach" is long-beach), or "". */
+export function townOf(area) {
+  const s = String(area || "").toLowerCase();
+  for (const [k, re] of TOWN_NAMES) if (re.test(s)) return k;
+  return "";
+}
+const townPhoto = (src, tf) => GROUND_PHOTOS[src] && GROUND_PHOTOS[src].town
+  ? { src, focus: GROUND_PHOTOS[src].focus || [.5, .5], treat: "grade", scrim: TOWN_SCRIM }
+  : { src, focus: (GROUND_PHOTOS[src] && GROUND_PHOTOS[src].focus) || [.5, .5], ...tf };
+
 /* A CARD AD STANDS ON A PAINTED GROUND (DESIGN-LAW 177, 2026-11-24; the owner's rule, 161 and 170: photographs
    behind paid ads are public domain or CC0 and need no credit, and the cards stand on painted grounds until the
    shop shoots its own). The card lines' pools held credited bg-web photographs, the area's city photographs joined
@@ -550,7 +571,9 @@ export function groundFor(subject, seed, pairKey, product, lean = null, place = 
   /* the account's own approved photographs of its area (setOwnPlaces) stand in for the library's: the customer
      chose them and never saw the library's; where none of theirs suits the pair, the library's are drawn */
   const ownHere = want.area && !(product && product.bare) ? OWN_PLACES.filter(suits) : [];
-  const placed = ownHere.length ? ownHere : place && !(product && product.bare) ? (GROUND_PLACES[place] || []).filter(src => GROUND_PHOTOS[src] && !GROUND_PHOTOS[src].never && suits(src)) : [];
+  // then a town's own landmarks, in their own colours (so the pair's colour test does not apply); else the metro's
+  const townPics = !ownHere.length && want.town && !(product && product.bare) ? (GROUND_TOWNS[want.town] || []).filter(src => GROUND_PHOTOS[src] && !GROUND_PHOTOS[src].never && !GROUND_PHOTOS[src].dim) : [];
+  const placed = ownHere.length ? ownHere : townPics.length ? townPics : place && !(product && product.bare) ? (GROUND_PLACES[place] || []).filter(src => GROUND_PHOTOS[src] && !GROUND_PHOTOS[src].never && suits(src)) : [];
   /* and no photograph of somewhere else that can be told (the Golden Gate behind a New York ad): ground-tags' where.
      RELEVANT, OR NOT AT ALL (2026-12-05; the owner: "make sure background images are relevant", "location based
      backgrounds only"): a photograph of one of the metros the library holds stands only behind that metro's ads,
@@ -592,7 +615,7 @@ export function groundFor(subject, seed, pairKey, product, lean = null, place = 
     const can = [...(own || pool.length ? ["photo"] : []), ...(share.scene ? ["scene", ...GROUND_SCENES] : []), ...(share.gradient ? ["gradient", ...GROUND_GRADIENTS] : []),
       ...(share.pattern ? ["pattern", ...GROUND_PATTERNS] : []), "house", ...GROUNDS];
     const got = lean.pick(can, lean.want, "ground"), of = L => L[Math.floor(lean.r() * L.length) % L.length];
-    if (got === "photo") { if (own) return { background: "photo", ground_photo: { ...own, ...tf } }; const src = of(pool); return { background: "photo", ground_photo: { src, focus: GROUND_PHOTOS[src].focus || [.5, .5], ...tf } }; }
+    if (got === "photo") { if (own) return { background: "photo", ground_photo: { ...own, ...tf } }; const src = of(pool); return { background: "photo", ground_photo: townPhoto(src, tf) }; }
     if (got) return { background: got === "scene" ? of(GROUND_SCENES) : got === "gradient" ? of(GROUND_GRADIENTS) : got === "pattern" ? of(GROUND_PATTERNS) : got === "house" ? of(GROUNDS) : got };
   }
   /* A MOVING GROUND (rule 175, motion/clips.js): the clip picked in the maker (want.clip); one that suits when
@@ -627,7 +650,7 @@ export function groundFor(subject, seed, pairKey, product, lean = null, place = 
   const held = painted && !bare && !only ? (placed.length ? Math.max(GROUND_SHARES.photo, .55) : GROUND_SHARES.photo) : 0;
   const painting = Object.values(share).reduce((a, b) => a + b, 0);
   let u = g() * (painting + held);
-  if ((u -= share.photo) < 0) { const src = pool[Math.floor(g() * pool.length) % pool.length]; return { background: "photo", ground_photo: { src, focus: GROUND_PHOTOS[src].focus || [.5, .5], ...tf } }; }
+  if ((u -= share.photo) < 0) { const src = pool[Math.floor(g() * pool.length) % pool.length]; return { background: "photo", ground_photo: townPhoto(src, tf) }; }
   if ((u -= held) < 0) u = g() * painting;
   if ((u -= share.scene) < 0) return { background: GROUND_SCENES[Math.floor(g() * GROUND_SCENES.length) % GROUND_SCENES.length] };
   // a vivid gradient in the pair's own two families (decor.js pairGradientGround; the owner: "Also don't see any gradients really?")
@@ -681,6 +704,22 @@ export function treatedPhoto(img, treat, p) {
   x.globalCompositeOperation = "source-over"; x.globalAlpha = 1;
   per.set(key, c); return c;
 }
+/* A credited photograph's line (2026-12-08: the owner's yes to CC BY and CC BY-SA photographs, which ask for
+   their artist and licence): small, up the ad's right edge, inside the 1.6% margin the layout keeps clear of
+   words and products, light with a soft dark edge so it reads on any picture without drawing the eye. */
+export function photoCredit(ctx, W, H, text) {
+  const S = Math.min(W, H), px = Math.max(9, Math.round(S * .0115));
+  ctx.save();
+  ctx.translate(W - S * .005, H - S * .02);
+  ctx.rotate(-Math.PI / 2);
+  ctx.font = `500 ${px}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
+  ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+  ctx.shadowColor = "rgba(0,0,0,.6)"; ctx.shadowBlur = Math.max(2, px * .35);
+  ctx.fillStyle = "rgba(255,255,255,.85)";
+  ctx.fillText(String(text), 0, 0, H * .6);
+  ctx.restore();
+}
+
 /** A fine screen laid over a graded photograph in the words' ink, thinned behind the product. */
 function photoPattern(ox, W, H, p, kind, seed) {
   const U = Math.min(W, H), D = Math.hypot(W, H), c = canvas(W, H), m = c.getContext("2d"), r = rng((seed ^ 0x27d4eb2f) >>> 0);
@@ -1102,7 +1141,7 @@ export class FullAd extends Ad {
     const shows = gp.shows || m.shows, floor = gp.floor != null ? +gp.floor : m.floor;
     this.groundFloor = shows === "scene" && floor > 0 && floor < 1 && this.full && this.full.group ? floor : null;
     // the still's moment (fullStill's): the picture pushes in until then, and holds
-    this.tHold = Math.max(isFinite(this.tl.number) ? this.tl.number + 1.2 : 0, (this.tLanded || 0) + .6, (this.tOutro != null ? this.tOutro : st.duration) - .4);
+    this.tHold = this.photoAt();
     this.groundDrift = ((st.seed | 0) % 2 ? 1 : -1) * .025;
     // the grade: the pair's ground over the picture, heavier on a bright picture and a dark pair
     const darkPair = relLum(this.p.ground) < .2, L = m.L != null ? m.L : .25;
@@ -1118,9 +1157,11 @@ export class FullAd extends Ad {
       ox.fillStyle = wg; ox.fillRect(0, 0, W, H);
     }
     const D = Math.hypot(W, H), vg = ox.createRadialGradient(W / 2, H / 2, D * .28, W / 2, H / 2, D * .72);
-    vg.addColorStop(0, rgba(this.p.ground, 0)); vg.addColorStop(1, rgba(this.p.ground, (darkPair ? .5 : .35) * (treat === "grade" ? 1 : .6)));
+    vg.addColorStop(0, rgba(this.p.ground, 0)); vg.addColorStop(1, rgba(this.p.ground, (darkPair ? .5 : .35) * (treat === "grade" ? 1 : .6) * (m.town ? .35 : 1)));   // a town's landmark keeps its own colour to the edge
     ox.fillStyle = vg; ox.fillRect(0, 0, W, H);
     if (treat === "pattern") photoPattern(ox, W, H, this.p, gp.pattern || "dots", (st.seed | 0) >>> 0);
+    // a photograph whose licence asks for a credit (CC BY, CC BY-SA) carries it: GROUND_PHOTOS credit
+    if (m.credit) photoCredit(ox, W, H, m.credit);
     this.groundOver = over; this.groundEven = {};   // the evening behind each block of words, kept apart: each comes in with its words
     const bg = canvas(W, H), bx = bg.getContext("2d");
     this._drawPhoto(bx, this.tHold); bx.drawImage(over, 0, 0);
@@ -1927,7 +1968,7 @@ export class FullAd extends Ad {
     this.accents = [];
     if (F.iconSlot && st.feed_icon !== "") {
       const a = placeAccents({ ...st, accents: 1, accent_set: st.feed_icon || st.accent_set || "cash", accent_kind: "asset" }, this.W, this.H, [], null, (this.assets || {}).accents, rng(st.seed * 61 + 3), 0, this.stageC)[0];
-      if (a && a.as === "asset") { Object.assign(a, F.iconSlot); this.accents = timeAccents([a], this.tl, this.tOutro); }
+      if (a && a.as === "asset") { Object.assign(a, F.iconSlot); this.accents = timeAccents([a], this.tl, this.tAccentsOut); }
       else delete R.icon;
     }
     // the chevrons either side of the number, where the pill leaves them their room
@@ -2450,7 +2491,7 @@ export function fullStyle(st, seed, phoneIndex = [], pick = {}, keep = [], opts 
   // the ground: a photograph given with the ad as given; otherwise the seed's own draw (groundFor), unless one was picked by hand
   if (photoGiven && (!pick.ground_kind || pick.ground_kind === "photo")) { look.background = "photo"; look.ground_photo = { ...st.ground_photo, ...(PHOTO_TREATS[pick.photo_treat] != null ? { treat: pick.photo_treat } : {}) }; }
   else if (!("background" in picked)) {
-    const gd = groundFor(st.subject, seed, key, productFor(st.subject, have), lean && H.ground && !pick.ground_kind ? { want: H.ground, photo: st.ground_hint || null, r: lr, pick: lean.pick } : null, metroOf(st.area), { kind: pick.ground_kind || "", treat: pick.photo_treat || "", clip: handClip, seedClips: !!opts.moving, area: !!String(st.area || "").trim() });
+    const gd = groundFor(st.subject, seed, key, productFor(st.subject, have), lean && H.ground && !pick.ground_kind ? { want: H.ground, photo: st.ground_hint || null, r: lr, pick: lean.pick } : null, metroOf(st.area), { kind: pick.ground_kind || "", treat: pick.photo_treat || "", clip: handClip, seedClips: !!opts.moving, area: !!String(st.area || "").trim(), town: townOf(st.area) });
     if (gd) Object.assign(look, gd); else delete look.ground_photo;
   }
   if (look.ground_photo) { loadGroundPhoto(look.ground_photo.src).catch(() => {}); if (clipOf(look.ground_photo)) loadClipSheet(look.ground_photo.clip).catch(() => {}); }
@@ -2870,8 +2911,8 @@ export function fullPreflight(ad, frame) {
 
 /** The ad drawn as it will be delivered (every block landed), for the pre-flight and for a photo. */
 export function fullStill(ad) {
-  const c = canvas(ad.W, ad.H), st = ad.st;
-  const t = Math.max(isFinite(ad.tl.number) ? ad.tl.number + 1.2 : 0, (ad.tLanded || 0) + .6, (ad.tOutro != null ? ad.tOutro : st.duration) - .4);
+  const c = canvas(ad.W, ad.H);
+  const t = ad.photoAt();   // every block landed, before the end card (engine.js Ad.photoAt)
   ad.still = null; ad._still = true;   // the call to action's mark at rest (_ctaMark)
   try { ad.frame(c.getContext("2d"), t, { subsFly: 4, subsMove: 2 }, 1 / 30); } finally { ad._still = false; }
   return c;
