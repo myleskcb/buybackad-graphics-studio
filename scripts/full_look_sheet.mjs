@@ -15,7 +15,7 @@
    own seed, its card's lean), and beside it a sheet of the same recipes as the census last drew them
    (.render/ad-review/data/thumbs-recipe.json, where it is), the before.
 
-   usage:  GFX_BASE=http://127.0.0.1:8941/ node scripts/full_look_sheet.mjs [--n 48] [--tag after] [--px 420] [--recipes [--only <id regex>]]
+   usage:  GFX_BASE=http://127.0.0.1:8941/ node scripts/full_look_sheet.mjs [--n 48] [--tag after] [--px 420] [--sizes square] [--recipes [--only <id regex>]]
    writes  .render/full-look-sheet-<tag>.jpg and .render/full-look-sheet-<tag>.json */
 import { writeFileSync, mkdirSync, readFileSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -26,7 +26,8 @@ const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? proces
 const N = +arg('--n', 48), TAG = arg('--tag', 'now'), PX = +arg('--px', 420);
 // lines from every corner of the library (keys that exist before and after the regrouping)
 const LINES = (arg('--lines', 'iphone,gold,car,ipad,headphones,pixel,console,coins,trucks,mac,sports,galaxy,camera,silver,toyota,earbuds')).split(',');
-const SIZES = ['square', 'three4', 'story', 'landscape'];
+// --sizes square: one size only (the owner's ads are mainly 1:1; a mixed sheet reads as the ads changing shape)
+const SIZES = arg('--sizes', 'square,three4,story,landscape').split(',');
 
 mkdirSync(OUT, { recursive: true });
 const require = createRequire(import.meta.url), { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
