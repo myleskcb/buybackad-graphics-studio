@@ -133,6 +133,9 @@ async function logoReady(st) {
 }
 /** a full ad's style wearing its badge, where it has been drawn (readyToDraw waits for it) */
 const withLogo = st => { if (!logoWanted(st)) return st; const c = logoPics.get(logoKey(st)); return c ? { ...st, claim_logo: c } : st; };
+/* the logo from a brand kit saved on the account (account.js logoKit, DESIGN-LAW 193), arriving after the
+   first draw on a device that had none: the field and the ad are drawn again with it */
+window.addEventListener("pgfx:logo-kit", () => { const b = $("full-logo-field"); if (b) b.dataset.key = ""; if (state.ad) rebuild(); });
 /** whether the file made now would wear the logo (the plan is asked for it) */
 const logoGoesOut = noLogo => !noLogo && state.full && ONAD.readOpts().on && !!ONAD.kitDesign();
 /* fonts, and a full ad's photo ground: a still made before the photo arrives draws the house

@@ -8186,3 +8186,22 @@ spiral's flat disc at its middle; and doc lines that said more than the code. Co
 modules, about 28 KB with brotli (some 6% of the engine), loaded with the engine before any look is approved.
 Read by eye as well: the pearl iridescent ad's thin chrome lettering passed the pre-flight and washed out
 on the foil, so the look wears the iridescent lettering in a heavier face.
+
+## 193, continued (2026-12-09): the logo is the account's, on every device
+
+The owner: "do logos show in our ads", "do we know our logo properly?". They showed, but only in the browser the
+logo was picked in: the ads read `pgfx_logo_kit` from that browser, and a brand kit saved on the account reached
+a new phone or computer only when the customer opened the logo maker there and tapped Open on it.
+
+- **The account's kit is the logo.** `account.js logoKit()`, on every page that loads it (the studio, the video
+  maker, the logo maker, the card maker), asks `/kits` once a sign-in: where this browser has no logo, or one
+  picked before the newest kit was saved, that kit's design is kept as a pick is (`from: "account"`, its id and
+  its saved time) and the pages are told (`pgfx:logo-kit`); Easy Mode's full ad and the video maker draw again
+  with it. It runs on load, on a sign-in through either dialog (app.js's, through `syncAcctUI`, and
+  account.js's own), and on a sign-out.
+- **A pick on the device stands** when it is newer than the newest saved kit: the customer's last choice there.
+- **Signed out, a logo that came from an account goes**, so the next person on a shared device does not wear it.
+  A logo picked on the device stays.
+- **Held by** `scripts/logo_check.mjs` part 3: a device with no logo keeps the newest saved kit and Easy Mode's
+  full ad wears it with its form; the video maker shows its field; a newer pick stands; signed out, the account's
+  logo is gone (160 passed).
