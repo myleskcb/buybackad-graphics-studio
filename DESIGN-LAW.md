@@ -8262,3 +8262,35 @@ number and the end card stood before they moved onto the beat (`Ad.photo`, `tAcc
 before the end card at the latest. Drawn through Easy Mode's own path at 1080, 61 of the landing's recipes (every
 eleventh) came out byte for byte as main's engine draws them (the first cut moved three: a breathing phone and a
 fanned-cash accent caught at another moment, and one photo pulled 0.02 s earlier).
+
+## 196, continued (2026-12-09): one chord on the end card; cues over a recording only in a key it is heard in; modern recordings in place of the classics
+
+The owner, the music changes live, asked whether Morning Mood and Mozart's 40th should stay in the shuffle: "modern";
+then: "audit overlapping gets weird".
+
+- **One chord on the end card** (`audio.js` `compose`, the button). An overlap audit (120 ads, 60 shuffled and 60
+  full ads as the video maker makes them; every cue the mix fires logged against its loudness every 50 ms) found the
+  end card the place where the most sounds landed at once: up to seven (the button's low hit, bass, chord and crash,
+  a reverse cymbal on top of the end card's own rising whoosh, the end chime's chord in another voicing and its own
+  low hit 50 ms after the button's, a flam in the low end), within 1 dB of the headline's hit or over it in 32 of 118.
+  Now, with an end chime, the button is the stop, its low hit and the bass's root, and the chime (on the beat, sharing
+  that low hit) is the chord; with none, the button plays its chord as before. The reverse cymbal is gone, and the
+  button's low hit is .4 (.45 under the trailer, cinematic and epic beds), under the headline's .85 to .9 as a scene's
+  moment is. After: at most five at once, the end card a median 2.9 dB under the headline's hit, within 1.5 dB of it
+  only where the bed itself is as loud as the hit.
+- **Over a recording, pitched cues only in a key it is heard in** (`audio.js` `bedHarmony`, `recordingKey(buf, secs)`).
+  The braam and the chimes over a recording were tuned to its key read over its first 20 s; three tracks read no key
+  (theirs went to the seed's), and on several the seconds an ad plays (from the track's start, on the headline hit)
+  read another key than the 20 s (Werq D major over 20 s, A over its opening). The key is now read over the stretch
+  the ad plays; where it does not read clearly (r under .6), nothing pitched plays (the braam gives way to the low
+  hit, a chime and the whoosh's bell to the whoosh into a low hit, the confetti's bells to the popper alone, the end
+  chime to none). Over a recording a chime leaves out its third (an octave in its place), so a misread mode cannot
+  clash. Ads over a recording with a pitched cue: 12 of 28 before, 9 after, each in its heard key.
+- **Modern recordings in place of the classics** (`catalog.js` `STAND_INS.track`): a look that drew Morning Mood,
+  Mozart's 40th, the New World finale or Vivaldi's Winter (or the warhorses kept by hand) plays one of Kevin MacLeod's
+  modern credited pieces, each as likely; the video and the listing credit him (engine.js `musicCredit`). In 120 ads,
+  classical recordings 20 to 0, modern ones 8 to 28. Every classic is still offered by hand.
+
+**Checked** by `scripts/motion_music_check.mjs` part 7 (no stand-in's sound, the classics now among them, in 1000
+shuffles and 300 full ads) and part 9 (the end card under the headline's hit as well as over the bed), with the
+other checks of rule 196. The overlap audit is `docs/music-audit-2026-12-09/tools/overlap_audit.mjs`.

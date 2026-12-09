@@ -847,7 +847,12 @@ export const STAND_INS = {
   // listing credit him, engine.js musicCredit); the rest the music made here, as before.
   track: [{ gone: TRACKS.filter(t => JAZZ.includes(t.id) || JAZZ.includes(SOUND_ALIASES.track[t.id])).map(t => t.id),
     to: { none: 4, ...Object.fromEntries(TRACKS.filter(t => t.credit).map(t => [t.id, 1 / TRACKS.filter(x => x.credit).length])) },
-    kit: { trailer: 2, pop: .5, deep_house: .4, rnb: .3, future_bass: .3, reggaeton: .2, synthwave: .2, nu_disco: .1 } }],
+    kit: { trailer: 2, pop: .5, deep_house: .4, rnb: .3, future_bass: .3, reggaeton: .2, synthwave: .2, nu_disco: .1 } },
+    // The classical recordings, modern instead (owner, 2026-12-09, asked whether Morning Mood and Mozart's 40th should
+    // stay in the shuffle: "modern"; DESIGN-LAW 196, continued): a look that drew one plays one of the modern credited
+    // pieces, each as likely. Still offered by hand; a holiday's own stay.
+    { gone: TRACKS.filter(t => t.kind === "classical" && !SOUND_ALIASES.track[t.id]).map(t => t.id),
+      to: Object.fromEntries(TRACKS.filter(t => t.credit).map(t => [t.id, 1])) }],
 };
 // The axes whose retired sounds a shuffle never leaves in place (standIns plays the stand-in)
 export const RETIRED_AXES = ["accent", "lead", "number_sfx", "hit"];

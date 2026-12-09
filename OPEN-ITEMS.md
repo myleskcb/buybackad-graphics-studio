@@ -5810,12 +5810,15 @@ the R&B 808's octave. No picture moves with them (61 of the landing's recipes dr
 the landing's stills and iPhones LA's library renders were already stale by the engine's stamp on main (cad6eb9ea),
 and are drawn where main's are (the cloud, §CV), not on a Mac.
 
+Done since (DESIGN-LAW 196, continued): the classical recordings out of the shuffle for the modern credited ones (the
+owner: "modern"), and the overlaps the owner heard ("audit overlapping gets weird"): one chord on the end card, and
+over a recording pitched cues only in a key it is heard in.
+
 Still open, the owner's call:
 1. **F. Lo-fi at 76 to 90 bpm and house at 116 to 126** (lo-fi plays over 100 bpm in 26 of 35 looks, house under
    112 in 61 of 183): a `KIT_BPM` entry each; renders on the listening page.
-2. **The classical recordings in the shuffle** (Morning Mood, Mozart's 40th, the New World, Winter: 13.5% of
-   shuffles): Morning Mood is the cartoons' sunrise cue and the 40th's opening was a ringtone. Keep or zero.
-3. **An audience picked by hand in the maker does not set the music** of the full ad (`fullStyle` redraws
-   `sound_kit` and `bpm` from the seed); `motion_sound_check.mjs` part 1 fails on it (18 of 18). Hold them, or
-   retire that part of the check for the full ad.
+2. ~~The classical recordings in the shuffle~~ (done above: modern).
+3. **`motion_sound_check.mjs` part 1** no longer fails on an audience's music (main's §CV accepts the stand-ins), but
+   1 or 2 audiences a run get a headline that is neither their own nor their look's, on main as on this branch (replayed
+   with Math.random seeded alike, three seeds): the maker's words, not its sound.
 (D, the cues retuned to the chord under them, is not needed with A and B.)

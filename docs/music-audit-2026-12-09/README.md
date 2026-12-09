@@ -51,6 +51,15 @@ landing's stills and a library's ads do not move with the music: 61 of 61 sample
 main). Merged with main's own music change (160d7b588, genre progressions and verse/lift forms): the home-chord rule
 applies to its progressions too.
 
+## After it went live: overlaps, and modern recordings (2026-12-09)
+
+The owner: "modern" (the classical recordings out of the shuffle), then "audit overlapping gets weird". An overlap
+audit (`tools/overlap_audit.mjs`, `tools/overlap_report.mjs`: 120 ads, every cue the mix fires against its loudness
+every 50 ms) found the end card the worst: up to seven sounds at once, two chords, two risers, two low hits 50 ms
+apart. Fixed in DESIGN-LAW 196, continued: one chord on the end card, the button's low hit under the headline's,
+pitched cues over a recording only in the key heard where the ad plays it, and modern credited pieces in place of the
+classics. Renders on the listening page.
+
 ## Fixed on this branch (commit 2f9e56d9b)
 
 | | What a listener heard | Where | Reach |
