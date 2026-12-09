@@ -5353,6 +5353,11 @@ Open:
    if it reads as a copy between rivals, the ticks could lead with the most kept and leave the rest for each shop.
 5. Checked offline and in Chromium with a stand-in account; the Commons search itself was not run from the
    function here (no deploy). The first real town searched after this goes live is the test of the scores.
+6. **Audited live, 2026-12-09** (`main` at cb4a15ae, merged as pull request 36 on 12-07 through §CT): the town
+   gallery's files on webuy.ad are `main`'s byte for byte, `/api/place-photos` answers 401 (live, asks for a
+   sign-in), and every check above passes. One leftover: §CR's refresh (12-06) put the Lake Tahoe wallpaper back
+   in the test strips' pool; the engine never draws it (a place of no metro, §CT's `here`), so it is taken out
+   for the table to say what is drawn.
 
 ## CQ. 2026-12-05 — the logo on the ads and the videos, for Business (DESIGN-LAW 193)
 
@@ -5592,6 +5597,8 @@ Chromium, `FABRIC_JS` the vendored copy). Every failure left was run again again
 - **New on `main` at 8b2c2223 (the town landmarks, §CU), not this work:** `full_ad_check` fails "ordinary words
   fit": a seeded full ad's pre-flight finds something to say (a long headline set small, or no business name).
   It passed here before that merge and fails the same on `main` alone. For the landmarks' session to look at.
+  Rechecked 2026-12-09 on `main` at cb4a15ae (macOS, Chromium): `full_ad_check` all clear, `ground_census --gate`
+  0 of 12,964 draws breaking a rule, `full_order_sheet` 30 of 30. Nothing left to look at here.
 
 Open:
 1. **GitHub Pages is switched on for this repository** and runs Jekyll over it on every push to `main`; it fails
