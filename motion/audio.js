@@ -96,11 +96,14 @@ export async function renderSoundtrack(ad, { solo = "" } = {}) {
   const rec = await recordingsFor(ad);
   const plain = await mixBed(ad, 0, rec);
   const gain = levelGain(plain, hasMusic(kit) || (rec && rec.track) ? TARGET_LUFS : QUIET_LUFS);
-  if (!voice) { applyLevel(plain, gain); return plain; }
+  /* every mix is held under PEAK_OUT, not only a voiced one (the video output audit, 2026-12-09: a music-only watch ad
+     came out of the encoder at -0.8 dBTP; AAC and Opus add up to half a decibel between samples, so the samples stop
+     at -1.5 dBFS and the file stays at or under -1 dBTP, the ceiling the platforms ask for) */
+  if (!voice) { applyLevel(plain, gain); keepUnder(plain, PEAK_OUT); return plain; }
   const out = await mixBed(ad, voice.duration, rec);  // the same bed, ducked under the words
   applyLevel(out, gain);
   if (solo !== "bed") layVoice(out, voice);
-  keepUnder(out, PEAK);
+  keepUnder(out, PEAK_OUT);
   return out;
 }
 
@@ -359,7 +362,8 @@ function compose(ad, ctx, voDur, rec) {
   if (cues.scene) sceneSfx(S, boom, cues.scene.kind, cues.scene.t);
   if (cues.restamp != null) { S.thump(cues.restamp, .2, 0); S.tock(cues.restamp + .01, .08, 0); }
   if (cues.pulse != null) { S.swish(cues.pulse - .32, .36, true, .2, .13); boom(cues.pulse, .32); }
-  if (cues.glint != null) S.swish(cues.glint - .2, .45, true, -.2, .1);
+  if (cues.glints) cues.glints.forEach((g, i) => S.swish(g - .2, .45, true, i % 2 ? .2 : -.2, .1));   // a long ad with no clip: each glint (FullAd _sceneBeats)
+  else if (cues.glint != null) S.swish(cues.glint - .2, .45, true, -.2, .1);
 
   // ---- the bed: a real recording in place of the music made here, or a scored kit or a
   // groove of its own (music.js) with a tune over either. Music that cannot be laid out
@@ -419,7 +423,7 @@ function keepUnder(buf, ceiling) {
 // 8 to 9 dB over the bed under it (the bed levelled to -16 LUFS first), the music
 // under the voice drops further than the effects, and a voiced mix stays within
 // 1 dB of the same mix without it.
-const VOICE_RMS = 10 ** (-14 / 20), VOICE_CEILING = 10 ** (-2.5 / 20), MUSIC_UNDER = .45, BED_UNDER = .36, PEAK = 10 ** (-1 / 20);
+const VOICE_RMS = 10 ** (-14 / 20), VOICE_CEILING = 10 ** (-2.5 / 20), MUSIC_UNDER = .45, BED_UNDER = .36, PEAK_OUT = 10 ** (-1.5 / 20);
 const TAKES = new Map();
 async function voiceBuffer(ctx, file) {
   let bytes = TAKES.get(file);

@@ -94,7 +94,7 @@ export async function exportMp4(ad, onProgress = () => {}, { fps = 30, audioBuf,
     muxer.finalize();
   } finally { shut(); if (ad.endExport) ad.endExport(); }
   onProgress(1, "Done");
-  return { blob: new Blob([muxer.target.buffer], { type: "video/mp4" }), ext: "mp4", audio: !!acodec, soundLost: !!audioBuf && !acodec };
+  return { blob: new Blob([muxer.target.buffer], { type: "video/mp4" }), ext: "mp4", audio: !!acodec, audioCodec: acodec ? acodec.muxCodec : "", soundLost: !!audioBuf && !acodec };
 }
 
 function codeError(code, message) { const e = new Error(message); e.code = code; return e; }
