@@ -5373,6 +5373,10 @@ Done:
 - **Business only**: `plans.mjs logoAds`, the breakdown's row and Business's bullet; `/export/check` and `/export`
   refuse `logo: true` below Business (403 `logoAds`); both pages offer Business or the ad without the logo.
 - Checks: `logo_check.mjs` 153 passed (browser included), `build_pricing --check`, `plan_economics`.
+- **2026-12-09, the logo from the account** (the owner: "do we know our logo properly?"): the ads read the logo
+  from the browser it was picked in; now `account.js logoKit()` keeps the newest kit saved on the account where
+  the browser has none or an older one, and Easy Mode and the video maker draw again with it (DESIGN-LAW 193,
+  continued). `logo_check.mjs` 160 passed.
 
 Open, the owner's call:
 - **Pro loses the badge on its downloads.** From 2026-11-24 any plan's full-ad download wore the logo; now only
@@ -5380,6 +5384,9 @@ Open, the owner's call:
 - **The default colouring** is Smart match. The ad's colours were the only colouring before.
 
 Open, next steps:
+- **The badge's second line is small**: 310 by 126 px on a 1080 ad, the name's capitals about 30 px and the
+  line under them (PHONE BUYERS) about 9 px, too small to read in a feed. A larger badge, or the name alone on it.
+- **The card maker** reads the account's logo on its next load, not the moment it arrives.
 - **The classic photo templates** (Easy Mode's cards and the Advanced editor) still wear no logo. The editor could
   take it as a layer, as it takes the QR code (`addQrLayer`), gated the same way; Easy Mode's cards would need a
   place on each layout that the pre-flight measures.
