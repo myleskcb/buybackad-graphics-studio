@@ -8210,7 +8210,7 @@ a new phone or computer only when the customer opened the logo maker there and t
 
 (Written as 196 because 195 and §CX were taken on another branch when this landed.)
 
-Added 2026-12-09. The music audit (`docs/music-audit-2026-12-09/`, OPEN-ITEMS §CY) heard the video ads' music as
+Added 2026-12-09. The music audit (`docs/music-audit-2026-12-09/`, OPEN-ITEMS §CZ) heard the video ads' music as
 music: clean and levelled, and the trailer rules holding (rule 174), but off at the three moments an ad lives on. The
 owner, having the renders of each change beside today's, of the five recommended: "Yes, apply them".
 
@@ -8240,7 +8240,7 @@ owner, having the renders of each change beside today's, of the five recommended
   every other kit's); the octave lifts 150 to 500 Hz by 5.4 dB and the bed by 3 to 3.7 dB.
 
 Not taken here: the cues retuned to the chord under them (D, the narrow alternative the first two make unneeded);
-lo-fi and house at their own tempo (F) and the classical recordings in the shuffle stay open in §CY.
+lo-fi and house at their own tempo (F) and the classical recordings in the shuffle stay open in §CZ.
 
 **Measured after** (2000 shuffles, 6 s): the home chord on the hit in 1727 of 1727 with music made here; every
 number on an eighth note and every end card (1131) on a beat; the number's sound over the home chord in 1727 of 1727
@@ -8253,7 +8253,7 @@ the hold change alone, 190 rendered identically (within 1.3e-5); the ten that mo
 and by `clip_grounds_check` (rule 179's moments on the beat, no still stretch over its limit, the scene's sound
 heard, every scene ad levelled), `full_ad_check`, `quick_ad_check`, `buylist_check` and `motion_sound_check` parts 0
 and 2 (40 of 40 open on a hit; the voice 5.7 to 6.9 dB over the bed), all passing; its part 1 fails as it did before
-(OPEN-ITEMS §CY 3).
+(OPEN-ITEMS §CZ 3).
 
 **A picture never moves with the music.** A video's photo (the landing's stills, a library's ads, a download's JPG)
 is taken when every block has landed, before the end card (`Ad.photoAt`, `fullad.js fullStill`), and the phones'

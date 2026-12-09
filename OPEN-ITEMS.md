@@ -5794,7 +5794,7 @@ an ad, card ads painted, a place only behind its own place's ads). Merged 2026-1
 - iPhones LA's 366 library ads: main's renders (drawn on the audited grounds, §CT) are kept; the merged engine
   draws them again where it differs, and a picture that comes out the same keeps main's file and dates (§CW.3).
 
-## CY. 2026-12-09 — the music audit: what the video ads' music sounds like as music (DESIGN-LAW 129, 174, 179)
+## CZ. 2026-12-09 — the music audit: what the video ads' music sounds like as music (DESIGN-LAW 129, 174, 179)
 
 The whole audit, its measurements and the patches are in `docs/music-audit-2026-12-09/`; the before and after
 renders (46 MP3s) in the session group's notes folder; the listening page puts today's beside each proposal:
