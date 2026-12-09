@@ -1,0 +1,138 @@
+{
+ "MEASURE": {
+  "audio": [
+   [
+    "  let acc = 0, g = 1;\n",
+    "  let acc = 0, g = 1; let __mn = 1; for (let i = 0; i < n; i++) __mn = Math.min(__mn, need[i]); const __m = globalThis.__lvl = { gain, pre: CEILING / __mn, minG: 1, lim: 0, n };\n"
+   ],
+   [
+    "    g = smooth < g ? smooth : g + (smooth - g) * rel;\n",
+    "    g = smooth < g ? smooth : g + (smooth - g) * rel;\n    if (g < __m.minG) __m.minG = g; if (g < .999) __m.lim++;\n"
+   ]
+  ]
+ },
+ "P1": {
+  "audio": [
+   [
+    "const chordAt = A.tune ? A.chordAt : t => prog[((Math.floor((t - start) / bar + 1e-6) % prog.length) + prog.length) % prog.length];",
+    "const home = Math.max(0, prog.findIndex(c => c[0] === 0)); const chordAt = A.tune ? A.chordAt : t => prog[(((Math.floor((t - hit) / bar + 1e-6) + home) % prog.length) + prog.length) % prog.length];"
+   ],
+   [
+    "const c0 = A.tune ? A.tune.chords[0] : KITS[kit] ? A.chordAt(0) : prog[0]",
+    "const c0 = A.tune ? A.tune.chords[0] : KITS[kit] ? A.chordAt(0) : chordAt(0)"
+   ]
+  ],
+  "music": [
+   [
+    "if (prog) { const bar = Math.floor((t - start + 1e-6) / (4 * b)); return prog[((bar % prog.length) + prog.length) % prog.length]; }",
+    "if (prog) { const bar = Math.floor((t - hit + 1e-6) / (4 * b)) + Math.max(0, prog.findIndex(c => c[0] === 0)); return prog[((bar % prog.length) + prog.length) % prog.length]; }"
+   ]
+  ]
+ },
+ "P2": {
+  "audio": [
+   [
+    "    const root = 60 + A.keyPc, third = minor ? 3 : 4;\n",
+    "    const cc = recording ? [0, minor ? \"m\" : \"M\"] : (A.tune || KITS[kit] ? A.chordAt : chordAt)(t + .01), root = 60 + ((A.keyPc + cc[0]) % 12 + 12) % 12, third = (QUAL[cc[1]] || QUAL.M)[1];\n"
+   ],
+   [
+    "case \"braam\": S.swell(hit - 1.1, hit, .16); S.braam(hit, .5, 36 + A.keyPc); boom(hit, .7); break;",
+    "case \"braam\": S.swell(hit - 1.1, hit, .16); S.braam(hit, .5, 36 + (recording ? A.keyPc : ((A.keyPc + (A.tune || KITS[kit] ? A.chordAt : chordAt)(hit + .01)[0]) % 12 + 12) % 12)); boom(hit, .7); break;"
+   ],
+   [
+    "case \"whoosh_ding\": S.swish(tl.number - .25, .35, true, .3, .09); S.bell(tl.number + .12, bell2, .15); break;",
+    "case \"whoosh_ding\": S.swish(tl.number - .25, .35, true, .3, .09); S.bell(tl.number + .12, recording ? bell2 : hz(((A.keyPc + (A.tune || KITS[kit] ? A.chordAt : chordAt)(tl.number + .12)[0] + 7) % 12 + 12) % 12 + 72), .15); break;"
+   ]
+  ]
+ },
+ "P3": {
+  "audio": [
+   [
+    "  if (withMusic && !recorded) try {\n    if (KITS[kit]) groove(M, kit, A, start, T);\n    else score(M, kit, chordAt, tonic, start, T, b, hit, A.tune ? .5 : 1);\n    playTune(M, A, st, T);\n",
+    "  const endAt = ad.tOutro != null && ad.tOutro > hit + bar ? ad.tOutro : null;\n  if (withMusic && !recorded) try {\n    const until = endAt != null ? endAt - .002 : T;\n    if (KITS[kit]) groove(M, kit, A, start, until);\n    else score(M, kit, chordAt, tonic, start, until, b, hit, A.tune ? .5 : 1);\n    playTune(M, A, st, until);\n    if (endAt != null) {\n      // the bed stops on the beat (its room rings on); the button plays on a bus of its own\n      for (const [p, v] of [[music.in.gain, musicLevel], [music.verb.gain, 1]]) { p.cancelScheduledValues(endAt - .06); p.setValueAtTime(v, endAt - .06); p.linearRampToValueAtTime(0, endAt + .015); }\n      const fin = bus(musicLevel, true, tone.input), F = synth(ctx, noise, r, fin, rec);\n      const q = minor ? \"m\" : \"M\", big = [\"trailer\", \"epic\", \"cinematic\"].includes(kit);\n      S.reverseCymbal(endAt - b, endAt, .07); boom(endAt, big ? .7 : .5);\n      F.bass(endAt, hz(voicing(tonic, \"M\", 36)[0]), 1.3, .26);\n      if (big) { S.braam(endAt, .3, 36 + A.keyPc); voicing(tonic, q, 55).forEach(m => F.note(endAt, \"strings\", m, 1.2, .3)); }\n      else { const inst = KITS[kit] && !SYNTHS[A.keysInst] ? A.keysInst : \"piano\"; voicing(tonic, q, 57).forEach((m, i) => F.note(endAt + i * .01, inst, m, 1.3, .32)); F.hit(endAt, \"crash\", .22); }\n    }\n"
+   ]
+  ]
+ },
+ "P5": {
+  "music": [
+   [
+    "  const stab = (t, dur, gain, center = 64) => chordTones(t, center).forEach((m, i) => M.note(t + i * strum, K, m, dur, gain * duck));\n",
+    "  const stab = (t, dur, gain, center = 64) => chordTones(t, center).forEach((m, i) => M.note(t + i * strum, K, m, dur, gain * duck));\n  const sameC = (x, y) => x[0] === y[0] && x[1] === y[1];\n  const hold = (t, d) => { const c = A.chordAt(t + 1e-4); for (let x = s16; x < d - 1e-6; x += s16) if (!sameC(A.chordAt(t + x + 1e-4), c)) return x; return d; };\n"
+   ],
+   [
+    "      const beat = i % 4 === 0, B = bar % 2, S = t < A.hit - 1e-3 ? quiet : M;\n",
+    "      const beat = i % 4 === 0, B = bar % 2, S = t < A.hit - 1e-3 ? quiet : M;\n      // (only once the tune plays: before the hit nothing else moves off the held chord)\n      const live = t >= A.hit - 1e-3, turn = live && i > 0 && !sameC(A.chordAt(t + 1e-4), A.chordAt(t - s16 + 1e-4)), held = d => live ? hold(t, d - i * s16) : d;\n"
+   ],
+   [
+    "          if (i === 0) stab(t, b * 3.8, .1, 62);\n          break;\n        }\n        case \"phonk\"",
+    "          if (i === 0 || turn) stab(t, held(b * 3.8), .1, 62);\n          break;\n        }\n        case \"phonk\""
+   ],
+   [
+    "          if (i === 0) { stab(t, b * 3.9, .12, 60); S.pluck(t, bass(t), b * 3.8, .35, \"sawtooth\", 300); }",
+    "          if (i === 0 || turn) { stab(t, held(b * 3.9), .12, 60); S.pluck(t, bass(t), held(b * 3.8), .35, \"sawtooth\", 300); }"
+   ],
+   [
+    "          if (i === 0) { stab(t, b * 3.9, .13, 62); S.bass808(t, bass(t), b * 3.5, .5); }",
+    "          if (i === 0 || turn) { stab(t, held(b * 3.9), .13, 62); S.bass808(t, bass(t), held(b * 3.5), .5); }"
+   ],
+   [
+    "          if (i === 0) stab(t, b * 3.9, .1, 62);\n          if (i === 0 || i === 8) low(S, t, bass(t), b * 1.8, .45, \"sine\", 500);",
+    "          if (i === 0 || turn) stab(t, held(b * 3.9), .1, 62);\n          if (i === 0 || i === 8) low(S, t, bass(t), b * 1.8, .45, \"sine\", 500);"
+   ],
+   [
+    "          if (i === 0) stab(t, b * 3.9, .2, 62);\n          break;\n        }\n        case \"gfunk\"",
+    "          if (i === 0 || turn) stab(t, held(b * 3.9), .2, 62);\n          break;\n        }\n        case \"gfunk\""
+   ],
+   [
+    "          if (i === 0) stab(t, b * 3.9, .15, 64);\n          if (!A.tune",
+    "          if (i === 0 || turn) stab(t, held(b * 3.9), .15, 64);\n          if (!A.tune"
+   ],
+   [
+    "          if (i === 0) S.bass808(t, bass(t), b * 3.6, .55);",
+    "          if (i === 0 || turn) S.bass808(t, bass(t), held(b * 3.6), .55);"
+   ],
+   [
+    "          if (i === 0) S.bass808(t, bass(t), b * 3.5, .6);",
+    "          if (i === 0 || turn) S.bass808(t, bass(t), held(b * 3.5), .6);"
+   ],
+   [
+    "          if (i === 0) { stab(t, b * 3.9, post ? .2 : .22, 60); M.bass(t, bass(t), b * 3.9, post ? .08 : .17); }",
+    "          if (i === 0 || turn) { stab(t, held(b * 3.9), post ? .2 : .22, 60); M.bass(t, bass(t), held(b * 3.9), post ? .08 : .17); }"
+   ],
+   [
+    "          if (i === 0) M.note(t, K, bassNote(keyPc, A.chordAt(t + 1e-4)) + 12, b * 3.8, .16);",
+    "          if (i === 0 || turn) M.note(t, K, bassNote(keyPc, A.chordAt(t + 1e-4)) + 12, held(b * 3.8), .16);"
+   ]
+  ],
+  "audio": [
+   [
+    "  const padLevel = { cinematic: .05, minimal: .03, lofi: .025 }[kit] ?? .035;\n",
+    "  const padLevel = { cinematic: .05, minimal: .03, lofi: .025 }[kit] ?? .035;\n  const hold = (t, d) => { const c = chordAt(t + 1e-4); for (let x = b / 4; x < d - 1e-6; x += b / 4) if (!same(chordAt(t + x + 1e-4), c)) return x; return d; };\n"
+   ],
+   [
+    "      const keys = voicing(root, q, 60), bassF = hz(voicing(root, \"M\", 36)[0]);\n",
+    "      const keys = voicing(root, q, 60), bassF = hz(voicing(root, \"M\", 36)[0]);\n      const turn = i > 0 && !same(chordAt(t + 1e-4), chordAt(t - b + 1e-4)), held = d => hold(t, d - i * b);\n"
+   ],
+   [
+    "          if (i === 0) keys.forEach(m => M.keys(t, hz(m), bar * .9, .03 * under, .5));",
+    "          if (i === 0 || turn) keys.forEach(m => M.keys(t, hz(m), held(bar * .9), .03 * under, .5));"
+   ],
+   [
+    "          if (i === 0) M.bass(t, bassF, bar * .95, .22);",
+    "          if (i === 0 || turn) M.bass(t, bassF, held(bar * .95), .22);"
+   ],
+   [
+    "          if (i === 0) { M.keys(t, hz(keys[0] - 12), bar, .06 * under, .3); M.bass(t, bassF, bar * .95, .2); }",
+    "          if (i === 0 || turn) { M.keys(t, hz(keys[0] - 12), held(bar), .06 * under, .3); M.bass(t, bassF, held(bar * .95), .2); }"
+   ]
+  ]
+ },
+ "P6": {
+  "music": [
+   [
+    "          if (i === 0) { stab(t, b * 3.9, .13, 62); S.bass808(t, bass(t), b * 3.5, .5); }",
+    "          if (i === 0) { stab(t, b * 3.9, .13, 62); S.bass808(t, bass(t), b * 3.5, .5); }\n          if (i === 0 && t >= A.hit - 1e-3) M.bass(t, bass(t) * 2, b * 3.5, .14);   // the 808's octave, which a phone's speaker plays"
+   ]
+  ]
+ }
+}
