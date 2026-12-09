@@ -8290,3 +8290,25 @@ a car or truck hung in the sky over the water (the Queen Mary) because no town p
   on 29% of the town-photograph ads at TOWN_SCRIM .1, 27% at .2 and 26% at .3, against 22.5% on the metro's
   photographs: a heavier shade costs the landmarks their own colour for almost nothing. A soft shade behind the
   product, on every photograph, is the fix to try (OPEN-ITEMS §CY).
+
+## 197. A product on a photograph stands off it: a soft pool where it shows, and the check reads the ground a viewer sees
+
+Added 2026-12-09. The owner, of the town-landmark audit's pale goods on a pale sky (a white console, silver tablets,
+a pink phone): "Yes, try it". Held on a branch of its own for the owner to see first.
+
+- **The check read the wrong ground.** The pre-flight's product note compared the middle of the product with the ground
+  *behind its middle*, which the product hides. A pair of earbuds or a watch's open band had its middle read as the
+  product, and the ground through the gap scored 1.00:1. The note now compares the product's own pixels with the
+  ground in the ring just past its edge where the delivered picture is the ground itself (`productRing`: not a chip,
+  the sticker or a word over it), and only where too little of that ring shows, the ground behind its middle. A flat
+  picture is read where it is opaque (`opaqueAt`), over its whole shape where its middle is empty. On 600 Long Beach
+  ads the note fell from 29% of town-photograph ads to 14% and from 22.5% of the metro's to 7.5% by this alone: half
+  of it had been false.
+- **A soft pool where the product still does not stand off** (`_productShade`, photograph grounds only, run after the
+  ground is evened): where a product's middle (`productLum`) and the ring round it (`_ringAt`) are within `SHADE_AT`
+  (1.6:1), a pool is laid behind that product alone, even across the ring and fading by `SHADE_REACH` (1.6 of its
+  size), just deep enough to reach 1.6:1 and never past `SHADE_MAX` (.55): a neutral shade or the colourway's light,
+  whichever gets there with less (a mid-grey console on a bright sky cannot be lit off it, only shaded). The rest of
+  the photograph keeps its own colour. With it: 5% of town-photograph ads, 2.5% of the metro's.
+- **It shows.** Behind three MacBooks on Rainbow Harbor it reads as a soft dark oval; behind an iPad or a pair of
+  earbuds as a darker sky. Kept for the owner to judge on the before-and-after; the check's fix stands either way.

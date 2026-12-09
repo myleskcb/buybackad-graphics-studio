@@ -5854,3 +5854,22 @@ Still open, the owner's call:
    `sound_kit` and `bpm` from the seed); `motion_sound_check.mjs` part 1 fails on it (18 of 18). Hold them, or
    retire that part of the check for the full ad.
 (D, the cues retuned to the chord under them, is not needed with A and B.)
+
+## DA. 2026-12-09 — a soft pool behind a product on a photograph; the product check reads what a viewer sees (DESIGN-LAW 197)
+
+The owner, of §CY 2 (pale goods on a pale sky): "Yes, try it". On `claude/product-shade-808147`, local, from
+`claude/grounds-audit-tidy-808147` (pull request 38) with `main` merged at 12530abd.
+
+Done:
+- `motion/fullad.js`: the pre-flight's product note reads the product's own pixels against the visible ring round it
+  (`productRing`, `opaqueAt`); `_productShade` lays a pool where a product still does not stand off a photograph.
+- Measured on 600 Long Beach ads (10 lines x 60 seeds): the product note on town photographs 29% (the old check) ->
+  14% (the new check) -> 5% (with the pool); on the metro's 22.5% -> 7.5% -> 2.5%. `.render/shade-before.jpg` and
+  `shade-after.jpg` show four of them.
+- Checks: `full_ad_check` all clear (product notes 33 -> 15 of 120), `full_order_sheet` 30 of 30, `ground_census
+  --gate` 0, `place_photos_check` 61, `full_colour_check` all clear.
+
+Open:
+1. **The owner's eye.** The pool is visible: a soft dark oval behind three MacBooks, a lighter one behind a purple
+   phone. Keep it, soften it (SHADE_MAX lower), or take only the check's fix.
+2. **A watch row** (four watches in a line) can still read 1.00:1: its ring is mostly the other watches. Not chased.
