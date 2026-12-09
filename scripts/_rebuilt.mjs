@@ -13,14 +13,10 @@ export const stampOf = r => createHash('sha1').update(JSON.stringify([r.seed, r.
 export const libraryRecipes = recipes => recipes.filter(r => r.gen === 'sc');
 
 /* WHAT DRAWS THEM (2026-12-08, the owner: "make sure iphones LA gets the new ads"). The stamp above moves only
-   with a recipe; the drawing itself (the full ad, its grounds, looks, words and pictures: motion/'s scripts and
-   tables, not its sound, video export or video page) can move under renders that still pass: on a branch, two weeks
-   of it did, and its copy of iPhones LA's feed kept the ads of 2026-11-25.
-   engineOf is one sha1 of those files as they are on disk; the render index keeps the one it was drawn with,
-   and scripts/library_api_check.mjs fails when it differs (run render_rebuilt_ads.mjs: a picture that comes
-   out the same keeps its file and its dates). */
-import { readFileSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
-export const engineFiles = root => execFileSync('git', ['ls-files', 'motion'], { cwd: root, encoding: 'utf8' }).split('\n')
-  .filter(f => /\.(js|json|css)$/.test(f) && !/^motion\/(vendor|clips|sounds|voice)\/|^motion\/(audio|music|tracks|voices|export|audit|app)\.js$|^motion\/motion\.css$/.test(f)).sort();
-export const engineOf = root => { const h = createHash('sha1'); for (const f of engineFiles(root)) { h.update(f + '\0'); h.update(readFileSync(root + '/' + f)); } return h.digest('hex'); };
+   with a recipe; the drawing itself can move under renders that still pass: on a branch, two weeks of it did, and
+   its copy of iPhones LA's feed kept the ads of 2026-11-25. The render index keeps the engine it was drawn with,
+   the landing stills' own fingerprint (scripts/engine_stamp.mjs: motion/'s scripts and tables and Easy Mode's
+   full-ad-studio.js), and scripts/library_api_check.mjs fails when it differs (run render_rebuilt_ads.mjs: a
+   picture that comes out the same keeps its file and its dates). */
+import { engineStamp } from './engine_stamp.mjs';
+export const engineOf = () => engineStamp();

@@ -22,7 +22,7 @@
    new form then); updated, when its picture last changed (the rebuild, or a later drawing that came out
    different, 2026-12-08); rendered, when this file was drawn. A picture that comes out the same as the file
    already there keeps that file and its dates, so a partner reading ?since= sees only what changed. The
-   index's `engine` is the drawing the whole set was drawn with (_rebuilt.mjs engineOf); a run of every ad
+   index's `engine` is the drawing the whole set was drawn with (engine_stamp.mjs, as the landing stills keep it); a run of every ad
    records it, and the check fails when the drawing has moved since.
 
    usage:  GFX_BASE=http://127.0.0.1:8931/ node scripts/render_rebuilt_ads.mjs [--stale | --ids a,b]
@@ -106,7 +106,7 @@ for (const id of Object.keys(items)) if (!ids.has(id)) delete items[id];
 for (const f of readdirSync(OUT)) if (f.endsWith('.jpg') && !items[f.slice(0, -4)]) unlinkSync(OUT + f);
 const sorted = Object.fromEntries(Object.keys(items).sort().map(k => [k, items[k]]));
 writeFileSync(INDEX, JSON.stringify({
-  _doc: 'Full-size renders of the rebuilt library ads (motion/recipes.json, the recipes made from library cards), for the library API (rule 111, 149). Made by scripts/render_rebuilt_ads.mjs through Easy Mode\'s full ad at 1080, as iPhones LA\'s copy. stamp is the recipe it was drawn from: a recipe changed since makes the render stale (library_api_check.mjs); engine, the drawing (the scripts and tables in motion/, _rebuilt.mjs engineOf) the whole set was last drawn with: a drawing changed since makes them all stale. Dates, ISO 8601 UTC: created, the rebuild (the last commit of motion/recipes.json); updated, when its picture last changed; rendered, when the file was drawn.',
+  _doc: 'Full-size renders of the rebuilt library ads (motion/recipes.json, the recipes made from library cards), for the library API (rule 111, 149). Made by scripts/render_rebuilt_ads.mjs through Easy Mode\'s full ad at 1080, as iPhones LA\'s copy. stamp is the recipe it was drawn from: a recipe changed since makes the render stale (library_api_check.mjs); engine, the drawing the whole set was last drawn with (scripts/engine_stamp.mjs, as the landing stills keep it): a drawing changed since makes them all stale. Dates, ISO 8601 UTC: created, the rebuild (the last commit of motion/recipes.json); updated, when its picture last changed; rendered, when the file was drawn.',
   built: wrote || !prev.built ? new Date().toISOString() : prev.built, engine: todo.length === recipes.length && !failed.length ? engineOf(ROOT) : (prev.engine || null), size: SIZE, quality: QUALITY, items: sorted,
 }, null, 1) + '\n');
 const bytes = Object.values(sorted).reduce((t, x) => t + x.bytes, 0);
