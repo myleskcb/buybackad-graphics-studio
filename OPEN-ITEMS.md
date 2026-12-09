@@ -5828,3 +5828,29 @@ Open:
    would spread it (§CN 1).
 4. **The stills.** The ads drawn on a town photograph or by a car line in a landmark town draw differently; the
    landing's and the library's stills want a redraw at go-live, cloud-drawn as `main`'s are since 12-08.
+
+## CZ. 2026-12-09 — the music audit: what the video ads' music sounds like as music (DESIGN-LAW 129, 174, 179)
+
+The whole audit, its measurements and the patches are in `docs/music-audit-2026-12-09/`; the before and after
+renders (46 MP3s) in the session group's notes folder; the listening page puts today's beside each proposal:
+https://claude.ai/artifact/36yUWdguKersAbF22g1a6o. The sound is clean and levelled
+and the trailer rules hold (0 game sounds, jazz, sad pieces or famous tunes in 1000 shuffles and 300 full ads;
+-16 LUFS, nothing clipping). Fixed on the branch (`claude/elegant-tereshkova-67ac47`, 2f9e56d9b): a slow string
+lead on a fast hook (8 of 2000 shuffles), Spring's loop half a beat off the bar, tune accents counted from a
+pickup; `motion_music_check.mjs` part 8 holds them.
+
+Applied (the owner, 2026-12-09, of the five recommended: "Yes, apply them"; DESIGN-LAW 196): A the drop on the home
+chord, B and C a button ending on the beat with the number on an eighth note, E held chords following the hook, G
+the R&B 808's octave. No picture moves with them (61 of the landing's recipes drawn byte for byte as main draws them);
+the landing's stills and iPhones LA's library renders were already stale by the engine's stamp on main (cad6eb9ea),
+and are drawn where main's are (the cloud, §CV), not on a Mac.
+
+Still open, the owner's call:
+1. **F. Lo-fi at 76 to 90 bpm and house at 116 to 126** (lo-fi plays over 100 bpm in 26 of 35 looks, house under
+   112 in 61 of 183): a `KIT_BPM` entry each; renders on the listening page.
+2. **The classical recordings in the shuffle** (Morning Mood, Mozart's 40th, the New World, Winter: 13.5% of
+   shuffles): Morning Mood is the cartoons' sunrise cue and the 40th's opening was a ringtone. Keep or zero.
+3. **An audience picked by hand in the maker does not set the music** of the full ad (`fullStyle` redraws
+   `sound_kit` and `bpm` from the seed); `motion_sound_check.mjs` part 1 fails on it (18 of 18). Hold them, or
+   retire that part of the check for the full ad.
+(D, the cues retuned to the chord under them, is not needed with A and B.)

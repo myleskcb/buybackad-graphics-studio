@@ -1,0 +1,6 @@
+--- a/motion/music.js
++++ b/motion/music.js
+@@ -566,2 +566,3 @@
+           if (on("x......x..x.....", i)) S.kick(t, .6);
++          if (i === 0 && t >= A.hit - 1e-3) M.bass(t, bass(t) * 2, b * 3.5, .14);   // the 808's octave, which a phone's speaker plays (the music audit, 2026-12-09)
+           if (i === 4 || i === 12) { S.hit(t, "rim", .3); S.hit(t, "clap2", .18, .2); }

@@ -122,7 +122,10 @@ if (PARTS.has('ads')) {
     const ad2 = new F.FullAd(st2, assets, 1080, 1080), still2 = F.fullStill(ad2), pre2 = F.fullPreflight(ad2, still2);
     const corner = c => { const d = c.getContext('2d').getImageData(24, 1020, 60, 36).data; let v = 0; for (let i = 0; i < d.length; i += 4) v += d[i] + d[i + 1] + d[i + 2]; return v / (d.length / 4); };
     const f0 = E.canvas(1080, 1080); ad2.still = null; ad2.frame(f0.getContext('2d'), 0, { subsFly: 1, subsMove: 1 }, 1 / 30);
-    const fh = E.canvas(1080, 1080); ad2.still = null; ad2.frame(fh.getContext('2d'), ad2.tHold + .1, { subsFly: 1, subsMove: 1 }, 1 / 30);
+    // after the photo's moment and before the end card (since DESIGN-LAW 196 the end card is on a beat and may follow
+    // the photo by less than 0.1 s)
+    const tAfter = ad2.tHold + Math.min(.1, ad2.tOutro != null ? (ad2.tOutro - ad2.tHold) / 2 : .1);
+    const fh = E.canvas(1080, 1080); ad2.still = null; ad2.frame(fh.getContext('2d'), tAfter, { subsFly: 1, subsMove: 1 }, 1 / 30);
     const contract = { bg: st2.background, drawn: !!ad2.groundImg, ok: pre2.ok, findings: pre2.findings.filter(f => f.level === 'fix').map(f => f.say), moved: Math.abs(corner(f0) - corner(still2)) > 3, held: Math.abs(corner(fh) - corner(still2)) < 1.5 };
     return { rows, sheet, contract };
   }, { WORDS, ASPECTS, SEEDS, wantSheet: !!SHEET });

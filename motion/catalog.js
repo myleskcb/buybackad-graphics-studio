@@ -802,6 +802,10 @@ export const SOUND_ALIASES = {
 // each bed is in where it has one (a jazz or lush progression can be either): a shuffled hook
 // plays its twin over a bed in the other mode (engine.js harmonise).
 export const HOOK_MODE = { lift: "major", skyline: "major", golden: "major", bright_pluck: "major", night_drive: "minor", rise: "minor", street: "minor", pulse_hook: "minor" };
+// The tunes of fast runs (music.js TUNES marked fast): a slow-speaking lead never carries one (engine.js harmonise).
+export const FAST_TUNES = ["mountain_king", "fur_elise", "turkish_march", "bumblebee", "entertainer", "prelude_c", "bright_pluck", "pulse_hook"];
+// The leads that speak slowly: the string section (a 0.2 s bow), and the organ, which plays as it since 2026-11-19.
+export const SLOW_LEADS = ["strings", "organ"];
 export const HOOK_PAIR = { lift: "night_drive", skyline: "rise", golden: "street", bright_pluck: "pulse_hook", night_drive: "lift", rise: "skyline", street: "golden", pulse_hook: "bright_pluck" };
 export const KIT_MODE = { uplift: "major", lofi: "major", house: "minor", hiphop: "minor", minimal: "minor", cinematic: "minor", trailer: "minor",
   reggaeton: "minor", jersey_club: "minor", drill: "minor", phonk: "minor", baile_funk: "minor", disco: "minor", epic: "minor", synthwave: "minor",

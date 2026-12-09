@@ -8206,6 +8206,63 @@ a new phone or computer only when the customer opened the logo maker there and t
   full ad wears it with its form; the video maker shows its field; a newer pick stands; signed out, the account's
   logo is gone (160 passed).
 
+## 196. The music lands with the ad: the drop on its home chord, the number and the end card on the beat, a button ending
+
+(Written as 196 because 195 and §CX were taken on another branch when this landed.)
+
+Added 2026-12-09. The music audit (`docs/music-audit-2026-12-09/`, OPEN-ITEMS §CZ) heard the video ads' music as
+music: clean and levelled, and the trailer rules holding (rule 174), but off at the three moments an ad lives on. The
+owner, having the renders of each change beside today's, of the five recommended: "Yes, apply them".
+
+- **The drop lands on the home chord** (`audio.js` `bedHarmony`, `music.js` `arrange`). The bar that starts on the
+  headline hit plays the progression's home chord, the intro bar before it the chord that leads there (mostly the
+  dominant, the subdominant or the flat seventh; in the trailer, VII or V into i in two of its four progressions).
+  It was counted from the bar before the hit, so the hit
+  landed on the progression's second chord: the home chord in 580 of 1727 shuffles with music made here (34%), and
+  the braam on the hit (the key's root and fifth) rubbed a semitone against the chord under it in 111 of 297.
+- **The number lands on the music's next eighth note** after the headline's last line, and **the end card on the
+  beat nearest 1.1 s from the end**, never leaving the end card under 0.9 s (`engine.js` `_timeline`; the bed puts a
+  bar line on the headline hit). They fell a median 138 and 140 ms off the beat, a flam beside the kick; the number
+  is now at most a quarter of a beat later than 0.25 s after the last line.
+- **A button ending** (`audio.js` `compose`). On the end card the music made here stops on its home chord, as a
+  commercial signs off: the groove, the chords and the hook end on the beat and the room rings on; a reverse cymbal
+  draws into it; a low hit, the bass's root and the home chord ring out under the end chime (strings and a braam for
+  the trailer, cinematic and epic beds; the groove's own keys and a crash for the rest), on a bus of their own. It
+  ran through the end card on whatever chord it had reached (the home chord in 6% of ads) and was faded mid-bar, the
+  end chime 0 to 5 dB over it. A voice that runs past the end card cannot reopen the bed. A recording plays on.
+- **Held chords follow the hook** (`music.js` `groove`, `audio.js` `score`). A chord, pad or bass struck on the bar
+  line stops where a tune changes chord inside the bar and strikes again on the new chord. Six of the eight hooks
+  change chord mid-bar, and under R&B (68 to 80 bpm) a hook plays at double time, so every change falls mid-bar: a
+  held chord sounded a semitone against the hook's new one in 81 of 2000 shuffles (the trailer with Pulse 40). Only
+  once the hook plays; the intro is as it was.
+- **The R&B bass a phone can play** (`music.js`, the R&B groove): the 808's octave under it. A quarter to a third of
+  the R&B bed was the 808 at 41 to 78 Hz, so on a phone an R&B ad was hits over near-silence (its bed 5 to 6 dB under
+  every other kit's); the octave lifts 150 to 500 Hz by 5.4 dB and the bed by 3 to 3.7 dB.
+
+Not taken here: the cues retuned to the chord under them (D, the narrow alternative the first two make unneeded);
+lo-fi and house at their own tempo (F) and the classical recordings in the shuffle stay open in §CZ.
+
+**Measured after** (2000 shuffles, 6 s): the home chord on the hit in 1727 of 1727 with music made here; every
+number on an eighth note and every end card (1131) on a beat; the number's sound over the home chord in 1727 of 1727
+(the pitched ones' minor-ninth rubs 40 of 540 to 0; the major sevenths left, 98, are the piano chime's own ninth
+against a minor third); the button 3.3 to 9.2 dB over the bed in the second before it (it was -3.1 to 5.2); -16
+LUFS, peaks at or under -1 dBFS. Of 200 shuffles compared sample by sample with
+the hold change alone, 190 rendered identically (within 1.3e-5); the ten that moved carry a hook over a held chord.
+
+**Checked** by `scripts/motion_music_check.mjs` part 9 (the hit, the grid and the button) with parts 1 to 8 passing,
+and by `clip_grounds_check` (rule 179's moments on the beat, no still stretch over its limit, the scene's sound
+heard, every scene ad levelled), `full_ad_check`, `quick_ad_check`, `buylist_check` and `motion_sound_check` parts 0
+and 2 (40 of 40 open on a hit; the voice 5.7 to 6.9 dB over the bed), all passing; its part 1 fails as it did before
+(OPEN-ITEMS §CZ 3).
+
+**A picture never moves with the music.** A video's photo (the landing's stills, a library's ads, a download's JPG)
+is taken when every block has landed, before the end card (`Ad.photoAt`, `fullad.js fullStill`), and the phones'
+idle moves and the accents' exit are timed from the number and the end card. Those are measured from where the
+number and the end card stood before they moved onto the beat (`Ad.photo`, `tAccentsOut`), and the photo is a frame
+before the end card at the latest. Drawn through Easy Mode's own path at 1080, 61 of the landing's recipes (every
+eleventh) came out byte for byte as main's engine draws them (the first cut moved three: a breathing phone and a
+fanned-cash accent caught at another moment, and one photo pulled 0.02 s earlier).
+
 ## 190, continued (2026-12-09): one place comes back no more than one ad in eleven; a vehicle stands on ground
 
 The owner, after an audit of a Long Beach shop's ads: "Yes, fix them". The audit (48 square ads, then 4,800 by seed)

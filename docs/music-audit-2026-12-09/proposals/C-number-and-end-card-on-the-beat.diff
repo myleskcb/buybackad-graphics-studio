@@ -1,0 +1,24 @@
+--- a/motion/engine.js
++++ b/motion/engine.js
+@@ -3033,7 +3033,10 @@
+     const perLetter = ["slide_letters", "drop_letters", "typewriter", "scramble", "spin_letters"].includes(st.text_in);
+     const last = this.tl.lines[n - 1] + (perLetter ? .4 : .26);
+     this.tl.hit = this.tl.text + (["slam", "stomp"].includes(st.text_in) ? .42 : .3);
+-    this.tl.tag = last + .12; this.tl.number = last + .25; this.tl.shine = this.tl.number + .5; this.tl.sparkle = this.tl.number + .35;
++    // the number lands on the music's next eighth note after the headline's last line (the music audit, 2026-12-09:
++    // it fell a median 140 ms off the beat, a flam against the bed's kick); at most a quarter of a beat later than before
++    const eighth = 30 / (st.bpm || 112), num = last + .25;
++    this.tl.tag = last + .12; this.tl.number = this.tl.hit + Math.ceil((num - this.tl.hit) / eighth - 1e-6) * eighth; this.tl.shine = this.tl.number + .5; this.tl.sparkle = this.tl.number + .35;
+     this.tl.still = Math.max(this.tl.still, this.tl.revealEnd + .25);
+     // phones that turn once they settle keep moving until the turn is done (a turntable never stops)
+     const settled = p => p.reveal ? p.tReveal + .5 : p.tLand + .15;
+@@ -3045,7 +3048,8 @@
+     for (const p of this.phones) { p.tIdle = this.tl.idle; p.beat0 = this.tl.hit; }
+     this.livePhones = this.phones.length > 0 && (st.pose === "turntable" || idle);
+     // an ending only where the number has had its time on screen first
+-    const tO = st.duration - 1.1;
++    // the end card on the beat nearest 1.1 s from the end, so the music can stop on it (the music audit, 2026-12-09)
++    const beat = 60 / (st.bpm || 112), tO = this.tl.hit + Math.round((st.duration - 1.1 - this.tl.hit) / beat) * beat;
+     this.tOutro = st.outro && st.outro !== "none" && st.duration >= 4.5 && tO >= this.tl.number + 1.4 ? tO : null;
+   }
+ 
