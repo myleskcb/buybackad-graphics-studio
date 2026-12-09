@@ -15,6 +15,7 @@
       (the picture, which plays no music) carries none; music turned off carries none.
 
    usage: python3 -m http.server 8899
+          (on the live site: GFX_BASE=https://webuy.ad/ GFX_PAGE=motion/)
           CHROME=/path/to/chrome node scripts/music_credit_check.mjs
    exits non-zero on any failure */
 import puppeteer from 'puppeteer-core';
@@ -44,8 +45,10 @@ const BASE = process.env.GFX_BASE || 'http://127.0.0.1:8899/';
 const browser = await puppeteer.launch({ executablePath: process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: 'new', args: ['--no-sandbox'], protocolTimeout: 0 });
 const p = await browser.newPage(), errors = [];
 p.on('pageerror', e => errors.push(String(e).slice(0, 300)));
-await p.goto(BASE + 'motion/audit-sweep.html', { waitUntil: 'load', timeout: 120000 });
-await p.waitForFunction(() => window.ready === true, { timeout: 120000 });
+// the sweep page locally; on the live site (GFX_PAGE=motion/) the video maker itself, whose policy refuses
+// the sweep page's inline script: both load the same modules from motion/
+await p.goto(BASE + (process.env.GFX_PAGE || 'motion/audit-sweep.html'), { waitUntil: 'load', timeout: 120000 });
+await p.waitForFunction(() => window.ready === true || (document.querySelector('#loading') && document.querySelector('#loading').hidden), { timeout: 120000 });
 const res = await p.evaluate(async () => {
   const E = await import('./engine.js'), C = await import('./catalog.js'), F = await import('./fullad.js'), A = await import('./accents.js');
   const { TRACKS } = await import('./tracks.js');

@@ -24,6 +24,7 @@
       throwing.
 
    usage: python3 -m http.server 8899
+          (on the live site: GFX_BASE=https://webuy.ad/ GFX_PAGE=motion/)
           CHROME=/path/to/chrome node scripts/music_theory_check.mjs [--no-browser]
    exits non-zero on any failure */
 const ROOT = new URL('../motion/', import.meta.url).href;
@@ -97,8 +98,10 @@ if (!process.argv.includes('--no-browser')) {
   const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new', args: ['--no-sandbox'], protocolTimeout: 0 });
   const p = await browser.newPage(), errors = [];
   p.on('pageerror', e => errors.push(String(e).slice(0, 300)));
-  await p.goto(BASE + 'motion/audit-sweep.html', { waitUntil: 'load', timeout: 120000 });
-  await p.waitForFunction(() => window.ready === true, { timeout: 120000 });
+  // the sweep page locally; on the live site (GFX_PAGE=motion/) the video maker itself, whose policy refuses
+  // the sweep page's inline script: both load the same modules from motion/
+  await p.goto(BASE + (process.env.GFX_PAGE || 'motion/audit-sweep.html'), { waitUntil: 'load', timeout: 120000 });
+  await p.waitForFunction(() => window.ready === true || (document.querySelector('#loading') && document.querySelector('#loading').hidden), { timeout: 120000 });
   const kits = [...Object.keys(M.KITS), 'uplift', 'house', 'hiphop', 'lofi', 'minimal', 'cinematic'];
   const res = await p.evaluate(async kits => {
     const E = await import('./engine.js'), A = await import('./audio.js'), C = await import('./catalog.js');

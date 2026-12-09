@@ -5553,8 +5553,14 @@ Done (`claude/awesome-knuth-l9hitv`):
   (109 passed); `motion_music_check` all clear (trailer bed 211 of 1000, hooks 207). **owner, by ear:** the 19.
 - **iPhones LA gets the ads** (owner: "make sure iphones LA gets the new ads", "communicate for the auto ad
   posts"): iPLA's server refused the live studio on webuy.ad (CORS 400) and its library link; fixed on iPLA's
-  branch `claude/webuy-ad-feed`, with the feed read `?due=1`. **owner:** merge it there; the steps and the test
-  are in `docs/IPHONESLA-CONNECTION.md` ("Audit, 2026-12-08").
+  branch `claude/webuy-ad-feed`, with the feed read `?due=1`, merged and deployed on 2026-12-09 (iPLA c9abbb1:
+  both suites and the deploy green). Live: every studio route answers webuy.ad and the netlify.app name with 204,
+  look-alikes 400. Left for the owner: open the studio from iPLA's `/ads` once on webuy.ad (it sends its library
+  link), save an ad, approve its draft (`docs/IPHONESLA-CONNECTION.md`, "Audit, 2026-12-08").
+- **Live on webuy.ad, 2026-12-09** (`main` at 8e234b3f): `music_credit_check` (109) and `music_theory_check`
+  (27,248, 99 renders) pass against the live site (`GFX_BASE=https://webuy.ad/ GFX_PAGE=motion/`: the live
+  policy refuses the sweep page's inline script, so they load the video maker itself); `/docs` and `/scripts`
+  still 404; `/api/health` ok (mail not configured, as before).
 
 The suite, in a cloud session (Chromium; `puppeteer-core` installed without saving it, `CHROME` the container's
 Chromium, `FABRIC_JS` the vendored copy). Every failure left was run again against an untouched copy of `main`:
