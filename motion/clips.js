@@ -30,7 +30,7 @@ export const SHEET_KIND = 1.25;
    moment, from its sheet: the gold bars' flare runs .29 to .49); shows "scene" goes with any goods,
    "product" only with its own; lines: the GROUND_LINE_CAT categories it suits (none: every line),
    not: those it never stands behind; where: the metro it can be told to be (a seed draws it only for
-   an ad there); town: the town within it (townOf: only an ad whose area is that town); byHand: never drawn by a seed, only picked in the maker's Background panel. */
+   an ad there); town: the town within it (clipTown, or fullad.js townOf: only an ad whose area is that town); byHand: never drawn by a seed, only picked in the maker's Background panel. */
 export const CLIPS = {
   clip_neon_street: { label: "Neon street at night", L: .057, hue: 276, C: .135, w: 768, shows: "scene", not: ["cars"],   // generic cars, but cars: never behind a car ad
     scene: { moment: .96, light: "#7fe8ff", sfx: "pass", kit: { text_in: ["slam", "elastic"], phone_idle: ["pulse", "float"], sound_kit: ["synthwave", "future_bass"], hit: ["bass_drop", "riser"], number_sfx: ["whoosh_boom"], sting: ["chime_brass"] } } },
@@ -95,7 +95,7 @@ const fileUrl = (id, ext) => new URL("./clips/" + id + ext, import.meta.url).hre
 
 /** The town a clip may be told to be, for an ad's area: "long-beach" for a Long Beach ZIP (908xx) or the name
  *  ("Long Beach, CA", "Long Beach and Carson"), else "". */
-export function townOf(area) {
+export function clipTown(area) {
   const s = String(area || "").toLowerCase();
   return /\b908\d\d\b/.test(s) || /\blong\s*beach\b/.test(s) ? "long-beach" : "";
 }

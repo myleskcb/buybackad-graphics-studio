@@ -7434,7 +7434,7 @@ cheesy" (the owner), and was redrawn with clear air and a slower drift. The
 four, with the redraw and a neon street not kept, cost about $1.50 on fal.
 
 - **Only for Long Beach**: a clip may name a town within its metro
-  (`town: "long-beach"`; `townOf`, a 908xx ZIP or the name), and a seed draws it
+  (`town: "long-beach"`; `clipTown`, a 908xx ZIP or the name, beside main's `townOf`), and a seed draws it
   only for an ad whose area is that town. Pasadena and the rest of Los Angeles
   draw the two Los Angeles clips alone.
 - **No moment**: none has a sharp peak (their brightness drifts 7 to 18 levels),
