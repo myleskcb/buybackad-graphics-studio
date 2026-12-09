@@ -5501,7 +5501,110 @@ Open:
    playwright as ESM and could not run on the machine that made this change. A still whose area names one of the
    16 towns shows its metro's ground until they are redrawn.
 
-## CV. 2026-12-06 — the background picker refreshed, the full ad's photo lists filled
+## CV. 2026-12-08 — the whole suite run in a cloud session; what a reviewer would hit, fixed
+
+(CV because §CU was taken on `main` the same day.) The owner: "make product more full and
+finished", "test and audit ALL features", "in case someone was judging our product".
+
+Done (`claude/awesome-knuth-l9hitv`):
+- **The editor no longer depends on cdnjs.** fabric 5.3.1, qrcode-generator 1.4.4 and JSZip 3.10.1 are in
+  `vendor/` under versioned names (cached for good, as the video encoder is); the QR loaders keep the CDNs as
+  fallbacks. An ad blocker, an office network or a cdnjs outage had left a visitor with a studio that could not
+  draw; it also failed every browser check in a cloud session. The privacy page says where each comes from.
+- **The brand kit prints only what the customer gave** (§CL "the other kit files still print samples"): no
+  "(555) 555-0123", "123 Main St" or "MON-SAT 10AM-7PM" in a paid file. A line that asks for one contact takes
+  another the customer gave, and is left off when there is none. `scripts/kit_details_check.mjs` (2150 passed;
+  the old code fails 241).
+- **A picture that does not arrive is never shown broken, on every page** (§BY 2): `picture-guard.js` in the head
+  of the studio, the video maker, the card maker, the logo maker, the Look Book, the library and the approvals
+  page. `scripts/picture_guard_check.mjs` (24 passed).
+- **Change password while signed in** (§CJ 3): both account menus, the current password first, every other
+  device signed out, `/api/auth/password`, ten tries an hour for an account. A Google- or Apple-only account is
+  sent to Forgot password?. `scripts/password_change_check.mjs` (25 passed).
+- **`business_card_check`'s "on a Mac" steps** name a Mac's user agent, so they pass off the Mac (14 fewer
+  failures; the page is unchanged).
+- **The Look Book's Image ads tab said 0** on the live site: every library card it read was retired for its
+  rebuilt ad (rule 147). It lists the 665 rebuilt ads now, each opening in Easy Mode; its title is the page's h1.
+- **↻ Another headline / Another hook** could hand back the line already there; it draws again until it changes.
+- **The music** (owner: "audit music and add better types", "music theory", "and variations";
+  `docs/MUSIC-THEORY.md`). Before, every groove drew its chords from five shared families (eleven grooves played
+  the same four minor loops), in seven chord qualities, with the bass on the root. Now:
+  - each groove has its genre's own progressions besides the family's (215 loops; drill's Phrygian bII, gospel's
+    6-2-5-1 and walking bass, Pachelbel, the twelve-bar blues, the bossa tritone substitute, and so on), written
+    as Roman numerals and read by `roman()`;
+  - 22 chord qualities (sus, add9, 6, 6/9, 9, 13, 7b9, m11, dim, dim7, half-diminished, aug), inversions in the
+    bass, an approach note into each change;
+  - half the looks play a verse and a lift (two loops in one mode); the six scored beds have 5 to 7 loops each;
+  - two new grooves, offered by hand: **Afrobeats** and **Corridos (regional Mexican)**.
+  The key, tempo, instrument and every other draw stay where the seed put them (the loop has its own stream). A
+  saved look can play a different chord loop: that is the variation asked for. `scripts/music_theory_check.mjs`
+  (27,248 passed, including every groove rendered on three seeds); `motion_music_check` all clear;
+  `motion_sound_check` passes, except one console error from a host the container cannot reach.
+  **owner, by ear:** the new loops and the two new grooves; whether corridos joins the Spanish-speaking families'
+  music, and Afrobeats others' (rule 154 moves those audiences' draws); whether the retired `afrobeat` alias
+  should now play Afrobeats.
+- **Kevin MacLeod's modern pieces** (owner: "new modern unlicensed music", "trendy music", "kevin macleod",
+  "all the good stuff"). FreePD, his public-domain site, has closed; his incompetech.com pieces are CC BY 4.0, free
+  in an ad on condition it credits him. 19 added as real recordings (house, EDM, funk, disco, chill hip-hop, lo-fi,
+  R&B, upbeat, world, trailer: `km_*`, `scripts/build_motion_tracks.py --add-ccby`), each with a credit line the
+  video draws in its bottom-right corner for its last 3 seconds and the listing and the saved ad's caption end
+  with ("incompetech", no ".com": the marketplaces refuse a web address). Offered by hand; a shuffle plays one in
+  about one look in ten (a stand-in for the retired jazz, so no other draw moves). `scripts/music_credit_check.mjs`
+  (109 passed); `motion_music_check` all clear (trailer bed 211 of 1000, hooks 207). **owner, by ear:** the 19.
+- **iPhones LA gets the ads** (owner: "make sure iphones LA gets the new ads", "communicate for the auto ad
+  posts"): iPLA's server refused the live studio on webuy.ad (CORS 400) and its library link; fixed on iPLA's
+  branch `claude/webuy-ad-feed`, with the feed read `?due=1`, merged and deployed on 2026-12-09 (iPLA c9abbb1:
+  both suites and the deploy green). Live: every studio route answers webuy.ad and the netlify.app name with 204,
+  look-alikes 400. Left for the owner: open the studio from iPLA's `/ads` once on webuy.ad (it sends its library
+  link), save an ad, approve its draft (`docs/IPHONESLA-CONNECTION.md`, "Audit, 2026-12-08").
+- **Live on webuy.ad, 2026-12-09** (`main` at 8e234b3f): `music_credit_check` (109) and `music_theory_check`
+  (27,248, 99 renders) pass against the live site (`GFX_BASE=https://webuy.ad/ GFX_PAGE=motion/`: the live
+  policy refuses the sweep page's inline script, so they load the video maker itself); `/docs` and `/scripts`
+  still 404; `/api/health` ok (mail not configured, as before).
+
+The suite, in a cloud session (Chromium; `puppeteer-core` installed without saving it, `CHROME` the container's
+Chromium, `FABRIC_JS` the vendored copy). Every failure left was run again against an untouched copy of `main`:
+- **Pass:** appleid, approve, area_dialog, audience, bggen, billing (192), brand_card, buylist, business_card
+  (100, alone; `main` fails 17), clip_grounds, full_ad, full_ad_studio, full_colour, googleid, hero_wall,
+  kit_details, library_api, library_handoff, listing, logo (incl. browser), look_preflight, mac_wallpapers, mail
+  (115), make_match, mix, motion_finish, motion_music, password_change, picture_guard, place_photos, quick_ad,
+  retired_grounds, rsus_link, social_signin, social_studio, type_voices, typing_pause (alone), wall_pictures,
+  words; build_pricing --check, plan_economics, tests-iphonesla-link. A crawl of 468 internal links and assets
+  from every customer page: none broken. Every customer page at 390 and 1366: no page errors, no sideways scroll,
+  no broken picture shown; labels, alt text, one h1 and `lang` on each.
+- **Fail the same on `main` (not this work):**
+  - `motion_export_check` and `video_photo_check` open `glassCard-cd06-15`, a card retired on 2026-11-18, and the
+    studio now opens cards on the full ad: the checks need rewriting for the full ad.
+  - `device_picker_check` stops on a field that is no longer on the page (null `classList`): stale the same way.
+  - ~~`motion_sound_check`: audience looks play the `pop` music kit~~ (fixed below, "The music"): the check
+    predated the stand-ins of DESIGN-LAW 174 and now accepts a stand-in for one of the audience's kits.
+  - `motion_phone_check`: two spin steps on the midnight phones under the bar (known, §BJ's notes).
+  - `watermark_check`: on dl_phones_neonNight_royal the mark moves 0.7% of one ninth of the picture where 0.75%
+    is asked (one corner over a dark plate).
+  - `tagline_panel_check` opens `stepsFlow-nn05-30` the old way and finds none of its controls: stale like
+    the two above.
+  - `full_type_check`: Flyer (item 2 below).
+  - `landing_check`: one console error, a third-party host this container cannot reach.
+- **Timing checks** (`typing_pause_check`) fail when the machine is busy and pass when it is quiet.
+- **No verdict here:** `full_style_check` (its tab crashed after 30 minutes of 600 seeds, the container's
+  memory); `ad_library_check`'s browser part waits forever in a container (its function part: no failures). Run
+  both on the Mac.
+- **New on `main` at 8b2c2223 (the town landmarks, §CU), not this work:** `full_ad_check` fails "ordinary words
+  fit": a seeded full ad's pre-flight finds something to say (a long headline set small, or no business name).
+  It passed here before that merge and fails the same on `main` alone. For the landmarks' session to look at.
+
+Open:
+1. **GitHub Pages is switched on for this repository** and runs Jekyll over it on every push to `main`; it fails
+   (a `{{` in a markdown file) and the run shows red. If it ever built, it would publish `DESIGN-LAW.md`, `docs/`
+   and `scripts/`, which `netlify.toml` keeps off the site. **owner**: Settings, Pages, turn it off. Do not add
+   `.nojekyll` to quiet it: that makes it publish.
+2. **`full_type_check`** measures Flyer as passing in a Linux container, where the Mac's run left it out of
+   `motion/full-voices.js`. Adding it moves which voice an Any-look seed draws (rule 154): the owner's call, with
+   the sheet, on the Mac.
+3. **The deploy job's Netlify step still skips** (no `NETLIFY_AUTH_TOKEN` / `NETLIFY_SITE_ID` on the repository);
+   the site is built by Netlify from the branch the second job moves to `main`.
+
+## CW. 2026-12-06 — the background picker refreshed, the full ad's photo lists filled
 
 The owner: "show me all the categories we have for background images", then "what's new and good design versus
 what's cheesy", "or played out", "or looks generic / unattractive", "but we'd lose so much of our variety", and
@@ -5536,12 +5639,12 @@ Open, the owner's call:
   and Corner sweep put 19 to 56% of the card under 4.5:1 on average.
 
 Open, next steps:
-- **Car photographs**: done in §CV.1 below.
+- **Car photographs**: done in §CW.1 below.
 - **Sports and gaming** have no photograph of their own goods that may be used (the sports ones are generated,
   rule 117; the gaming rooms in `assets/bg-offer` are illustrations and too dark).
 - **Untagged**: about 530 photographs in `assets/bg-web` have no tag, so no list can take them.
 
-### CV.1 2026-12-07 — car photographs by market importance, Tacoma first; LA areas reach LA
+### CW.1 2026-12-07 — car photographs by market importance, Tacoma first; LA areas reach LA
 
 The owner: "we need tacomas", then "prioritize in a scale of popularity in US markets and particularly socal..
 aspirational cars.. classic cars that are highly regarded.. and general cars that have good public opinion or easy
@@ -5605,7 +5708,7 @@ Open, the owner's call:
 - **Sports, surfaces and gaming**: all 16 candidates were turned down (artworks, people, trademarks), and the
   surfaces group was never fetched.
 
-### CV.2 2026-12-08 — photo credits on the ad; credited Commons car photographs
+### CW.2 2026-12-08 — photo credits on the ad; credited Commons car photographs
 
 Pexels' API is closed to new keys and Openverse throttles this network, so the owner chose credited Commons
 photographs (CC BY and CC BY-SA) for the cars Commons has no free photograph of.
@@ -5616,7 +5719,7 @@ Done:
   videos alike. `build_full_grounds.mjs` writes it into `GROUND_PHOTOS` (`credit`) from each library's
   `ATTRIBUTION.json` (`creditOf`); public domain, CC0 and the owner's own work carry none.
 - **82 photographs already in use needed a credit and drew none** (55 of them in the pools: gold, silver, coins,
-  phones, audio, cameras, strips, the Golden Gate and Tahoe wallpapers, and four cars added in §CV.1). They carry
+  phones, audio, cameras, strips, the Golden Gate and Tahoe wallpapers, and four cars added in §CW.1). They carry
   it now.
 - `fetch_free_photos.mjs --credit` also takes CC BY and CC BY-SA (only where the artist can be read), searches each
   gap group's `credit_queries`, and reads twice as many candidates. Pixabay's hosts are allowed in this repo's
@@ -5641,7 +5744,7 @@ Open:
   written.
 
 
-### CV.3 2026-12-08 — iPhones LA's library ads drawn again with the current full ad
+### CW.3 2026-12-08 — iPhones LA's library ads drawn again with the current full ad
 
 The owner: "audit and make sure iphones LA gets the new ads".
 
@@ -5668,18 +5771,18 @@ Open:
 - The landing's recipe stills (`assets/recipe-stills/`) have the same blind spot; not redrawn here.
 - **owner**: whether the 299 rebuilt offer cards join the partner feed (still only library cards).
 
-### CV.4 2026-12-09 — merged with main (§CS to §CU) and deployed: main's rules stand
+### CW.4 2026-12-09 — merged with main (§CS to §CU) and deployed: main's rules stand
 
-This branch (`claude/beautiful-gates-bptdlm`, numbered §CR when it was written; §CR was taken elsewhere) was
+This branch (`claude/beautiful-gates-bptdlm`, numbered §CR when it was written, then §CV; both were taken on main) was
 built 38 commits behind main and had not taken main's backgrounds audit (§CT: only public domain and CC0 behind
 an ad, card ads painted, a place only behind its own place's ads). Merged 2026-12-09, main's rules stand:
 - 57 photographs this branch had put in the pools leave them (a credited licence, or none recorded): the 14
-  credited cars of §CV.2 (Camry, CR-V, Escalade, Cybertruck, Huracan, classic Bronco, Camaro, C1, Golf), four
-  of §CV's five cars (the M3, Civic Type R, Challenger and Aventador are CC BY-SA; only the Wrangler is CC0), the
+  credited cars of §CW.2 (Camry, CR-V, Escalade, Cybertruck, Huracan, classic Bronco, Camaro, C1, Golf), four
+  of §CW's five cars (the M3, Civic Type R, Challenger and Aventador are CC BY-SA; only the Wrangler is CC0), the
   credited phones, audio, gold, silver and strips fills, the Tahoe and Golden Gate wallpapers behind strips, and
   the Pokemon slabs (card ads are painted, rule 177). The files and their ATTRIBUTION stay; a pool names them
   again only if the owner allows credited photographs (DESIGN-LAW 161, 190).
 - The credit line (`photoCredit`, `creditOf`) stays in the code, dormant: no drawable photograph carries one.
-- The 32 public domain and CC0 car photographs of §CV.1 stay in the cars pool, each behind its own car only.
+- The 32 public domain and CC0 car photographs of §CW.1 stay in the cars pool, each behind its own car only.
 - iPhones LA's 366 library ads: main's renders (drawn on the audited grounds, §CT) are kept; the merged engine
-  draws them again where it differs, and a picture that comes out the same keeps main's file and dates (§CV.3).
+  draws them again where it differs, and a picture that comes out the same keeps main's file and dates (§CW.3).

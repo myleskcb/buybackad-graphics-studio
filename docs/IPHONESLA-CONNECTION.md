@@ -113,6 +113,36 @@ Render's values could not be checked from the code.
 - The shop's number or pages: `social/presets.js`, `spec/brand.json`,
   `spec/content.json`.
 
+## Audit, 2026-12-08: the auto-post lane and the live studio
+
+The owner: "audit and make sure iphones LA gets the new ads", "we just want them to communicate
+for the auto ad posts". Measured from this session:
+- **iPLA's CORS door refused the live studio.** `OPTIONS https://iphones.la/api/buy-ads/studio/brief`
+  with `Origin: https://webuy.ad` answered **400**; with the netlify.app origin, 204. So on
+  webuy.ad nobody could connect, send a picture, or send the library link that feeds auto-post.
+- **iPLA's `STUDIO_SITES` did not list webuy.ad**, so a library link sent from it was refused
+  ("site is not one of the studio's addresses").
+- **iPLA read the whole library** every 10 minutes (item 4 below): past about 950 ads with their
+  listings the read fails as a whole and nothing posts.
+- **The feed itself is sound on both addresses.** `webuy.ad` and the netlify.app name serve the
+  same feed; each writes its picture links on the address it was asked on, which is the host iPLA
+  fetches pictures from (`allowed_picture`). A link already stored on the netlify.app name keeps
+  working.
+
+Fixed on iPLA, branch **`claude/webuy-ad-feed`** of `myleskcb/iphoneslainv-1` (not merged: a push
+to its main is a paid CI run and a deploy, the owner's call): `https://webuy.ad` is in
+`STUDIO_SITES`; `studio_auth.py` always answers `https://webuy.ad` and the netlify.app name
+(`STUDIO_HOME_ORIGINS`) whatever `GFX_STUDIO_ORIGINS` says, and `GFX_STUDIO_URL`'s default is
+`https://webuy.ad/`; the lane reads `?due=1`; and its tests now feed it the real feed shape on
+webuy.ad (`test_the_live_studio_on_webuy_ad_feeds_the_lane`, item 8) and check the door lets
+webuy.ad in and its look-alikes not.
+
+**owner, once:** merge that branch on iPLA (its CI and deploy), then, from any machine:
+`curl -si -X OPTIONS https://iphones.la/api/buy-ads/studio/brief -H 'Origin: https://webuy.ad' -H 'Access-Control-Request-Method: GET' -H 'Access-Control-Request-Headers: authorization'`
+expects 204 with `access-control-allow-origin: https://webuy.ad`. Then on webuy.ad, signed in as
+the admin: open the studio from iPLA's `/ads` (Auto-post), open Library (it sends its link), save
+an ad, and on `/ads` press Read it now: the draft waits for approval, and posts at its slot.
+
 ## Mismatches and gaps
 
 Fixed on this side, 2026-11-10:
@@ -129,6 +159,7 @@ Owed by the owner:
    `GFX_STUDIO_URL`'s origin unless `GFX_STUDIO_ORIGINS` lists more. Set on
    Render (iPLA's service): `GFX_STUDIO_ORIGINS=https://buybackad-graphics-studio.netlify.app,https://buybackad-finished-copy.netlify.app`
    (studio.scans.ad and buyback.ad were dropped on 2026-11-23: neither will resolve).
+   (2026-12-08: done in code on iPLA's `claude/webuy-ad-feed`, see the audit above.)
    **2026-11-19 UTC: the studio's address is `https://webuy.ad`** (live). Until iPLA
    lists it, the studio on webuy.ad cannot connect: put it first in
    `GFX_STUDIO_ORIGINS`, set `GFX_STUDIO_URL=https://webuy.ad/` on Render,
