@@ -132,6 +132,15 @@ Owed by the owner:
    `GFX_STUDIO_ORIGINS`, set `GFX_STUDIO_URL=https://webuy.ad/` on Render,
    and add `https://webuy.ad` to `STUDIO_SITES` in `app/buyback_ad_feed.py`
    so its library link is accepted.
+   **Checked 2026-12-09 from outside (no credentials):** iPLA's CORS door answers `https://webuy.ad` (204 on
+   `/studio/exchange` and `/studio/library`) and still the old project; finished-copy gets 400. So Render's
+   `GFX_STUDIO_ORIGINS` was done. `STUDIO_SITES` still lacks `https://webuy.ad` in every iPLA checkout on this
+   Mac (newest 2026-12-05, `land/feed-uuid`), so a library link sent from webuy.ad is refused and the auto-post
+   keeps reading the link it had: on finished-copy that is webuy.ad's own library; on the old project
+   (`buybackad-graphics-studio.netlify.app`, still up, last deployed 2026-10-07, its own Blobs store) it is
+   October's studio and grounds. Which one iPLA holds is not readable from outside (`GET /api/buy-ads/feed` needs
+   an admin token). The keyed partner library (`/api/library/v1`) is off on both sites (no `LIBRARY_KEYS`); the
+   auto-post does not use it.
 2. **The phone number on WE BUY pictures.** The studio puts the number large on
    them; iPLA keeps its own number-bearing cards out of its WE BUY library
    because OfferUp takes them down (`ad_designer.py`,
