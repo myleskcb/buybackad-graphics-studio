@@ -533,6 +533,14 @@ export function groundFits(t, P) {
    knows. A town with none falls back to its metro (GROUND_PLACES), as every ad did before. */
 const GROUND_TOWNS = FULL_GROUNDS.GROUND_TOWNS || {};
 export const TOWN_SCRIM = .1;
+/* HOW OFTEN ONE PLACE COMES BACK (2026-12-09, the audit of the town landmarks: 24 of 48 Long Beach ads stood on five
+   photographs, the Queen Mary on 7 in two shots, and a town's photographs are never tinted, so each repeat looks the
+   same). A place stands behind PLACE_EACH of the ads at most: the area's photographs are drawn PLACE_EACH a place, up to
+   PLACE_MAX in all, and a place is a subject, not a file (two shots of the Queen Mary are one place). Long Beach's
+   three places come to about a quarter of its ads, a town with one to one in eleven, a metro of a dozen to PLACE_MAX. */
+export const PLACE_EACH = .09, PLACE_MAX = .55;
+/** The place a photograph shows: a town landmark's name less its shot number (long-beach--queen-mary-2 is long-beach--queen-mary); any other photograph is its own. */
+export const placeSubject = src => GROUND_PHOTOS[src] && GROUND_PHOTOS[src].town ? String(src).replace(/^.*\//, "").replace(/\.\w+$/, "").replace(/-\d+$/, "") : src;
 const TOWN_NAMES = Object.keys(GROUND_TOWNS).map(k => [k, new RegExp("(^|[^a-z])" + k.replace(/-/g, "[ -]") + "([^a-z]|$)")]).sort((a, b) => b[0].length - a[0].length);
 /** The town an ad's area names that has landmarks ("90802 · Long Beach" is long-beach), or "". */
 export function townOf(area) {
@@ -572,7 +580,10 @@ export function groundFor(subject, seed, pairKey, product, lean = null, place = 
      chose them and never saw the library's; where none of theirs suits the pair, the library's are drawn */
   const ownHere = want.area && !(product && product.bare) ? OWN_PLACES.filter(suits) : [];
   // then a town's own landmarks, in their own colours (so the pair's colour test does not apply); else the metro's
-  const townPics = !ownHere.length && want.town && !(product && product.bare) ? (GROUND_TOWNS[want.town] || []).filter(src => GROUND_PHOTOS[src] && !GROUND_PHOTOS[src].never && !GROUND_PHOTOS[src].dim) : [];
+  /* a car or a truck stands on a town's photograph only where it has ground (ground-tags' floor: a road, a forecourt): over
+     water, a lawn or a view from a hill it hung in the sky (the audit of 2026-12-09: a truck over the Queen Mary); a town
+     with none of those falls back to its metro's, as a town with no landmark does */
+  const townPics = !ownHere.length && want.town && !(product && product.bare) ? (GROUND_TOWNS[want.town] || []).filter(src => GROUND_PHOTOS[src] && !GROUND_PHOTOS[src].never && !GROUND_PHOTOS[src].dim && (cat !== "cars" || GROUND_PHOTOS[src].floor > 0)) : [];
   const placed = ownHere.length ? ownHere : townPics.length ? townPics : place && !(product && product.bare) ? (GROUND_PLACES[place] || []).filter(src => GROUND_PHOTOS[src] && !GROUND_PHOTOS[src].never && suits(src)) : [];
   /* and no photograph of somewhere else that can be told (the Golden Gate behind a New York ad): ground-tags' where.
      RELEVANT, OR NOT AT ALL (2026-12-05; the owner: "make sure background images are relevant", "location based
@@ -600,7 +611,14 @@ export function groundFor(subject, seed, pairKey, product, lean = null, place = 
   /* a pool of a few photographs is drawn from less often (2026-12-05): the table's share where it holds PHOTO_VARIETY or
      more, a part of it below (one photograph alone, a quarter), so one picture never stands behind a third of a line's ads */
   const variety = Math.min(1, new Set(pool).size / PHOTO_VARIETY);
-  const share = { photo: pool.length ? (placed.length ? Math.max(GROUND_SHARES.photo, .55) : GROUND_SHARES.photo) * variety : 0, scene: GROUND_SCENES.length && !darkWords ? GROUND_SHARES.scene : 0, gradient: GROUND_GRADIENTS.length ? (GROUND_SHARES.gradient || 0) : 0,
+  /* the photograph's part of the draw, in two parts: the area's places, PLACE_EACH a place (placeSubject) up to PLACE_MAX, and
+     the line's own, the table's share by its pool's size (PHOTO_VARIETY); together no more than PLACE_MAX where the area has
+     places, the table's share where it has none (as before) */
+  const lineList = bare || painted ? [] : pool.filter(src => !placed.includes(src));
+  const places = [...new Set(placed.map(placeSubject))];
+  const placeShare = bare || painted || !placed.length ? 0 : Math.min(PLACE_MAX, PLACE_EACH * places.length);
+  const lineShare = lineList.length ? GROUND_SHARES.photo * Math.min(1, new Set(lineList).size / PHOTO_VARIETY) : 0;
+  const share = { photo: pool.length ? Math.min(placed.length ? Math.max(GROUND_SHARES.photo, PLACE_MAX) : GROUND_SHARES.photo, placeShare + lineShare) : 0, scene: GROUND_SCENES.length && !darkWords ? GROUND_SHARES.scene : 0, gradient: GROUND_GRADIENTS.length ? (GROUND_SHARES.gradient || 0) : 0,
     pattern: GROUND_PATTERNS.length ? (GROUND_SHARES.pattern || 0) : 0, house: GROUND_SHARES.house,
     /* the four families of 2026-11-22 (rule 163; motion/full-families.js): abstract, shape and type are painted in the
        pair's own colours; the product ones paint the ad's own pictures, so an ad that shows none has none */
@@ -650,7 +668,13 @@ export function groundFor(subject, seed, pairKey, product, lean = null, place = 
   const held = painted && !bare && !only ? (placed.length ? Math.max(GROUND_SHARES.photo, .55) : GROUND_SHARES.photo) : 0;
   const painting = Object.values(share).reduce((a, b) => a + b, 0);
   let u = g() * (painting + held);
-  if ((u -= share.photo) < 0) { const src = pool[Math.floor(g() * pool.length) % pool.length]; return { background: "photo", ground_photo: townPhoto(src, tf) }; }
+  if ((u -= share.photo) < 0) {
+    // a place first by its part (each place as often as another, whatever its shots), then one of its shots; else the line's own
+    let src;
+    if (g() * (placeShare + lineShare) < placeShare) { const pl = places[Math.floor(g() * places.length) % places.length], shots = placed.filter(s0 => placeSubject(s0) === pl); src = shots[Math.floor(g() * shots.length) % shots.length]; }
+    else src = lineList[Math.floor(g() * lineList.length) % lineList.length];
+    return { background: "photo", ground_photo: townPhoto(src, tf) };
+  }
   if ((u -= held) < 0) u = g() * painting;
   if ((u -= share.scene) < 0) return { background: GROUND_SCENES[Math.floor(g() * GROUND_SCENES.length) % GROUND_SCENES.length] };
   // a vivid gradient in the pair's own two families (decor.js pairGradientGround; the owner: "Also don't see any gradients really?")

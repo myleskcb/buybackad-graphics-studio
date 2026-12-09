@@ -8205,3 +8205,31 @@ a new phone or computer only when the customer opened the logo maker there and t
 - **Held by** `scripts/logo_check.mjs` part 3: a device with no logo keeps the newest saved kit and Easy Mode's
   full ad wears it with its form; the video maker shows its field; a newer pick stands; signed out, the account's
   logo is gone (160 passed).
+
+## 190, continued (2026-12-09): one place comes back no more than one ad in eleven; a vehicle stands on ground
+
+The owner, after an audit of a Long Beach shop's ads: "Yes, fix them". The audit (48 square ads, then 4,800 by seed)
+found the town landmarks of §CU repeating: 42% of a Long Beach shop's ads stood on its five photographs, the Queen
+Mary alone on 17% in two shots, and a town's photographs are drawn in their own colours, so every repeat looked the
+same; the lighthouse, a tall photograph with its tower in the middle, was hidden behind the words on every draw; and
+a car or truck hung in the sky over the water (the Queen Mary) because no town photograph said where its ground was.
+
+- **A place is a subject, and each comes back PLACE_EACH (.09) of the ads at most** (`fullad.js placeSubject`,
+  `PLACE_EACH`, `PLACE_MAX`): the area's photographs (the account's own, a town's landmarks, a metro's) are drawn
+  .09 a place up to .55 in all, the line's own photographs as before (rule 190's `PHOTO_VARIETY`), together no more
+  than .55; a seed that draws a photograph picks a place first, every place as often as another, then one of its
+  shots. Two shots of one landmark are one place (long-beach--queen-mary-1 and -2). Measured, 300 seeds x 16 lines:
+  Long Beach 42% -> 24% on its town's photographs, its most used place 17.3% -> 8.8%; Torrance and Anaheim, one
+  landmark each, 20% -> 9 and 10%; a town in a metro of a dozen places and no landmark of its own (Downey) keeps
+  its photographs (47% -> 45% of its ads). A shop that
+  approves more of its town's photographs in the gallery (rule 189) brings the share back up, a place at a time.
+- **A vehicle stands only on ground.** A town photograph a car or a truck may stand on carries its ground line
+  (ground-tags' `floor`, read by eye on a 10% grid: Anaheim's station plaza .82, Long Beach's downtown road .86,
+  Moreno Valley's city-hall forecourt .74, Mount Rubidoux's road .88, the street before Pasadena's city hall .93); the
+  car lines draw only those, and a town with none falls back to its metro's, as a town with no landmark does. 260 of
+  4,800 Long Beach vehicle draws stood on water, sand or a view from a hill before; none after.
+- **The lighthouse is retired** (`never`, rule 183): a tall photograph's middle is where the words go.
+- **Pale goods on a pale sky were measured and left.** The pre-flight's "product close to the background" note came
+  on 29% of the town-photograph ads at TOWN_SCRIM .1, 27% at .2 and 26% at .3, against 22.5% on the metro's
+  photographs: a heavier shade costs the landmarks their own colour for almost nothing. A soft shade behind the
+  product, on every photograph, is the fix to try (OPEN-ITEMS §CY).

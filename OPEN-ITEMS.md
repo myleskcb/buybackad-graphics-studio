@@ -5800,3 +5800,31 @@ an ad, card ads painted, a place only behind its own place's ads). Merged 2026-1
 - The 32 public domain and CC0 car photographs of §CW.1 stay in the cars pool, each behind its own car only.
 - iPhones LA's 366 library ads: main's renders (drawn on the audited grounds, §CT) are kept; the merged engine
   draws them again where it differs, and a picture that comes out the same keeps main's file and dates (§CW.3).
+
+## CY. 2026-12-09 — the town landmarks audited: one place in eleven ads, vehicles on ground, the lighthouse retired (DESIGN-LAW 190, continued)
+
+The owner: "audit", then of the four findings, "Yes, fix them". Built on `claude/grounds-audit-tidy-808147` (pull
+request 38), on `main` at cad6eb9e.
+
+Done:
+- `motion/fullad.js`: `placeSubject`, `PLACE_EACH` (.09), `PLACE_MAX` (.55); a photograph is picked place first; the
+  car lines take only a town photograph with a `floor`.
+- `spec/ground-tags.json`: five town photographs' ground lines; the Lions lighthouse `never`; `spec/full-grounds.json`
+  and `motion/full-grounds.js` without it.
+- `scripts/full_look_sheet.mjs --sizes square`. Before and after: `.render/full-look-sheet-audit.jpg` and
+  `-after-towns.jpg` (24 -> 9 of 48 on town photographs; look-alike pairs 19 -> 6 of 1,128; no near twins either side).
+- Checks: `ground_census --gate` 0 of 12,964 draws breaking a rule, `place_photos_check` 61, `build_full_grounds --check`.
+
+Open:
+1. **Photographs for the towns.** Eleven of sixteen towns have one landmark, Long Beach now three places; each place
+   is at most one ad in eleven, so a town's photographs stand behind fewer ads until there are more of them (the
+   shop's own, or the gallery's approved ones, rule 189). No free photograph of LBX, Belmont Shore, the Long Beach
+   sign or Shoreline Village exists (§CU 1).
+2. **Pale goods on a pale sky** (the white PS5, the pink Galaxy, silver iPads): 29% of town-photograph ads and 22.5%
+   of metro ones get the pre-flight's product note. Not a town matter; a soft shade behind the product on every
+   photograph is the change to try, shown to the owner first.
+3. **The gaming desk** now stands behind 5 of the 48 (consoles, headphones, earbuds), each line at its own rate (one
+   in eleven at most): the town photographs no longer crowd the line's own out. Photographs of the lines' own world
+   would spread it (§CN 1).
+4. **The stills.** The ads drawn on a town photograph or by a car line in a landmark town draw differently; the
+   landing's and the library's stills want a redraw at go-live, cloud-drawn as `main`'s are since 12-08.
