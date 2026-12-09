@@ -37,6 +37,8 @@ const UA = {
   iphone: 'Mozilla/5.0 (iPhone; CPU iPhone OS 27_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1',
   android: 'Mozilla/5.0 (Linux; Android 16; Pixel 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36',
   windows: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36',
+  // the Mac the "on a Mac" steps mean, said outright: the browser's own agent is a Mac only on a Mac
+  mac: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36',
 };
 
 const browser = await chromium.launch();
@@ -294,7 +296,7 @@ stand.calls = [];
 for (const scheme of ['dark', 'light']) {
   stand.calls = [];
   const mode = scheme === 'light' ? 'brand' : 'promo';
-  const { page, ctx, errors } = await open({ demo: false, token: 'tok-pro', route: stand('pro'), scheme, mode });
+  const { page, ctx, errors } = await open({ demo: false, token: 'tok-pro', route: stand('pro'), scheme, mode, ua: UA.mac });
   ok(await page.evaluate(() => document.getElementById('cd-stage').dataset.marked === 'false'), 'Pro (' + scheme + ', ' + mode + ' cards): the preview is clean');
   const dl = page.waitForEvent('download', { timeout: 20000 });
   await page.click('#cd-pdf');

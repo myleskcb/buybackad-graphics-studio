@@ -1,11 +1,12 @@
 // Phone video ad maker: the page. Engine in engine.js, sound in audio.js, export in export.js.
 
 import { OPTIONS, LABELS, GROUPS, HEADLINES, COPY, FONTS, PALETTES, DEFAULT_STYLE, CLASSIC, VIBES, THEME_FAMILIES, GROUND_CANDIDATES, SOUND_ALIASES, SOUND_NAMES, countLooks, TYPE_VOICES, DEFAULT_PHONES } from "./catalog.js";
-import { Ad, ASPECTS, rng, randomize, harmonise, settleIdleClashes, loadPhones, loadFonts, fontsFor, phoneFromFile, heightOf, pal, applyVibe, applyCopy, applyAudience, applyVoice, areaOf, linkedLook, pointsOf, strikeOf, lotInto } from "./engine.js";
-import { FullAd, fullStyle, fullPreflight, fullStill, fullWords, loadSubjectSet, COLOURWAYS, COLOUR_OF, fullVoiceOk, fullGroundReady, poolEntryFor, FULL_LAYOUT } from "./fullad.js";
+import { Ad, ASPECTS, rng, randomize, harmonise, settleIdleClashes, loadPhones, loadFonts, fontsFor, phoneFromFile, heightOf, pal, applyVibe, applyCopy, applyAudience, applyVoice, areaOf, linkedLook, pointsOf, strikeOf, lotInto, musicCredit } from "./engine.js";
+import { FullAd, fullStyle, fullPreflight, fullStill, fullWords, loadSubjectSet, COLOURWAYS, COLOUR_OF, fullVoiceOk, fullGroundReady, poolEntryFor, FULL_LAYOUT, paintedLine } from "./fullad.js";
 import { lookPreflight, LOOK_CODES } from "./look-preflight.js";
 import { areaFrom } from "./geo.js";
 import { FULL_VOICES } from "./full-voices.js";
+import { startOwnPlaces } from "./own-places.js";
 import { AUDIENCES, MOODS } from "./audiences.js";
 import { CASTS, loadVoiceBank, clipById, voiceBank } from "./voices.js";
 import { renderSoundtrack } from "./audio.js";
@@ -16,6 +17,7 @@ import { auditLook, drawCurve } from "./audit.js";
 import { loadAccents, IOS_EMOJI } from "./accents.js";
 import { listingFor, lint, priceOf, businessOf, BUSINESS, TONES, ANGLES, ANGLE_AUDIENCE, ANGLE_ALIASES, TITLE_MAX, TITLE_FEED, BODY_MAX, readAd } from "./listing.js";
 import { drawBuyList, buyListModels, parseModels, MAX_ROWS } from "./buylist.js";
+import * as ONAD from "../logo/onad.js";
 
 const $ = id => document.getElementById(id);
 const STORE = "pgfx_motion_v1";
@@ -113,12 +115,32 @@ const fullOf = st => {
   const bare = !!(R && R.words_only && !rids.length), ids = rids.length ? rids : bare ? [] : S.sets.length ? subjects.loaded[subjectKey(S, st).k] || [] : [];
   return fullStyle({ ...st, ...extra, phones: ids.length ? ids : ["none"], ...(rids.length || bare ? { subject_set: 1 } : {}) }, st.seed, state.index, pick, state.locked, opts);
 };
+/* THE CUSTOMER'S LOGO ON THE BADGE (logo/onad.js, DESIGN-LAW 193; owner, 2026-12-05: "logo implementation
+   into buying ads and videos as a feature for the top plan"). The logo picked in the logo maker, on the full
+   ad's badge as Easy Mode puts it there, in the colours picked for it (Smart match from the kit, the ad's
+   own, or the logo's), solid or gradient. The choices are Easy Mode's too (one switch for both). Anyone sees
+   it on the preview; a download or a save that wears it asks the function (/export/check, logo: true), which
+   lets Business through; on another plan the same ad goes without it, at the customer's word. A style marked
+   no_logo goes without. */
+const logoPics = new Map();   // the theme and the choices -> the badge, once drawn
+const logoKey = st => JSON.stringify([ONAD.kitDesign(), ONAD.readOpts(), ONAD.themeOf(st)]);
+const logoWanted = st => !!(st && st.full && !st.no_logo && ONAD.readOpts().on && ONAD.kitDesign());
+async function logoReady(st) {
+  if (!logoWanted(st)) return null;
+  const k = logoKey(st);
+  if (!logoPics.has(k)) { const c = await ONAD.badge(ONAD.kitDesign(), st, ONAD.readOpts()); if (c) logoPics.set(k, c); return c; }
+  return logoPics.get(k);
+}
+/** a full ad's style wearing its badge, where it has been drawn (readyToDraw waits for it) */
+const withLogo = st => { if (!logoWanted(st)) return st; const c = logoPics.get(logoKey(st)); return c ? { ...st, claim_logo: c } : st; };
+/** whether the file made now would wear the logo (the plan is asked for it) */
+const logoGoesOut = noLogo => !noLogo && state.full && ONAD.readOpts().on && !!ONAD.kitDesign();
 /* fonts, and a full ad's photo ground: a still made before the photo arrives draws the house
-   gradient in its place (fullad.js fullGroundReady) */
-const readyToDraw = st => Promise.all([loadFonts(fontsFor(st)), st && st.full ? fullGroundReady(st).catch(() => null) : null]);
+   gradient in its place (fullad.js fullGroundReady); and its logo's badge */
+const readyToDraw = st => Promise.all([loadFonts(fontsFor(st)), st && st.full ? fullGroundReady(st).catch(() => null) : null, logoReady(st).catch(() => null)]);
 const settle = (st, locked = state.locked) => state.full ? fullOf(st) : harmonise(st, locked, indexById());
 const AdOf = st => st && st.full ? FullAd : Ad;
-const adFor = (st, w, h) => new (AdOf(st))(st, state.assets, w, h);
+const adFor = (st, w, h) => new (AdOf(st))(withLogo(st), state.assets, w, h);
 /* A MOVING GROUND IN THE PREVIEW (rule 175, motion/clips.js): one player a clip for the page, playing only
    under the ad on screen and kept on its moment by the preview's loop (ad.followClip). Every other draw
    (the gallery, the audit, the pre-flight) has no player and draws the clip's first frame; a download
@@ -269,6 +291,7 @@ async function rebuild() {
     // the layout as drawn: a costlier choice that gave way to keep the headline large shows what took its place (rule 158)
     if (ad.full && ad.full.layout) document.querySelectorAll('#design select[data-key^="full_"]').forEach(el => { const v = ad.st[el.dataset.key]; if (v != null) el.value = String(v); });
     syncFull(ad);
+    try { logoField(st); } catch (e) { console.warn("logo field:", e); }
     syncLook(ad, st);
     writeListing(st);
     $("loading").hidden = true;
@@ -426,13 +449,30 @@ function stopAudio() { if (state.audioSrc) { try { state.audioSrc.stop(); } catc
 
 // ------------------------------------------------------------ the panel
 
+/* the logo's field under Colours (logo/onad.js formHtml): drawn again when the ad's colours or the choices
+   change, since the kit's sets that match follow the ad. Business's tag goes once the account says Business. */
+function logoField(st) {
+  const box = $("full-logo-field"); if (!box) return;
+  const key = JSON.stringify([ONAD.kitDesign(), ONAD.readOpts(), ONAD.themeOf(st || {}), !!state.logoAdsOk]);
+  if (box.dataset.key === key) return;
+  box.dataset.key = key; box.dataset.st = "";
+  box.innerHTML = ONAD.formHtml(ONAD.kitDesign(), st || {}, ONAD.readOpts(), { pre: "mo-logo", business: !!state.logoAdsOk, logoHref: "../logo/" });
+  ONAD.wireForm(box, "mo-logo", () => { box.dataset.key = ""; rebuild(); });
+}
+/** whether this account downloads ads that wear the logo (display only: the function decides) */
+async function syncLogoPlan() {
+  const acct = window.pgfxAccount; let ok = !!(acct && acct.demo);
+  try { const u = acct && acct.signedIn() ? await acct.me() : null; ok = ok || !!(u && (u.plan === "business" || u.role === "admin")); } catch (e) { /* not known: the tag stays */ }
+  if (ok !== !!state.logoAdsOk) { state.logoAdsOk = ok; const b = $("full-logo-field"); if (b) b.dataset.key = ""; if (state.ad) logoField(state.ad.st); }
+}
+
 // the full ad's fields: [input, key in the style, longest]
 const FULL_FIELDS = [["f-biz", "biz", 28], ["f-claim", "feed_claim", 44], ["f-towns", "feed_where", 60], ["f-site", "site", 40], ["f-burst", "feed_burst", 14]];
 const fullName = st => (COLOUR_OF[st.full_colour] || {}).name || lookName(st);   // the pair's name (the same as Easy Mode's theme), else the video look's
 // the full ad's layout choices, by name (fullad.js FULL_LAYOUT, rule 158)
 const LAYOUT_NAMES = {
   full_align: ["Alignment", { center: "Centred", left: "On the left edge" }],
-  full_order: ["Product", { classic: "In the middle", hero_low: "High, the headline under it", number_high: "Low, the number over it" }],
+  full_order: ["Product", { classic: "In the middle", hero_low: "High, the headline under it", number_high: "Low, the number over it", poster: "At the top, a poster", masthead: "In the middle, your towns on top" }],
   full_side: ["Selling points", { left: "Left of the product", right: "Right of the product" }],
   full_claim: ["Claim badge", { pill: "Pill", tab: "Square tab", ribbon: "Ribbon", bar: "Full-width bar" }],
   full_chips: ["Point style", { pill: "Pills", tab: "Square tabs", bare: "Ticks, no plates" }],
@@ -676,7 +716,7 @@ function buildPanel() {
   }
   {   // what it stands on (rule 161): a photograph, a painted pattern, a gradient...; a photograph's treatment
     const sec = document.createElement("details"); sec.className = "mo-sec mo-full-only"; sec.open = true;
-    sec.innerHTML = `<summary>Background</summary><p class="mo-note">About a third of looks stand on a photograph; when your area is in one of the 20 biggest US metros, it's a photograph of your city. The rest stand on your own product, an abstract, colour and shapes, your goods' own word, a pattern or a gradient, and some on a moving scene that plays under the words. Pick one to keep it.</p>`;
+    sec.innerHTML = `<summary>Background</summary><p class="mo-note">About a third of looks stand on a photograph; when your area is in one of the 20 biggest US metros, it's a photograph of your city. The rest stand on your own product, an abstract, colour and shapes, your goods' own word, a pattern or a gradient, and some on a moving scene that plays under the words. Card ads always stand on a painted one. Pick one to keep it.</p>`;
     // the moving scenes (rule 175): Any lets the look choose one that suits; one picked makes it stand on that scene
     const CLIP_NAMES = { "": "Any that suits", ...Object.fromEntries(Object.entries(CLIPS).map(([id, c]) => [id, c.label])) };
     for (const [k, label, names] of [["full_ground", "Stands on", GROUND_KINDS], ["full_clip", "Moving scene", CLIP_NAMES], ["full_treat", "Photo treatment", PHOTO_TREAT_NAMES]]) {
@@ -756,7 +796,12 @@ function buildPanel() {
     pushHistory();
     const keep = state.style.lang_mode, lk = new Set([...state.locked, ...WORD_KEYS, "cta", "urgent", "stamp_text", "burst_text", "ticker_items"]);
     lk.delete(key);
-    state.style = { ...applyCopy({ ...state.style, lang_mode: state.style.lang || "en" }, (Math.random() * 1e9) | 0, lk, true), lang_mode: keep };
+    // "Another" means another: a draw that lands on the line already there is drawn again (up to 12 tries;
+    // a line with one wording in its language keeps it)
+    const was = String(state.style[key] || "").toUpperCase(), base = { ...state.style, lang_mode: state.style.lang || "en" };
+    let next = null;
+    for (let i = 0; i < 12; i++) { next = applyCopy(base, (Math.random() * 1e9) | 0, lk, true); if (String(next[key] || "").toUpperCase() !== was) break; }
+    state.style = { ...next, lang_mode: keep };
     state.locked.add(key); save(); syncWords(); rebuild();
   };
   $("new-hook").addEventListener("click", () => anotherLine("hook_text"));
@@ -963,6 +1008,10 @@ function syncWords() {
 
 function syncPanel(st) {
   document.querySelectorAll("#design select").forEach(s => { const k = s.dataset.key; s.value = String(st[k]); });
+  { // a card ad stands on a painted ground (rule 177): a photograph and its treatment are not offered
+    const cards = paintedLine(st.subject), o = document.querySelector('#design select[data-key="full_ground"] option[value="photo"]'), t = document.querySelector('#design select[data-key="full_treat"]');
+    if (o) o.disabled = cards; if (t) t.disabled = cards;
+  }
   syncPalettePicker(String(st.palette));
   document.querySelectorAll("[data-flag]").forEach(c => { c.checked = !!st[c.dataset.flag]; });
   document.querySelectorAll("#aspects [data-aspect]").forEach(b => b.setAttribute("aria-checked", String(b.dataset.aspect === st.aspect)));
@@ -1451,9 +1500,10 @@ async function recordUntilDone(ad, audioBuf, prog, note) {
    no change here. A copy with no backend (demo) is not gated. kind "photo"
    (Download JPG) is one of the plan's downloads on every plan, Free's included.
    Returns null when the account dialog or a pop-up has taken over. */
-async function planGate(next, message, kind = "video") {
+async function planGate(next, message, kind = "video", { logo = false, without = null } = {}) {
   const acct = window.pgfxAccount;
   if (!acct || acct.demo) return { watermark: false, maxPx: null, count: async () => true };
+  const body = logo ? { kind, logo: true } : { kind };
   if (!acct.signedIn()) { acct.openAuth({ message, next }); return null; }
   const plans = { label: "See plans", primary: true, run: () => { location.href = "../?plans=1"; } };
   const upsell = () => VH().show({
@@ -1467,12 +1517,18 @@ async function planGate(next, message, kind = "video") {
       "You can still make and watch videos here.",
     actions: [plans],
   });
-  const refused = (e) => { if (e.status === 403) { upsell(); return true; } if (e.status === 402) { limit(e); return true; } return false; };
+  /* the logo on the file is Business's (rule 193): Business, or the same ad without it */
+  const logoUpsell = () => VH().show({
+    title: "Your logo on your ads comes with Business",
+    message: "Try it on any ad and its video here. Downloading ads and videos that wear your logo, in your colours or the ad's, comes with Business ($100 a month, unlimited photos and video).",
+    actions: [{ label: "See Business", primary: true, run: () => { location.href = "../?plans=1"; } }, ...(without ? [{ label: "Download without my logo", run: without }] : [])],
+  });
+  const refused = (e) => { if (e.status === 403) { if (e.data && e.data.needs === "logoAds") logoUpsell(); else upsell(); return true; } if (e.status === 402) { limit(e); return true; } return false; };
   try {
-    const g = await acct.api("/export/check", { kind });
+    const g = await acct.api("/export/check", body);
     return {
       watermark: !!g.watermark, maxPx: g.maxPx || null,
-      count: async () => { try { await acct.api("/export", { kind }); return true; } catch (e) { if (refused(e)) return false; throw e; } },
+      count: async () => { try { await acct.api("/export", body); return true; } catch (e) { if (refused(e)) return false; throw e; } },
     };
   } catch (e) {
     if (e.status === 401 || e.status === 404) { acct.signout(); acct.openAuth({ message, next }); return null; }
@@ -1579,9 +1635,10 @@ async function download(opts = {}) {
   const tried = [];
   try {
     await areaPlaced();                           // a ZIP code still being placed: its town first
-    const gate = await planGate(() => download(opts), "Sign in to download your video. Video downloads come with Pro and Business.");
+    const gate = await planGate(() => download(opts), "Sign in to download your video. Video downloads come with Pro and Business.", "video",
+      { logo: logoGoesOut(opts.noLogo), without: () => download({ ...opts, noLogo: true }) });
     if (!gate) return;
-    const st = settle({ ...state.style });
+    const st = settle({ ...state.style }); if (opts.noLogo) st.no_logo = true;
     await readyToDraw(st); if (!await preflightGate(st)) { note("Not saved: the ad is waiting for its fix."); return; }   // every look, full or not, is checked before it goes out
     const made = await makeVideo(st, { how, withSound, prog, note, tried, watermark: gate.watermark });
     ad = made.ad;
@@ -1643,7 +1700,7 @@ async function download(opts = {}) {
    photo that comes with every MP4 (makePhoto: the video's best moment, 1440 on
    its short side, a JPG). A photo is one of the plan's downloads on
    every plan, as the studio's are: Free's at 1080 with the watermark. */
-async function downloadJpg() {
+async function downloadJpg(opts = {}) {
   landTyping();                                     // what goes out is what the boxes say at the press
   if (!numberReady()) return;
   const btn = $("download-jpg"); if (btn.disabled) return; btn.disabled = true;
@@ -1653,9 +1710,10 @@ async function downloadJpg() {
   const prog = (p, label) => { $("bar").style.width = Math.round(p * 100) + "%"; $("progress-label").textContent = label; };
   try {
     await areaPlaced();                           // a ZIP code still being placed: its town first
-    const gate = await planGate(() => downloadJpg(), "Sign in to download your ad as a photo. Free accounts get 3 downloads a week.", "photo");
+    const gate = await planGate(() => downloadJpg(opts), "Sign in to download your ad as a photo. Free accounts get 3 downloads a week.", "photo",
+      { logo: logoGoesOut(opts.noLogo), without: () => downloadJpg({ ...opts, noLogo: true }) });
     if (!gate) return;
-    const st = settle({ ...state.style });
+    const st = settle({ ...state.style }); if (opts.noLogo) st.no_logo = true;
     await readyToDraw(st);
     if (!await preflightGate(st)) { note("Not saved: the ad is waiting for its fix."); return; }
     const [W0, H0] = ASPECTS[st.aspect] || ASPECTS["1:1"];
@@ -1689,6 +1747,8 @@ function lookMeta(st) {
   const S = st.full ? subjectOf(st) : null;
   const meta = { title: String(st.headline || "WE BUY PHONES").slice(0, 80), category: S ? S.cat : "phones", template: "motion-" + st.seed, texts,
     products: S ? [] : (st.phones || []).map(String).filter(id => /^[a-z0-9][a-z0-9-]{0,79}$/.test(id)), source: "motion", hold: "" };
+  // the music's credit (CC BY) rides with the ad to the listings site, which posts the caption
+  if (musicCredit(st)) { const head = texts.find(x => x.role === "headline") || texts[0]; meta.caption = ((head ? head.text : meta.title) + "\n" + musicCredit(st)).slice(0, 500); }
   // the listing Quick ad wrote for this ad, as its boxes say it (hand edits and the price included), for the
   // listings site's review to start from (netlify/lib/adlibrary.mjs: listing); never another ad's
   if (quick.st && adKey(quick.st) === adKey(st) && $("qa-title") && $("qa-title").value.trim()) {
@@ -1711,12 +1771,13 @@ async function saveLook(stRaw, btn) {
   $("progress").hidden = false; $("export-note").textContent = "";
   const note = t => { $("export-note").textContent = t; };
   const prog = (p, label) => { $("bar").style.width = Math.round(p * 100) + "%"; $("progress-label").textContent = label; };
-  const st = stRaw.full ? stRaw : settle({ ...stRaw });
+  const st = stRaw.full ? stRaw : settle({ ...stRaw }); if (stRaw.no_logo) st.no_logo = true;
   await readyToDraw(st); if (!await preflightGate(st)) { if (b) b.disabled = false; $("progress").hidden = true; return null; }
   let item = null;
   try {
     // a save is one of the plan's downloads, made at the plan's size and marks (planGate)
-    const gate = await planGate(() => saveLook(stRaw, btn), "Sign in to save video ads to your library. Video ads come with Pro and Business.");
+    const gate = await planGate(() => saveLook(stRaw, btn), "Sign in to save video ads to your library. Video ads come with Pro and Business.", "video",
+      { logo: logoWanted(st), without: () => saveLook({ ...stRaw, no_logo: true }, btn) });
     if (!gate) return null;
     const made = await makeVideo(st, { prog, note, watermark: gate.watermark });
     const name = `${fileStem(st)}-${st.aspect.replace(":", "x")}-${st.seed}.${made.out.ext}`;
@@ -2014,6 +2075,9 @@ function writeListing(st, force = false, only = "") {
     L = listingFor(st, indexById(), { angle: quick.angle, tone: quick.tone, titleVariant: quick.tv, bodyVariant: quick.bv, history: recent(), key: adKey(st),
       biz: quick.biz, area: areaOf(st), avoid: only === "title" ? { title: [$("qa-title").value, quick.listing && quick.listing.title] } : only === "body" ? { body: [$("qa-body").value, quick.listing && quick.listing.description] } : {} });
   } catch (e) { console.warn("The listing could not be written:", e); return; }
+  // a CC BY recording is credited at the foot of the description too (the video carries it on its last frames)
+  const credit = musicCredit(st);
+  if (credit && !L.description.includes(credit)) L = { ...L, description: (L.description + "\n\n" + credit + ".").slice(0, BODY_MAX) };
   quick.listing = L;
   if (only !== "body") { $("qa-title").value = L.title; quick.edited.title = false; }
   if (only !== "title") { $("qa-body").value = L.description; quick.edited.body = false; }
@@ -2385,8 +2449,8 @@ async function openFeedView() {
   // its own try: the Quick ad panel failing must not clear the saved look as the catch above does
   try { buildQuick(); } catch (e) { console.error("Quick ad could not be set up:", e); const q = $("quick"); if (q) q.hidden = true; }
   try { buildTool(); } catch (e) { console.error("The editor's steps could not be set up:", e); $("main").dataset.view = "edit"; }
-  syncMarks(); syncListingGate();
-  if (window.pgfxAccount) window.pgfxAccount.onChange(() => { syncMarks(); syncListingGate(); });
+  syncMarks(); syncListingGate(); syncLogoPlan();
+  if (window.pgfxAccount) window.pgfxAccount.onChange(() => { syncMarks(); syncListingGate(); syncLogoPlan(); });
   await start();
 })();
 
@@ -2446,3 +2510,7 @@ async function start() {
   // preview first plays would stall it, and a visit starts at the top
   whenNear($("looks"), () => { if (state.galleryOn) return; state.galleryOn = true; renderGallery(true).catch(e => console.warn("Gallery:", e)); });
 }
+
+/* the account's own city photographs (own-places.js, 2026-12-05): the full ads drawn from here stand on
+   them where the ad names an area, as they do in the studio */
+startOwnPlaces();

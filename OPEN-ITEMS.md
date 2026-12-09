@@ -5003,6 +5003,61 @@ Open, next steps:
 - `full_ad_studio_check` still fails its one case on `main` ("earbuds landscape: Something on the ad runs to the
   edge", §BY 5); this branch's change is inert without a logo kit, which that check never sets.
 
+## CE. 2026-11-24 — card ads on painted grounds; the landmark photographs (DESIGN-LAW 177)
+
+(claude/card-ads-painted-grounds, stacked on claude/full-ad-looks-layout.)
+
+Done: see DESIGN-LAW 177. The 27 library ads whose ground moved were drawn again: 22 card ads that stood on a
+photograph (20 on Los Angeles place photographs, 4 of them the Griffith Observatory's `-12` and `-13`; 2 on rule 170's
+painted slab displays) and 5 whose lean moved within its kind. No other library ad moved. All 82 card library renders
+were then drawn again in a scratch folder and compared pixel by pixel: 6 more (`r-stepsFlow-du07-15`, `-du07-30`,
+`-gl04-30`, `-jw03-20`, `-jw10-31`, `r-bubblePop-io06-35`, painted grounds all) were still the 2026-11-23 renders with the
+card words rule 171 retired (SLABS AND SEALED WAX, SAME DAY), and were drawn again too. Every card render now matches
+the engine's draw, none on a photograph.
+
+Open:
+1. **Place photographs about one named landmark: the owner's call.** The rule so far: no trademarked landmark where the
+   photograph is about the building. All 101 `assets/bg-free/geo-*` place photographs (the 20 metros) were read by eye on
+   2026-11-24; none was removed. Card ads no longer draw them; every other line still does.
+   - *About one named building or monument* (the stronger case):
+     - Los Angeles: 7 of its 16 are the Griffith Observatory: `-3` (the facade, its name), `-4` (the building and its
+       lawn), `-5` (the Astronomers Monument on the lawn: a sculpture), `-11` (the observatory before downtown), `-12`
+       (close up, its name in metal letters: the ground `r-voltStack-ca07-15` stood on), `-13` (its TO TELESCOPE sign),
+       `-15` (its front, a crowd). `-1` is the skyline from its terrace, a few visitors from behind in the frame.
+     - Washington: all 6 are monuments: `-4`, `-5`, `-6` the US Capitol; `-7`, `-8` the Lincoln Memorial; `-2` the
+       Washington Monument over the Reflecting Pool with the WWII Memorial.
+     - Denver `-7`, Union Station under its neon UNION STATION / TRAVEL BY TRAIN sign.
+     - Detroit `-4`, the Renaissance Center (General Motors' headquarters).
+     - San Diego `-5`, the Salk Institute.
+     - San Francisco `-8`, the Painted Ladies (private houses).
+     - Tampa `-7`, the Tampa Convention Center with the Gasparilla pirate ship.
+     - Miami `-10` (the Miami Beach Federal Building) and Orlando `-7` (The Vue at Lake Eola): one tower each, neither
+       famous.
+   - *A named structure, or a trademarked building leading the view*:
+     - Seattle `-11`, `-13`: the Space Needle at the centre of the skyline.
+     - San Francisco `-1` (the Transamerica Pyramid at the edge) and `-4` (Coit Tower on Telegraph Hill).
+     - Bridges: Boston `-1`, `-2`, `-3`, `-9`, `-10` (the Zakim: 5 of Boston's 7), Minneapolis `-4`, `-5` (the Stone Arch:
+       both of its 2), New York `-10`, `-11` (the Brooklyn Bridge), Philadelphia `-11` (the Ben Franklin).
+     - Los Angeles `-19`, Santa Monica Pier from the air with its amusement park (rule 161 keeps theme parks out).
+     - Atlanta `-10`, the skyline over the Georgia Dome, demolished in 2017.
+   If the first group goes, Washington has no place photograph left (its ads draw their line's pool, as outside a metro)
+   and Los Angeles has 9. The way out is a `never` tag in `spec/ground-tags.json` (the pools pass over it) or dropping
+   the file from `places`; more CC0 skylines can replace them, fetched and read by eye as before (downloads need the
+   owner's go-ahead).
+2. **The painted slab displays** (`pokemon-slabs-display-1`, `-2`, rule 170) no longer stand behind a full ad: drawn
+   through a photograph's path they read as a photograph of a shop. If the owner wants them back, they come back as a
+   painted ground of their own (a family ground), not as a photograph. The 66 old designs laid out over them keep them.
+3. **A shop's own card photographs** (§CA 1, option a): when a shop uploads its own, a card ad may stand on them. That is
+   a path of its own, decided then; `paintedLine` is where it would open.
+4. **The rebuilt renders' stamp misses the line's own words.** `scripts/_rebuilt.mjs` stamps a render with its recipe's
+   seed, line, words and pictures, not the line's headlines and models in `motion/subjects.json` nor the engine, so the
+   six above kept rule 171's retired words through `--stale`. Other lines' renders may be stale the same way; the
+   comparison above (a scratch script) has only been run on the card lines.
+5. **A redraw can depend on the ad drawn before it.** `render_rebuilt_ads.mjs` draws every recipe in one Easy Mode page,
+   and something carried from one recipe to the next can change the face: `r-neonNight-du08-16` comes out in one face
+   drawn first or by `--ids` and in another after some other recipes (its ground the same). A full redraw and an `--ids`
+   redraw can disagree.
+
 ## CF. 2026-11-25 — the maker's toolbar trimmed to three (DESIGN-LAW 178)
 
 (claude/video-music-sfx-audit-3691d1.) The owner: "Why does the top bar have so many
@@ -5207,10 +5262,114 @@ Open:
   background; not on a real phone or in print. A printed proof of White and Linen would show whether the
   textures read on 16 pt stock.
 
+## CM. 2026-12-05 — city photos people know, and the customer's own gallery (DESIGN-LAW 189)
+
+The owner: "these arial shots are looking hard to recognize / landmarks people know or famous photos relevant per
+city.. and we can do the downloading when the person signs up and if anything they can approve a gallery of
+local city / surrounding imagery".
+
+Done (`claude/stoic-hawking-7rl2mv`):
+- **The aerials are gone** from the metros' pools (`spec/full-grounds.json` places): eleven rooftop grids from a
+  plane that no one could place.
+- **The landmarks each metro is known for** (`netlify/lib/landmarks.mjs`, fifty metros) and **one finder**
+  (`netlify/lib/placephotos.mjs`) that searches Commons for them, then the town's own name, then what is within
+  10 km: public domain and CC0 only, no trademark or personality restrictions, no people, signs, disasters,
+  night shots or aerials, at least 1600 × 1000.
+- **The library refilled** by that finder (`scripts/fetch_landmarks.mjs` → contact sheets read by eye →
+  `scripts/import_free_photos.mjs`): 172 candidates read by eye, 66 kept, 59 of them in the places after the
+  dim ones were measured out (7 kept on file, out of the pools). Every metro now has 5 to 10: the Griffith
+  Observatory, Venice Beach and City Hall; the Painted Ladies and Coit Tower; the Zakim and Longfellow bridges;
+  the Capitol and the Arlington Memorial Bridge; the Sunshine Skyway; the Stone Arch Bridge; Mount Rainier. A
+  second run counts only the ones not turned down (`<staging>/rejected.json`).
+- **The finder learned from the sheets** (rule 189's last point): a page's own coordinates must be in the
+  metro (the "Vizcaya" search had found Spain); signs, neon, plaques, building surveys, archive plans, library
+  scans, government press photos and wreckage are refused; a picture of only water or sky is scored down.
+- **The customer's own** (`netlify/lib/places.mjs`, `/api/place-photos`): at sign-up, when the area is set or
+  moved, and from the area box's "City photos" button, a gallery of the town's and metro's photographs opens
+  (`place-gallery.js`), the best twelve ticked; too-dark ones can't be ticked. What they keep (40 at most) is
+  checked again on Commons, copied to the site once (so a canvas is never tainted and Commons is asked once),
+  and drawn behind their full ads in place of the library's (`motion/own-places.js`, `fullad.js setOwnPlaces`),
+  while the brand's area is within 60 miles of where they were kept.
+- Checks: `scripts/place_photos_check.mjs` (new, offline: 47), `build_full_grounds.mjs --check`,
+  `full_ad_check`, `full_colour_check` pass. `full_type_check` reports `motion/full-voices.js` measured
+  differently in this container (fonts; nothing here touches type) and `video_photo_check` needs
+  `puppeteer-core`, which is not installed here. Seen in Chromium: sign-up → gallery → save →
+  the ad's ground; a move LA → Seattle → LA.
+
+Open:
+- **Thin towns.** A small town with few free photographs on Commons gets its metro's landmarks and little of
+  its own; outside the fifty metros, only the town's name and what is nearby. The search is kept 30 days.
+- **Commons' rate limits.** The search runs on the server at sign-up (six at a time, one retry); a busy Commons
+  gives fewer photos, and that thin answer is not kept, so the next open tries again.
+- **The owner's eye** on the library's picks (contact sheets were read here; a few skylines are at dusk) and on
+  the landmark lists by metro.
+- **Thin on Commons**: Miami gained none (its free photographs of South Beach are the sea, of Ocean Drive a
+  hotel's neon), Seattle and Orlando one each, New York and Phoenix two; their older skylines stand. Some
+  cities' best landmarks are only under licences that ask for credit (CC BY), which an ad cannot give.
+- **Seattle's older places** include the Space Needle on its skyline (from before this work); the never-list
+  refuses a photograph *about* it. The owner's call whether a skyline it stands in may stay.
+- **People not named in a title** still reach the customer's gallery (a crowd on Hole-in-the-Rock, a surfer):
+  the customer can untick them; a check on the picture itself would catch them first.
+- **The moving clip** `clip_city_aerial` still uses an LA aerial.
+- **Other surfaces** (the classic templates, the logo kit) do not use the customer's own photos yet; only the
+  full ad and the video maker.
+- Not on `main`: on the branch, for the owner to look at before it ships.
+
+## CN. 2026-12-05 — a town's photos shared by its shops; relevant grounds only; two more stacks (DESIGN-LAW 189 continued, 190)
+
+The owner: "please work on latest ad style", "add more varieties as well", "and make sure background images are
+relevant"; then "location images get searched when someone enters and an approval page of photos (as many
+relevant as possible) comes up and then populates into our library so it doesn't have to be done again in the
+future or someone from the same area would get the same selections as the last person and they can pick which
+ones they like? (location based backgrounds only)", "the category based background patterns etc.. all remain".
+
+Built on the city-photos branch (`claude/stoic-hawking-7rl2mv`, rule 189, pushed the same morning), merged in whole.
+
+Done (`claude/latest-ad-style-808147`):
+- **The town's library** (`netlify/lib/places.mjs`): searched once per town and state, kept for good, the same
+  photographs for every shop there, what shops kept first and ticked; Show more searches deeper once (the
+  metro's every landmark, the area line's towns, a wider geosearch) and adds to it. `place-gallery.js` shows it;
+  `scripts/place_photos_check.mjs` 60 offline checks.
+- **Relevant grounds** (`motion/fullad.js groundFor`, `spec/full-grounds.json`, `spec/ground-tags.json`): the
+  Golden Gate and Lake Tahoe wallpapers out of every pool, place photographs only for their place, scenes only
+  for the lines they suit (recipes included), thin pools drawn from less often. 698 of 14,400 sampled draws
+  stood on another place before; none after.
+- **Two more stack orders**: poster and masthead (`FULL_LAYOUT.full_order`, `ORDER_ADDED`); `scripts/full_order_sheet.mjs`
+  draws every line in every order and holds each to `fullBlockers` and the pre-flight.
+
+Open:
+1. **Photographs for the lines left on painted grounds.** With the wallpapers gone, phones, tablets, watches and
+   cameras have no photograph of their own world when the ad names no area (a city's stand in where it does).
+   Free-licence ones (a phone counter, a repair bench, a desk with a phone on it, a camera bag) can be fetched with
+   `scripts/fetch_free_photos.mjs` and read by eye, as the place ones were: a download for the owner to approve
+   (count and size first). The shop's own photographs are better still.
+2. **The library's stills.** The recipes that stood on a wallpaper (about a hundred, mostly cars) and the seeds
+   that now draw a poster or masthead are drawn differently: `build_recipe_stills.mjs` and the library renders
+   want a redraw before this goes live (any engine change dates the landing's 665 stills).
+3. **The town's library is not yet visible to the owner.** It lives in the `pgfx-place-photos` store under
+   `area:<state>:<town>`; a page that lists each town's photographs and how many shops kept each, with a way to
+   strike one for everyone, is not built.
+4. **Two shops in one town may now post on the same photograph.** That is what was asked (the same selections);
+   if it reads as a copy between rivals, the ticks could lead with the most kept and leave the rest for each shop.
+5. Checked offline and in Chromium with a stand-in account; the Commons search itself was not run from the
+   function here (no deploy). The first real town searched after this goes live is the test of the scores.
+
 ## CP. 2026-12-05 — screens, Apple's wallpapers and the newest goods (DESIGN-LAW 192)
 
-Rule 192 and §CP: 189 to 191 and §CM to §CO are taken on other branches; renumber at the merge.
+Rule 192 and §CP stand after the merge of main at cb4a15aee (2026-12-09): main's are 189, 190, 193, 194 and §CM,
+§CN, §CQ, §CS to §CW.
 
+- **The landing's stills and iPhones LA's library ads are a merge behind** (2026-12-09, main merged at cb4a15aee):
+  this branch moves the engine's stamp (motion/fullad.js, full-ad-studio.js, subjects.json, recipes.json), so
+  `build_recipe_stills.mjs --check` and `library_api_check.mjs` fail until both are drawn again. They were not
+  drawn here: main's 665 stills and 366 library ads were last drawn in a cloud session (Linux), where lettering
+  sets a little wider or tighter than on this Mac, so a redraw here changed every one of them (4 to 30% of a
+  still's pixels, the same layout, picture and words) and would re-date all 366 of the partner's ads. Of the
+  stills only 23 draw differently because of this merge: the five Switch offer cards (the new Switch 2
+  photograph joins their turn), `r-glassCard-gl04-30` and three car offer cards (main's own car photographs,
+  which main's recipes.json had not yet taken up), and the fourteen offer cards of the foldable and camera
+  lines (their pools are wider). The other 642 need only the new stamp. To be drawn where main's were, or here
+  with the lettering change accepted: the owner's call.
 - **The newest devices are on Commons under CC BY / BY-SA only**: the iPad mini (A20 Pro), the PROLED and M6
   MacBook Pros, the iPhone 18 Pro and Pro Max, the Galaxy S26 Ultra, Fold8 and Flip8 (302 such photos listed
   in the fetch's `credit-needed.json`, not downloaded). An ad would owe each a credit, and BY-SA asks for the
@@ -5238,3 +5397,436 @@ Rule 192 and §CP: 189 to 191 and §CM to §CO are taken on other branches; renu
 - **The first ad is the same for every visitor** (seed 1, then +1 per New look): not changed here.
 - **Not verified**: the "On the screen" row in Easy Mode's classic cards was checked in code, not clicked
   through; the full ad's row was, on MacBooks and iPhones, at 1280 wide only.
+
+## CQ. 2026-12-05 — the logo on the ads and the videos, for Business (DESIGN-LAW 193)
+
+(CQ because §CM to §CP were taken on other branches when this landed.)
+
+The owner: "logo implementation into buying ads and videos as a feature for the top plan", with the colours "solid
+or gradient", "to match the color kit from the theme you choose", "check box use original colors", or "smart
+colors and shows 2-3 colors from your kit to show what matches".
+
+Done:
+- **`logo/onad.js`**: the badge, the three colourings, solid or gradient, the form, shared by Easy Mode's full ad
+  and the video maker (which wore no logo before: §CC "next steps").
+- **Business only**: `plans.mjs logoAds`, the breakdown's row and Business's bullet; `/export/check` and `/export`
+  refuse `logo: true` below Business (403 `logoAds`); both pages offer Business or the ad without the logo.
+- Checks: `logo_check.mjs` 153 passed (browser included), `build_pricing --check`, `plan_economics`.
+
+Open, the owner's call:
+- **Pro loses the badge on its downloads.** From 2026-11-24 any plan's full-ad download wore the logo; now only
+  Business's does. Pro keeps the logo files and the brand kit. If Pro should keep it, `logoAds: true` on Pro.
+- **The default colouring** is Smart match. The ad's colours were the only colouring before.
+
+Open, next steps:
+- **The classic photo templates** (Easy Mode's cards and the Advanced editor) still wear no logo. The editor could
+  take it as a layer, as it takes the QR code (`addQrLayer`), gated the same way; Easy Mode's cards would need a
+  place on each layout that the pre-flight measures.
+- **The video maker's gallery** draws a look's logo only once its badge has been drawn for that look's colours;
+  the look opened always waits for it.
+- The plan check is the page's word that its file wears the logo (as `kind: "video"` is): a visitor who edits the
+  page's code can leave it out. The previews are drawn in the browser, as every ad is.
+- Seen in Chromium at 1024 (Easy Mode and the video maker, demo mode); not on a phone, and not against the live
+  function.
+
+## CS. 2026-12-05 — colour that travels, and seventeen famous styles held for the owner's pick (DESIGN-LAW 194)
+
+The owner: "learn more color theory, good color matches, good contrasts.. good rainbows? irredescent? multi
+gradients", "more styles.. like cartoon lettering/theme ... pop styling... minimal...", "these are designer
+styled", "avant garde.. neo expressionist.. what else? comic styles the 80s dot patterns? what other famous
+styles could we apply to our themes..", "recognizable".
+
+Done (`claude/color-theory-gradients-112f14`):
+- **`motion/colour-science.js`**: OKLCH ramps by the clean route, rainbows with equal bands, thin-film
+  iridescence, APCA, `holdFor`, `shadeShift`, harmony schemes, fourteen named gradients. docs/COLOR-THEORY.md.
+- **Seventeen movement looks** (`motion/movement-themes.js`), their grounds (`movement-grounds.js`) and
+  letterings (`movement-lettering.js`); the catalogue and what is left for later in docs/STYLE-MOVEMENTS.md.
+- **Held for the owner's pick**: the "Style Movements" artifact, https://claude.ai/artifact/2gk9LdsyfJMNoACecie7cS
+  (collection `picks`). Nothing is in a shuffle; main's option lists are unchanged.
+- `scripts/movement_looks_sheet.mjs`: every look as a full ad through the pre-flight (32 of 32), plus the colour study.
+- **Each look's own chips, sticker and badges** (the owner, of the zine's glossy pink chips: "these are cool but
+  gradient is out of place?"): a look's `full` art direction and its palettes' `hot` replace the full ad's seeded
+  fills and shapes; redrawn, 32 of 32 pass again.
+- **Audit, 2026-12-06** (DESIGN-LAW 194, last paragraph): an independent review; its findings fixed; the sheet now
+  draws each look through the real own-look path.
+
+Open:
+1. **The owner's picks.** Read `picks` (ArtifactData list); put each Keep into `MOVEMENT_REVIEW.approved`. Then an
+   approved look joins `VIBES` and `OPTIONS.background`, which moves Any-look seeds (rule 154): redraw the
+   library renders and landing stills after, and run `full_ad_check`, `quick_ad_check`, `buylist_check`,
+   `look_preflight_check`, `ground_light_audit`. A Maybe gets its note's change and a new render on the page.
+2. **What approval does at once.** The maker's full ad draws `look: "mix"` (motion/app.js), so about 35% of its
+   seeded full ads (`VIDEO_SHARE`) wear a video look drawn from `OPTIONS.vibe`: an approved look joins those
+   straight away, its art direction (`full`) applied. Easy Mode's own seeded full ad does not wear video looks.
+   Decide with the owner whether the new letterings join `spec/full-styles.json` (any new row moves every
+   seed's draw). The maker's lettering list is built from `OPTIONS.text_fx`, so an approved look's lettering
+   shows there as no choice until it is listed (appending to `OPTIONS.text_fx` moves Any-look seeds: rule 154).
+   In the maker's own shuffle (all seventeen approved in a test, 40 seeds each), 364 of 680 draws keep the look's
+   lettering; the dark-ink looks (Memphis, Bauhaus, De Stijl, neo-expressionist, risograph) take a plate under
+   their headline by the engine's dark-type rule (harmonise `onPlate`), as every theme does. The keyline
+   letterings (comic, cartoon, brutal, ransom) count as plates there.
+3. **Lettering in motion.** The per-letter entrances draw each glyph alone, so the cartoon bounce and the
+   scrawl's tilt are the same for every letter while it animates in; it settles right on the still.
+4. **The engine stamp moved** (scripts/engine_stamp.mjs hashes motion/*.js), so the still builders' `--check`
+   reports the landing stills stale (665 recipe stills, 139 library looks), though nothing a seed draws has
+   changed (600 styles hash equal to main's). Main's own were already stale before this merged: drawn
+   2026-11-25 (engine `00daa8c2c6c3`), main's engine since `aa79a604a751`. A redraw (`build_recipe_stills.mjs`,
+   `build_library_looks.mjs`, one page) is its own task, not done with this push.
+   **Done 2026-12-07** with the backgrounds audit (§CT): 665 recipe stills, 280 library looks and the 366 partner
+   renders drawn on the merged engine; both `--check`s pass.
+5. **Later styles** (docs/STYLE-MOVEMENTS.md): mid-century atomic, cut-paper, Ukiyo-e print, Art Nouveau.
+6. **The house's other gradients.** The pair_* grounds already paint every pixel in OKLCH; the theme `holo`
+   ground (five fixed stops), the engine's `mesh`, the plates' `fillGradient` and the `gradient`, `foil`,
+   `chrome` and `gold` letterings still let the canvas blend in sRGB. Moving them onto `ramp` changes how
+   every such ad draws, so it waits for the owner's word with before-and-after sheets.
+
+## CT. 2026-12-06 — the backgrounds audit: every ground free to use and of the ad's own place (DESIGN-LAW 190, continued)
+
+The owner: "backgrounds audit", then "proper background fix into all designs.. my auto post iphones LA linked to
+webuy ad is posting bad background posts still today and we need to fix this".
+
+How the auto-post gets its pictures: iPhones LA's "BUYBACK.AD studio feed" lane (its `app/buyback_ad_feed.py`)
+reads this studio's library link (`/api/ads/feed/fd_…`) every ten minutes and posts each approved ad at its daily
+slot, seven days from its save (`netlify/lib/adlibrary.mjs`). The pictures are the JPEGs as saved, drawn by the
+site at the time. The site's engine still drew the old grounds: rules 177 and 190 had never reached main, and a
+Long Beach ad drew from main's sixteen Los Angeles photographs, rooftop grids from a plane and sign close-ups among
+them (rule 190 continued says which).
+
+Done (`claude/backgrounds-audit-246ac2`):
+- Merged `claude/latest-ad-style-808147` (189, 190, §CM, §CN) and `claude/card-ads-painted-grounds` (177, §CE);
+  cherry-picked the Los Angeles aerial clip's by-hand rule from `claude/stoic-hawking-7rl2mv`.
+- `scripts/ground_census.mjs`: what every line (30 seeds, seven areas) and every recipe stands on, held to the
+  rules; `--gate`. Main: 888 of 10,094 draws broke one (32 photographs). Now: none (48 photographs drawn).
+- Free licence enforced in `build_full_grounds.mjs` (licence from ATTRIBUTION.json; `--check` fails a credited or
+  retired photograph in a pool or place); a place photograph only for its own place; six weak city photographs
+  retired; the designer layouts on free photographs of their goods, shades solved again.
+- The recipes carry only grounds the engine draws (`build_recipes.mjs`, `_ground_licence.mjs`); a partner render
+  is stamped with its recipe's ground (`_rebuilt.mjs`).
+- Redrawn: the partner library's 366 rebuilt ads, the landing's 665 recipe stills. The hero wall is unchanged
+  (its photograph tiles stand on kept Los Angeles landmarks).
+- Checked: `ground_census --gate` (0 of 10,094), `full_ad_check` all parts, `library_api_check`,
+  `clip_grounds_check`, `place_photos_check` (61), `build_full_grounds --check`, `build_recipes --check`,
+  `build_recipe_stills --check`, `tests-iphonesla-link` (68).
+
+Open:
+1. **The ads already saved in the library.** Each keeps the picture it was saved with, and the feed offers it for
+   seven days from the save. The library could not be read from here (the master library asks for the owner's
+   sign-in; iPhones LA's admin API was not called). The owner, signed in at `master-library.html`, can remove any
+   saved ad on an old ground (Golden Gate, Lake Tahoe, a coast road, a credited photograph); iPhones LA's Ad
+   Generator (`/ads`, the BUYBACK.AD panel) can pause one already approved. The twelve December WE BUY ads
+   scheduled by `~/.config/iphonesla/webuy-december/schedule_later.py` (ids 151 to 167, first posts from 12-10) are
+   worth a look there for the same reason.
+2. **Go-live.** The owner: "Yes, go live" (2026-12-07). Pushed to main as one fast-forward with main's style
+   movements and pull request 36's branch (the latest ad style) inside it. Ads saved before the deploy keep their
+   grounds (item 1).
+3. **Photographs for the lines left on painted grounds** (§CN 1): phones, tablets, watches and cameras have no
+   photograph of their own world when the ad names no area. Free-licence ones read by eye, or the shop's own, are
+   a download for the owner to approve first.
+4. **Los Angeles holds six photographs, three of them Griffith Observatory** (§CE lists the observatory for the
+   owner). Long Beach's own (the Queen Mary, the shoreline) come through the town gallery (rule 189) once a shop
+   there keeps them.
+5. **The census does not see** a photograph a visitor uploads or keeps from their town's gallery (theirs by
+   choice), or the retired templates (`?noretire=1`).
+
+## CU. 2026-12-07: a town's own landmarks, drawn in their own colours (the owner: "Long Beach specific", "bright vibrant and natural")
+
+Done: `assets/landmarks/` holds 24 CC0 or public-domain photographs for 16 towns (`ATTRIBUTION.json`, read by
+`scripts/_ground_licence.mjs`), listed per town in `spec/full-grounds.json` `towns`. `fullad.js townOf(area)`
+draws an ad's town's landmarks after the account's own photographs and before the metro's, graded at `TOWN_SCRIM`
+(.1) and never tinted toward the pair. The owner called eleven more Los Angeles grounds confusing; they are
+retired in `ground-tags.json` beside §CT's one.
+
+Open:
+1. **No free photograph exists** of LBX, Belmont Shore, the Long Beach sign or Shoreline Village: the shop's own
+   phone photographs are the fix.
+2. **28 towns the studio serves have no landmark yet**; they fall back to their metro as before.
+3. **AI skies and times of day** (FAL) are not built: they need the FAL key on the machine that makes them.
+4. **The landing's and library's stills were not redrawn** here: `landing_check` and `ad_library_check` import
+   playwright as ESM and could not run on the machine that made this change. A still whose area names one of the
+   16 towns shows its metro's ground until they are redrawn.
+
+## CV. 2026-12-08 — the whole suite run in a cloud session; what a reviewer would hit, fixed
+
+(CV because §CU was taken on `main` the same day.) The owner: "make product more full and
+finished", "test and audit ALL features", "in case someone was judging our product".
+
+Done (`claude/awesome-knuth-l9hitv`):
+- **The editor no longer depends on cdnjs.** fabric 5.3.1, qrcode-generator 1.4.4 and JSZip 3.10.1 are in
+  `vendor/` under versioned names (cached for good, as the video encoder is); the QR loaders keep the CDNs as
+  fallbacks. An ad blocker, an office network or a cdnjs outage had left a visitor with a studio that could not
+  draw; it also failed every browser check in a cloud session. The privacy page says where each comes from.
+- **The brand kit prints only what the customer gave** (§CL "the other kit files still print samples"): no
+  "(555) 555-0123", "123 Main St" or "MON-SAT 10AM-7PM" in a paid file. A line that asks for one contact takes
+  another the customer gave, and is left off when there is none. `scripts/kit_details_check.mjs` (2150 passed;
+  the old code fails 241).
+- **A picture that does not arrive is never shown broken, on every page** (§BY 2): `picture-guard.js` in the head
+  of the studio, the video maker, the card maker, the logo maker, the Look Book, the library and the approvals
+  page. `scripts/picture_guard_check.mjs` (24 passed).
+- **Change password while signed in** (§CJ 3): both account menus, the current password first, every other
+  device signed out, `/api/auth/password`, ten tries an hour for an account. A Google- or Apple-only account is
+  sent to Forgot password?. `scripts/password_change_check.mjs` (25 passed).
+- **`business_card_check`'s "on a Mac" steps** name a Mac's user agent, so they pass off the Mac (14 fewer
+  failures; the page is unchanged).
+- **The Look Book's Image ads tab said 0** on the live site: every library card it read was retired for its
+  rebuilt ad (rule 147). It lists the 665 rebuilt ads now, each opening in Easy Mode; its title is the page's h1.
+- **↻ Another headline / Another hook** could hand back the line already there; it draws again until it changes.
+- **The music** (owner: "audit music and add better types", "music theory", "and variations";
+  `docs/MUSIC-THEORY.md`). Before, every groove drew its chords from five shared families (eleven grooves played
+  the same four minor loops), in seven chord qualities, with the bass on the root. Now:
+  - each groove has its genre's own progressions besides the family's (215 loops; drill's Phrygian bII, gospel's
+    6-2-5-1 and walking bass, Pachelbel, the twelve-bar blues, the bossa tritone substitute, and so on), written
+    as Roman numerals and read by `roman()`;
+  - 22 chord qualities (sus, add9, 6, 6/9, 9, 13, 7b9, m11, dim, dim7, half-diminished, aug), inversions in the
+    bass, an approach note into each change;
+  - half the looks play a verse and a lift (two loops in one mode); the six scored beds have 5 to 7 loops each;
+  - two new grooves, offered by hand: **Afrobeats** and **Corridos (regional Mexican)**.
+  The key, tempo, instrument and every other draw stay where the seed put them (the loop has its own stream). A
+  saved look can play a different chord loop: that is the variation asked for. `scripts/music_theory_check.mjs`
+  (27,248 passed, including every groove rendered on three seeds); `motion_music_check` all clear;
+  `motion_sound_check` passes, except one console error from a host the container cannot reach.
+  **owner, by ear:** the new loops and the two new grooves; whether corridos joins the Spanish-speaking families'
+  music, and Afrobeats others' (rule 154 moves those audiences' draws); whether the retired `afrobeat` alias
+  should now play Afrobeats.
+- **Kevin MacLeod's modern pieces** (owner: "new modern unlicensed music", "trendy music", "kevin macleod",
+  "all the good stuff"). FreePD, his public-domain site, has closed; his incompetech.com pieces are CC BY 4.0, free
+  in an ad on condition it credits him. 19 added as real recordings (house, EDM, funk, disco, chill hip-hop, lo-fi,
+  R&B, upbeat, world, trailer: `km_*`, `scripts/build_motion_tracks.py --add-ccby`), each with a credit line the
+  video draws in its bottom-right corner for its last 3 seconds and the listing and the saved ad's caption end
+  with ("incompetech", no ".com": the marketplaces refuse a web address). Offered by hand; a shuffle plays one in
+  about one look in ten (a stand-in for the retired jazz, so no other draw moves). `scripts/music_credit_check.mjs`
+  (109 passed); `motion_music_check` all clear (trailer bed 211 of 1000, hooks 207). **owner, by ear:** the 19.
+- **iPhones LA gets the ads** (owner: "make sure iphones LA gets the new ads", "communicate for the auto ad
+  posts"): iPLA's server refused the live studio on webuy.ad (CORS 400) and its library link; fixed on iPLA's
+  branch `claude/webuy-ad-feed`, with the feed read `?due=1`, merged and deployed on 2026-12-09 (iPLA c9abbb1:
+  both suites and the deploy green). Live: every studio route answers webuy.ad and the netlify.app name with 204,
+  look-alikes 400. Left for the owner: open the studio from iPLA's `/ads` once on webuy.ad (it sends its library
+  link), save an ad, approve its draft (`docs/IPHONESLA-CONNECTION.md`, "Audit, 2026-12-08").
+- **Live on webuy.ad, 2026-12-09** (`main` at 8e234b3f): `music_credit_check` (109) and `music_theory_check`
+  (27,248, 99 renders) pass against the live site (`GFX_BASE=https://webuy.ad/ GFX_PAGE=motion/`: the live
+  policy refuses the sweep page's inline script, so they load the video maker itself); `/docs` and `/scripts`
+  still 404; `/api/health` ok (mail not configured, as before).
+
+The suite, in a cloud session (Chromium; `puppeteer-core` installed without saving it, `CHROME` the container's
+Chromium, `FABRIC_JS` the vendored copy). Every failure left was run again against an untouched copy of `main`:
+- **Pass:** appleid, approve, area_dialog, audience, bggen, billing (192), brand_card, buylist, business_card
+  (100, alone; `main` fails 17), clip_grounds, full_ad, full_ad_studio, full_colour, googleid, hero_wall,
+  kit_details, library_api, library_handoff, listing, logo (incl. browser), look_preflight, mac_wallpapers, mail
+  (115), make_match, mix, motion_finish, motion_music, password_change, picture_guard, place_photos, quick_ad,
+  retired_grounds, rsus_link, social_signin, social_studio, type_voices, typing_pause (alone), wall_pictures,
+  words; build_pricing --check, plan_economics, tests-iphonesla-link. A crawl of 468 internal links and assets
+  from every customer page: none broken. Every customer page at 390 and 1366: no page errors, no sideways scroll,
+  no broken picture shown; labels, alt text, one h1 and `lang` on each.
+- **Fail the same on `main` (not this work):**
+  - `motion_export_check` and `video_photo_check` open `glassCard-cd06-15`, a card retired on 2026-11-18, and the
+    studio now opens cards on the full ad: the checks need rewriting for the full ad.
+  - `device_picker_check` stops on a field that is no longer on the page (null `classList`): stale the same way.
+  - ~~`motion_sound_check`: audience looks play the `pop` music kit~~ (fixed below, "The music"): the check
+    predated the stand-ins of DESIGN-LAW 174 and now accepts a stand-in for one of the audience's kits.
+  - `motion_phone_check`: two spin steps on the midnight phones under the bar (known, §BJ's notes).
+  - `watermark_check`: on dl_phones_neonNight_royal the mark moves 0.7% of one ninth of the picture where 0.75%
+    is asked (one corner over a dark plate).
+  - `tagline_panel_check` opens `stepsFlow-nn05-30` the old way and finds none of its controls: stale like
+    the two above.
+  - `full_type_check`: Flyer (item 2 below).
+  - `landing_check`: one console error, a third-party host this container cannot reach.
+- **Timing checks** (`typing_pause_check`) fail when the machine is busy and pass when it is quiet.
+- **No verdict here:** `full_style_check` (its tab crashed after 30 minutes of 600 seeds, the container's
+  memory); `ad_library_check`'s browser part waits forever in a container (its function part: no failures). Run
+  both on the Mac.
+- **New on `main` at 8b2c2223 (the town landmarks, §CU), not this work:** `full_ad_check` fails "ordinary words
+  fit": a seeded full ad's pre-flight finds something to say (a long headline set small, or no business name).
+  It passed here before that merge and fails the same on `main` alone. For the landmarks' session to look at.
+
+Open:
+1. **GitHub Pages is switched on for this repository** and runs Jekyll over it on every push to `main`; it fails
+   (a `{{` in a markdown file) and the run shows red. If it ever built, it would publish `DESIGN-LAW.md`, `docs/`
+   and `scripts/`, which `netlify.toml` keeps off the site. **owner**: Settings, Pages, turn it off. Do not add
+   `.nojekyll` to quiet it: that makes it publish.
+2. **`full_type_check`** measures Flyer as passing in a Linux container, where the Mac's run left it out of
+   `motion/full-voices.js`. Adding it moves which voice an Any-look seed draws (rule 154): the owner's call, with
+   the sheet, on the Mac.
+3. **The deploy job's Netlify step still skips** (no `NETLIFY_AUTH_TOKEN` / `NETLIFY_SITE_ID` on the repository);
+   the site is built by Netlify from the branch the second job moves to `main`.
+
+## CW. 2026-12-06 — the background picker refreshed, the full ad's photo lists filled
+
+The owner: "show me all the categories we have for background images", then "what's new and good design versus
+what's cheesy", "or played out", "or looks generic / unattractive", "but we'd lose so much of our variety", and
+"fix and audit".
+
+Done:
+- **Ten new drawn grounds** (`grounds.js`): Grainy gradient, Grain glow, Grain duotone, Bold ring, Bold arc,
+  Colour blocks, Cut paper, Riso print, Terrazzo, Metal leaf. Printed, not glowing: flat inks, hard edges, grain.
+- **The picker** (`EZ_GROUND_STYLES`): they take the places of Mesh, Aurora, Soft blobs, Concentric rings, Arc
+  outlines, Chevron, Sparse confetti, Frosted glass and Starfield; Gradient + vignette (a near-copy of Linear),
+  Bokeh, Low-poly, Carbon weave, City dusk and Window blinds leave it; Spotlight, Linen and Cast shadow (drawn,
+  never listed) join it. 35 drawn grounds in four groups (37 before), with the scene groups below them as they
+  were. **Every old kind still draws**: no card or saved design on one changes.
+- **Not added, already there**: wood, concrete, holographic foil, neon and a product stand are the video maker's
+  scenes in the picker (Materials, Walls & street, Pop & print, Glow & lines, Fresh & clean).
+- **Legibility, measured**: every drawn kind in the picker on all 64 colour themes' fitted palettes, ink against
+  every pixel. The new kinds put 0.6 to 6% of the card under 4.5:1 on average (worst theme 4 to 38%), inside the
+  range of the kinds kept. Marble stays out: it paints pale stone under light ink, 56% of the card under 4.5:1 on
+  average and all of it on the worst themes.
+- **The full ad's photo lists** (`spec/full-grounds.json` pools): Diabetic Supplies had none; it has six of its
+  own goods and four tagged scenes. 46 more photographs of each line's own goods join their lines (phones,
+  audio, computers, wearables, cameras, gold, silver, coins, Pokémon, a BMW key), each tagged, credited, bright
+  enough and read by eye. `build_full_grounds.mjs --check` and `full_colour_check.mjs` pass.
+
+Open, the owner's call:
+- **The falling-money ground** (rule 59, 52 cards) was on the "cheesy" list; it is the owner's own rule, so it is
+  unchanged.
+- **The scene groups** carry looks the same review calls played out (City bokeh, Glow orbs, Pastel clouds,
+  Confetti, Sprinkles, Streamers, Candy paint flames, Starfield, Carbon, Sunset retro grid); the owner approved
+  them (2026-10-04), so they are unchanged.
+- **Kept kinds that read poorly on some themes**: Glow ground, Paper texture, Velvet, Diagonal split, Soft waves
+  and Corner sweep put 19 to 56% of the card under 4.5:1 on average.
+
+Open, next steps:
+- **Car photographs**: done in §CW.1 below.
+- **Sports and gaming** have no photograph of their own goods that may be used (the sports ones are generated,
+  rule 117; the gaming rooms in `assets/bg-offer` are illustrations and too dark).
+- **Untagged**: about 530 photographs in `assets/bg-web` have no tag, so no list can take them.
+
+### CW.1 2026-12-07 — car photographs by market importance, Tacoma first; LA areas reach LA
+
+The owner: "we need tacomas", then "prioritize in a scale of popularity in US markets and particularly socal..
+aspirational cars.. classic cars that are highly regarded.. and general cars that have good public opinion or easy
+to flip", "it needs to be relevant to market importance", and "make sure it properly communicates with iPhones LA".
+
+Done:
+- **The 14 tagged car photographs** in `assets/bg-web`, read at full size: five pass into the cars pool
+  (Wrangler, M3 G80, Civic Type R FL5, '72 Challenger, Aventador). Nine are out: legible plates, faces in the
+  cab, a dealer's domain on a plate frame, and a Transit Connect tagged as a Transit.
+- **38 car search groups** (`spec/free-photo-queries.json`, `car`), public domain and CC0 only. Each group is
+  tied to cut-outs the library has, in three tiers:
+  - 1: trucks and easy flips, Tacoma first;
+  - 2: aspirational cars;
+  - 3: classics.
+- **97 candidates fetched; 32 photographs in** (`assets/bg-free/auto-*.jpg`). Each was read at full size, and
+  20 were retouched (a second full-size audit found three misses: registration stickers on a Bronco Sport
+  and a Model 3, and a dealer's sign behind the Mustang). The retouching blanked licence plates and blurred signs, dealer marks, stickers, banners
+  and bystanders. What was done to each photograph is kept in its `ATTRIBUTION.json` entry (`retouched`).
+- **Tag fixes where a photograph shows a different car from its search's cut-outs**: a Bronco Sport, an A80
+  Supra, a third-generation Range Rover Sport and a 992 911. Each stands only behind its own cut-outs (the
+  `cuts` field). `import_free_photos.mjs` now reads `overrides.json` and `retouched.json` from the staging
+  folder, so these are part of the import.
+- **Two left out after measuring**: a black Tacoma at night and a dark G63 were too dim for the ad's words
+  (L .11 and dark .38).
+- **Coverage now**, counting the bg-web photographs above:
+
+  | Model | Photographs |
+  |---|---|
+  | Tacoma | 4 |
+  | F-150 | 2 |
+  | Silverado | 2 |
+  | Model 3 | 2 |
+  | Prius | 2 |
+  | G63 | 2 |
+  | Tundra, Ram 1500, 4Runner, Bronco Sport, Model Y, RAV4, Highlander, Wrangler, Civic | 1 each |
+  | 911, C8, Mustang, Range Rover Sport, R1T, Urus | 1 each |
+  | A80 Supra, 356, 2002 Turbo, S2000, R34 | 1 each |
+
+- **Tested**:
+  - every one of 337 car cut-outs as a full ad: 539,200 seeded ads in LA, the Inland Empire, Chicago and no
+    place. Not one stood on another car's photograph, and every new photograph is drawn by its own cut-outs;
+  - nine real ads rendered on the new photographs, with no pre-flight fixes;
+  - `build_full_grounds.mjs --check`, `full_colour_check.mjs` and `retired_grounds_check.mjs` pass.
+- **iPhones LA**:
+  - `metroOf` read "Pasadena, CA" as Houston, "Glendale, CA" as Phoenix, "Hollywood" as Miami and "Beverly
+    Hills" as Detroit. All four now read as LA (`build_metros.mjs`: a state after a comma counts, and LA's
+    neighbourhoods and missing cities are named). "Baton Rouge, LA" stays Louisiana.
+  - The link's tests gain one: a background photograph is never sent to iPhones LA as goods the picture shows.
+    69 of 69 pass.
+  - 72,000 seeded iPhone ads for LA drew only LA's places and photographs of their own model.
+
+Open, the owner's call:
+- **Commons has no free photograph that passes for these models**: Camry, Corolla, CR-V, Accord, Escalade,
+  Cybertruck, Huracán, FJ40, the first Bronco, the '69 Camaro, the C1 Corvette and the Golf Mk1. Nearly every
+  car photograph on Commons is CC BY-SA, which asks for a credit line. Allowing CC BY-SA (a small credit on the
+  ad, or in the shop's listing) would fill most of these gaps. The free ones that came back were museum
+  pieces, auction lots, crowded shows, a scale model, a rusted Rabbit and a 2007 Rabbit.
+- **A bare "Pasadena"** (no state) still reads as Houston, because the larger namesake wins.
+- **The brief's `area` from iPhones LA** is shown but not applied to the ad's area. Applying it needs iPhones
+  LA's format.
+- **Sports, surfaces and gaming**: all 16 candidates were turned down (artworks, people, trademarks), and the
+  surfaces group was never fetched.
+
+### CW.2 2026-12-08 — photo credits on the ad; credited Commons car photographs
+
+Pexels' API is closed to new keys and Openverse throttles this network, so the owner chose credited Commons
+photographs (CC BY and CC BY-SA) for the cars Commons has no free photograph of.
+
+Done:
+- **The credit line** (`fullad.js` `photoCredit`): a photograph whose licence asks for one carries "Photo: artist /
+  licence (modified)", small and up the ad's right edge inside the margin the layout keeps clear, in stills and
+  videos alike. `build_full_grounds.mjs` writes it into `GROUND_PHOTOS` (`credit`) from each library's
+  `ATTRIBUTION.json` (`creditOf`); public domain, CC0 and the owner's own work carry none.
+- **82 photographs already in use needed a credit and drew none** (55 of them in the pools: gold, silver, coins,
+  phones, audio, cameras, strips, the Golden Gate and Tahoe wallpapers, and four cars added in §CW.1). They carry
+  it now.
+- `fetch_free_photos.mjs --credit` also takes CC BY and CC BY-SA (only where the artist can be read), searches each
+  gap group's `credit_queries`, and reads twice as many candidates. Pixabay's hosts are allowed in this repo's
+  environment; its key, which goes in the URL, has to be an environment variable the owner adds (PIXABAY_KEY).
+- **52 credited Commons candidates read at full size; 16 kept, 14 pooled** (`assets/bg-free/auto-*`, each behind
+  its own car only, credit on the ad): Camry 2 (XV80, XV70), CR-V 2 (sixth generation), Escalade 2 (fifth
+  generation), Cybertruck 2, Huracan 1 (an STO), first-generation Bronco 2, a 1968 Camaro Z28, a C1 Corvette, a Mk1
+  Golf GTI cabriolet. CR-V 1 (fifth generation) and Corvette C1 2 measured too dark and left the pools. Retouched
+  as `ATTRIBUTION.json` `retouched` says: plates blanked, signs, papers, show cards and bystanders blurred, and a
+  foreign flag painted out of one Cybertruck sky (the US flag stays). Where a candidate was the very file a
+  cut-out was made from (Cybertruck IMG 0642, the Corolla, a Huracan Tecnica pair), it was rejected or keeps off
+  that cut-out (`cuts`). `car_sim`: 337 cut-outs, 539,200 ads, wrong car 0.
+- **Still no photograph**: Accord (all four candidates were older generations), FJ40 (none fit), Corolla (the one
+  good candidate is its cut-out's own source).
+
+Open:
+- **ShareAlike**: a CC BY-SA photograph asks that what is made from it be shared under the same licence. An ad that
+  uses one as its background may count as made from it. CC BY photographs do not ask this; the owner may prefer
+  CC BY where there is a choice, or keep CC BY-SA photographs out of ads they would not share that way.
+- **One credit names a file's title, not its artist** (`phones-apple-iphone-15-1.jpg`: "IPHONE 15"). An
+  ATTRIBUTION entry can carry `credit_name` read from the file page; that page was rate-limited when this was
+  written.
+
+
+### CW.3 2026-12-08 — iPhones LA's library ads drawn again with the current full ad
+
+The owner: "audit and make sure iphones LA gets the new ads".
+
+Found: the partner library (`/api/library/v1/ads`, iPhones LA's feed) served the 366 rebuilt library ads as drawn
+on 2026-11-25. Each render's stamp (`_rebuilt.mjs` `stampOf`) moves only with its recipe, so two weeks of changes
+to the drawing itself (grounds, looks, plates, the photo pools and LA's places, the credit line) never made them
+stale, and `library_api_check` passed.
+
+Done:
+- All 366 drawn again as iPhones LA's copy (Long Beach, (562) 999-4994, www.iPhones.LA); every one came out
+  different (the 21 iPhone ads by 4 to 28% RMSE: plate shapes, phone sizes, stickers). Each keeps its `created`
+  date; `updated` and `uploaded` (and the EXIF) are now, so `?since=2026-12-08` hands iPhones LA all 366 and the
+  feed's links carry the new sha1.
+- `render_rebuilt_ads.mjs`: a picture that comes out the same as the file already there keeps that file and its
+  dates (`exifStrip`), so a later run only moves what changed; `updated` is when the picture last changed.
+- The index records `engine`, one sha1 of the full ad's scripts and tables in `motion/` (`_rebuilt.mjs`
+  `engineOf`; not the video page's engine, sound or export). `library_api_check` fails when the drawing has moved
+  since: run `render_rebuilt_ads.mjs`.
+
+Open:
+- `ad_library_check` needs `FABRIC_JS` pointing at a local fabric.js where the CDN is blocked (without it app.js
+  stops at line 21228 and the check reports "TYPE_VOICES before initialization"). With it, two video-upload
+  steps fail here because this browser decodes no MP4; not the library ads.
+- The landing's recipe stills (`assets/recipe-stills/`) have the same blind spot; not redrawn here.
+- **owner**: whether the 299 rebuilt offer cards join the partner feed (still only library cards).
+
+### CW.4 2026-12-09 — merged with main (§CS to §CU) and deployed: main's rules stand
+
+This branch (`claude/beautiful-gates-bptdlm`, numbered §CR when it was written, then §CV; both were taken on main) was
+built 38 commits behind main and had not taken main's backgrounds audit (§CT: only public domain and CC0 behind
+an ad, card ads painted, a place only behind its own place's ads). Merged 2026-12-09, main's rules stand:
+- 57 photographs this branch had put in the pools leave them (a credited licence, or none recorded): the 14
+  credited cars of §CW.2 (Camry, CR-V, Escalade, Cybertruck, Huracan, classic Bronco, Camaro, C1, Golf), four
+  of §CW's five cars (the M3, Civic Type R, Challenger and Aventador are CC BY-SA; only the Wrangler is CC0), the
+  credited phones, audio, gold, silver and strips fills, the Tahoe and Golden Gate wallpapers behind strips, and
+  the Pokemon slabs (card ads are painted, rule 177). The files and their ATTRIBUTION stay; a pool names them
+  again only if the owner allows credited photographs (DESIGN-LAW 161, 190).
+- The credit line (`photoCredit`, `creditOf`) stays in the code, dormant: no drawable photograph carries one.
+- The 32 public domain and CC0 car photographs of §CW.1 stay in the cars pool, each behind its own car only.
+- iPhones LA's 366 library ads: main's renders (drawn on the audited grounds, §CT) are kept; the merged engine
+  draws them again where it differs, and a picture that comes out the same keeps main's file and dates (§CW.3).

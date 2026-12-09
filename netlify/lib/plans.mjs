@@ -67,27 +67,32 @@ export const MODEL_COST_USD = {
  *  (logo/: SVG and PNG, colour, see-through, black and white, the mark, the
  *  profile picture and the cover), drawn by the function (logos.mjs). Anyone
  *  designs and previews a logo. Owner, 2026-11-24: "that's something you would
- *  probably be paying for". One download of the kit is one photo download. */
+ *  probably be paying for". One download of the kit is one photo download.
+ *  `logoAds` is whether the plan downloads ads and videos that wear the logo
+ *  (logo/onad.js, DESIGN-LAW 193: the full ad's badge in Easy Mode and in the
+ *  video maker, in the ad's colours, smart colours from the kit or its own).
+ *  Anyone puts it on a preview. Owner, 2026-12-05: "logo implementation into
+ *  buying ads and videos as a feature for the top plan". */
 export const PLANS = {
   free: {
     label: 'Free', price: { month: 0 },
     weekly: 3, monthly: null, maxPx: 1080, watermark: true, video: false, videos: 0,
-    credits: 5, library: 12, allDesigns: false, qr: false, cards: false, logos: false,
+    credits: 5, library: 12, allDesigns: false, qr: false, cards: false, logos: false, logoAds: false,
   },
   basic: {   // shown as Starter
     label: 'Starter', price: { month: 2500, year: 25000 },
     weekly: null, monthly: 100, maxPx: 2160, watermark: false, video: false, videos: 0,
-    credits: 50, library: 300, allDesigns: true, qr: false, cards: false, logos: false,
+    credits: 50, library: 300, allDesigns: true, qr: false, cards: false, logos: false, logoAds: false,
   },
   pro: {
     label: 'Pro', price: { month: 6000, year: 60000 },
     weekly: null, monthly: 500, maxPx: 2160, watermark: false, video: true, videos: 30,
-    credits: 200, library: 1000, allDesigns: true, qr: true, cards: true, logos: true,
+    credits: 200, library: 1000, allDesigns: true, qr: true, cards: true, logos: true, logoAds: false,
   },
   business: {
     label: 'Business', price: { month: 10000, year: 100000 },
     weekly: null, monthly: null, maxPx: 2160, watermark: false, video: true, videos: null,
-    credits: 500, library: 3000, allDesigns: true, qr: true, cards: true, logos: true,
+    credits: 500, library: 3000, allDesigns: true, qr: true, cards: true, logos: true, logoAds: true,
   },
 };
 
@@ -117,6 +122,8 @@ export function featureRows() {
     row('cards', 'Business cards to print', (p) => (p.cards ? 'Yes' : 'No'), 'Anyone can design a business card. Downloading the print-ready file comes with Pro and Business.'),
     row('logos', 'Brand kit: your logo and its files', (p, id) => (p.logos ? 'Complete, included' : id === 'basic' ? '$5 off a kit' : 'From ' + usdOf(KITS.essentials.price) + ' once'),
       'Anyone can make a logo and see the whole kit. Essentials (' + KITS.essentials.files + ' files) is ' + usdOf(KITS.essentials.price) + ' and Complete (' + KITS.complete.files + ' files) is ' + usdOf(KITS.complete.price) + ', once, and yours to download again any time; ' + usdOf(KIT_ADDON_OFF) + ' less with Starter. Pro and Business include Complete.'),
+    row('logoAds', 'Your logo on your ads and videos', (p) => (p.logoAds ? 'Yes' : 'No'),
+      "Anyone can try their logo on an ad and its video, in the ad's colours, colours from their kit that match it, or the logo's own. Downloading ads and videos that wear it comes with Business."),
   ];
 }
 /** the short list on each plan's card (and the checkout dialog), most telling first */
@@ -126,7 +133,7 @@ export function planBullets(id) {
   if (id === 'free') return [num(p.weekly) + ' photo downloads a week', designs(p), 'Standard size (' + p.maxPx + ' pixels) with a light WeBuy.AD watermark', credits];
   if (id === 'basic') return [num(p.monthly) + ' photo downloads a month', designs(p), 'No watermark, up to double size (' + p.maxPx + ' pixels)', credits, lib, usdOf(KIT_ADDON_OFF) + ' off a brand kit'];
   if (id === 'pro') return [num(p.monthly) + ' photo downloads a month', num(p.videos) + ' video ads a month, with sound', 'Everything in Starter', 'Add a QR code people can scan', 'Print-ready business cards', 'The Complete brand kit (' + KITS.complete.files + ' files)', credits, lib];
-  return ['Unlimited photo downloads', 'Unlimited video ads, with sound', 'Everything in Pro', credits, lib];
+  return ['Unlimited photo downloads', 'Unlimited video ads, with sound', 'Your logo on every ad and video', 'Everything in Pro', credits, lib];
 }
 /** who each plan is for, in one line under its name */
 export const PLAN_FOR = { free: 'Try every step, no card', basic: 'Photo ads, every design', pro: 'Photos, and a video a day', business: 'Unlimited photos and video' };
@@ -157,6 +164,8 @@ export const videoOk = (plan) => !!PLANS[planId(plan)].video;
 export const cardsOk = (plan) => !!PLANS[planId(plan)].cards;
 /** whether a plan downloads the logo files and the brand kit (logo/) */
 export const logosOk = (plan) => !!PLANS[planId(plan)].logos;
+/** whether a plan downloads ads and videos that wear the customer's logo (logo/onad.js) */
+export const logoAdsOk = (plan) => !!PLANS[planId(plan)].logoAds;
 
 /** One-off AI credit packs, any signed-in account. Never expire; spent after
  *  the month's plan credits. */

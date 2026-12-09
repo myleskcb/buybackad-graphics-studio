@@ -939,7 +939,7 @@ let qrLib = null;
 function loadQr() {
   if (window.qrcode) return Promise.resolve();
   return qrLib || (qrLib = new Promise((res, rej) => {
-    const urls = ["https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js", "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"];
+    const urls = ["/vendor/qrcode-generator-1.4.4.js", "https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js", "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"];
     const next = i => { if (i >= urls.length) { qrLib = null; return rej(new Error("The QR code could not load")); }
       const s = document.createElement("script"); s.src = urls[i]; s.onload = () => window.qrcode ? res() : next(i + 1); s.onerror = () => next(i + 1); document.head.appendChild(s); };
     next(0);

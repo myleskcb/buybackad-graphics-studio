@@ -2,7 +2,7 @@
 // Ported from iphoneslainv scripts/phone-ad/adengine (the Mac engine).
 
 import { FONTS, FINE_FACES, PALETTES, FINISH_PALETTES, OPTIONS, WEIGHTS, FLAGS, HEADLINES, TAGS,
-  NUMBER_LABELS, DEFAULT_STYLE, HOOKS, VIBES, BOARDS, COPY, GROUND_CANDIDATES, THEME_GROUNDS, SOUND_ALIASES, LATE_OPTIONS, KEPT_OPTIONS, KIT_BPM,
+  NUMBER_LABELS, DEFAULT_STYLE, HOOKS, VIBES, BOARDS, COPY, GROUND_CANDIDATES, THEME_GROUNDS, MOVEMENT_GROUND_KINDS, SOUND_ALIASES, LATE_OPTIONS, KEPT_OPTIONS, KIT_BPM,
   SEASON_TUNES, SEASON_ACCENTS, SEASON_TRACKS, CLASSICAL_TUNES, TRACKS, TYPE_VOICES, VOICE_OF_FONT, STAND_INS, RETIRED_AXES, HOOK_MODE, HOOK_PAIR, KIT_MODE } from "./catalog.js";
 import { AUDIENCES, GENERAL } from "./audiences.js";
 import { pickVoice, voiceFits } from "./voices.js";
@@ -11,6 +11,7 @@ import { vibeBackground, candidateGround, themeGround, freshGround, sceneryOver,
   drawAwning, drawNeonArrow, buildTicker, drawTicker, drawTape, buildStamp, drawStamp, chevronRoom, drawChevrons, drawFlashBorder, beatPulse,
   drawSticker, pairGradientGround, fillGradient, fullPatternGround, toneOf as okTone } from "./decor.js";
 import { familyGround } from "./full-families.js";   // the full ad's product, abstract, shape and type grounds (rule 163)
+import { movementInk, MOVEMENT_OUTLINE, MOVEMENT_PLATED } from "./movement-lettering.js";   // the movements' lettering (rule 194)
 
 // ------------------------------------------------------------ small tools
 
@@ -235,6 +236,7 @@ const VIBE_GROUNDS = new Set(["cork", "stucco", "concrete", "brick_night", "cand
 // a spin-off of a vibe's ground belongs to the vibe as its parent does
 for (const [id, c] of Object.entries(GROUND_CANDIDATES)) if (VIBE_GROUNDS.has(c.parent)) VIBE_GROUNDS.add(id);
 for (const id of THEME_GROUNDS) VIBE_GROUNDS.add(id);     // the themes' materials belong to the themes
+for (const id of MOVEMENT_GROUND_KINDS) VIBE_GROUNDS.add(id);   // and the movements' grounds to the movement looks (rule 194)
 
 function vibeInto(out, r, locked) {
   const v = VIBES[out.vibe];
@@ -464,7 +466,8 @@ export function harmonise(st, locked = new Set(), phoneIndex = {}) {
     st.skew = 0;
   } else {
     // dark type crosses black glass somewhere in almost every layout (a spray halo carries it instead)
-    const onPlate = ["sticker", "box", "highlighter", "cutout", "double_outline", "glass", "outline_shadow", "underline_bar"];
+    // (a movement's lettering with its own keyline or scrap counts: comic, cartoon, brutal, ransom; rule 194)
+    const onPlate = ["sticker", "box", "highlighter", "cutout", "double_outline", "glass", "outline_shadow", "underline_bar", ...MOVEMENT_PLATED];
     if (darkInk && !halo && !onPlate.includes(st.text_fx) && !locked.has("text_fx")) st.text_fx = ["sticker", "box", "highlighter", "double_outline"][st.seed % 4];
     if (darkInk && st.text_fx === "neon") st.text_fx = "sticker";
     if (!darkInk && lum(p.accent) < 0.42 && st.color_mode !== "mono" && st.text_fx !== "box" && !locked.has("color_mode")) st.color_mode = "mono";
@@ -1950,7 +1953,7 @@ function glyphRows(fontName, ch) {
 // what a treatment's own outline adds round each letter, both sides together, in ems (inkSprite's
 // line widths): a stroke is centred on the letter's edge, so two neighbours each give half of it to the
 // gap. A sticker's plate and a double outline's outer ring join the word into one shape by design.
-const FX_OUTLINE = { outline: .05, chrome: .07, gold: .07, neon: .085, outline_shadow: .12, double_outline: .14 };
+const FX_OUTLINE = { outline: .05, chrome: .07, gold: .07, neon: .085, outline_shadow: .12, double_outline: .14, ...MOVEMENT_OUTLINE };
 function openTracking(m, chars, size, tracking, fontName, fx) {
   if ((FONTS[fontName] || [])[3] === "script") return tracking;
   const allow = FX_OUTLINE[fx] || 0;
@@ -2159,7 +2162,8 @@ export function inkSprite(chars, colors, fontName, size, tracking, fx, p, skew =
       ctx.translate(-size * .012, -size * .012); strokeAll(darkInk ? "#ffffff" : mix(ink, p.ground, .5), Math.max(1, size * .014)); ctx.restore();
       break;
     }
-    default: fillAll();
+    // the movements' lettering (rule 194, movement-lettering.js); anything else is a plain fill
+    default: if (!movementInk(fx, { ctx, each, fillAll, strokeAll, noShadow, chars, size, pad, asc, desc, inkW, by, p, ink, darkInk, accent, shadowCol, shade, contrastOf, rrect, canvas })) fillAll();
   }
   return { c, pad, inkW, xs, asc, desc, extra };
 }
@@ -2608,6 +2612,13 @@ export function planFor(style, assets) {
   return plan;
 }
 
+/** The credit line a look's music asks for: the recording's own (CC BY), when the recording
+ *  plays and is heard; else "". */
+export function musicCredit(st) {
+  const rec = st && st.track && st.track !== "none" ? TRACKS.find(x => x.id === st.track) : null;
+  return rec && rec.credit && (st.music_volume ?? .5) > 0 ? rec.credit : "";
+}
+
 export class Ad {
   /** assets: { phones: {id: {img, meta}} } */
   constructor(style, assets, width, height, opts = {}) {
@@ -2618,6 +2629,10 @@ export class Ad {
        do (_camera). */
     style = { ...style, camera: "still" };
     this.st = { ...DEFAULT_STYLE, ...style };
+    // A recording that must be credited (CC BY: Kevin MacLeod's, motion/tracks.js `credit`) is
+    // credited on the video itself, in its last seconds, after whatever a look of any kind draws
+    // (Ad, FeedAd, FullAd), so the credit travels with the file wherever it is posted.
+    { const own = this.frame; this.frame = (ctx, t, ...rest) => { own.call(this, ctx, t, ...rest); this._musicCredit(ctx, t); }; }
     let st = this.st;
     this.W = width || (ASPECTS[st.aspect] || ASPECTS["1:1"])[0];
     this.H = height || (ASPECTS[st.aspect] || ASPECTS["1:1"])[1];
@@ -4046,6 +4061,23 @@ export class Ad {
     if (Lc) { const ls = Math.min(s * .8, W * .8 / Lc.width); ctx.save(); ctx.globalAlpha = u; ctx.translate(cx, cy - c.height * s / 2 - Lc.height * ls * .75); ctx.scale(ls, ls); ctx.drawImage(Lc, -Lc.width / 2, -Lc.height / 2); ctx.restore(); }
     const sp = prog(t, T + .45, .7);
     if (sp > 0 && sp < 1) { ctx.save(); ctx.translate(cx - c.width * s / 2, cy - c.height * s / 2); ctx.scale(s, s); this._shine(ctx, 0, 0, c.width, c.height, sp, c); ctx.restore(); }
+  }
+
+  /** The credit a CC BY recording asks for (musicCredit), small in the foot's right corner for the last 3 s,
+   *  on a soft plate so it reads over any ground. Not on a still: a picture plays no music. */
+  _musicCredit(ctx, t) {
+    const line = musicCredit(this.st); if (!line || this._still) return;
+    const d = this.st.duration || 10, t0 = Math.max(0, d - 3), u = prog(t, t0, .35);
+    if (u <= 0) return;
+    // in the bottom right corner, off the area pin and the number that sit low on the left
+    const W = this.W, H = this.H, fs = Math.max(9, Math.round(Math.min(W, H) * .018));
+    ctx.save(); ctx.globalAlpha = u; ctx.font = `500 ${fs}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    const w = Math.min(W * .96, ctx.measureText(line).width + fs * 1.2), h = fs * 1.6, x = W - w - fs * .6, y = H - h - fs * .4;
+    ctx.fillStyle = "rgba(0,0,0,.55)";
+    if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(x, y, w, h, h / 2); ctx.fill(); } else ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = "#ffffff"; ctx.fillText(line, x + w / 2, y + h / 2, w - fs);
+    ctx.restore();
   }
 
   /** The whole frame's colour, last of all: one grade across every layer, the way a finished film has one. */

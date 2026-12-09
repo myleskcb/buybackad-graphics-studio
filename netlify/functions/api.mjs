@@ -65,7 +65,8 @@
 import { getStore } from '@netlify/blobs';
 import { libraryRoute } from '../lib/library.mjs';
 import { adLibraryRoute, ownerKey } from '../lib/adlibrary.mjs';
-import { PLANS, PACKS, KITS, KIT_UPGRADE, KIT_ADDON_OFF, kitIncluded, PAID, planId, planOf, includedPlan, RANK, videoOk, cardsOk, logosOk, creditState, backgroundCredits, creditsFor, spendCredits, refundCredits } from '../lib/plans.mjs';
+import { placePhotosRoute } from '../lib/places.mjs';
+import { PLANS, PACKS, KITS, KIT_UPGRADE, KIT_ADDON_OFF, kitIncluded, PAID, planId, planOf, includedPlan, RANK, videoOk, cardsOk, logosOk, logoAdsOk, creditState, backgroundCredits, creditsFor, spendCredits, refundCredits } from '../lib/plans.mjs';
 import { logoFiles, brandKitFiles, cleanKitSpec } from '../lib/logos.mjs';
 import { aiNameIdeas, namesOn, NAMES_COST_KEY } from '../lib/names.mjs';
 import {
@@ -159,6 +160,7 @@ const publicUser = (u, env) => ({
   credits: roleFor(u.email, env) === 'admin' ? { ...creditState(u), unlimited: true } : creditState(u),
   sub: u.sub && u.sub.id ? { plan: u.sub.plan, interval: u.sub.interval, status: u.sub.status, periodEnd: u.sub.periodEnd, cancelAt: u.sub.cancelAt } : null,
   confirmed: confirmedOf(u), askConfirm: mailOn(env) && !confirmedOf(u) && !!u.hash,
+  password: !!u.hash,   // Change password asks for the current one; a Google or Apple account without one is sent to the reset link
 });
 /* the download meter of an account's plan: this period's count, its cap */
 function exportMeter(user) {
@@ -205,6 +207,8 @@ const genStore = () => getStore({ name: 'pgfx-generated', consistency: 'strong' 
 const adStore = () => getStore({ name: 'pgfx-ad-library', consistency: 'strong' });
 // the owner's approvals (approve.html): read back at once on another device
 const approvalStore = () => getStore({ name: 'pgfx-approvals', consistency: 'strong' });
+// the area photographs customers approved (places.mjs): one copy of each, read back at once by the page
+const placeStore = () => getStore({ name: 'pgfx-place-photos', consistency: 'strong' });
 
 async function getUser(em) { return JSON.parse((await users().get('u:' + em)) || 'null'); }
 async function putUser(u) { await users().set('u:' + u.email, JSON.stringify(u)); }
@@ -311,6 +315,18 @@ export default async (req, context) => {
       },
     });
     if (ads) return ads;
+    /* the customer's own city photographs (places.mjs): a photograph's file is public, like an ad's
+       picture, so it answers before the account checks; the rest ask for a sign-in */
+    const places = await placePhotosRoute(req, url, p, env, {
+      store: placeStore(),
+      whoami: (r) => readToken(r, env),
+      getUser, putUser,
+      count: async (em) => {
+        try { return await bumpCounter('pp:' + em + ':' + isoDay(), 30); }
+        catch (e) { console.warn('place photos: the day count failed, letting it through', e); return true; }
+      },
+    });
+    if (places) return places;
     /* what the plans page shows, from the table that is enforced */
     if (p === '/plans') {
       /* billingMode and embedded say, without a secret, whether checkout is
@@ -420,6 +436,33 @@ export default async (req, context) => {
       if (!user.confirmed) { user.confirmed = Date.now(); await spendLink(user, 'confirm'); }
       await putUser(user);
       return json({ token: await makeToken(user.email, env), user: publicUser(user, env) });
+    }
+
+    /* CHANGE THE PASSWORD WHILE SIGNED IN (OPEN-ITEMS §CJ 3). The current password
+       is asked for, so a phone left signed in cannot be used to take the account.
+       Like a reset it signs every other device out (passwordAt) and answers with a
+       new token for this one. An account that signs in with Google or Apple and has
+       no password yet is sent to the reset link, which can add one (rule 182).
+       The tries count against the link limit of the IP and of the account. */
+    if (p === '/auth/password' && req.method === 'POST') {
+      const em = await readToken(req, env);
+      if (!em) return json({ error: 'Sign in first' }, 401);
+      const { current, password } = await req.json().catch(() => ({}));
+      for (const [key, lim] of [['rl:pi:' + (await sha256(ipOf(req, context))), LIMITS.linkIp], ['rl:pa:' + (await sha256(em)), LIMITS.passwordAccount]]) {
+        const r = await limited(key, lim);
+        if (!r.ok) return json({ error: 'Too many tries. Try again in ' + r.retry + ' minute' + (r.retry === 1 ? '' : 's') + '.', retry: r.retry }, 429);
+      }
+      const user = await seenUser(req, em);
+      if (!user) return json({ error: 'Account not found' }, 404);
+      if (!user.hash) return json({ error: 'This account signs in with ' + (user.provider === 'apple' ? 'Apple' : 'Google') + '. To add a password, sign out and use Forgot password? with ' + user.email + '.', needs: 'reset' }, 400);
+      if (user.hash !== await pbkdf2(String(current || ''), user.salt)) return json({ error: 'Your current password is not right' }, 401);
+      if (!password || String(password).length < 8) return json({ error: 'The new password needs at least 8 characters' }, 400);
+      if (String(password) === String(current)) return json({ error: 'The new password is the same as the current one' }, 400);
+      user.salt = hex(crypto.getRandomValues(new Uint8Array(16)));
+      user.hash = await pbkdf2(String(password), user.salt);
+      user.passwordAt = Date.now();
+      await putUser(user);
+      return json({ ok: true, token: await makeToken(user.email, env), user: publicUser(user, env) });
     }
 
     /* the address check: the link from the sign-up mail, no sign-in needed */
@@ -611,7 +654,13 @@ export default async (req, context) => {
       // Operators export without caps, watermark or resolution limits.
       if (roleFor(em, env) === 'admin') return json({ user: publicUser(user, env), maxPx: 2160, watermark: false, remaining: null });
       await freshUser(user, env);
-      const { kind } = await req.json().catch(() => ({}));
+      const { kind, logo } = await req.json().catch(() => ({}));
+      /* an ad or a video that wears the customer's logo (logo/onad.js, DESIGN-LAW 193): Business (plans.mjs
+         logoAds, owner 2026-12-05: "as a feature for the top plan"). The page says when its file carries one;
+         anyone may put the logo on a preview. Asked before the meters, so a refusal counts nothing. */
+      if (logo && !logoAdsOk(planOf(user))) {
+        return json({ error: 'Your logo on your ads and videos comes with Business', needs: 'logoAds', user: publicUser(user, env) }, 403);
+      }
       /* a print-ready business card (cards/): Pro and Business (plans.mjs cards, owner 2026-11-22:
          "needs to be super pay walled"), then one of the plan's photo downloads */
       if (kind === 'card' && !cardsOk(planOf(user))) {

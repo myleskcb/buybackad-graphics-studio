@@ -3047,14 +3047,14 @@ a.view-item{text-decoration:none}   /* the More menus' links read as the menus' 
    their own faces. */
 :root[data-type='system'] .hero h1{font-weight:700;letter-spacing:-.04em;line-height:1.02}
 :root[data-type='system'] h1,:root[data-type='system'] h2{letter-spacing:-.03em}
-/* 2026-11-25, the owner picked direction D in lowercase: the mint tag, then webuy.ad in Inter Tight 800 with
-   .ad in the mint (rule 153). The tag is assets/brand/tag.svg as a mask, so it takes --mark. The sign-in
+/* 2026-11-25, the owner picked direction D in lowercase: the mint tag, then webuy.ad in Inter Tight 750, -0.035em
+   (Reselling.US's own, 2026-12-05), with .ad in the mint (rule 153). The tag is assets/brand/tag.svg as a mask, so it takes --mark. The sign-in
    window's tile is the tag alone on the navy, the favicon's picture: the word stops reading that small. */
 :root[data-skin='family']{--mark:#2fd58f}
 :root[data-skin='family'][data-theme='light']{--mark:#0e9f6a}
-:root[data-skin='family'] .logo{font-family:'Inter Tight',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-weight:800;font-size:22px;letter-spacing:-.045em;gap:0;align-items:center}
+:root[data-skin='family'] .logo{font-family:'Inter Tight',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-weight:750;font-size:22px;letter-spacing:-.035em;gap:0;align-items:center}
 :root[data-skin='family'] .logo .logo-mark{display:block;width:.91em;height:.83em;flex:none;margin-right:.12em;border:0;border-radius:0;box-shadow:none;font-size:inherit;color:transparent;overflow:hidden;background:var(--mark);-webkit-mask:url('assets/brand/tag.svg') center/contain no-repeat;mask:url('assets/brand/tag.svg') center/contain no-repeat}
-:root[data-skin='family'] .logo em{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--mark)}
+:root[data-skin='family'] .logo em{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--mark);margin-left:-.03em}
 :root[data-skin='family'] .auth-brand .logo-mark{background:url('assets/brand/tag-tile.svg') center/cover;color:transparent;box-shadow:none;border-radius:14px}
 @media (max-width:640px){
   :root[data-skin='family'] .logo,:root[data-skin='family'] .lp-nav .logo{font-size:21px;gap:0}
@@ -3083,3 +3083,36 @@ a.view-item{text-decoration:none}   /* the More menus' links read as the menus' 
   input:not([type=range]):not([type=color]):not([type=checkbox]):not([type=radio]):not([type=file]),
   textarea,select{font-size:16px!important}
 }
+
+/* ── your city's photos: the gallery a customer approves (place-gallery.js, 2026-12-05) ── */
+.places-modal{max-width:760px;max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);display:flex;flex-direction:column}
+.places-status{font-size:13px;color:var(--text-dim);min-height:18px;margin:-8px 0 12px}
+.places-modal>*{flex:none}
+.places-grid{flex:1 1 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;overflow:auto;overscroll-behavior:contain;padding:2px;min-height:120px}
+.places-tile{position:relative;display:flex;flex-direction:column;gap:6px;padding:0;border:0;background:none;color:var(--text);text-align:left;cursor:pointer;font:inherit}
+.places-img{position:relative;display:block;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:var(--surface-raise);box-shadow:0 0 0 1px var(--hairline-strong)}
+.places-img img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .15s ease,filter .15s ease}
+.places-tile[aria-pressed=false] .places-img img{opacity:.42;filter:grayscale(.6)}
+.places-tile[aria-pressed=true] .places-img{box-shadow:0 0 0 2.5px var(--accent)}
+.places-tile:focus-visible{outline:none}
+.places-tile:focus-visible .places-img{box-shadow:0 0 0 2.5px var(--accent),0 0 0 6px var(--accent-wash)}
+.places-check{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.45);box-shadow:0 0 0 1.5px rgba(255,255,255,.9)}
+.places-tile[aria-pressed=true] .places-check{background:var(--accent)}
+.places-tile[aria-pressed=true] .places-check::after{content:"";position:absolute;left:8.5px;top:4.5px;width:5px;height:10px;border:solid var(--accent-ink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.places-label{font-size:12.5px;line-height:1.3;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.places-tile.dark,.places-tile.broken{cursor:not-allowed}
+.places-tile.dark .places-check,.places-tile.broken{display:none}
+.places-tile.dark .places-label::after{content:" \00b7  too dark for ads";font-weight:400;color:var(--text-dim)}
+.places-note{font-size:12px;color:var(--text-dim);margin-top:12px;line-height:1.45}
+.places-more-row{display:flex;justify-content:center;margin-top:10px}
+.places-more-row:has(> [hidden]){display:none}
+.places-count{margin-right:auto;align-self:center;font-size:13px;color:var(--text-dim)}
+.places-wait{display:contents}
+.places-wait i{display:block;aspect-ratio:4/3;border-radius:12px;background:var(--surface-raise);animation:places-pulse 1.2s ease-in-out infinite alternate}
+@keyframes places-pulse{from{opacity:.55}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.places-wait i{animation:none}}
+@media (max-width:560px){
+  #places-overlay{padding:10px}
+  .places-grid{grid-template-columns:repeat(2,1fr);gap:8px}
+}
+.modal-actions .area-photos{margin-right:auto}
