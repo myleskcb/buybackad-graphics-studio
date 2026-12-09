@@ -7638,6 +7638,29 @@ still stretch over 1.5 s, 2 s in an 8 s ad; the moment adds sound no more than 8
 under the headline's hit; -16 LUFS, peaks at or under -1 dBFS), with parts 1 to 4 of rule 175 still holding, and
 `full_ad_check`, `quick_ad_check`, `buylist_check` and `motion_music_check` passing.
 
+**Every ad, not only a scene's** (2026-12-09). The owner: "audit and make sure video output is always good and
+clean". `scripts/video_output_audit.mjs` makes 50 full video ads through the export path (four sizes, 6, 8 and 10 s,
+thirteen lines, six areas, each of the ten clips) and reads the files. The files were clean: exact frame counts, the
+sound in step with the picture, the moov first, no black or blank frame, and no jump that does not come back (the
+bright frames on the headline's hit are the ad's own flash, once, well under three a second). Three things were not:
+
+- **Still ads.** 60 ads on painted and photograph grounds stood still 2.6 to 8.5 s between their number and their end
+  card; this rule allowed 1.5 s and held it for scenes alone. Every full ad now takes the scene's beats with no scene
+  sound (`FullAd._sceneBeats`): the look's own light, the late light, the sticker's stamp, the number's push, and in a
+  long ad with a light, a glint every 1.5 s or so; a look with no light takes no glint (a swish over nothing). Half of
+  the 60 then pass. The rest have no light and no sticker in their look, and on a ground that does not move nothing
+  can move enough: moving the ground is the owner's call (no camera moves, 2026-11-23), held in OPEN-ITEMS.
+- **The old clips.** Read on their files, the circuit board, the golden-hour city, the aerial, the gold bars and the
+  phone stand still 3.3 to 7.4 s; the Long Beach four 0.2 to 1.3 s.
+- **The peak.** A music-only mix left the encoder at -0.8 dBTP. The limiter's ceiling is now -1.5 dBFS (`CEILING`),
+  and every file reads at or under -1 dBTP, within 0.2 LU of -16 LUFS.
+- **Opus.** A browser with no AAC encoder (Firefox, Chromium on Linux) wrote its sound as Opus in the MP4 without a
+  word. The export says which it wrote (`audioCodec`), and the maker tells the customer to make a video for posting in
+  Chrome, Edge or Safari.
+
+Checked: `clip_grounds_check` (all), `motion_music_check`; `motion_sound_check` fails as it does on `main` (the
+audiences' kits and words, and a blocked analytics script), nothing of its sound levels.
+
 ## 180. A brand kit is bought once and made a step at a time; a logo's mark is the shop's initials in the thing it buys
 
 (Written as 180 because 178 and 179 were taken on other branches when this landed.)

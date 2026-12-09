@@ -5500,3 +5500,22 @@ Open:
 4. **The landing's and library's stills were not redrawn** here: `landing_check` and `ad_library_check` import
    playwright as ESM and could not run on the machine that made this change. A still whose area names one of the
    16 towns shows its metro's ground until they are redrawn.
+
+## CV. 2026-12-09: the video output audit, and the still ads left for the owner (DESIGN-LAW 179, "Every ad")
+
+The owner: "audit and make sure video output is always good and clean". `scripts/video_output_audit.mjs` (needs a
+server that answers byte ranges, ffmpeg) makes 50 full video ads through the export path and reads every file; the
+files were clean, and what was not is fixed (the late beats on every ad, the limiter at -1.5 dBFS, Opus named).
+
+Open, the owner's call:
+1. **Ads that stand still.** About half the ads on painted and photograph grounds still stand still 2 to 8.5 s after
+   their number: their look has no light and no sticker, and on a ground that does not move, nothing moves enough
+   for rule 179. The ways to move them: the painted ground drifting in place (a pattern's slow scroll, a gradient's
+   slow turn; no zoom, so no softening, but a fine pattern may shimmer in the encoder), every video look keeping a
+   light and a sticker, or shorter videos (a 6 s ad has the least still time). Nothing is changed until the owner
+   picks, since camera moves were ruled out (2026-11-23).
+2. **The five older clips** (circuit board, golden-hour city, aerial, gold bars, phone) move too little to keep an ad
+   alive (still 3.3 to 7.4 s on their files). Redrawn with a camera move, as the Long Beach four were, about 30 cents
+   each on fal; or drawn by hand only.
+3. **The aerial by hand at 16:9** failed the pre-flight's edge check in the audit (something runs to the frame's
+   edge); the gate stops that download, so a customer never gets it, but the pick should not be offered at 16:9.

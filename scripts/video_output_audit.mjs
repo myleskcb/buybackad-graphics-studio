@@ -15,7 +15,8 @@
                not come back (a flash, the headline's hit, brightens and returns within a few frames and is the ad's
                own; a jump that stays is a ground swapped or a frame lost)
      still     rule 179: nothing stands still longer than 1.5 s (2 s in an ad of 8 s or more) between the number and the
-               end card, measured as the clip check measures it (audit.js auditLook, 160 px, a frame changing under 1.5)
+               end card, measured as the clip check measures it (audit.js auditLook, 160 px, a frame changing under 1.5);
+               a scene ad on its own file, where the clip is seen to move
      drawing   no frame that failed to draw (exportMp4's frameGuard keeps the one before, quietly), no clip seek
                that timed out (ClipPlayer.seek keeps the frame before after 3 s), no page error
      the ad    the maker's own pre-flight (fullPreflight on fullStill) finds nothing to fix
@@ -90,7 +91,7 @@ for (const j of jobs) {
     const bytes = new Uint8Array(await out.blob.arrayBuffer()); let s = '';
     for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode(...bytes.subarray(i, i + 32768));
     const gp = st.ground_photo || null;
-    return { b64: btoa(s), secs: (performance.now() - t0) / 1000, audio: out.audio, audioCodec: out.audioCodec, aac, still: still / fps, W, H, st: { subject: st.subject, aspect: st.aspect, duration: st.duration, background: st.background, clip: gp && gp.clip || '', photo: gp && !gp.clip ? gp.src : '', colour: st.full_colour, headline: st.headline },
+    return { b64: btoa(s), secs: (performance.now() - t0) / 1000, audio: out.audio, audioCodec: out.audioCodec, aac, still: still / fps, num: ad.tl.number, out: ad.tOutro ?? st.duration, W, H, st: { subject: st.subject, aspect: st.aspect, duration: st.duration, background: st.background, clip: gp && gp.clip || '', photo: gp && !gp.clip ? gp.src : '', colour: st.full_colour, headline: st.headline },
       pre: { ok: pre.ok, fix: pre.findings.filter(f => f.level === 'fix').map(f => f.code + ': ' + f.say), notes: pre.findings.filter(f => f.level !== 'fix').map(f => f.code) }, frameFails: window.__audit.frameFails, seekSlow: window.__audit.seekSlow };
   }, j);
   const file = OUT + j.id + '.mp4';
@@ -136,6 +137,14 @@ for (const m of made) {
   const blk = [...ffErr(['-i', f, '-vf', 'blackdetect=d=0.03:pix_th=0.06', '-an', '-f', 'null', '-']).matchAll(/black_start:([\d.]+) black_end:([\d.]+)/g)].map(x => [+x[1], +x[2]]);
   if (blk.length) bad.push(`black ${blk.map(([s, e]) => s.toFixed(2) + '-' + e.toFixed(2) + ' s').join(', ')}`);
   const lim = m.duration >= 8 ? 2 : 1.5;
+  /* on a moving scene the house measure (audit.js) draws the clip's first frame and cannot see it move, so a scene ad
+     is read on its own file: the same window, a frame at 160 px changing under 1.5 levels counted still */
+  if (m.st.clip) {
+    const g = run('ffmpeg', ['-nostdin', '-v', 'error', '-i', f, '-vf', 'scale=160:-2,tblend=all_mode=difference,signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-', '-an', '-f', 'null', '-'])
+      .split('\n').filter(l => /YAVG/.test(l)).map(l => +l.split('=')[1]);
+    let r = 0, b = 0; g.forEach((y, i) => { const t = (i + 1) / 30; if (t >= m.num + .5 && t < m.out) { r = y < 1.5 ? r + 1 : 0; b = Math.max(b, r); } });
+    m.still = b / 30;
+  }
   if (m.still > lim + 1e-6) bad.push(`stands still ${m.still.toFixed(2)} s between the number and the end card (rule 179: ${lim} s)`);
   const yl = run('ffmpeg', ['-nostdin', '-v', 'error', '-i', f, '-vf', 'scale=192:-2,format=gray,signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-', '-an', '-f', 'null', '-'])
     .split('\n').filter(l => /YAVG/.test(l)).map(l => +l.split('=')[1]);

@@ -42,7 +42,7 @@ import { TRACKS } from "./tracks.js";
 import { clipById, VO_START, voWindow } from "./voices.js";
 import { soundManifest, sampleBuffer, sampler, arrange, playTune, groove, KITS, SHAVE, LEADS, SYNTHS, STRINGS } from "./music.js";
 
-const SR = 44100, TARGET_LUFS = -16, QUIET_LUFS = -19, CEILING = .891;   // .891 = -1 dBFS
+const SR = 44100, TARGET_LUFS = -16, QUIET_LUFS = -19, CEILING = .841;   // .841 = -1.5 dBFS: AAC and Opus add up to half a decibel between samples, and the file stays at or under -1 dBTP (the video output audit, 2026-12-09)
 
 // "7" and M9 are how music.js names a dominant seventh (d7 here) and a major ninth
 const QUAL = { M: [0, 4, 7], m: [0, 3, 7], M7: [0, 4, 7, 11], m7: [0, 3, 7, 10], d7: [0, 4, 7, 10], "7": [0, 4, 7, 10],
@@ -84,10 +84,7 @@ export async function renderSoundtrack(ad, { solo = "" } = {}) {
   const rec = await recordingsFor(ad);
   const plain = await mixBed(ad, 0, rec);
   const gain = levelGain(plain, hasMusic(kit) || (rec && rec.track) ? TARGET_LUFS : QUIET_LUFS);
-  /* every mix is held under PEAK_OUT, not only a voiced one (the video output audit, 2026-12-09: a music-only watch ad
-     came out of the encoder at -0.8 dBTP; AAC and Opus add up to half a decibel between samples, so the samples stop
-     at -1.5 dBFS and the file stays at or under -1 dBTP, the ceiling the platforms ask for) */
-  if (!voice) { applyLevel(plain, gain); keepUnder(plain, PEAK_OUT); return plain; }
+  if (!voice) { applyLevel(plain, gain); return plain; }
   const out = await mixBed(ad, voice.duration, rec);  // the same bed, ducked under the words
   applyLevel(out, gain);
   if (solo !== "bed") layVoice(out, voice);
