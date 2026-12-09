@@ -93,6 +93,14 @@ async function withLogo(st, noLogo) {
   if (pic) st.claim_logo = pic;
   return st;
 }
+/* the logo from a brand kit saved on the account (account.js logoKit, DESIGN-LAW 193): it arrives after the page
+   has drawn on a device that had none, so the form and the ad are drawn again with it */
+window.addEventListener("pgfx:logo-kit", () => {
+  if (!live.installed) return;
+  live.thumbs = {};
+  try { logoField(true); tile(); } catch (e) { console.warn("logo from the account:", e); }
+  if (FA.on) later(0);
+});
 /** whether this account's downloads may wear the logo (display only: the function decides, /export/check) */
 function logoAdsAllowed() {
   try { return !!account && (account.role === "admin" || !!(planOf() || {}).logoAds); } catch (e) { return false; }
@@ -552,6 +560,12 @@ function toVideo() {
 /* ---------- the studio's own functions, wrapped ---------- */
 
 function install() {
+  live.installed = true;
+  /* a sign-in or a sign-out on the studio's own dialog (app.js) asks the account for its saved logo too */
+  if (typeof syncAcctUI === "function") {
+    const _acct = syncAcctUI;
+    syncAcctUI = function () { const r = _acct.apply(this, arguments); try { if (window.pgfxAccount && pgfxAccount.logoKit) pgfxAccount.logoKit(); } catch (e) { /* the logo stays as it is */ } return r; };
+  }
   const hide = id => { const n = el(id) && el(id).closest(".ez-field"); if (n) n.classList.add("fa-hide"); };
   ["ez-chips", "ez-themes", "ez-swatches"].forEach(hide);
   ["ez-edit-phone", "ez-edit-website"].forEach(id => { const n = el(id); if (n) n.classList.add("fa-hide"); });

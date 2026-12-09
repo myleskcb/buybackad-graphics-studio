@@ -18,6 +18,8 @@
      forgot(email)             mail a reset link (the same answer for every address)
      openAuth({ message, mode: 'up' | 'in' | 'forgot', next })   the dialog
      onChange(fn)              after a sign-in or sign-out
+     logoKit(force?)           the customer's logo from a brand kit saved on the account, kept in this
+                               browser (pgfx_logo_kit) where it has none or an older one; event 'pgfx:logo-kit'
    ═══════════════════════════════════════════════════════ */
 (() => {
   const TOKEN = 'pgfx_token';          // app.js: jset('pgfx_token', token), a JSON string
@@ -73,7 +75,40 @@
     jset(SEEN, true);
     state.me = j.user; state.meFor = j.token;
     tell();
+    logoKit(true);
     return j.user;
+  }
+
+  /* ---------- the customer's logo, from the account (DESIGN-LAW 193) ----------
+     The ads (Easy Mode's full ad, the video maker) and the card maker read the logo from this browser
+     (pgfx_logo_kit, the logo maker's pick), so on a new phone or computer the ads had no logo until the
+     customer opened the logo maker there and tapped Open on a saved kit (the owner, 2026-12-09: "do we know
+     our logo properly?"). A brand kit saved on the account (/kits, logo/kit.js) is the customer's logo on
+     every device: where this browser has none, or an older one, the newest saved kit's logo is kept here
+     as a pick is, marked from "account", and the pages are told ('pgfx:logo-kit'). A pick made on this
+     device after that kit was saved stands. Signed out, a logo that came from an account goes, so the
+     next person on a shared device does not wear it. */
+  const KIT = 'pgfx_logo_kit';
+  let kitAsk = null, kitFor = null;
+  const announce = d => { try { window.dispatchEvent(new CustomEvent('pgfx:logo-kit', { detail: d })); } catch (e){} };
+  function logoKit(force){
+    const t = token(), now = jget(KIT, null);
+    if (!t || DEMO || demoToken()){
+      if (!t && now && now.from === 'account'){ jset(KIT, null); announce(null); }
+      return Promise.resolve(null);
+    }
+    if (kitAsk && kitFor === t && !force) return kitAsk;
+    kitFor = t;
+    return (kitAsk = api('/kits').then(j => {
+      const k = (j && Array.isArray(j.saved) ? j.saved : []).filter(x => x && x.spec && x.spec.design && x.spec.design.t)
+        .sort((a, b) => (b.at || 0) - (a.at || 0))[0];
+      if (!k) return null;
+      const here = jget(KIT, null);
+      if (here && here.design && (here.at || 0) >= (k.at || 0)) return null;   // this device's own pick is as new or newer
+      const kept = { v: 1, design: k.spec.design, at: k.at || Date.now(), from: 'account', id: k.id };
+      jset(KIT, kept); announce(kept.design);
+      return kept.design;
+    }).catch(() => { kitAsk = null; return null; }));
   }
   const clean = em => String(em || '').trim().toLowerCase();
   /* a deploy or env mistake, told apart from a wrong password (app.js authErrorText has the same words) */
@@ -90,7 +125,7 @@
      so in these words whether or not it has an account */
   async function forgot(email){ await api('/auth/forgot', { email: clean(email) }); return true; }
   const SENT_WORDS = (em) => 'If ' + em + ' has a WeBuy.AD account, a link to choose a new password is on its way. It works for an hour. Not there in a few minutes? Look in spam, or write to support@webuy.ad.';
-  function signout(){ jset(TOKEN, null); state.me = null; state.meFor = null; tell(); }
+  function signout(){ jset(TOKEN, null); state.me = null; state.meFor = null; tell(); logoKit(); }
 
   /* ---------- Sign in with Apple, and with Google ----------
      The owner, 2026-11-19: "apple and google sign in ?". Both dialogs (this file's,
@@ -346,6 +381,7 @@
   }
 
   window.pgfxAccount = { api, API, demo: DEMO, token, signedIn, me, signup, login, forgot, signout, openAuth, close, onChange: fn => { state.listeners.push(fn); }, seen: () => jget(SEEN, false),
-    social: { mount: mountSocial } };
+    social: { mount: mountSocial }, logoKit };
   if (signedIn() && !demoToken()) jset(SEEN, true);
+  logoKit();
 })();
