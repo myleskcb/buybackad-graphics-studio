@@ -1675,13 +1675,20 @@ const TEMPLATES = [
      The shade for the new photograph is solved by
      scripts/naturalize_classics.mjs (assets/ground-fix.json, matched by src),
      and the classics' gate decides what is offered. */
-  const BG_REAL = {"phones": ["assets/bg-web/phones-apple-iphone-15-1.jpg", "assets/bg-web/phones-apple-iphone-15-2.jpg", "assets/bg-web/phones-apple-iphone-15-3.jpg", "assets/bg-web/phones-iphone-13-pro-1.jpg", "assets/bg-web/phones-iphone-13-pro-2.jpg", "assets/bg-web/phones-iphone-13-pro-3.jpg", "assets/bg-web/phones-iphone-14-pro-1.jpg", "assets/bg-web/phones-iphone-14-pro-2.jpg", "assets/bg-web/phones-iphone-14-pro-3.jpg", "assets/bg-web/phones-iphone-15-pro-back-camera-1.jpg", "assets/bg-web/phones-iphone-16-pro-1.jpg", "assets/bg-web/phones-iphone-16-pro-2.jpg"],
-    "gold": ["assets/bg-web/coins-american-gold-eagle-coin-3.jpg", "assets/bg-web/gold-gold-bracelet-2.jpg", "assets/bg-web/gold-gold-bracelet-3.jpg", "assets/bg-web/gold-gold-jewelry-rings-3.jpg", "assets/bg-web/gold-gold-necklace-chain-close-3.jpg", "assets/bg-web/gold-gold-ring-wedding-band-1.jpg", "assets/bg-web/gold-gold-ring-wedding-band-2.jpg", "assets/bg-web/gold-gold-ring-wedding-band-3.jpg", "assets/bg-web/gold-gold-watch-1.jpg", "assets/bg-web/gold-rolex-watch-3.jpg"],
-    "silver": ["assets/bg-web/coins-coin-hoard-1.jpg", "assets/bg-web/coins-half-dollar-1.jpg", "assets/bg-web/coins-morgan-silver-dollar-1.jpg", "assets/bg-web/coins-morgan-silver-dollar-2.jpg", "assets/bg-web/coins-morgan-silver-dollar-3.jpg", "assets/bg-web/silver-silver-cutlery-1.jpg", "assets/bg-web/silver-silver-cutlery-2.jpg", "assets/bg-web/silver-silver-jewelry-rings-2.jpg", "assets/bg-web/silver-silver-necklace-chain-1.jpg", "assets/bg-web/silver-silver-tea-set-5.jpg", "assets/bg-web/silver-silverware-set-1.jpg", "assets/bg-web/silver-silverware-set-3.jpg"],
-    "coins": ["assets/bg-web/coins-american-gold-eagle-coin-3.jpg", "assets/bg-web/coins-coin-collection-album-1.jpg", "assets/bg-web/coins-coin-hoard-1.jpg", "assets/bg-web/coins-half-dollar-1.jpg", "assets/bg-web/coins-morgan-silver-dollar-1.jpg", "assets/bg-web/coins-morgan-silver-dollar-2.jpg", "assets/bg-web/coins-morgan-silver-dollar-3.jpg"],
-    "cars": ["assets/bg-web/cars-bmw-key-1.jpg", "assets/bg-web/cars-bmw-key-2.jpg", "assets/bg-web/cars-bmw-key-3.jpg", "assets/bg-web/cars-car-interior-steering-wheel-dashboard-1.jpg", "assets/bg-web/cars-car-interior-steering-wheel-dashboard-2.jpg", "assets/bg-web/cars-car-key-fob-1.jpg", "assets/bg-web/cars-classic-car-chrome-grille-1.jpg", "assets/bg-web/cars-classic-car-chrome-grille-2.jpg", "assets/bg-web/cars-classic-car-chrome-grille-3.jpg", "assets/bg-web/cars-sports-car-front-night-1.jpg", "assets/bg-web/cars-sports-car-front-night-2.jpg", "assets/bg-web/cars-used-car-dealership-lot-1.jpg", "assets/bg-web/trucks-chevrolet-silverado-pickup-1.jpg", "assets/bg-web/trucks-chevrolet-silverado-pickup-3.jpg", "assets/bg-web/trucks-ford-f-150-1.jpg", "assets/bg-web/trucks-ford-f-150-2.jpg", "assets/bg-web/trucks-ford-f-150-3.jpg", "assets/bg-web/trucks-pickup-truck-1.jpg", "assets/bg-web/trucks-pickup-truck-3.jpg", "assets/bg-web/trucks-pickup-truck-bed-1.jpg", "assets/bg-web/trucks-pickup-truck-bed-3.jpg"],
-    "strips": ["assets/bg-web/strips-blood-glucose-meter-1.jpg", "assets/bg-web/strips-blood-glucose-meter-4.jpg", "assets/bg-web/strips-blood-glucose-test-strips-2.jpg", "assets/bg-web/strips-blood-glucose-test-strips-3.jpg", "assets/bg-web/strips-contour-next-test-strips-1.jpg", "assets/bg-web/strips-contour-next-test-strips-2.jpg", "assets/bg-web/strips-contour-next-test-strips-3.jpg", "assets/bg-web/strips-freestyle-libre-3.jpg", "assets/bg-web/strips-freestyle-libre-4.jpg", "assets/bg-web/strips-glucose-meter-test-strip-2.jpg"],
-    "pokemon": ["assets/bg-web/pokemon-slabs-display-1.jpg", "assets/bg-web/pokemon-slabs-display-2.jpg"]};
+  /* FREE LICENCE ONLY (2026-12-06, the backgrounds audit; the owner's rule since 2026-11-21, DESIGN-LAW 161
+     and 170: a photograph behind a paid ad is public domain or CC0 and needs no credit; 177: a card ad stands
+     on a painted ground). 56 of the pools' 74 entries were CC BY or BY-SA Commons photographs, an iPhone 8
+     beside a 14 Pro, or two Pokémon slab photographs of no stated licence; each category keeps its free ones
+     (the phones two, the others three or four), and the Pokémon layouts stand on their own studio scene
+     (assets/bg). The shades were solved
+     again for the new photographs (scripts/naturalize_classics.mjs --ids, assets/ground-fix.json). */
+  const BG_REAL = {"phones": ["assets/bg-web/phones-apple-iphone-15-2.jpg", "assets/bg-web/phones-apple-iphone-15-3.jpg"],
+    "gold": ["assets/bg-web/coins-american-gold-eagle-coin-3.jpg", "assets/bg-web/gold-gold-bracelet-2.jpg", "assets/bg-web/gold-gold-bracelet-3.jpg", "assets/bg-web/gold-gold-ring-wedding-band-1.jpg"],
+    "silver": ["assets/bg-web/coins-morgan-silver-dollar-2.jpg", "assets/bg-web/coins-morgan-silver-dollar-3.jpg", "assets/bg-web/silver-silverware-set-3.jpg"],
+    "coins": ["assets/bg-web/coins-american-gold-eagle-coin-3.jpg", "assets/bg-web/coins-morgan-silver-dollar-2.jpg", "assets/bg-web/coins-morgan-silver-dollar-3.jpg"],
+    "cars": ["assets/bg-web/cars-classic-car-chrome-grille-2.jpg", "assets/bg-web/trucks-pickup-truck-bed-1.jpg", "assets/bg-web/trucks-pickup-truck-bed-3.jpg"],
+    "strips": ["assets/bg-web/strips-blood-glucose-test-strips-2.jpg", "assets/bg-web/strips-blood-glucose-test-strips-3.jpg", "assets/bg-web/strips-freestyle-libre-3.jpg"],
+    "pokemon": []};
   const bgRealN = {};
   window.BG_MANIFEST = [];
   Object.keys(BOOK).forEach(cat => {
@@ -6852,6 +6859,7 @@ async function loadAccount(){
   }
   if (account) jset('pgfx_seen_account', true);   // the auth dialog opens on Sign in from now on
   syncAcctUI();
+  try { window.dispatchEvent(new Event('pgfx:account')); } catch (e){}   // motion/own-places.js: this account's city photos
   return account;
 }
 ['online', 'focus'].forEach((ev) => window.addEventListener(ev, () => { if (!DEMO && !account && getToken()) loadAccount(); }));
@@ -7680,6 +7688,7 @@ function bindSaasUI(){
        first time the editor opens. Signed up from inside the studio (a
        download's gate), the visitor stays where they were. */
     if (!inStudio()) showEasy(null);
+    else if (!authNext) maybeAskPlaces(false);   // signed up from the studio: the area's photographs now (a download's gate goes on undisturbed)
     if (authNext) authNext();
   };
   const inStudio = () => $('page-editor').classList.contains('active') || $('page-easy').classList.contains('active');
@@ -10046,6 +10055,7 @@ function showEasy(tplId){
   if (typeof ezTagHost === 'function') ezTagHost(false);
   bindAreaDialog();
   maybeAskArea();
+  maybeAskPlaces(false);
   const b = getBrand();
   if (b){ if (!$('ez-phone').value) $('ez-phone').value = b.phone || ''; if (!$('ez-website').value) $('ez-website').value = b.website || ''; }
   selectEzTpl(tplId || ez.tpl || jget('pgfx_last', 'sell_iphone'));
@@ -13095,6 +13105,7 @@ function syncWherePill(){
 }
 function areaChanged(){
   Object.keys(THUMBS).forEach(k => delete THUMBS[k]);      // place-names are baked into thumbnails
+  try { window.dispatchEvent(new Event('pgfx:area')); } catch (e){}   // motion/own-places.js: city photos kept for another area step aside
   syncWherePill();
   const inp = $('ez-area'); if (inp) inp.value = areaLabel();
   const bk = $('bk-area'); if (bk) bk.value = areaLabel();
@@ -13156,6 +13167,19 @@ function maybeAskArea(){
   jset('pgfx_area_asked', true);
   openAreaDialog();
 }
+/* YOUR CITY'S PHOTOS (place-gallery.js, 2026-12-05; the owner: "we can do the downloading when the person
+   signs up and if anything they can approve a gallery of local city / surrounding imagery"). Once a
+   signed-in account has an area, the gallery of its landmarks opens once for that area on this device:
+   right after sign-up when the area was set before, after the area dialog's save otherwise, and again
+   when the area moves to another town. Never over the area dialog, never in demo mode. */
+function maybeAskPlaces(force){
+  const a = getArea();
+  if (DEMO || !account || !a || typeof a.lat !== 'number' || typeof window.openPlaceGallery !== 'function') return;
+  if ($('area-overlay') && $('area-overlay').classList.contains('show')) return;
+  if (!force && jget('pgfx_places_asked', '') === a.home) return;
+  jset('pgfx_places_asked', a.home);
+  window.openPlaceGallery(a);
+}
 /* the dialog edits a copy: "Not now" leaves the saved area as it was */
 function areaDraft(a){
   if (!a) return null;
@@ -13192,6 +13216,7 @@ function openAreaDialog(){
   areaSuggest($('area-add-suggest'), '');
   _areaPick = areaDraft(a);
   $('area-save').textContent = a ? 'Save' : 'Use this area';
+  if ($('area-photos')) $('area-photos').hidden = DEMO || !account || !a;   // the saved area's photographs (maybeAskPlaces)
   renderAreaEditor();
   ov.classList.add('show');
   geoLoad();
@@ -13232,11 +13257,13 @@ function bindAreaDialog(){
   inp.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); if (_areaPick) $('area-save').click(); } });
   areaListKeys(inp, $('area-suggest'));
   $('area-skip').onclick = closeAreaDialog;
+  if ($('area-photos')) $('area-photos').onclick = () => { closeAreaDialog(); maybeAskPlaces(true); };
   $('area-save').onclick = () => {
     if (!_areaPick || !_areaPick.cover.length) return;
     const a = Object.assign({}, _areaPick, { areaLine: areaLineOf(_areaPick.cover) });
     setArea(a);
     closeAreaDialog();
+    setTimeout(() => maybeAskPlaces(false), 900);   // after the toast: the area's own photographs to approve
     const names = a.cover.map(s => s.split(',')[0]);
     toast('Your ads now name ' + (names.length > 3 ? names.slice(0, 3).join(', ') + ' and ' + (names.length - 3) + ' more'
       : names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0]), 'success');

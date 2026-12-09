@@ -2,10 +2,11 @@
 
 import { OPTIONS, LABELS, GROUPS, HEADLINES, COPY, FONTS, PALETTES, DEFAULT_STYLE, CLASSIC, VIBES, THEME_FAMILIES, GROUND_CANDIDATES, SOUND_ALIASES, SOUND_NAMES, countLooks, TYPE_VOICES, DEFAULT_PHONES } from "./catalog.js";
 import { Ad, ASPECTS, rng, randomize, harmonise, settleIdleClashes, loadPhones, loadFonts, fontsFor, phoneFromFile, heightOf, pal, applyVibe, applyCopy, applyAudience, applyVoice, areaOf, linkedLook, pointsOf, strikeOf, lotInto } from "./engine.js";
-import { FullAd, fullStyle, fullPreflight, fullStill, fullWords, loadSubjectSet, COLOURWAYS, COLOUR_OF, fullVoiceOk, fullGroundReady, poolEntryFor, FULL_LAYOUT } from "./fullad.js";
+import { FullAd, fullStyle, fullPreflight, fullStill, fullWords, loadSubjectSet, COLOURWAYS, COLOUR_OF, fullVoiceOk, fullGroundReady, poolEntryFor, FULL_LAYOUT, paintedLine } from "./fullad.js";
 import { lookPreflight, LOOK_CODES } from "./look-preflight.js";
 import { areaFrom } from "./geo.js";
 import { FULL_VOICES } from "./full-voices.js";
+import { startOwnPlaces } from "./own-places.js";
 import { AUDIENCES, MOODS } from "./audiences.js";
 import { CASTS, loadVoiceBank, clipById, voiceBank } from "./voices.js";
 import { renderSoundtrack } from "./audio.js";
@@ -471,7 +472,7 @@ const fullName = st => (COLOUR_OF[st.full_colour] || {}).name || lookName(st);  
 // the full ad's layout choices, by name (fullad.js FULL_LAYOUT, rule 158)
 const LAYOUT_NAMES = {
   full_align: ["Alignment", { center: "Centred", left: "On the left edge" }],
-  full_order: ["Product", { classic: "In the middle", hero_low: "High, the headline under it", number_high: "Low, the number over it" }],
+  full_order: ["Product", { classic: "In the middle", hero_low: "High, the headline under it", number_high: "Low, the number over it", poster: "At the top, a poster", masthead: "In the middle, your towns on top" }],
   full_side: ["Selling points", { left: "Left of the product", right: "Right of the product" }],
   full_claim: ["Claim badge", { pill: "Pill", tab: "Square tab", ribbon: "Ribbon", bar: "Full-width bar" }],
   full_chips: ["Point style", { pill: "Pills", tab: "Square tabs", bare: "Ticks, no plates" }],
@@ -715,7 +716,7 @@ function buildPanel() {
   }
   {   // what it stands on (rule 161): a photograph, a painted pattern, a gradient...; a photograph's treatment
     const sec = document.createElement("details"); sec.className = "mo-sec mo-full-only"; sec.open = true;
-    sec.innerHTML = `<summary>Background</summary><p class="mo-note">About a third of looks stand on a photograph; when your area is in one of the 20 biggest US metros, it's a photograph of your city. The rest stand on your own product, an abstract, colour and shapes, your goods' own word, a pattern or a gradient, and some on a moving scene that plays under the words. Pick one to keep it.</p>`;
+    sec.innerHTML = `<summary>Background</summary><p class="mo-note">About a third of looks stand on a photograph; when your area is in one of the 20 biggest US metros, it's a photograph of your city. The rest stand on your own product, an abstract, colour and shapes, your goods' own word, a pattern or a gradient, and some on a moving scene that plays under the words. Card ads always stand on a painted one. Pick one to keep it.</p>`;
     // the moving scenes (rule 175): Any lets the look choose one that suits; one picked makes it stand on that scene
     const CLIP_NAMES = { "": "Any that suits", ...Object.fromEntries(Object.entries(CLIPS).map(([id, c]) => [id, c.label])) };
     for (const [k, label, names] of [["full_ground", "Stands on", GROUND_KINDS], ["full_clip", "Moving scene", CLIP_NAMES], ["full_treat", "Photo treatment", PHOTO_TREAT_NAMES]]) {
@@ -1002,6 +1003,10 @@ function syncWords() {
 
 function syncPanel(st) {
   document.querySelectorAll("#design select").forEach(s => { const k = s.dataset.key; s.value = String(st[k]); });
+  { // a card ad stands on a painted ground (rule 177): a photograph and its treatment are not offered
+    const cards = paintedLine(st.subject), o = document.querySelector('#design select[data-key="full_ground"] option[value="photo"]'), t = document.querySelector('#design select[data-key="full_treat"]');
+    if (o) o.disabled = cards; if (t) t.disabled = cards;
+  }
   syncPalettePicker(String(st.palette));
   document.querySelectorAll("[data-flag]").forEach(c => { c.checked = !!st[c.dataset.flag]; });
   document.querySelectorAll("#aspects [data-aspect]").forEach(b => b.setAttribute("aria-checked", String(b.dataset.aspect === st.aspect)));
@@ -2495,3 +2500,7 @@ async function start() {
   // preview first plays would stall it, and a visit starts at the top
   whenNear($("looks"), () => { if (state.galleryOn) return; state.galleryOn = true; renderGallery(true).catch(e => console.warn("Gallery:", e)); });
 }
+
+/* the account's own city photographs (own-places.js, 2026-12-05): the full ads drawn from here stand on
+   them where the ad names an area, as they do in the studio */
+startOwnPlaces();

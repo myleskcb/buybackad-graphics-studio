@@ -13,8 +13,9 @@
 import { MORE_VIBES, AUDIENCES, AUDIENCE_KEYS, MOODS } from "./audiences.js";
 import { CASTS } from "./voices.js";
 import { THEME_PALETTES, THEME_BOARDS, THEME_GROUNDS, THEMES, THEME_FAMILIES } from "./themes.js";
+import { MOVEMENT_PALETTES, MOVEMENT_THEMES, MOVEMENT_REVIEW, MOVEMENT_FAMILIES, MOVEMENT_GROUND_KINDS } from "./movement-themes.js";
 import { TRACKS } from "./tracks.js";
-export { THEMES, THEME_FAMILIES, THEME_GROUNDS, TRACKS };
+export { THEMES, THEME_FAMILIES, THEME_GROUNDS, TRACKS, MOVEMENT_THEMES, MOVEMENT_REVIEW, MOVEMENT_FAMILIES, MOVEMENT_GROUND_KINDS };
 
 export const FONTS = {
   // name: [family, weight, file(s), kind]   kind: geometric grotesk condensed wide slab serif display script mono
@@ -664,6 +665,17 @@ for (const g of THEME_GROUNDS) if (!OPTIONS.background.includes(g)) OPTIONS.back
 // Owner, 2026-10-02: "approve all" (all fifty, after the review page and the 3-D phone fix)
 export const THEME_REVIEW = { approved: Object.keys(THEMES), rejected: [] };
 for (const id of THEME_REVIEW.approved) if (THEMES[id]) { VIBES[id] = THEMES[id]; if (!OPTIONS.vibe.includes(id)) OPTIONS.vibe.push(id); }
+// The movement looks (rule 194, movement-themes.js): famous styles, from comic book to Art Deco. Their
+// palettes are always known, so a look saved with one draws; a look joins the vibes, and its ground the
+// maker's grounds, only once the owner approves it (MOVEMENT_REVIEW), so until then no shuffle draws one
+// and every look number draws what it drew before.
+Object.assign(PALETTES, MOVEMENT_PALETTES);
+for (const id of MOVEMENT_REVIEW.approved) if (MOVEMENT_THEMES[id]) {
+  VIBES[id] = MOVEMENT_THEMES[id]; if (!OPTIONS.vibe.includes(id)) OPTIONS.vibe.push(id);
+  for (const g of MOVEMENT_THEMES[id].backgrounds || []) if (!OPTIONS.background.includes(g)) OPTIONS.background.push(g);
+  // its family gets a shelf in the maker's looks (app.js familyShelves) once a look in it is approved
+  if (!THEME_FAMILIES.includes(MOVEMENT_THEMES[id].family)) THEME_FAMILIES.push(MOVEMENT_THEMES[id].family);
+}
 
 // The BACK is what makes a model recognisable: every drawn cut ends on the backs,
 // and most show the fronts only as they flash past. Type that ENTERS FROM THE
