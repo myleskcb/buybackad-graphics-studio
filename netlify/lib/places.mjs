@@ -2,19 +2,21 @@
    relevant per city.. and we can do the downloading when the person signs up and if anything they can approve
    a gallery of local city / surrounding imagery").
 
-   GET  /api/place-photos?lat=&lon=&city=&state=&step=   the area's photographs to approve (placephotos.mjs),
-                                                   nearest first, one step of the search at a time (step 0, 1 …
-                                                   while the answer says more); each step kept 30 days per area,
-                                                   so a town is searched once
+   GET  /api/place-photos?lat=&lon=&city=&state=&step=&towns=a|b   the area's photographs to approve: the area's
+                                                   library (below). Step 0 answers all of it, searching first if
+                                                   the town has none; each next step (the answer's next, while it
+                                                   says more: "Show more, further out") searches one step further
+                                                   out (placephotos.mjs rings) and answers what is new, which the
+                                                   library keeps for the town's next shop
    GET  /api/place-photos/mine?lat=&lon=           the ones this account approved for the area there (the
                                                    latest set without lat and lon), and the area they are for
    POST /api/place-photos/save { area, photos }    the approved set for that area (it replaces the one kept
                                                    within 60 miles of it; [] clears it)
+   POST /api/place-photos/judge { ids, town }      whether each (16 at most) is a place a local knows at a
+                                                   glance (placevision.mjs), each looked at once and kept
 
    An account keeps one set per area, the last PLACE_AREAS of them: moved from Long Beach to Seattle and back,
    its Long Beach photographs come back with it.
-   POST /api/place-photos/judge { ids, town }      whether each (16 at most) is a place a local knows at a
-                                                   glance (placevision.mjs), each looked at once and kept
    GET  /api/place-photos/file/<id>.jpg            one photograph, 1920 pixels wide, from the site itself
    GET  /api/place-photos/thumb/<id>.jpg           its 500-pixel preview, for the gallery
 
@@ -25,16 +27,28 @@
 
    Brightness and colour (L, dark, hue, C, share: fullad.js photoSuits and the dark limits) are measured by
    the page from the thumbnail as it is approved, as scripts/build_full_grounds.mjs --measure does for the
-   library's, and kept with the photograph. */
+   library's, and kept with the photograph.
+
+   THE AREA'S LIBRARY (2026-12-05; the owner: "populates into our library so it doesn't have to be done again in
+   the future or someone from the same area would get the same selections as the last person and they can pick
+   which ones they like? (location based backgrounds only)"; "the category based background patterns etc.. all
+   remain"). A town is searched once, ever: what the search found is kept under the town's name and state
+   (area:<state>:<town>), with no end date, and every shop in that town is offered the same photographs from
+   it, without a search. What each shop keeps is written into it too (picks: one list per shop, under a hash of
+   its address, so a shop that saves again counts once, and nobody's address is in it): the next shop sees the
+   photographs the most shops kept first, and those come ticked. Each shop still keeps its own set (user.places),
+   and only that set stands behind its ads. Only place photographs: the line's grounds, patterns, gradients and
+   pictures are not touched. A search that came back thin (under 8) is kept a week, then tried again. */
 import { findPlacePhotos, scorePage, thumbAt, PLACE_UA, COMMONS_API } from './placephotos.mjs';
 import { milesBetween } from './landmarks.mjs';
 import { judgeBatch, visionOn, VISION_BATCH } from './placevision.mjs';
 
 export const PLACE_MAX = 100;                // photographs one account keeps for one area (the owner: "25-100 images")
-export const PLACE_OFFER = 100;              // photographs a search offers, nearest first
+export const PLACE_OFFER = 100;              // photographs a step of the search may offer
 export const PLACE_AREAS = 5;                // areas it keeps a set for (the oldest goes)
 const AREA_MILES = 60;                       // one set stands for the area within this of where it was kept
-const SUGGEST_DAYS = 30, SUGGEST_DAILY = 30; // a town's search is kept a month; an account asks 30 times a day at most
+const THIN = 8, THIN_DAYS = 7;               // a town whose first search found under 8 is searched again after a week
+const MAX_STEPS = 12;                        // steps of the search a town's library goes to at most
 // a Commons page id, or another source's (photosources.mjs: ov-, fl-, px-)
 const ID_RE = /^(\d{1,12}|(ov|fl|px)-[A-Za-z0-9-]{1,40})$/;
 const isCommons = (id) => /^\d+$/.test(id);
@@ -51,15 +65,40 @@ const commonsJson = async (u) => {
   const j = await r.json(); if (j && j.error) throw new Error('commons ' + (j.error.code || 'error'));
   return j;
 };
-/* the area a search is kept under: a tenth of a degree (about 7 miles) and the town's name */
-const areaKey = (lat, lon, city) => 's:' + lat.toFixed(1) + ',' + lon.toFixed(1) + ':' + String(city || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40);
+/* the area's library is kept under the town's name and state, so every ZIP code of Long Beach shares one; a
+   town sent without its state, under a tenth of a degree (about 7 miles) and its name */
+const slug = (v) => String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+export const areaKey = (lat, lon, city, state) => (slug(city) && /^[a-z]{2}$/i.test(String(state || ''))
+  ? 'area:' + slug(state) + ':' + slug(city)
+  : 'area:' + (+lat).toFixed(1) + ',' + (+lon).toFixed(1) + ':' + slug(city));
+/* a shop in the area's picks: a hash of its address, never the address */
+async function shopOf(em) {
+  const d = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('webuy.ad place picks|' + String(em).toLowerCase())));
+  return [...d.slice(0, 8)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+/* how many shops kept each photograph, and the order the area's library is offered in: the most kept first
+   (in the order they were found where as many kept them), then the rest as the search ranked them */
+function keptCounts(lib) {
+  const n = {};
+  for (const ids of Object.values((lib && lib.picks) || {})) for (const id of ids || []) n[id] = (n[id] || 0) + 1;
+  return n;
+}
+function offered(lib, shop) {
+  const n = keptCounts(lib), at = new Map((lib.photos || []).map((x, i) => [x.id, i]));
+  const others = { ...((lib && lib.picks) || {}) }; delete others[shop];
+  const byOthers = keptCounts({ picks: others });
+  const photos = (lib.photos || []).slice().sort((a, b) => (n[b.id] || 0) - (n[a.id] || 0) || at.get(a.id) - at.get(b.id))
+    .map((x) => ({ ...shown(x), kept: byOthers[x.id] || 0 }));
+  return { photos, picked: photos.filter((x) => x.kept > 0).map((x) => x.id), shops: Object.keys(others).length };
+}
 /* where the site serves a photograph, under the API's own address (the page puts its base in front:
    /api on webuy.ad, /gfx/api under a mount): the 1920-pixel file an ad is drawn from, and the 500-pixel
    preview the gallery shows */
 const served = (id) => ({ file: 'place-photos/file/' + id + '.jpg', preview: 'place-photos/thumb/' + id + '.jpg' });
 /* what the page is told of a photograph: enough to show it, credit it and keep it */
 const shown = (s) => ({ id: s.id, source: s.source || 'commons', title: text(String(s.title || '').replace(/^File:/, '').replace(/\.[a-z]+$/i, ''), 140), page: s.page, license: s.license,
-  artist: text(s.artist, 120), w: s.w, h: s.h, thumb: s.thumb, landmark: s.landmark || '', ...(typeof s.miles === 'number' ? { miles: s.miles } : {}), ...(s.advice ? { advice: s.advice } : {}), ...(s.time ? { time: s.time } : {}), ...served(s.id) });
+  artist: text(s.artist, 120), w: s.w, h: s.h, thumb: s.thumb, landmark: s.landmark || '', town: text(s.town, 60), ...(typeof s.miles === 'number' ? { miles: s.miles } : {}),
+  ...(s.advice ? { advice: s.advice } : {}), ...(s.time ? { time: s.time } : {}), ...served(s.id) });
 /* the account's sets, one per area, newest first (an account saved before 2026-12-06 has its one set in places) */
 const setsOf = (user) => {
   const list = Array.isArray(user.placeSets) ? user.placeSets.filter((x) => x && Array.isArray(x.photos)) : [];
@@ -132,23 +171,45 @@ export async function placePhotosRoute(req, url, p, env, deps) {
     const lat = num(url.searchParams.get('lat'), -90, 90), lon = num(url.searchParams.get('lon'), -180, 180);
     const city = text(url.searchParams.get('city'), 60), state = text(url.searchParams.get('state'), 3).toUpperCase();
     if (lat === null || lon === null || !city) return reply({ error: 'Send the area: lat, lon and city' }, 400);
-    const step = Math.min(12, Math.max(0, Math.floor(num(url.searchParams.get('step'), 0, 12) || 0)));
-    const key = areaKey(lat, lon, city) + (step ? ':' + step : '');
-    const kept = await store.get(key, { type: 'json' }).catch(() => null);
-    if (kept && kept.at > Date.now() - SUGGEST_DAYS * 864e5 && kept.photos && kept.photos.length) {
-      return reply({ metro: kept.metro, photos: kept.photos.map(shown), more: !!kept.more, step, mine: mine(user, askedAt), cached: true });
-    }
-    // a search is counted once, at its first step
-    if (!step && !(await deps.count(em))) return reply({ error: 'That is enough searching for today; try again tomorrow' }, 429);
+    const key = areaKey(lat, lon, city, state), shop = await shopOf(em);
+    const asked = Math.min(MAX_STEPS, Math.max(0, Math.floor(num(url.searchParams.get('step'), 0, MAX_STEPS) || 0)));
+    const towns = text(url.searchParams.get('towns'), 300).split('|').map((t) => text(t, 60)).filter(Boolean).slice(0, 6);
+    let lib = await store.get(key, { type: 'json' }).catch(() => null);
+    const has = !!(lib && lib.photos && lib.photos.length);
+    // a library from before the search went in steps (v 2) counts as its first step done
+    const done = has ? (typeof lib.steps === 'number' ? lib.steps : 1) : 0;
+    const thinOld = has && lib.photos.length < THIN && lib.at < Date.now() - THIN_DAYS * 864e5;
+    const answer = (L, photos, extra) => reply({ metro: L.metro || null, photos, next: L.steps || 0, more: !!L.more && (L.steps || 0) < MAX_STEPS,
+      area: key.replace(/^area:/, ''), mine: mine(user, askedAt), ...(extra || {}) });
+    const whole = (L, extra) => { const o = offered(L, shop); return answer(L, o.photos, { picked: o.picked, shops: o.shops, ...(extra || {}) }); };
+    // step 0: the town's library as it stands, with no search, where it has one
+    if (asked === 0 && has && !thinOld) return whole({ ...lib, steps: done, more: lib.more !== false }, { cached: true });
+    // a step the library has already been searched to: nothing new (the page has it from step 0)
+    const newTowns = has && !(lib.towns || []).length && !(lib.lateTowns || []).length && towns.length;
+    if (asked > 0 && asked < done && !thinOld) return answer({ ...lib, steps: done, more: lib.more !== false || !!newTowns }, [], { cached: true });
+    // searched as far as it goes: nothing more, unless other towns are asked for that it has not searched
+    if (asked > 0 && has && lib.more === false && !newTowns && !thinOld) return answer({ ...lib, steps: done }, [], { cached: true });
+    // a search: the town's first is counted against the day's; one further out is the library's next step
+    const step = thinOld ? 0 : done;
+    if (step === 0 && !(await deps.count(em))) return has ? whole({ ...lib, steps: done }, { cached: true, busy: true }) : reply({ error: 'That is enough searching for today; try again tomorrow' }, 429);
+    // the town's other towns, as first asked: the steps' plan does not move; asked for only later, a last ring
+    const plan = has && Array.isArray(lib.towns) ? lib.towns : towns;
+    const late = has && !(lib.towns || []).length ? ((lib.lateTowns || []).length ? lib.lateTowns : towns) : [];
     let found;
-    try { found = await findPlacePhotos({ lat, lon, city, state }, { fetchJson: commonsJson, env, limit: PLACE_OFFER, step, stepSize: 16, concurrency: 8, landmarks: 48, sleep: (ms) => new Promise((r) => setTimeout(r, ms)) }); }
-    catch (e) { console.error('place photos:', e); return reply({ error: 'The photo search did not answer; try again in a minute' }, 502); }
-    // a search that came back thin (Commons busy) is not kept, so the next one tries again
-    if (found.photos.length >= 8 || (step && found.photos.length)) await store.setJSON(key, { at: Date.now(), metro: found.metro, photos: found.photos, more: found.more }).catch(() => {});
-    // each one offered may have its preview served (the thumb route copies only what a search offered)
-    // (another source's is kept whole: a save takes it from here, as Commons is asked again for its own)
-    await Promise.all(found.photos.map((x) => store.setJSON('cand:' + x.id, isCommons(x.id) ? { thumb: x.thumb, title: x.title, landmark: x.landmark || '' } : { ...shown(x), thumb: x.thumb, full: x.full || null, source: x.source }).catch(() => {})));
-    return reply({ metro: found.metro, photos: found.photos.map(shown), more: !!found.more, step, mine: mine(user, askedAt) });
+    try {
+      found = await findPlacePhotos({ lat, lon, city, state }, { fetchJson: commonsJson, env, limit: PLACE_OFFER, step, stepSize: 16, concurrency: 8, landmarks: 48, towns: plan, lateTowns: late,
+        sleep: (ms) => new Promise((r) => setTimeout(r, ms)) });
+    } catch (e) { console.error('place photos:', e); return has ? whole({ ...lib, steps: done }, { cached: true, busy: true }) : reply({ error: 'The photo search did not answer; try again in a minute' }, 502); }
+    // the area's library: what it held first (in its order), then what is new; its shops' picks kept
+    const before = has ? lib.photos : [], ids = new Set(before.map((x) => x.id));
+    const added = found.photos.filter((x) => !ids.has(x.id));
+    lib = { v: 3, at: Date.now(), metro: found.metro || (lib && lib.metro) || null, photos: [...before, ...added], picks: (lib && lib.picks) || {},
+      steps: step + 1, more: !!found.more, towns: plan, ...(late.length ? { lateTowns: late } : {}), first: (lib && lib.first) || Date.now() };
+    await store.setJSON(key, lib).catch((e) => console.warn('place photos: the area not kept', key, e.message));
+    // each one offered may have its preview served (the thumb route copies only what a search offered); another
+    // source's is kept whole: a save takes it from here, as Commons is asked again for its own
+    await Promise.all(added.map((x) => store.setJSON('cand:' + x.id, isCommons(x.id) ? { thumb: x.thumb, title: x.title, landmark: x.landmark || '' } : { ...shown(x), thumb: x.thumb, full: x.full || null, source: x.source }).catch(() => {})));
+    return asked === 0 ? whole(lib, { added: added.length }) : answer(lib, added.map((x) => ({ ...shown(x), kept: 0 })), { added: added.length });
   }
 
   /* does a local know the place at a glance (placevision.mjs): each photograph a search here offered, looked at
@@ -221,6 +282,18 @@ export async function placePhotosRoute(req, url, p, env, deps) {
     user.placeSets = [set, ...others].filter((x) => x.photos.length || x === set).slice(0, PLACE_AREAS);
     delete user.places;
     await deps.putUser(user);
+    /* the area's library learns what this shop kept (one list a shop: saving again replaces it), so the next
+       shop in the town sees these first, ticked */
+    const [town, st] = String(area.home || '').split(',').map((v) => v.trim());
+    if (town && area.lat !== null && area.lon !== null) {
+      const key = areaKey(area.lat, area.lon, town, st), lib = await store.get(key, { type: 'json' }).catch(() => null);
+      if (lib && Array.isArray(lib.photos)) {
+        const inLib = new Set(lib.photos.map((x) => x.id)), shop = await shopOf(em), kept = photos.map((x) => x.id).filter((id) => inLib.has(id));
+        lib.picks = lib.picks || {};
+        if (kept.length) lib.picks[shop] = kept; else delete lib.picks[shop];
+        await store.setJSON(key, lib).catch((e) => console.warn('place photos: the area\'s picks not kept', key, e.message));
+      }
+    }
     return reply({ ...mine(user, forArea), refused: ids.length - photos.length });
   }
 

@@ -66,7 +66,7 @@ import { getStore } from '@netlify/blobs';
 import { libraryRoute } from '../lib/library.mjs';
 import { adLibraryRoute, ownerKey } from '../lib/adlibrary.mjs';
 import { placePhotosRoute } from '../lib/places.mjs';
-import { PLANS, PACKS, KITS, KIT_UPGRADE, KIT_ADDON_OFF, kitIncluded, PAID, planId, planOf, includedPlan, RANK, videoOk, cardsOk, logosOk, creditState, backgroundCredits, creditsFor, spendCredits, refundCredits } from '../lib/plans.mjs';
+import { PLANS, PACKS, KITS, KIT_UPGRADE, KIT_ADDON_OFF, kitIncluded, PAID, planId, planOf, includedPlan, RANK, videoOk, cardsOk, logosOk, logoAdsOk, creditState, backgroundCredits, creditsFor, spendCredits, refundCredits } from '../lib/plans.mjs';
 import { logoFiles, brandKitFiles, cleanKitSpec } from '../lib/logos.mjs';
 import { aiNameIdeas, namesOn, NAMES_COST_KEY } from '../lib/names.mjs';
 import {
@@ -631,7 +631,13 @@ export default async (req, context) => {
       // Operators export without caps, watermark or resolution limits.
       if (roleFor(em, env) === 'admin') return json({ user: publicUser(user, env), maxPx: 2160, watermark: false, remaining: null });
       await freshUser(user, env);
-      const { kind } = await req.json().catch(() => ({}));
+      const { kind, logo } = await req.json().catch(() => ({}));
+      /* an ad or a video that wears the customer's logo (logo/onad.js, DESIGN-LAW 193): Business (plans.mjs
+         logoAds, owner 2026-12-05: "as a feature for the top plan"). The page says when its file carries one;
+         anyone may put the logo on a preview. Asked before the meters, so a refusal counts nothing. */
+      if (logo && !logoAdsOk(planOf(user))) {
+        return json({ error: 'Your logo on your ads and videos comes with Business', needs: 'logoAds', user: publicUser(user, env) }, 403);
+      }
       /* a print-ready business card (cards/): Pro and Business (plans.mjs cards, owner 2026-11-22:
          "needs to be super pay walled"), then one of the plan's photo downloads */
       if (kind === 'card' && !cardsOk(planOf(user))) {

@@ -1,6 +1,6 @@
 {
-  "_doc": "What the full ad stands on (motion/fullad.js; DESIGN-LAW 137, 139; OPEN-ITEMS §BJ). The owner, 2026-11-18: \"how come none of the videos use a BG?\", \"also only have 1 BG style?!\", \"retire but bg counts.. so combo of assets and bg is best though\", \"with cars people like a good bg or sunset\", \"not low exposure dark images...\". A seed draws one of three kinds of ground: a photograph from its category's pool (graded toward the pair's ground, shaded only where words stand, moving slowly in the video), one of the engine's drawn scenes, or the house's own gradient. The shares below are each kind's part of a seed's draw where the line has that kind; a line with no photograph shares its photo part between the other two. A photograph is drawn only where its own colour keeps the card to two families with the pair the seed drew (rule 139); a hand-picked look or a ground_photo given in the style is never overruled. Photographs come only from the repository's own credited folders: never a dark one (mean relative luminance under .14 or more than 35% of it near black), never cash or money, never outer space for goods that are not about space, never a legible licence plate or a person's face. scripts/build_full_grounds.mjs --measure reads each photograph's brightness and colour into 'photos'; the generator writes motion/full-grounds.js (the site cannot read spec/); --check fails a stale module or a pooled photograph that is missing, unmeasured, dark or uncredited. Pools are by the lines' categories (motion/subjects.json 'cat'); the iPhone line is 'phones'. 2026-11-18 (rule 154; the owner: \"still not enough colors, gradients, pattern fill, or other ways instead of colors\", \"a lot of these are the same thing with 5% variety or difference\"): a fifth kind, the house patterns and textures (pattern: tone-on-tone marks in the ground’s own colour, motion/decor.js FULL_PATTERNS), and five more of the pair’s own gradients (a conic sweep, a sunset, a hard diagonal split, a two-corner duotone, an arch blocked in behind the product). The photograph keeps the largest share. 2026-11-19 (the owner, of the home page's wall: \"no pattern fills and only 1 gradient multi color\", asked, \"Show more of them\"; \"these are all so dark\"): the photograph's share 0.3 to 0.24, a scene's 0.12 to 0.1 and the house's 0.14 to 0.12; a gradient's and a pattern's 0.22 to 0.27 each. A photograph is still a quarter of the grounds (\"retire but bg counts\"). 2026-11-21 (the owner: \"Where are the background images? None of these have background images\", \"background images are pretty important here\"): the photo share rises to .4, and to .55 where the ad's area is in a metro with its own photographs (places: assets/bg-free, public domain and CC0 only, from scripts/fetch_free_photos.mjs, read by eye, imported by scripts/import_free_photos.mjs); a photograph is laid under the words in one of five treatments (fullad.js PHOTO_TREATS: grade, tint, duotone, wash, pattern); line_patterns are the grounds painted for a line's own goods (decor.js: cards, slabs, binder, foil, stitch, pixels, pads, crt, coins, reeded, road, tread), drawn for that line in .65 of its pattern share. 2026-11-22 (the owner: \"some backgrounds we'll use more device or brand imagery\", \"or we use abstract img backgrounds\", \"what else would we use?\", then \"Yes, build them\"; DESIGN-LAW 163): four more kinds, painted in motion/full-families.js: product (the ad's own pictures as a wall, a close-up out of focus or an echo; never another product), abstract (silk, liquid chrome, bokeh, frosted glass, holographic foil, spheres, a light leak), shape (a disc, Bauhaus corners, bands, pills, colour blocks, a wave, a rising sun) and type (the goods' own word as a wall, one giant word, a tape of words). The photograph .4 to .3 (still .55 in a metro with its own photographs), a scene .08 to .04, a gradient .2 to .12, a pattern .22 to .12, the house .1 to .04; abstract .13, shape .1, product .1, type .05.",
-  "version": "2026-12-07",
+  "_doc": "What the full ad stands on (motion/fullad.js; DESIGN-LAW 137, 139; OPEN-ITEMS §BJ). The owner, 2026-11-18: \"how come none of the videos use a BG?\", \"also only have 1 BG style?!\", \"retire but bg counts.. so combo of assets and bg is best though\", \"with cars people like a good bg or sunset\", \"not low exposure dark images...\". A seed draws one of three kinds of ground: a photograph from its category's pool (graded toward the pair's ground, shaded only where words stand, moving slowly in the video), one of the engine's drawn scenes, or the house's own gradient. The shares below are each kind's part of a seed's draw where the line has that kind; a line with no photograph shares its photo part between the other two. A photograph is drawn only where its own colour keeps the card to two families with the pair the seed drew (rule 139); a hand-picked look or a ground_photo given in the style is never overruled. Photographs come only from the repository's own credited folders: never a dark one (mean relative luminance under .14 or more than 35% of it near black), never cash or money, never outer space for goods that are not about space, never a legible licence plate or a person's face. scripts/build_full_grounds.mjs --measure reads each photograph's brightness and colour into 'photos'; the generator writes motion/full-grounds.js (the site cannot read spec/); --check fails a stale module or a pooled photograph that is missing, unmeasured, dark or uncredited. Pools are by the lines' categories (motion/subjects.json 'cat'); the iPhone line is 'phones'. 2026-11-18 (rule 154; the owner: \"still not enough colors, gradients, pattern fill, or other ways instead of colors\", \"a lot of these are the same thing with 5% variety or difference\"): a fifth kind, the house patterns and textures (pattern: tone-on-tone marks in the ground’s own colour, motion/decor.js FULL_PATTERNS), and five more of the pair’s own gradients (a conic sweep, a sunset, a hard diagonal split, a two-corner duotone, an arch blocked in behind the product). The photograph keeps the largest share. 2026-11-19 (the owner, of the home page's wall: \"no pattern fills and only 1 gradient multi color\", asked, \"Show more of them\"; \"these are all so dark\"): the photograph's share 0.3 to 0.24, a scene's 0.12 to 0.1 and the house's 0.14 to 0.12; a gradient's and a pattern's 0.22 to 0.27 each. A photograph is still a quarter of the grounds (\"retire but bg counts\"). 2026-11-21 (the owner: \"Where are the background images? None of these have background images\", \"background images are pretty important here\"): the photo share rises to .4, and to .55 where the ad's area is in a metro with its own photographs (places: assets/bg-free, public domain and CC0 only, from scripts/fetch_free_photos.mjs, read by eye, imported by scripts/import_free_photos.mjs); a photograph is laid under the words in one of five treatments (fullad.js PHOTO_TREATS: grade, tint, duotone, wash, pattern); line_patterns are the grounds painted for a line's own goods (decor.js: cards, slabs, binder, foil, stitch, pixels, pads, crt, coins, reeded, road, tread), drawn for that line in .65 of its pattern share. 2026-11-22 (the owner: \"some backgrounds we'll use more device or brand imagery\", \"or we use abstract img backgrounds\", \"what else would we use?\", then \"Yes, build them\"; DESIGN-LAW 163): four more kinds, painted in motion/full-families.js: product (the ad's own pictures as a wall, a close-up out of focus or an echo; never another product), abstract (silk, liquid chrome, bokeh, frosted glass, holographic foil, spheres, a light leak), shape (a disc, Bauhaus corners, bands, pills, colour blocks, a wave, a rising sun) and type (the goods' own word as a wall, one giant word, a tape of words). The photograph .4 to .3 (still .55 in a metro with its own photographs), a scene .08 to .04, a gradient .2 to .12, a pattern .22 to .12, the house .1 to .04; abstract .13, shape .1, product .1, type .05. 2026-11-24 (DESIGN-LAW 177; the owner's rule, 161 and 170: photographs behind paid ads are public domain or CC0 and need no credit, and the card ads stand on painted grounds until the shop shoots its own): 'painted' names the categories whose ads never stand on a photograph, the trading cards. Their pools are empty (sports held four credited bg-web ball photographs, pokemon three bg-web rooms), the area's place photographs do not join them, a recipe of theirs carries no ground photograph (scripts/build_recipes.mjs) and fullad.js draws none for them, given or leaned to. A card ad keeps the photograph's part of the draw and paints it: a seed that drew a photograph draws again among the painted kinds, and one that drew a painted ground keeps it. --check fails a painted category with a pooled photograph, a card line (motion/full-points.js kindOf) whose category is not painted, and a card recipe with a ground photograph.",
+  "version": "2026-12-06",
   "shares": {
     "photo": 0.355,
     "scene": 0.024,
@@ -31,32 +31,13 @@
   "pools": {
     "phones": [
       "assets/bg-web/macbook-macbook-on-desk-1.jpg",
-      "assets/bg-web/macbook-macbook-on-desk-2.jpg",
-      "assets/bg-web/wallpaper-golden-gate-bridge-sunset-3.jpg",
-      "assets/bg-web/wallpaper-golden-gate-bridge-fog-4.jpg",
-      "assets/bg-web/wallpaper-lake-tahoe-1.jpg",
-      "assets/bg-web/wallpaper-sand-harbor-lake-tahoe-3.jpg",
-      "assets/bg-web/wallpaper-lake-tahoe-sunset-4.jpg",
-      "assets/bg-free/roads-14.jpg",
-      "assets/bg-free/roads-16.jpg",
-      "assets/bg-free/roads-10.jpg"
+      "assets/bg-web/macbook-macbook-on-desk-2.jpg"
     ],
     "gaming": [
-      "assets/bg-web/rooms-desk-setup-1.jpg",
-      "assets/bg-web/rooms-home-desk-setup-1.jpg",
-      "assets/bg-web/rooms-living-room-console-1.jpg",
-      "assets/bg-web/wallpaper-golden-gate-bridge-sunset-4.jpg",
-      "assets/bg-web/wallpaper-lake-tahoe-sunset-1.jpg"
+      "assets/bg-web/rooms-desk-setup-1.jpg"
     ],
     "audio": [
-      "assets/bg-web/rooms-desk-setup-1.jpg",
-      "assets/bg-web/macbook-macbook-on-desk-2.jpg",
-      "assets/bg-web/wallpaper-golden-gate-bridge-baker-beach-2.jpg",
-      "assets/bg-web/wallpaper-lake-tahoe-sunset-4.jpg",
-      "assets/bg-web/wallpaper-golden-gate-bridge-fog-4.jpg",
-      "assets/bg-free/roads-14.jpg",
-      "assets/bg-free/roads-16.jpg",
-      "assets/bg-free/roads-10.jpg"
+      "assets/bg-web/rooms-desk-setup-1.jpg"
     ],
     "computers": [
       "assets/bg-web/macbook-macbook-on-desk-1.jpg",
@@ -64,84 +45,45 @@
       "assets/bg-web/rooms-desk-setup-1.jpg",
       "assets/bg-web/rooms-home-desk-setup-1.jpg"
     ],
-    "wearables": [
-      "assets/bg-web/wallpaper-golden-gate-bridge-baker-beach-2.jpg",
-      "assets/bg-web/wallpaper-sand-harbor-lake-tahoe-3.jpg",
-      "assets/bg-web/wallpaper-lake-tahoe-boulders-2.jpg",
-      "assets/bg-web/macbook-macbook-on-desk-1.jpg",
-      "assets/bg-free/roads-14.jpg",
-      "assets/bg-free/roads-16.jpg",
-      "assets/bg-free/roads-10.jpg"
-    ],
-    "cameras": [
-      "assets/bg-web/wallpaper-emerald-bay-lake-tahoe-2.jpg",
-      "assets/bg-web/wallpaper-golden-gate-bridge-fog-4.jpg",
-      "assets/bg-web/wallpaper-golden-gate-bridge-from-battery-spencer-3.jpg",
-      "assets/bg-web/wallpaper-lake-tahoe-boulders-2.jpg",
-      "assets/bg-web/wallpaper-lake-tahoe-sunset-1.jpg",
-      "assets/bg-web/wallpaper-sand-harbor-lake-tahoe-3.jpg",
-      "assets/bg-free/roads-14.jpg",
-      "assets/bg-free/roads-16.jpg",
-      "assets/bg-free/roads-10.jpg"
-    ],
+    "wearables": [],
+    "cameras": [],
     "gold": [
-      "assets/bg-web/gold-gold-jewelry-display-1.jpg",
-      "assets/bg-web/wallpaper-golden-gate-bridge-sunset-4.jpg",
-      "assets/bg-web/wallpaper-lake-tahoe-sunset-1.jpg",
-      "assets/bg-web/wallpaper-lake-tahoe-sunset-4.jpg",
       "assets/bg-free/gold-6.jpg",
       "assets/bg-free/gold-7.jpg",
       "assets/bg-free/gold-10.jpg"
     ],
     "silver": [
-      "assets/bg-web/coins-coin-collection-album-1.jpg",
-      "assets/bg-web/wallpaper-golden-gate-bridge-from-battery-spencer-3.jpg",
-      "assets/bg-web/wallpaper-lake-tahoe-1.jpg",
       "assets/bg-free/coins-4.jpg",
       "assets/bg-free/coins-7.jpg",
       "assets/bg-free/coins-11.jpg"
     ],
     "coins": [
-      "assets/bg-web/coins-coin-collection-album-1.jpg",
-      "assets/bg-web/wallpaper-lake-tahoe-boulders-2.jpg",
       "assets/bg-free/coins-4.jpg",
       "assets/bg-free/coins-7.jpg",
       "assets/bg-free/coins-11.jpg"
     ],
     "cars": [
-      "assets/bg-web/wallpaper-golden-gate-bridge-sunset-3.jpg",
-      "assets/bg-web/wallpaper-golden-gate-bridge-sunset-4.jpg",
-      "assets/bg-web/wallpaper-golden-gate-bridge-baker-beach-2.jpg",
-      "assets/bg-web/wallpaper-golden-gate-bridge-fog-4.jpg",
-      "assets/bg-web/wallpaper-golden-gate-bridge-from-battery-spencer-3.jpg",
-      "assets/bg-web/wallpaper-lake-tahoe-sunset-1.jpg",
-      "assets/bg-web/wallpaper-lake-tahoe-sunset-4.jpg",
-      "assets/bg-web/wallpaper-lake-tahoe-1.jpg",
-      "assets/bg-web/wallpaper-sand-harbor-lake-tahoe-3.jpg",
-      "assets/bg-web/wallpaper-emerald-bay-lake-tahoe-2.jpg",
+      "assets/bg-free/geo-inland-empire-3.jpg",
+      "assets/bg-free/geo-inland-empire-4.jpg",
+      "assets/bg-free/geo-inland-empire-5.jpg",
+      "assets/bg-free/geo-phoenix-9.jpg",
       "assets/bg-free/roads-10.jpg",
       "assets/bg-free/roads-14.jpg",
       "assets/bg-free/roads-16.jpg",
       "assets/bg-free/roads-17.jpg",
       "assets/bg-free/roads-18.jpg",
-      "assets/bg-free/roads-23.jpg",
       "assets/bg-free/roads-26.jpg",
       "assets/bg-free/roads-27.jpg",
       "assets/bg-free/roads-28.jpg"
     ],
     "strips": [],
-    "pokemon": [
-      "assets/bg-web/rooms-living-room-console-1.jpg",
-      "assets/bg-web/rooms-desk-setup-1.jpg",
-      "assets/bg-web/rooms-home-desk-setup-1.jpg"
-    ],
-    "sports": [
-      "assets/bg-web/sports-baseball-on-grass-1.jpg",
-      "assets/bg-web/sports-baseball-on-grass-2.jpg",
-      "assets/bg-web/sports-baseball-stadium-night-3.jpg",
-      "assets/bg-web/sports-basketball-on-court-3.jpg"
-    ]
+    "pokemon": [],
+    "sports": []
   },
+  "painted": [
+    "pokemon",
+    "sports"
+  ],
   "photos": {
     "assets/bg-web/macbook-macbook-on-desk-1.jpg": {
       "w": 1920,
@@ -3365,6 +3307,240 @@
       "C": 0,
       "share": 0.01
     },
+    "assets/bg-web/gold-gold-coins-1.jpg": {
+      "w": 2048,
+      "h": 1070,
+      "L": 0.187,
+      "dark": 0.084,
+      "hue": 92,
+      "C": 0.093,
+      "share": 0.24
+    },
+    "assets/bg-web/gold-gold-coins-3.jpg": {
+      "w": 2048,
+      "h": 1401,
+      "L": 0.394,
+      "dark": 0,
+      "hue": null,
+      "C": 0,
+      "share": 0.06
+    },
+    "assets/landmarks/anaheim--artic-station.jpg": {
+      "w": 2000,
+      "h": 1500,
+      "L": 0.288,
+      "dark": 0.134,
+      "hue": null,
+      "C": 0,
+      "share": 0.01
+    },
+    "assets/landmarks/burbank--valley-dusk.jpg": {
+      "w": 2000,
+      "h": 1333,
+      "L": 0.447,
+      "dark": 0.285,
+      "hue": null,
+      "C": 0,
+      "share": 0
+    },
+    "assets/landmarks/carlsbad--coast.jpg": {
+      "w": 2000,
+      "h": 1194,
+      "L": 0.269,
+      "dark": 0.003,
+      "hue": null,
+      "C": 0,
+      "share": 0.14
+    },
+    "assets/landmarks/carson--sports-park.jpg": {
+      "w": 2000,
+      "h": 1125,
+      "L": 0.244,
+      "dark": 0.064,
+      "hue": null,
+      "C": 0,
+      "share": 0.06
+    },
+    "assets/landmarks/garden-grove--christ-cathedral.jpg": {
+      "w": 2000,
+      "h": 1333,
+      "L": 0.183,
+      "dark": 0.032,
+      "hue": 254,
+      "C": 0.113,
+      "share": 0.41
+    },
+    "assets/landmarks/irvine--fountain.jpg": {
+      "w": 2000,
+      "h": 1333,
+      "L": 0.229,
+      "dark": 0.27,
+      "hue": null,
+      "C": 0,
+      "share": 0.09
+    },
+    "assets/landmarks/irvine--palms.jpg": {
+      "w": 2000,
+      "h": 1346,
+      "L": 0.238,
+      "dark": 0.096,
+      "hue": null,
+      "C": 0,
+      "share": 0
+    },
+    "assets/landmarks/long-beach--downtown-palms.jpg": {
+      "w": 2000,
+      "h": 1500,
+      "L": 0.268,
+      "dark": 0.2,
+      "hue": null,
+      "C": 0,
+      "share": 0.09
+    },
+    "assets/landmarks/long-beach--lions-lighthouse.jpg": {
+      "w": 1500,
+      "h": 2000,
+      "L": 0.164,
+      "dark": 0.019,
+      "hue": 248,
+      "C": 0.13,
+      "share": 0.7
+    },
+    "assets/landmarks/long-beach--queen-mary-1.jpg": {
+      "w": 2000,
+      "h": 1500,
+      "L": 0.302,
+      "dark": 0.047,
+      "hue": null,
+      "C": 0,
+      "share": 0
+    },
+    "assets/landmarks/long-beach--queen-mary-2.jpg": {
+      "w": 2000,
+      "h": 1500,
+      "L": 0.306,
+      "dark": 0.037,
+      "hue": 248,
+      "C": 0.113,
+      "share": 0.76
+    },
+    "assets/landmarks/long-beach--rainbow-harbor.jpg": {
+      "w": 2000,
+      "h": 1500,
+      "L": 0.235,
+      "dark": 0.047,
+      "hue": 255,
+      "C": 0.144,
+      "share": 0.53
+    },
+    "assets/landmarks/los-angeles--venice-beach.jpg": {
+      "w": 2000,
+      "h": 776,
+      "L": 0.249,
+      "dark": 0.003,
+      "hue": 250,
+      "C": 0.137,
+      "share": 0.43
+    },
+    "assets/landmarks/moreno-valley--city-hall.jpg": {
+      "w": 2000,
+      "h": 1500,
+      "L": 0.2,
+      "dark": 0.076,
+      "hue": null,
+      "C": 0,
+      "share": 0.04
+    },
+    "assets/landmarks/newport-beach--pier-sunset-1.jpg": {
+      "w": 2000,
+      "h": 1499,
+      "L": 0.304,
+      "dark": 0.238,
+      "hue": null,
+      "C": 0,
+      "share": 0.01
+    },
+    "assets/landmarks/newport-beach--pier-sunset-2.jpg": {
+      "w": 2000,
+      "h": 1333,
+      "L": 0.201,
+      "dark": 0.332,
+      "hue": 264,
+      "C": 0.098,
+      "share": 0.26
+    },
+    "assets/landmarks/oceanside--pier-sunset.jpg": {
+      "w": 2000,
+      "h": 1500,
+      "L": 0.189,
+      "dark": 0.222,
+      "hue": null,
+      "C": 0,
+      "share": 0.12
+    },
+    "assets/landmarks/pasadena--city-hall.jpg": {
+      "w": 2000,
+      "h": 1500,
+      "L": 0.187,
+      "dark": 0.111,
+      "hue": null,
+      "C": 0,
+      "share": 0
+    },
+    "assets/landmarks/pasadena--colorado-street-bridge.jpg": {
+      "w": 2000,
+      "h": 1392,
+      "L": 0.27,
+      "dark": 0.16,
+      "hue": 259,
+      "C": 0.127,
+      "share": 0.34
+    },
+    "assets/landmarks/riverside--mission-inn.jpg": {
+      "w": 2000,
+      "h": 1500,
+      "L": 0.235,
+      "dark": 0.248,
+      "hue": null,
+      "C": 0,
+      "share": 0.05
+    },
+    "assets/landmarks/riverside--mount-rubidoux.jpg": {
+      "w": 2000,
+      "h": 1452,
+      "L": 0.24,
+      "dark": 0.042,
+      "hue": 262,
+      "C": 0.088,
+      "share": 0.18
+    },
+    "assets/landmarks/santa-monica--pier-aerial.jpg": {
+      "w": 2000,
+      "h": 884,
+      "L": 0.282,
+      "dark": 0.079,
+      "hue": null,
+      "C": 0,
+      "share": 0
+    },
+    "assets/landmarks/south-gate--city-hall.jpg": {
+      "w": 2000,
+      "h": 1333,
+      "L": 0.31,
+      "dark": 0.162,
+      "hue": null,
+      "C": 0,
+      "share": 0.1
+    },
+    "assets/landmarks/torrance--torrance-beach.jpg": {
+      "w": 2000,
+      "h": 1126,
+      "L": 0.458,
+      "dark": 0.014,
+      "hue": null,
+      "C": 0,
+      "share": 0.09
+    },
     "assets/bg-free/geo-new-york-18.jpg": {
       "w": 1920,
       "h": 1440,
@@ -3665,13 +3841,9 @@
   ],
   "places": {
     "los-angeles": [
-      "assets/bg-free/geo-los-angeles-1.jpg",
       "assets/bg-free/geo-los-angeles-2.jpg",
-      "assets/bg-free/geo-los-angeles-4.jpg",
       "assets/bg-free/geo-los-angeles-11.jpg",
       "assets/bg-free/geo-los-angeles-20.jpg",
-      "assets/bg-free/geo-los-angeles-29.jpg",
-      "assets/bg-free/geo-los-angeles-31.jpg",
       "assets/bg-free/geo-los-angeles-33.jpg",
       "assets/bg-free/geo-los-angeles-19.jpg"
     ],
@@ -3710,10 +3882,10 @@
     "atlanta": [
       "assets/bg-free/geo-atlanta-2.jpg",
       "assets/bg-free/geo-atlanta-8.jpg",
+      "assets/bg-free/geo-atlanta-10.jpg",
       "assets/bg-free/geo-atlanta-12.jpg",
       "assets/bg-free/geo-atlanta-15.jpg",
       "assets/bg-free/geo-atlanta-16.jpg",
-      "assets/bg-free/geo-atlanta-10.jpg",
       "assets/bg-free/geo-atlanta-19.jpg"
     ],
     "washington": [
@@ -3721,11 +3893,11 @@
       "assets/bg-free/geo-washington-4.jpg",
       "assets/bg-free/geo-washington-5.jpg",
       "assets/bg-free/geo-washington-6.jpg",
+      "assets/bg-free/geo-washington-7.jpg",
       "assets/bg-free/geo-washington-8.jpg",
       "assets/bg-free/geo-washington-10.jpg",
       "assets/bg-free/geo-washington-15.jpg",
       "assets/bg-free/geo-washington-18.jpg",
-      "assets/bg-free/geo-washington-7.jpg",
       "assets/bg-free/geo-washington-19.jpg"
     ],
     "philadelphia": [
@@ -3783,7 +3955,6 @@
       "assets/bg-free/geo-san-francisco-10.jpg",
       "assets/bg-free/geo-san-francisco-11.jpg",
       "assets/bg-free/geo-san-francisco-13.jpg",
-      "assets/bg-free/geo-san-francisco-16.jpg",
       "assets/bg-free/geo-san-francisco-18.jpg",
       "assets/bg-free/geo-san-francisco-21.jpg"
     ],
@@ -3800,10 +3971,10 @@
     ],
     "seattle": [
       "assets/bg-free/geo-seattle-1.jpg",
+      "assets/bg-free/geo-seattle-2.jpg",
       "assets/bg-free/geo-seattle-12.jpg",
       "assets/bg-free/geo-seattle-18.jpg",
-      "assets/bg-free/geo-seattle-19.jpg",
-      "assets/bg-free/geo-seattle-2.jpg"
+      "assets/bg-free/geo-seattle-19.jpg"
     ],
     "tampa": [
       "assets/bg-free/geo-tampa-1.jpg",
@@ -3848,15 +4019,6 @@
       "assets/bg-free/geo-minneapolis-8.jpg",
       "assets/bg-free/geo-minneapolis-10.jpg",
       "assets/bg-free/geo-minneapolis-12.jpg"
-    ],
-    "long-beach": [
-      "assets/bg-free/geo-long-beach-1.jpg",
-      "assets/bg-free/geo-long-beach-2.jpg"
-    ],
-    "orange-county": [
-      "assets/bg-free/geo-orange-county-3.jpg",
-      "assets/bg-free/geo-orange-county-4.jpg",
-      "assets/bg-free/geo-orange-county-6.jpg"
     ]
   },
   "line_patterns": {
@@ -3892,6 +4054,70 @@
     "cars": [
       "pat_road",
       "pat_tread"
+    ]
+  },
+  "towns": {
+    "anaheim": [
+      "assets/landmarks/anaheim--artic-station.jpg"
+    ],
+    "burbank": [
+      "assets/landmarks/burbank--valley-dusk.jpg"
+    ],
+    "carlsbad": [
+      "assets/landmarks/carlsbad--coast.jpg"
+    ],
+    "carson": [
+      "assets/landmarks/carson--sports-park.jpg"
+    ],
+    "garden-grove": [
+      "assets/landmarks/garden-grove--christ-cathedral.jpg"
+    ],
+    "irvine": [
+      "assets/landmarks/irvine--fountain.jpg",
+      "assets/landmarks/irvine--palms.jpg"
+    ],
+    "long-beach": [
+      "assets/landmarks/long-beach--downtown-palms.jpg",
+      "assets/landmarks/long-beach--lions-lighthouse.jpg",
+      "assets/landmarks/long-beach--queen-mary-1.jpg",
+      "assets/landmarks/long-beach--queen-mary-2.jpg",
+      "assets/landmarks/long-beach--rainbow-harbor.jpg",
+      "assets/bg-free/geo-long-beach-1.jpg"
+    ],
+    "los-angeles": [
+      "assets/landmarks/los-angeles--venice-beach.jpg"
+    ],
+    "moreno-valley": [
+      "assets/landmarks/moreno-valley--city-hall.jpg"
+    ],
+    "newport-beach": [
+      "assets/landmarks/newport-beach--pier-sunset-1.jpg",
+      "assets/landmarks/newport-beach--pier-sunset-2.jpg",
+      "assets/bg-free/geo-orange-county-4.jpg",
+      "assets/bg-free/geo-orange-county-6.jpg"
+    ],
+    "oceanside": [
+      "assets/landmarks/oceanside--pier-sunset.jpg"
+    ],
+    "pasadena": [
+      "assets/landmarks/pasadena--city-hall.jpg",
+      "assets/landmarks/pasadena--colorado-street-bridge.jpg"
+    ],
+    "riverside": [
+      "assets/landmarks/riverside--mission-inn.jpg",
+      "assets/landmarks/riverside--mount-rubidoux.jpg"
+    ],
+    "santa-monica": [
+      "assets/landmarks/santa-monica--pier-aerial.jpg"
+    ],
+    "south-gate": [
+      "assets/landmarks/south-gate--city-hall.jpg"
+    ],
+    "torrance": [
+      "assets/landmarks/torrance--torrance-beach.jpg"
+    ],
+    "huntington-beach": [
+      "assets/bg-free/geo-orange-county-3.jpg"
     ]
   }
 }

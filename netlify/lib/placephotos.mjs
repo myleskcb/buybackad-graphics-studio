@@ -192,7 +192,10 @@ export function adviseOf(s) {
  *  distance goes further", "if I signed up now I'd need like 25-100 images").
  *  place: { lat, lon, city, state }; opts: { fetchJson(url) -> json, limit (how many wanted), thumbWidth,
  *  perSubject, concurrency, landmarks (how many landmark searches at most), sleep(ms), step, stepSize, env (the keys
- *  that switch on the other sources: photosources.mjs), sourceJson(url, headers) -> json }.
+ *  that switch on the other sources: photosources.mjs), sourceJson(url, headers) -> json, towns (the area's other
+ *  towns by name, each searched as the town is, in the first ring: Carson and Torrance beside Long Beach),
+ *  lateTowns (other towns asked for after the town's first search: a last ring), geoLimit (how many the town's own
+ *  geosearch takes, 60 unless given) }.
  *  With step (0, 1, 2 …) only that step's searches are made, stepSize of them (16) in the rings' order: a page
  *  asks step by step, nearest first, and shows each as it comes (a function answers in seconds, not a minute).
  *  The search goes out in rings and stops at the first that brings the count to limit:
@@ -214,7 +217,7 @@ export async function findPlacePhotos(place, opts = {}) {
   const metro = placed ? landmarkMetroAt(lat, lon) : null;
   const local = placed ? localLandmarksAt(lat, lon) : [];
   const cityLc = String(city || '').toLowerCase();
-  const geo = (a, b) => ({ tier: 2, point: null, url: `${COMMONS_API}?action=query&format=json&maxlag=5&generator=geosearch&ggscoord=${a}|${b}&ggsradius=10000&ggsnamespace=6&ggslimit=60${IMAGEINFO}&iiurlwidth=${tw}` });
+  const geo = (a, b, n = 60) => ({ tier: 2, point: null, url: `${COMMONS_API}?action=query&format=json&maxlag=5&generator=geosearch&ggscoord=${a}|${b}&ggsradius=10000&ggsnamespace=6&ggslimit=${n}${IMAGEINFO}&iiurlwidth=${tw}` });
   // the other sources (photosources.mjs), where switched on: a landmark's name on Openverse and Pexels for the
   // nearest SOURCE_LANDMARKS landmarks, the town's name on each, and Flickr's photographs taken around the point
   const env = opts.env || {}, on = (n) => sourceOn(n, env);
@@ -228,12 +231,25 @@ export async function findPlacePhotos(place, opts = {}) {
   const lms = (list) => { const out = list.slice(0, Math.max(0, budget)); budget -= out.length; return out; };
   const near1 = (r) => (on('flickr') && placed ? [{ tier: 2, src: 'flickr', lat, lon, radiusKm: r }] : []);
   const rings = [];
-  // 1. the town
-  const r1 = lms(local.filter((l) => l.miles <= 10)).flatMap((l) => lm(l.q, l));
-  // its name's searches, where the town is not its metro's own big city (Long Beach in Los Angeles' metro)
+  // 1. the town: first its own name's searches, where the town is not its metro's own big city (Long Beach in Los
+  // Angeles' metro), then its landmarks within 10 miles
+  const r1 = [];
   if (city && !(metro && metro.name.toLowerCase().startsWith(cityLc))) for (const q of placeQueries(city, state)) r1.push({ tier: 1, url: searchUrl(q, 30, tw) });
+  r1.push(...lms(local.filter((l) => l.miles <= 10)).flatMap((l) => lm(l.q, l)));
   if (city) for (const n of ['openverse', 'pexels']) if (on(n)) r1.push({ tier: 1, src: n, q: city + ' ' + (state || '') + ' city' });
-  if (placed) r1.push(geo(lat, lon));
+  /* the area's other towns (the towns line: Carson and Torrance beside Long Beach), each searched as the town is,
+     and scored by its own name; never the metro's own big city again, nor the town itself */
+  const done = new Set([cityLc, metro ? metro.name.toLowerCase() : '']);
+  const townJobs = (list) => {
+    const out = [];
+    for (const t of (list || []).map((x) => String(x || '').trim()).filter(Boolean).slice(0, 6)) {
+      const lc = t.toLowerCase(); if (done.has(lc) || (metro && metro.name.toLowerCase().startsWith(lc))) continue; done.add(lc);
+      for (const q of placeQueries(t, state).slice(0, 3)) out.push({ tier: 1, town: t, url: searchUrl(q, 30, tw) });
+    }
+    return out;
+  };
+  r1.push(...townJobs(opts.towns));
+  if (placed) r1.push(geo(lat, lon, Math.max(10, Math.min(500, opts.geoLimit || 60))));
   r1.push(...near1(16));
   rings.push(r1);
   // 2. the landmarks within 25 miles
@@ -251,6 +267,9 @@ export async function findPlacePhotos(place, opts = {}) {
     for (const { m } of others) for (const q of lms(m.landmarks.slice(0, 6))) r4.push(...lm(q, null, m));
     rings.push(r4);
   }
+  // the area's other towns, when they were first asked for after the town's first search (opts.lateTowns): last, so
+  // the steps already searched keep their place
+  if (opts.lateTowns && opts.lateTowns.length) rings.push(townJobs(opts.lateTowns));
 
   // the searches in order, each with its ring; a step is a slice of them
   const plan = rings.flatMap((r, n) => r.map((j) => ({ ...j, ring: n })));
@@ -295,7 +314,7 @@ export async function findPlacePhotos(place, opts = {}) {
         // metro; anything else within 60 miles of the customer
         const M = j.metro || metro;
         const near = j.point ? { city, lat: j.point.lat, lon: j.point.lon, reach: 8 }
-          : j.tier === 0 && M ? { city, lat: M.lat, lon: M.lon, reach: Math.max(M.r * 3, 60) } : { city, lat, lon, reach: 60 + (ring >= 3 ? 30 : 0) };
+          : j.tier === 0 && M ? { city, lat: M.lat, lon: M.lon, reach: Math.max(M.r * 3, 60) } : { city: j.town || city, lat, lon, reach: 60 + (ring >= 3 ? 30 : 0) };
         const s = res && res.items ? scoreParts(p, near, { landmark: j.landmark }) : scorePage(p, near, { landmark: j.landmark });
         if (!s || s.score < (j.tier === 0 ? 5 : 2.5) || (j.tier === 0 && !s.why.includes('known landmark'))) continue;
         // a local landmark's photograph that says nowhere where it was taken must name its state (Newport Harbor
@@ -304,7 +323,7 @@ export async function findPlacePhotos(place, opts = {}) {
         // how far from the customer: where it was taken, or where its landmark stands (a metro's centre is no
         // landmark's place: the Griffith Observatory is not 13 miles from Long Beach because Los Angeles' centre is)
         const from = s.at || j.point || null;
-        const x = { ...s, tier: j.tier, ring: ring + 1, ...(from && placed ? { miles: Math.round(milesBetween(lat, lon, from.lat, from.lon)) } : {}) };
+        const x = { ...s, tier: j.tier, ring: ring + 1, ...(j.town ? { town: j.town } : {}), ...(from && placed ? { miles: Math.round(milesBetween(lat, lon, from.lat, from.lon)) } : {}) };
         got.push({ ...x, advice: adviseOf(x) });
         seen.add(pid);
       }

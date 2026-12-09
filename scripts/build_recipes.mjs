@@ -26,7 +26,8 @@
                    showed; none, and the line's own pool draws by the seed
      ground_photo  { src, focus, scrim, from }: the photograph it stood on, unless that is cash,
                    outer space for goods that are not about space, or a car of another make than
-                   the one it names (the research and the owner: rule 144)
+                   the one it names (the research and the owner: rule 144); never on a card line
+                   (spec/full-grounds.json painted, rule 177: a card ad stands on a painted ground)
      pair          its theme where that is one of the twelve, else the nearest of them in OKLab
                    (kept for the record: the look leans by hint, below)
      type_pair     the face pair it wore where the full ad holds it (motion/full-voices.js)
@@ -335,6 +336,14 @@ function groundOf(ad, cat, make, notes) {
    category, or none (the engine draws one). Never two different products on one ad. */
 const TAGS = JSON.parse(read('spec/ground-tags.json')).tags;
 const tagOf = src => { const s = String(src || '').split('|').pop().replace(/^\/+/, ''); return TAGS[s.startsWith('assets/') ? s : 'assets/' + s] || TAGS[s] || null; };
+/* RELEVANT AND FREE (2026-12-06, the backgrounds audit; DESIGN-LAW 161, 170, 190): a recipe carries only a photograph
+   the full ad would draw behind any of its ads: public domain, CC0 or the house's own (scripts/_ground_licence.mjs),
+   not retired, of no one place (a recipe names no area), and a scene only for the lines it suits. A card on a
+   credited Commons photograph, a wallpaper of Lake Tahoe or the Golden Gate, or another line's scene is swapped for
+   one that is, or left out. */
+const { licenceOf, freeLicence } = await import(new URL('./_ground_licence.mjs', import.meta.url).href);
+const srcOf = src => { const s = String(src || '').split('|').pop().replace(/^\/+/, ''); return s.startsWith('assets/') ? s : 'assets/' + s; };
+const usableGround = (src, cat) => { const g = tagOf(src); return !!g && !g.never && freeLicence(srcOf(src)) && !g.where && (g.shows !== 'scene' || !g.suits || g.suits.includes(cat)); };
 const KIND = { ipad: ['ipad'], mac: ['mac'], watch: ['watch'], smartwatch: ['watch'], headphones: ['headphones'], headset: ['headphones'], earbuds: ['earbuds'], speaker: ['speaker'],
   camera: ['camera'], drone: ['drone'], gold: ['gold'], silver: ['silver', 'coins'], coins: ['coins'], strips: ['strips'], pokemon: ['pokemon'], sports: ['sports'], metaglasses: ['metaglasses'] };
 const carMake = f => { const m = /^car-([a-z]+)-/.exec(f || ''); return m ? (m[1] === 'chevrolet' ? 'chevy' : m[1]) : ''; };
@@ -367,29 +376,34 @@ const say = t => t.subject === 'car' ? `a ${[t.make, t.model].filter(Boolean).jo
 function lineUp(ad, cat, subject, pictures, make, gp, words, notes) {
   const out = (g, pics = pictures) => { if (g) { const t = tagOf(g.src); g.shows = t.shows; if (t.subject) g.subject = t.subject; if (t.make) g.make = t.make; if (t.model) g.model = t.model; if (t.vehicle) g.vehicle = t.vehicle; if (t.floor != null) g.floor = t.floor; } return { ground_photo: g, pictures: pics }; };
   if (!gp) return out(null);
+  // a card ad stands on a painted ground (rule 177): its card's photograph is not carried into the recipe
+  if ((GROUNDS_M.GROUND_PAINTED || []).includes(cat)) { notes.push('ground left out: a card ad stands on a painted ground (rule 177)'); return out(null); }
   const t = tagOf(gp.src);
   if (!t) { notes.push('ground not in spec/ground-tags.json: left out'); return out(null); }
   if (t.never) { notes.push(`ground left out: ${t.never}`); return out(null); }
   let P = productOf(subject, pictures, make);
-  if (fits(t, P)) return out(gp);
+  const usable = usableGround(gp.src, cat);
+  if (usable && fits(t, P)) return out(gp);
+  const why = !freeLicence(srcOf(gp.src)) ? `it is credited (${licenceOf(srcOf(gp.src)) || 'no licence recorded'})` : t.where ? `it shows one place (${t.where})`
+    : t.shows === 'scene' && t.suits && !t.suits.includes(cat) ? `it is a scene for ${t.suits.join(', ')}` : `it showed ${say(t)}`;
   // the product follows the photograph where the words leave it free
-  if (P.kind === 'car' && t.subject === 'car' && t.make && (!P.named || P.named === t.make || (P.named === 'van' && t.vehicle === 'van'))) {
+  if (usable && P.kind === 'car' && t.subject === 'car' && t.make && (!P.named || P.named === t.make || (P.named === 'van' && t.vehicle === 'van'))) {
     const cuts = t.cuts ? t.cuts.filter(usable) : (CAR_CUTS[t.make] || []).filter(f => (!t.model || carModel(f) === t.model) && (t.vehicle !== 'van' || isVan(f)));
     if (cuts.length) { notes.push(`the picture follows the ground: ${say(t)}`); return out(gp, [{ file: cuts[hash(ad.id) % cuts.length], k: 1 }]); }
   }
-  if (P.kind === 'iphone' && t.subject === 'iphone' && t.model) {
+  if (usable && P.kind === 'iphone' && t.subject === 'iphone' && t.model) {
     const cuts = PHONE_CUTS.filter(f => phoneModel(f) === t.model);
     if (cuts.length) { notes.push(`the picture follows the ground: ${say(t)}`); return out(gp, [{ file: cuts[hash(ad.id) % cuts.length], k: 1 }]); }
   }
   // a photograph of the recipe's own product
   if (P.kind !== 'iphone' || P.model) {
-    const same = Object.keys(TAGS).filter(k => TAGS[k].shows === 'product' && fits(TAGS[k], P) && !/\|/.test(k)).sort();
-    if (same.length) { notes.push(`ground swapped: it showed ${say(t)}`); return out({ src: same[hash(ad.id) % same.length], focus: [.5, .5], scrim: gp.scrim, from: gp.from }); }
+    const same = Object.keys(TAGS).filter(k => TAGS[k].shows === 'product' && fits(TAGS[k], P) && usableGround(k, cat) && !/\|/.test(k)).sort();
+    if (same.length) { notes.push(`ground swapped: ${why}`); return out({ src: same[hash(ad.id) % same.length], focus: [.5, .5], scrim: gp.scrim, from: gp.from }); }
   }
   // a scene of the category
-  const scenes = Object.keys(TAGS).filter(k => TAGS[k].shows === 'scene' && !TAGS[k].never && (TAGS[k].suits || []).includes(cat)).sort();
-  if (scenes.length) { notes.push(`ground swapped for a scene: it showed ${say(t)}`); return out({ src: scenes[hash(ad.id) % scenes.length], focus: [.5, .5], scrim: gp.scrim, from: gp.from }); }
-  notes.push(`ground left out: it showed ${say(t)}`);
+  const scenes = Object.keys(TAGS).filter(k => TAGS[k].shows === 'scene' && (TAGS[k].suits || []).includes(cat) && usableGround(k, cat)).sort();
+  if (scenes.length) { notes.push(`ground swapped for a scene: ${why}`); return out({ src: scenes[hash(ad.id) % scenes.length], focus: [.5, .5], scrim: gp.scrim, from: gp.from }); }
+  notes.push(`ground left out: ${why}`);
   return out(null);
 }
 

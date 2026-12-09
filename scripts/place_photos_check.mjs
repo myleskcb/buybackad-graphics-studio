@@ -87,9 +87,12 @@ const answers = (u) => {
   const q = decodeURIComponent((u.match(/gsrsearch=([^&]+)/) || [, ''])[1]);
   const pages = [];
   if (/Santa Monica Pier/.test(q)) pages.push(page('Santa Monica Pier from the beach.jpg', { id: 11, desc: 'Santa Monica, California' }), page('Aerial view of Santa Monica Pier.jpg', { id: 12, index: 2, desc: 'Santa Monica, California' }));
-  if (/Newport Harbor/.test(q)) pages.push(page('Newport Harbor Light.jpg', { id: 41, desc: 'Newport, Rhode Island' }), page('Newport Harbor from Balboa Island.jpg', { id: 42, desc: 'Newport Beach, California' }));
+  if (/Newport Harbor/.test(q)) pages.push(page('Newport Harbor Light.jpg', { id: 71, desc: 'Newport, Rhode Island' }), page('Newport Harbor from Balboa Island.jpg', { id: 72, desc: 'Newport Beach, California' }));
   if (/Griffith Observatory/.test(q)) pages.push(page('Griffith Observatory facade.jpg', { id: 21 }), page('Griffith Observatory at night.jpg', { id: 22, index: 2 }));
   if (/geosearch/.test(u)) pages.push(page('Los Angeles River bridge.jpg', { id: 31 }));
+  if (/"Long Beach"/.test(q)) pages.push(page('Long Beach skyline from the harbor.jpg', { id: 41 }), page('Long Beach Shoreline Village marina.jpg', { id: 42, index: 2 }));
+  if (/^Carson\b/.test(q)) pages.push(page('Carson city hall.jpg', { id: 51 }));
+  if (/Venice Beach/.test(q)) pages.push(page('Venice Beach boardwalk.jpg', { id: 61 }));
   if (/pageids=/.test(u)) { for (const id of u.match(/pageids=([^&]+)/)[1].split('|')) pages.push(page(id === '11' ? 'Santa Monica Pier from the beach.jpg' : id === '666' ? 'Some poster.jpg' : 'Griffith Observatory facade.jpg', { id: +id })); }
   return { query: { pages: Object.fromEntries(pages.map((p) => [p.pageid, p])) } };
 };
@@ -109,7 +112,7 @@ ok(found.photos.findIndex((x) => x.id === '11') < found.photos.findIndex((x) => 
 ok(!found.photos.some((x) => x.id === '12' && x.tier === 0 && x.score < 5), 'a landmark photograph that scores under 5 is not offered among the landmarks');
 ok(found.photos[0].ring === 1 && found.photos[0].miles <= 1, 'the pier in the customer\'s own town comes first, a mile away at most');
 const newport = await findPlacePhotos({ lat: 33.6, lon: -117.9, city: 'Newport Beach', state: 'CA' }, { limit: 100 });
-ok(newport.photos.some((x) => x.id === '42') && !newport.photos.some((x) => x.id === '41'), 'a local landmark\'s photograph from another state (Newport, Rhode Island) is refused');
+ok(newport.photos.some((x) => x.id === '72') && !newport.photos.some((x) => x.id === '71'), 'a local landmark\'s photograph from another state (Newport, Rhode Island) is refused');
 ok(scorePage(page('Marines at the Port of Long Beach.jpg', { artist: 'U.S. Marine Corps photo by Lance Cpl. A' }), {}) === null, 'a service photographer\'s picture (its people) is refused');
 const asked = async (where, limit) => { const urls = []; await findPlacePhotos(where, { limit, fetchJson: async (u) => { urls.push(decodeURIComponent(u)); return answers(u); } }); return urls; };
 let urls = await asked({ lat: 33.77, lon: -118.19, city: 'Long Beach', state: 'CA' }, 2);
@@ -145,12 +148,12 @@ ok(!lbAll.photos.some((x) => x.id === 'px-778' || x.id === 'ov-c3d4'), 'and noth
 console.log('the routes');
 const mem = new Map();
 const store = { async get(k, o = {}) { if (!mem.has(k)) return null; const v = mem.get(k); return o.type === 'json' ? JSON.parse(v) : v; }, async set(k, v) { mem.set(k, v); }, async setJSON(k, v) { mem.set(k, JSON.stringify(v)); } };
-const users = { 'a@b.co': { email: 'a@b.co' } };
+const users = { 'a@b.co': { email: 'a@b.co' }, 'c@d.co': { email: 'c@d.co' } };
 let counted = 0;
-const deps = { store, whoami: async (r) => (r.headers.get('authorization') ? 'a@b.co' : null), getUser: async (e) => users[e], putUser: async (u) => { users[u.email] = u; }, count: async () => { counted++; return true; } };
-const call = async (method, path, body, auth = true) => {
+const deps = { store, whoami: async (r) => { const a = r.headers.get('authorization'); return a ? a.replace(/^Bearer /, '') : null; }, getUser: async (e) => users[e], putUser: async (u) => { users[u.email] = u; }, count: async () => { counted++; return true; } };
+const call = async (method, path, body, auth = true, as = 'a@b.co') => {
   const url = new URL('https://x.test/api' + path);
-  const req = new Request(url, { method, headers: auth ? { authorization: 'Bearer t', 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+  const req = new Request(url, { method, headers: auth ? { authorization: 'Bearer ' + as, 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
   const r = await placePhotosRoute(req, url, url.pathname.replace(/^\/api/, ''), {}, deps);
   return r;
 };
@@ -185,8 +188,15 @@ ok(users['a@b.co'].placeSets.length === 5, 'an account keeps a set for five area
 users['a@b.co'] = { email: 'a@b.co', places: { area: { home: 'Long Beach, CA', lat: 33.77, lon: -118.19 }, photos: [{ id: '11', L: .3 }], at: 1 } };
 j = await (await call('GET', '/place-photos/mine?lat=33.8&lon=-118.2')).json();
 ok(j.photos.length === 1 && j.photos[0].id === '11', 'a set saved before sets were per area is read as one');
-const before = counted; await call('GET', '/place-photos?lat=34.01&lon=-118.49&city=Santa%20Monica&state=CA');
-ok(counted === before + 1 && ![...mem.keys()].some((k) => k.startsWith('s:')), 'a search that came back thin (under 8) is not kept: the next one searches again');
+let before = counted; await call('GET', '/place-photos?lat=34.01&lon=-118.49&city=Santa%20Monica&state=CA');
+ok(counted === before && mem.has('area:ca:santa-monica'), 'the town\'s search is kept as its library: asked again, it answers from it and searches nothing');
+const smLib = JSON.parse(mem.get('area:ca:santa-monica'));
+ok(smLib.steps === 1 && smLib.v === 3, 'the library knows how far out it has been searched (one step)');
+r = await call('GET', '/place-photos?lat=34.01&lon=-118.49&city=Santa%20Monica&state=CA&step=1'); j = await r.json();
+ok(typeof j.next === 'number' && JSON.parse(mem.get('area:ca:santa-monica')).steps === 2 && counted === before, '"Show more, further out" searches its next step into the library, and is not counted against the day');
+smLib.at = Date.now() - 8 * 864e5; smLib.photos = smLib.photos.slice(0, 2); mem.set('area:ca:santa-monica', JSON.stringify(smLib));
+before = counted; await call('GET', '/place-photos?lat=34.01&lon=-118.49&city=Santa%20Monica&state=CA');
+ok(counted === before + 1, 'a library that came back thin (under 8) is searched again after a week');
 // the photo check (placevision.mjs), answered here
 r = await call('POST', '/place-photos/judge', { ids: ['11'], town: 'Santa Monica' }); j = await r.json();
 ok(j.off === true && !j.verdicts['11'], 'with no key the check is off, and the words\' own advice stands');
@@ -210,6 +220,38 @@ r = await call('GET', '/place-photos/file/px-777.jpg', null, false);
 ok(r.status === 200 && fetched.includes('https://images.pexels.com/photos/777/a.jpeg?auto=compress&w=1920'), 'and its file is copied from the source\'s own 1920-pixel address');
 r = await call('POST', '/place-photos/save', { photos: [] }); j = await r.json();
 ok(j.photos.length === 0, 'an empty save clears them');
+
+console.log('the area\'s library, shared');
+const LB = '/place-photos?lat=33.7701&lon=-118.1937&city=Long%20Beach&state=CA', LBarea = { home: 'Long Beach, CA', zip: '90802', lat: 33.77, lon: -118.19 };
+before = counted; r = await call('GET', LB); j = await r.json();
+ok(r.status === 200 && counted === before + 1 && j.photos.some((x) => x.id === '41') && !j.cached, 'the first shop in Long Beach searches; the town\'s own photographs are offered');
+ok(j.picked.length === 0 && j.photos.every((x) => x.kept === 0), 'no shop has kept any yet: nothing is marked as kept');
+const offeredFirst = j.photos.map((x) => x.id);
+await call('POST', '/place-photos/save', { area: LBarea, photos: [{ id: '42', measure: { L: .3, dark: .02, hue: null, C: 0, share: 0 } }] });
+before = counted; r = await call('GET', '/place-photos?lat=33.8041&lon=-118.1580&city=Long%20Beach&state=CA', null, true, 'c@d.co'); j = await r.json();
+ok(counted === before && j.cached, 'a second shop in Long Beach (another ZIP code) is answered from the library: no search');
+ok(j.photos.length === offeredFirst.length && j.photos.every((x) => offeredFirst.includes(x.id)), 'and is offered the same photographs');
+ok(j.photos[0].id === '42' && j.photos[0].kept === 1 && j.picked.join() === '42', 'the one the first shop kept comes first, and comes ticked (picked)');
+ok(!JSON.stringify(JSON.parse(mem.get('area:ca:long-beach')).picks).includes('a@b.co'), 'the library holds no shop\'s address');
+await call('POST', '/place-photos/save', { area: LBarea, photos: [{ id: '42', measure: { L: .3, dark: .02 } }, { id: '41', measure: { L: .3, dark: .02 } }] });
+r = await call('GET', LB, null, true, 'c@d.co'); j = await r.json();
+ok(j.photos.find((x) => x.id === '42').kept === 1 && j.photos.find((x) => x.id === '41').kept === 1, 'a shop that saves again counts once');
+r = await call('GET', LB); j = await r.json();
+ok(j.picked.length === 0 && j.photos.every((x) => x.kept === 0), 'a shop is not shown its own picks as other shops\'');
+// "Show more, further out": each step searches the next ring into the library; the towns on the area's line, asked
+// for only now, come as its last ring
+before = counted; const towns = '&towns=' + encodeURIComponent('Carson|Long Beach|Torrance');
+let more = [], next = 1;
+for (let k = 0; k < 12; k++) { r = await call('GET', LB + towns + '&step=' + next, null, true, 'c@d.co'); j = await r.json(); more.push(...j.photos); if (!j.more) break; next = j.next; }
+ok(counted === before && more.some((x) => x.id === '51' && x.town === 'Carson'), 'Show more searches further out, step by step, uncounted: at the last, the towns on the area\'s line (Carson city hall)');
+r = await call('GET', LB, null, true, 'c@d.co'); j = await r.json();
+ok(offeredFirst.every((id) => j.photos.some((x) => x.id === id)), 'and the library keeps every photograph it held');
+ok(j.photos.findIndex((x) => x.id === '51') > j.photos.findIndex((x) => x.id === '42'), 'the new ones come after the ones shops kept');
+const steps = JSON.parse(mem.get('area:ca:long-beach')).steps;
+before = counted; r = await call('GET', LB + towns + '&step=' + (steps - 1)); j = await r.json();
+ok(counted === before && j.cached && JSON.parse(mem.get('area:ca:long-beach')).steps === steps, 'Show more again (any shop) answers from the library: each step is searched once');
+r = await call('GET', '/place-photos/thumb/51.jpg', null, false);
+ok(r.status === 200, 'a photograph Show more found has its preview served');
 globalThis.fetch = realFetch;
 
 console.log('the full ad');
@@ -227,13 +269,11 @@ ok(own > 20 && lib === 0, `with an area, the kept photograph stands in for the l
 ok(noArea === 0, 'an ad that names no area never stands on it');
 {
   F.setOwnPlaces([]);
-  const M = await import('../motion/metros.js');
-  ok(M.metroOf('90802') === 'long-beach' && M.metroOf('Huntington Beach, CA') === 'orange-county' && M.metroOf('90012') === 'los-angeles' && M.parentOf('long-beach') === 'los-angeles', 'Long Beach and Orange County are areas of their own, inside Los Angeles');
-  const G = await import('../motion/full-grounds.js');
-  const lbOwn = (G.GROUND_PLACES['long-beach'] || []).length;
-  let la = 0, lb = 0;
-  for (let s = 1; s <= 300; s++) { const g = F.fullStyle({ subject: '', area: '90802', aspect: '1:1' }, s), src = g.background === 'photo' ? g.ground_photo.src : ''; if (/geo-los-angeles/.test(src)) la++; if (/geo-long-beach/.test(src)) lb++; }
-  ok(lbOwn >= 4 ? lb > 0 : la > 0, `a Long Beach ad stands on Long Beach's own (${lb}), or Los Angeles' while it has fewer than four (${la} of 300 seeds; ${lbOwn} of its own)`);
+  const lbTown = F.townOf('90802 · Long Beach, CA'), hb = F.townOf('Huntington Beach, CA');
+  ok(lbTown === 'long-beach' && hb === 'huntington-beach', 'Long Beach and Huntington Beach are towns with landmarks of their own (main\'s towns: the Queen Mary, the pier)');
+  let town = 0;
+  for (let s = 1; s <= 300; s++) { const g = F.fullStyle({ subject: '', area: '90802 · Long Beach, CA', aspect: '1:1' }, s), src = g.background === 'photo' ? g.ground_photo.src : ''; if (/landmarks\/long-beach|geo-long-beach/.test(src)) town++; }
+  ok(town > 0, `a Long Beach ad stands on Long Beach's own landmarks (${town} of 300 seeds)`);
 }
 F.setOwnPlaces([]);
 

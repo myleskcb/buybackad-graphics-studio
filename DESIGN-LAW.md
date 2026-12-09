@@ -74,6 +74,10 @@ WordArt. Past **40° of hue travel** it is flattened to its dominant stop.
 A gradient from a neutral into a colour (white into gold) is left alone. That
 is the money-word treatment, not a rainbow.
 
+> Superseded in part (rule 194, 2026-12-05): what read as WordArt was hue travelled in sRGB and the wrong way
+> round, not hue travel itself. A gradient sampled in OKLCH along a clean route (colour-science.js `ramp`) may
+> travel hue on a ground, a plate or a movement look's lettering; a seed's one money word still does not.
+
 (2026-09-27: this holds for one money word. A cohesive sweep repeated on every
 selling line, carried by a rim, is the owner's pick and may travel hue: the
 street, gradient and pair tagline styles, rule 83.)
@@ -6224,8 +6228,12 @@ and `/static/app.css`), applied to the new name, so the two read as one family.
 
 - **The wordmark** (2026-11-25, the owner picked direction D in lowercase, "Lowercase webuy.ad", from
   `tools/brand/logo-d-2026-11-23.html`; the Inter Tight "WeBuy.AD" before it was called bad): the mint
-  tag, then `webuy` and `.ad` in Inter Tight 800, -0.045em, the tag and `.ad` in the mint (#2fd58f;
-  #0e9f6a on light, `--mark`). The tag is `assets/brand/tag.svg`, its viewBox cropped to the rotated tag's own ink, drawn as a
+  tag, then `webuy` and `.ad` in Inter Tight 750, -0.035em, the tag and `.ad` in the mint (#2fd58f;
+  #0e9f6a on light, `--mark`). The weight and the tracking are Reselling.US's own (its live
+  `static/app.css` `.wordmark`, read 2026-12-05; the owner: "letter spacing in logo is off?", "match
+  reselling US?"); 800 at -0.045em had crowded b, u and y. The wide wordmark picture takes -0.04em at
+  display size, as Reselling.US's does. `.ad` sits -0.03em in (the icon's SVG -1.1 of 20), so the y and
+  the period keep the word's rhythm: the face leaves room round its period. The tag is `assets/brand/tag.svg`, its viewBox cropped to the rotated tag's own ink, drawn as a
   CSS mask .91em by .83em with .12em after it (a margin, not a flex gap, which would split `webuy` from
   `.ad`). The owner, of .28em on the 24-unit square: "in line closer?". Pages draw it
   from `pages.css` `.brand::before`; the studio from `styles.css` `.logo .logo-mark` in the family skin.
@@ -7484,6 +7492,41 @@ something you would probably be paying for". OPEN-ITEMS §BU had planned it. The
 
 Not done here: OPEN-ITEMS §CC.
 
+## 177. A card ad stands on a painted ground, never a photograph
+
+Added 2026-11-24. The owner's rule since 2026-11-21 (rules 161 and 170): photographs behind paid ads are public domain
+or CC0, read by eye, with no trademarked landmark, and the card ads stand on painted grounds until the shop shoots its
+own. The full ad still stood card ads on photographs: the sports line's pool held four credited `bg-web` ball
+photographs and the Pokémon line's three `bg-web` rooms (CC BY, a credit rule 170 keeps off a card ad), the area's city
+photographs joined every line's pool three times over, and a rebuilt recipe leaned to its card's photograph. A redraw on
+2026-11-24 put the sports-card library ad `r-voltStack-ca07-15` on the Griffith Observatory, its name across the frame.
+
+- **No card ad on a photograph, at any seed** (`motion/fullad.js` `paintedLine`, `groundFor`, `fullStyle`): a line
+  whose goods are trading cards (`motion/full-points.js` `kindOf`: Pokémon and sports cards) or whose category the table
+  paints (`spec/full-grounds.json` `painted`) draws no photograph of its line, of its area or of its recipe's card. One
+  handed to it (a `ground_photo` in the style, a look kept as its own, a ground picked by hand) gives way to the seed's
+  painted ground, and the style it returns carries none. It stands on its line's own painted grounds (slabs, binder,
+  cards, foil, stitch), a gradient, a pattern, a drawn scene, one of the four families of rule 163 or the house's own.
+- **The card ads already seen stay as they were**: a card ad keeps the photograph's part of the draw and paints it. A
+  seed that drew a photograph draws again among the painted kinds; one that drew a painted ground keeps it (1,401 of
+  1,408 in the comparison; the other seven, recipes whose lean listed a photograph, moved within their kind). No other
+  line's draw moved: 42,744 draws compared across every line, nine areas and every recipe, a photograph still 35.5% of
+  them.
+- **At the source**: the card pools are empty in `spec/full-grounds.json`; `scripts/build_recipes.mjs` carries no
+  card's photograph into a card recipe (111 left out: the `bg-web` ball and room photographs, the old designers'
+  backgrounds, and rule 170's painted slab displays, which drawn through a photograph's path read as a photograph of a
+  shop); `scripts/build_full_grounds.mjs --check` fails a painted category with a pooled photograph, a card line whose
+  category is not painted, and a card recipe that carries a photograph.
+- **The maker says so**: under Background, *A photograph* and the photo treatment are greyed out on a card ad, and the
+  panel's note says card ads always stand on a painted ground.
+- **Held by** `scripts/full_ad_check.mjs` (part `cards`): both card lines in every metro the library holds photographs
+  of and in none, 120 seeds each, with the Background set to a photograph, a photograph given with the ad, a look kept
+  as its own on one, a photograph picked by hand, and every card recipe as Easy Mode draws it. On the code before, 4,809
+  of 8,150 such card ads stood on a photograph. The 27 library ads whose ground moved were drawn again, and 6 card
+  renders still carrying rule 171's retired words with them; every card library render now matches the engine's draw.
+- **Not decided yet** (OPEN-ITEMS §CE): the place photographs about one named landmark building, which still stand
+  behind every other line's ads.
+
 ## 178. The maker's toolbar holds three things you do to the ad; where you are lives in the numbered steps
 
 Added 2026-11-25. The owner, of the video maker's bar: "Why does the top bar
@@ -7951,3 +7994,243 @@ to say *this shop is yours, here*; one the viewer cannot name says nothing.
   Monica Pier from the air, Atlanta's stadium district (the Georgia Dome, since pulled down, no marks on it),
   the Mall from the Monument and Seattle from above; out stay the San Francisco hilltop, the two from Reunion
   Tower, Boston's roofs and Riverside's grid. A view from above people know stays; a grid nobody can name goes.
+
+## 189, continued (2026-12-05): a town's photographs are the town's library, shared by every shop in it
+
+The owner, the same day: "location images get searched when someone enters and an approval page of photos (as
+many relevant as possible) comes up and then populates into our library so it doesn't have to be done again in
+the future or someone from the same area would get the same selections as the last person and they can pick
+which ones they like? (location based backgrounds only)"; "the category based background patterns etc.. all
+remain".
+
+- **A town is searched once, ever.** What the first search finds is kept under the town's name and state
+  (`area:ca:long-beach` in the `pgfx-place-photos` store, `netlify/lib/places.mjs areaKey`), with no end date:
+  every ZIP code of the town shares it, and every shop there is offered the same photographs from it without a
+  search and without counting against the day's thirty. A search that found under eight is tried again after a
+  week. (It was kept thirty days, under a tenth of a degree, so two ZIP codes of one town searched twice.)
+- **What the shops kept comes first, ticked.** Each save writes the shop's picks into the town's library, one
+  list per shop under a hash of its address (a shop that saves again counts once; no address is stored there).
+  The next shop is offered the photographs the most shops kept first, and those come ticked; where none has kept
+  any, the best twelve. Each shop still keeps its own set (up to sixty), and only its own set stands behind its
+  ads; nobody is shown their own picks as other shops'.
+- **As many as are relevant.** The first search takes up to 48 (twenty of the metro's landmarks, two of each);
+  **Show more photos** searches the town deeper once (every landmark of its metro, three of each, the towns on
+  the area's line by their own names, the geosearch's 200 nearest) and adds what is new to the town's library,
+  for every shop after. The house's scores and never-list hold for all of it.
+- **Location only.** The shop's kept photographs stand in for the library's place photographs and nothing else:
+  the line's pools, its painted patterns, gradients, the product, abstract, shape and type grounds draw as they
+  did.
+- Checked offline: `scripts/place_photos_check.mjs` (60): a second shop in another ZIP code answered from the
+  library with no search, the same photographs, the first shop's pick first and ticked, a re-save counted once,
+  no address in the library, Show more searching once and the nearby towns' photographs added after the kept ones.
+
+## 190. A ground photograph is relevant to the ad or it is not drawn; the full ad stacks two more ways
+
+Added 2026-12-05. The owner: "please work on latest ad style", "add more varieties as well", "and make sure
+background images are relevant".
+
+Measured first (300 seeds a line, sixteen lines, no area and Long Beach, `motion/fullad.js fullStyle`): with no
+area, every phone, tablet, watch, earbud, camera, gold, silver and coin ad that drew a photograph drew the Golden
+Gate, Lake Tahoe or an empty highway as often as anything of its own (698 of the draws, 19 of the library's
+recipes); a gaming desk stood behind phones and watches. Every line's pool held the same ten wallpapers, tagged
+as suiting every line.
+
+- **A photograph of a place stands only behind that place's ads.** One tagged with a metro the library holds
+  (ground-tags' `where`) is that city's, never drawn for an ad that names no area or another; one of a place that
+  is no metro (a coast road) only where the ad names no metro. The Golden Gate and Lake Tahoe wallpapers left
+  every line's pool; the Route 66 sign at Lebanon, Missouri, is `never`.
+- **A scene stands only behind the lines it suits** (`suits`, now carried into `GROUND_PHOTOS`): the gaming desk
+  for computers, gaming and audio; the home office for computers; the roads for cars. The rule holds for a
+  recipe's own photograph too (`groundFor`'s lean), so the library's cards no longer bring a wallpaper back.
+- **A thin pool is drawn from less often**: the table's photo share where a pool holds four or more
+  (`PHOTO_VARIETY`), a part below (one photograph alone, a quarter), so one picture never stands behind a third of
+  a line's ads. The rest go to the painted kinds, which are the line's own (rules 161, 163).
+- Measured after: no ad on a photograph of somewhere else in 14,400 draws and 1,338 recipe draws; phones,
+  tablets, watches and cameras with no area stand on painted grounds until the library holds photographs of their
+  own world (the shop's own, or free-licence ones read by eye: OPEN-ITEMS §CN).
+- **Two more orders** (`full_order`, `ORDER_ADDED`, on a stream of their own so a seed's other choices do not
+  move): a **poster**, the product at the top over the claim, the headline and the number; a **masthead**, the
+  towns and website opening the ad over the claim (with no footer it is the classic stack). Each is a fifth of the
+  seeds, and both are in the maker's Layout under Product.
+
+## 190, continued (2026-12-06): every ground free to use and of the ad's own place; the census that holds it
+
+The owner: "backgrounds audit", then "proper background fix into all designs.. my auto post iphones LA linked to
+webuy ad is posting bad background posts still today and we need to fix this".
+
+What was found. Rules 177 (card ads painted, 2026-11-24) and 190 (2026-12-05) were built on branches and never
+merged, so the site still drew the old grounds, and iPhones LA's auto-post took them from the ads saved in the
+studio's library. `scripts/ground_census.mjs` asks the engine (`fullStyle`, as Easy Mode's `styleNow` calls it)
+what every line stands on, 30 seeds in seven areas (none, Long Beach, New York, San Francisco, Chicago, Phoenix,
+Missoula), and every recipe with no area and in Long Beach, and holds every photograph drawn to the rules below.
+On main 888 of 10,094 draws broke one, on 32 photographs: the Golden Gate and Lake Tahoe behind iPhones with no
+area, Big Sur's coast road and a car road's sky behind phones, credited stadium and ball photographs behind card
+ads. With 177 and 190 merged, 128 draws (10 photographs). After this, none. What a Long Beach ad stood on (the
+auto-post's own area) was not a rule break the census could name but the same thing by eye: main's Los Angeles
+pool still held the sixteen photographs of before rule 189's refill, rooftop grids from a plane (7, 8, 16, 17,
+18), the Griffith Observatory's lettering and a "TO TELESCOPES" sign close up (3, 12, 13), a blue-tinted haze (6)
+and a lawn (5), and a cloudy sky (roads 10) stood behind phones there.
+
+- **Free licence, or not drawn** (rules 161, 170). `build_full_grounds.mjs` reads each photograph's licence from
+  its folder's `ATTRIBUTION.json` (the studio's own `assets/bg`, `assets/scenes` and `assets/showcase/bg` are the
+  house's) and lets only public domain, CC0 and the house's own into `GROUND_PHOTOS`, the pools and the places;
+  a retired one (`never`) never. `--check` fails a pool or place that names another. Out: the CC BY-SA coin album,
+  gold display and gaming room from the pools, and the cards' credited AirPods Max, Ray-Ban and silver ring
+  photographs from the recipes' hints.
+- **A place only for its place.** A photograph tagged with a place that is no metro (Big Sur, an Alaska highway,
+  Lake Tahoe) had stood behind every ad that named no metro. A place photograph claims the shop is local (rule
+  183), and no ad's area is one of those places, so none is drawn (`groundFor`'s `here`).
+- **Six weak city photographs retired**, read in the square crop with words over the middle (rule 183): Los
+  Angeles 1 (haze off the Griffith terrace), 29 (Echo Park under scum), 31 (an empty beach), Phoenix 8 (desert),
+  San Francisco 16 (a palm at sunset, the place unnamed), Chicago 10 (a lakefront path). Los Angeles keeps six:
+  the skyline under the mountains, City Hall, the Santa Monica pier, the skyline from Griffith Park and the
+  observatory twice. A Long Beach iPhone ad stands on one of them about half the time, on painted grounds otherwise.
+- **The moving aerial of Los Angeles is by hand only** (from rule 189's branch): roofs from a plane name no city.
+- **The designer layouts** (`app.js BG_REAL`, the 77 kept by rule 155) stand only on free photographs of their
+  own goods: 56 of 74 pool entries were CC BY or BY-SA, an iPhone 8, or of no stated licence. Their shades were
+  solved again (`naturalize_classics.mjs --ids`); two gold layouts keep their graded look.
+- **A recipe carries only a ground the engine would draw** (`build_recipes.mjs usableGround`, the licence from
+  `scripts/_ground_licence.mjs`, one copy for the table, the recipes and the census): free, not retired, of no one
+  place, and a scene only for its lines. It had kept any scene a card stood on and swapped others for wallpapers;
+  now no recipe names a wallpaper or a city, and each swap says why (credited, one place, another line's scene).
+- **A partner render goes stale when its ground does** (`_rebuilt.mjs stampOf` now stamps the photograph a
+  recipe leans to and its lean): 46 library recipes took a new ground and no render had gone stale.
+- **What was drawn before is drawn again**: the partner library's rebuilt ads (`render_rebuilt_ads.mjs`) and the
+  landing's recipe stills (`build_recipe_stills.mjs --all`). The hero wall's three photograph tiles stand on Los
+  Angeles landmarks the rule keeps (Griffith Observatory, the skyline from Griffith Park, Santa Monica's beach);
+  it is not redrawn (rule 154: only with the owner's word).
+- **Run it** after a change to the grounds, the tags, the places or the recipes:
+  `GFX_BASE=… node scripts/ground_census.mjs --gate` (exits 1 on any draw that breaks a rule).
+- **An ad already saved keeps its picture.** The studio's library holds the JPEG as downloaded, and iPhones LA's
+  feed offers each one daily for seven days from its save; one saved before this went live may stand on an old
+  ground until it is removed from the library or its days run out (OPEN-ITEMS §CT).
+
+## 193. The logo on an ad and its video: Business's, in the ad's colours, colours from the kit that match it, or its own
+
+(Written as 193 because 189 to 192 were taken on other branches when this landed: stoic-hawking-7rl2mv,
+latest-ad-style-808147, color-theory-gradients-112f14 and asset-access-scope-2b2fa5.)
+
+Added 2026-12-05. The owner: "logo implementation into buying ads and videos as a feature for the top plan", then
+"can be matching colors (solid or gradient fill) to match the color kit from the theme you choose.. or check box use
+original colors.. or smart colors and shows 2-3 colors from your kit to show what matches".
+
+- **Where.** The full ad's badge (rule 176: the logo's side-by-side lockup on a pill, `motion/fullad.js
+  st.claim_logo`), in Easy Mode as before and now in the video maker too, on the preview and on every file the maker
+  makes (the MP4, its photo, Download JPG, Save to library). One module draws it for both, `logo/onad.js`; the
+  choices are kept once for both (`pgfx_logo_onad`), so a logo set up in Easy Mode is the one the video wears. The
+  classic photo templates do not wear it (OPEN-ITEMS §CQ).
+- **Three colourings**, each a set of the engine's roles (`logo/engine.js paletteFrom`, the same contrasts a pair is
+  held to: words 4.5:1 on the ground and on the plate, the accent 3:1):
+  - *Smart match*, the default: up to three sets made of the kit's own colours (the logo's pair) and at most one of
+    the ad's (its ground, or its accent): the kit on the ad's ground; the kit with the ad's accent; the kit's accent
+    as the badge; the logo turned over. Each must stand off the ad 2.2:1 (its ground or its edge against the ad's
+    ground), and they are ranked by the words' contrast, how far the badge stands off, how its ground and accent
+    sit with the ad's (one hue family, or a grey), and how much of the kit it keeps. The form shows each as its two
+    or three distinct colours, so the customer sees which of their colours match this ad; the first is used until
+    another is tapped. Measured over every logo pair on every house colour (48 × 64 = 3,072): every one has a set,
+    97% have two or three, 8,079 sets in all.
+  - *The ad's colours*: the ad's own set (`st.colors`, which fullStyle writes for a house pair and a video look
+    alike), so a video look's red and gold, not only a house pair, reaches the logo.
+  - *My logo's own colours* (a checkbox): the logo exactly as made, its pair and its finish.
+- **Solid or gradient** for the first two. Gradient: the words a sheen of their own colour, the accent and the
+  plate running into the set's next colour that reads as well (else a sheen toward more contrast), the badge's
+  ground a sheen toward its light tone; every stop is held to its role's contrast against every stop of the
+  ground. The engine takes any role as `{ grad: [top, foot] }` and paints it as a vertical gradient; nothing else
+  in it changed (10,378 drawings, every layout, pair, finish, form and mode, byte for byte as before).
+- **Business's.** `plans.mjs logoAds` (Business only), a row in the feature breakdown and a line on Business's
+  card (`build_pricing.mjs`). Anyone puts the logo on a preview. A download that wears it asks the function
+  (`/export/check` and `/export` with `logo: true`), which answers 403 `needs: "logoAds"` on another plan before
+  it counts anything. The page then offers Business, or the same ad without the logo (built with `noLogo`, or a
+  style marked `no_logo`). This takes the badge off Free, Starter and Pro downloads, which wore it from 2026-11-24.
+  The page says which colouring it is in only in its form; the file is the preview.
+- **Held by** `scripts/logo_check.mjs` part 1b (every kit on every ad: a set exists, two or three on 95%, every set's
+  contrasts and swatches, the badge standing off the ad, every gradient stop; the gradient drawn into the SVG with
+  no undefined or NaN; the saved choices cleaned) and part 2 (Free, Starter and Pro: a photo or a video with the
+  logo is 403 and counts nothing; the same ad without it is 200 on Pro; Business is 200 for both).
+
+Not done here: OPEN-ITEMS §CQ.
+
+## 194. Colour travels in OKLCH, the clean way round; famous styles are looks of their own, held for the owner's pick
+
+Added 2026-12-05. The owner: "learn more color theory, good color matches, good contrasts.. good rainbows?
+irredescent? multi gradients", then "more styles.. like cartoon lettering/theme ... pop styling...
+minimal... show us new ways to re invent the themes or really create some style", "these are designer
+styled", "avant garde.. neo expressionist.. what else? comic styles the 80s dot patterns? what other
+famous styles could we apply to our themes..", "recognizable". The colour study is docs/COLOR-THEORY.md
+("Gradients that travel..."); the catalogue of styles is docs/STYLE-MOVEMENTS.md.
+
+**Colour (`motion/colour-science.js`, pure, shared by painters, audits and Node).**
+
+1. **A gradient that crosses hues is sampled in OKLCH** (14 stops or more, so the canvas's own sRGB blending
+   between neighbours cannot show), **by the clean route**: the shorter way round unless that passes
+   through the yellows and yellow-greens under L .72 (khaki, olive, brown), in which case the other way,
+   through red, magenta and violet (`safeTurn`). Navy to orange: sRGB's midpoint is brown `#854d1d`;
+   this route's is violet and rose.
+2. **Vividness is held as a share of what each hue can reach** (`vivid`), and **stops are spaced by
+   perceived distance** (`even`), so no band of a rainbow is wider than its neighbours and no middle goes
+   dull where the gamut narrows. No sample is ever muddy (rule 103's floors): a warm sample under its
+   floor is lifted until it is its colour.
+3. **Words on a travelling gradient: hold the value, move the hue** (`holdFor`): every stop at least APCA
+   Lc 60 from the ink. A warm stop that must deepen turns toward orange and red (`shadeShift`, the
+   painter's hue shift), never down into khaki.
+4. **APCA alongside WCAG.** WCAG 2's ratio still gates small print (rules 113, 138); for display type the
+   house also reads APCA Lc (90 any size, 75 body, 60 headline, 45 display over 36 px, 30 a shape), which
+   knows white on a mid orange reads as well as black on it (Lc 55 and 54; WCAG says 2.6 and 8.0).
+5. **Rainbows** are six kinds (vivid, even, pastel, neon for black, deep for white words, spectral), every
+   one with equal bands; **iridescence is thin-film interference** (`thinFilm`: Airy reflectance against
+   the CIE 1931 observer), redrawn in a lightness band a design can use, in Newton's order of colours:
+   soap, foil, pearl, oil on black, beetle (green, teal, blue, violet, magenta).
+6. **Fourteen named gradients** (`GRADIENTS`), each a path in OKLCH with the ink that reads on it; all
+   fourteen 0 muddy samples, widest step between 32 samples .036 (under two just-noticeable steps).
+7. **Vibration is a ground's, never the words'** (`vibrates`): two vivid hues far apart at one lightness
+   buzz where they meet. The psychedelic and Op Art grounds use it; their words never sit on it bare (Op Art's on
+   a box, the psychedelic headline inside its own rings of colour, the small lines on the ground's evening).
+
+**Famous styles (`motion/movement-themes.js`, `movement-grounds.js`, `movement-lettering.js`).**
+
+8. **A movement is drawn from its public grammar** (its palette, its kind of lettering, its kind of
+   ground, its layout habit), never from one artist's work, a named painting, a brand's identity or a
+   game's art (rule 159). Seventeen looks in two families: *Art movements* (Comic book, Memphis 80s,
+   Bauhaus, Constructivist, De Stijl, Art Deco, Op Art, Psychedelic 60s, Neo-expressionist, Punk zine,
+   Risograph) and *Designer* (Cartoon bubble, Neo-brutal, Tonal minimal, Iridescent, Prism gradient,
+   Rainbow pop). Each is a theme in the shape of themes.js: palettes, a ground, faces, a lettering, the
+   number, motion, sound and copy in English and Spanish.
+9. **Seventeen grounds and eleven letterings** are painted for them: Ben-Day screens and a comic panel,
+   Memphis confetti, Bauhaus primaries, a Constructivist wedge, a De Stijl grid, an Art Deco fan, Op Art
+   rings, a psychedelic spiral, neo-expressionist brushwork, a zine's photocopy, a riso overprint, a
+   cartoon sky, neo-brutal blocks, a tonal field, a thin-film foil, a designer gradient with grain,
+   rainbow arcs; comic, cartoon, brutal, riso, scrawl, iridescent, rainbow, rainbow stack, deco, ransom
+   and psychedelic rings. A painter draws on layers of its own and lays them down whole: a brush's bristle
+   streaks cut from the ground left it see-through, and the pre-flight read the delivered picture as
+   different from it at the edges.
+10. **A look directs every part of the ad, not only its headline and ground** (`full` in movement-themes.js,
+    read by fullad.js `fullStyle` for a movement look): the plates' fill, the sticker's shape and fill, the
+    chips' and the claim's form, the call to action's mark, and its own loud colour (`hot`: the chips, the
+    marks, the pin). The owner, 2026-12-05, of the punk zine's glossy pink chips the full ad had drawn by seed:
+    "these are cool but gradient is out of place?". Flat where the movement printed flat (a zine's black tabs
+    and rubber stamp, a comic's process-blue tabs and a dotted burst, Deco's gold tabs and seal); a gradient
+    or a foil only where the look is one (iridescent).
+11. **None of it is in any shuffle until the owner approves it, look by look** (`MOVEMENT_REVIEW` in
+    movement-themes.js). The palettes are always known (a look saved with one draws); an approved look
+    joins `VIBES` and its ground `OPTIONS.background`. Until then the option lists are exactly main's (91
+    vibes, 114 grounds, 124 palettes, 25 letterings), so every look number draws what it drew before.
+    The owner picks on the "Style Movements" artifact (https://claude.ai/artifact/2gk9LdsyfJMNoACecie7cS,
+    collection `picks`, one document per look: `pick` keep | maybe | drop, `note`).
+
+Checked: `scripts/movement_looks_sheet.mjs` draws every look on each of its palettes as a full ad at 1080,
+the way an approved look is drawn (approved in its page only, through fullStyle's own-look path, so the ink
+rule, the art direction and harmonise all run), and reads each through `fullPreflight`, plus the colour study
+(`.render/movements/colour.png`). The neo-expressionist ad failed `edge` until its brush strokes were painted on
+their own layers.
+
+An audit before going live (2026-12-06, an independent review of both commits) replayed 2,000 styles against
+main byte for byte (nothing a current seed or look draws moved) and found, all in code off until approval: the
+Deco frame drawn crooked (a corner order never reversed); the first sheet forcing its styles past the real
+path, which would have turned six palettes' letters black (the keyline letterings, comic, cartoon, brutal and
+ransom, now keep their own colour in the full ad: they read by the keyline, as in the engine's dark-type rule;
+the risograph's blue was deepened to Medium Blue and the comic's ground made the newsprint it is painted as);
+a pale khaki stripe in the oil film (a dark film now turns its straw bands to copper at their own depth); the
+spiral's flat disc at its middle; and doc lines that said more than the code. Cost on the live site: four
+modules, about 28 KB with brotli (some 6% of the engine), loaded with the engine before any look is approved.
+Read by eye as well: the pearl iridescent ad's thin chrome lettering passed the pre-flight and washed out
+on the foil, so the look wears the iridescent lettering in a heavier face.

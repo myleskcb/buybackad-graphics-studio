@@ -10,8 +10,11 @@
    sign-up, or after the area is set or changed), and from the area dialog's "City photos" any time.
    The server finds the area's photographs on Wikimedia Commons (netlify/lib/places.mjs: the town's own
    landmarks first, then its neighbours' nearest first, the metro's, and further out where a town has few;
-   public domain and CC0 only), a step at a time, and each step's are shown as they come. The nearest
-   twenty-five come ticked; the customer unticks what they do not want, or ticks more, and keeps them. Each
+   public domain and CC0 only), a step at a time, and each step's are shown as they come. They are kept as the
+   town's library: the next shop there is offered the same ones at once, the ones other shops kept first and
+   ticked (the owner, 2026-12-05: "someone from the same area would get the same selections as the last person
+   and they can pick which ones they like"), and "Show more, further out" adds to it for every shop after.
+   Where no shop has kept any yet, the nearest twenty-five recommended come ticked; the customer unticks what they do not want, or ticks more, and keeps them. Each
    one kept is measured here from its thumbnail (brightness and colour, as scripts/build_full_grounds.mjs
    --measure does for the library's), and one too dark for an ad's words is shown but cannot be ticked.
 
@@ -103,7 +106,7 @@
   function tile(x, i) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'places-tile'; b.dataset.id = x.id;
-    const label = (titleCase(x.landmark) || x.title.replace(/\s*\(.*$/, '').slice(0, 60)) + (typeof x.miles === 'number' ? ' · ' + (x.miles < 1 ? 'here' : x.miles + ' mi') : '') + (x.time ? ' · ' + x.time : '');
+    const label = (titleCase(x.landmark) || x.title.replace(/\s*\(.*$/, '').slice(0, 60) || x.town) + (typeof x.miles === 'number' ? ' · ' + (x.miles < 1 ? 'here' : x.miles + ' mi') : '') + (x.time ? ' · ' + x.time : '');
     b.setAttribute('aria-pressed', String(state.picked.has(x.id)));
     b.title = x.title + (x.artist ? ' · ' + x.artist : '') + ' · ' + x.license + (x.source && x.source !== 'commons' ? ' · ' + x.source : '');
     b.innerHTML = `<span class="places-img"><img alt="" decoding="async" loading="${i < 9 ? 'eager' : 'lazy'}"></span><span class="places-check" aria-hidden="true"></span><span class="places-label">${esc(label)}</span><span class="places-why" hidden></span>`;
@@ -226,11 +229,14 @@
       $('places-count').textContent = '';
       $('places-save').disabled = true;
       ov.classList.add('show');
-      const q = '/place-photos?lat=' + area.lat.toFixed(4) + '&lon=' + area.lon.toFixed(4) + '&city=' + encodeURIComponent(town) + '&state=' + encodeURIComponent(st);
+      // the towns on the area's line (Carson and Torrance beside Long Beach) are searched with the town
+      const towns = (area.cover || []).map((t) => String(t).split(',')[0].trim()).filter((t) => t && t !== town).slice(0, 6);
+      const q = '/place-photos?lat=' + area.lat.toFixed(4) + '&lon=' + area.lon.toFixed(4) + '&city=' + encodeURIComponent(town) + '&state=' + encodeURIComponent(st) + (towns.length ? '&towns=' + encodeURIComponent(towns.join('|')) : '');
       const say = (more) => {
         const n = me.list.length, far = me.list.reduce((m, x) => (typeof x.miles === 'number' ? Math.max(m, x.miles) : m), 0);
         $('places-status').textContent = n
-          ? n + ' photos of ' + (town || 'your area') + (far > 3 ? ' and around it, up to ' + far + ' miles out' : '') + (me.kept ? '. The ones you kept are ticked.' : '. The nearest are ticked.') + (more ? ' Looking further…' : '')
+          ? n + ' photos of ' + (town || 'your area') + (far > 3 ? ' and around it, up to ' + far + ' miles out' : '') +
+            (me.kept ? '. The ones you kept are ticked.' : me.others && me.others.length ? '. The ones shops near you picked are ticked.' : '. The nearest are ticked.') + (more ? ' Looking further…' : '')
           : more ? 'Finding landmarks near ' + (town || 'you') + '…' : 'We did not find free photographs of ' + (town || 'your area') + ' yet. Your ads keep the library’s backgrounds.';
       };
       const seen = new Set();
@@ -239,6 +245,8 @@
         for (let step = first; step < STEPS; step++) {
           if (first && step >= first + (me.stepsLeft || MORE_STEPS)) break;
           let j;
+          if (step && typeof me.next === 'number' && me.next > step) step = me.next;   // the town's library is searched that far already
+          if (step >= STEPS) break;
           try { j = await A.api(q + '&step=' + step); }
           catch (e) {
             if (state !== me) return;
@@ -255,12 +263,14 @@
             for (const x of mine) if (!seen.has(x.id)) { seen.add(x.id); fresh.push(x); }
           }
           for (const x of j.photos || []) if (!seen.has(x.id)) { seen.add(x.id); fresh.push(x); }
-          if (!me.kept) for (const x of fresh) if (me.picked.size < PRESELECT && !weakOf(x)) me.picked.add(x.id);
+          // ticked: the ones this shop kept; else the ones other shops here kept (most kept first); else the nearest recommended
+          if (!step && !me.kept) { me.others = (j.picked || []).filter((id) => seen.has(id)).slice(0, MAX); me.others.forEach((id) => me.picked.add(id)); }
+          if (!me.kept && !(me.others && me.others.length)) for (const x of fresh) if (me.picked.size < PRESELECT && !weakOf(x)) me.picked.add(x.id);
           const from = me.list.length; me.list.push(...fresh);
           // the placeholder stays until there is something to show
           if (me.list.length && (!from || $('places-grid').querySelector('.places-wait'))) render(me.list); else if (fresh.length) append(fresh, from);
           setTimeout(() => judge(fresh, me, town), 1200);   // after the previews have been asked for (the server copies them once)
-          me.step = step + 1; me.more = !!j.more;
+          me.step = step + 1; me.next = typeof j.next === 'number' ? j.next : me.step; me.more = !!j.more;
           const more = me.more && me.list.length < (me.until || AUTO);
           say(more);
           if (!more) break;
@@ -269,10 +279,10 @@
         // further out, when the customer asks
         const g = $('places-grid');
         let btn = g.querySelector('.places-more');
-        if (me.more && me.list.length < WANT && me.step < STEPS) {
+        if (me.more && me.list.length < WANT && Math.max(me.step, me.next || 0) < STEPS) {
           if (!btn) { btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn btn-outline places-more'; g.appendChild(btn); }
           btn.textContent = 'Show more, further out'; btn.disabled = false;
-          btn.onclick = () => { btn.disabled = true; btn.textContent = 'Looking further…'; me.until = me.list.length + MORE_EACH; me.stepsLeft = MORE_STEPS; go(me.step); };
+          btn.onclick = () => { btn.disabled = true; btn.textContent = 'Looking further…'; me.until = me.list.length + MORE_EACH; me.stepsLeft = MORE_STEPS; go(Math.max(me.step, me.next || 0)); };
         } else if (btn) btn.remove();
         if (!me.list.length) g.innerHTML = '';
         say(false);

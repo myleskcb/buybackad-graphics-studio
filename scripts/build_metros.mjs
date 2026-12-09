@@ -24,14 +24,6 @@ const METROS = [
   ['minneapolis', 'Minneapolis–St. Paul', 44.96, -93.2, 30], ['tampa', 'Tampa Bay', 27.93, -82.6, 32], ['san-diego', 'San Diego', 32.8, -117.1, 30],
   ['denver', 'Denver', 39.72, -104.95, 28], ['orlando', 'Orlando', 28.53, -81.38, 28],
 ];
-/* areas inside a metro with photographs of their own (2026-12-07; the owner, of Long Beach and Orange County:
-   "your own market: 0 of 14", "fix these missing?"): a point within one's reach is that area, first; its ads
-   stand on its own landmarks (the Queen Mary, the piers), and on its metro's while it has fewer than four
-   (motion/fullad.js placesFor). key, name, lat, lon, reach in miles, its metro */
-const SUBS = [
-  ['long-beach', 'Long Beach', 33.79, -118.17, 9, 'los-angeles'],
-  ['orange-county', 'Orange County', 33.72, -117.86, 20, 'los-angeles'],
-];
 const miles = (a, b, c, d) => {
   const R = 3958.8, t = x => x * Math.PI / 180, dLat = t(c - a), dLon = t(d - b);
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(t(a)) * Math.cos(t(c)) * Math.sin(dLon / 2) ** 2;
@@ -39,7 +31,6 @@ const miles = (a, b, c, d) => {
 };
 /** The metro a point is in: the nearest whose reach takes it in (Palm Springs reaches the Inland Empire's). */
 const metroAt = (lat, lon) => {
-  for (const [key, , y, x, r] of SUBS) if (miles(lat, lon, y, x) <= r) return key;
   let best = null, bd = 1e9;
   for (const [key, , y, x, r] of METROS) { const d = miles(lat, lon, y, x); const reach = key === 'inland-empire' ? r * 1.6 : r; if (d <= reach && d / r < bd) { bd = d / r; best = key; } }
   return best;
@@ -62,10 +53,6 @@ const text = `/* MADE FROM THE STUDIO'S GEO DATA BY scripts/build_metros.mjs. Ne
    The metros the place photographs are for (spec/full-grounds.json places), and the area that is in each:
    the first three digits of a ZIP code, or a place of 10,000 people or more by name and state. */
 export const METROS = ${JSON.stringify(METROS.map(([key, name, lat, lon, r]) => ({ key, name, lat, lon, r })))};
-/** Areas inside a metro with photographs of their own, each with its metro (parent). */
-export const SUB_AREAS = ${JSON.stringify(SUBS.map(([key, name, lat, lon, r, parent]) => ({ key, name, lat, lon, r, parent })))};
-/** The metro an area is inside, or "" (Long Beach: Los Angeles). */
-export const parentOf = (key) => { const s = SUB_AREAS.find((x) => x.key === key); return s ? s.parent : ""; };
 const ZIP3 = ${JSON.stringify(zip3)};
 const CITY = ${JSON.stringify(city)};
 /** The metro an ad's area is in ("90802", "Long Beach, Carson", "long beach, ca"), or "" outside them all:
