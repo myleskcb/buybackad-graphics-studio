@@ -1207,23 +1207,40 @@ export class FullAd extends Ad {
    *    about a second before the end card (which then shades all but the number and lights it: the engine's _outro);
    *  - in a long ad, a second light across the headline between the two (glintT), so no stretch stands still.
    *  Each is heard (cues: audio.js). In a short ad the moment comes as late as the end card allows, and a push with no
-   *  room before the still's moment is left out. */
+   *  room before the still's moment is left out.
+   *  EVERY AD, NOT ONLY A SCENE'S (2026-12-09; the owner: "audit and make sure video output is always good and clean").
+   *  The video output audit (scripts/video_output_audit.mjs) read 60 ads the maker makes on painted and photograph
+   *  grounds: every one stood still 2.6 to 8.5 s between its number and its end card, where rule 179 allows 1.5 s
+   *  (2 s in an 8 s ad). So an ad with no clip takes the same beats: its look's own light across the headline stays,
+   *  and the late light, the sticker's stamp, the number's push and a long ad's glint come on the same beats, in white,
+   *  heard as a scene's are but with no scene sound (there is no clip to make one). */
   _sceneBeats() {
-    const sc = this.groundClip && CLIPS[this.groundClip].scene; if (!sc || this.sceneT != null) return;
+    const sc = this.groundClip && CLIPS[this.groundClip].scene; if (this.sceneT != null) return;
     const tl = this.tl, b = 60 / (this.st.bpm || 112), out = this.tOutro != null ? this.tOutro : this.st.duration, end = out - .35;
     const beat = x => tl.hit + Math.round((x - tl.hit) / b) * b;
     let T = beat(Math.max((isFinite(tl.number) ? tl.number : 1) + 1.1, (this.tLanded || 0) + .9, 1.8));
     if (T > end - .6) T = Math.max(tl.hit + b, end - .6);
-    this.sceneT = T; this.clipOffset = sc.moment != null ? sc.moment - T : 0;
-    this.shineTimes = [T - .15]; this.shineCol = sc.light;
+    this.sceneT = T; this.clipOffset = sc && sc.moment != null ? sc.moment - T : 0;
+    if (sc) { this.shineTimes = [T - .15]; this.shineCol = sc.light; }
+    else this.shineTimes = [this.tl.shine, T - .15].filter(x => isFinite(x)).sort((a, b) => a - b);
     this.restampT = this.burst ? T + .35 : null;
     const last = Math.min(out, this.tHold ?? out) - .05;
     let P = beat(out - 1); while (P + .45 > last) P -= b;
     this.pulseT = P >= T + b ? P : null;
     this.glintT = null;
     if (this.pulseT != null && this.pulseT - T > 2.4) { this.glintT = beat((T + this.pulseT) / 2); this.shineTimes.push(this.glintT - .15); }
-    Object.assign(this.cues, { scene: { t: T, kind: sc.sfx }, ...(this.restampT != null ? { restamp: this.restampT } : {}),
-      ...(this.pulseT != null ? { pulse: this.pulseT } : {}), ...(this.glintT != null ? { glint: this.glintT } : {}) });
+    /* with no clip moving under it, a long ad's stretch between its moment and its push is lit again on a beat often
+       enough that none stands still past the rule's 1.5 s (glints: each a light across the headline and a soft swish) */
+    this.glints = this.glintT != null ? [this.glintT] : [];
+    if (!sc && !this.st.shine) { this.glints = []; this.glintT = null; }   // no light in the look: a glint would be a swish over nothing
+    else if (!sc && this.pulseT != null) {
+      const n = Math.max(0, Math.ceil((this.pulseT - T) / 1.5) - 1);
+      this.glints = []; for (let i = 1; i <= n; i++) { const g = beat(T + (this.pulseT - T) * i / (n + 1)); if (g > T + b / 2 && g < this.pulseT - b / 2 && !this.glints.includes(g)) this.glints.push(g); }
+      this.glintT = this.glints.length ? this.glints[0] : null;
+      this.shineTimes = [this.tl.shine, T - .15, ...this.glints.map(g => g - .15)].filter(x => isFinite(x)).sort((a, b) => a - b);
+    }
+    Object.assign(this.cues, { ...(sc ? { scene: { t: T, kind: sc.sfx } } : {}), ...(this.restampT != null ? { restamp: this.restampT } : {}),
+      ...(this.pulseT != null ? { pulse: this.pulseT } : {}), ...(this.glintT != null ? { glint: this.glintT } : {}), ...(this.glints.length > 1 ? { glints: this.glints } : {}) });
   }
 
   /** The number pulses once, the push to the call to action (rule 179); at rest in the still. */

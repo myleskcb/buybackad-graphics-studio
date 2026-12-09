@@ -1657,6 +1657,9 @@ async function download(opts = {}) {
     // saved, but not everything that was asked for: say what happened and how to get the rest
     const catches = [];
     if (out.ext !== "mp4") catches.push("It was saved as WebM, because this browser cannot write MP4. Instagram and TikTok may refuse WebM.");
+    // a browser with no AAC encoder (Firefox, Chromium on Linux) writes the sound as Opus: Instagram asks for AAC, and an
+    // iPhone may play it silent (the video output audit, 2026-12-09)
+    if (out.ext === "mp4" && out.audioCodec === "opus") catches.push("This browser can only write the sound as Opus, which Instagram and some iPhones may not play. To post it, make it in Chrome, Edge or Safari.");
     if (scale < 1) catches.push(`It was made at ${ad.W}×${ad.H} instead of ${W0}×${H0}, because this device ran low on memory at full size.`);
     if (out.via === "live" && mp4Failed) catches.push("The MP4 encoder failed, so it was recorded in real time instead, which can be less smooth.");
     if (silent) catches.push(soundErr ? "The soundtrack could not be made, so the video has no sound." : soundDropped ? "The sound would not go into the video, so it was saved without it." : "This browser could not add the sound, so the video has no sound.");
