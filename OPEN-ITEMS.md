@@ -5483,3 +5483,20 @@ Open:
    there keeps them.
 5. **The census does not see** a photograph a visitor uploads or keeps from their town's gallery (theirs by
    choice), or the retired templates (`?noretire=1`).
+
+## CU. 2026-12-07: a town's own landmarks, drawn in their own colours (the owner: "Long Beach specific", "bright vibrant and natural")
+
+Done: `assets/landmarks/` holds 24 CC0 or public-domain photographs for 16 towns (`ATTRIBUTION.json`, read by
+`scripts/_ground_licence.mjs`), listed per town in `spec/full-grounds.json` `towns`. `fullad.js townOf(area)`
+draws an ad's town's landmarks after the account's own photographs and before the metro's, graded at `TOWN_SCRIM`
+(.1) and never tinted toward the pair. The owner called eleven more Los Angeles grounds confusing; they are
+retired in `ground-tags.json` beside §CT's one.
+
+Open:
+1. **No free photograph exists** of LBX, Belmont Shore, the Long Beach sign or Shoreline Village: the shop's own
+   phone photographs are the fix.
+2. **28 towns the studio serves have no landmark yet**; they fall back to their metro as before.
+3. **AI skies and times of day** (FAL) are not built: they need the FAL key on the machine that makes them.
+4. **The landing's and library's stills were not redrawn** here: `landing_check` and `ad_library_check` import
+   playwright as ESM and could not run on the machine that made this change. A still whose area names one of the
+   16 towns shows its metro's ground until they are redrawn.
