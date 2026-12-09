@@ -59,7 +59,7 @@ const SERIAL = new Map([...SAY].map(([a, b]) => [a, b.replace(/IMEI OR SERIAL NU
 const sayOf = (w, line) => { const m = IMEI_LINES.has(line) ? SAY : SERIAL_LINES.has(line) ? SERIAL : null; return m && w && m.has(w.trim().toUpperCase()) ? m.get(w.trim().toUpperCase()) : w; };
 
 const items = { ...prev.items }, failed = [];
-let same = 0;
+let same = 0, wrote = 0;   // a run that writes no picture keeps the index's own date too
 if (todo.length) {
   const require = createRequire(import.meta.url), { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
   const browser = await chromium.launch(), page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
@@ -94,7 +94,7 @@ if (todo.length) {
     if (was && existsSync(wasFile) && exifStrip(readFileSync(wasFile)).equals(drawn) && was.title === title) { items[r.id] = { ...was, stamp: stampOf(r) }; same++; continue; }
     const at = nowIso(), dates = { created: (was && was.created) || rebuiltAt, updated: was ? at : rebuiltAt, rendered: at };
     const buf = exifStamp(drawn, { title, software: 'WeBuy.AD', created: dates.created, updated: dates.updated, uploaded: dates.rendered });
-    writeFileSync(OUT + r.id + '.jpg', buf);
+    writeFileSync(OUT + r.id + '.jpg', buf); wrote++;
     items[r.id] = { w: got.w, h: got.h, bytes: buf.length, sha1: sha1(buf), stamp: stampOf(r), from: r.from, title, rendered: dates.rendered, created: dates.created, updated: dates.updated };
     if (++n % 25 === 0) process.stdout.write(`${n} `);
   }
@@ -107,7 +107,7 @@ for (const f of readdirSync(OUT)) if (f.endsWith('.jpg') && !items[f.slice(0, -4
 const sorted = Object.fromEntries(Object.keys(items).sort().map(k => [k, items[k]]));
 writeFileSync(INDEX, JSON.stringify({
   _doc: 'Full-size renders of the rebuilt library ads (motion/recipes.json, the recipes made from library cards), for the library API (rule 111, 149). Made by scripts/render_rebuilt_ads.mjs through Easy Mode\'s full ad at 1080, as iPhones LA\'s copy. stamp is the recipe it was drawn from: a recipe changed since makes the render stale (library_api_check.mjs); engine, the drawing (the scripts and tables in motion/, _rebuilt.mjs engineOf) the whole set was last drawn with: a drawing changed since makes them all stale. Dates, ISO 8601 UTC: created, the rebuild (the last commit of motion/recipes.json); updated, when its picture last changed; rendered, when the file was drawn.',
-  built: new Date().toISOString(), engine: todo.length === recipes.length && !failed.length ? engineOf(ROOT) : (prev.engine || null), size: SIZE, quality: QUALITY, items: sorted,
+  built: wrote || !prev.built ? new Date().toISOString() : prev.built, engine: todo.length === recipes.length && !failed.length ? engineOf(ROOT) : (prev.engine || null), size: SIZE, quality: QUALITY, items: sorted,
 }, null, 1) + '\n');
 const bytes = Object.values(sorted).reduce((t, x) => t + x.bytes, 0);
 console.log(`\nrendered ${todo.length - failed.length}/${todo.length} (${same} the same picture as before, kept) · ${Object.keys(sorted).length} renders, ${(bytes / 1048576).toFixed(1)} MB` + (failed.length ? '\nfailed: ' + failed.join('\n') : ''));
