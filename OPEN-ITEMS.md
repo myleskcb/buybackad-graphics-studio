@@ -5484,7 +5484,7 @@ Open:
 5. **The census does not see** a photograph a visitor uploads or keeps from their town's gallery (theirs by
    choice), or the retired templates (`?noretire=1`).
 
-## CX. 2026-12-09 — the music audit: what the video ads' music sounds like as music (DESIGN-LAW 129, 174, 179)
+## CY. 2026-12-09 — the music audit: what the video ads' music sounds like as music (DESIGN-LAW 129, 174, 179)
 
 The whole audit, its measurements and the patches are in `docs/music-audit-2026-12-09/`; the before and after
 renders (46 MP3s) in the session group's notes folder; the listening page puts today's beside each proposal:
@@ -5494,23 +5494,17 @@ and the trailer rules hold (0 game sounds, jazz, sad pieces or famous tunes in 1
 lead on a fast hook (8 of 2000 shuffles), Spring's loop half a beat off the bar, tune accents counted from a
 pickup; `motion_music_check.mjs` part 8 holds them.
 
-Open, the owner's call (each changes how existing ads sound; a patch and renders for each):
-1. **A. The drop on the home chord.** The headline hit lands on the progression's second chord in two ads in
-   three; the patch lands every bed on its home chord, the intro on the chord that leads into it.
-2. **B and C. A button ending, on the beat.** The music runs through the end card on whatever chord it reached
-   (the home chord in 6%) and is faded mid-bar; the number and the end card fall a median 140 ms off the beat.
-   The patch stops the music on its home chord on the end card's beat under the end chime, and puts the number on
-   the next eighth note (C moves the picture by up to a quarter of a beat: the landing stills would be redrawn).
-3. **D.** If A and B are not wanted: the braam and the chimes built on the chord under them instead of the tonic
-   (a semitone rub on 111 of 297 braams and one end chime in five today).
-4. **E. A held chord against a hook that has moved on** (81 of 2000 shuffles, mostly the trailer with Pulse): the
-   held chords and bass strike again on the hook's chord change.
-5. **F. Lo-fi at 76 to 90 bpm and house at 116 to 126** (lo-fi plays over 100 bpm in 26 of 35 looks, house under
-   112 in 61 of 183).
-6. **G. The R&B bed an octave a phone can play**: its 808 is 41 to 78 Hz, a quarter to a third of the bed, so on a
-   phone an R&B ad is hits over near-silence (its bed 5 to 6 dB under the other kits).
-7. **The classical recordings in the shuffle** (Morning Mood, Mozart's 40th, the New World, Winter: 13.5% of
+Applied (the owner, 2026-12-09, of the five recommended: "Yes, apply them"; DESIGN-LAW 196): A the drop on the home
+chord, B and C a button ending on the beat with the number on an eighth note, E held chords following the hook, G
+the R&B 808's octave. On the branch, not live. The landing's stills are stale by the engine's stamp: draw them where
+main's are drawn (the cloud, §CV), not on a Mac.
+
+Still open, the owner's call:
+1. **F. Lo-fi at 76 to 90 bpm and house at 116 to 126** (lo-fi plays over 100 bpm in 26 of 35 looks, house under
+   112 in 61 of 183): a `KIT_BPM` entry each; renders on the listening page.
+2. **The classical recordings in the shuffle** (Morning Mood, Mozart's 40th, the New World, Winter: 13.5% of
    shuffles): Morning Mood is the cartoons' sunrise cue and the 40th's opening was a ringtone. Keep or zero.
-8. **An audience picked by hand in the maker does not set the music** of the full ad (`fullStyle` redraws
+3. **An audience picked by hand in the maker does not set the music** of the full ad (`fullStyle` redraws
    `sound_kit` and `bpm` from the seed); `motion_sound_check.mjs` part 1 fails on it (18 of 18). Hold them, or
    retire that part of the check for the full ad.
+(D, the cues retuned to the chord under them, is not needed with A and B.)

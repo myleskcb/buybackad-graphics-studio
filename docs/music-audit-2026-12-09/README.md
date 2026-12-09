@@ -40,6 +40,14 @@ ones that decide each proposal are on the listening page, today's beside the pro
 https://claude.ai/artifact/36yUWdguKersAbF22g1a6o (private to the owner's account). Names are
 `<seed>-<variant>`: `0-shipped` is today's sound.
 
+## Applied after the owner heard them (2026-12-09)
+
+The owner, of the five recommended below: "Yes, apply them". A, B, C, E and G are in the code (DESIGN-LAW 196);
+`motion_music_check.mjs` part 9 holds them. F and the classical recordings stay open (OPEN-ITEMS §CY); D is not
+needed with A and B. The proposal diffs stay here as the record of what was rendered; the applied code differs only in
+small ways (the end card never leaves less than 0.9 s; the bed's stop is a 10 ms time constant from whatever level
+it is at, and cancels a voice's later automation).
+
 ## Fixed on this branch (commit 2f9e56d9b)
 
 | | What a listener heard | Where | Reach |

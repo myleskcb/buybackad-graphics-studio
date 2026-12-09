@@ -3033,7 +3033,12 @@ export class Ad {
     const perLetter = ["slide_letters", "drop_letters", "typewriter", "scramble", "spin_letters"].includes(st.text_in);
     const last = this.tl.lines[n - 1] + (perLetter ? .4 : .26);
     this.tl.hit = this.tl.text + (["slam", "stomp"].includes(st.text_in) ? .42 : .3);
-    this.tl.tag = last + .12; this.tl.number = last + .25; this.tl.shine = this.tl.number + .5; this.tl.sparkle = this.tl.number + .35;
+    // the number lands on the music's next eighth note after the headline's last line (the bed puts a bar line on the
+    // hit), so its sound lands on the music, not a flam beside the kick (DESIGN-LAW 196; a median 140 ms off the beat,
+    // now at most a quarter of a beat later than 0.25 s after the last line)
+    const eighth = 30 / (st.bpm || 112);
+    this.tl.tag = last + .12; this.tl.number = this.tl.hit + Math.ceil((last + .25 - this.tl.hit) / eighth - 1e-6) * eighth;
+    this.tl.shine = this.tl.number + .5; this.tl.sparkle = this.tl.number + .35;
     this.tl.still = Math.max(this.tl.still, this.tl.revealEnd + .25);
     // phones that turn once they settle keep moving until the turn is done (a turntable never stops)
     const settled = p => p.reveal ? p.tReveal + .5 : p.tLand + .15;
@@ -3044,8 +3049,11 @@ export class Ad {
     this.tl.idle = idle ? Math.max(this.tl.still, this.tl.number + IDLE.hold) : null;
     for (const p of this.phones) { p.tIdle = this.tl.idle; p.beat0 = this.tl.hit; }
     this.livePhones = this.phones.length > 0 && (st.pose === "turntable" || idle);
-    // an ending only where the number has had its time on screen first
-    const tO = st.duration - 1.1;
+    // an ending only where the number has had its time on screen first. It falls on the beat nearest 1.1 s from the end,
+    // so the music can stop on it (DESIGN-LAW 196), and never leaves the end card under 0.9 s (its wash takes 0.4)
+    const beat = 60 / (st.bpm || 112);
+    let tO = this.tl.hit + Math.round((st.duration - 1.1 - this.tl.hit) / beat) * beat;
+    if (st.duration - tO < .9) tO -= beat;
     this.tOutro = st.outro && st.outro !== "none" && st.duration >= 4.5 && tO >= this.tl.number + 1.4 ? tO : null;
   }
 
