@@ -8236,3 +8236,55 @@ frame is not the landed one, when the number at rest depends on its entrance, or
 speed is drawn at one moment only. It fails 102 of 102 on main's engine and passes on this one (worst difference
 outside the windows 23 of 255, on landing 23; a digit at full speed at least 76% soft). A real export of the
 owner's ad through motion/export.js was decoded and read frame by frame.
+
+## 196. Every video is drawn as a camera records it, and measured for jitter as it is made
+
+(Written as 196 on `claude/nifty-pasteur-9wijno`; the number is settled when it lands on `main`.)
+
+Added 2026-12-09. The owner, after rule 195: "clean up test and audit all future videos so we can make it cleaner
+smoother animation", "and less jittery frames".
+
+Measured first (motion/motion-audit.js on 60 seeded ads, 30 full ads and 30 Any looks): 49 of 51 that drew
+failed. Two faults, both in how frames were drawn, not in the encoder:
+
+- **Choppy**: every frame was the picture at one moment. A headline sliding in from off the picture covers most of
+  the way in four frames (outBack starts at its fastest), a phone spinning in, a sticker flying in,
+  a number dropping: each was a sharp copy that jumped to the next frame's copy, which at 30 frames a second
+  reads as a strobe. The headline's own trail drew separate faded copies behind it, which read as ghosts.
+- **Jitter**: things that went back and forth faster than the frames: Penner's bounce put four bounces into an
+  entrance of .3 to .45 s, the last two one and two frames long (the number's `drop`, the headline's `stomp`
+  and `drop_letters`, the stickers' `drop` and `bounce_in`); the elastic turned every 3.5 frames; the impact
+  shake turned 14 and 12 times a second (a picture that flicks every other frame); a neon sign caught on by
+  switching 14 times a second.
+
+1. **The export's shutter** (motion/shutter.js `drawShuttered`, used by motion/export.js for every MP4): each
+   frame is the mean of moments spread over a little more than half the frame's time (.55, the engine's own
+   shutter for the phones), centred on the frame. Two moments, and more where the first two or the last two are
+   further apart than `SHUTTER.step` (each read at 96 px: about 3 px of a sharp edge at 1080), up to 48; a frame
+   starts from most of what the frame before needed. A fast move is a smear, not copies. Where nothing moves
+   every moment is the same picture and each is laid over the mean at 1/(k+1), so a still part of a frame is
+   unchanged to the last level, and no still (they are drawn by `frame`, not the shutter) changes at all: the
+   665 landing stills and 366 partner renders drawn again came out the same files. What blurs itself (the
+   phones, the number's reels) is drawn once a frame across the whole shutter, the blur a frame drawn at one
+   moment always had, and laid down by every moment; the headline's trail of copies (worked out from dt) is gone
+   inside it. A moving ground is moved to the frame's moment once and every moment draws it there. The cost:
+   a 6 s ad at 1080 took 6.8 s to export here (a headless Chrome with no graphics card) and takes 31 to 42 s.
+   The real-time recorder (a browser with no H.264 encoder) still draws one moment a frame.
+2. **Timed for 30 frames a second** (motion/engine.js): one bounce, a fifth of the fall high, at gravity's timing
+   (at least five frames); an elastic that overshoots once by an eighth and settles (turns four frames apart and
+   more); the impact shake at 6 and 5 turns a second; the neon sign catches on in steps of two frames and more
+   (motion/decor.js). Each lands where it always did, so every still is the same.
+3. **Measured, the same way, on what is delivered** (motion/motion-audit.js): jitter is a patch of the picture
+   coming back to where it was on the next frame, on 3 of 5 frames running and on 4 frames in one place (a slam,
+   a glitch at the hit and a headline settling after its overshoot are shorter and pass), on the picture softened
+   to a letter stroke (a scrolling ticker passes); choppy is the frame against three times as many moments of the
+   same shutter. **Every export runs the jitter half on the frames it encodes** and returns it as `motion`; the
+   motion page says where a look jitters under the saved video's name.
+4. **Checked**: `scripts/motion_smooth_check.mjs` draws 27 looks (16 seeded, 9 named for what was jittery, two
+   controls) through the export's shutter and fails on a finding, and fails if either control passes: a picture
+   shaken back and forth every frame (jitter 84 of 6) and a slide drawn at one moment a frame (choppy 45 of 16),
+   so a change that blinds the audit fails too. 27 of 27 pass; with `MOMENTS=1` (one moment a frame, as before)
+   19 of the 25 looks fail, choppy up to 83.
+5. **The encoder was not the pixelation**: decoded against the frames drawn, an export at 1080 is SSIM .95 and
+   PSNR 37 to 38 dB at 4 Mbit/s, text edges clean; what it loses is the film grain on a flat ground, smoothed
+   into faint blotches. The bitrate is unchanged (a higher one puts a 15 s video near OfferUp's 20 MB).

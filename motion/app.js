@@ -1657,7 +1657,9 @@ async function download(opts = {}) {
         e => { console.warn("The video's frames could not be read back:", e); return { error: e }; });
     const silent = withSound && !out.audio;
     $("export-note").textContent = `Saved ${name} (${ad.W}×${ad.H}, ${(out.blob.size / 1e6).toFixed(1)} MB${out.audio ? ", with sound" : withSound ? ", no sound" : ", without sound"})` +
-      (photo ? ` and its photo for OfferUp, ${photo.name} (${photo.w}×${photo.h}, the moment at ${photo.t.toFixed(1)} s). ` : ". ");
+      (photo ? ` and its photo for OfferUp, ${photo.name} (${photo.w}×${photo.h}, the moment at ${photo.t.toFixed(1)} s). ` : ". ") +
+      // every video is measured as it is made (motion/export.js, DESIGN-LAW 196): a look that jitters says where
+      (out.motion && !out.motion.ok && out.motion.says.length ? `Motion check: ${out.motion.says[0]}. A new look may run smoother.` : "");
     offerAgain(out.blob, name, photo);
     // saved, but not everything that was asked for: say what happened and how to get the rest
     const catches = [];

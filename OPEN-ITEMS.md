@@ -5815,3 +5815,35 @@ Open:
    letter at one moment of the frame. They are whole letters, never pieces, so they were not touched; drawing them
    across the shutter as the number's figures are is the same work if a paused frame of one reads badly.
 5. `admin-ads/batches/*/engine.js` are batches kept as they were drawn; they still hold the old entrances.
+
+## CY. 2026-12-09: every video drawn as a camera records it, and audited (DESIGN-LAW 196)
+
+(CY on `claude/nifty-pasteur-9wijno`, after §CX; the letter is settled when it lands on `main`.) The owner, from
+iPhones LA's session: "clean up test and audit all future videos so we can make it cleaner smoother animation",
+"and less jittery frames".
+
+Done:
+- The export draws every frame through a half-frame shutter, adaptive where a frame moves fast
+  (motion/shutter.js, used by motion/export.js).
+- The bounce, the elastic, the impact shake and the neon sign's flicker are timed for 30 frames a second
+  (motion/engine.js, motion/decor.js).
+- The motion audit (motion/motion-audit.js) runs on every export's frames and comes back as `motion`; the motion
+  page names a jittery look under the saved video's name. `scripts/motion_smooth_check.mjs`: 27 looks and two
+  controls.
+- The landing stills and the partner renders drawn again: the same files, the stamps moved.
+
+Open:
+1. **Not on `main`**, with §CX: merge `claude/nifty-pasteur-9wijno` and the push deploys both. Run
+   `motion_smooth_check`, `number_reel_check`, `full_ad_check` and the stills' `--check`s after the merge.
+2. **An export takes longer**: a 6 s ad at 1080 went from 6.8 s to 31 to 42 s in a headless Chrome with no
+   graphics card (most of it the frames where the headline slides in and the end card flies). On the owner's
+   Mac it is to be timed once live. If it is too slow, `SHUTTER.most` (48) and `SHUTTER.step` (30) are the two
+   numbers to move, and `motion_smooth_check` says what that costs in smoothness.
+3. **The social page's export** (social/media.js) and the feed harness (tools/feed-stills/harness.js) call the
+   same `exportMp4`, so they get the shutter and the audit; neither shows the audit's words yet.
+4. **The real-time recorder** (a browser without an H.264 encoder) still draws one moment a frame.
+5. **Where the audit is closest to its limits**: the fastest moves measure choppy 13 to 21 on a frame or two
+   (the limit is 16 on three frames), `headline drop_letters` 15.8 on three. Raising `SHUTTER.most` is the fix
+   if a paused frame of one shows steps.
+6. **The film grain on a flat ground** comes out as faint blotches in the encoded file (SSIM .95 at 4 Mbit/s,
+   text clean). A higher bitrate would keep it, at the cost of file size (OfferUp takes 20 MB); not changed.

@@ -43,13 +43,23 @@ export const outCubic = p => 1 - (1 - p) ** 3;
 export const outQuint = p => 1 - (1 - p) ** 5;
 export const inOut = p => 3 * p * p - 2 * p * p * p;
 export const outBack = (p, s = 1.6) => { p -= 1; return 1 + (s + 1) * p ** 3 + s * p ** 2; };
-export const outElastic = p => p === 0 || p === 1 ? p : 2 ** (-10 * p) * Math.sin((p * 10 - 0.75) * (2 * Math.PI / 3)) + 1;
+// Bounce and elastic, timed for a video of 30 frames a second (DESIGN-LAW 196; the owner, 2026-12-09:
+// "less jittery frames"). Each is used for an entrance of 0.3 to 0.45 s. Penner's bounce put four
+// bounces in it, the last two lasting 18% and 9% of it: two frames and one, so the number (drop), the
+// headline (stomp, drop_letters) and the stickers (drop, bounce_in) went up and back down between two
+// frames, which the motion audit counts as jitter, and the old elastic's wobble turned every 0.3 of it
+// (3.5 frames). Now one bounce, a fifth of the fall high, timed as gravity would (a bounce h high lasts
+// 2·√h of the fall), at least five frames long; and an elastic that overshoots once by an eighth, comes
+// back under by a sixtieth and settles, turning every third of it (four frames and more; turning every
+// half was still counted, at the third turn). Both are 0 at 0 and 1 at 1, so where a thing lands, and every still, is the same.
+const BOUNCE_H = .2, BOUNCE_FALL = 1 / (1 + 2 * Math.sqrt(BOUNCE_H));
+export const outElastic = p => p <= 0 ? 0 : p >= 1 ? 1 : 1 - 2 ** (-9 * p) * Math.cos(3 * Math.PI * p);
 export function outBounce(p) {
-  const n = 7.5625, d = 2.75;
-  if (p < 1 / d) return n * p * p;
-  if (p < 2 / d) { p -= 1.5 / d; return n * p * p + .75; }
-  if (p < 2.5 / d) { p -= 2.25 / d; return n * p * p + .9375; }
-  p -= 2.625 / d; return n * p * p + .984375;
+  if (p <= 0) return 0;
+  if (p >= 1) return 1;
+  if (p < BOUNCE_FALL) return (p / BOUNCE_FALL) ** 2;
+  const u = (p - BOUNCE_FALL) / (1 - BOUNCE_FALL);
+  return 1 - BOUNCE_H * 4 * u * (1 - u);
 }
 export const hexRgb = h => { h = h.replace("#", ""); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); };
 export const lum = h => { const [r, g, b] = typeof h === "string" ? hexRgb(h) : h; return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255; };
@@ -4000,7 +4010,9 @@ export class Ad {
     let dx = 0, dy = 0;
     for (const [h, amp] of hits) {
       const d = t - h;
-      if (d >= 0 && d < .25) { const a = amp * this.W * Math.exp(-d * 18); dx += a * Math.sin(d * 90 + h * 7); dy += a * Math.cos(d * 75 + h * 5); }
+      // about 6 and 5 turns a second (it was 14 and 12: at 30 frames a second that is nearly a turn
+      // every two frames, a picture that flicks back and forth rather than shakes; DESIGN-LAW 196)
+      if (d >= 0 && d < .25) { const a = amp * this.W * Math.exp(-d * 18); dx += a * Math.sin(d * 40 + h * 7); dy += a * Math.cos(d * 33 + h * 5); }
     }
     return [dx, dy];
   }
@@ -4180,7 +4192,10 @@ export class Ad {
   frame(ctx, t, quality = EXPORT_QUALITY, dt = 1 / 30) {
     const st = this.st, W = this.W, H = this.H, tl = this.tl;
     this._dt = dt; this._quality = quality;            // the number's reels are drawn across the frame's shutter too (_reels)
-    const base = this._phonesLayer(t, dt, quality);
+    // in an export each frame is several moments (motion/shutter.js); what blurs itself (the phones, the
+    // number's reels) is drawn once for the frame, across its whole shutter, and every moment lays it down
+    const sh = this._shutter;
+    const base = sh ? (sh.base || (sh.base = this._phonesLayer(sh.t, sh.dt, sh.quality))) : this._phonesLayer(t, dt, quality);
     const [z, px, py, rotDeg] = this._camera(t);
     const [sx, sy] = this._shake(t);
     ctx.save();
@@ -4375,7 +4390,7 @@ export class Ad {
         // landed, a typed number is drawn inside its own box, as it always was (the wipe's clip, whole):
         // the picture a photo takes of it is the same to the pixel as before the figures were typed apart
         const whole = st.number_in === "type" ? (x, y, a = 1) => { ctx.save(); ctx.beginPath(); ctx.rect(nx, ny, c.width, c.height); ctx.clip(); draw(x, y, a); ctx.restore(); } : draw;
-        if (this.num.reels) this._reels(ctx, t, nx, ny, pump, whole); else whole(nx, ny, clamp(q * 2.5));   // a sprite with no layers kept apart comes up whole
+        if (this.num.reels) this._reels(ctx, this._shutter ? this._shutter.t : t, nx, ny, pump, whole); else whole(nx, ny, clamp(q * 2.5));   // a sprite with no layers kept apart comes up whole
         break;
       }
       case "flip": draw(nx, ny, clamp(q * 3), 1, Math.max(.01, outBack(q, 1.8))); break;
@@ -4425,7 +4440,7 @@ export class Ad {
     // the moments are added up, each at its share (a sum, so two windows that meet leave no seam)
     x.globalCompositeOperation = "lighter";
     const iy = R.y + soft;                                 // the figures' place on the layer, at rest
-    const span = this._dt || 1 / 30, most = this._quality && this._quality.maxSubs ? 16 : 5;
+    const span = (this._shutter && this._shutter.dt) || this._dt || 1 / 30, most = this._quality && this._quality.maxSubs ? 16 : 5;
     // how far a reel still is from home, in px down the window: the slot's runs at one speed and
     // slows over its last .32 s (the same speed where the two meet); the roll's comes up from under
     const V = 9 * per, TAIL = .32;
