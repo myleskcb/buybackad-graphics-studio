@@ -211,10 +211,12 @@ Object.assign(TUNES, {
     notes: [[8, .5], [7, .5], [7, 1], [8, .5], [7, .5], [7, 1], [8, .5], [7, .5], [7, 1], [15, 1],
       [15, .5], [14, .5], [12, 1], [12, .5], [10, .5], [8, 1], [8, .5], [7, .5], [5, 1], [5, 2], [null, 1]],
     chords: [[0, "m", 8], [5, "m", 4], [7, "7", 4]] },
+  // four bars from its pickup: it was 12.5 beats, so each time round it came in half a beat off the groove's bar, and
+  // its closing tonic sat over the dominant (the music audit, 2026-12-09); the tonic now holds its bar, on the tonic
   spring: { mode: "major", tempo: [100, 120], pickup: .5,
     notes: [[0, .5], [4, .5], [4, .5], [4, .5], [2, .25], [0, .25], [7, 1.5], [7, .25], [5, .25],
-      [4, .5], [4, .5], [4, .5], [2, .25], [0, .25], [7, 1.5], [7, .25], [5, .25], [4, .5], [5, .5], [7, .5], [5, .5], [4, .5], [2, .5], [0, 1]],
-    chords: [[0, "M", 8.5], [0, "M", 2], [7, "M", 2]] },
+      [4, .5], [4, .5], [4, .5], [2, .25], [0, .25], [7, 1.5], [7, .25], [5, .25], [4, .5], [5, .5], [7, .5], [5, .5], [4, .5], [2, .5], [0, 4.5]],
+    chords: [[0, "M", 8.5], [0, "M", 2], [7, "M", 1], [0, "M", 4.5]] },
   moonlight: { mode: "minor", tempo: [50, 60],
     notes: triplets([[[-5, 0, 3], 8], [[-4, 0, 3], 2], [[-4, 1, 5], 2], [[-5, -1, 2], 4]]),
     chords: [[0, "m", 8], [8, "M", 2], [1, "M", 2], [7, "7", 4]] },
@@ -397,7 +399,9 @@ export function playTune(S, A, st, total) {
     let x = A.t0 + rep * L0, beat = 0, prev = null;
     for (const [n, d] of T.notes) {
       if (n != null && x >= 0 && x < total - .05) {
-        const down = Math.abs(beat - Math.round(beat)) < 1e-6 && Math.round(beat) % 2 === 0;
+        // beats 1 and 3 counted from the downbeat, not from a pickup (from the first note, a tune with a half-beat
+        // pickup leaned on its off-beats and one with a whole beat on 2 and 4; the music audit, 2026-12-09)
+        const bb = beat - (T.pickup || 0), down = Math.abs(bb - Math.round(bb)) < 1e-6 && ((Math.round(bb) % 2) + 2) % 2 === 0;
         const g = down ? .95 : .78;                   // the tune leads: it sits over the groove, not in it
         // a synthesiser slides from the note before where its patch glides
         if (SYNTHS[inst]) { S.note(x, inst, tonic + n, d * step * .95, g, .08, prev); prev = mtof(tonic + n); }

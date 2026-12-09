@@ -40,6 +40,9 @@
       chimes over them render levelled, the number's sound at least 3 dB under the headline's
       hit; six recordings of known key are heard in it; and the maker offers the most popular
       sounds and none it retired.
+   8. The tunes as music (the music audit, 2026-12-09): every tune that can play is a whole number of
+      4/4 bars with chords as long (Spring was 12.5 beats and came round half a beat off the bar), the
+      fast tunes are catalog.js FAST_TUNES, and 2000 shuffles put no slow-speaking lead on a fast tune.
 
    usage: npx http-server -p 8899 -s .   (or python3 -m http.server 8899)
           CHROME=/path/to/chrome node scripts/motion_music_check.mjs
@@ -376,6 +379,33 @@ const GAME = {
   expect(!missing.length, `the maker no longer offers: ${missing.join(', ')}`);
   expect(!shown.length, `the maker offers retired sounds: ${shown.join(', ')}`);
   expect(!perr.length, `the maker logged errors: ${perr.join(' | ')}`);
+}
+
+// 8. the tunes as music (the music audit, 2026-12-09): every tune that can play loops on the groove's bar (its notes a
+//    whole number of 4/4 bars, its chords as long), the fast ones are the ones catalog.js lists, and 2000 shuffles
+//    never put a slow-speaking lead (the string section, the organ that plays as it) on a tune of fast runs
+{
+  const { TUNES } = await import('../motion/music.js');
+  const { SOUND_ALIASES, FAST_TUNES, SLOW_LEADS } = await import('../motion/catalog.js');
+  const bad = [];
+  for (const [id, T] of Object.entries(TUNES)) {
+    if (SOUND_ALIASES.melody[id]) continue;                      // retired: its stand-in plays
+    const n = T.notes.reduce((a, x) => a + x[1], 0), c = T.chords.reduce((a, x) => a + x[2], 0);
+    if (Math.abs(n % 4) > 1e-6 && Math.abs(n % 4 - 4) > 1e-6) bad.push(`${id} is ${n} beats, not whole bars`);
+    if (Math.abs(n - c) > 1e-6) bad.push(`${id}: notes ${n} beats, chords ${c}`);
+  }
+  const fast = Object.keys(TUNES).filter(id => TUNES[id].fast).sort().join(), listed = [...FAST_TUNES].sort().join();
+  const { res, errors } = await inPage(async ({ FAST, SLOW }) => {
+    const { look } = window.__mc, hits = [];
+    for (let s = 1; s <= 2000; s++) { const st = look(s); if (FAST.includes(st.melody) && SLOW.includes(st.lead)) hits.push(`${s}: ${st.melody} on ${st.lead}`); }
+    return hits;
+  }, { FAST: FAST_TUNES, SLOW: SLOW_LEADS });
+  console.log('8. the tunes as music');
+  console.log(`  ${Object.keys(TUNES).length} tunes: ${bad.length ? bad.join('; ') : 'every one that plays loops on the bar'}; fast ones ${fast === listed ? 'as listed' : 'NOT as listed'}; 2000 shuffles: ${res.length} slow leads on fast tunes`);
+  expect(!bad.length, `tunes that drift against the bar: ${bad.join('; ')}`);
+  expect(fast === listed, `catalog.js FAST_TUNES (${listed}) is not music.js's fast tunes (${fast})`);
+  expect(!res.length, `slow leads on fast tunes: ${res.slice(0, 6).join('; ')}`);
+  expect(!errors.length, `the tunes page logged errors: ${errors.join(' | ')}`);
 }
 
 await browser.close();

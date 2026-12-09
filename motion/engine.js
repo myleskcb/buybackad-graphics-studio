@@ -3,7 +3,7 @@
 
 import { FONTS, FINE_FACES, PALETTES, FINISH_PALETTES, OPTIONS, WEIGHTS, FLAGS, HEADLINES, TAGS,
   NUMBER_LABELS, DEFAULT_STYLE, HOOKS, VIBES, BOARDS, COPY, GROUND_CANDIDATES, THEME_GROUNDS, MOVEMENT_GROUND_KINDS, SOUND_ALIASES, LATE_OPTIONS, KEPT_OPTIONS, KIT_BPM,
-  SEASON_TUNES, SEASON_ACCENTS, SEASON_TRACKS, CLASSICAL_TUNES, TRACKS, TYPE_VOICES, VOICE_OF_FONT, STAND_INS, RETIRED_AXES, HOOK_MODE, HOOK_PAIR, KIT_MODE } from "./catalog.js";
+  SEASON_TUNES, SEASON_ACCENTS, SEASON_TRACKS, CLASSICAL_TUNES, TRACKS, TYPE_VOICES, VOICE_OF_FONT, STAND_INS, RETIRED_AXES, HOOK_MODE, HOOK_PAIR, KIT_MODE, FAST_TUNES, SLOW_LEADS } from "./catalog.js";
 import { AUDIENCES, GENERAL } from "./audiences.js";
 import { pickVoice, voiceFits } from "./voices.js";
 import { placeAccents, drawAccents, timeAccents } from "./accents.js";
@@ -532,8 +532,11 @@ export function harmonise(st, locked = new Set(), phoneIndex = {}) {
   // its twin (catalog.js HOOK_PAIR); one picked by hand plays as picked (DESIGN-LAW 174)
   { const bed = KIT_MODE[(SOUND_ALIASES.sound_kit || {})[st.sound_kit] || st.sound_kit];
     if (!locked.has("melody") && HOOK_MODE[st.melody] && bed && bed !== HOOK_MODE[st.melody]) st.melody = HOOK_PAIR[st.melody]; }
-  if (["bumblebee", "turkish_march", "fur_elise", "entertainer", "mountain_king"].includes(st.melody) && st.lead === "organ" && !locked.has("lead"))
-    st.lead = ["piano", "harp", "epiano", "strings"][st.seed % 4];   // no mallets (DESIGN-LAW 174)
+  // a tune of fast runs on a lead that speaks fast. It read st.lead === "organ", which the alias at the top has made
+  // "strings" since 2026-11-19 (DESIGN-LAW 174), so it never ran, and the string section's 0.2 s bow smeared the
+  // sixteenths of a shuffled Pulse hook (7 of 2000 shuffles; the music audit, 2026-12-09)
+  if (FAST_TUNES.includes(st.melody) && SLOW_LEADS.includes(st.lead) && !locked.has("lead"))
+    st.lead = ["piano", "harp", "epiano"][st.seed % 3];   // no mallets (DESIGN-LAW 174)
   // a take that no longer fits (a shorter ad, another language, a bank that arrived late) is picked again, the same way every time
   if (!voiceFits(st)) pickVoice(st, rng(st.seed * 53 + 7), locked);
   return st;
