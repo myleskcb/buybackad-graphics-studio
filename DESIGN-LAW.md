@@ -8186,3 +8186,53 @@ spiral's flat disc at its middle; and doc lines that said more than the code. Co
 modules, about 28 KB with brotli (some 6% of the engine), loaded with the engine before any look is approved.
 Read by eye as well: the pearl iridescent ad's thin chrome lettering passed the pre-flight and washed out
 on the foil, so the look wears the iridescent lettering in a heavier face.
+
+
+## 195. A number's entrance turns its figures on a plate that stands whole; no frame of a video is a picture in pieces
+
+(Written as 195 on `claude/nifty-pasteur-9wijno`; the number is settled when it lands on `main`.)
+
+Added 2026-12-09. The owner, over an iPhones LA video ad paused on its phone number, which read as a
+checkerboard of ticket pieces: "higher FPS?", "frames look pixelated", "and dont render good", "if you cut
+between looks like this".
+
+Measured before anything was changed: the export is 30 frames a second at 1080, H.264 High at about 4 Mbit/s,
+and the frames it encoded were the frames the engine drew. The engine drew them that way. Two of the ten number
+entrances, `slot` and `roll` (425 of 2,000 seeded full ads, 377 of 2,000 Any looks), cut the finished number
+sprite, plate, notches, shadow and figures together, into ten or twelve equal strips and moved each strip up or
+down. A strip's edge fell through the middle of a figure, the strips were hard-edged and the slot's moved up to
+six tenths of the plate's height between two frames with nothing drawn between, and the sprite's clear margin
+travelled with them as pale blocks. For a second (slot) or .7 s (roll) every frame was a plate in pieces. More
+frames a second would have shown more of the same frames.
+
+1. **The plate stands whole; only the figures move.** The number's two layers are kept apart when the entrance
+   needs them (`reelKit` in motion/engine.js, built by `numberSprite` and by the full ad's `numberPill`): the
+   sprite without its figures, the figures, and what lies over them (an underline's bar). The plate comes up in
+   one piece (.22 s, a touch small); the figures ride on it.
+2. **A window is one figure's own column**, cut between two figures and never through one (the ink sprite's own
+   origins and letter gap; a space is shared by its two neighbours, because a shadow reaches into it).
+3. **A figure in flight is drawn across the frame's shutter** (`Ad._reels`), as the phones are: up to 16 moments
+   of the frame added up, so a paused frame shows a streak of one figure. The whole frame is the shutter here; a
+   shorter one leaves gaps between one frame's streak and the next at the slot's speed (nine windows a second,
+   three tenths of a window a frame, under the half a window at which a turning reel reads as running backwards).
+4. **What stands still is drawn whole**: the brackets and the dash, a typed figure, and a reel that is home. Only
+   a figure in flight is held to the plate's window and faded toward its top and foot.
+5. **`slot`**: every digit spins from the start and they stop left to right; **`roll`**: each digit rises into
+   place in turn; **`type`**: the figures appear one at a time on the keys' own clock (audio.js "ticks"), on a
+   plate that is already whole (it used to grow from the left with them, cut wherever a twelfth fell).
+6. **The picture at rest does not move.** Landed, the sprite itself is drawn, as before: 192 stills drawn by
+   main's engine and by this one are the same to the byte, and every entrance but these three draws the same
+   frames. A typed number keeps its old clip at rest for that reason.
+7. **Landing is checked to the pixel, and three things it found are in the code**: a figure a hundredth of a
+   pixel from home drew its top edge a whole row away where the figures stand on a half pixel (a figure within
+   .02 px of home is drawn at home); a window on a part of a pixel drew the figures twice softened (the window
+   is on whole pixels); a bracket's foot hangs under some plates and was cut by the window (a figure that stands
+   still keeps its whole height).
+
+Checked: `scripts/number_reel_check.mjs` draws the three entrances for every number style on the full ad and on
+the engine's own ad, in two number formats (102 cases), and fails when a number has no layers kept apart, when
+anything outside the figures' windows differs from the same frame with the number at rest, when the last moving
+frame is not the landed one, when the number at rest depends on its entrance, or when a digit at the slot's full
+speed is drawn at one moment only. It fails 102 of 102 on main's engine and passes on this one (worst difference
+outside the windows 23 of 255, on landing 23; a digit at full speed at least 76% soft). A real export of the
+owner's ad through motion/export.js was decoded and read frame by frame.

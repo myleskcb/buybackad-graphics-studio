@@ -5786,3 +5786,32 @@ an ad, card ads painted, a place only behind its own place's ads). Merged 2026-1
 - The 32 public domain and CC0 car photographs of §CW.1 stay in the cars pool, each behind its own car only.
 - iPhones LA's 366 library ads: main's renders (drawn on the audited grounds, §CT) are kept; the merged engine
   draws them again where it differs, and a picture that comes out the same keeps main's file and dates (§CW.3).
+
+
+## CX. 2026-12-09: the number's entrance in a video (DESIGN-LAW 195)
+
+(CX on `claude/nifty-pasteur-9wijno`; the letter is settled when it lands on `main`.) The owner, from iPhones
+LA's session, over a paused video ad: "higher FPS?", "frames look pixelated", "if you cut between looks like this".
+
+Done:
+- The `slot`, `roll` and `type` number entrances turn or type the figures on a plate that stands whole
+  (motion/engine.js `reelKit`, `Ad._reels`; motion/fullad.js `numberPill`). `scripts/number_reel_check.mjs`.
+- The export's frame rate and bitrate are unchanged: 30 a second at 1080, H.264, about 4 Mbit/s as measured.
+- The landing stills: all 665 drawn again on this engine, every picture file the same, the stamps moved
+  (assets/recipe-stills/index.json). The 366 partner renders the same way (assets/rebuilt-ads/index.json).
+
+Open:
+1. **Not on `main`.** This was asked from another repository's cloud session, which may push only its own
+   branch. Merge `claude/nifty-pasteur-9wijno` into `main` (two engine files, one new check, two indexes, the
+   docs); the push deploys it. Run `number_reel_check`, `full_ad_check` and the stills' `--check`s after the merge.
+2. **A video already saved keeps its frames.** The fix reaches a video exported after it is live. iPhones LA's
+   auto-post takes videos from the studio's library, so a saved video whose number spins or rolls in strips has
+   to be exported again and saved over the old one, by the owner, signed in. Which saved videos have such a
+   number is not readable from here.
+3. **Other parts that cut the picture on purpose** were read and left as they are: the hook's `slice` transition
+   (four bands across the whole frame) and the `glitch` overlay. The owner has not seen them paused; show a sheet
+   before changing either.
+4. **The headline's per-letter entrances** (`scramble`, `typewriter`, `drop_letters`, `spin_letters`) draw each
+   letter at one moment of the frame. They are whole letters, never pieces, so they were not touched; drawing them
+   across the shutter as the number's figures are is the same work if a paused frame of one reads badly.
+5. `admin-ads/batches/*/engine.js` are batches kept as they were drawn; they still hold the old entrances.

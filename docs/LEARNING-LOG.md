@@ -7189,3 +7189,25 @@ Found:
     layouts' pools makes the recipes stale: rebuild the recipes before drawing the stills, not after.
 
 RESUME HERE: OPEN-ITEMS §CT 1 (the saved ads on old grounds, with the owner signed in) and §CT 2 (go-live).
+
+
+## 2026-12-09: a video's number in pieces (DESIGN-LAW 195; OPEN-ITEMS CX; claude/nifty-pasteur-9wijno)
+
+Asked, from iPhones LA's repository, over a screenshot of a paused video ad: "higher FPS?", "frames look
+pixelated", "and dont render good", "if you cut between looks like this".
+
+Found:
+  - It was neither the frame rate nor the encoder. Drawing the same ad frame by frame in a browser gave the
+    screenshot exactly: the `slot` number entrance cut the finished plate into twelve strips. Reproduce the frame
+    before believing the question's own diagnosis.
+  - A piece that is cut for an entrance has to be cut where its content allows (between two figures), and the
+    part that does not move has to be a layer of its own. Cutting the finished sprite cannot give either.
+  - "The last moving frame equals the landed one" is a cheap, exact check, and it found three faults no eye
+    would: a figure .00001 px from home drawn a row away, a layer on a part of a pixel, a bracket's foot cut.
+    Canvas draws an image's edge on whole pixels: 13.49999 and 13.5 are a row apart.
+  - Canvas "lighter" at 1/n adds up n moments of a clear layer exactly; drawing each over the last does not.
+  - The engine stamp moves with any edit to motion/*.js. Redrawn here, the 665 stills and the 366 renders came
+    out the same files, so only their indexes changed: a same-browser redraw is how to prove "nothing moved".
+  - A typed number's picture at rest differed from the others' by its old clip's edge; kept, so no still moved.
+
+RESUME HERE: OPEN-ITEMS §CX 1 (merge the branch into `main`) and §CX 2 (the saved videos, with the owner).
