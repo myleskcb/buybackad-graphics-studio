@@ -31,7 +31,10 @@ const spec = JSON.parse(readFileSync(SRC, 'utf8'));
 const subjects = JSON.parse(readFileSync(ROOT + 'motion/subjects.json', 'utf8')).subjects;
 /* the areas' own places (2026-11-21, spec.places: a metro's skyline, aerials and landmarks, joined to every
    line's pool where the ad's area is in that metro, motion/metros.js) are pooled photographs too */
-const pooled = [...new Set([...Object.values(spec.pools).flat(), ...Object.values(spec.places || {}).flat()])];
+/* the towns' own landmarks (2026-12-07, spec.towns: the owner, "Long Beach specific", "clean good looking
+   landmarks per location"): an ad whose area names a town that has some stands on its town's, drawn in their
+   own colours (fullad.js groundFor: town), so they are pooled, measured and credited like any other */
+const pooled = [...new Set([...Object.values(spec.pools).flat(), ...Object.values(spec.places || {}).flat(), ...Object.values(spec.towns || {}).flat()])];
 /* the cards' own photographs (motion/recipes.json, the rebuild of 2026-11-18): a rebuilt recipe may stand
    on the photograph its card stood on, where that fits the product its seed drew and is not dim (the
    owner: "not low exposure dark images..."); measured here as the pools are, and marked dim where under
@@ -85,8 +88,26 @@ const lineCat = Object.fromEntries(subjects.map(s => [s.key, s.cat]));
    floor a scene's product stands on; fullad.js draws a photograph only beside a product it shows,
    and frames a scene so its floor is the product's foot */
 const TAGS = existsSync(ROOT + 'spec/ground-tags.json') ? JSON.parse(readFileSync(ROOT + 'spec/ground-tags.json', 'utf8')).tags : {};
-const TAG_KEYS = ['shows', 'subject', 'make', 'model', 'vehicle', 'floor', 'never', 'cuts', 'where', 'suits'];
+const TAG_KEYS = ['shows', 'subject', 'make', 'model', 'vehicle', 'floor', 'never', 'cuts', 'where', 'suits', 'town'];
 const dim = m => m.L < spec.limits.minL || m.dark > spec.limits.maxDark;
+/* A photograph whose licence asks for a credit (CC BY, CC BY-SA) would carry its line, and fullad.js draws it small
+   on the ad (2026-12-08: the owner's yes to credited car photographs). Dormant since main's rule (below, DESIGN-LAW
+   161, 170, 190: only public domain and CC0 reach an ad), merged 2026-12-09: no drawable photograph carries one. Read from each library's ATTRIBUTION.json: its artist and licence, and "modified",
+   since the ad crops and grades every photograph. Public domain, CC0 and the owner's own work need none. */
+const FREE_LICENCE = /^(public domain|pd\b|pd-|cc0|cc-zero|cc zero|own work)/i;
+export const creditOf = c => {
+  // the artist as Commons gives it, tidied: no talk links, wiki signatures ("--Name 02:50, 18 March"), Flickr's
+  // "from Place" or stray punctuation; credit_name, where a file's own field is wrong, is read by eye from its page
+  const who = String(c.credit_name || c.artist || '').replace(/\s*\((talk|contribs?)\)/gi, '').replace(/^(photo|own work)\s*(by|:)?\s*/i, '')
+    .replace(/\s+--.*$/, '').replace(/\s+from\s+.*$/i, '').replace(/\s+/g, ' ').replace(/^[\s\u2013\u2014:,-]+|[\s\u2013\u2014:;,.-]+$/g, '').trim().slice(0, 40);
+  const lic = String(c.license || '').replace(/^cc[ -]/i, 'CC ').replace(/-sa/i, '-SA').replace(/\bby\b/i, 'BY').replace(/-(\d)/, ' $1');
+  return `Photo: ${who || 'Wikimedia Commons'} / ${lic} (modified)`;
+};
+const CREDITS = {};
+for (const d of ['bg-web', 'bg-offer', 'bg-free']) {
+  const f = ROOT + 'assets/' + d + '/ATTRIBUTION.json'; if (!existsSync(f)) continue;
+  for (const c of JSON.parse(readFileSync(f, 'utf8'))) if (c.file && c.license && !FREE_LICENCE.test(c.license)) CREDITS['assets/' + d + '/' + c.file] = creditOf(c);
+}
 /* FREE LICENCE, OR NOT DRAWN (2026-12-06; the owner's rule since 2026-11-21, DESIGN-LAW 161 and 170: a photograph
    behind a paid ad is public domain or CC0 and needs no credit). The table had kept credited bg-web and bg-offer
    photographs (a CC BY-SA coin album, a gold display, a gaming room; the cards' own AirPods and Ray-Ban shots) in
@@ -98,7 +119,7 @@ const { licenceOf, freeLicence } = await import(new URL('./_ground_licence.mjs',
 const drawable = f => freeLicence(f) && !(TAGS[f] && TAGS[f].never);
 const photos = Object.fromEntries([...pooled, ...carded].filter(f => spec.photos[f] && !spec.photos[f].error && drawable(f)).map(f => {
   const m = spec.photos[f], t = TAGS[f] || {}, card = !pooled.includes(f);
-  return [f, { focus: m.focus || [.5, .5], L: m.L, hue: m.hue, C: m.C, w: m.w, h: m.h, ...Object.fromEntries(TAG_KEYS.filter(k => t[k] != null && t[k] !== '').map(k => [k, t[k]])), ...(card ? { card: true } : {}), ...(card && dim(m) ? { dim: true } : {}) }];
+  return [f, { focus: m.focus || [.5, .5], L: m.L, hue: m.hue, C: m.C, w: m.w, h: m.h, ...Object.fromEntries(TAG_KEYS.filter(k => t[k] != null && t[k] !== '').map(k => [k, t[k]])), ...(card ? { card: true } : {}), ...(card && dim(m) ? { dim: true } : {}), ...(CREDITS[f] ? { credit: CREDITS[f] } : {}) }];
 }));
 const untagged = pooled.filter(f => !TAGS[f]);
 const text = `/* MADE FROM spec/full-grounds.json BY scripts/build_full_grounds.mjs (version ${spec.version}).
@@ -112,6 +133,7 @@ export const GROUND_GRADIENTS = ${JSON.stringify(spec.gradients || [])};
 export const GROUND_PATTERNS = ${JSON.stringify(spec.patterns || [])};
 export const GROUND_POOLS = ${JSON.stringify(Object.fromEntries(Object.entries(spec.pools).map(([k, L]) => [k, L.filter(f => photos[f])])))};
 export const GROUND_PLACES = ${JSON.stringify(Object.fromEntries(Object.entries(spec.places || {}).map(([k, L]) => [k, L.filter(f => photos[f])])))};
+export const GROUND_TOWNS = ${JSON.stringify(Object.fromEntries(Object.entries(spec.towns || {}).map(([k, L]) => [k, L.filter(f => photos[f])])))};
 export const GROUND_LINE_PATTERNS = ${JSON.stringify(spec.line_patterns || {})};
 export const GROUND_LINE_CAT = ${JSON.stringify(lineCat)};
 export const GROUND_PAINTED = ${JSON.stringify(PAINTED)};

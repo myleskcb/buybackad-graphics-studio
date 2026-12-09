@@ -122,13 +122,26 @@ $("#chips").addEventListener("click", e => { const b = e.target.closest("[data-g
 let tq = 0; $("#q").addEventListener("input", () => { clearTimeout(tq); tq = setTimeout(() => { page = {}; render(); }, 150); });
 
 render();
-// the image studio's designs, from its showcase index (thumbnails already made)
-fetch("assets/showcase/index.json").then(r => r.json()).then(all => {
-  const order = Object.keys(CATS);
-  all.filter(live).sort((a, b) => order.indexOf(a.cat) - order.indexOf(b.cat) || (b.affinity || 0) - (a.affinity || 0)).forEach(c => {
-    const group = "Image ads: " + (CATS[c.cat] || pretty(c.cat));
-    items.push({ kind: "image", group, label: (c.name || c.id).split(" · ").pop(), sub: c.theme || CATS[c.cat] || "", img: c.thumb,
-      search: `${c.name || ""} ${c.theme || ""} ${CATS[c.cat] || c.cat} ${c.layout || ""} image`, href: `./?card=${encodeURIComponent(c.id)}` });
-  });
+// the image studio's designs: the library cards still offered, and the rebuilt ad of every card that was
+// retired (2026-11-18, rule 147: the landing's library shows these in the retired cards' place, app.js
+// scLoadShelf). Before 2026-12-08 this read the cards alone, and with all of them retired the tab said 0.
+// A rebuilt ad opens by its own id, as the landing's do (app.js cardLink).
+Promise.all([
+  fetch("assets/showcase/index.json").then(r => r.ok ? r.json() : []).catch(() => []),
+  fetch("assets/recipe-stills/index.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null),
+]).then(([all, rebuilt]) => {
+  const order = Object.keys(CATS), rank = c => { const i = order.indexOf(c); return i < 0 ? order.length : i; };
+  const cards = (Array.isArray(all) ? all : []).filter(live), shown = new Set(cards.map(c => c.id));
+  const add = [];
+  cards.forEach(c => add.push({ cat: c.cat, aff: c.affinity || 0, item: { kind: "image", group: "Image ads: " + (CATS[c.cat] || pretty(c.cat)),
+    label: (c.name || c.id).split(" · ").pop(), sub: c.theme || CATS[c.cat] || "", img: c.thumb,
+    search: `${c.name || ""} ${c.theme || ""} ${CATS[c.cat] || c.cat} ${c.layout || ""} image`, href: `./?card=${encodeURIComponent(c.id)}` } }));
+  for (const [id, h] of Object.entries((rebuilt && rebuilt.items) || {})) {
+    if (!h || !h.thumb || shown.has(h.from)) continue;
+    add.push({ cat: h.cat, aff: 0, item: { kind: "image", group: "Image ads: " + (CATS[h.cat] || pretty(h.cat)),
+      label: h.name || pretty(String(h.family || id)), sub: h.pairName || CATS[h.cat] || "", img: h.thumb,
+      search: `${h.name || ""} ${h.pairName || ""} ${CATS[h.cat] || h.cat} ${h.family || ""} ${h.headline || ""} image`, href: `./?card=${encodeURIComponent(id)}` } });
+  }
+  add.sort((a, b) => rank(a.cat) - rank(b.cat) || b.aff - a.aff).forEach(x => items.push(x.item));
   render();
 }).catch(e => console.warn("Look Book: the image designs could not be read", e));

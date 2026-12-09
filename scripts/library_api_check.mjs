@@ -42,7 +42,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { exifRead } from './_jpeg_exif.mjs';
-import { stampOf, libraryRecipes } from './_rebuilt.mjs';
+import { stampOf, libraryRecipes, engineOf } from './_rebuilt.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const BASE = (process.env.GFX_BASE || 'http://localhost:8899').replace(/\/+$/, '');   // with or without its last slash
@@ -118,6 +118,10 @@ ok(!rWrong.length, rWrong.length + ' rebuilt renders are not what their index sa
 ok(!rStale.length, rStale.length + ' rebuilt renders are older than their recipe (run render_rebuilt_ads.mjs --stale): ' + rStale.slice(0, 5).join(', '));
 ok(!rUndated.length, rUndated.length + ' rebuilt renders lack their three dates in order: ' + rUndated.slice(0, 3).join(', '));
 ok(!rUnexif.length, rUnexif.length + " rebuilt renders' EXIF does not say what the index says: " + rUnexif.slice(0, 2).join(', '));
+/* the drawing they were drawn with (2026-12-08, the owner: "make sure iphones LA gets the new ads"): the full ad's
+   scripts and tables as they are now, or the feed is serving an older drawing of every ad (_rebuilt.mjs engineOf) */
+const rIndex = existsSync(join(ROOT, 'assets/rebuilt-ads/index.json')) ? json('assets/rebuilt-ads/index.json') : {};
+ok(rIndex.engine === engineOf(ROOT), 'the rebuilt renders were drawn with ' + (rIndex.engine ? 'an older drawing (' + String(rIndex.engine).slice(0, 10) + ')' : 'no recorded drawing') + ', not the full ad as it is now (' + engineOf(ROOT).slice(0, 10) + '): run render_rebuilt_ads.mjs (a picture that comes out the same keeps its file and dates)');
 const isRebuilt = (a) => !!a.rebuilt_from, rendOf = (a) => (isRebuilt(a) ? rebuilt[a.id] : renders[a.id]);
 
 /* ---------- 1. the router ---------- */

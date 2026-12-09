@@ -351,7 +351,11 @@
     "game room",
     "arcade cabinets",
     "video game museum",
-    "gaming room neon"
+    "gaming room neon",
+    "arcade cabinets row",
+    "pinball machine playfield",
+    "retro game consoles",
+    "video game cartridges"
    ]
   },
   {
@@ -397,6 +401,693 @@
     "gold rings",
     "jewelry display case"
    ]
+  },
+  {
+   "cat": "sports",
+   "want": 16,
+   "queries": [
+    "empty baseball stadium",
+    "baseball field infield",
+    "empty football stadium",
+    "basketball court outdoor",
+    "tennis court aerial",
+    "baseball diamond aerial view",
+    "football field yard lines",
+    "ice hockey rink empty"
+   ],
+   "more": [
+    "running track stadium",
+    "empty soccer stadium",
+    "baseball park field"
+   ]
+  },
+  {
+   "cat": "surfaces",
+   "want": 18,
+   "queries": [
+    "wooden table top texture",
+    "marble texture white",
+    "concrete wall texture",
+    "oak wood texture",
+    "white wall texture",
+    "light wood desk top",
+    "terrazzo floor",
+    "paper texture"
+   ],
+   "more": [
+    "plaster wall texture",
+    "birch plywood texture",
+    "linen fabric texture",
+    "granite countertop"
+   ]
+  },
+  {
+   "cat": "auto-toyota-tacoma",
+   "car": {
+    "make": "toyota",
+    "model": "tacoma",
+    "tier": 1
+   },
+   "want": 6,
+   "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
+   "queries": [
+    "Toyota Tacoma",
+    "Toyota Tacoma TRD",
+    "Toyota Tacoma pickup"
+   ]
+  },
+  {
+   "cat": "auto-ford-f150",
+   "car": {
+    "make": "ford",
+    "model": "f150",
+    "tier": 1
+   },
+   "want": 4,
+   "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
+   "queries": [
+    "Ford F-150",
+    "Ford F-150 pickup"
+   ]
+  },
+  {
+   "cat": "auto-toyota-tundra",
+   "car": {
+    "make": "toyota",
+    "model": "tundra",
+    "tier": 1
+   },
+   "want": 3,
+   "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
+   "queries": [
+    "Toyota Tundra"
+   ]
+  },
+  {
+   "cat": "auto-chevy-silverado",
+   "car": {
+    "make": "chevy",
+    "model": "silverado",
+    "tier": 1
+   },
+   "want": 3,
+   "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
+   "queries": [
+    "Chevrolet Silverado"
+   ]
+  },
+  {
+   "cat": "auto-ram-1500",
+   "car": {
+    "make": "ram",
+    "model": "1500",
+    "tier": 1
+   },
+   "want": 3,
+   "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
+   "queries": [
+    "Ram 1500",
+    "Ram pickup 1500"
+   ]
+  },
+  {
+   "cat": "auto-toyota-4runner",
+   "car": {
+    "make": "toyota",
+    "model": "4runner",
+    "tier": 1
+   },
+   "want": 3,
+   "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
+   "queries": [
+    "Toyota 4Runner"
+   ]
+  },
+  {
+   "cat": "auto-jeep-wrangler",
+   "car": {
+    "make": "jeep",
+    "model": "wrangler",
+    "tier": 1
+   },
+   "want": 3,
+   "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
+   "queries": [
+    "Jeep Wrangler"
+   ]
+  },
+  {
+   "cat": "auto-ford-bronco",
+   "car": {
+    "make": "ford",
+    "model": "bronco",
+    "tier": 1,
+    "cuts": [
+     "car-ford-bronco-black-diamond-silver",
+     "car-ford-bronco-blue"
+    ],
+    "note": "the sixth-generation Bronco: the first-generation and the Bronco Sport cut-outs are other cars"
+   },
+   "want": 3,
+   "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
+   "queries": [
+    "Ford Bronco 2021",
+    "Ford Bronco sixth generation"
+   ]
+  },
+  {
+   "cat": "auto-tesla-model-3",
+   "car": {
+    "make": "tesla",
+    "model": "model",
+    "tier": 1,
+    "cuts": [
+     "car-tesla-model-3-highland-red",
+     "car-tesla-model-3-performance-white-rear",
+     "car-tesla-model-3-white"
+    ],
+    "note": "a Model 3: the Model Y, S and X cut-outs are other cars"
+   },
+   "want": 3,
+   "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
+   "queries": [
+    "Tesla Model 3"
+   ]
+  },
+  {
+   "cat": "auto-tesla-model-y",
+   "car": {
+    "make": "tesla",
+    "model": "model",
+    "tier": 1,
+    "cuts": [
+     "car-tesla-model-y-black-side",
+     "car-tesla-model-y-blue",
+     "car-tesla-model-y-juniper-grey",
+     "car-tesla-model-y-performance-red",
+     "car-tesla-model-y-red-side",
+     "car-tesla-model-y-white"
+    ],
+    "note": "a Model Y"
+   },
+   "want": 3,
+   "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
+   "queries": [
+    "Tesla Model Y"
+   ]
+  },
+  {
+   "cat": "auto-honda-civic",
+   "car": {
+    "make": "honda",
+    "model": "civic",
+    "tier": 1
+   },
+   "want": 3,
+   "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
+   "queries": [
+    "Honda Civic"
+   ]
+  },
+  {
+   "cat": "auto-toyota-camry",
+   "car": {
+    "make": "toyota",
+    "model": "camry",
+    "tier": 1
+   },
+   "want": 3,
+   "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
+   "queries": [
+    "Toyota Camry"
+   ],
+   "credit_queries": [
+    "Toyota Camry XV70",
+    "Toyota Camry XV80",
+    "2023 Toyota Camry",
+    "2025 Toyota Camry"
+   ]
+  },
+  {
+   "cat": "auto-toyota-corolla",
+   "car": {
+    "make": "toyota",
+    "model": "corolla",
+    "tier": 1,
+    "cuts": [
+     "car-toyota-corolla-white"
+    ],
+    "note": "a Corolla sedan: the Corolla Cross is an SUV"
+   },
+   "want": 2,
+   "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
+   "queries": [
+    "Toyota Corolla sedan"
+   ],
+   "credit_queries": [
+    "Toyota Corolla E210",
+    "2023 Toyota Corolla",
+    "Toyota Corolla sedan 2020",
+    "Toyota Corolla hatchback"
+   ]
+  },
+  {
+   "cat": "auto-toyota-rav4",
+   "car": {
+    "make": "toyota",
+    "model": "rav4",
+    "tier": 1
+   },
+   "want": 3,
+   "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
+   "queries": [
+    "Toyota RAV4"
+   ]
+  },
+  {
+   "cat": "auto-honda-crv",
+   "car": {
+    "make": "honda",
+    "model": "crv",
+    "tier": 1
+   },
+   "want": 3,
+   "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
+   "queries": [
+    "Honda CR-V"
+   ],
+   "credit_queries": [
+    "Honda CR-V sixth generation",
+    "2023 Honda CR-V",
+    "Honda CR-V fifth generation",
+    "2020 Honda CR-V"
+   ]
+  },
+  {
+   "cat": "auto-honda-accord",
+   "car": {
+    "make": "honda",
+    "model": "accord",
+    "tier": 1
+   },
+   "want": 2,
+   "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
+   "queries": [
+    "Honda Accord"
+   ],
+   "credit_queries": [
+    "Honda Accord eleventh generation",
+    "2023 Honda Accord",
+    "Honda Accord tenth generation",
+    "2019 Honda Accord"
+   ]
+  },
+  {
+   "cat": "auto-toyota-prius",
+   "car": {
+    "make": "toyota",
+    "model": "prius",
+    "tier": 1
+   },
+   "want": 2,
+   "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
+   "queries": [
+    "Toyota Prius"
+   ]
+  },
+  {
+   "cat": "auto-toyota-highlander",
+   "car": {
+    "make": "toyota",
+    "model": "highlander",
+    "tier": 1
+   },
+   "want": 2,
+   "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
+   "queries": [
+    "Toyota Highlander"
+   ]
+  },
+  {
+   "cat": "auto-mercedes-amg-g63",
+   "car": {
+    "make": "mercedes",
+    "model": "amg",
+    "tier": 2,
+    "cuts": [
+     "car-mercedes-amg-g63-2025-black",
+     "car-mercedes-amg-g63-4x4-blue-rear",
+     "car-mercedes-amg-g63-black",
+     "car-mercedes-amg-g63-cabriolet-blue",
+     "car-mercedes-amg-g63-silver-rear",
+     "car-mercedes-amg-g63-yellow"
+    ],
+    "note": "a G 63: the other AMG cut-outs are other cars"
+   },
+   "want": 3,
+   "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
+   "queries": [
+    "Mercedes-AMG G 63",
+    "Mercedes G-Class G63"
+   ]
+  },
+  {
+   "cat": "auto-porsche-911",
+   "car": {
+    "make": "porsche",
+    "model": "911",
+    "tier": 2
+   },
+   "want": 3,
+   "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
+   "queries": [
+    "Porsche 911",
+    "Porsche 992"
+   ]
+  },
+  {
+   "cat": "auto-chevy-corvette-c8",
+   "car": {
+    "make": "chevy",
+    "model": "corvette",
+    "tier": 2,
+    "cuts": [
+     "car-chevy-corvette-c8-red",
+     "car-chevy-corvette-z06-yellow"
+    ],
+    "note": "a C8: the C1 and C3 cut-outs are other cars"
+   },
+   "want": 3,
+   "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
+   "queries": [
+    "Chevrolet Corvette C8",
+    "Corvette Stingray C8"
+   ]
+  },
+  {
+   "cat": "auto-ford-mustang",
+   "car": {
+    "make": "ford",
+    "model": "mustang",
+    "tier": 2,
+    "cuts": [
+     "car-ford-mustang-convertible-grey",
+     "car-ford-mustang-dark-horse-blue",
+     "car-ford-mustang-gt-blue-grey",
+     "car-ford-mustang-gt-yellow-rear",
+     "car-ford-mustang-mach1-grey-rear"
+    ],
+    "note": "a modern Mustang coupe: the Mach-E is another car"
+   },
+   "want": 3,
+   "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
+   "queries": [
+    "Ford Mustang S650",
+    "Ford Mustang GT S550"
+   ]
+  },
+  {
+   "cat": "auto-cadillac-escalade",
+   "car": {
+    "make": "cadillac",
+    "model": "escalade",
+    "tier": 2
+   },
+   "want": 2,
+   "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
+   "queries": [
+    "Cadillac Escalade"
+   ],
+   "credit_queries": [
+    "Cadillac Escalade 2021",
+    "Cadillac Escalade fifth generation",
+    "2023 Cadillac Escalade",
+    "Cadillac Escalade ESV"
+   ]
+  },
+  {
+   "cat": "auto-range-rover",
+   "car": {
+    "make": "range",
+    "model": "rover",
+    "tier": 2
+   },
+   "want": 2,
+   "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
+   "queries": [
+    "Range Rover"
+   ]
+  },
+  {
+   "cat": "auto-tesla-cybertruck",
+   "car": {
+    "make": "tesla",
+    "model": "cybertruck",
+    "tier": 2
+   },
+   "want": 2,
+   "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
+   "queries": [
+    "Tesla Cybertruck"
+   ],
+   "credit_queries": [
+    "Tesla Cybertruck",
+    "Cybertruck street",
+    "Tesla Cybertruck parked",
+    "Cybertruck 2024"
+   ]
+  },
+  {
+   "cat": "auto-rivian-r1t",
+   "car": {
+    "make": "rivian",
+    "model": "r1t",
+    "tier": 2
+   },
+   "want": 2,
+   "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
+   "queries": [
+    "Rivian R1T"
+   ]
+  },
+  {
+   "cat": "auto-lamborghini-urus",
+   "car": {
+    "make": "lamborghini",
+    "model": "urus",
+    "tier": 2
+   },
+   "want": 2,
+   "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
+   "queries": [
+    "Lamborghini Urus"
+   ]
+  },
+  {
+   "cat": "auto-lamborghini-huracan",
+   "car": {
+    "make": "lamborghini",
+    "model": "huracan",
+    "tier": 2
+   },
+   "want": 2,
+   "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
+   "queries": [
+    "Lamborghini Huracan"
+   ],
+   "credit_queries": [
+    "Lamborghini Huracan EVO",
+    "Lamborghini Huracan parked",
+    "Lamborghini Huracan STO",
+    "Lamborghini Huracan Performante"
+   ]
+  },
+  {
+   "cat": "auto-toyota-land-cruiser-fj40",
+   "car": {
+    "make": "toyota",
+    "model": "land",
+    "tier": 3,
+    "cuts": [
+     "car-toyota-land-cruiser-fj40-green"
+    ],
+    "note": "an FJ40"
+   },
+   "want": 2,
+   "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
+   "queries": [
+    "Toyota Land Cruiser FJ40"
+   ],
+   "credit_queries": [
+    "Toyota FJ40",
+    "Land Cruiser FJ40",
+    "Toyota Land Cruiser 40 series",
+    "FJ40 Land Cruiser restored"
+   ]
+  },
+  {
+   "cat": "auto-ford-bronco-classic",
+   "car": {
+    "make": "ford",
+    "model": "bronco",
+    "tier": 3,
+    "cuts": [
+     "car-ford-bronco-1st-gen-cream"
+    ],
+    "note": "a first-generation Bronco"
+   },
+   "want": 2,
+   "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
+   "queries": [
+    "1970 Ford Bronco",
+    "first generation Ford Bronco"
+   ],
+   "credit_queries": [
+    "1970 Ford Bronco",
+    "1st generation Ford Bronco",
+    "Ford Bronco 1966",
+    "classic Ford Bronco"
+   ]
+  },
+  {
+   "cat": "auto-chevy-camaro-classic",
+   "car": {
+    "make": "chevy",
+    "model": "camaro",
+    "tier": 3,
+    "cuts": [
+     "car-chevy-camaro-1969-silver"
+    ],
+    "note": "a first-generation Camaro"
+   },
+   "want": 2,
+   "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
+   "queries": [
+    "1969 Chevrolet Camaro",
+    "1968 Chevrolet Camaro"
+   ],
+   "credit_queries": [
+    "1969 Chevrolet Camaro",
+    "1968 Chevrolet Camaro",
+    "1967 Chevrolet Camaro",
+    "first generation Camaro"
+   ]
+  },
+  {
+   "cat": "auto-chevy-corvette-c1",
+   "car": {
+    "make": "chevy",
+    "model": "corvette",
+    "tier": 3,
+    "cuts": [
+     "car-chevy-corvette-c1-blue"
+    ],
+    "note": "a C1"
+   },
+   "want": 2,
+   "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
+   "queries": [
+    "1960 Chevrolet Corvette",
+    "Chevrolet Corvette C1"
+   ],
+   "credit_queries": [
+    "1957 Chevrolet Corvette",
+    "1959 Chevrolet Corvette",
+    "1962 Chevrolet Corvette",
+    "Chevrolet Corvette C1"
+   ]
+  },
+  {
+   "cat": "auto-toyota-supra",
+   "car": {
+    "make": "toyota",
+    "model": "supra",
+    "tier": 3
+   },
+   "want": 2,
+   "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
+   "queries": [
+    "Toyota Supra A80",
+    "Toyota Supra MK4"
+   ]
+  },
+  {
+   "cat": "auto-porsche-356",
+   "car": {
+    "make": "porsche",
+    "model": "356",
+    "tier": 3
+   },
+   "want": 2,
+   "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
+   "queries": [
+    "Porsche 356"
+   ]
+  },
+  {
+   "cat": "auto-bmw-2002",
+   "car": {
+    "make": "bmw",
+    "model": "2002",
+    "tier": 3
+   },
+   "want": 2,
+   "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
+   "queries": [
+    "BMW 2002"
+   ]
+  },
+  {
+   "cat": "auto-honda-s2000",
+   "car": {
+    "make": "honda",
+    "model": "s2000",
+    "tier": 3
+   },
+   "want": 2,
+   "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
+   "queries": [
+    "Honda S2000"
+   ]
+  },
+  {
+   "cat": "auto-nissan-skyline",
+   "car": {
+    "make": "nissan",
+    "model": "skyline",
+    "tier": 3,
+    "note": "an R34"
+   },
+   "want": 2,
+   "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
+   "queries": [
+    "Nissan Skyline GT-R R34"
+   ]
+  },
+  {
+   "cat": "auto-vw-golf-mk1",
+   "car": {
+    "make": "vw",
+    "model": "golf",
+    "tier": 3,
+    "cuts": [
+     "car-vw-golf-mk1-white-rear"
+    ],
+    "note": "a Mk1"
+   },
+   "want": 2,
+   "suffix": "haswbstatement:P275=Q6938433|P6216=Q19652",
+   "queries": [
+    "Volkswagen Golf Mk1"
+   ],
+   "credit_queries": [
+    "Volkswagen Golf Mk1",
+    "Volkswagen Golf I GTI",
+    "Volkswagen Rabbit 1980",
+    "Volkswagen Golf 1 cabriolet"
+   ]
   }
- ]
+ ],
+ "_cars": "Car groups (auto-*, 2026-12-07; the owner: \"we need tacomas\", \"prioritize in a scale of popularity in US markets and particularly socal.. aspirational cars.. classic cars that are highly regarded.. and general cars that have good public opinion or easy to flip\", \"it needs to be relevant to market importance\"): tier 1 the trucks and commuters that sell and flip, tier 2 the aspirational, tier 3 the respected classics; only cars the library has cut-outs of, since a car photograph stands only behind the same make and model. Each is searched for public-domain and CC0 files only (suffix), and read at full size for plates, faces and dealer marks before import.",
+ "_credit": "credit_queries (2026-12-08): searched only with --credit, where CC BY and CC BY-SA are taken and the ad carries a credit line; the CC0 search's licence suffix is left off"
 }

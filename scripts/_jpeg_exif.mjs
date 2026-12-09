@@ -12,6 +12,7 @@
 
    exifStamp(buf, { title, software, created, updated, uploaded }) → Buffer
    exifRead(buf) → { title, software, updated, created, uploaded } | null
+   exifStrip(buf) → Buffer, the same JPEG without our Exif segment
    Dates in and out are ISO 8601 UTC strings. */
 
 const TAGS = { description: 0x010e, software: 0x0131, datetime: 0x0132, exifPtr: 0x8769, original: 0x9003, digitized: 0x9004, offTime: 0x9010, offOriginal: 0x9011, offDigitized: 0x9012 };
@@ -86,6 +87,14 @@ export function exifStamp(buf, fields) {
     if (s.start + s.len === at && !segs.some((x) => x.start === at)) parts.push(seg);
   }
   if (at === 2 && !segs.length) parts.push(seg);
+  parts.push(buf.slice(pos));
+  return Buffer.concat(parts);
+}
+
+/* the picture without our Exif segment: two renders of the same drawing compare equal whatever their dates */
+export function exifStrip(buf) {
+  const parts = [buf.slice(0, 2)]; let pos = 2;
+  for (const s of segments(buf)) { parts.push(buf.slice(pos, s.start)); if (!isExif(buf, s)) parts.push(buf.slice(s.start, s.start + s.len)); pos = s.start + s.len; }
   parts.push(buf.slice(pos));
   return Buffer.concat(parts);
 }

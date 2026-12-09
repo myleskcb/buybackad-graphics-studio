@@ -1,5 +1,6 @@
 // Real recordings the video maker can play under an ad. Made by scripts/build_motion_tracks.py:
-// the licence trail for each is in sounds/tracks/index.json.
+// the licence trail for each is in sounds/tracks/index.json. A track with `credit` is
+// CC BY: the video and its listing carry that line.
 
 export const TRACKS = [
  {
@@ -113,5 +114,157 @@ export const TRACKS = [
   "kind": "march",
   "bpm": 77.5,
   "beat": 0.14
+ },
+ {
+  "id": "km_werq",
+  "title": "Werq · Kevin MacLeod",
+  "kind": "house",
+  "bpm": 126.4,
+  "beat": 0.63,
+  "credit": "Music: \"Werq\" by Kevin MacLeod (incompetech), CC BY 4.0"
+ },
+ {
+  "id": "km_raving_energy",
+  "title": "Raving Energy · Kevin MacLeod",
+  "kind": "edm",
+  "bpm": 120.1,
+  "beat": 0.74,
+  "credit": "Music: \"Raving Energy\" by Kevin MacLeod (incompetech), CC BY 4.0"
+ },
+ {
+  "id": "km_dub_feral",
+  "title": "Dub Feral · Kevin MacLeod",
+  "kind": "edm",
+  "bpm": 141.2,
+  "beat": 0.67,
+  "credit": "Music: \"Dub Feral\" by Kevin MacLeod (incompetech), CC BY 4.0"
+ },
+ {
+  "id": "km_funkorama",
+  "title": "Funkorama · Kevin MacLeod",
+  "kind": "funk",
+  "bpm": 100.0,
+  "beat": 0.58,
+  "credit": "Music: \"Funkorama\" by Kevin MacLeod (incompetech), CC BY 4.0"
+ },
+ {
+  "id": "km_disco_medusae",
+  "title": "Disco Medusae · Kevin MacLeod",
+  "kind": "funk",
+  "bpm": 114.3,
+  "beat": 0.55,
+  "credit": "Music: \"Disco Medusae\" by Kevin MacLeod (incompetech), CC BY 4.0"
+ },
+ {
+  "id": "km_groove_grove",
+  "title": "Groove Grove · Kevin MacLeod",
+  "kind": "hiphop",
+  "bpm": 141.2,
+  "beat": 0.62,
+  "credit": "Music: \"Groove Grove\" by Kevin MacLeod (incompetech), CC BY 4.0"
+ },
+ {
+  "id": "km_rollin_at_5",
+  "title": "Rollin at 5 · Kevin MacLeod",
+  "kind": "hiphop",
+  "bpm": 104.4,
+  "beat": 0.72,
+  "credit": "Music: \"Rollin at 5\" by Kevin MacLeod (incompetech), CC BY 4.0"
+ },
+ {
+  "id": "km_cool_vibes",
+  "title": "Cool Vibes · Kevin MacLeod",
+  "kind": "chill",
+  "bpm": 82.8,
+  "beat": 0.39,
+  "credit": "Music: \"Cool Vibes\" by Kevin MacLeod (incompetech), CC BY 4.0"
+ },
+ {
+  "id": "km_chill_wave",
+  "title": "Chill Wave · Kevin MacLeod",
+  "kind": "chill",
+  "bpm": 100.0,
+  "beat": 0.62,
+  "credit": "Music: \"Chill Wave\" by Kevin MacLeod (incompetech), CC BY 4.0"
+ },
+ {
+  "id": "km_vibing_over_venus",
+  "title": "Vibing Over Venus · Kevin MacLeod",
+  "kind": "chill",
+  "bpm": 96.0,
+  "beat": 0.42,
+  "credit": "Music: \"Vibing Over Venus\" by Kevin MacLeod (incompetech), CC BY 4.0"
+ },
+ {
+  "id": "km_smooth_lovin",
+  "title": "Smooth Lovin · Kevin MacLeod",
+  "kind": "rnb",
+  "bpm": 75.0,
+  "beat": 0.63,
+  "credit": "Music: \"Smooth Lovin\" by Kevin MacLeod (incompetech), CC BY 4.0"
+ },
+ {
+  "id": "km_inspired",
+  "title": "Inspired · Kevin MacLeod",
+  "kind": "uplift",
+  "bpm": 120.1,
+  "beat": 0.32,
+  "credit": "Music: \"Inspired\" by Kevin MacLeod (incompetech), CC BY 4.0"
+ },
+ {
+  "id": "km_stay_the_course",
+  "title": "Stay the Course · Kevin MacLeod",
+  "kind": "uplift",
+  "bpm": 133.4,
+  "beat": 0.18,
+  "credit": "Music: \"Stay the Course\" by Kevin MacLeod (incompetech), CC BY 4.0"
+ },
+ {
+  "id": "km_fearless_first",
+  "title": "Fearless First · Kevin MacLeod",
+  "kind": "uplift",
+  "bpm": 92.3,
+  "beat": 0.59,
+  "credit": "Music: \"Fearless First\" by Kevin MacLeod (incompetech), CC BY 4.0"
+ },
+ {
+  "id": "km_hyperfun",
+  "title": "Hyperfun · Kevin MacLeod",
+  "kind": "uplift",
+  "bpm": 100.0,
+  "beat": 0.88,
+  "credit": "Music: \"Hyperfun\" by Kevin MacLeod (incompetech), CC BY 4.0"
+ },
+ {
+  "id": "km_pamgaea",
+  "title": "Pamgaea · Kevin MacLeod",
+  "kind": "world",
+  "bpm": 75.0,
+  "beat": 0.62,
+  "credit": "Music: \"Pamgaea\" by Kevin MacLeod (incompetech), CC BY 4.0"
+ },
+ {
+  "id": "km_volatile_reaction",
+  "title": "Volatile Reaction · Kevin MacLeod",
+  "kind": "trailer",
+  "bpm": 77.5,
+  "beat": 0.43,
+  "credit": "Music: \"Volatile Reaction\" by Kevin MacLeod (incompetech), CC BY 4.0"
+ },
+ {
+  "id": "km_intrepid",
+  "title": "Intrepid · Kevin MacLeod",
+  "kind": "trailer",
+  "bpm": 88.9,
+  "beat": 0.42,
+  "credit": "Music: \"Intrepid\" by Kevin MacLeod (incompetech), CC BY 4.0"
+ },
+ {
+  "id": "km_exhilarate",
+  "title": "Exhilarate · Kevin MacLeod",
+  "kind": "trailer",
+  "bpm": 171.5,
+  "beat": 0.48,
+  "credit": "Music: \"Exhilarate\" by Kevin MacLeod (incompetech), CC BY 4.0"
  }
 ];
