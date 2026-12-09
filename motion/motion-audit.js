@@ -1,4 +1,4 @@
-// Smoothness audit: is a video's motion clean, or jittery, strobing or in pieces? (DESIGN-LAW 196)
+// Smoothness audit: is a video's motion clean, or jittery, strobing or in pieces? (DESIGN-LAW 197)
 //
 // The owner, 2026-12-09, after the number that turned in strips: "clean up test and audit all future
 // videos so we can make it cleaner smoother animation", "and less jittery frames". Measured off the
@@ -12,8 +12,8 @@
 //    shakes or flickers comes back, so c is small while a and b are not. The jitter is
 //    max(0, min(a, b) - c). It counts only where the same tile comes back on at least 3 of the 5 frames
 //    round it (a thing that turns round once, a headline overshooting its place and settling, comes
-//    back on the one or two frames at the turn), and a finding needs jitterFrames of them in one place
-//    (a slam or a hit is shorter). Softened, because small text scrolling at about half its strokes'
+//    back on the one or two frames at the turn), and a finding needs jitterFrames of them one after
+//    another in one place (a slam or a hit is shorter, and two hits are two, not one shake). Softened, because small text scrolling at about half its strokes'
 //    spacing a frame (a ticker) comes back to the same pixels while nothing visible shakes.
 //    (The first form, the anti-correlation of the two changes, counted a highlight sweeping across the
 //    headline as jitter at every pixel.)
@@ -39,8 +39,8 @@ const SHUTTER_REF = 6;      // sharp moments at least in a reference frame
 export const MOTION_LIMITS = {
   jitter: 6,          // luma levels of back-and-forth in a tile (softened to a stroke's size)
   choppy: 16,         // luma levels between the frame and the frame a camera would record, in a tile
-  minFrames: 3,       // frames over the choppy limit in a place before it is a finding
-  jitterFrames: 4,    // frames of back-and-forth in a place before it is a finding: a hit is shorter
+  minFrames: 3,       // frames running over the choppy limit in one place before it is a finding
+  jitterFrames: 4,    // frames running of back-and-forth in one place before it is a finding: a hit is shorter
 };
 const TILES = 12;     // across the shorter side
 
@@ -142,13 +142,21 @@ export class MotionMeter {
           per.set(nm, e);
         }
       }
-      for (const [where, e] of per) if (e.frames.size >= (sustained ? limits.jitterFrames ?? limits.minFrames : limits.minFrames))
-        out.push({ kind, where, frames: e.frames.size, worst: +e.worst.toFixed(1), from: +e.first.toFixed(2), to: +e.last.toFixed(2), tiles: e.tiles.size, at: e.at });
+      // a finding is a run of frames one after another in one place, not frames scattered over the video:
+      // a slam, a typed figure, a flash each last a frame or two, and two or three of them in a video are
+      // not a shake (the run is broken by a frame under the limit)
+      const need = sustained ? limits.jitterFrames ?? limits.minFrames : limits.minFrames, gap = 1.5 / this.fps;
+      for (const [where, e] of per) {
+        const ts = [...e.frames].sort((a, b) => a - b);
+        let run = 1, best = ts.length ? 1 : 0;
+        for (let i = 1; i < ts.length; i++) { run = ts[i] - ts[i - 1] <= gap ? run + 1 : 1; if (run > best) best = run; }
+        if (best >= need) out.push({ kind, where, frames: e.frames.size, run: best, worst: +e.worst.toFixed(1), from: +e.first.toFixed(2), to: +e.last.toFixed(2), tiles: e.tiles.size, at: e.at });
+      }
       return +worst.toFixed(1);
     };
     const worstJitter = find(this.jit, "jitter", limits.jitter, true), worstChoppy = find(this.chop, "choppy", limits.choppy);
     out.sort((a, b) => b.frames * b.worst - a.frames * a.worst);
-    const say = f => `${f.kind === "jitter" ? "Jittery" : "Choppy"}: ${f.where}, ${f.from.toFixed(1)}-${f.to.toFixed(1)} s (${f.frames} frames, ${f.worst} of ${f.kind === "jitter" ? limits.jitter : limits.choppy} allowed)`;
+    const say = f => `${f.kind === "jitter" ? "Jittery" : "Choppy"}: ${f.where}, ${f.from.toFixed(1)}-${f.to.toFixed(1)} s (${f.run} frames running, ${f.worst} of ${f.kind === "jitter" ? limits.jitter : limits.choppy} allowed)`;
     return { ok: !out.length, findings: out, says: out.map(say), worstJitter, worstChoppy, frames: this.n, checkedChoppy: this.chop.length > 0,
       series: { jitter: this.jit.map(({ t, s }) => [+t.toFixed(3), +Math.max(...s).toFixed(1)]), choppy: this.chop.map(({ t, s }) => [+t.toFixed(3), +Math.max(...s).toFixed(1)]) } };
   }

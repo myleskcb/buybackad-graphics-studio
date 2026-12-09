@@ -1151,7 +1151,7 @@ export class FullAd extends Ad {
     const shows = gp.shows || m.shows, floor = gp.floor != null ? +gp.floor : m.floor;
     this.groundFloor = shows === "scene" && floor > 0 && floor < 1 && this.full && this.full.group ? floor : null;
     // the still's moment (fullStill's): the picture pushes in until then, and holds
-    this.tHold = Math.max(isFinite(this.tl.number) ? this.tl.number + 1.2 : 0, (this.tLanded || 0) + .6, (this.tOutro != null ? this.tOutro : st.duration) - .4);
+    this.tHold = this.photoAt();
     this.groundDrift = ((st.seed | 0) % 2 ? 1 : -1) * .025;
     // the grade: the pair's ground over the picture, heavier on a bright picture and a dark pair
     const darkPair = relLum(this.p.ground) < .2, L = m.L != null ? m.L : .25;
@@ -1978,7 +1978,7 @@ export class FullAd extends Ad {
     this.accents = [];
     if (F.iconSlot && st.feed_icon !== "") {
       const a = placeAccents({ ...st, accents: 1, accent_set: st.feed_icon || st.accent_set || "cash", accent_kind: "asset" }, this.W, this.H, [], null, (this.assets || {}).accents, rng(st.seed * 61 + 3), 0, this.stageC)[0];
-      if (a && a.as === "asset") { Object.assign(a, F.iconSlot); this.accents = timeAccents([a], this.tl, this.tOutro); }
+      if (a && a.as === "asset") { Object.assign(a, F.iconSlot); this.accents = timeAccents([a], this.tl, this.tAccentsOut); }
       else delete R.icon;
     }
     // the chevrons either side of the number, where the pill leaves them their room
@@ -2921,8 +2921,8 @@ export function fullPreflight(ad, frame) {
 
 /** The ad drawn as it will be delivered (every block landed), for the pre-flight and for a photo. */
 export function fullStill(ad) {
-  const c = canvas(ad.W, ad.H), st = ad.st;
-  const t = Math.max(isFinite(ad.tl.number) ? ad.tl.number + 1.2 : 0, (ad.tLanded || 0) + .6, (ad.tOutro != null ? ad.tOutro : st.duration) - .4);
+  const c = canvas(ad.W, ad.H);
+  const t = ad.photoAt();   // every block landed, before the end card (engine.js Ad.photoAt)
   ad.still = null; ad._still = true;   // the call to action's mark at rest (_ctaMark)
   try { ad.frame(c.getContext("2d"), t, { subsFly: 4, subsMove: 2 }, 1 / 30); } finally { ad._still = false; }
   return c;

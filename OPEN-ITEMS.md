@@ -5368,6 +5368,10 @@ Done:
 - **Business only**: `plans.mjs logoAds`, the breakdown's row and Business's bullet; `/export/check` and `/export`
   refuse `logo: true` below Business (403 `logoAds`); both pages offer Business or the ad without the logo.
 - Checks: `logo_check.mjs` 153 passed (browser included), `build_pricing --check`, `plan_economics`.
+- **2026-12-09, the logo from the account** (the owner: "do we know our logo properly?"): the ads read the logo
+  from the browser it was picked in; now `account.js logoKit()` keeps the newest kit saved on the account where
+  the browser has none or an older one, and Easy Mode and the video maker draw again with it (DESIGN-LAW 193,
+  continued). `logo_check.mjs` 160 passed.
 
 Open, the owner's call:
 - **Pro loses the badge on its downloads.** From 2026-11-24 any plan's full-ad download wore the logo; now only
@@ -5375,6 +5379,9 @@ Open, the owner's call:
 - **The default colouring** is Smart match. The ad's colours were the only colouring before.
 
 Open, next steps:
+- **The badge's second line is small**: 310 by 126 px on a 1080 ad, the name's capitals about 30 px and the
+  line under them (PHONE BUYERS) about 9 px, too small to read in a feed. A larger badge, or the name alone on it.
+- **The card maker** reads the account's logo on its next load, not the moment it arrives.
 - **The classic photo templates** (Easy Mode's cards and the Advanced editor) still wear no logo. The editor could
   take it as a layer, as it takes the QR code (`addQrLayer`), gated the same way; Easy Mode's cards would need a
   place on each layout that the pre-flight measures.
@@ -5787,10 +5794,35 @@ an ad, card ads painted, a place only behind its own place's ads). Merged 2026-1
 - iPhones LA's 366 library ads: main's renders (drawn on the audited grounds, §CT) are kept; the merged engine
   draws them again where it differs, and a picture that comes out the same keeps main's file and dates (§CW.3).
 
+## CZ. 2026-12-09 — the music audit: what the video ads' music sounds like as music (DESIGN-LAW 129, 174, 179)
+
+The whole audit, its measurements and the patches are in `docs/music-audit-2026-12-09/`; the before and after
+renders (46 MP3s) in the session group's notes folder; the listening page puts today's beside each proposal:
+https://claude.ai/artifact/36yUWdguKersAbF22g1a6o. The sound is clean and levelled
+and the trailer rules hold (0 game sounds, jazz, sad pieces or famous tunes in 1000 shuffles and 300 full ads;
+-16 LUFS, nothing clipping). Fixed on the branch (`claude/elegant-tereshkova-67ac47`, 2f9e56d9b): a slow string
+lead on a fast hook (8 of 2000 shuffles), Spring's loop half a beat off the bar, tune accents counted from a
+pickup; `motion_music_check.mjs` part 8 holds them.
+
+Applied (the owner, 2026-12-09, of the five recommended: "Yes, apply them"; DESIGN-LAW 196): A the drop on the home
+chord, B and C a button ending on the beat with the number on an eighth note, E held chords following the hook, G
+the R&B 808's octave. No picture moves with them (61 of the landing's recipes drawn byte for byte as main draws them);
+the landing's stills and iPhones LA's library renders were already stale by the engine's stamp on main (cad6eb9ea),
+and are drawn where main's are (the cloud, §CV), not on a Mac.
+
+Still open, the owner's call:
+1. **F. Lo-fi at 76 to 90 bpm and house at 116 to 126** (lo-fi plays over 100 bpm in 26 of 35 looks, house under
+   112 in 61 of 183): a `KIT_BPM` entry each; renders on the listening page.
+2. **The classical recordings in the shuffle** (Morning Mood, Mozart's 40th, the New World, Winter: 13.5% of
+   shuffles): Morning Mood is the cartoons' sunrise cue and the 40th's opening was a ringtone. Keep or zero.
+3. **An audience picked by hand in the maker does not set the music** of the full ad (`fullStyle` redraws
+   `sound_kit` and `bpm` from the seed); `motion_sound_check.mjs` part 1 fails on it (18 of 18). Hold them, or
+   retire that part of the check for the full ad.
+(D, the cues retuned to the chord under them, is not needed with A and B.)
 
 ## CX. 2026-12-09: the number's entrance in a video (DESIGN-LAW 195)
 
-(CX on `claude/nifty-pasteur-9wijno`; the letter is settled when it lands on `main`.) The owner, from iPhones
+(Landed on `main` 2026-12-09, with §DA.) The owner, from iPhones
 LA's session, over a paused video ad: "higher FPS?", "frames look pixelated", "if you cut between looks like this".
 
 Done:
@@ -5801,9 +5833,8 @@ Done:
   (assets/recipe-stills/index.json). The 366 partner renders the same way (assets/rebuilt-ads/index.json).
 
 Open:
-1. **Not on `main`.** This was asked from another repository's cloud session, which may push only its own
-   branch. Merge `claude/nifty-pasteur-9wijno` into `main` (two engine files, one new check, two indexes, the
-   docs); the push deploys it. Run `number_reel_check`, `full_ad_check` and the stills' `--check`s after the merge.
+1. **Landed on `main` 2026-12-09**, merged with main's music work (DESIGN-LAW 196), on the owner's word from
+   iPhones LA's session. The checks run on the merged tree are listed in §DA.
 2. **A video already saved keeps its frames.** The fix reaches a video exported after it is live. iPhones LA's
    auto-post takes videos from the studio's library, so a saved video whose number spins or rolls in strips has
    to be exported again and saved over the old one, by the owner, signed in. Which saved videos have such a
@@ -5816,9 +5847,9 @@ Open:
    across the shutter as the number's figures are is the same work if a paused frame of one reads badly.
 5. `admin-ads/batches/*/engine.js` are batches kept as they were drawn; they still hold the old entrances.
 
-## CY. 2026-12-09: every video drawn as a camera records it, and audited (DESIGN-LAW 196)
+## DA. 2026-12-09: every video drawn as a camera records it, and audited (DESIGN-LAW 197)
 
-(CY on `claude/nifty-pasteur-9wijno`, after §CX; the letter is settled when it lands on `main`.) The owner, from
+(Written as CY on `claude/nifty-pasteur-9wijno`; landed on `main` 2026-12-09 as DA, CY being the town landmarks audit's.) The owner, from
 iPhones LA's session: "clean up test and audit all future videos so we can make it cleaner smoother animation",
 "and less jittery frames".
 
@@ -5833,8 +5864,13 @@ Done:
 - The landing stills and the partner renders drawn again: the same files, the stamps moved.
 
 Open:
-1. **Not on `main`**, with §CX: merge `claude/nifty-pasteur-9wijno` and the push deploys both. Run
-   `motion_smooth_check`, `number_reel_check`, `full_ad_check` and the stills' `--check`s after the merge.
+1. **Landed on `main` 2026-12-09** with §CX, merged with main's music work. On the merged tree:
+   `motion_smooth_check` 27 of 27 (a finding now has to be frames one after another: main's music moved a slam
+   and a typed number onto beats where two short moments added up), `number_reel_check` 102 of 102, the stills'
+   `--check`. The landing stills and partner renders drawn again: four changed, from main's music timing (the
+   moment their still is taken moved): three exactly as main alone draws them, one (r-trustSeal-su02-20) a car
+   still settling at that moment, a few pixels apart. `full_ad_check` fails one step, "ordinary words fit: the
+   page has nothing to say", with a different note each run, and fails it the same way on main alone.
 2. **An export takes longer**: a 6 s ad at 1080 went from 6.8 s to 31 to 42 s in a headless Chrome with no
    graphics card (most of it the frames where the headline slides in and the end card flies). On the owner's
    Mac it is to be timed once live. If it is too slow, `SHUTTER.most` (48) and `SHUTTER.step` (30) are the two

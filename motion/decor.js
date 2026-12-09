@@ -503,7 +503,7 @@ export function drawBoard(ctx, B, x, y, t, t0, W, H) {
   ctx.drawImage(B.c, x - B.ox, y - B.oy);
   if (B.neon) {
     // a neon tube catches on a flicker: on, dim, on, dim, on, each step at least two frames of a 30 a second
-    // video (it switched 14 times a second, a strobe at 30 frames: the motion audit's jitter, DESIGN-LAW 196)
+    // video (it switched 14 times a second, a strobe at 30 frames: the motion audit's jitter, DESIGN-LAW 197)
     const f = t - t0, on = f < .07 ? 1 : f < .15 ? .3 : f < .23 ? 1 : f < .3 ? .3 : 1;
     ctx.save(); ctx.globalAlpha *= on; ctx.lineJoin = "round";
     for (const [col, ins, lw] of [[B.neon.a, B.s * .12, B.s * .07], [B.neon.b, B.s * .26, B.s * .045]]) {

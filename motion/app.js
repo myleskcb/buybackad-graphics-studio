@@ -133,6 +133,9 @@ async function logoReady(st) {
 }
 /** a full ad's style wearing its badge, where it has been drawn (readyToDraw waits for it) */
 const withLogo = st => { if (!logoWanted(st)) return st; const c = logoPics.get(logoKey(st)); return c ? { ...st, claim_logo: c } : st; };
+/* the logo from a brand kit saved on the account (account.js logoKit, DESIGN-LAW 193), arriving after the
+   first draw on a device that had none: the field and the ad are drawn again with it */
+window.addEventListener("pgfx:logo-kit", () => { const b = $("full-logo-field"); if (b) b.dataset.key = ""; if (state.ad) rebuild(); });
 /** whether the file made now would wear the logo (the plan is asked for it) */
 const logoGoesOut = noLogo => !noLogo && state.full && ONAD.readOpts().on && !!ONAD.kitDesign();
 /* fonts, and a full ad's photo ground: a still made before the photo arrives draws the house
@@ -1658,7 +1661,7 @@ async function download(opts = {}) {
     const silent = withSound && !out.audio;
     $("export-note").textContent = `Saved ${name} (${ad.W}×${ad.H}, ${(out.blob.size / 1e6).toFixed(1)} MB${out.audio ? ", with sound" : withSound ? ", no sound" : ", without sound"})` +
       (photo ? ` and its photo for OfferUp, ${photo.name} (${photo.w}×${photo.h}, the moment at ${photo.t.toFixed(1)} s). ` : ". ") +
-      // every video is measured as it is made (motion/export.js, DESIGN-LAW 196): a look that jitters says where
+      // every video is measured as it is made (motion/export.js, DESIGN-LAW 197): a look that jitters says where
       (out.motion && !out.motion.ok && out.motion.says.length ? `Motion check: ${out.motion.says[0]}. A new look may run smoother.` : "");
     offerAgain(out.blob, name, photo);
     // saved, but not everything that was asked for: say what happened and how to get the rest

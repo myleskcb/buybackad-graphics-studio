@@ -7213,7 +7213,7 @@ Found:
 RESUME HERE: OPEN-ITEMS §CX 1 (merge the branch into `main`) and §CX 2 (the saved videos, with the owner).
 
 
-## 2026-12-09: smoother video, measured (DESIGN-LAW 196; OPEN-ITEMS CY; claude/nifty-pasteur-9wijno)
+## 2026-12-09: smoother video, measured (DESIGN-LAW 197; OPEN-ITEMS DA; claude/nifty-pasteur-9wijno)
 
 Asked, after the number fix: "clean up test and audit all future videos so we can make it cleaner smoother
 animation", "and less jittery frames".
@@ -7241,4 +7241,4 @@ Found:
   - Find a fault by switching options off one at a time: the last jittery look was not its glitch, transition,
     text effect, hook, entrance or idle, but a neon sign's flicker in decor.js.
 
-RESUME HERE: OPEN-ITEMS §CX 1 and §CY 1 (merge the branch into `main`), §CX 2 (the saved videos, with the owner).
+RESUME HERE: OPEN-ITEMS §CX 2 (the saved videos, with the owner) and §DA 2 (the export's time on the owner's Mac).

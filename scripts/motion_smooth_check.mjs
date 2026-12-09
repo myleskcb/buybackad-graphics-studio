@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* EVERY VIDEO SMOOTH: the motion audit on a fixed set of looks (motion/motion-audit.js, motion/shutter.js;
-   DESIGN-LAW 196).
+   DESIGN-LAW 197).
 
    The owner, 2026-12-09: "clean up test and audit all future videos so we can make it cleaner smoother
    animation", "and less jittery frames". This draws seeded looks frame by frame exactly as the export

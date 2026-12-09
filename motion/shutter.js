@@ -1,10 +1,10 @@
-// The export's shutter: every frame of an exported video drawn as a camera records it (DESIGN-LAW 196).
+// The export's shutter: every frame of an exported video drawn as a camera records it (DESIGN-LAW 197).
 // Shared by the export (motion/export.js) and the motion audit (motion/motion-audit.js), so the audit
 // measures exactly what the export delivers.
 
 import { EXPORT_QUALITY } from "./engine.js";
 
-/** The export's shutter (DESIGN-LAW 196). The owner, 2026-12-09: "cleaner smoother animation", "less
+/** The export's shutter (DESIGN-LAW 197). The owner, 2026-12-09: "cleaner smoother animation", "less
  *  jittery frames". A frame drawn at one moment shows a fast move as a sharp copy that jumps to the next
  *  frame's copy, which at 30 frames a second reads as a strobe; the motion audit found it in 49 of 51
  *  ads (the headline, the number, the picture, the sticker). A camera records each frame over the time

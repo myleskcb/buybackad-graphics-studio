@@ -211,10 +211,12 @@ Object.assign(TUNES, {
     notes: [[8, .5], [7, .5], [7, 1], [8, .5], [7, .5], [7, 1], [8, .5], [7, .5], [7, 1], [15, 1],
       [15, .5], [14, .5], [12, 1], [12, .5], [10, .5], [8, 1], [8, .5], [7, .5], [5, 1], [5, 2], [null, 1]],
     chords: [[0, "m", 8], [5, "m", 4], [7, "7", 4]] },
+  // four bars from its pickup: it was 12.5 beats, so each time round it came in half a beat off the groove's bar, and
+  // its closing tonic sat over the dominant (the music audit, 2026-12-09); the tonic now holds its bar, on the tonic
   spring: { mode: "major", tempo: [100, 120], pickup: .5,
     notes: [[0, .5], [4, .5], [4, .5], [4, .5], [2, .25], [0, .25], [7, 1.5], [7, .25], [5, .25],
-      [4, .5], [4, .5], [4, .5], [2, .25], [0, .25], [7, 1.5], [7, .25], [5, .25], [4, .5], [5, .5], [7, .5], [5, .5], [4, .5], [2, .5], [0, 1]],
-    chords: [[0, "M", 8.5], [0, "M", 2], [7, "M", 2]] },
+      [4, .5], [4, .5], [4, .5], [2, .25], [0, .25], [7, 1.5], [7, .25], [5, .25], [4, .5], [5, .5], [7, .5], [5, .5], [4, .5], [2, .5], [0, 4.5]],
+    chords: [[0, "M", 8.5], [0, "M", 2], [7, "M", 1], [0, "M", 4.5]] },
   moonlight: { mode: "minor", tempo: [50, 60],
     notes: triplets([[[-5, 0, 3], 8], [[-4, 0, 3], 2], [[-4, 1, 5], 2], [[-5, -1, 2], 4]]),
     chords: [[0, "m", 8], [8, "M", 2], [1, "M", 2], [7, "7", 4]] },
@@ -458,18 +460,21 @@ export function arrange(st, start, hit, key = null) {
     // its first downbeat lands on the headline hit
     t0 = hit - (tune.pickup || 0) * k * b;
   }
+  // with no tune, the bar on the headline hit plays the progression's home chord and the intro bar the one leading
+  // there (DESIGN-LAW 196: counted from the bar before the hit, the drop landed on the second chord)
+  const home = prog ? Math.max(0, prog.findIndex(c => c[0] === 0)) : 0;
   const chordAt = t => {
     if (tune) {
       const L = len * k * b; let x = ((t - t0) % L + L) % L;
       for (const [rt, q, d] of tune.chords) { if (x < d * k * b - 1e-6) return [rt, q]; x -= d * k * b; }
       return tune.chords[0];
     }
-    if (prog) { const bar = Math.floor((t - start + 1e-6) / (4 * b)); return prog[((bar % prog.length) + prog.length) % prog.length]; }
+    if (prog) { const bar = Math.floor((t - hit + 1e-6) / (4 * b)) + home; return prog[((bar % prog.length) + prog.length) % prog.length]; }
     return [0, "m"];
   };
   // the mode is the chord on the key's own note: a jazz or lush progression can be either
-  const home = prog && prog.find(([rt]) => rt === 0);
-  return { r, b, bpm, hit, keyPc, tune, k, t0, len, chordAt, keysInst, minor: tune ? tune.mode === "minor" : home ? home[1][0] === "m" : true };
+  const homeChord = prog && prog[home];
+  return { r, b, bpm, hit, keyPc, tune, k, t0, len, chordAt, keysInst, minor: tune ? tune.mode === "minor" : homeChord && homeChord[0] === 0 ? homeChord[1][0] === "m" : true };
 }
 
 /** Pitches of a chord around a centre note, in a close voicing. */
@@ -499,7 +504,9 @@ export function playTune(S, A, st, total) {
     let x = A.t0 + rep * L0, beat = 0, prev = null;
     for (const [n, d] of T.notes) {
       if (n != null && x >= 0 && x < total - .05) {
-        const down = Math.abs(beat - Math.round(beat)) < 1e-6 && Math.round(beat) % 2 === 0;
+        // beats 1 and 3 counted from the downbeat, not from a pickup (from the first note, a tune with a half-beat
+        // pickup leaned on its off-beats and one with a whole beat on 2 and 4; the music audit, 2026-12-09)
+        const bb = beat - (T.pickup || 0), down = Math.abs(bb - Math.round(bb)) < 1e-6 && ((Math.round(bb) % 2) + 2) % 2 === 0;
         const g = down ? .95 : .78;                   // the tune leads: it sits over the groove, not in it
         // a synthesiser slides from the note before where its patch glides
         if (SYNTHS[inst]) { S.note(x, inst, tonic + n, d * step * .95, g, .08, prev); prev = mtof(tonic + n); }
@@ -537,6 +544,12 @@ export function groove(M, kit, A, start, total) {
   const duck = A.tune ? .5 : 1;                       // under a tune the chords step back
   const strum = STRINGS[K] ? .016 : .004;             // a guitar is strummed, a keyboard struck at once
   const stab = (t, dur, gain, center = 64) => chordTones(t, center).forEach((m, i) => M.note(t + i * strum, K, m, dur, gain * duck));
+  // A chord, pad or bass struck on the bar line and held stops where a tune changes chord inside the bar, and the
+  // held parts strike again on the new chord (turn). Six of the eight hooks change chord mid-bar, and under a slow
+  // groove a hook plays at double time, so every change of it falls mid-bar (DESIGN-LAW 196). hold: how long the
+  // chord at t lasts, up to d.
+  const sameC = (x, y) => x[0] === y[0] && x[1] === y[1];
+  const hold = (t, d) => { const c = A.chordAt(t + 1e-4); for (let x = s16; x < d - 1e-6; x += s16) if (!sameC(A.chordAt(t + x + 1e-4), c)) return x; return d; };
   // the groove's bass on a real-sounding bass where it has one, else the plain tone it had
   const BI = (KITS[kit] || {}).bass;
   const low = (S, t, f, dur, gain, type, cut) => BI ? S.note(t, BI, 69 + 12 * Math.log2(f / 440), dur, gain) : S.pluck(t, f, dur, gain, type, cut);
@@ -549,6 +562,8 @@ export function groove(M, kit, A, start, total) {
       const t = t0 + i * s16;
       if (t < -1e-6 || t > total) continue;
       const beat = i % 4 === 0, B = bar % 2, S = t < A.hit - 1e-3 ? quiet : M;
+      // only once the tune plays: before the hit nothing else moves off the held chord, and the intro stays as it was
+      const live = t >= A.hit - 1e-3, turn = live && i > 0 && !sameC(A.chordAt(t + 1e-4), A.chordAt(t - s16 + 1e-4)), held = d => live ? hold(t, d - i * s16) : d;
       switch (kit) {
         case "reggaeton":
           if (beat) S.kick(t, .85);
@@ -561,7 +576,7 @@ export function groove(M, kit, A, start, total) {
           if (on("x...x...x.x...x.", i)) S.kick(t, .85);
           if (i === 4 || i === 12) { S.hit(t, "clap", .6); S.clap(t, .25); }
           if (i % 2 === 0) S.hat(t + (i % 4 ? s16 * .1 : 0), .14);
-          if (i === 0) S.bass808(t, bass(t), b * 3.5, .6);
+          if (i === 0 || turn) S.bass808(t, bass(t), held(b * 3.5), .6);
           if (i % 2 === 0) { const c = chordTones(t, 76); S.note(t, K, c[(i / 2) % c.length], s16 * 2, .2 * duck); }
           break;
         case "drill": {
@@ -573,7 +588,7 @@ export function groove(M, kit, A, start, total) {
             const f = bass(t) * (on("..........x.....", i) ? 1.5 : 1);
             S.slide808(t, f, B && i === 6 ? f * 1.33 : f, b * 1.4, .7);
           }
-          if (i === 0) stab(t, b * 3.8, .1, 62);
+          if (i === 0 || turn) stab(t, held(b * 3.8), .1, 62);
           break;
         }
         case "phonk": {
@@ -647,7 +662,7 @@ export function groove(M, kit, A, start, total) {
           if (i === 0 && bar % 4 === 0) S.hit(t, "crash", .3);
           if (B && i >= 12) S.hit(t, i % 2 ? "tom_hi" : "tom_lo", .3 + (i - 12) * .05);
           if (i === 4 || i === 12) S.hit(t, "snare", .2);
-          if (i === 0) { stab(t, b * 3.9, .12, 60); S.pluck(t, bass(t), b * 3.8, .35, "sawtooth", 300); }
+          if (i === 0 || turn) { stab(t, held(b * 3.9), .12, 60); S.pluck(t, bass(t), held(b * 3.8), .35, "sawtooth", 300); }
           break;
         case "march":
           if (i === 0 || i === 8) { S.hit(t, "bass_drum", .45); S.pluck(t, bass(t) * 2, b * .7, .5, "sawtooth", 500); }
@@ -670,9 +685,10 @@ export function groove(M, kit, A, start, total) {
           break;
         case "rnb":                                       // a slow jam: soft kick, finger snap, long chords
           if (on("x......x..x.....", i)) S.kick(t, .6);
+          if (i === 0 && t >= A.hit - 1e-3) M.bass(t, bass(t) * 2, b * 3.5, .14);   // the 808's octave, which a phone's speaker plays (DESIGN-LAW 196)
           if (i === 4 || i === 12) { S.hit(t, "rim", .3); S.hit(t, "clap2", .18, .2); }
           S.hat(t, i % 2 ? .05 : .09, false, .2);
-          if (i === 0) { stab(t, b * 3.9, .13, 62); S.bass808(t, bass(t), b * 3.5, .5); }
+          if (i === 0 || turn) { stab(t, held(b * 3.9), .13, 62); S.bass808(t, bass(t), held(b * 3.5), .5); }
           break;
         case "motown": {                                  // classic soul: tambourine on 2 and 4, a busy bass
           if (on("x.....x.x.......", i)) S.kick(t, .7);
@@ -685,7 +701,7 @@ export function groove(M, kit, A, start, total) {
         case "gospel":                                    // church organ, hand claps, tambourine
           if (i === 0 || i === 8) S.kick(t, .65);
           if (i === 4 || i === 12) { S.hit(t, "clap", .4); S.hit(t, "clap2", .3, .3); S.hit(t, "tamb", .25, -.25); }
-          if (i === 0) stab(t, b * 3.9, .1, 62);
+          if (i === 0 || turn) stab(t, held(b * 3.9), .1, 62);
           if (i === 0 || i === 8) low(S, t, bass(t), b * 1.8, .45, "sine", 500);
           break;
         case "synthwave": {                               // the 80s: gated snare, a running octave bass, a wide pad
@@ -693,7 +709,7 @@ export function groove(M, kit, A, start, total) {
           if (i === 4 || i === 12) { S.hit(t, "snare", .45); S.snare(t, .3); S.hit(t, "clap", .2, .2); }
           if (i % 2 === 0) S.hat(t, .09, false, .25);
           if (i % 2 === 0) { const m = bassNote(keyPc, A.chordAt(t + 1e-4)) + 12 + (i % 4 ? 12 : 0); S.note(t, "synth_bass", m, s16 * 1.6, .3); }
-          if (i === 0) stab(t, b * 3.9, .2, 62);
+          if (i === 0 || turn) stab(t, held(b * 3.9), .2, 62);
           break;
         }
         case "gfunk": {                                   // West Coast: a slow bounce, a fat bass that slides, a high whine
@@ -702,7 +718,7 @@ export function groove(M, kit, A, start, total) {
           if (i === 4 || i === 12) { S.hit(t, "clap", .45); S.hit(t, "snare", .25); }
           S.hat(t + sw, i % 2 ? .05 : .1, false, .2);
           if (on("x......x..x...x.", i)) { const m = bassNote(keyPc, A.chordAt(t + 1e-4)) + (i === 14 ? 7 : 0); S.note(t, "synth_bass", m, s16 * (i === 0 ? 5 : 2.5), .38); }
-          if (i === 0) stab(t, b * 3.9, .15, 64);
+          if (i === 0 || turn) stab(t, held(b * 3.9), .15, 64);
           if (!A.tune && i === 0 && bar % 2 === 0) {     // the whistle line, when no tune is leading
             const c = chordTones(t, 84); let prev = null;
             [[c[2] ?? c[0], 1.5], [c[1], .5], [c[0], 2]].reduce((x, [m, d]) => { S.note(x, "gfunk_lead", m, d * b * .95, .3, .25, prev); prev = mtof(m); return x + d * b; }, t);
@@ -713,7 +729,7 @@ export function groove(M, kit, A, start, total) {
           if (i === 0 || (B && i === 10)) S.kick(t, .85);
           if (i === 8) { S.hit(t, "snare", .45); S.hit(t, "clap", .4); }
           if (i % 2 === 0) S.hat(t, .08, false, .25);
-          if (i === 0) S.bass808(t, bass(t), b * 3.6, .55);
+          if (i === 0 || turn) S.bass808(t, bass(t), held(b * 3.6), .55);
           if (on("x.x.x.x.x..x..x.", i)) stab(t + .02, s16 * 1.4, i % 4 ? .1 : .14, 66);
           break;
         }
@@ -750,7 +766,7 @@ export function groove(M, kit, A, start, total) {
           const post = t >= A.hit - 1e-3, phrase = bar % 4;
           const acc = keyPc % 2 ? "x..x..x.x..x..x." : "x..x..x...x..x..";
           // levels measured on a phone's terms (2026-11-19): the sub held back, the strings in the mids
-          if (i === 0) { stab(t, b * 3.9, post ? .2 : .22, 60); M.bass(t, bass(t), b * 3.9, post ? .08 : .17); }
+          if (i === 0 || turn) { stab(t, held(b * 3.9), post ? .2 : .22, 60); M.bass(t, bass(t), held(b * 3.9), post ? .08 : .17); }
           if (!post && i % 2 === 0) { M.tock(t, i % 4 ? .022 : .034, .1); M.key(t, i % 4 ? .03 : .045); }
           if (post) {
             const m = bassNote(keyPc, A.chordAt(t + 1e-4)) + 12 + (i === 14 && B ? 12 : 0);
@@ -789,7 +805,7 @@ export function groove(M, kit, A, start, total) {
         case "classical": {                               // no drums: a broken-chord accompaniment
           const c = chordTones(t, 52), pat = [0, 2, 1, 2];
           M.note(t, K, c[pat[i % 4] % c.length], s16 * 1.6, .14);
-          if (i === 0) M.note(t, K, bassNote(keyPc, A.chordAt(t + 1e-4)) + 12, b * 3.8, .16);
+          if (i === 0 || turn) M.note(t, K, bassNote(keyPc, A.chordAt(t + 1e-4)) + 12, held(b * 3.8), .16);
           break;
         }
       }

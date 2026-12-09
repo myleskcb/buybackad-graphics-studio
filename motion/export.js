@@ -41,7 +41,7 @@ async function pickAudioCodec() {
  *  (the rendered soundtrack) to reuse one, or null for a silent video. Every frame
  *  is drawn through the shutter (motion/shutter.js) and measured for jitter as it
  *  is encoded: the result's `motion` is motion-audit.js's report (null if the
- *  meter could not run), DESIGN-LAW 196. */
+ *  meter could not run), DESIGN-LAW 197. */
 export async function exportMp4(ad, onProgress = () => {}, { fps = 30, audioBuf, software = false } = {}) {
   const W = ad.W, H = ad.H, M = window.Mp4Muxer;
   const vcfg = await pickVideoCodec(W, H, fps, software);
@@ -69,7 +69,7 @@ export async function exportMp4(ad, onProgress = () => {}, { fps = 30, audioBuf,
 
     const c = canvas(W, H), ctx = c.getContext("2d"), scratch = canvas(W, H);
     const frames = Math.round(ad.st.duration * fps), dt = 1 / fps;
-    // every video is measured as it is made (DESIGN-LAW 196): the jitter half of the motion audit, on
+    // every video is measured as it is made (DESIGN-LAW 197): the jitter half of the motion audit, on
     // the frames it encodes (cheap: each frame read at 288 px). A meter that fails never stops the video.
     try { meter = new MotionMeter(W, H, { fps }); } catch (e) { meter = null; }
     ad.still = null;
