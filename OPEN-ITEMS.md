@@ -5357,19 +5357,30 @@ Open:
 ## CP. 2026-12-05 — screens, Apple's wallpapers and the newest goods (DESIGN-LAW 192)
 
 Rule 192 and §CP stand after the merge of main at cb4a15aee (2026-12-09): main's are 189, 190, 193, 194 and §CM,
-§CN, §CQ, §CS to §CW.
+§CN, §CQ, §CS to §CW; and again after the merge of main at 78ab7a26 (2026-12-10): main's 195 to 197 and §CX, §CZ,
+§DA.
 
-- **The landing's stills and iPhones LA's library ads are a merge behind** (2026-12-09, main merged at cb4a15aee):
-  this branch moves the engine's stamp (motion/fullad.js, full-ad-studio.js, subjects.json, recipes.json), so
-  `build_recipe_stills.mjs --check` and `library_api_check.mjs` fail until both are drawn again. They were not
-  drawn here: main's 665 stills and 366 library ads were last drawn in a cloud session (Linux), where lettering
-  sets a little wider or tighter than on this Mac, so a redraw here changed every one of them (4 to 30% of a
-  still's pixels, the same layout, picture and words) and would re-date all 366 of the partner's ads. Of the
-  stills only 23 draw differently because of this merge: the five Switch offer cards (the new Switch 2
-  photograph joins their turn), `r-glassCard-gl04-30` and three car offer cards (main's own car photographs,
-  which main's recipes.json had not yet taken up), and the fourteen offer cards of the foldable and camera
-  lines (their pools are wider). The other 642 need only the new stamp. To be drawn where main's were, or here
-  with the lettering change accepted: the owner's call.
+- **The landing's stills and iPhones LA's library ads are drawn on the merged engine** (2026-12-10, main merged
+  at 78ab7a26). Drawn in a cloud session (Linux, Chromium through Playwright), where main's were, so lettering
+  sets as it did for them (on the Mac every still had come out different, 4 to 30% of its pixels). All 665 stills
+  and all 366 library ads were drawn again, one page at a time:
+  - **10 stills changed**, each a different product picture on the same words, colours and layout: the five
+    Switch offer cards (`r-of_switch_band_mint`, `_center_slate`, `_float_oxblood`, `_info_forest`,
+    `_split_teal`: the Switch 2 photographs join their turn) and five of the fourteen foldable and camera offer
+    cards (`r-of_foldable_center_lime`, `_list_sun`, `_split_teal`, `r-of_camera_list_lime`, `_split_midnight`:
+    their wider pools; two now show the tri-fold and the Apple foldable). The other 655 came out the same files;
+    only their stamp in the index moved.
+  - **No library ad changed**: every changed still is an offer card, and the partner feed holds library cards
+    only. All 366 keep their files and dates, so iPhones LA's feed hands out nothing new; the render index's
+    engine moved, and `r-glassCard-gl04-30`'s recipe stamp (its photograph changed, its picture did not).
+  - Of the 23 expected, `r-glassCard-gl04-30` and the three car offer cards came out the same: a recipe's
+    photograph is a lean (`ground_hint`, fullad.js `groundFor`), and their seeds did not draw it; so did the two
+    iPhone offer cards whose recipes moved. Nine of the fourteen foldable and camera cards drew the picture they
+    drew before from the wider pool.
+  - `build_recipe_stills.mjs --check`, `library_api_check.mjs`, `build_recipes.mjs --check`,
+    `build_full_subjects.mjs --check`, `mac_wallpapers_check`, `full_ad_studio_check` and
+    `ground_census.mjs --gate` pass on it. `mac_wallpapers_check` lit one card of its two: it skips
+    `of_mac_center_sun` (the studio opens `dl_phones_neonNight_royal` for it), the same on `main`.
 - **The newest devices are on Commons under CC BY / BY-SA only**: the iPad mini (A20 Pro), the PROLED and M6
   MacBook Pros, the iPhone 18 Pro and Pro Max, the Galaxy S26 Ultra, Fold8 and Flip8 (302 such photos listed
   in the fetch's `credit-needed.json`, not downloaded). An ad would owe each a credit, and BY-SA asks for the
