@@ -76,7 +76,7 @@
       <div class="modal-sub" id="places-sub"></div>
       <div class="places-status" id="places-status" role="status" aria-live="polite"></div>
       <div class="places-grid" id="places-grid" role="group" aria-labelledby="places-title"></div>
-      <div class="places-note">Free to use in your ads, no credit needed: public domain and CC0 photographs from Wikimedia Commons, Openverse and Flickr, and <a href="https://www.pexels.com" target="_blank" rel="noopener">photos provided by Pexels</a>. Each photo's title names its photographer. We keep a copy for your account.</div>
+      <div class="places-note">Free to use in your ads, no credit needed: public domain and CC0 photographs from Wikimedia Commons<span id="places-via"></span>. Each photo's title names its photographer. We keep a copy for your account.</div>
       <div class="modal-actions">
         <span class="places-count" id="places-count"></span>
         <button class="btn btn-ghost" id="places-skip" type="button">Not now</button>
@@ -154,14 +154,22 @@
     if (why) g.insertBefore(b, more || null); else g.insertBefore(b, h);
     h.hidden = !g.querySelector('.places-tile.weak');
   }
+  /* the note names only the sources whose photographs are shown (Pexels asks for its line only where its own are:
+     its API is closed to new keys, 2026-12-08, so a gallery with none of its photographs never names it) */
+  function via() {
+    const s = new Set((state ? state.list : []).map((x) => x.source || 'commons'));
+    const names = [s.has('openverse') && 'Openverse', s.has('flickr') && 'Flickr'].filter(Boolean);
+    $('places-via').innerHTML = (names.length ? ', ' + names.join(' and ') : '') +
+      (s.has('pexels') ? ', and <a href="https://www.pexels.com" target="_blank" rel="noopener">photos provided by Pexels</a>' : '');
+  }
   function render(list) {
     const g = $('places-grid'); g.innerHTML = '';
     list.forEach((x, i) => place(tile(x, i), weakOf(x)));
-    count();
+    count(); via();
   }
   function append(list, from) {
     list.forEach((x, i) => place(tile(x, from + i), weakOf(x)));
-    count();
+    count(); via();
   }
   /* the photo check's verdict on one: turned down, it goes below, unticked unless the customer ticked it or kept
      it before; passed, one turned down only on its words comes up */
