@@ -58,7 +58,8 @@ const lists = JSON.parse(readFileSync(ROOT + 'spec/shot-lists.json', 'utf8'));
 
 for (const { metro, rows } of table) {
   if (only.length && !only.includes(metro)) continue;
-  const group = 'geo-' + metro, town = TOWN[metro] || '';
+  // a metro's name, or a town's own (seal-beach: "Seal Beach" California)
+  const group = 'geo-' + metro, town = TOWN[metro] || metro.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) + ' California';
   const used = [...credit.map((c) => c.file), ...out.map((c) => c.file)].filter((f) => f.startsWith(group + '-')).map((f) => +f.slice(group.length + 1).replace(/\.jpg$/, '') || 0);
   let n = Math.max(0, ...used);
   const sheet = [];

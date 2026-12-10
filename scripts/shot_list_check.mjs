@@ -3,8 +3,8 @@
 
    For each metro the library holds, each shot on its list: the library's photographs that match it (by their
    title, or the landmark they were found under), or "missing". Off-limits shots are listed as such.
-   Long Beach and Orange County are the customer gallery's (their photographs are each customer's own), so they
-   are read against the Los Angeles places.
+   A town's list (Long Beach, Seal Beach, Laguna Beach…) is read against its own landmarks (spec/full-grounds.json
+   towns, fullad.js townOf).
 
    usage:  node scripts/shot_list_check.mjs [--json]      (--json: the table as JSON, for a contact sheet) */
 import { readFileSync } from 'node:fs';
@@ -13,12 +13,15 @@ const lists = JSON.parse(readFileSync(ROOT + 'spec/shot-lists.json', 'utf8'));
 const grounds = JSON.parse(readFileSync(ROOT + 'spec/full-grounds.json', 'utf8'));
 const credit = JSON.parse(readFileSync(ROOT + 'assets/bg-free/ATTRIBUTION.json', 'utf8'));
 const byFile = new Map(credit.map((c) => [c.file, c]));
-const words = (f) => { const c = byFile.get(f.split('/').pop()) || {}; return [c.title, c.landmark, c.query, f].filter(Boolean).join(' ').toLowerCase(); };
+// the landmarks' own credits too (assets/landmarks: main's towns), and the file's name with its dashes as spaces
+try { for (const c of JSON.parse(readFileSync(ROOT + 'assets/landmarks/ATTRIBUTION.json', 'utf8'))) if (c && c.file) byFile.set(c.file, c); } catch (e) { /* none */ }
+const words = (f) => { const c = byFile.get(f.split('/').pop()) || {}; return [c.title, c.landmark, c.query, f, f.replace(/[-_]+/g, ' ')].filter(Boolean).join(' ').toLowerCase(); };
 
 const out = [];
 for (const [metro, shots] of Object.entries(lists)) {
   if (metro === '_') continue;
-  const places = grounds.places[metro] || (['long-beach', 'orange-county'].includes(metro) ? grounds.places['los-angeles'] : []) || [];
+  // a metro's places, or a town's own landmarks (spec/full-grounds.json towns), or none yet
+  const places = grounds.places[metro] || (grounds.towns || {})[metro] || [];
   const used = new Set();
   const rows = shots.map((s) => {
     if (s.off) return { shot: s.shot, off: s.off, files: [] };

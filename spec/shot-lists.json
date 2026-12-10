@@ -1,188 +1,743 @@
 {
   "_": "THE SHOTS PEOPLE KNOW, BY CITY (2026-12-07; the owner: \"we need to make sure have the right shots\", \"people know\"). For each metro the library holds (and the house's own Long Beach and Orange County), the views its own people would name first. Each shot: what it is, the words that find it (match: against a photograph's title, landmark or file), and why it is out where it is (off). scripts/shot_list_check.mjs prints which are filled. Off-limits: a building or sign whose look is a registered mark, a stadium (its name is sold and its walls carry teams' and sponsors' marks), a theme park.",
   "los-angeles": [
-    { "shot": "Griffith Observatory with the city behind", "match": "griffith" },
-    { "shot": "Santa Monica Pier and its Ferris wheel, from the beach", "match": "santa monica pier" },
-    { "shot": "Downtown skyline with palm trees", "match": "downtown los angeles|skyline" },
-    { "shot": "Venice Beach boardwalk or canals", "match": "venice" },
-    { "shot": "Los Angeles City Hall", "match": "city hall" },
-    { "shot": "Union Station", "match": "union station" },
-    { "shot": "Echo Park Lake with the skyline", "match": "echo park" },
-    { "shot": "The Hollywood Sign", "off": "a registered mark" },
-    { "shot": "Dodger Stadium, SoFi Stadium", "off": "a stadium" }
+    {
+      "shot": "Griffith Observatory with the city behind",
+      "match": "griffith"
+    },
+    {
+      "shot": "Santa Monica Pier and its Ferris wheel, from the beach",
+      "match": "santa monica pier"
+    },
+    {
+      "shot": "Downtown skyline with palm trees",
+      "match": "downtown los angeles|skyline"
+    },
+    {
+      "shot": "Venice Beach boardwalk or canals",
+      "match": "venice"
+    },
+    {
+      "shot": "Los Angeles City Hall",
+      "match": "city hall"
+    },
+    {
+      "shot": "Union Station",
+      "match": "union station"
+    },
+    {
+      "shot": "Echo Park Lake with the skyline",
+      "match": "echo park"
+    },
+    {
+      "shot": "The Hollywood Sign",
+      "off": "a registered mark"
+    },
+    {
+      "shot": "Dodger Stadium, SoFi Stadium",
+      "off": "a stadium"
+    }
   ],
   "long-beach": [
-    { "shot": "The Queen Mary", "match": "queen mary" },
-    { "shot": "Downtown skyline from the water", "match": "long beach skyline|long beach" },
-    { "shot": "Shoreline Village and its lighthouse", "match": "shoreline village|rainbow harbor" },
-    { "shot": "Belmont Pier", "match": "belmont" },
-    { "shot": "Naples canals", "match": "naples" },
-    { "shot": "Second Street, Belmont Shore", "match": "second street|belmont shore" },
-    { "shot": "Vincent Thomas Bridge", "match": "vincent thomas" },
-    { "shot": "The Welcome to Long Beach sign", "match": "welcome to long beach" }
-  ],
-  "orange-county": [
-    { "shot": "Huntington Beach Pier", "match": "huntington" },
-    { "shot": "Newport Beach or Balboa Pier", "match": "newport|balboa" },
-    { "shot": "Laguna Beach coves", "match": "laguna" },
-    { "shot": "Seal Beach Pier", "match": "seal beach" },
-    { "shot": "Old Towne Orange plaza", "match": "old towne orange|orange plaza" },
-    { "shot": "Dana Point Harbor", "match": "dana point" },
-    { "shot": "Disneyland, Angel Stadium", "off": "a theme park, a stadium" }
+    {
+      "shot": "The Queen Mary",
+      "match": "queen mary"
+    },
+    {
+      "shot": "Downtown skyline from the water",
+      "match": "long beach skyline|long beach"
+    },
+    {
+      "shot": "Shoreline Village and its lighthouse",
+      "match": "shoreline village|rainbow harbor"
+    },
+    {
+      "shot": "Belmont Pier",
+      "match": "belmont"
+    },
+    {
+      "shot": "Naples canals",
+      "match": "naples"
+    },
+    {
+      "shot": "Second Street, Belmont Shore",
+      "match": "second street|belmont shore"
+    },
+    {
+      "shot": "Vincent Thomas Bridge",
+      "match": "vincent thomas"
+    },
+    {
+      "shot": "The Welcome to Long Beach sign",
+      "match": "welcome to long beach"
+    }
   ],
   "new-york": [
-    { "shot": "Brooklyn Bridge with the skyline", "match": "brooklyn bridge" },
-    { "shot": "Manhattan skyline from the water", "match": "manhattan skyline|skyline" },
-    { "shot": "Central Park (Bow Bridge, Bethesda Terrace)", "match": "central park|bow bridge|bethesda" },
-    { "shot": "Manhattan Bridge from DUMBO", "match": "manhattan bridge|dumbo" },
-    { "shot": "Queensboro or Williamsburg Bridge", "match": "queensboro|williamsburg" },
-    { "shot": "Times Square", "off": "billboards: other firms' marks" },
-    { "shot": "Empire State, Chrysler, Flatiron buildings", "off": "registered marks" }
+    {
+      "shot": "Brooklyn Bridge with the skyline",
+      "match": "brooklyn bridge"
+    },
+    {
+      "shot": "Manhattan skyline from the water",
+      "match": "manhattan skyline|skyline"
+    },
+    {
+      "shot": "Central Park (Bow Bridge, Bethesda Terrace)",
+      "match": "central park|bow bridge|bethesda"
+    },
+    {
+      "shot": "Manhattan Bridge from DUMBO",
+      "match": "manhattan bridge|dumbo"
+    },
+    {
+      "shot": "Queensboro or Williamsburg Bridge",
+      "match": "queensboro|williamsburg"
+    },
+    {
+      "shot": "Times Square",
+      "off": "billboards: other firms' marks"
+    },
+    {
+      "shot": "Empire State, Chrysler, Flatiron buildings",
+      "off": "registered marks"
+    }
   ],
   "chicago": [
-    { "shot": "Skyline from the lakefront", "match": "skyline|lakefront" },
-    { "shot": "Chicago River and its bridges", "match": "chicago river|riverwalk" },
-    { "shot": "Willis Tower", "match": "willis" },
-    { "shot": "Navy Pier", "match": "navy pier" },
-    { "shot": "Buckingham Fountain", "match": "buckingham" },
-    { "shot": "Cloud Gate (the Bean)", "off": "a sculpture under copyright" }
+    {
+      "shot": "Skyline from the lakefront",
+      "match": "skyline|lakefront"
+    },
+    {
+      "shot": "Chicago River and its bridges",
+      "match": "chicago river|riverwalk"
+    },
+    {
+      "shot": "Willis Tower",
+      "match": "willis"
+    },
+    {
+      "shot": "Navy Pier",
+      "match": "navy pier"
+    },
+    {
+      "shot": "Buckingham Fountain",
+      "match": "buckingham"
+    },
+    {
+      "shot": "Cloud Gate (the Bean)",
+      "off": "a sculpture under copyright"
+    }
   ],
   "dallas": [
-    { "shot": "Skyline with Reunion Tower at street level", "match": "skyline|reunion" },
-    { "shot": "Margaret Hunt Hill Bridge", "match": "margaret hunt hill" },
-    { "shot": "Klyde Warren Park", "match": "klyde warren" },
-    { "shot": "Deep Ellum murals and streets", "match": "deep ellum" },
-    { "shot": "Fair Park", "match": "fair park" },
-    { "shot": "AT&T Stadium", "off": "a stadium" }
+    {
+      "shot": "Skyline with Reunion Tower at street level",
+      "match": "skyline|reunion"
+    },
+    {
+      "shot": "Margaret Hunt Hill Bridge",
+      "match": "margaret hunt hill"
+    },
+    {
+      "shot": "Klyde Warren Park",
+      "match": "klyde warren"
+    },
+    {
+      "shot": "Deep Ellum murals and streets",
+      "match": "deep ellum"
+    },
+    {
+      "shot": "Fair Park",
+      "match": "fair park"
+    },
+    {
+      "shot": "AT&T Stadium",
+      "off": "a stadium"
+    }
   ],
   "houston": [
-    { "shot": "Downtown skyline", "match": "skyline" },
-    { "shot": "Buffalo Bayou with the skyline", "match": "buffalo bayou" },
-    { "shot": "Williams Tower and its Water Wall", "match": "williams tower|water wall" },
-    { "shot": "Discovery Green", "match": "discovery green" },
-    { "shot": "Hermann Park", "match": "hermann park" },
-    { "shot": "NRG Stadium, Minute Maid Park", "off": "a stadium" }
+    {
+      "shot": "Downtown skyline",
+      "match": "skyline"
+    },
+    {
+      "shot": "Buffalo Bayou with the skyline",
+      "match": "buffalo bayou"
+    },
+    {
+      "shot": "Williams Tower and its Water Wall",
+      "match": "williams tower|water wall"
+    },
+    {
+      "shot": "Discovery Green",
+      "match": "discovery green"
+    },
+    {
+      "shot": "Hermann Park",
+      "match": "hermann park"
+    },
+    {
+      "shot": "NRG Stadium, Minute Maid Park",
+      "off": "a stadium"
+    }
   ],
   "atlanta": [
-    { "shot": "Skyline from Piedmont Park", "match": "piedmont|skyline" },
-    { "shot": "Centennial Olympic Park", "match": "centennial olympic" },
-    { "shot": "Georgia State Capitol", "match": "capitol" },
-    { "shot": "The BeltLine", "match": "beltline" },
-    { "shot": "Stone Mountain", "match": "stone mountain" },
-    { "shot": "Mercedes-Benz Stadium", "off": "a stadium" }
+    {
+      "shot": "Skyline from Piedmont Park",
+      "match": "piedmont|skyline"
+    },
+    {
+      "shot": "Centennial Olympic Park",
+      "match": "centennial olympic"
+    },
+    {
+      "shot": "Georgia State Capitol",
+      "match": "capitol"
+    },
+    {
+      "shot": "The BeltLine",
+      "match": "beltline"
+    },
+    {
+      "shot": "Stone Mountain",
+      "match": "stone mountain"
+    },
+    {
+      "shot": "Mercedes-Benz Stadium",
+      "off": "a stadium"
+    }
   ],
   "washington": [
-    { "shot": "The Capitol", "match": "capitol" },
-    { "shot": "Washington Monument and the Mall", "match": "washington monument|national mall" },
-    { "shot": "Lincoln Memorial", "match": "lincoln memorial" },
-    { "shot": "Cherry blossoms at the Tidal Basin", "match": "tidal basin|cherry" },
-    { "shot": "Georgetown streets", "match": "georgetown" },
-    { "shot": "Arlington Memorial Bridge", "match": "arlington memorial" }
+    {
+      "shot": "The Capitol",
+      "match": "capitol"
+    },
+    {
+      "shot": "Washington Monument and the Mall",
+      "match": "washington monument|national mall"
+    },
+    {
+      "shot": "Lincoln Memorial",
+      "match": "lincoln memorial"
+    },
+    {
+      "shot": "Cherry blossoms at the Tidal Basin",
+      "match": "tidal basin|cherry"
+    },
+    {
+      "shot": "Georgetown streets",
+      "match": "georgetown"
+    },
+    {
+      "shot": "Arlington Memorial Bridge",
+      "match": "arlington memorial"
+    }
   ],
   "philadelphia": [
-    { "shot": "Skyline from the Schuylkill", "match": "skyline" },
-    { "shot": "Independence Hall", "match": "independence hall" },
-    { "shot": "The Liberty Bell", "match": "liberty bell" },
-    { "shot": "Boathouse Row", "match": "boathouse" },
-    { "shot": "Benjamin Franklin Bridge", "match": "franklin bridge" },
-    { "shot": "Rittenhouse Square", "match": "rittenhouse" },
-    { "shot": "The Art Museum steps", "match": "art museum" }
+    {
+      "shot": "Skyline from the Schuylkill",
+      "match": "skyline"
+    },
+    {
+      "shot": "Independence Hall",
+      "match": "independence hall"
+    },
+    {
+      "shot": "The Liberty Bell",
+      "match": "liberty bell"
+    },
+    {
+      "shot": "Boathouse Row",
+      "match": "boathouse"
+    },
+    {
+      "shot": "Benjamin Franklin Bridge",
+      "match": "franklin bridge"
+    },
+    {
+      "shot": "Rittenhouse Square",
+      "match": "rittenhouse"
+    },
+    {
+      "shot": "The Art Museum steps",
+      "match": "art museum"
+    }
   ],
   "miami": [
-    { "shot": "Skyline over Biscayne Bay", "match": "skyline|brickell|biscayne" },
-    { "shot": "South Beach and its lifeguard towers", "match": "south beach|lifeguard" },
-    { "shot": "Ocean Drive Art Deco", "match": "ocean drive|art deco" },
-    { "shot": "Freedom Tower", "match": "freedom tower" },
-    { "shot": "Bayfront Park", "match": "bayfront" },
-    { "shot": "Vizcaya", "match": "vizcaya" }
+    {
+      "shot": "Skyline over Biscayne Bay",
+      "match": "skyline|brickell|biscayne"
+    },
+    {
+      "shot": "South Beach and its lifeguard towers",
+      "match": "south beach|lifeguard"
+    },
+    {
+      "shot": "Ocean Drive Art Deco",
+      "match": "ocean drive|art deco"
+    },
+    {
+      "shot": "Freedom Tower",
+      "match": "freedom tower"
+    },
+    {
+      "shot": "Bayfront Park",
+      "match": "bayfront"
+    },
+    {
+      "shot": "Vizcaya",
+      "match": "vizcaya"
+    }
   ],
   "phoenix": [
-    { "shot": "Downtown skyline", "match": "skyline" },
-    { "shot": "Camelback Mountain", "match": "camelback" },
-    { "shot": "Saguaros at sunset", "match": "saguaro|sonoran" },
-    { "shot": "Tempe Town Lake", "match": "tempe town lake|tempe" },
-    { "shot": "Arizona State Capitol", "match": "capitol" },
-    { "shot": "Papago Park, Hole-in-the-Rock", "match": "papago|hole-in-the-rock" }
+    {
+      "shot": "Downtown skyline",
+      "match": "skyline"
+    },
+    {
+      "shot": "Camelback Mountain",
+      "match": "camelback"
+    },
+    {
+      "shot": "Saguaros at sunset",
+      "match": "saguaro|sonoran"
+    },
+    {
+      "shot": "Tempe Town Lake",
+      "match": "tempe town lake|tempe"
+    },
+    {
+      "shot": "Arizona State Capitol",
+      "match": "capitol"
+    },
+    {
+      "shot": "Papago Park, Hole-in-the-Rock",
+      "match": "papago|hole-in-the-rock"
+    }
   ],
   "boston": [
-    { "shot": "Zakim Bridge", "match": "zakim" },
-    { "shot": "Skyline across the Charles", "match": "skyline|charles" },
-    { "shot": "Acorn Street, Beacon Hill", "match": "acorn" },
-    { "shot": "Massachusetts State House", "match": "state house" },
-    { "shot": "Longfellow Bridge", "match": "longfellow" },
-    { "shot": "Faneuil Hall and Quincy Market", "match": "faneuil|quincy" },
-    { "shot": "Fenway Park", "off": "a stadium" }
+    {
+      "shot": "Zakim Bridge",
+      "match": "zakim"
+    },
+    {
+      "shot": "Skyline across the Charles",
+      "match": "skyline|charles"
+    },
+    {
+      "shot": "Acorn Street, Beacon Hill",
+      "match": "acorn"
+    },
+    {
+      "shot": "Massachusetts State House",
+      "match": "state house"
+    },
+    {
+      "shot": "Longfellow Bridge",
+      "match": "longfellow"
+    },
+    {
+      "shot": "Faneuil Hall and Quincy Market",
+      "match": "faneuil|quincy"
+    },
+    {
+      "shot": "Fenway Park",
+      "off": "a stadium"
+    }
   ],
   "inland-empire": [
-    { "shot": "Mission Inn, Riverside", "match": "mission inn" },
-    { "shot": "Mount Rubidoux and its cross", "match": "rubidoux" },
-    { "shot": "Big Bear Lake", "match": "big bear" },
-    { "shot": "Redlands", "match": "redlands" },
-    { "shot": "Palm Springs", "match": "palm springs" },
-    { "shot": "Old Town Temecula", "match": "temecula" }
+    {
+      "shot": "Mission Inn, Riverside",
+      "match": "mission inn"
+    },
+    {
+      "shot": "Mount Rubidoux and its cross",
+      "match": "rubidoux"
+    },
+    {
+      "shot": "Big Bear Lake",
+      "match": "big bear"
+    },
+    {
+      "shot": "Redlands",
+      "match": "redlands"
+    },
+    {
+      "shot": "Palm Springs",
+      "match": "palm springs"
+    },
+    {
+      "shot": "Old Town Temecula",
+      "match": "temecula"
+    }
   ],
   "san-francisco": [
-    { "shot": "Golden Gate Bridge", "match": "golden gate" },
-    { "shot": "The Painted Ladies", "match": "painted ladies" },
-    { "shot": "Cable cars on the hills", "match": "cable car" },
-    { "shot": "Bay Bridge", "match": "bay bridge" },
-    { "shot": "Coit Tower", "match": "coit" },
-    { "shot": "Skyline from the bay", "match": "skyline" },
-    { "shot": "Transamerica Pyramid", "off": "a registered mark" }
+    {
+      "shot": "Golden Gate Bridge",
+      "match": "golden gate"
+    },
+    {
+      "shot": "The Painted Ladies",
+      "match": "painted ladies"
+    },
+    {
+      "shot": "Cable cars on the hills",
+      "match": "cable car"
+    },
+    {
+      "shot": "Bay Bridge",
+      "match": "bay bridge"
+    },
+    {
+      "shot": "Coit Tower",
+      "match": "coit"
+    },
+    {
+      "shot": "Skyline from the bay",
+      "match": "skyline"
+    },
+    {
+      "shot": "Transamerica Pyramid",
+      "off": "a registered mark"
+    }
   ],
   "detroit": [
-    { "shot": "Skyline from the river", "match": "skyline|riverwalk" },
-    { "shot": "Renaissance Center", "match": "renaissance" },
-    { "shot": "Ambassador Bridge", "match": "ambassador" },
-    { "shot": "Belle Isle", "match": "belle isle" },
-    { "shot": "Campus Martius", "match": "campus martius" }
+    {
+      "shot": "Skyline from the river",
+      "match": "skyline|riverwalk"
+    },
+    {
+      "shot": "Renaissance Center",
+      "match": "renaissance"
+    },
+    {
+      "shot": "Ambassador Bridge",
+      "match": "ambassador"
+    },
+    {
+      "shot": "Belle Isle",
+      "match": "belle isle"
+    },
+    {
+      "shot": "Campus Martius",
+      "match": "campus martius"
+    }
   ],
   "seattle": [
-    { "shot": "Skyline with Mount Rainier", "match": "skyline|rainier" },
-    { "shot": "Mount Rainier", "match": "rainier" },
-    { "shot": "Pike Place Market (no signs in frame)", "match": "pike place" },
-    { "shot": "Seattle waterfront and ferries", "match": "waterfront|ferr" },
-    { "shot": "Gas Works Park", "match": "gas works" },
-    { "shot": "Space Needle", "off": "a registered mark" }
+    {
+      "shot": "Skyline with Mount Rainier",
+      "match": "skyline|rainier"
+    },
+    {
+      "shot": "Mount Rainier",
+      "match": "rainier"
+    },
+    {
+      "shot": "Pike Place Market (no signs in frame)",
+      "match": "pike place"
+    },
+    {
+      "shot": "Seattle waterfront and ferries",
+      "match": "waterfront|ferr"
+    },
+    {
+      "shot": "Gas Works Park",
+      "match": "gas works"
+    },
+    {
+      "shot": "Space Needle",
+      "off": "a registered mark"
+    }
   ],
   "tampa": [
-    { "shot": "Skyline from the river", "match": "skyline|riverwalk" },
-    { "shot": "Sunshine Skyway Bridge", "match": "sunshine skyway" },
-    { "shot": "Ybor City", "match": "ybor" },
-    { "shot": "St. Petersburg pier", "match": "st. petersburg|st petersburg" },
-    { "shot": "Bayshore Boulevard", "match": "bayshore" },
-    { "shot": "Clearwater Beach", "match": "clearwater" }
+    {
+      "shot": "Skyline from the river",
+      "match": "skyline|riverwalk"
+    },
+    {
+      "shot": "Sunshine Skyway Bridge",
+      "match": "sunshine skyway"
+    },
+    {
+      "shot": "Ybor City",
+      "match": "ybor"
+    },
+    {
+      "shot": "St. Petersburg pier",
+      "match": "st. petersburg|st petersburg"
+    },
+    {
+      "shot": "Bayshore Boulevard",
+      "match": "bayshore"
+    },
+    {
+      "shot": "Clearwater Beach",
+      "match": "clearwater"
+    }
   ],
   "san-diego": [
-    { "shot": "Skyline from the harbor", "match": "skyline" },
-    { "shot": "Coronado Bridge", "match": "coronado" },
-    { "shot": "La Jolla Cove", "match": "la jolla" },
-    { "shot": "Balboa Park", "match": "balboa park" },
-    { "shot": "Mission Beach", "match": "mission beach" },
-    { "shot": "Hotel del Coronado", "match": "hotel del" }
+    {
+      "shot": "Skyline from the harbor",
+      "match": "skyline"
+    },
+    {
+      "shot": "Coronado Bridge",
+      "match": "coronado"
+    },
+    {
+      "shot": "La Jolla Cove",
+      "match": "la jolla"
+    },
+    {
+      "shot": "Balboa Park",
+      "match": "balboa park"
+    },
+    {
+      "shot": "Mission Beach",
+      "match": "mission beach"
+    },
+    {
+      "shot": "Hotel del Coronado",
+      "match": "hotel del"
+    }
   ],
   "denver": [
-    { "shot": "Skyline with the Rockies", "match": "skyline" },
-    { "shot": "Union Station", "match": "union station" },
-    { "shot": "Colorado State Capitol", "match": "capitol" },
-    { "shot": "Red Rocks", "match": "red rocks" },
-    { "shot": "Larimer Square", "match": "larimer" },
-    { "shot": "Coors Field", "off": "a stadium" }
+    {
+      "shot": "Skyline with the Rockies",
+      "match": "skyline"
+    },
+    {
+      "shot": "Union Station",
+      "match": "union station"
+    },
+    {
+      "shot": "Colorado State Capitol",
+      "match": "capitol"
+    },
+    {
+      "shot": "Red Rocks",
+      "match": "red rocks"
+    },
+    {
+      "shot": "Larimer Square",
+      "match": "larimer"
+    },
+    {
+      "shot": "Coors Field",
+      "off": "a stadium"
+    }
   ],
   "orlando": [
-    { "shot": "Lake Eola with its fountain and the skyline", "match": "lake eola" },
-    { "shot": "Downtown skyline", "match": "skyline|high rises|downtown" },
-    { "shot": "Winter Park", "match": "winter park" },
-    { "shot": "Cocoa Beach Pier", "match": "cocoa beach" },
-    { "shot": "Wekiwa or Blue Spring", "match": "wekiwa|blue spring" },
-    { "shot": "Disney World, Universal", "off": "a theme park" }
+    {
+      "shot": "Lake Eola with its fountain and the skyline",
+      "match": "lake eola"
+    },
+    {
+      "shot": "Downtown skyline",
+      "match": "skyline|high rises|downtown"
+    },
+    {
+      "shot": "Winter Park",
+      "match": "winter park"
+    },
+    {
+      "shot": "Cocoa Beach Pier",
+      "match": "cocoa beach"
+    },
+    {
+      "shot": "Wekiwa or Blue Spring",
+      "match": "wekiwa|blue spring"
+    },
+    {
+      "shot": "Disney World, Universal",
+      "off": "a theme park"
+    }
   ],
   "minneapolis": [
-    { "shot": "Stone Arch Bridge with the skyline", "match": "stone arch" },
-    { "shot": "Skyline over a lake", "match": "lake of the isles|bde maka ska|lake" },
-    { "shot": "Saint Paul skyline", "match": "saint paul" },
-    { "shot": "Cathedral of Saint Paul", "match": "cathedral" },
-    { "shot": "Minnehaha Falls", "match": "minnehaha" },
-    { "shot": "Spoonbridge and Cherry", "off": "a sculpture under copyright" }
+    {
+      "shot": "Stone Arch Bridge with the skyline",
+      "match": "stone arch"
+    },
+    {
+      "shot": "Skyline over a lake",
+      "match": "lake of the isles|bde maka ska|lake"
+    },
+    {
+      "shot": "Saint Paul skyline",
+      "match": "saint paul"
+    },
+    {
+      "shot": "Cathedral of Saint Paul",
+      "match": "cathedral"
+    },
+    {
+      "shot": "Minnehaha Falls",
+      "match": "minnehaha"
+    },
+    {
+      "shot": "Spoonbridge and Cherry",
+      "off": "a sculpture under copyright"
+    }
+  ],
+  "seal-beach": [
+    {
+      "shot": "Seal Beach Pier",
+      "match": "seal beach pier"
+    },
+    {
+      "shot": "Main Street, Seal Beach",
+      "match": "main street.*seal beach|seal beach.*main street"
+    }
+  ],
+  "san-pedro": [
+    {
+      "shot": "Point Fermin Lighthouse",
+      "match": "point fermin"
+    },
+    {
+      "shot": "Vincent Thomas Bridge",
+      "match": "vincent thomas"
+    },
+    {
+      "shot": "Korean Bell of Friendship",
+      "match": "korean bell"
+    },
+    {
+      "shot": "Cabrillo Beach",
+      "match": "cabrillo beach"
+    }
+  ],
+  "palos-verdes": [
+    {
+      "shot": "Point Vicente Lighthouse",
+      "match": "point vicente"
+    },
+    {
+      "shot": "Wayfarers Chapel",
+      "match": "wayfarers"
+    },
+    {
+      "shot": "Palos Verdes coast",
+      "match": "palos verdes"
+    }
+  ],
+  "redondo-beach": [
+    {
+      "shot": "Redondo Beach Pier",
+      "match": "redondo beach pier|redondo pier"
+    },
+    {
+      "shot": "King Harbor",
+      "match": "king harbor"
+    }
+  ],
+  "hermosa-beach": [
+    {
+      "shot": "Hermosa Beach Pier",
+      "match": "hermosa beach pier|hermosa pier"
+    }
+  ],
+  "manhattan-beach": [
+    {
+      "shot": "Manhattan Beach Pier",
+      "match": "manhattan beach pier|roundhouse"
+    }
+  ],
+  "avalon": [
+    {
+      "shot": "Avalon harbor, Catalina Island",
+      "match": "avalon"
+    }
+  ],
+  "whittier": [
+    {
+      "shot": "Uptown Whittier",
+      "match": "whittier"
+    }
+  ],
+  "laguna-beach": [
+    {
+      "shot": "Main Beach lifeguard tower",
+      "match": "laguna beach.*(main beach|lifeguard)|main beach.*laguna"
+    },
+    {
+      "shot": "Heisler Park",
+      "match": "heisler"
+    },
+    {
+      "shot": "Laguna Beach coves",
+      "match": "laguna beach"
+    }
+  ],
+  "dana-point": [
+    {
+      "shot": "Dana Point Harbor",
+      "match": "dana point harbor"
+    },
+    {
+      "shot": "Doheny State Beach",
+      "match": "doheny"
+    }
+  ],
+  "san-clemente": [
+    {
+      "shot": "San Clemente Pier",
+      "match": "san clemente pier"
+    },
+    {
+      "shot": "San Clemente beach",
+      "match": "san clemente"
+    }
+  ],
+  "orange": [
+    {
+      "shot": "Old Towne Orange plaza",
+      "match": "old towne orange|orange plaza|plaza square.*orange"
+    }
+  ],
+  "santa-ana": [
+    {
+      "shot": "Old Orange County Courthouse",
+      "match": "old orange county courthouse|orange county courthouse"
+    }
+  ],
+  "fullerton": [
+    {
+      "shot": "Fullerton train depot",
+      "match": "fullerton.*(depot|station)"
+    },
+    {
+      "shot": "Downtown Fullerton",
+      "match": "fullerton"
+    }
+  ],
+  "costa-mesa": [
+    {
+      "shot": "Costa Mesa",
+      "match": "costa mesa"
+    }
+  ],
+  "huntington-beach": [
+    {
+      "shot": "Main Street, Huntington Beach",
+      "match": "main street.*huntington|huntington.*main street"
+    },
+    {
+      "shot": "Bolsa Chica wetlands",
+      "match": "bolsa chica"
+    }
+  ],
+  "newport-beach": [
+    {
+      "shot": "Balboa Pier",
+      "match": "balboa pier"
+    },
+    {
+      "shot": "Balboa Island",
+      "match": "balboa island"
+    },
+    {
+      "shot": "Balboa Fun Zone",
+      "match": "fun zone"
+    }
   ]
 }
