@@ -1,0 +1,29 @@
+--- a/motion/audio.js
++++ b/motion/audio.js
+@@ -266,7 +266,7 @@
+       boom(hit, .4); break;
+     }
+     // a trailer's braam (2026-11-19, DESIGN-LAW 174): a swell into a low brass blast over the low hit
+-    case "braam": S.swell(hit - 1.1, hit, .16); S.braam(hit, .5, 36 + A.keyPc); boom(hit, .7); break;
++    case "braam": S.swell(hit - 1.1, hit, .16); S.braam(hit, .5, 36 + (recording ? A.keyPc : ((A.keyPc + (A.tune || KITS[kit] ? A.chordAt : chordAt)(hit + .01)[0]) % 12 + 12) % 12)); boom(hit, .7); break;
+     default: S.swish(tl.text - .45, .5, true, -.3, .11); boom(hit, .9);
+   }
+   if (ad.lines.length > 1) S.thump(tl.lines[1] + .3, .12, 0);
+@@ -277,7 +277,7 @@
+   // DESIGN-LAW 174): on the number, or on the end card (st.sting). Each lands on a soft low hit,
+   // so the music steps back under it; nothing in them is pitched above about 1.2 kHz.
+   const chime = (kind, t) => {
+-    const root = 60 + A.keyPc, third = minor ? 3 : 4;
++    const cc = recording ? [0, minor ? "m" : "M"] : (A.tune || KITS[kit] ? A.chordAt : chordAt)(t + .01), root = 60 + ((A.keyPc + cc[0]) % 12 + 12) % 12, third = (QUAL[cc[1]] || QUAL.M)[1];
+     switch (kind) {
+       case "chime_piano": [root - 12, root - 5, root + 2, root + third].forEach((m, i) => S.note(t + i * .012, "piano", m, 1.6, .3)); boom(t, .18); break;
+       case "chime_logo": [[7, .5, .38, -.1], [14, .5, .36, .15], [12, 1.3, .42, 0]].forEach(([iv, d, g, pan], i) => S.note(t + i * .16, "epiano", root + iv, d, g, pan)); boom(t + .32, .16); break;
+@@ -294,7 +294,7 @@
+       S.thump(tl.number + k * step + .02, .3, 0); break; }        // it ended on a cork pop until 2026-11-19
+     case "register": S.register(tl.number + .05, .32, bell1); break;
+     case "chime": S.bell(tl.number + .05, bell1, .15); S.bell(tl.number + .15, bell2, .13); break;
+-    case "whoosh_ding": S.swish(tl.number - .25, .35, true, .3, .09); S.bell(tl.number + .12, bell2, .15); break;
++    case "whoosh_ding": S.swish(tl.number - .25, .35, true, .3, .09); S.bell(tl.number + .12, recording ? bell2 : hz(((A.keyPc + (A.tune || KITS[kit] ? A.chordAt : chordAt)(tl.number + .12)[0] + 7) % 12 + 12) % 12 + 72), .15); break;
+     // a trailer's (2026-11-19, DESIGN-LAW 174): a clock's three dry ticks into the number, then a
+     // low hit on it; or a whoosh rising into the low hit. The music steps back under the hit,
+     // which sits under the headline's (measured: the headline's -8 to -9 dB, these -15).

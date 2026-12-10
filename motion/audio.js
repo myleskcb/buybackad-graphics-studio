@@ -139,9 +139,45 @@ async function mixBed(ad, voDur, rec) {
   return ctx.startRendering();
 }
 
+/** The look's sound options as the mix plays them: a retired one as its stand-in (SOUND_ALIASES). */
+const soundStyle = st => ({ ...st, melody: alias("melody", st.melody), lead: alias("lead", st.lead), accent: alias("accent", st.accent) });
+
+/** The key and the chords, drawn from the seed's sound stream r (its first draws, so compose and bedChord agree).
+ *  Layers in one key (owner, 2026-11-19, DESIGN-LAW 174): over a real recording or the user's own track, the key it
+ *  is heard in (recordingKey), so every hit, chime and bell agrees with it; else one drawn from the seed (drawn either
+ *  way, so the seed's other draws never move). A tune (music.js) brings its chords and the bed follows them; a groove
+ *  of its own draws its own progression; both in this key, so the tune, the groove, the bells and the number agree.
+ *  chordAt: the scored kits' chords (or the tune's); heardAt: the chord the music made here is on at a time. */
+function bedHarmony(st, kit, hit, r, recording) {
+  const drawn = r.pick([57, 58, 60, 62, 55, 53]);          // A, Bb, C, D, G, F
+  const heard = recording ? recordingKey(recording) : null;
+  const tonic = heard ? 53 + ((heard.pc - 53) % 12 + 12) % 12 : drawn;
+  // (the first draw keeps its place on the seed's stream; the loop itself comes from a stream of
+  // its own, over the loops added since: 2026-12-08, docs/MUSIC-THEORY.md)
+  const old = PROGS[kit] ? r.pick(PROGS[kit].slice(0, FIRST_PROGS[kit])) : PROGS.uplift[0];
+  const prog = PROGS[kit] ? rng(st.seed * 977 + 17).pick(PROGS[kit]) : old;
+  const bpm = st.bpm || 112, b = 60 / bpm, bar = 4 * b;
+  const start = hit - Math.ceil(hit / bar) * bar;            // a bar line lands exactly on the headline hit
+  const A = arrange(st, start, hit, tonic % 12);
+  // the bar that starts on the headline hit plays the progression's home chord, the intro bar before it the chord
+  // that leads there: the drop lands home (DESIGN-LAW 196; it was the progression's second chord, two ads in three)
+  const home = Math.max(0, prog.findIndex(c => c[0] === 0));
+  const chordAt = A.tune ? A.chordAt : t => prog[(((Math.floor((t - hit) / bar + 1e-6) + home) % prog.length) + prog.length) % prog.length];
+  const minor = heard ? heard.minor : A.tune || KITS[kit] ? A.minor : !MAJOR_KITS.has(kit);
+  return { heard, tonic, prog, b, bar, start, A, chordAt, minor, heardAt: A.tune || KITS[kit] ? A.chordAt : chordAt };
+}
+
+/** The chord the music made here is on at time t, as [semitones over the key's tonic, quality]; null where no music
+ *  is made here (none, or a real recording, whose chords are not known). For scripts/motion_music_check.mjs part 9. */
+export function bedChord(ad, t) {
+  const st = soundStyle(ad.st), kit = alias("sound_kit", st.sound_kit || "uplift");
+  if (!hasMusic(kit) || (alias("track", st.track) || "none") !== "none") return null;
+  return bedHarmony(st, kit, ad.tl.hit, rng(st.seed * 17 + 3), null).heardAt(t);
+}
+
 /** The bed's graph, built in ctx. rec: the recordings it may play (recordingsFor). */
 function compose(ad, ctx, voDur, rec) {
-  const st = { ...ad.st, melody: alias("melody", ad.st.melody), lead: alias("lead", ad.st.lead), accent: alias("accent", ad.st.accent) }, tl = ad.tl, T = st.duration;
+  const st = soundStyle(ad.st), tl = ad.tl, T = st.duration;
   const kit = alias("sound_kit", st.sound_kit || "uplift"), hitKind = alias("hit", st.hit), numKind = alias("number_sfx", st.number_sfx);
   const r = rng(st.seed * 17 + 3);
   const noise = noiseBuffer(ctx, 2, st.seed);
@@ -185,25 +221,8 @@ function compose(ad, ctx, voDur, rec) {
   tone.output.connect(master);
   const musicLevel = (st.music_volume ?? .5) * 1.3, music = bus(musicLevel, true, tone.input);
 
-  // ---- the key and the chords, drawn from the seed
-  // Layers in one key (owner, 2026-11-19, DESIGN-LAW 174): over a real recording or the user's own
-  // track, the key it is heard in (recordingKey), so every hit, chime and bell agrees with it;
-  // else one drawn from the seed (drawn either way, so the seed's other draws never move).
-  const drawn = r.pick([57, 58, 60, 62, 55, 53]);          // A, Bb, C, D, G, F
-  const heard = recording ? recordingKey(recording) : null;
-  const tonic = heard ? 53 + ((heard.pc - 53) % 12 + 12) % 12 : drawn;
-  // (the first draw keeps its place on the seed's stream; the loop itself comes from a stream of
-  // its own, over the loops added since)
-  const old = PROGS[kit] ? r.pick(PROGS[kit].slice(0, FIRST_PROGS[kit])) : PROGS.uplift[0];
-  const prog = PROGS[kit] ? rng(st.seed * 977 + 17).pick(PROGS[kit]) : old;
-  const bpm = st.bpm || 112, b = 60 / bpm, bar = 4 * b;
-  const start = hit - Math.ceil(hit / bar) * bar;            // a bar line lands exactly on the headline hit
-  // A tune (music.js) brings its chords and the bed follows them; a groove of its own
-  // draws its own progression. Both in this key, so the tune, the groove, the bells and
-  // the number all agree.
-  const A = arrange(st, start, hit, tonic % 12);
-  const chordAt = A.tune ? A.chordAt : t => prog[((Math.floor((t - start) / bar + 1e-6) % prog.length) + prog.length) % prog.length];
-  const minor = heard ? heard.minor : A.tune || KITS[kit] ? A.minor : !MAJOR_KITS.has(kit);
+  // ---- the key and the chords, drawn from the seed (bedHarmony)
+  const { tonic, b, bar, start, A, chordAt, minor } = bedHarmony(st, kit, hit, r, recording);
   const bell1 = hz(tonic % 12 + 72), bell2 = hz(tonic % 12 + 79);   // tonic and fifth, C5 to B5
 
   const S = synth(ctx, noise, r, sfx, rec), M = synth(ctx, noise, r, music, rec);
@@ -229,7 +248,7 @@ function compose(ad, ctx, voDur, rec) {
       boom(0, .8); S.swish(.32, .3, false, 0, .12); if (ad.hookEnd > .6) S.swish(ad.hookEnd - .4, .45, true, 0, .1); break;
     case "word_beat": {
       boom(0, .7);
-      const c0 = A.tune ? A.tune.chords[0] : KITS[kit] ? A.chordAt(0) : prog[0], tones = voicing(tonic + c0[0], c0[1], 67);
+      const c0 = A.tune ? A.tune.chords[0] : KITS[kit] ? A.chordAt(0) : chordAt(0), tones = voicing(tonic + c0[0], c0[1], 67);
       (ad.hookLines || []).forEach((_, i) => { if (!i) return; const tt = i * (ad.hookBeat || .2); S.thump(tt, .12, 0); S.keys(tt, hz(tones[i % tones.length]), .35, .06, .7); });
       if (ad.hookEnd > .6) S.swish(ad.hookEnd - .35, .4, true, 0, .1); break;
     }
@@ -370,12 +389,31 @@ function compose(ad, ctx, voDur, rec) {
     if (rec.probe) recorded = true;                  // composed to learn the samples: a recording needs none
     else try { playRecording(ctx, recording, music.in, hit, T); recorded = true; } catch (e) { console.warn("Recording skipped:", e); }
   }
+  // A button ending (DESIGN-LAW 196): on the end card, which falls on a beat (engine.js _timeline), the music made here
+  // stops on its home chord, as a commercial signs off. The groove, the chords and the tune end there and the room rings
+  // on; a cymbal draws into it; a low hit, the bass's root and the home chord ring out under the end chime (st.sting),
+  // on a bus of their own. It ran through the end card on whatever chord it had reached (the home chord in 6% of ads)
+  // and was faded out mid-bar. A recording plays on: it cannot be stopped on a beat of its own.
+  const endAt = withMusic && !recorded && ad.tOutro != null && ad.tOutro > hit + bar ? ad.tOutro : null;
+  const button = t => {
+    const fin = bus(musicLevel, true, tone.input), F = synth(ctx, noise, r, fin, rec);
+    const q = minor ? "m" : "M", big = ["trailer", "epic", "cinematic"].includes(kit);
+    S.reverseCymbal(t - b, t, .07); boom(t, big ? .7 : .5);
+    F.bass(t, hz(voicing(tonic, "M", 36)[0]), 1.3, .26);
+    if (big) { S.braam(t, .3, 36 + A.keyPc); voicing(tonic, q, 55).forEach(m => F.note(t, "strings", m, 1.2, .3)); }
+    else {
+      const inst = KITS[kit] && !SYNTHS[A.keysInst] ? A.keysInst : "piano";   // the groove's own keys where they are played, not made here
+      voicing(tonic, q, 57).forEach((m, i) => F.note(t + i * .01, inst, m, 1.3, .32)); F.hit(t, "crash", .22);
+    }
+  };
   if (withMusic && !recorded) try {
-    if (KITS[kit]) groove(M, kit, A, start, T);
-    else score(M, kit, chordAt, tonic, start, T, b, hit, A.tune ? .5 : 1);
-    playTune(M, A, st, T);
+    const until = endAt != null ? endAt - .002 : T;    // nothing struck on the end card itself but the button
+    if (KITS[kit]) groove(M, kit, A, start, until);
+    else score(M, kit, chordAt, tonic, start, until, b, hit, A.tune ? .5 : 1);
+    playTune(M, A, st, until);
     // a Christmas ad: sleigh bells on the off-beats, from the hit on
-    if (st.season === "christmas") for (let t = hit + b / 2; t < T - .3; t += b) M.hit(t, "sleigh", .28, .3);
+    if (st.season === "christmas") for (let t = hit + b / 2; t < Math.min(until, T - .3); t += b) M.hit(t, "sleigh", .28, .3);
+    if (endAt != null) button(endAt);
   } catch (e) { console.warn("Music skipped:", e); }
   // the bed steps back under every hit and comes back over a quarter second
   if (music.duck) for (const t of [...new Set(booms)].sort((x, y) => x - y)) {
@@ -384,6 +422,12 @@ function compose(ad, ctx, voDur, rec) {
   }
   // under a voiceover the music steps back, and then the whole bed
   if (voDur) duckUnder(VO_START, VO_START + voDur, [music.in.gain, musicLevel, MUSIC_UNDER], [music.verb.gain, 1, MUSIC_UNDER], [bedOut.gain, 1, BED_UNDER]);
+  // the bed stops on the end card, over 30 ms from whatever level it is at (notes struck before it would ring on into
+  // the button); a voice can run past the end card, so its return from the ducking is cancelled, not left to reopen it
+  if (endAt != null) for (const p of [music.in.gain, music.verb.gain]) {
+    if (p.cancelAndHoldAtTime) p.cancelAndHoldAtTime(endAt - .02); else p.cancelScheduledValues(endAt - .02);
+    p.setTargetAtTime(0, endAt - .02, .01);
+  }
   // in over 10 ms (no click), out over the last 0.7 s
   master.gain.setValueAtTime(0, 0); master.gain.linearRampToValueAtTime(1, .01);
   master.gain.setValueAtTime(1, Math.max(.02, T - .7)); master.gain.linearRampToValueAtTime(0, T);
@@ -1044,6 +1088,9 @@ function score(M, kit, chordAt, tonic, start, total, b, hit, under = 1) {
   const bar = 4 * b, nBars = Math.ceil((total - start) / bar);
   const post = t => t >= hit - 1e-3, same = (x, y) => x[0] === y[0] && x[1] === y[1];
   const padLevel = { cinematic: .05, minimal: .03, lofi: .025 }[kit] ?? .035;
+  // a chord or a bass held from the bar line stops where a tune changes chord inside the bar, and strikes again on
+  // the new chord (turn), so it never sounds against the chord the tune and the pad have moved to (DESIGN-LAW 196)
+  const hold = (t, d) => { const c = chordAt(t + 1e-4); for (let x = b / 4; x < d - 1e-6; x += b / 4) if (!same(chordAt(t + x + 1e-4), c)) return x; return d; };
   for (let k = 0; k < nBars; k++) {
     const t0 = start + k * bar;
     // a pad for each chord in the bar: one, unless a tune changes chord inside it
@@ -1057,6 +1104,7 @@ function score(M, kit, chordAt, tonic, start, total, b, hit, under = 1) {
       if (t > total) break;
       const [deg, q, over] = chordAt(t + 1e-4), root = tonic + deg;   // over: an inversion's bass note
       const keys = voicing(root, q, 60), bassF = hz(voicing(tonic + (over ?? deg), "M", 36)[0]);
+      const turn = i > 0 && !same(chordAt(t + 1e-4), chordAt(t - b + 1e-4)), held = d => hold(t, d - i * b);
       switch (kit) {
         case "uplift":
           if (post(t)) {
@@ -1075,7 +1123,7 @@ function score(M, kit, chordAt, tonic, start, total, b, hit, under = 1) {
           } else M.hat(t + b / 2, .03, false, .15);
           break;
         case "hiphop":
-          if (i === 0) keys.forEach(m => M.keys(t, hz(m), bar * .9, .03 * under, .5));
+          if (i === 0 || turn) keys.forEach(m => M.keys(t, hz(m), held(bar * .9), .03 * under, .5));
           if (post(t)) {
             if (i === 0) { M.kick(t, .6); M.bass(t, bassF, b * 2.3, .28); }
             if (i === 2) { M.clap(t, .2); M.kick(t + b * .5, .45); M.bass(t + b * .5, bassF, b * 1.3, .24); }
@@ -1094,11 +1142,11 @@ function score(M, kit, chordAt, tonic, start, total, b, hit, under = 1) {
         }
         case "minimal":
           [0, 1].forEach(e => M.keys(t + e * b / 2, hz(keys[e ? 2 : 0]), b * .4, (post(t) ? .05 : .035) * under, .3));
-          if (i === 0) M.bass(t, bassF, bar * .95, .22);
+          if (i === 0 || turn) M.bass(t, bassF, held(bar * .95), .22);
           if (post(t)) { if (i === 0) M.kick(t, .45); if (i % 2) M.rim(t, .12); }
           break;
         case "cinematic":
-          if (i === 0) { M.keys(t, hz(keys[0] - 12), bar, .06 * under, .3); M.bass(t, bassF, bar * .95, .2); }
+          if (i === 0 || turn) { M.keys(t, hz(keys[0] - 12), held(bar), .06 * under, .3); M.bass(t, bassF, held(bar * .95), .2); }
           if (i === 2) M.keys(t, hz(keys[keys.length - 1] - 12), b * 2, .045 * under, .3);
           if (post(t)) { if (i === 0 || i === 2) { M.tom(t, .4); M.tom(t + b * .35, .22); } M.shaker(t + b / 2, .025); }
           else if (i === 0) M.tom(t, .2);

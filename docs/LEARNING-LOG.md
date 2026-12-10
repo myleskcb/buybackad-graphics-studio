@@ -7189,3 +7189,56 @@ Found:
     layouts' pools makes the recipes stale: rebuild the recipes before drawing the stills, not after.
 
 RESUME HERE: OPEN-ITEMS §CT 1 (the saved ads on old grounds, with the owner signed in) and §CT 2 (go-live).
+
+
+## 2026-12-09: a video's number in pieces (DESIGN-LAW 195; OPEN-ITEMS CX; claude/nifty-pasteur-9wijno)
+
+Asked, from iPhones LA's repository, over a screenshot of a paused video ad: "higher FPS?", "frames look
+pixelated", "and dont render good", "if you cut between looks like this".
+
+Found:
+  - It was neither the frame rate nor the encoder. Drawing the same ad frame by frame in a browser gave the
+    screenshot exactly: the `slot` number entrance cut the finished plate into twelve strips. Reproduce the frame
+    before believing the question's own diagnosis.
+  - A piece that is cut for an entrance has to be cut where its content allows (between two figures), and the
+    part that does not move has to be a layer of its own. Cutting the finished sprite cannot give either.
+  - "The last moving frame equals the landed one" is a cheap, exact check, and it found three faults no eye
+    would: a figure .00001 px from home drawn a row away, a layer on a part of a pixel, a bracket's foot cut.
+    Canvas draws an image's edge on whole pixels: 13.49999 and 13.5 are a row apart.
+  - Canvas "lighter" at 1/n adds up n moments of a clear layer exactly; drawing each over the last does not.
+  - The engine stamp moves with any edit to motion/*.js. Redrawn here, the 665 stills and the 366 renders came
+    out the same files, so only their indexes changed: a same-browser redraw is how to prove "nothing moved".
+  - A typed number's picture at rest differed from the others' by its old clip's edge; kept, so no still moved.
+
+RESUME HERE: OPEN-ITEMS §CX 1 (merge the branch into `main`) and §CX 2 (the saved videos, with the owner).
+
+
+## 2026-12-09: smoother video, measured (DESIGN-LAW 197; OPEN-ITEMS DA; claude/nifty-pasteur-9wijno)
+
+Asked, after the number fix: "clean up test and audit all future videos so we can make it cleaner smoother
+animation", "and less jittery frames".
+
+Found:
+  - Measure the frames, not the timeline. A metric needs a known-bad and a known-good case before it is believed:
+    the first two forms of the jitter measure flagged a highlight sweeping across the headline and well-blurred
+    fast motion; the third flagged a smooth ticker scroll (small text moving half its stroke spacing a frame
+    comes back pixel by pixel) and a headline settling after its overshoot. Softening to a stroke's size and
+    "3 of 5 frames, 4 in one place" fixed both without blinding it: keep a control that must fail in the check.
+  - 96% of seeded ads were choppy because every frame was one moment. A shutter in the export fixed nearly all
+    of it at once; per-animation fixes would have been dozens. A fixed number of moments left copies on the
+    fastest moves (an outBack slide starts at its top speed); comparing moments at 96 px and drawing the frame
+    again with as many as it needs fixed that.
+  - Each moment is a whole frame drawn, so cost is the number of moments: six on every frame made a 6 s export
+    ten times slower (6.8 s to 70 s); two where it barely moves, starting from the last frame's count, reading
+    back only the first and last pair, and drawing what blurs itself (the phones) once a frame brought it to
+    31 to 42 s. The probe could not tell a self-blurred phone from a sharp headline and spent 48 moments on
+    phones flying in until they were drawn once across the whole shutter.
+  - The encoder was not the pixelation (SSIM .95, text clean); it smooths film grain on flat grounds.
+  - Penner's bounce and elastic and a 14 Hz shake are timed for a screen, not for 30 frames: their last wiggles
+    fall between frames. Anything that turns round faster than every four frames reads as jitter in a video.
+  - Laying each moment over the mean so far at 1/(k+1) keeps a still pixel exactly what it was; adding at 1/n
+    would have rounded every still part of every frame.
+  - Find a fault by switching options off one at a time: the last jittery look was not its glitch, transition,
+    text effect, hook, entrance or idle, but a neon sign's flicker in decor.js.
+
+RESUME HERE: OPEN-ITEMS §CX 2 (the saved videos, with the owner) and §DA 2 (the export's time on the owner's Mac).
