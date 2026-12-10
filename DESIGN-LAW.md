@@ -8234,3 +8234,12 @@ spiral's flat disc at its middle; and doc lines that said more than the code. Co
 modules, about 28 KB with brotli (some 6% of the engine), loaded with the engine before any look is approved.
 Read by eye as well: the pearl iridescent ad's thin chrome lettering passed the pre-flight and washed out
 on the foil, so the look wears the iridescent lettering in a heavier face.
+- **Towns round Long Beach and in Orange County** (2026-12-10; the owner: "any other locations surrounding that we
+  can integrate well?", "OC cities surrounding or other cities near long beach?"). Shot lists for eighteen towns
+  (`spec/shot-lists.json`), searched on Commons (`fetch_shots.mjs`), read with the owner: three more towns of
+  their own, in natural colour as main's are: Laguna Beach (Heisler Park), Dana Point (the Pilgrim in its
+  harbour), San Clemente (the pier). Out by the owner's word: the Wayfarers Chapel, any sign, and anything that
+  is only an obvious background ("like water?": Avalon's harbour half open water). Out as drawn: the Korean
+  Bell (a mirrored copy: upside down in the ad's crop), and Avalon's busy harbour (too dark). No free
+  photograph at all of Seal Beach, Redondo, Hermosa, Huntington's Main Street, Old Towne Orange or Santa Ana's
+  courthouse: those wait on the owner's word on credited photographs (OPEN-ITEMS CW.2's credit line).

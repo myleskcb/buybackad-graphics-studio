@@ -2754,5 +2754,44 @@
   "page": "https://commons.wikimedia.org/wiki/File:The_Botanical_Building_located_in_Balboa_Park,_San_Diego,_California_LCCN2013634774.tif",
   "width": 7360,
   "height": 4912
+ },
+ {
+  "file": "geo-laguna-beach-1.jpg",
+  "cat": "geo-laguna-beach",
+  "query": "Heisler Park",
+  "title": "File:Laguna Beach.jpg",
+  "artist": "User:Infratec",
+  "license": "Public domain",
+  "usage": "Public domain",
+  "credit": "",
+  "page": "https://commons.wikimedia.org/wiki/File:Laguna_Beach.jpg",
+  "width": 2048,
+  "height": 1536
+ },
+ {
+  "file": "geo-dana-point-2.jpg",
+  "cat": "geo-dana-point",
+  "query": "Dana Point Harbor",
+  "title": "File:Brig Pilgrim Dana Point Harbor 20081028.jpg",
+  "artist": "Donny Mac",
+  "license": "Public domain",
+  "usage": "Public domain",
+  "credit": "",
+  "page": "https://commons.wikimedia.org/wiki/File:Brig_Pilgrim_Dana_Point_Harbor_20081028.jpg",
+  "width": 1932,
+  "height": 2576
+ },
+ {
+  "file": "geo-san-clemente-1.jpg",
+  "cat": "geo-san-clemente",
+  "query": "San Clemente Pier",
+  "title": "File:San Clemente Pier in San Clemente, California.jpg",
+  "artist": "PatrykTBrown",
+  "license": "CC0",
+  "usage": "CC0",
+  "credit": "",
+  "page": "https://commons.wikimedia.org/wiki/File:San_Clemente_Pier_in_San_Clemente,_California.jpg",
+  "width": 4000,
+  "height": 3000
  }
 ]

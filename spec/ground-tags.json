@@ -2310,6 +2310,21 @@
   "assets/bg-free/geo-san-diego-11.jpg": {
    "shows": "scene",
    "where": "san-diego"
+  },
+  "assets/bg-free/geo-laguna-beach-1.jpg": {
+   "shows": "scene",
+   "where": "los-angeles",
+   "town": "laguna-beach"
+  },
+  "assets/bg-free/geo-dana-point-2.jpg": {
+   "shows": "scene",
+   "where": "los-angeles",
+   "town": "dana-point"
+  },
+  "assets/bg-free/geo-san-clemente-1.jpg": {
+   "shows": "scene",
+   "where": "los-angeles",
+   "town": "san-clemente"
   }
  }
 }
