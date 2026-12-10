@@ -3837,6 +3837,15 @@
       "hue": null,
       "C": 0,
       "share": 0.02
+    },
+    "assets/bg-free/geo-san-pedro-3.jpg": {
+      "w": 1920,
+      "h": 1448,
+      "L": 0.237,
+      "dark": 0.106,
+      "hue": null,
+      "C": 0,
+      "share": 0.1
     }
   },
   "gradients": [
@@ -4154,6 +4163,9 @@
     ],
     "san-clemente": [
       "assets/bg-free/geo-san-clemente-1.jpg"
+    ],
+    "san-pedro": [
+      "assets/bg-free/geo-san-pedro-3.jpg"
     ]
   }
 }

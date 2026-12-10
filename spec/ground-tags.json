@@ -2325,6 +2325,11 @@
    "shows": "scene",
    "where": "los-angeles",
    "town": "san-clemente"
+  },
+  "assets/bg-free/geo-san-pedro-3.jpg": {
+   "shows": "scene",
+   "where": "los-angeles",
+   "town": "san-pedro"
   }
  }
 }
