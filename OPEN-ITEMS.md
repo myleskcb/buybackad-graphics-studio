@@ -5912,3 +5912,27 @@ Open:
 4. **AAA, if wanted:** 1,517 of the 2,525 controls are under 44 x 44 px (2.5.5); AA's 24 px holds everywhere.
 5. `app.js`'s `CSS_FALLBACK` (a copy of an older stylesheet, used only when `styles.css` fails to load) still carries
    the old colours and sizes.
+
+## DE. 2026-12-10: the best sellers turn as their own 3D models (DESIGN-LAW 201)
+
+The owner, after the number fix (§CX): "build quality just needs to be better for animations", "what can we do to
+make the highest quality videos"; then "Encode + grain test", "3D phones", "best sellers".
+
+Done:
+- The encode measured (VMAF, with and without a platform-style squeeze): today's files are near-lossless and three
+  times the bitrate gains about one point after the squeeze; the bitrate and the grain are unchanged.
+- `scripts/build_turn3d.mjs` renders Apple's 3D models on the Mac, 120 turns a phone, colour-matched to each
+  photograph: the 16 Pro Max in four finishes, the 17 Pro Max in Cosmic Orange, the 18 Pro Max in three
+  (`motion/turn3d/`, `motion/turn3d.json`, about 2 MB a phone).
+- The engine turns them (`turn3dReady`, `turn3dMix`, `drawTurn3d`): the photograph where the back faces the lens,
+  the render past 16 degrees, loaded before every video export and for the motion page's preview.
+
+Open:
+1. **Go-live**: one push to `main` with this branch (each push to `main` is a Netlify deploy).
+2. **The renderer** (`scripts/render_usdz.swift`) is on `claude/asset-access-scope-2b2fa5`, not committed yet; this
+   branch's build needs it (`RENDER_USDZ=<binary>`). Land it once from there.
+3. **More phones**: the 17 Pro Max Deep Blue and Silver have no model in their finish (the 17 Pro file is Cosmic
+   Orange only); a material swap in the renderer would make them. Then the next best sellers' models (15 and 14
+   Pro Max, the base and Plus models): one line each in `PHONES`, then a look at each sheet.
+4. **The Duo** has no photograph among the video phones, so no turn.
+5. **Videos already saved** keep their slab turns; a new export draws the 3D ones.

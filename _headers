@@ -21,6 +21,11 @@
 /assets/cutouts/*
   Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
 
+# The phones' 3D turns (DESIGN-LAW 201): 120 pictures a phone, linked with ?v=<rev> from
+# motion/turn3d.json (kept outside this folder, so it is never held long), so a rebuilt turn is a new name.
+/motion/turn3d/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
 # The AI generator's picker thumbnails and model references (scripts/bggen_entities.py);
 # the picker links them with ?v=ASSET_REV like every other asset.
 /assets/bggen-thumbs/*

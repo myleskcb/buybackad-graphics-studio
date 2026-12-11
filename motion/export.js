@@ -1,7 +1,7 @@
 // Phone Ad Maker export: an MP4 made frame by frame with WebCodecs (no server,
 // no upload), or a real-time recording where WebCodecs is missing.
 
-import { canvas } from "./engine.js";
+import { canvas, turn3dReady } from "./engine.js";
 import { drawShuttered } from "./shutter.js";
 import { MotionMeter, regionsOf } from "./motion-audit.js";
 import { renderSoundtrack } from "./audio.js";
@@ -47,6 +47,7 @@ export async function exportMp4(ad, onProgress = () => {}, { fps = 30, audioBuf,
   const vcfg = await pickVideoCodec(W, H, fps, software);
   if (!vcfg) throw codeError("no-h264", "This browser cannot encode H.264 video at " + W + "×" + H + ".");
   if (audioBuf === undefined) { onProgress(0, "Mixing the sound"); audioBuf = await renderSoundtrack(ad); }
+  await phonesReady(ad);
   const acodec = audioBuf ? await pickAudioCodec() : null;
   const muxer = new M.Muxer({
     target: new M.ArrayBufferTarget(),
@@ -108,6 +109,9 @@ export async function exportMp4(ad, onProgress = () => {}, { fps = 30, audioBuf,
   return { blob: new Blob([muxer.target.buffer], { type: "video/mp4" }), ext: "mp4", audio: !!acodec, soundLost: !!audioBuf && !acodec, motion };
 }
 
+/** The ad's phones' 3D turns (engine.js, DESIGN-LAW 201), in before the first frame is drawn. */
+const phonesReady = ad => turn3dReady((ad.phones || []).map(p => p.meta && p.meta.id).filter(Boolean));
+
 function codeError(code, message) { const e = new Error(message); e.code = code; return e; }
 
 /** One frame that fails to draw keeps the one before it (the canvas still
@@ -145,6 +149,7 @@ export async function recordRealtime(ad, onProgress = () => {}, { fps = 30, audi
   if (mime === null) throw codeError("no-recorder", "This browser cannot record video.");
   const W = ad.W, H = ad.H, c = canvas(W, H), ctx = c.getContext("2d");
   if (audioBuf === undefined) audioBuf = await renderSoundtrack(ad);
+  await phonesReady(ad);
   const stream = c.captureStream(fps);
   let actx = null, src = null;
   if (audioBuf) {
