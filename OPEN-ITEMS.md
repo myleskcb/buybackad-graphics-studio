@@ -5363,8 +5363,18 @@ of main at 3b411f93c (2026-12-11): main's 196 continued (the opener's chord, rea
 main at 7ed5323dc (2026-12-11): main's 201 and §DE (the 3D phones). This branch also holds 202 and §DF (the iPhones
 drawn from Apple's models, from the Mac) and 203 and §DG (the 3D phones in every move).
 
-- **The landing's stills and iPhones LA's library ads are drawn on the merged engine** (2026-12-11, main merged
-  at 3b411f93c). Each of the last two merges moved the engine's stamp (main's music commits ab958d08b and
+- **The landing's stills and iPhones LA's library ads are drawn on the merged engine** (2026-12-11, last with
+  main at 7ed5323dc, the Mac's iPhones from Apple's models and credit line (§DF), and the 3D moves (§DG)):
+  - **The latest round, 280 stills and 121 library ads changed, every one for a reason in the Mac's commit
+    5ba2f860f**: 24 iPhone cards draw the backs rendered from Apple's models (§DF; 4 more drew phones that kept
+    their pictures), and 256 cards of the other lines carry the credit line up their right edge, new or redrawn
+    (motion/credit-line.js: a credited product picture's line joins the background's). Measured on every one of
+    the 256: each changed in the right edge's strip, and outside it at most 0.05% of the pixels moved by more than
+    24 levels (the WebP encoder's ripple). The 121 library ads that changed are exactly the 121 library cards whose
+    stills changed. Before the Mac's work was merged, this engine (the 3D moves on main at 7ed5323dc) drew all
+    665 and 366 byte for byte as they were (r-trustSeal-su02-20 kept as committed); r-trustSeal-su02-20 now
+    carries its credit line and is kept as drawn.
+  - At main 3b411f93c (2026-12-11): each of the two merges before moved the engine's stamp (main's music commits ab958d08b and
   6353cf413, then 0ea60d62c and 8741517f7), so all 665 stills and 366 library ads were drawn again after each, in
   a cloud session as before, one page at a time:
   - **This round, 1 still and its library ad changed**: `r-slabPoster-nn04-20`, back to the very bytes it had
@@ -6044,12 +6054,17 @@ Done (branch `claude/asset-access-scope-2b2fa5`, not committed when written):
   Silver and 18 Pro Max Black added. MEASURED_CONTROLS for every rendered model; the 12 series in BODY.
 
 Open:
-1. **The landing stills and iPhones LA's library ads** are drawn from the engine: the ones with an iPhone change.
-   Redraw them in a cloud session (where main's are drawn), with the credit line's change (§CP).
+1. ~~**The landing stills and iPhones LA's library ads**~~ drawn again in a cloud session, 2026-12-11 (§CP's first
+   bullet): 24 iPhone cards with the new backs, 256 cards with the credit line; 121 library ads.
 2. **`scripts/audit_phone_views.py`** (Pillow) was not run here: this Mac has no Python image libraries. Its measures
    were run from Node at its limits, 120 of 120 (the lens check without its arc fit). Run the script itself in the
    cloud session to confirm: its SPEC and FACTS now name the 12 series, its shape is read off the body between the
    rails, and its grain band applies to photographed and painted backs.
+   *Run in the cloud 2026-12-11 (Python with Pillow, SciPy and scikit-image): exit 0, 120 of 120 pass.* Two things it
+   could not measure, both in the script's tables, not in the pictures: the five 16 Plus backs print their shape as
+   `+nan%` because SPEC has no "iPhone 16 Plus" (FACTS does, line 78; Apple's sheet gives 77.8 × 160.9 mm), and the
+   18 series print "(unchecked)" because FACTS leaves them out until their sheets are checked. Adding the 16 Plus to
+   SPEC is a one-line change for whoever next works on the audit.
 3. **The turned views** (`assets/cutouts/view-*`) of the 16 in Black, Pink and White, the 16e and the 17e are
    still drawn from the old backs: `ONLY=16-black,... node scripts/render_phone_views.mjs` (Pillow) in the cloud.
    The new rendered phones get none, to keep the library small (17 views a phone).
@@ -6079,7 +6094,7 @@ Done (on `claude/asset-access-scope-2b2fa5`, after the merge of main at 7ed5323d
 - Checked: `motion_idle_audit --moves twirl,flip,show_sides` 414 of 414, `motion_smooth_check` 27 of 27,
   `number_reel_check` 102 of 102; the 665 stills and 366 library ads drawn again on this engine, none changed
   (r-trustSeal-su02-20 kept as committed, §CP); the stills, library, recipes, subjects, wallpapers, studio and
-  ground checks all pass.
+  ground checks all pass. Then the Mac's §DF merged in, and the stills drawn again for its changes (§CP).
 
 Open:
 1. **Should the three moves join the random draw?** They are by hand only, so every look number keeps its move.

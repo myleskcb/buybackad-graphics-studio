@@ -8710,4 +8710,5 @@ full ad, clean: the look's worst choppy tile, 21.2, is the same standing still);
 twirl,flip,show_sides` 414 of 414 (each seen over every other setting that moves); `motion_smooth_check` 27 of 27;
 `number_reel_check` 102 of 102; four exports with music (the three moves at 720×1280, a full ad picked to twirl),
 each export's own motion audit clean. The landing's 665 stills and the 366 library ads drawn again on this engine
-come out byte for byte as they were (r-trustSeal-su02-20, which draws by the order it is drawn in, §CP, kept).
+come out byte for byte as they were (r-trustSeal-su02-20, which draws by the order it is drawn in, §CP, kept): the
+moves touch no still. (Drawn again once rule 202 and its credit line were merged, they changed for those: §CP.)
