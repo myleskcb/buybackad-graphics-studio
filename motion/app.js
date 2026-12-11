@@ -1,7 +1,7 @@
 // Phone video ad maker: the page. Engine in engine.js, sound in audio.js, export in export.js.
 
 import { OPTIONS, LABELS, GROUPS, HEADLINES, COPY, FONTS, PALETTES, DEFAULT_STYLE, CLASSIC, VIBES, THEME_FAMILIES, GROUND_CANDIDATES, SOUND_ALIASES, SOUND_NAMES, countLooks, TYPE_VOICES, DEFAULT_PHONES } from "./catalog.js";
-import { Ad, ASPECTS, rng, randomize, harmonise, settleIdleClashes, loadPhones, loadFonts, fontsFor, phoneFromFile, heightOf, pal, applyVibe, applyCopy, applyAudience, applyVoice, areaOf, linkedLook, pointsOf, strikeOf, lotInto } from "./engine.js";
+import { Ad, ASPECTS, rng, randomize, harmonise, settleIdleClashes, loadPhones, loadFonts, fontsFor, phoneFromFile, heightOf, pal, applyVibe, applyCopy, applyAudience, applyVoice, areaOf, linkedLook, pointsOf, strikeOf, lotInto, musicCredit } from "./engine.js";
 import { FullAd, fullStyle, fullPreflight, fullStill, fullWords, loadSubjectSet, COLOURWAYS, COLOUR_OF, fullVoiceOk, fullGroundReady, poolEntryFor, FULL_LAYOUT, paintedLine } from "./fullad.js";
 import { lookPreflight, LOOK_CODES } from "./look-preflight.js";
 import { areaFrom } from "./geo.js";
@@ -12,7 +12,7 @@ import { CASTS, loadVoiceBank, clipById, voiceBank } from "./voices.js";
 import { renderSoundtrack } from "./audio.js";
 import { exportMp4, recordRealtime, canEncode, recorderMime } from "./export.js";
 import { CLIPS, ClipPlayer } from "./clips.js";
-import { lum } from "./engine.js";
+import { lum, turn3dReady } from "./engine.js";
 import { auditLook, drawCurve } from "./audit.js";
 import { loadAccents, IOS_EMOJI } from "./accents.js";
 import { listingFor, lint, priceOf, businessOf, BUSINESS, TONES, ANGLES, ANGLE_AUDIENCE, ANGLE_ALIASES, TITLE_MAX, TITLE_FEED, BODY_MAX, readAd } from "./listing.js";
@@ -28,8 +28,12 @@ const VH = () => window.VideoHelp || { retry: async fn => fn(0), waitVisible: as
 VH().safetyNet();
 const PREVIEW_MAX = 720;
 
+// The video's length: 7 to 12 seconds, 10 unless picked (owner, 2026-12-10: "configurable by preference 7s to 12s";
+// DESIGN-LAW 200). The catalog's own default stays 6 s for the pictures drawn from it (the landing's, the social
+// studio's), whose photo moment counts back from the end.
+const LENGTHS = [7, 8, 10, 12], VIDEO_LEN = 10;
 const state = {
-  style: { ...DEFAULT_STYLE, ...CLASSIC, phones: DEFAULT_PHONES.slice() },
+  style: { ...DEFAULT_STYLE, ...CLASSIC, phones: DEFAULT_PHONES.slice(), duration: VIDEO_LEN },
   locked: new Set(["phones", "headline", "tag", "number", "number_label", "aspect", "duration"]),
   history: [],
   assets: { phones: {} },
@@ -133,6 +137,9 @@ async function logoReady(st) {
 }
 /** a full ad's style wearing its badge, where it has been drawn (readyToDraw waits for it) */
 const withLogo = st => { if (!logoWanted(st)) return st; const c = logoPics.get(logoKey(st)); return c ? { ...st, claim_logo: c } : st; };
+/* the logo from a brand kit saved on the account (account.js logoKit, DESIGN-LAW 193), arriving after the
+   first draw on a device that had none: the field and the ad are drawn again with it */
+window.addEventListener("pgfx:logo-kit", () => { const b = $("full-logo-field"); if (b) b.dataset.key = ""; if (state.ad) rebuild(); });
 /** whether the file made now would wear the logo (the plan is asked for it) */
 const logoGoesOut = noLogo => !noLogo && state.full && ONAD.readOpts().on && !!ONAD.kitDesign();
 /* fonts, and a full ad's photo ground: a still made before the photo arrives draws the house
@@ -211,6 +218,8 @@ function restore() {
   // a saved look from an older version must not stop the page from starting
   if (!Array.isArray(state.style.phones)) state.style.phones = DEFAULT_PHONES.slice();
   if (state.style.audience === "local_buyer") state.style.audience = "direct";   // Local buyer became Sell direct (2026-11-10)
+  // a look saved at 5 or 6 seconds (the lengths before 2026-12-10) plays at the new default; one picked since keeps its own
+  if (!LENGTHS.includes(state.style.duration)) state.style.duration = VIDEO_LEN;
   try {                                              // the studio's brand kit
     const b = JSON.parse(localStorage.getItem("pgfx_brand") || "null");
     if (b && b.phone && !state.style.number) state.style.number = b.phone;
@@ -272,10 +281,13 @@ function restore() {
 
 async function rebuild() {
   const id = ++state.buildId;
+  // a look from anywhere (a link, the Look Book, an older save) plays at the maker's lengths
+  if (!LENGTHS.includes(state.style.duration)) state.style.duration = VIDEO_LEN;
   try {
     if (state.full) await ensureSubject(state.style);
     const st = settle({ ...state.style });
-    await readyToDraw(st);
+    // the phones' 3D turns (rule 201) a moment at most: the preview turns them as the video will once in
+    await Promise.all([readyToDraw(st), Promise.race([turn3dReady(st.phones), new Promise(r => setTimeout(r, 1500))])]);
     if (id !== state.buildId) return;
     const [W, H] = ASPECTS[st.aspect] || ASPECTS["1:1"];
     const k = Math.min(1, PREVIEW_MAX / Math.max(W, H));
@@ -324,7 +336,7 @@ function recoverLook() {
     return;
   }
   const last = n === 1 && state.lastGood && JSON.stringify(state.lastGood) !== JSON.stringify(state.style) ? state.lastGood : null;
-  const plain = { ...DEFAULT_STYLE, ...CLASSIC, phones: DEFAULT_PHONES.filter(id => state.assets.phones[id]) };
+  const plain = { ...DEFAULT_STYLE, ...CLASSIC, phones: DEFAULT_PHONES.filter(id => state.assets.phones[id]), duration: VIDEO_LEN };
   pushHistory();                                   // Back still reaches the look that failed
   state.style = { ...(last || plain), number: state.style.number };
   save(); syncWords(); drawPhonePicker();
@@ -796,7 +808,12 @@ function buildPanel() {
     pushHistory();
     const keep = state.style.lang_mode, lk = new Set([...state.locked, ...WORD_KEYS, "cta", "urgent", "stamp_text", "burst_text", "ticker_items"]);
     lk.delete(key);
-    state.style = { ...applyCopy({ ...state.style, lang_mode: state.style.lang || "en" }, (Math.random() * 1e9) | 0, lk, true), lang_mode: keep };
+    // "Another" means another: a draw that lands on the line already there is drawn again (up to 12 tries;
+    // a line with one wording in its language keeps it)
+    const was = String(state.style[key] || "").toUpperCase(), base = { ...state.style, lang_mode: state.style.lang || "en" };
+    let next = null;
+    for (let i = 0; i < 12; i++) { next = applyCopy(base, (Math.random() * 1e9) | 0, lk, true); if (String(next[key] || "").toUpperCase() !== was) break; }
+    state.style = { ...next, lang_mode: keep };
     state.locked.add(key); save(); syncWords(); rebuild();
   };
   $("new-hook").addEventListener("click", () => anotherLine("hook_text"));
@@ -936,6 +953,7 @@ function buildPanel() {
     if (state.sound && state.playing) startAudio(curT()); else stopAudio();
   });
   $("download").addEventListener("click", () => download());
+  $("download-nomusic").addEventListener("click", () => download({ music: false }));
   $("download-jpg").addEventListener("click", () => downloadJpg());
   $("mo-star").addEventListener("click", () => saveLook(state.style));
   document.addEventListener("keydown", e => { if (e.target.matches("input,select,textarea")) return; if (e.key === " ") { e.preventDefault(); togglePlay(); } if (e.key === "n") shuffle(false); });
@@ -1617,10 +1635,10 @@ function numberReady() {
 }
 
 async function download(opts = {}) {
-  const how = opts.how || "auto", withSound = opts.sound !== false;
+  const how = opts.how || "auto", withSound = opts.sound !== false, noMusic = opts.music === false;
   landTyping();                                     // what goes out is what the boxes say at the press
   if (!numberReady()) return;
-  const btn = $("download"); if (btn.disabled) return; btn.disabled = true;
+  const btn = $("download"); if (btn.disabled || $("download-nomusic").disabled) return; btn.disabled = true; $("download-nomusic").disabled = true;
   const H = VH();
   $("progress").hidden = false; $("export-note").textContent = "";
   const note = t => { $("export-note").textContent = t; };
@@ -1634,13 +1652,17 @@ async function download(opts = {}) {
       { logo: logoGoesOut(opts.noLogo), without: () => download({ ...opts, noLogo: true }) });
     if (!gate) return;
     const st = settle({ ...state.style }); if (opts.noLogo) st.no_logo = true;
+    // No music (owner, 2026-12-10, of where the music should come from: "Trending sound in-app"; DESIGN-LAW 200): the
+    // effects and the voice stay, the music and a recording's credit go, so the poster adds a trending sound in Reels or
+    // TikTok. Set after the look is settled, so nothing the picture draws moves.
+    if (noMusic) Object.assign(st, { sound_kit: "none", track: "none", melody: "none", no_music: true });
     await readyToDraw(st); if (!await preflightGate(st)) { note("Not saved: the ad is waiting for its fix."); return; }   // every look, full or not, is checked before it goes out
     const made = await makeVideo(st, { how, withSound, prog, note, tried, watermark: gate.watermark });
     ad = made.ad;
     const { out, soundErr, soundDropped, scale, mp4Failed, W0, H0 } = made;
     if (!await gate.count()) { note("Not saved: this plan's downloads are used up."); return; }
 
-    const name = `${fileStem(st)}-${st.aspect.replace(":", "x")}-${st.seed}.${out.ext}`;
+    const name = `${fileStem(st)}-${st.aspect.replace(":", "x")}-${st.seed}${noMusic ? "-no-music" : ""}.${out.ext}`;
     saveVideo(out.blob, name);
     // the photo that goes with it: OfferUp takes a video only with one (makePhoto)
     let photo = null, photoErr = null;
@@ -1652,7 +1674,10 @@ async function download(opts = {}) {
         e => { console.warn("The video's frames could not be read back:", e); return { error: e }; });
     const silent = withSound && !out.audio;
     $("export-note").textContent = `Saved ${name} (${ad.W}×${ad.H}, ${(out.blob.size / 1e6).toFixed(1)} MB${out.audio ? ", with sound" : withSound ? ", no sound" : ", without sound"})` +
-      (photo ? ` and its photo for OfferUp, ${photo.name} (${photo.w}×${photo.h}, the moment at ${photo.t.toFixed(1)} s). ` : ". ");
+      (photo ? ` and its photo for OfferUp, ${photo.name} (${photo.w}×${photo.h}, the moment at ${photo.t.toFixed(1)} s). ` : ". ") +
+      // every video is measured as it is made (motion/export.js, DESIGN-LAW 197): a look that jitters says where
+      (out.motion && !out.motion.ok && out.motion.says.length ? `Motion check: ${out.motion.says[0]}. A new look may run smoother.` : "") +
+      (noMusic ? " No music in it: when you post it on Instagram Reels or TikTok, add a trending sound there (Reels: Add audio; TikTok: Add sound). On a business account, pick from the app's sounds cleared for business. Marketplace and OfferUp can't add music, so post the regular video there." : "");
     offerAgain(out.blob, name, photo);
     // saved, but not everything that was asked for: say what happened and how to get the rest
     const catches = [];
@@ -1687,7 +1712,7 @@ async function download(opts = {}) {
       if (e.code === "frames") actions.unshift({ label: "New look", primary: true, run: () => shuffle(false) });
       H.show({ title, message, error: tried.length ? "Tried " + tried.join("\n") : String(e.message || e), report, actions });
     }
-  } finally { btn.disabled = false; setTimeout(() => { $("progress").hidden = true; }, 1500); }
+  } finally { btn.disabled = false; $("download-nomusic").disabled = false; setTimeout(() => { $("progress").hidden = true; }, 1500); }
 }
 
 /* ⬇ Download JPG (owner, 2026-10-11: "download mp4 and jpg option"): the ad
@@ -1742,6 +1767,8 @@ function lookMeta(st) {
   const S = st.full ? subjectOf(st) : null;
   const meta = { title: String(st.headline || "WE BUY PHONES").slice(0, 80), category: S ? S.cat : "phones", template: "motion-" + st.seed, texts,
     products: S ? [] : (st.phones || []).map(String).filter(id => /^[a-z0-9][a-z0-9-]{0,79}$/.test(id)), source: "motion", hold: "" };
+  // the music's credit (CC BY) rides with the ad to the listings site, which posts the caption
+  if (musicCredit(st)) { const head = texts.find(x => x.role === "headline") || texts[0]; meta.caption = ((head ? head.text : meta.title) + "\n" + musicCredit(st)).slice(0, 500); }
   // the listing Quick ad wrote for this ad, as its boxes say it (hand edits and the price included), for the
   // listings site's review to start from (netlify/lib/adlibrary.mjs: listing); never another ad's
   if (quick.st && adKey(quick.st) === adKey(st) && $("qa-title") && $("qa-title").value.trim()) {
@@ -2064,10 +2091,15 @@ function writeListing(st, force = false, only = "") {
   $("qa-stale").hidden = !edited;
   if (edited) { showCheck(); return; }                // the boxes stay the user's until they ask for the rewrite
   let L;
+  // a CC BY recording is credited at the foot of the description; the description to avoid repeating is compared
+  // without it, or ↻ could hand back the same words with the same credit (2026-12-10: most ads now play one)
+  const credit = musicCredit(st), bare = x => credit && typeof x === "string" ? x.replace("\n\n" + credit + ".", "") : x;
   try {
     L = listingFor(st, indexById(), { angle: quick.angle, tone: quick.tone, titleVariant: quick.tv, bodyVariant: quick.bv, history: recent(), key: adKey(st),
-      biz: quick.biz, area: areaOf(st), avoid: only === "title" ? { title: [$("qa-title").value, quick.listing && quick.listing.title] } : only === "body" ? { body: [$("qa-body").value, quick.listing && quick.listing.description] } : {} });
+      biz: quick.biz, area: areaOf(st), avoid: only === "title" ? { title: [$("qa-title").value, quick.listing && quick.listing.title] } : only === "body" ? { body: [bare($("qa-body").value), bare(quick.listing && quick.listing.description)] } : {} });
   } catch (e) { console.warn("The listing could not be written:", e); return; }
+  // a CC BY recording is credited at the foot of the description too (the video carries it on its last frames)
+  if (credit && !L.description.includes(credit)) L = { ...L, description: (L.description + "\n\n" + credit + ".").slice(0, BODY_MAX) };
   quick.listing = L;
   if (only !== "body") { $("qa-title").value = L.title; quick.edited.title = false; }
   if (only !== "title") { $("qa-body").value = L.description; quick.edited.body = false; }

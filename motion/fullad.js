@@ -14,7 +14,7 @@
 // reuses the engine's painter, placement and collision passes and changes only what the maker
 // keeps small or leaves out.
 import { Ad, inkSprite, splitLines, trim, canvas, lum, prog, outBack, rng, clamp, contrastOf, fontCss, applyCase, labelFont, burstFontFor,
-  headlineLines, numberSprite, perksSprite, pointsOf, randomize, harmonise, formatNumber, oklchOf } from "./engine.js";
+  headlineLines, numberSprite, perksSprite, pointsOf, randomize, harmonise, formatNumber, oklchOf, REEL_INS, reelKit, trimBox, copyOf } from "./engine.js";
 import { FONTS, FINE_FACES, PALETTES, DEFAULT_STYLE, TYPE_VOICES, DEFAULT_PHONES, VIBES } from "./catalog.js";
 import { MOVEMENT_PLATED } from "./movement-lettering.js";
 import { drawChevrons, fillGradient, fillTexture, okHex } from "./decor.js";
@@ -704,6 +704,22 @@ export function treatedPhoto(img, treat, p) {
   x.globalCompositeOperation = "source-over"; x.globalAlpha = 1;
   per.set(key, c); return c;
 }
+/* A credited photograph's line (2026-12-08: the owner's yes to CC BY and CC BY-SA photographs, which ask for
+   their artist and licence): small, up the ad's right edge, inside the 1.6% margin the layout keeps clear of
+   words and products, light with a soft dark edge so it reads on any picture without drawing the eye. */
+export function photoCredit(ctx, W, H, text) {
+  const S = Math.min(W, H), px = Math.max(9, Math.round(S * .0115));
+  ctx.save();
+  ctx.translate(W - S * .005, H - S * .02);
+  ctx.rotate(-Math.PI / 2);
+  ctx.font = `500 ${px}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
+  ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+  ctx.shadowColor = "rgba(0,0,0,.6)"; ctx.shadowBlur = Math.max(2, px * .35);
+  ctx.fillStyle = "rgba(255,255,255,.85)";
+  ctx.fillText(String(text), 0, 0, H * .6);
+  ctx.restore();
+}
+
 /** A fine screen laid over a graded photograph in the words' ink, thinned behind the product. */
 function photoPattern(ox, W, H, p, kind, seed) {
   const U = Math.min(W, H), D = Math.hypot(W, H), c = canvas(W, H), m = c.getContext("2d"), r = rng((seed ^ 0x27d4eb2f) >>> 0);
@@ -939,7 +955,7 @@ function footRow(text, px, color, family, weight, pinFill) {
  *  4px of its lower edge while 22px stood clear above (review, 2026-11-12; DESIGN-LAW 58: copy is
  *  never touched by a plate's edge). Returns the sprite, the margin its shadow takes round the
  *  pill, and the pill's own size. */
-function numberPill(text, size, font, p, style = "pill", grad = false, bare = p.ink) {
+function numberPill(text, size, font, p, style = "pill", grad = false, bare = p.ink, reel = false) {
   /* the number's treatment (spec/full-styles.json, 2026-11-18: "all of the CTA still look a little too
      common and similar"): a pill, a box, a ticket with its notches, a swing tag with its hole, or no
      plate at all and a bar of the accent under the figures, in the lines' own ink (bare) with their
@@ -953,7 +969,10 @@ function numberPill(text, size, font, p, style = "pill", grad = false, bare = p.
   const plate = style !== "underline", open = plate && (mode === "glass" || mode === "outline");
   const col = plate && !open ? (contrastOf(p.plate_ink, p.plate) >= 3.5 ? p.plate_ink : (lum(p.plate) > .5 ? "#111111" : "#ffffff")) : bare;
   const P = { ...p, ink: col, accent: col };
-  const ink = trim(inkSprite(text, [...text].map(() => col), font, size, 0, (plate && !open) || lum(col) < .5 ? "flat" : "shadow", P, 0).c);
+  const sp = inkSprite(text, [...text].map(() => col), font, size, 0, (plate && !open) || lum(col) < .5 ? "flat" : "shadow", P, 0), ink = trim(sp.c);
+  /* an entrance that turns the figures on the plate (engine.js REEL_INS, Ad._reels): the plate as it stands
+     before they are drawn on it, the figures, each one's column and the window they turn in */
+  const kit = (plateC, ix, iy, band, soft, top = null) => { const tb = trimBox(sp.c) || [0, 0]; return reelKit(plateC, { c: ink, pad: sp.pad - tb[0], xs: sp.xs, gap: sp.gap }, text, ix, iy, band, soft, top); };
   const padX = size * .5, padY = Math.max(size * .17, ink.height * .19), h = Math.ceil(ink.height + padY * 2);
   const extra = style === "tag" ? h * .55 : style === "ticket" ? h * .3 : 0, w = Math.ceil(ink.width + padX * 2 + extra);
   const sk = Math.max(.2, size / 96), m = Math.ceil(16 * sk);
@@ -962,7 +981,13 @@ function numberPill(text, size, font, p, style = "pill", grad = false, bare = p.
     const bar = Math.max(4, size * .09); let acc = p.accent; if (Math.abs(lum(acc) - lum(p.ground)) < .15) acc = col;
     x.drawImage(ink, m + (w - ink.width) / 2, m + (h - ink.height) / 2 - bar * .35);
     x.beginPath(); x.roundRect(m + (w - ink.width) / 2, m + h - bar * 1.15, ink.width, bar, bar / 2); x.fillStyle = acc; x.fill();
-    return { c, pad: m, w, h, inkH: ink.height, plate: false, bar: acc };   // the bar is the number's own mark: the pre-flight sets it aside
+    let reels = null;
+    if (reel) {   // the bar stands, drawn over the figures as on the sprite; they turn behind it, fading past the window (no plate edges it)
+      const b = canvas(c.width, c.height), bx = b.getContext("2d");
+      bx.beginPath(); bx.roundRect(m + (w - ink.width) / 2, m + h - bar * 1.15, ink.width, bar, bar / 2); bx.fillStyle = acc; bx.fill();
+      reels = kit(null, m + (w - ink.width) / 2, m + (h - ink.height) / 2 - bar * .35, [m, m + h - bar * 1.3], h * .22, b);
+    }
+    return { c, pad: m, w, h, inkH: ink.height, plate: false, bar: acc, reels };   // the bar is the number's own mark: the pre-flight sets it aside
   }
   const fill = mode === "gradient" ? fillGradient(x, 0, m, 0, m + h, p.plate, col, 3.5) : p.plate;
   x.save(); x.shadowColor = open ? "rgba(0,0,0,.18)" : "rgba(0,0,0,.32)"; x.shadowBlur = (open ? 7 : 11) * sk; x.shadowOffsetY = (open ? 2 : 4) * sk;
@@ -983,8 +1008,9 @@ function numberPill(text, size, font, p, style = "pill", grad = false, bare = p.
   }
   if (style === "tag") { x.save(); x.globalCompositeOperation = "destination-out"; x.beginPath(); x.arc(m + h * .3, m + h / 2, h * .085, 0, 7); x.fill(); x.restore(); }
   const shift = style === "tag" ? h * .275 : style === "ticket" ? h * .15 : 0;
+  const reels = reel ? kit(copyOf(c), m + (w - ink.width) / 2 + shift, m + (h - ink.height) / 2, [m, m + h], 0) : null;
   x.drawImage(ink, m + (w - ink.width) / 2 + shift, m + (h - ink.height) / 2);
-  return { c, pad: m, w, h, inkH: ink.height, plate: true };
+  return { c, pad: m, w, h, inkH: ink.height, plate: true, reels };
 }
 
 /** A plate's body on the path just drawn, inside the caller's save() (its shadow set), which this
@@ -1125,7 +1151,7 @@ export class FullAd extends Ad {
     const shows = gp.shows || m.shows, floor = gp.floor != null ? +gp.floor : m.floor;
     this.groundFloor = shows === "scene" && floor > 0 && floor < 1 && this.full && this.full.group ? floor : null;
     // the still's moment (fullStill's): the picture pushes in until then, and holds
-    this.tHold = Math.max(isFinite(this.tl.number) ? this.tl.number + 1.2 : 0, (this.tLanded || 0) + .6, (this.tOutro != null ? this.tOutro : st.duration) - .4);
+    this.tHold = this.photoAt();
     this.groundDrift = ((st.seed | 0) % 2 ? 1 : -1) * .025;
     // the grade: the pair's ground over the picture, heavier on a bright picture and a dark pair
     const darkPair = relLum(this.p.ground) < .2, L = m.L != null ? m.L : .25;
@@ -1144,6 +1170,8 @@ export class FullAd extends Ad {
     vg.addColorStop(0, rgba(this.p.ground, 0)); vg.addColorStop(1, rgba(this.p.ground, (darkPair ? .5 : .35) * (treat === "grade" ? 1 : .6) * (m.town ? .35 : 1)));   // a town's landmark keeps its own colour to the edge
     ox.fillStyle = vg; ox.fillRect(0, 0, W, H);
     if (treat === "pattern") photoPattern(ox, W, H, this.p, gp.pattern || "dots", (st.seed | 0) >>> 0);
+    // a photograph whose licence asks for a credit (CC BY, CC BY-SA) carries it: GROUND_PHOTOS credit
+    if (m.credit) photoCredit(ox, W, H, m.credit);
     this.groundOver = over; this.groundEven = {};   // the evening behind each block of words, kept apart: each comes in with its words
     const bg = canvas(W, H), bx = bg.getContext("2d");
     this._drawPhoto(bx, this.tHold); bx.drawImage(over, 0, 0);
@@ -1467,7 +1495,7 @@ export class FullAd extends Ad {
     // the number: its pill a fixed share of the column, the chevrons either side of it
     const numText = formatNumber(st.number, st.number_format) || "YOUR NUMBER";
     let numFont = st.number_font === "same" ? st.font : st.number_font; if (FINE_FACES.has(numFont) || !FONTS[numFont]) numFont = pair ? pair.label : "oswald";
-    const numFor = z => { const n = numberPill(numText, z, numFont, p, st.number_style, st.plate_fill || !!st.plate_grad, gInk); return { ...n, text: numText, label: null }; };
+    const numFor = z => { const n = numberPill(numText, z, numFont, p, st.number_style, st.plate_fill || !!st.plate_grad, gInk, REEL_INS.has(st.number_in)); return { ...n, text: numText, label: null }; };
     let nz = U * .09, num = numFor(nz);
     nz *= Math.min(colW * FULL.pill / num.w, U * FULL.number / nz); num = numFor(nz);
     for (let k = 0; k < 4 && num.w > colW * FULL.pill * 1.01; k++) { nz *= colW * FULL.pill / num.w; num = numFor(nz); }
@@ -1950,7 +1978,7 @@ export class FullAd extends Ad {
     this.accents = [];
     if (F.iconSlot && st.feed_icon !== "") {
       const a = placeAccents({ ...st, accents: 1, accent_set: st.feed_icon || st.accent_set || "cash", accent_kind: "asset" }, this.W, this.H, [], null, (this.assets || {}).accents, rng(st.seed * 61 + 3), 0, this.stageC)[0];
-      if (a && a.as === "asset") { Object.assign(a, F.iconSlot); this.accents = timeAccents([a], this.tl, this.tOutro); }
+      if (a && a.as === "asset") { Object.assign(a, F.iconSlot); this.accents = timeAccents([a], this.tl, this.tAccentsOut); }
       else delete R.icon;
     }
     // the chevrons either side of the number, where the pill leaves them their room
@@ -2893,8 +2921,8 @@ export function fullPreflight(ad, frame) {
 
 /** The ad drawn as it will be delivered (every block landed), for the pre-flight and for a photo. */
 export function fullStill(ad) {
-  const c = canvas(ad.W, ad.H), st = ad.st;
-  const t = Math.max(isFinite(ad.tl.number) ? ad.tl.number + 1.2 : 0, (ad.tLanded || 0) + .6, (ad.tOutro != null ? ad.tOutro : st.duration) - .4);
+  const c = canvas(ad.W, ad.H);
+  const t = ad.photoAt();   // every block landed, before the end card (engine.js Ad.photoAt)
   ad.still = null; ad._still = true;   // the call to action's mark at rest (_ctaMark)
   try { ad.frame(c.getContext("2d"), t, { subsFly: 4, subsMove: 2 }, 1 / 30); } finally { ad._still = false; }
   return c;

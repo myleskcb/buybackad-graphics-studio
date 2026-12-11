@@ -2187,6 +2187,428 @@
    "where": "los-angeles",
    "town": "torrance"
   },
+  "assets/bg-free/auto-toyota-tacoma-1.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "toyota",
+   "model": "tacoma"
+  },
+  "assets/bg-free/auto-ford-f150-1.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "ford",
+   "model": "f150"
+  },
+  "assets/bg-free/auto-ford-f150-2.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "ford",
+   "model": "f150"
+  },
+  "assets/bg-free/auto-toyota-tacoma-4.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "toyota",
+   "model": "tacoma"
+  },
+  "assets/bg-free/auto-toyota-tacoma-5.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "toyota",
+   "model": "tacoma"
+  },
+  "assets/bg-free/auto-toyota-tacoma-6.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "toyota",
+   "model": "tacoma"
+  },
+  "assets/bg-free/auto-toyota-tundra-3.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "toyota",
+   "model": "tundra"
+  },
+  "assets/bg-free/auto-chevy-silverado-2.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "chevy",
+   "model": "silverado"
+  },
+  "assets/bg-free/auto-chevy-silverado-3.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "chevy",
+   "model": "silverado"
+  },
+  "assets/bg-free/auto-ram-1500-3.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "ram",
+   "model": "1500"
+  },
+  "assets/bg-free/auto-toyota-4runner-3.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "toyota",
+   "model": "4runner"
+  },
+  "assets/bg-free/auto-ford-bronco-1.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "ford",
+   "model": "bronco",
+   "cuts": [
+    "car-ford-bronco-sport-badlands-blue",
+    "car-ford-bronco-sport-badlands-red",
+    "car-ford-bronco-sport-black-rear",
+    "car-ford-bronco-sport-heritage-blue",
+    "car-ford-bronco-sport-yellow-rear"
+   ],
+   "note": "a Bronco Sport: the full-size Bronco cut-outs are other cars"
+  },
+  "assets/bg-free/auto-tesla-model-3-1.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "tesla",
+   "model": "model",
+   "cuts": [
+    "car-tesla-model-3-highland-red",
+    "car-tesla-model-3-performance-white-rear",
+    "car-tesla-model-3-white"
+   ],
+   "note": "a Model 3: the Model Y, S and X cut-outs are other cars"
+  },
+  "assets/bg-free/auto-tesla-model-3-2.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "tesla",
+   "model": "model",
+   "cuts": [
+    "car-tesla-model-3-highland-red",
+    "car-tesla-model-3-performance-white-rear",
+    "car-tesla-model-3-white"
+   ],
+   "note": "a Model 3: the Model Y, S and X cut-outs are other cars"
+  },
+  "assets/bg-free/auto-tesla-model-y-1.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "tesla",
+   "model": "model",
+   "cuts": [
+    "car-tesla-model-y-black-side",
+    "car-tesla-model-y-blue",
+    "car-tesla-model-y-juniper-grey",
+    "car-tesla-model-y-performance-red",
+    "car-tesla-model-y-red-side",
+    "car-tesla-model-y-white"
+   ],
+   "note": "a Model Y"
+  },
+  "assets/bg-free/auto-toyota-rav4-1.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "toyota",
+   "model": "rav4"
+  },
+  "assets/bg-free/auto-toyota-prius-1.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "toyota",
+   "model": "prius"
+  },
+  "assets/bg-free/auto-toyota-prius-2.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "toyota",
+   "model": "prius"
+  },
+  "assets/bg-free/auto-toyota-highlander-2.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "toyota",
+   "model": "highlander"
+  },
+  "assets/bg-free/auto-mercedes-amg-g63-2.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "mercedes",
+   "model": "amg",
+   "cuts": [
+    "car-mercedes-amg-g63-2025-black",
+    "car-mercedes-amg-g63-4x4-blue-rear",
+    "car-mercedes-amg-g63-black",
+    "car-mercedes-amg-g63-cabriolet-blue",
+    "car-mercedes-amg-g63-silver-rear",
+    "car-mercedes-amg-g63-yellow"
+   ],
+   "note": "a G 63: the other AMG cut-outs are other cars"
+  },
+  "assets/bg-free/auto-mercedes-amg-g63-3.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "mercedes",
+   "model": "amg",
+   "cuts": [
+    "car-mercedes-amg-g63-2025-black",
+    "car-mercedes-amg-g63-4x4-blue-rear",
+    "car-mercedes-amg-g63-black",
+    "car-mercedes-amg-g63-cabriolet-blue",
+    "car-mercedes-amg-g63-silver-rear",
+    "car-mercedes-amg-g63-yellow"
+   ],
+   "note": "a G 63: the other AMG cut-outs are other cars"
+  },
+  "assets/bg-free/auto-porsche-911-2.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "porsche",
+   "model": "911",
+   "cuts": [
+    "car-porsche-911-gt2-rs-white",
+    "car-porsche-911-gt3-blue",
+    "car-porsche-911-sport-classic-grey"
+   ],
+   "note": "a 992 Carrera: the Carrera RS cut-out is a classic"
+  },
+  "assets/bg-free/auto-chevy-corvette-c8-1.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "chevy",
+   "model": "corvette",
+   "cuts": [
+    "car-chevy-corvette-c8-red",
+    "car-chevy-corvette-z06-yellow"
+   ],
+   "note": "a C8: the C1 and C3 cut-outs are other cars"
+  },
+  "assets/bg-free/auto-ford-mustang-1.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "ford",
+   "model": "mustang",
+   "cuts": [
+    "car-ford-mustang-convertible-grey",
+    "car-ford-mustang-dark-horse-blue",
+    "car-ford-mustang-gt-blue-grey",
+    "car-ford-mustang-gt-yellow-rear",
+    "car-ford-mustang-mach1-grey-rear"
+   ],
+   "note": "a modern Mustang coupe: the Mach-E is another car"
+  },
+  "assets/bg-free/auto-range-rover-2.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "range",
+   "model": "rover",
+   "cuts": [
+    "car-range-rover-sport-grey"
+   ],
+   "note": "a third-generation Range Rover Sport"
+  },
+  "assets/bg-free/auto-rivian-r1t-1.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "rivian",
+   "model": "r1t"
+  },
+  "assets/bg-free/auto-lamborghini-urus-2.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "lamborghini",
+   "model": "urus"
+  },
+  "assets/bg-free/auto-toyota-supra-1.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "toyota",
+   "model": "supra",
+   "cuts": [
+    "car-toyota-supra-a80-silver"
+   ],
+   "note": "an A80 Supra: the GR Supra cut-outs are other cars"
+  },
+  "assets/bg-free/auto-porsche-356-1.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "porsche",
+   "model": "356",
+   "note": "a cream 356 Speedster at a field show"
+  },
+  "assets/bg-free/auto-bmw-2002-1.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "bmw",
+   "model": "2002",
+   "note": "a silver 2002 Turbo in the rain"
+  },
+  "assets/bg-free/auto-honda-s2000-1.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "honda",
+   "model": "s2000",
+   "note": "a silver AP1 S2000 at a field meet"
+  },
+  "assets/bg-free/auto-nissan-skyline-2.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "nissan",
+   "model": "skyline",
+   "note": "a white R34 GT-R V-Spec II at a meet"
+  },
+  "assets/bg-free/auto-toyota-camry-1.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "toyota",
+   "model": "camry",
+   "cuts": [
+    "car-toyota-camry-2025-white-side"
+   ],
+   "note": "an XV80 Camry (2025)"
+  },
+  "assets/bg-free/auto-toyota-camry-3.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "toyota",
+   "model": "camry",
+   "cuts": [
+    "car-toyota-camry-silver"
+   ],
+   "note": "an XV70 Camry hybrid"
+  },
+  "assets/bg-free/auto-honda-crv-1.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "honda",
+   "model": "crv",
+   "cuts": [
+    "car-honda-crv-silver"
+   ],
+   "note": "a fifth-generation CR-V"
+  },
+  "assets/bg-free/auto-honda-crv-4.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "honda",
+   "model": "crv",
+   "cuts": [
+    "car-honda-crv-red-rear",
+    "car-honda-crv-2023-black"
+   ],
+   "note": "a sixth-generation CR-V (2023 on), the cut-out's own generation"
+  },
+  "assets/bg-free/auto-honda-crv-5.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "honda",
+   "model": "crv",
+   "cuts": [
+    "car-honda-crv-red-rear",
+    "car-honda-crv-2023-blue"
+   ],
+   "note": "a sixth-generation CR-V (2023 on), the cut-out's own generation"
+  },
+  "assets/bg-free/auto-cadillac-escalade-1.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "cadillac",
+   "model": "escalade"
+  },
+  "assets/bg-free/auto-cadillac-escalade-4.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "cadillac",
+   "model": "escalade"
+  },
+  "assets/bg-free/auto-tesla-cybertruck-2.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "tesla",
+   "model": "cybertruck"
+  },
+  "assets/bg-free/auto-tesla-cybertruck-3.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "tesla",
+   "model": "cybertruck",
+   "cuts": [
+    "car-tesla-cybertruck-cyberbeast",
+    "car-tesla-cybertruck-rear-street"
+   ],
+   "note": "the source photograph of car-tesla-cybertruck, so not behind that cut-out"
+  },
+  "assets/bg-free/auto-lamborghini-huracan-4.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "lamborghini",
+   "model": "huracan",
+   "cuts": [
+    "car-lamborghini-huracan-tecnica-blue",
+    "car-lamborghini-huracan-tecnica-blue-rear"
+   ],
+   "note": "a Huracan STO"
+  },
+  "assets/bg-free/auto-ford-bronco-classic-1.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "ford",
+   "model": "bronco",
+   "cuts": [
+    "car-ford-bronco-1st-gen-cream"
+   ],
+   "note": "a first-generation Bronco"
+  },
+  "assets/bg-free/auto-ford-bronco-classic-2.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "ford",
+   "model": "bronco",
+   "cuts": [
+    "car-ford-bronco-1st-gen-cream"
+   ],
+   "note": "a first-generation Bronco"
+  },
+  "assets/bg-free/auto-chevy-camaro-classic-4.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "chevy",
+   "model": "camaro",
+   "cuts": [
+    "car-chevy-camaro-1969-silver"
+   ],
+   "note": "a 1968 Camaro Z28"
+  },
+  "assets/bg-free/auto-chevy-corvette-c1-1.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "chevy",
+   "model": "corvette",
+   "cuts": [
+    "car-chevy-corvette-c1-blue"
+   ],
+   "note": "a C1"
+  },
+  "assets/bg-free/auto-chevy-corvette-c1-2.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "chevy",
+   "model": "corvette",
+   "cuts": [
+    "car-chevy-corvette-c1-blue"
+   ],
+   "note": "a C1"
+  },
+  "assets/bg-free/auto-vw-golf-mk1-3.jpg": {
+   "shows": "product",
+   "subject": "car",
+   "make": "vw",
+   "model": "golf",
+   "cuts": [
+    "car-vw-golf-mk1-white-rear"
+   ],
+   "note": "a Mk1"
+  },
   "assets/bg-free/geo-new-york-18.jpg": {
    "shows": "scene",
    "where": "new-york"

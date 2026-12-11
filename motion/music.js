@@ -211,10 +211,12 @@ Object.assign(TUNES, {
     notes: [[8, .5], [7, .5], [7, 1], [8, .5], [7, .5], [7, 1], [8, .5], [7, .5], [7, 1], [15, 1],
       [15, .5], [14, .5], [12, 1], [12, .5], [10, .5], [8, 1], [8, .5], [7, .5], [5, 1], [5, 2], [null, 1]],
     chords: [[0, "m", 8], [5, "m", 4], [7, "7", 4]] },
+  // four bars from its pickup: it was 12.5 beats, so each time round it came in half a beat off the groove's bar, and
+  // its closing tonic sat over the dominant (the music audit, 2026-12-09); the tonic now holds its bar, on the tonic
   spring: { mode: "major", tempo: [100, 120], pickup: .5,
     notes: [[0, .5], [4, .5], [4, .5], [4, .5], [2, .25], [0, .25], [7, 1.5], [7, .25], [5, .25],
-      [4, .5], [4, .5], [4, .5], [2, .25], [0, .25], [7, 1.5], [7, .25], [5, .25], [4, .5], [5, .5], [7, .5], [5, .5], [4, .5], [2, .5], [0, 1]],
-    chords: [[0, "M", 8.5], [0, "M", 2], [7, "M", 2]] },
+      [4, .5], [4, .5], [4, .5], [2, .25], [0, .25], [7, 1.5], [7, .25], [5, .25], [4, .5], [5, .5], [7, .5], [5, .5], [4, .5], [2, .5], [0, 4.5]],
+    chords: [[0, "M", 8.5], [0, "M", 2], [7, "M", 1], [0, "M", 4.5]] },
   moonlight: { mode: "minor", tempo: [50, 60],
     notes: triplets([[[-5, 0, 3], 8], [[-4, 0, 3], 2], [[-4, 1, 5], 2], [[-5, -1, 2], 4]]),
     chords: [[0, "m", 8], [8, "M", 2], [1, "M", 2], [7, "7", 4]] },
@@ -291,7 +293,34 @@ export const HOOK_IDS = Object.keys(HOOKS);
 
 export const SHAVE = [[0, 1], [-5, .5], [-5, .5], [-3, 1], [-5, 1], [null, 1], [-1, 1], [0, 1]];
 
-const QUAL = { M: [0, 4, 7], m: [0, 3, 7], "7": [0, 4, 7, 10], m7: [0, 3, 7, 10], M7: [0, 4, 7, 11], m9: [0, 3, 7, 10, 14], M9: [0, 4, 7, 11, 14] };
+/** Chord qualities, as intervals above the root (14 the ninth, 17 the eleventh, 21 the
+ *  thirteenth). The first seven are the ones the grooves were written with; the rest came with
+ *  the genre progressions (2026-12-08, owner: "audit music and add better types ... music
+ *  theory ... and variations"; docs/MUSIC-THEORY.md). audio.js voices the same table. */
+export const QUAL = { M: [0, 4, 7], m: [0, 3, 7], "7": [0, 4, 7, 10], m7: [0, 3, 7, 10], M7: [0, 4, 7, 11], m9: [0, 3, 7, 10, 14], M9: [0, 4, 7, 11, 14],
+  sus2: [0, 2, 7], sus4: [0, 5, 7], "7sus4": [0, 5, 7, 10], add9: [0, 4, 7, 14], madd9: [0, 3, 7, 14], "6": [0, 4, 7, 9], m6: [0, 3, 7, 9],
+  "69": [0, 4, 7, 9, 14], "9": [0, 4, 7, 10, 14], "13": [0, 4, 10, 14, 21], "7b9": [0, 4, 7, 10, 13], m11: [0, 3, 7, 10, 17],
+  dim: [0, 3, 6], dim7: [0, 3, 6, 9], m7b5: [0, 3, 6, 10], aug: [0, 4, 8] };
+
+/** A progression written as Roman numerals, one chord a bar, read against the major scale of
+ *  the key: "i bVI bIII bVII" is the minor-key loop Am F C G in A. Upper case a major chord,
+ *  lower case a minor one; b or # moves the root a semitone; after the numeral its colour
+ *  (7, M7, 9, M9, 6, 69, 13, 7b9, sus2, sus4, 7sus4, add9 and + on a major chord; 7, 9, 11,
+ *  6, add9, o, o7 and ø on a minor one); ":1" or ":2" puts the chord's third or fifth in the
+ *  bass (first or second inversion, so a bass line can walk: "I V:1 vi" is C G/B Am). A chord
+ *  is [root, quality, bass], root and bass in semitones above the key. */
+const DEG = { i: 0, ii: 2, iii: 4, iv: 5, v: 7, vi: 9, vii: 11 };
+const UPPER = { "": "M", "7": "7", M7: "M7", M9: "M9", "9": "9", "6": "6", "69": "69", "13": "13", "7b9": "7b9", sus2: "sus2", sus4: "sus4", "7sus4": "7sus4", add9: "add9", "+": "aug" };
+const LOWER = { "": "m", "7": "m7", "9": "m9", "11": "m11", "6": "m6", add9: "madd9", o: "dim", o7: "dim7", "ø": "m7b5" };
+export function roman(text) {
+  return text.trim().split(/\s+/).map(tok => {
+    const m = /^([b#]?)(vii|iii|iv|vi|ii|v|i)(.*?)(?::([12]))?$/i.exec(tok);
+    const q = m && (m[2] === m[2].toUpperCase() ? UPPER : LOWER)[m[3]];
+    if (!q) throw new Error(`music.js: cannot read the chord "${tok}" in "${text}"`);
+    const root = (DEG[m[2].toLowerCase()] + (m[1] === "b" ? 11 : m[1] === "#" ? 1 : 0)) % 12;
+    return m[4] ? [root, q, (root + QUAL[q][+m[4]]) % 12] : [root, q];
+  });
+}
 
 // the grooves' own progressions when no tune leads: [root, quality] a bar each
 const PROGS = {
@@ -321,8 +350,10 @@ export const KITS = {
   bossa: { prog: "jazz", keys: ["guitar", "guitar", "epiano", "vibes"], bass: "upright_bass" },
   // 2026-10-02 (owner: "more classics, fewer bleeps"): radio pop, a slow jam, soul, church,
   // and a drum-free classical accompaniment that always carries a classic
-  pop: { prog: "major", keys: ["piano", "epiano", "guitar", "upright"], bass: "bass_guitar" },
-  rnb: { prog: "lush", keys: ["epiano", "guitar", "strings"] },
+  // (2026-12-10, "80s or more recent": the piano, a supersaw or a synth pluck, not a nylon guitar or an upright; the
+  // bass guitar stays: a synth bass there sat at 41 to 78 Hz, a third of the bed, and buried the hits under it)
+  pop: { prog: "major", keys: ["piano", "supersaw", "synth_pluck", "piano"], bass: "bass_guitar" },
+  rnb: { prog: "lush", keys: ["epiano", "pad", "epiano"] },   // (2026-12-10: the Rhodes and a pad, not a nylon guitar or strings)
   motown: { prog: "major", keys: ["piano", "vibes", "funk_guitar", "clav"], bass: "bass_guitar" },
   gospel: { prog: "major", keys: ["organ_b3", "organ_b3", "upright"], bass: "bass_guitar" },
   classical: { prog: "major", keys: ["piano", "harp", "harpsichord", "guitar", "upright"] },
@@ -336,7 +367,81 @@ export const KITS = {
   // 2026-11-19 (owner: "I need like trailer commercial professional"; DESIGN-LAW 174): a trailer's
   // bed, low strings over a pulsing synth bass, drums like taiko, a clock ticking until the hit
   trailer: { prog: "minor", keys: ["strings", "pad"] },
+  // 2026-12-08 (owner: "audit music and add better types"): the West African pop of the last
+  // decade, and the Mexican regional music of the Spanish-speaking audience. Last, weight 0
+  afrobeats: { prog: "major", keys: ["guitar", "epiano", "marimba", "piano"], bass: "bass_guitar" },
+  corridos: { prog: "minor", keys: ["guitar", "guitar", "strumstick"], bass: "upright_bass" },
 };
+
+/** Each groove's own progressions, the way its genre writes them (docs/MUSIC-THEORY.md): the
+ *  family loops above stay in every bank, and these are added. Drawn on a stream of its own
+ *  (arrange), so the key and the instrument a look drew do not move. Every one has its home
+ *  chord (i or I) in it, so the bed's mode is known, and the grooves with a mode (catalog.js
+ *  KIT_MODE) only take loops in it. */
+export const GENRE_PROGS = {
+  // dembow over the minor four-chord loop, the Andalusian cadence and the two-chord vamp of perreo
+  reggaeton: ["i bVI bIII bVII", "i iv bVII bIII", "i bVII bVI V", "i bVII i bVII", "i iv bVI V", "i bVI iv V"],
+  jersey_club: ["i bVII bVI bVII", "i bIII bVII bVI", "i iv i bVI", "i bVI bVII i"],
+  // Phrygian half-step and harmonic minor: the dark, sliding loops of UK and New York drill
+  drill: ["i bII i bII", "i bVI V V", "i iio bVI V7", "i i bVI V", "i iv bII V", "i bVI iv V7b9"],
+  // Memphis phonk: the flat second over a minor tonic, the minor v
+  phonk: ["i bII i bII", "i iv v iv", "i7 bVIM7 iv7 v", "i bVI bII V", "i i iv bII"],
+  baile_funk: ["i i bVII bVII", "i iv i iv", "i bVII bVI bVII"],
+  // disco and funk: the minor seventh vamp, Dorian's major IV
+  disco: ["i7 iv7 i7 iv7", "i9 bVII bVIM7 V7", "i7 bIIIM7 iv7 V7", "i7 IV9 i7 IV9", "i bVII bVI bVII"],
+  // a score: the Aeolian loop, Dorian IV, a suspended dominant held into the next bar
+  epic: ["i bVI bIII bVII", "i bIII bVII IV", "i bVI iv V", "i bVI bVII Vsus4", "i bVII bVI bVII"],
+  trailer: ["i i bVI bVI", "i bVI iv V", "iadd9 bVI iv Vsus4", "i bIII bVII IV", "i iv bVI bVII"],
+  synthwave: ["i bVIM7 bIII bVII", "i7 IV i7 IV", "i bVI bVII i", "i iv bVII bIII", "i bVII bVI V"],
+  trance: ["i bVI bVII i", "i bIII bVII bVI", "i bVI bVII bVII", "iadd9 bVI bIII bVII", "i iv bVI V"],
+  nu_disco: ["i7 IV7 i7 IV7", "i9 iv9 i9 iv9", "i7 bVIM7 bVII7 i7", "i bVII bVI bVII"],
+  // radio pop: the four chords in every order, a bass walking down on an inversion, Pachelbel
+  pop: ["vi IV I V", "I V:1 vi IV", "Iadd9 iii7 vi7 IVM7", "IV I V vi", "I iii IV V", "I V vi iii IV I IV V"],
+  // soul: doo-wop, the turnaround, the minor iv borrowed for the ache
+  motown: ["I IV I V7", "I iii IV V7", "I6 vi7 ii7 V7", "I I7 IV iv6", "I V:1 vi V"],
+  // church: the plagal amen, the 6-2-5-1, the bass walking down from the tonic to the dominant
+  gospel: ["I I7 IV iv6", "vi7 ii7 V7 IM7", "I IV:2 I IV:2", "IV V7 iii7 vi7 ii7 V7 I I", "I V:1 vi I:2 IV I:1 ii7 V7"],
+  // common practice: Pachelbel's ground, the cadential six-four, the circle of fifths
+  classical: ["I V vi iii IV I IV V", "I ii:1 I:2 V7", "I IV viio iii vi ii V7 I", "I vi ii V7", "I IV V7 I"],
+  // the tonic and the dominant seventh, back and forth, two bars each
+  cumbia: ["I I V7 V7", "I IV V7 I", "I IV I V7"],
+  march: ["I I ii V7", "I vi ii V7", "I I:1 IV V7"],
+  // future bass: the IV-V-vi lift, sus and add9 colours
+  future_bass: ["IVM7 V vi I", "Iadd9 V:1 vi7 IVM7", "vi7 IVM7 I Vsus4", "IVadd9 Vsus4 vi7 I"],
+  // lush: ninth-chord vamps, a ii-V, the bVI-V-i of "the two of us"
+  amapiano: ["i9 i9 iv9 iv9", "IM9 vi9 ii9 V7", "IM7 ii7 iii7 ii7", "i9 bIIIM7 iv9 bVII7sus4", "i9 iv9 bVIM7 bVII7sus4",
+    "IM9 IVM9 IM9 IVM9", "i7 bVIIadd9 bVIM7 bVIIadd9"],
+  uk_garage: ["i9 iv9 i9 iv9", "i9 bVIM7 bVII9 i9", "IM9 IVM9 iii7 vi9", "i9 bVIIadd9 bVIM7 bVII", "IM9 vi9 IVM9 V7sus4", "i7 iv9 bVIIM7 bIIIM7"],
+  rnb: ["bVIM7 V7 i7 i7", "IVM7 iii7 ii7 IM7", "IM9 IV9 IM9 IV9", "ii9 V13 IM9 vi9"],
+  gfunk: ["i9 IV9 i9 IV9", "i7 bVIM7 bVII7 i7", "i9 iv9 bVII9 bIIIM7"],
+  deep_house: ["i9 i9 iv9 iv9", "i7 bVIIM7 bVIM7 bVIIM7", "i9 bIIIM7 bVIIsus4 iv9", "IM7 iii7 vi9 IVM9"],
+  // jazz: rhythm changes, a passing diminished chord, the twelve-bar blues
+  swing: ["I6 VI7 ii7 V7", "IM7 #io7 ii7 V7", "ii7 V7 IM7 VI7b9", "I7 IV7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 V7"],
+  // bossa nova: a major seventh rising to a II9, the tritone substitute, the minor ii-V-i
+  bossa: ["IM7 II9 ii7 bII7", "i7 iv7 iiø V7b9", "IM7 vi7 ii9 V13", "ii7 V7 IM7 IV9"],
+  // afrobeats: the I-IV-V and vi-IV-I-V of Lagos and Accra pop, a highlife turn
+  afrobeats: ["I IV V IV", "vi IV I V", "I vi IV V", "IM7 IV ii V", "I V vi IV"],
+  // corridos: the minor tonic and its dominant, the subdominant between
+  corridos: ["i V7 V7 i", "i iv V7 i", "i iv i V7", "i bVII bVI V7"],
+};
+const MINOR_HOME = p => { const h = p.find(([rt]) => rt === 0); return h ? h[1][0] === "m" : null; };
+// every progression a groove may play: its family's loops, then its genre's, read once
+const BANK = Object.fromEntries(Object.entries(KITS).map(([k, kit]) => {
+  const all = [...PROGS[kit.prog], ...(GENRE_PROGS[k] || []).map(roman)];
+  const fam = { minor: true, major: false, march: false }[kit.prog];
+  return [k, fam == null ? all : all.filter(p => MINOR_HOME(p) === fam)];
+}));
+export const progressionsOf = kit => BANK[kit] || [];
+
+/** The chords of a groove, a bar each: one progression, or two (a verse and a lift) taking
+ *  turns. Drawn on a stream of its own, so nothing else the seed drew moves. An eight-bar
+ *  progression plays alone. The second is in the same mode as the first. */
+export function sections(seed, kit) {
+  const bank = progressionsOf(kit);
+  if (!bank.length) return null;
+  const r = rng(seed * 977 + 13), a = r.pick(bank), b = r.pick(bank.filter(p => p !== a && MINOR_HOME(p) === MINOR_HOME(a))), two = r() < .5;
+  return two && b && a.length === 4 && b.length === 4 ? [...a, ...b] : a;
+}
 
 /** The key, chords and tune of one look, laid on its beat grid. key: the pitch class the
  *  bed is in (audio.js picks it, so the tune, the groove and the bells share one key). */
@@ -345,7 +450,8 @@ export function arrange(st, start, hit, key = null) {
   const tune = st.melody && st.melody !== "none" ? TUNES[st.melody] : null;
   const kit = KITS[st.sound_kit];
   const drawn = r.int(0, 11), keyPc = key ?? drawn;
-  const prog = kit ? r.pick(PROGS[kit.prog]) : null;
+  if (kit) r.pick(PROGS[kit.prog]);                  // the family loop it once drew, so the instrument below does not move
+  const prog = kit ? sections(st.seed, st.sound_kit) : null;
   const keysInst = kit ? r.pick(kit.keys) : "piano";
   let k = 1, t0 = start, len = 0;
   if (tune) {
@@ -356,18 +462,21 @@ export function arrange(st, start, hit, key = null) {
     // its first downbeat lands on the headline hit
     t0 = hit - (tune.pickup || 0) * k * b;
   }
+  // with no tune, the bar on the headline hit plays the progression's home chord and the intro bar the one leading
+  // there (DESIGN-LAW 196: counted from the bar before the hit, the drop landed on the second chord)
+  const home = prog ? Math.max(0, prog.findIndex(c => c[0] === 0)) : 0;
   const chordAt = t => {
     if (tune) {
       const L = len * k * b; let x = ((t - t0) % L + L) % L;
       for (const [rt, q, d] of tune.chords) { if (x < d * k * b - 1e-6) return [rt, q]; x -= d * k * b; }
       return tune.chords[0];
     }
-    if (prog) { const bar = Math.floor((t - start + 1e-6) / (4 * b)); return prog[((bar % prog.length) + prog.length) % prog.length]; }
+    if (prog) { const bar = Math.floor((t - hit + 1e-6) / (4 * b)) + home; return prog[((bar % prog.length) + prog.length) % prog.length]; }
     return [0, "m"];
   };
   // the mode is the chord on the key's own note: a jazz or lush progression can be either
-  const home = prog && prog.find(([rt]) => rt === 0);
-  return { r, b, bpm, hit, keyPc, tune, k, t0, len, chordAt, keysInst, minor: tune ? tune.mode === "minor" : home ? home[1][0] === "m" : true };
+  const homeChord = prog && prog[home];
+  return { r, b, bpm, hit, keyPc, tune, k, t0, len, chordAt, keysInst, minor: tune ? tune.mode === "minor" : homeChord && homeChord[0] === 0 ? homeChord[1][0] === "m" : true };
 }
 
 /** Pitches of a chord around a centre note, in a close voicing. */
@@ -376,8 +485,8 @@ export function voicing(keyPc, [root, q], center) {
   let m0 = center - 6 + (((base - (center - 6)) % 12) + 12) % 12;
   return pcs.map(iv => { let m = m0 + iv; while (m > center + 7) m -= 12; return m; }).sort((a, c) => a - c);
 }
-/** The chord's root as a bass note, between E1 and E2. */
-export const bassNote = (keyPc, [root]) => 28 + ((keyPc + root - 4) % 12 + 12) % 12;
+/** The chord's bass note, between E1 and E2: its root, or the note an inversion puts there. */
+export const bassNote = (keyPc, [root, , over]) => 28 + ((keyPc + (over ?? root) - 4) % 12 + 12) % 12;
 export { mtof };
 
 /** The tune itself, on the lead instrument, from the headline hit to the end. S: the bed's
@@ -397,7 +506,9 @@ export function playTune(S, A, st, total) {
     let x = A.t0 + rep * L0, beat = 0, prev = null;
     for (const [n, d] of T.notes) {
       if (n != null && x >= 0 && x < total - .05) {
-        const down = Math.abs(beat - Math.round(beat)) < 1e-6 && Math.round(beat) % 2 === 0;
+        // beats 1 and 3 counted from the downbeat, not from a pickup (from the first note, a tune with a half-beat
+        // pickup leaned on its off-beats and one with a whole beat on 2 and 4; the music audit, 2026-12-09)
+        const bb = beat - (T.pickup || 0), down = Math.abs(bb - Math.round(bb)) < 1e-6 && ((Math.round(bb) % 2) + 2) % 2 === 0;
         const g = down ? .95 : .78;                   // the tune leads: it sits over the groove, not in it
         // a synthesiser slides from the note before where its patch glides
         if (SYNTHS[inst]) { S.note(x, inst, tonic + n, d * step * .95, g, .08, prev); prev = mtof(tonic + n); }
@@ -423,10 +534,24 @@ const AFTER_HIT = new Set(["bass_guitar", "upright_bass", "synth_bass", "acid", 
 export function groove(M, kit, A, start, total) {
   const { b, r, keyPc } = A, s16 = b / 4, K = A.keysInst;
   const chordTones = (t, center) => voicing(keyPc, A.chordAt(t + 1e-4), center);
-  const bass = t => mtof(bassNote(keyPc, A.chordAt(t + 1e-4)));
+  // the bass, and on the last eighth of a bar before a new chord a note leading into it: a
+  // semitone below the next bass note rising to it, or above it falling (the approach a player
+  // makes by ear). A groove that plays nothing there sounds as it did.
+  const bass = (t, lead = true) => {
+    const here = bassNote(keyPc, A.chordAt(t + 1e-4)), pos = ((t - start) / s16) % 16;
+    if (!lead || A.tune || Math.abs(pos - 14) > 1e-3) return mtof(here);
+    const next = bassNote(keyPc, A.chordAt(t + 2 * s16 + 1e-4));
+    return mtof(next === here ? here : next > here ? next - 1 : next + 1);
+  };
   const duck = A.tune ? .5 : 1;                       // under a tune the chords step back
   const strum = STRINGS[K] ? .016 : .004;             // a guitar is strummed, a keyboard struck at once
   const stab = (t, dur, gain, center = 64) => chordTones(t, center).forEach((m, i) => M.note(t + i * strum, K, m, dur, gain * duck));
+  // A chord, pad or bass struck on the bar line and held stops where a tune changes chord inside the bar, and the
+  // held parts strike again on the new chord (turn). Six of the eight hooks change chord mid-bar, and under a slow
+  // groove a hook plays at double time, so every change of it falls mid-bar (DESIGN-LAW 196). hold: how long the
+  // chord at t lasts, up to d.
+  const sameC = (x, y) => x[0] === y[0] && x[1] === y[1];
+  const hold = (t, d) => { const c = A.chordAt(t + 1e-4); for (let x = s16; x < d - 1e-6; x += s16) if (!sameC(A.chordAt(t + x + 1e-4), c)) return x; return d; };
   // the groove's bass on a real-sounding bass where it has one, else the plain tone it had
   const BI = (KITS[kit] || {}).bass;
   const low = (S, t, f, dur, gain, type, cut) => BI ? S.note(t, BI, 69 + 12 * Math.log2(f / 440), dur, gain) : S.pluck(t, f, dur, gain, type, cut);
@@ -439,6 +564,20 @@ export function groove(M, kit, A, start, total) {
       const t = t0 + i * s16;
       if (t < -1e-6 || t > total) continue;
       const beat = i % 4 === 0, B = bar % 2, S = t < A.hit - 1e-3 ? quiet : M;
+      // only once the tune plays: before the hit nothing else moves off the held chord, and the intro stays as it was
+      const live = t >= A.hit - 1e-3, turn = live && i > 0 && !sameC(A.chordAt(t + 1e-4), A.chordAt(t - s16 + 1e-4)), held = d => live ? hold(t, d - i * s16) : d;
+      // Before the headline hit the bed is a held chord swelling under the filter, and a soft root: no drums, no ticks,
+      // no rhythm (owner, 2026-12-10: "the openers are confusing to the music"; DESIGN-LAW 196, continued). The opener's
+      // hits and the phones' landings follow the picture, not the beat, and a pulse under them gave the first second two
+      // tempos. The groove, its drums, bass and rhythm, comes in on the hit.
+      if (!live) {
+        if (i === 0 || t - s16 < -1e-6 || !sameC(A.chordAt(t + 1e-4), A.chordAt(t - s16 + 1e-4))) {   // (or the first step on screen)
+          const d = hold(t, Math.min(A.hit, t0 + 16 * s16) - t);   // to the next chord, the bar line or the hit
+          chordTones(t, 60).forEach(m => M.note(t, "pad", m, d, .2));
+          M.bass(t, bass(t, false), d, .07);
+        }
+        continue;
+      }
       switch (kit) {
         case "reggaeton":
           if (beat) S.kick(t, .85);
@@ -451,7 +590,7 @@ export function groove(M, kit, A, start, total) {
           if (on("x...x...x.x...x.", i)) S.kick(t, .85);
           if (i === 4 || i === 12) { S.hit(t, "clap", .6); S.clap(t, .25); }
           if (i % 2 === 0) S.hat(t + (i % 4 ? s16 * .1 : 0), .14);
-          if (i === 0) S.bass808(t, bass(t), b * 3.5, .6);
+          if (i === 0 || turn) S.bass808(t, bass(t), held(b * 3.5), .6);
           if (i % 2 === 0) { const c = chordTones(t, 76); S.note(t, K, c[(i / 2) % c.length], s16 * 2, .2 * duck); }
           break;
         case "drill": {
@@ -463,7 +602,7 @@ export function groove(M, kit, A, start, total) {
             const f = bass(t) * (on("..........x.....", i) ? 1.5 : 1);
             S.slide808(t, f, B && i === 6 ? f * 1.33 : f, b * 1.4, .7);
           }
-          if (i === 0) stab(t, b * 3.8, .1, 62);
+          if (i === 0 || turn) stab(t, held(b * 3.8), .1, 62);
           break;
         }
         case "phonk": {
@@ -537,7 +676,7 @@ export function groove(M, kit, A, start, total) {
           if (i === 0 && bar % 4 === 0) S.hit(t, "crash", .3);
           if (B && i >= 12) S.hit(t, i % 2 ? "tom_hi" : "tom_lo", .3 + (i - 12) * .05);
           if (i === 4 || i === 12) S.hit(t, "snare", .2);
-          if (i === 0) { stab(t, b * 3.9, .12, 60); S.pluck(t, bass(t), b * 3.8, .35, "sawtooth", 300); }
+          if (i === 0 || turn) { stab(t, held(b * 3.9), .12, 60); S.pluck(t, bass(t), held(b * 3.8), .35, "sawtooth", 300); }
           break;
         case "march":
           if (i === 0 || i === 8) { S.hit(t, "bass_drum", .45); S.pluck(t, bass(t) * 2, b * .7, .5, "sawtooth", 500); }
@@ -548,7 +687,7 @@ export function groove(M, kit, A, start, total) {
           if (on("x..x..x...x..x..", i)) S.hit(t, "rim", .35, -.2);
           if (on("x.....xx........", i) || on("........x.....xx", i)) S.kick(t, .45);
           S.hit(t, i % 2 ? "shaker_up" : "shaker", .12, .3);
-          if (i === 0 || i === 6 || i === 8 || i === 14) { const f = bass(t); low(S, t, i === 6 || i === 14 ? f * 1.5 : f, b * .9, .45, "sine", 800); }
+          if (i === 0 || i === 6 || i === 8 || i === 14) { const f = bass(t, false); low(S, t, i === 6 || i === 14 ? f * 1.5 : f, b * .9, .45, "sine", 800); }
           if (on("x..x..x...x..x..", i)) stab(t, s16 * 1.6, .12, 66);
           break;
         case "pop":                                       // the four-chord radio song
@@ -560,9 +699,10 @@ export function groove(M, kit, A, start, total) {
           break;
         case "rnb":                                       // a slow jam: soft kick, finger snap, long chords
           if (on("x......x..x.....", i)) S.kick(t, .6);
+          if (i === 0 && t >= A.hit - 1e-3) M.bass(t, bass(t) * 2, b * 3.5, .14);   // the 808's octave, which a phone's speaker plays (DESIGN-LAW 196)
           if (i === 4 || i === 12) { S.hit(t, "rim", .3); S.hit(t, "clap2", .18, .2); }
           S.hat(t, i % 2 ? .05 : .09, false, .2);
-          if (i === 0) { stab(t, b * 3.9, .13, 62); S.bass808(t, bass(t), b * 3.5, .5); }
+          if (i === 0 || turn) { stab(t, held(b * 3.9), .13, 62); S.bass808(t, bass(t), held(b * 3.5), .5); }
           break;
         case "motown": {                                  // classic soul: tambourine on 2 and 4, a busy bass
           if (on("x.....x.x.......", i)) S.kick(t, .7);
@@ -575,7 +715,7 @@ export function groove(M, kit, A, start, total) {
         case "gospel":                                    // church organ, hand claps, tambourine
           if (i === 0 || i === 8) S.kick(t, .65);
           if (i === 4 || i === 12) { S.hit(t, "clap", .4); S.hit(t, "clap2", .3, .3); S.hit(t, "tamb", .25, -.25); }
-          if (i === 0) stab(t, b * 3.9, .1, 62);
+          if (i === 0 || turn) stab(t, held(b * 3.9), .1, 62);
           if (i === 0 || i === 8) low(S, t, bass(t), b * 1.8, .45, "sine", 500);
           break;
         case "synthwave": {                               // the 80s: gated snare, a running octave bass, a wide pad
@@ -583,7 +723,7 @@ export function groove(M, kit, A, start, total) {
           if (i === 4 || i === 12) { S.hit(t, "snare", .45); S.snare(t, .3); S.hit(t, "clap", .2, .2); }
           if (i % 2 === 0) S.hat(t, .09, false, .25);
           if (i % 2 === 0) { const m = bassNote(keyPc, A.chordAt(t + 1e-4)) + 12 + (i % 4 ? 12 : 0); S.note(t, "synth_bass", m, s16 * 1.6, .3); }
-          if (i === 0) stab(t, b * 3.9, .2, 62);
+          if (i === 0 || turn) stab(t, held(b * 3.9), .2, 62);
           break;
         }
         case "gfunk": {                                   // West Coast: a slow bounce, a fat bass that slides, a high whine
@@ -592,7 +732,7 @@ export function groove(M, kit, A, start, total) {
           if (i === 4 || i === 12) { S.hit(t, "clap", .45); S.hit(t, "snare", .25); }
           S.hat(t + sw, i % 2 ? .05 : .1, false, .2);
           if (on("x......x..x...x.", i)) { const m = bassNote(keyPc, A.chordAt(t + 1e-4)) + (i === 14 ? 7 : 0); S.note(t, "synth_bass", m, s16 * (i === 0 ? 5 : 2.5), .38); }
-          if (i === 0) stab(t, b * 3.9, .15, 64);
+          if (i === 0 || turn) stab(t, held(b * 3.9), .15, 64);
           if (!A.tune && i === 0 && bar % 2 === 0) {     // the whistle line, when no tune is leading
             const c = chordTones(t, 84); let prev = null;
             [[c[2] ?? c[0], 1.5], [c[1], .5], [c[0], 2]].reduce((x, [m, d]) => { S.note(x, "gfunk_lead", m, d * b * .95, .3, .25, prev); prev = mtof(m); return x + d * b; }, t);
@@ -603,7 +743,7 @@ export function groove(M, kit, A, start, total) {
           if (i === 0 || (B && i === 10)) S.kick(t, .85);
           if (i === 8) { S.hit(t, "snare", .45); S.hit(t, "clap", .4); }
           if (i % 2 === 0) S.hat(t, .08, false, .25);
-          if (i === 0) S.bass808(t, bass(t), b * 3.6, .55);
+          if (i === 0 || turn) S.bass808(t, bass(t), held(b * 3.6), .55);
           if (on("x.x.x.x.x..x..x.", i)) stab(t + .02, s16 * 1.4, i % 4 ? .1 : .14, 66);
           break;
         }
@@ -640,7 +780,7 @@ export function groove(M, kit, A, start, total) {
           const post = t >= A.hit - 1e-3, phrase = bar % 4;
           const acc = keyPc % 2 ? "x..x..x.x..x..x." : "x..x..x...x..x..";
           // levels measured on a phone's terms (2026-11-19): the sub held back, the strings in the mids
-          if (i === 0) { stab(t, b * 3.9, post ? .2 : .22, 60); M.bass(t, bass(t), b * 3.9, post ? .08 : .17); }
+          if (i === 0 || turn) { stab(t, held(b * 3.9), post ? .2 : .22, 60); M.bass(t, bass(t), held(b * 3.9), post ? .08 : .17); }
           if (!post && i % 2 === 0) { M.tock(t, i % 4 ? .022 : .034, .1); M.key(t, i % 4 ? .03 : .045); }
           if (post) {
             const m = bassNote(keyPc, A.chordAt(t + 1e-4)) + 12 + (i === 14 && B ? 12 : 0);
@@ -654,10 +794,32 @@ export function groove(M, kit, A, start, total) {
           }
           break;
         }
+        case "afrobeats": {                               // Lagos pop: a rolling kick, a shaker every sixteenth, a highlife guitar
+          if (on("x..x..x...x.....", i)) S.kick(t, .75);
+          if (on("....x..x....x...", i)) S.hit(t, "rim", .3, -.2);
+          if (i === 4 || i === 12) S.hit(t, "clap", .26, .1);
+          S.hit(t, i % 2 ? "shaker_up" : "shaker", i % 4 === 2 ? .2 : .12, .3);
+          if (on("..x...x.....x.x.", i)) S.hit(t, i % 3 ? "conga" : "conga_mute", .24, -.3);
+          if (on("x..x....x.x...x.", i)) low(S, t, bass(t), s16 * 2.2, .45, "triangle", 800);
+          // the guitar picks the chord's tones on the eighths, the way highlife does
+          if (i % 2 === 0) { const c = chordTones(t, 70); S.note(t, K, c[[0, 2, 1, 2, 0, 1, 2, 1][i / 2] % c.length], s16 * 1.8, .12 * duck); }
+          break;
+        }
+        case "corridos": {                                // Mexican regional: the tololoche on one, the guitar on the off-beat
+          // two beats a bar: the upright bass on the root, then the fifth, leading into a new chord;
+          // the strummed chord answers on two and four, and every second bar the requinto runs
+          // up the chord's tones
+          if (i === 0 || i === 8) { const f = bass(t, false); low(S, t, i ? f * 1.5 : f, b * .9, .5, "triangle", 700); }
+          if (i === 14) low(S, t, bass(t), s16 * 1.6, .38, "triangle", 700);
+          if (i === 4 || i === 12) { stab(t, s16 * 1.4, .14, 62); S.hit(t, "cajon_slap", .14, .2); }
+          if (i === 0 || i === 8) S.hit(t, "cajon", .22, -.1);
+          if (B && i >= 8 && i % 2 === 0) { const c = chordTones(t, 74); S.note(t, K, c[(i / 2) % c.length], s16 * 1.5, .12 * duck); }
+          break;
+        }
         case "classical": {                               // no drums: a broken-chord accompaniment
           const c = chordTones(t, 52), pat = [0, 2, 1, 2];
           M.note(t, K, c[pat[i % 4] % c.length], s16 * 1.6, .14);
-          if (i === 0) M.note(t, K, bassNote(keyPc, A.chordAt(t + 1e-4)) + 12, b * 3.8, .16);
+          if (i === 0 || turn) M.note(t, K, bassNote(keyPc, A.chordAt(t + 1e-4)) + 12, held(b * 3.8), .16);
           break;
         }
       }

@@ -4270,13 +4270,14 @@ function refreshQuickFields(){
     return;
   }
   wrap.innerHTML = '';
-  texts.forEach(o => {
+  texts.forEach((o, qi) => {
     const f = document.createElement('div');
     f.className = 'field';
     const multi = o.text.includes('\n');
-    f.innerHTML = `<label>${o.name}</label>` + (multi
-      ? `<textarea rows="3" data-qf="${o.name}"></textarea>`
-      : `<input type="${o.pgRole==='phone'?'tel':'text'}" data-qf="${o.name}">`);
+    // the label names its field for a screen reader too (WCAG 1.3.1, 4.1.2; 2026-12-09)
+    f.innerHTML = `<label for="qf-${qi}">${o.name}</label>` + (multi
+      ? `<textarea rows="3" id="qf-${qi}" data-qf="${o.name}"></textarea>`
+      : `<input type="${o.pgRole==='phone'?'tel':'text'}" id="qf-${qi}" data-qf="${o.name}">`);
     const inp = f.querySelector('[data-qf]');
     inp.value = o.text;
     inp.addEventListener('input', () => {
@@ -6598,6 +6599,7 @@ function loadQrLib(){
   if (_qrLoad) return _qrLoad;
   _qrLoad = new Promise((res, rej) => {
     const urls = [
+      '/vendor/qrcode-generator-1.4.4.js',   // ours first: ad blockers and office networks stop CDNs
       'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js',
       'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js',
       'https://unpkg.com/qrcode-generator@1.4.4/qrcode.js',
@@ -6942,6 +6944,50 @@ function videosRemaining(){
   return p.videos === null || p.videos === undefined ? Infinity : Math.max(0, p.videos - videosUsed());
 }
 function signOut(){ jset('pgfx_token', null); account = null; syncAcctUI(); toast('Signed out'); }
+/* CHANGE PASSWORD while signed in (OPEN-ITEMS §CJ 3; /api/auth/password). The current password first;
+   the server signs every other device out and answers with a token for this one, kept here. An
+   account that has only ever signed in with Google or Apple has no password to change: it is told
+   to add one with Forgot password? (the reset link can add one, rule 182). */
+function openPasswordChange(){
+  if (!account) { openAuth(); return; }
+  const ov = $('pw-overlay'), err = $('pw-err'), cur = $('pw-current'), nw = $('pw-new'), go = $('pw-go');
+  err.textContent = ''; cur.value = ''; nw.value = ''; $('pw-user').value = account.email;
+  const noPass = !DEMO && account.password === false;
+  $('pw-form').hidden = noPass;
+  $('pw-sub').textContent = noPass
+    ? 'This account signs in with Google or Apple and has no password yet. To add one, sign out, choose Log in, then Forgot password? with ' + account.email + '.'
+    : 'Your other devices are signed out when it changes. This one stays signed in.';
+  ov.classList.add('show');
+  if (!noPass) setTimeout(() => cur.focus(), 30);
+  const close = () => ov.classList.remove('show');
+  $('pw-cancel').onclick = close;
+  ov.onclick = (e) => { if (e.target === ov) close(); };
+  ov.onkeydown = (e) => { if (e.key === 'Escape') close(); };
+  go.hidden = noPass; $('pw-cancel').textContent = noPass ? 'Close' : 'Cancel';
+  if (noPass) return;
+  $('pw-form').onsubmit = async (e) => {
+    e.preventDefault(); err.textContent = '';
+    if (!cur.value) { err.textContent = 'Type your current password.'; cur.focus(); return false; }
+    if (nw.value.length < 8) { err.textContent = 'The new password needs at least 8 characters.'; nw.focus(); return false; }
+    if (nw.value === cur.value) { err.textContent = 'The new password is the same as the current one.'; nw.focus(); return false; }
+    go.disabled = true; const was = go.textContent; go.textContent = 'Changing…';
+    try {
+      if (DEMO) {
+        const u = demoUsers()[account.email];
+        if (!u || u.hash !== await sha256Hex(u.salt + cur.value)) throw new Error('Your current password is not right');
+        const salt = Math.random().toString(36).slice(2);
+        demoSave(account.email, { salt, hash: await sha256Hex(salt + nw.value) });
+      } else {
+        const j = await api('/auth/password', { current: cur.value, password: nw.value });
+        if (j.token) jset('pgfx_token', j.token);
+        if (j.user) account = Object.assign(account || {}, j.user);
+      }
+      close(); toast('Password changed. Your other devices are signed out.');
+    } catch (e2) { err.textContent = authErrorText(e2); }
+    finally { go.disabled = false; go.textContent = was; }
+    return false;
+  };
+}
 /* Delete account (2026-11-19, for the iPhone app: App Store guideline 5.1.1(v); the
    website has it too). The typed word is the confirmation; /account/delete cancels a
    paid plan at Stripe first and keeps the account if it cannot. */
@@ -7058,7 +7104,7 @@ function syncQuotaUI(){
 }
 
 // ── auth UI ──
-let authMode = 'in', authNext = null;
+let authMode = 'in', authNext = null, authOpener = null;
 // Sign in with Apple and Google: account.js draws both buttons (pgfxAccount.social,
 // 2026-11-19), each only when the backend reports its client ID; zero footprint
 // otherwise, no script load, no button. The box keeps its old id, #auth-google.
@@ -7087,6 +7133,7 @@ function ensureGoogleAuth(){
 
 function openAuth(msg, next){
   authNext = next || null;
+  authOpener = document.activeElement;   // the focus goes back here when the dialog closes (WCAG 2.4.3)
   ensureGoogleAuth();
   $('auth-sub').textContent = msg || 'Sign in to download your ads and track your plan.';
   $('auth-forms').style.display = '';
@@ -7718,6 +7765,7 @@ function bindSaasUI(){
   $('am-exports').onclick = () => { menu.classList.remove('open'); openHistory(); };
   $('am-admin').onclick = () => { menu.classList.remove('open'); openAdminBg(); };
   $('am-signout').onclick = () => { menu.classList.remove('open'); signOut(); };
+  { const pw = $('am-password'); if (pw) pw.onclick = () => { menu.classList.remove('open'); openPasswordChange(); }; }
   // Landing nav + footer auth entries
   const lpAuth = (mode, msg) => () => { openAuth(msg); setAuthMode(mode); };
   const bindIf = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
@@ -7731,6 +7779,14 @@ function bindSaasUI(){
   $('auth-go').onclick = submitAuth;
   $('auth-pass').addEventListener('keydown', e => { if (e.key === 'Enter') submitAuth(); });
   $('auth-cancel').onclick = () => { if (authMode === 'forgot') setAuthMode('in'); else $('auth-overlay').classList.remove('show'); };
+  /* the dialog to a keyboard (WCAG 2.1.2, 2.4.3; 2026-12-09): Escape is Cancel, anywhere on the site, and once it
+     closes the focus goes back to what opened it */
+  $('auth-overlay').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); $('auth-cancel').click(); } });
+  new MutationObserver(() => {
+    if ($('auth-overlay').classList.contains('show') || !authOpener) return;
+    const back = authOpener; authOpener = null;
+    if (back.isConnected && back !== document.body) { try { back.focus(); } catch (er) { /* gone */ } }
+  }).observe($('auth-overlay'), { attributes: true, attributeFilter: ['class'] });
   $('auth-forgot').onclick = () => setAuthMode('forgot');
   $('auth-email').addEventListener('keydown', e => { if (e.key === 'Enter' && authMode === 'forgot') submitAuth(); });
   /* the account menus' gentle note (rule 182): send the confirmation link again */
@@ -7759,6 +7815,7 @@ function bindSaasUI(){
   lpItem('lpam-exports', () => openHistory());
   /* its 📚 Ad library is ad-library.js's, as the studio menu's am-adlib is:
      bound there, and shown to every signed-in account since 2026-11-19 (its BUTTONS) */
+  lpItem('lpam-password', () => openPasswordChange());
   lpItem('lpam-signout', () => signOut());
   lpItem('lpam-delete', () => deleteAccount());
   bindIf('am-delete', () => { menu.classList.remove('open'); deleteAccount(); });
@@ -10739,7 +10796,7 @@ async function exportCategoryPack(){
   try {
     if (!window.JSZip) await new Promise((res, rej) => {
       const s = document.createElement('script');
-      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+      s.src = '/vendor/jszip-3.10.1.min.js';
       s.onload = res; s.onerror = () => rej(new Error('could not load the zip library'));
       document.head.appendChild(s);
     });
@@ -18533,10 +18590,19 @@ const EZ_GROUND_STYLES = [
   { key:'photo',    label:'Photos' },
   { key:'blurred',  label:'Blurred photos' },
   { key:'solid',    label:'Solid' },
-  { key:'gradient', label:'Gradient', kinds:['linear','duo','mesh','sweep','glow','vignetteG','aurora','blobs'] },
-  { key:'sunburst', label:'Sunburst', kinds:['sunburst','burst','burstTop','rays','rings','arcs'] },
-  { key:'pattern',  label:'Pattern',  kinds:['dotgrid','finegrid','halftone','stripes','bands','chevron','topo','lowpoly','confetti','waves','curves'] },
-  { key:'texture',  label:'Texture',  kinds:['grainy','paperTex','brushed','carbon','velvet','frost','bokeh','stars','skyline','duneshade','split','blinds'] },
+  /* 2026-12-06 (the owner: "what's new and good design versus what's cheesy, played out, generic", then
+     "fix and audit"): the dated kinds give way in the picker to printed ones (grainGrad for mesh,
+     grainOrb and grainDuo for aurora and blobs, posterRing and posterArc for rings and arcs, blocks for
+     chevron, cutPaper for confetti, riso for frost, terrazzo for stars); Gradient + vignette (a near-copy
+     of Linear), Bokeh, Low-poly, Carbon weave, City dusk and Window blinds leave it. Every old kind still
+     draws, so no card on one changes. Spotlight, Linen and Cast shadow, drawn but never listed, join it,
+     with Metal leaf (Marble stays out: it paints pale stone under light ink, more than half the card
+     under 4.5:1 on half the themes; Fresh & clean's Soft marble is the look). Wood, concrete, holographic foil, neon and a stand are in the scene
+     groups below (Materials, Pop & print, Glow & lines, Fresh & clean). */
+  { key:'gradient', label:'Gradient', kinds:['linear','duo','grainGrad','grainOrb','grainDuo','sweep','glow','spotlight'] },
+  { key:'sunburst', label:'Sunburst', kinds:['sunburst','burst','burstTop','rays','posterRing','posterArc'] },
+  { key:'pattern',  label:'Pattern',  kinds:['dotgrid','finegrid','halftone','stripes','bands','blocks','topo','cutPaper','riso','waves','curves'] },
+  { key:'texture',  label:'Texture',  kinds:['grainy','paperTex','linen','terrazzo','goldLeaf','brushed','velvet','duneshade','split','shadowcast'] },
 ];
 let ezGroundStyle = 'sunburst';
 function ezMixHex(a, b, t){ const A = scHexRgb(a), B = scHexRgb(b); return '#' + [0, 1, 2].map(i => Math.round(A[i] + (B[i] - A[i]) * t).toString(16).padStart(2, '0')).join(''); }

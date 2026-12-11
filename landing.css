@@ -62,12 +62,12 @@
   --field:#f5f7fa;
   --text:#0a1224;--text-2:#4a566d;--text-dim:#5f6a80;
   --hairline:#e1e6ee;--hairline-strong:#cfd6e2;
-  --accent:#0a5fe0;--accent-hover:#0059d6;--accent-text:#0a5fe0;--accent-deep:#0849ad;--accent-soft:#e6effe;
+  --accent:#0a5cd9;--accent-hover:#0059d6;--accent-text:#0a5cd9;--accent-fill:#0a5cd9;--accent-fill-hover:#0059d6;--accent-fill-deep:#0849ad;--accent-type:#0a5cd9;--accent-deep:#0849ad;--accent-soft:#e6effe;
   --accent-wash:rgba(10,95,224,.10);--accent-rgb:10,95,224;--ring:#0a6cff;
   --chip-fill:rgba(10,18,36,.06);--chip-fill-hover:rgba(10,18,36,.10);
   --surface-solid:#ffffff;--surface-raise:#eef1f6;--surface-sunk:rgba(10,18,36,.05);
   --glass-edge:rgba(12,20,40,.08);
-  --deal:#0e9f6a;--deal-text:#0b8659;--good:#0e9f6a;
+  --deal:#0e9f6a;--deal-text:#09734d;--good:#0e9f6a;
 }
 [data-skin=family][data-theme=light] #page-landing #lp-templates{--field:#ffffff;background:var(--field)}
 /* stage: the video's ground, and the footer's, dark in both themes */
@@ -77,7 +77,7 @@
   --field:#050a16;
   --text:#f4f7ff;--text-2:#a3aec6;--text-dim:#8a96b0;
   --hairline:#18233d;--hairline-strong:#26324f;
-  --accent:#3d8bff;--accent-hover:#5a9cff;--accent-text:#7db1ff;--accent-deep:#2f7af0;--accent-soft:#d3e4ff;
+  --accent:#3d8bff;--accent-hover:#5a9cff;--accent-text:#7db1ff;--accent-deep:#2f7af0;--accent-fill:#076bff;--accent-fill-hover:#0062f3;--accent-fill-deep:#0059e0;--accent-type:#7db1ff;--accent-soft:#d3e4ff;
   --accent-wash:rgba(61,139,255,.14);--accent-rgb:61,139,255;--ring:#7db1ff;
   --chip-fill:rgba(255,255,255,.08);--chip-fill-hover:rgba(255,255,255,.14);
   --surface-solid:#101a30;--surface-raise:#17233e;--surface-sunk:rgba(255,255,255,.05);
@@ -133,7 +133,7 @@
 [data-skin=family] #page-landing .lp-more-btn:hover,[data-skin=family] #page-landing .lp-more-btn[aria-expanded="true"]{color:var(--text)}
 [data-skin=family] #page-landing .lp-nav-links .view-drop a{display:flex;padding:11px;font-size:13.5px;color:var(--text);border-radius:var(--r-md)}
 [data-skin=family] #page-landing .lp-nav-links .view-drop a::after{display:none}
-[data-skin=family] #page-landing .lp-nav-links .view-drop a:hover{background:var(--accent-wash);color:var(--accent)}
+[data-skin=family] #page-landing .lp-nav-links .view-drop a:hover{background:var(--accent-wash);color:var(--accent-type,var(--accent))}
 [data-skin=family] #page-landing .lp-nav-links a{font-size:14.5px;font-weight:500;color:var(--text-2);letter-spacing:-.005em;position:relative;padding:6px 0}
 [data-skin=family] #page-landing .lp-nav-links a::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1.5px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .35s var(--x-ease)}
 [data-skin=family] #page-landing .lp-nav-links a:hover{color:var(--text)}
@@ -392,7 +392,7 @@
 }
 [data-skin=family] #page-landing .lp-chips .chip:hover{border-color:var(--text);color:var(--text);background:transparent}
 [data-skin=family] #page-landing .lp-chips .chip.on{background:var(--text);border-color:var(--text);color:var(--field)}
-[data-skin=family] #page-landing .lp-chips .chip .n{font-size:12px;font-weight:600;opacity:.55;font-variant-numeric:tabular-nums;margin:0}
+[data-skin=family] #page-landing .lp-chips .chip .n{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;margin:0}
 /* a category with lines carries an arrow that turns as its row of lines opens beneath (app.js scSubChips) */
 [data-skin=family] #page-landing .chip .caret{width:12px;height:12px;flex:none;margin-left:-2px;opacity:.7;transition:transform .3s var(--x-ease)}
 [data-skin=family] #page-landing .chip[aria-expanded="true"] .caret{transform:rotate(180deg);opacity:1}
@@ -402,14 +402,14 @@
   animation:x-open .35s var(--x-ease) both;
 }
 [data-skin=family] #page-landing .lp-subchips[hidden]{display:none}
-[data-skin=family] #page-landing .lp-subchips::before{content:'';position:absolute;left:0;top:14px;bottom:4px;width:2px;border-radius:2px;background:var(--accent)}
+[data-skin=family] #page-landing .lp-subchips::before{content:'';position:absolute;left:0;top:14px;bottom:4px;width:2px;border-radius:2px;background:var(--accent-fill,var(--accent))}
 [data-skin=family] #page-landing .lp-subchips .chip{
   min-height:36px;padding:0 14px;border-radius:999px;background:var(--chip-fill);border:1px solid transparent;
   font-size:13.5px;font-weight:550;color:var(--text-2);display:inline-flex;align-items:center;gap:7px;
 }
 [data-skin=family] #page-landing .lp-subchips .chip:hover{color:var(--text);background:var(--chip-fill-hover)}
-[data-skin=family] #page-landing .lp-subchips .chip.on{background:var(--accent);color:#fff}
-[data-skin=family] #page-landing .lp-subchips .chip .n{font-size:11.5px;font-weight:600;opacity:.6;font-variant-numeric:tabular-nums}
+[data-skin=family] #page-landing .lp-subchips .chip.on{background:var(--accent-fill,var(--accent));color:#fff}
+[data-skin=family] #page-landing .lp-subchips .chip .n{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
 @keyframes x-open{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 [data-skin=family] #page-landing .tpl-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:48px 28px}
 [data-skin=family] #page-landing .tpl-card{
@@ -479,7 +479,7 @@
 [data-skin=family] #page-landing .fam-art b em{font-style:normal;color:var(--a,var(--accent));display:block}
 [data-skin=family] #page-landing .fam-art i{
   align-self:center;display:block;font-style:normal;font-family:var(--x-disp);
-  font-size:clamp(9.5px,.92vw,13.5px);font-weight:800;letter-spacing:.02em;font-variant-numeric:tabular-nums;
+  font-size:clamp(12px,.92vw,13.5px);font-weight:800;letter-spacing:.02em;font-variant-numeric:tabular-nums;
   background:var(--p,var(--accent));color:var(--pi,#fff);padding:.35em .6em;border-radius:99px;white-space:nowrap;
 }
 [data-skin=family] #page-landing .fam-card .fam-name{font-size:12.5px;font-weight:600;line-height:1.25;letter-spacing:-.005em;color:var(--text)}
@@ -554,16 +554,16 @@
 [data-skin=family] #page-landing .fs-lay{width:64px;aspect-ratio:1;border-radius:10px;background:var(--surface-raise);border:1px solid var(--hairline-strong);display:flex;flex-direction:column;gap:5px;padding:9px;transition:transform .5s var(--x-ease)}
 [data-skin=family] #page-landing .fs-lay i{display:block;height:5px;border-radius:3px;background:var(--text-dim);opacity:.45}
 [data-skin=family] #page-landing .fs-lay i:first-child{height:9px;width:80%;opacity:.9;background:var(--text)}
-[data-skin=family] #page-landing .fs-lay i:last-child{margin-top:auto;height:10px;width:70%;border-radius:99px;background:var(--accent);opacity:1}
+[data-skin=family] #page-landing .fs-lay i:last-child{margin-top:auto;height:10px;width:70%;border-radius:99px;background:var(--accent-fill,var(--accent));opacity:1}
 [data-skin=family] #page-landing .fs-lay.on{transform:translateY(-8px) scale(1.08);box-shadow:0 0 0 2px var(--accent),0 18px 30px -16px rgba(var(--accent-rgb),.6)}
 [data-skin=family] #page-landing .fs-dots{display:grid;grid-template-columns:repeat(5,30px);gap:10px}
 [data-skin=family] #page-landing .fs-dots i{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:inset 0 0 0 1px rgba(127,127,127,.25)}
 [data-skin=family] #page-landing .fs-dots i.on{box-shadow:0 0 0 2px var(--surface-solid),0 0 0 4px var(--accent)}
 [data-skin=family] #page-landing .fs-type{display:flex;flex-direction:column;gap:10px;width:100%;max-width:250px}
 [data-skin=family] #page-landing .fs-field{height:44px;border-radius:12px;border:1px solid var(--hairline-strong);background:var(--field);display:flex;align-items:center;padding:0 14px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--text);letter-spacing:.01em}
-[data-skin=family] #page-landing .fs-field::after{content:'';width:1.5px;height:18px;margin-left:2px;background:var(--accent);animation:x-caret 1.1s steps(1) infinite}
+[data-skin=family] #page-landing .fs-field::after{content:'';width:1.5px;height:18px;margin-left:2px;background:var(--accent-fill,var(--accent));animation:x-caret 1.1s steps(1) infinite}
 @keyframes x-caret{50%{opacity:0}}
-[data-skin=family] #page-landing .fs-dl{height:40px;border-radius:99px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600}
+[data-skin=family] #page-landing .fs-dl{height:40px;border-radius:99px;background:var(--accent-fill,var(--accent));color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600}
 
 /* an index of what the studio makes ads for, where a branch lists it (ul.lp-lines):
    three columns of links on hairlines, each with the arrow the buttons carry */
@@ -682,7 +682,7 @@
 [data-skin=family] #page-landing .lpf-cols{max-width:none;grid-template-columns:1.5fr 1fr 1.6fr 1fr 1fr;gap:40px}
 [data-skin=family] #page-landing .lpf-brand .logo{font-size:26px}
 [data-skin=family] #page-landing .lpf-brand p{font-size:15px;line-height:1.55;color:var(--text-2);max-width:28ch;margin-top:14px}
-[data-skin=family] #page-landing .lpf-col h4{font:600 13px/1 var(--x-body);letter-spacing:0;text-transform:none;color:var(--text);margin-bottom:18px}
+[data-skin=family] #page-landing .lpf-col h3{font:600 13px/1 var(--x-body);letter-spacing:0;text-transform:none;color:var(--text);margin-bottom:18px}
 [data-skin=family] #page-landing .lpf-col a{font-size:14.5px;padding:6px 0;color:var(--text-2);transition:color .2s}
 [data-skin=family] #page-landing .lpf-col a:hover{color:var(--text)}
 [data-skin=family] #page-landing .lpf-base{max-width:none;margin:64px 0 0;padding:22px 0 0;border-top:1px solid var(--hairline);font-size:13px;color:var(--text-dim)}
@@ -806,7 +806,7 @@
   }
   [data-skin=family] #page-landing .fam-grid::-webkit-scrollbar{display:none}
   [data-skin=family] #page-landing .fam-art b{font-size:15px}
-  [data-skin=family] #page-landing .fam-art i{font-size:9px}
+  [data-skin=family] #page-landing .fam-art i{font-size:12px}
   [data-skin=family] #page-landing .lp-price-grid{grid-template-columns:1fr}
   [data-skin=family] #page-landing .lp-price-card + .lp-price-card{border-left:0;border-top:1px solid var(--hairline)}
   [data-skin=family] #page-landing .lp-faq summary{padding-right:40px}

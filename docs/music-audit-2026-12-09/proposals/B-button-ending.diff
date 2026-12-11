@@ -1,0 +1,28 @@
+--- a/motion/audio.js
++++ b/motion/audio.js
+@@ -355,10 +355,22 @@
+     if (rec.probe) recorded = true;                  // composed to learn the samples: a recording needs none
+     else try { playRecording(ctx, recording, music.in, hit, T); recorded = true; } catch (e) { console.warn("Recording skipped:", e); }
+   }
++  const endAt = ad.tOutro != null && ad.tOutro > hit + bar ? ad.tOutro : null;
+   if (withMusic && !recorded) try {
+-    if (KITS[kit]) groove(M, kit, A, start, T);
+-    else score(M, kit, chordAt, tonic, start, T, b, hit, A.tune ? .5 : 1);
+-    playTune(M, A, st, T);
++    const until = endAt != null ? endAt - .002 : T;
++    if (KITS[kit]) groove(M, kit, A, start, until);
++    else score(M, kit, chordAt, tonic, start, until, b, hit, A.tune ? .5 : 1);
++    playTune(M, A, st, until);
++    if (endAt != null) {
++      // the bed stops on the beat (its room rings on); the button plays on a bus of its own
++      for (const [p, v] of [[music.in.gain, musicLevel], [music.verb.gain, 1]]) { p.cancelScheduledValues(endAt - .06); p.setValueAtTime(v, endAt - .06); p.linearRampToValueAtTime(0, endAt + .015); }
++      const fin = bus(musicLevel, true, tone.input), F = synth(ctx, noise, r, fin, rec);
++      const q = minor ? "m" : "M", big = ["trailer", "epic", "cinematic"].includes(kit);
++      S.reverseCymbal(endAt - b, endAt, .07); boom(endAt, big ? .7 : .5);
++      F.bass(endAt, hz(voicing(tonic, "M", 36)[0]), 1.3, .26);
++      if (big) { S.braam(endAt, .3, 36 + A.keyPc); voicing(tonic, q, 55).forEach(m => F.note(endAt, "strings", m, 1.2, .3)); }
++      else { const inst = KITS[kit] && !SYNTHS[A.keysInst] ? A.keysInst : "piano"; voicing(tonic, q, 57).forEach((m, i) => F.note(endAt + i * .01, inst, m, 1.3, .32)); F.hit(endAt, "crash", .22); }
++    }
+     // a Christmas ad: sleigh bells on the off-beats, from the hit on
+     if (st.season === "christmas") for (let t = hit + b / 2; t < T - .3; t += b) M.hit(t, "sleigh", .28, .3);
+   } catch (e) { console.warn("Music skipped:", e); }

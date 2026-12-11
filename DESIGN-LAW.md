@@ -8244,3 +8244,363 @@ on the foil, so the look wears the iridescent lettering in a heavier face.
   too dark. No free
   photograph at all of Seal Beach, Redondo, Hermosa, Huntington's Main Street, Old Towne Orange or Santa Ana's
   courthouse: those wait on the owner's word on credited photographs (OPEN-ITEMS CW.2's credit line).
+
+## 193, continued (2026-12-09): the logo is the account's, on every device
+
+The owner: "do logos show in our ads", "do we know our logo properly?". They showed, but only in the browser the
+logo was picked in: the ads read `pgfx_logo_kit` from that browser, and a brand kit saved on the account reached
+a new phone or computer only when the customer opened the logo maker there and tapped Open on it.
+
+- **The account's kit is the logo.** `account.js logoKit()`, on every page that loads it (the studio, the video
+  maker, the logo maker, the card maker), asks `/kits` once a sign-in: where this browser has no logo, or one
+  picked before the newest kit was saved, that kit's design is kept as a pick is (`from: "account"`, its id and
+  its saved time) and the pages are told (`pgfx:logo-kit`); Easy Mode's full ad and the video maker draw again
+  with it. It runs on load, on a sign-in through either dialog (app.js's, through `syncAcctUI`, and
+  account.js's own), and on a sign-out.
+- **A pick on the device stands** when it is newer than the newest saved kit: the customer's last choice there.
+- **Signed out, a logo that came from an account goes**, so the next person on a shared device does not wear it.
+  A logo picked on the device stays.
+- **Held by** `scripts/logo_check.mjs` part 3: a device with no logo keeps the newest saved kit and Easy Mode's
+  full ad wears it with its form; the video maker shows its field; a newer pick stands; signed out, the account's
+  logo is gone (160 passed).
+
+## 196. The music lands with the ad: the drop on its home chord, the number and the end card on the beat, a button ending
+
+(Written as 196 because 195 and §CX were taken on another branch when this landed.)
+
+Added 2026-12-09. The music audit (`docs/music-audit-2026-12-09/`, OPEN-ITEMS §CZ) heard the video ads' music as
+music: clean and levelled, and the trailer rules holding (rule 174), but off at the three moments an ad lives on. The
+owner, having the renders of each change beside today's, of the five recommended: "Yes, apply them".
+
+- **The drop lands on the home chord** (`audio.js` `bedHarmony`, `music.js` `arrange`). The bar that starts on the
+  headline hit plays the progression's home chord, the intro bar before it the chord that leads there (mostly the
+  dominant, the subdominant or the flat seventh; in the trailer, VII or V into i in two of its four progressions).
+  It was counted from the bar before the hit, so the hit
+  landed on the progression's second chord: the home chord in 580 of 1727 shuffles with music made here (34%), and
+  the braam on the hit (the key's root and fifth) rubbed a semitone against the chord under it in 111 of 297.
+- **The number lands on the music's next eighth note** after the headline's last line, and **the end card on the
+  beat nearest 1.1 s from the end**, never leaving the end card under 0.9 s (`engine.js` `_timeline`; the bed puts a
+  bar line on the headline hit). They fell a median 138 and 140 ms off the beat, a flam beside the kick; the number
+  is now at most a quarter of a beat later than 0.25 s after the last line.
+- **A button ending** (`audio.js` `compose`). On the end card the music made here stops on its home chord, as a
+  commercial signs off: the groove, the chords and the hook end on the beat and the room rings on; a reverse cymbal
+  draws into it; a low hit, the bass's root and the home chord ring out under the end chime (strings and a braam for
+  the trailer, cinematic and epic beds; the groove's own keys and a crash for the rest), on a bus of their own. It
+  ran through the end card on whatever chord it had reached (the home chord in 6% of ads) and was faded mid-bar, the
+  end chime 0 to 5 dB over it. A voice that runs past the end card cannot reopen the bed. A recording plays on.
+- **Held chords follow the hook** (`music.js` `groove`, `audio.js` `score`). A chord, pad or bass struck on the bar
+  line stops where a tune changes chord inside the bar and strikes again on the new chord. Six of the eight hooks
+  change chord mid-bar, and under R&B (68 to 80 bpm) a hook plays at double time, so every change falls mid-bar: a
+  held chord sounded a semitone against the hook's new one in 81 of 2000 shuffles (the trailer with Pulse 40). Only
+  once the hook plays; the intro is as it was.
+- **The R&B bass a phone can play** (`music.js`, the R&B groove): the 808's octave under it. A quarter to a third of
+  the R&B bed was the 808 at 41 to 78 Hz, so on a phone an R&B ad was hits over near-silence (its bed 5 to 6 dB under
+  every other kit's); the octave lifts 150 to 500 Hz by 5.4 dB and the bed by 3 to 3.7 dB.
+
+Not taken here: the cues retuned to the chord under them (D, the narrow alternative the first two make unneeded);
+lo-fi and house at their own tempo (F) and the classical recordings in the shuffle stay open in §CZ.
+
+**Measured after** (2000 shuffles, 6 s): the home chord on the hit in 1727 of 1727 with music made here; every
+number on an eighth note and every end card (1131) on a beat; the number's sound over the home chord in 1727 of 1727
+(the pitched ones' minor-ninth rubs 40 of 540 to 0; the major sevenths left, 98, are the piano chime's own ninth
+against a minor third); the button 3.3 to 9.2 dB over the bed in the second before it (it was -3.1 to 5.2); -16
+LUFS, peaks at or under -1 dBFS. Of 200 shuffles compared sample by sample with
+the hold change alone, 190 rendered identically (within 1.3e-5); the ten that moved carry a hook over a held chord.
+
+**Checked** by `scripts/motion_music_check.mjs` part 9 (the hit, the grid and the button) with parts 1 to 8 passing,
+and by `clip_grounds_check` (rule 179's moments on the beat, no still stretch over its limit, the scene's sound
+heard, every scene ad levelled), `full_ad_check`, `quick_ad_check`, `buylist_check` and `motion_sound_check` parts 0
+and 2 (40 of 40 open on a hit; the voice 5.7 to 6.9 dB over the bed), all passing; its part 1 fails as it did before
+(OPEN-ITEMS §CZ 3).
+
+**A picture never moves with the music.** A video's photo (the landing's stills, a library's ads, a download's JPG)
+is taken when every block has landed, before the end card (`Ad.photoAt`, `fullad.js fullStill`), and the phones'
+idle moves and the accents' exit are timed from the number and the end card. Those are measured from where the
+number and the end card stood before they moved onto the beat (`Ad.photo`, `tAccentsOut`), and the photo is a frame
+before the end card at the latest. Drawn through Easy Mode's own path at 1080, 61 of the landing's recipes (every
+eleventh) came out byte for byte as main's engine draws them (the first cut moved three: a breathing phone and a
+fanned-cash accent caught at another moment, and one photo pulled 0.02 s earlier).
+
+## 196, continued (2026-12-09): one chord on the end card; cues over a recording only in a key it is heard in; modern recordings in place of the classics
+
+The owner, the music changes live, asked whether Morning Mood and Mozart's 40th should stay in the shuffle: "modern";
+then: "audit overlapping gets weird".
+
+- **One chord on the end card** (`audio.js` `compose`, the button). An overlap audit (120 ads, 60 shuffled and 60
+  full ads as the video maker makes them; every cue the mix fires logged against its loudness every 50 ms) found the
+  end card the place where the most sounds landed at once: up to seven (the button's low hit, bass, chord and crash,
+  a reverse cymbal on top of the end card's own rising whoosh, the end chime's chord in another voicing and its own
+  low hit 50 ms after the button's, a flam in the low end), within 1 dB of the headline's hit or over it in 32 of 118.
+  Now, with an end chime, the button is the stop, its low hit and the bass's root, and the chime (on the beat, sharing
+  that low hit) is the chord; with none, the button plays its chord as before. The reverse cymbal is gone, and the
+  button's low hit is .45 (with an end chime, a crash still lands it), under the headline's .85 to .9 as a scene's
+  moment is. After: at most five at once, the end card a median 2.9 dB under the headline's hit, within 1.5 dB of it
+  only where the bed itself is as loud as the hit.
+- **Over a recording, pitched cues only in a key it is heard in** (`audio.js` `bedHarmony`, `recordingKey(buf, secs)`).
+  The braam and the chimes over a recording were tuned to its key read over its first 20 s; three tracks read no key
+  (theirs went to the seed's), and on several the seconds an ad plays (from the track's start, on the headline hit)
+  read another key than the 20 s (Werq D major over 20 s, A over its opening). The key is now read over the stretch
+  the ad plays; where it does not read clearly (r under .6), nothing pitched plays (the braam gives way to the low
+  hit, a chime and the whoosh's bell to the whoosh into a low hit, the confetti's bells to the popper alone, the end
+  chime to none). Over a recording a chime leaves out its third (an octave in its place), so a misread mode cannot
+  clash. Ads over a recording with a pitched cue: 12 of 28 before, 9 after, each in its heard key.
+- **Modern recordings in place of the classics** (`catalog.js` `STAND_INS.track`): a look that drew Morning Mood,
+  Mozart's 40th, the New World finale or Vivaldi's Winter (or the warhorses kept by hand) plays one of Kevin MacLeod's
+  modern credited pieces, each as likely; the video and the listing credit him (engine.js `musicCredit`). In 120 ads,
+  classical recordings 20 to 0, modern ones 8 to 28. Every classic is still offered by hand.
+
+- **Modern music only in a shuffle** (the owner, 2026-12-10, the overlap fix live: "it's still really bad keep
+  working and modernize music 80s or more recent"; `catalog.js` `MODERN`, drawn after every stand-in in `engine.js`
+  `standIns`, so none of their draws moves). The grooves of before the 80s (swing, bossa nova, Motown, gospel,
+  classical, cumbia, disco) and the six first scored beds (uplifting pop, house, minimal, cinematic, lo-fi: their
+  chords an FM electric piano over sine basses) give way to the newer grooves (radio pop, future bass, deep house,
+  nu-disco, UK garage, amapiano, Afrobeats, synthwave, the trailer's bed, R&B, reggaeton); a hook is played on a synth,
+  a supersaw, synth brass or a piano, never a harp, a vibraphone, a sax, a string section, a nylon guitar or an
+  upright. Hip-hop, which no newer groove covers, is trap now: an 808 under the kick, the clap and a snare on three,
+  hi-hats in sixteenths that roll in triplets into every second bar. Radio pop plays a piano, a supersaw or a synth
+  pluck over a synth bass; R&B its Rhodes and a pad; the moving scenes' minimal, cinematic and uplifting beds became
+  synthwave, future bass and radio pop. In 2300 looks (2000 shuffled, 300 full ads): a bed before the 80s or a first
+  scored bed 562 to 0, a hook on an old lead 181 of 488 to 0; the music: the trailer's bed 25%, modern recordings 23%,
+  radio pop 11%, deep house 11%, R&B 7%, trap 6%, future bass, nu-disco and synthwave 3 to 4% each, then reggaeton,
+  Afrobeats, UK garage and amapiano. Every one is still offered by hand.
+
+- **The opening is the opener's; the music holds a chord under it** (the owner, 2026-12-10, the modern music live:
+  "the openers are confusing to the music"; `music.js` `groove`, `audio.js` `score`). The music's beat is counted
+  from the headline hit, but nothing in the first second was timed to it: the opener's hits (the first frame's, a
+  word's, a flash's), the phones' landings and the whooshes follow the picture, while under them the bed already
+  pulsed (hi-hats, shakers, rhythmic chord stabs, the trailer bed's clock on every eighth note). Measured over 64 ads
+  with music made here, before the hit: 3.7 drum or tick hits and 4.9 notes an ad under 5.2 effects of the opener's,
+  109 of its 157 hits more than 40 ms off the music's eighth notes: two tempos at once. Now, before the hit, the bed
+  is a held chord on a pad swelling under the filter, with a soft root, struck again only where the chord changes:
+  no drums, no ticks, no rhythm (0 hits an ad). The groove comes in on the hit, as a trailer's or a commercial's
+  does. Nothing in the picture moves; every ad still opens on a hit.
+
+- **Real music under most ads; no lo-fi** (the owner, 2026-12-10: "why is this the only instrument ??", "and why is it
+  all lo fi", "anything more modern and like real music..?"; `catalog.js` `MODERN.track`, `MODERN.tone`). The music
+  made here is one chord instrument over drums and a bass, and 983 of 2300 looks drew a mix tone that darkened it
+  (warm, tape) or put a record's crackle under it (vinyl), a real recording included. Now three looks in four that
+  would play the music made here play one of the 19 modern produced pieces (Kevin MacLeod, CC BY: the video and the
+  listing credit him; each its strongest stretch, cut on a strong beat): a real recording under 81% of looks, was 23%;
+  not in a holiday ad, a moving scene (its own bed) or where the music was picked by hand. The mix tone is the
+  studio's, bright or club (warm, tape and vinyl 983 to 0; offered by hand). The bed made here opens from 1800 Hz, not
+  900, before the hit.
+
+**Checked** by `scripts/motion_music_check.mjs` part 7 (no stand-in's sound, the classics now among them, in 1000
+shuffles and 300 full ads; since this, a real recording under 700 or more, from 15 pieces or more) and part 9 (the end card under the headline's hit as well as over the bed), with the
+other checks of rule 196. The overlap audit is `docs/music-audit-2026-12-09/tools/overlap_audit.mjs`.
+
+## 195. A number's entrance turns its figures on a plate that stands whole; no frame of a video is a picture in pieces
+
+(Written on `claude/nifty-pasteur-9wijno`; landed on `main` 2026-12-09 as 195, which the music's rule had left for it.)
+
+Added 2026-12-09. The owner, over an iPhones LA video ad paused on its phone number, which read as a
+checkerboard of ticket pieces: "higher FPS?", "frames look pixelated", "and dont render good", "if you cut
+between looks like this".
+
+Measured before anything was changed: the export is 30 frames a second at 1080, H.264 High at about 4 Mbit/s,
+and the frames it encoded were the frames the engine drew. The engine drew them that way. Two of the ten number
+entrances, `slot` and `roll` (425 of 2,000 seeded full ads, 377 of 2,000 Any looks), cut the finished number
+sprite, plate, notches, shadow and figures together, into ten or twelve equal strips and moved each strip up or
+down. A strip's edge fell through the middle of a figure, the strips were hard-edged and the slot's moved up to
+six tenths of the plate's height between two frames with nothing drawn between, and the sprite's clear margin
+travelled with them as pale blocks. For a second (slot) or .7 s (roll) every frame was a plate in pieces. More
+frames a second would have shown more of the same frames.
+
+1. **The plate stands whole; only the figures move.** The number's two layers are kept apart when the entrance
+   needs them (`reelKit` in motion/engine.js, built by `numberSprite` and by the full ad's `numberPill`): the
+   sprite without its figures, the figures, and what lies over them (an underline's bar). The plate comes up in
+   one piece (.22 s, a touch small); the figures ride on it.
+2. **A window is one figure's own column**, cut between two figures and never through one (the ink sprite's own
+   origins and letter gap; a space is shared by its two neighbours, because a shadow reaches into it).
+3. **A figure in flight is drawn across the frame's shutter** (`Ad._reels`), as the phones are: up to 16 moments
+   of the frame added up, so a paused frame shows a streak of one figure. The whole frame is the shutter here; a
+   shorter one leaves gaps between one frame's streak and the next at the slot's speed (nine windows a second,
+   three tenths of a window a frame, under the half a window at which a turning reel reads as running backwards).
+4. **What stands still is drawn whole**: the brackets and the dash, a typed figure, and a reel that is home. Only
+   a figure in flight is held to the plate's window and faded toward its top and foot.
+5. **`slot`**: every digit spins from the start and they stop left to right; **`roll`**: each digit rises into
+   place in turn; **`type`**: the figures appear one at a time on the keys' own clock (audio.js "ticks"), on a
+   plate that is already whole (it used to grow from the left with them, cut wherever a twelfth fell).
+6. **The picture at rest does not move.** Landed, the sprite itself is drawn, as before: 192 stills drawn by
+   main's engine and by this one are the same to the byte, and every entrance but these three draws the same
+   frames. A typed number keeps its old clip at rest for that reason.
+7. **Landing is checked to the pixel, and three things it found are in the code**: a figure a hundredth of a
+   pixel from home drew its top edge a whole row away where the figures stand on a half pixel (a figure within
+   .02 px of home is drawn at home); a window on a part of a pixel drew the figures twice softened (the window
+   is on whole pixels); a bracket's foot hangs under some plates and was cut by the window (a figure that stands
+   still keeps its whole height).
+
+Checked: `scripts/number_reel_check.mjs` draws the three entrances for every number style on the full ad and on
+the engine's own ad, in two number formats (102 cases), and fails when a number has no layers kept apart, when
+anything outside the figures' windows differs from the same frame with the number at rest, when the last moving
+frame is not the landed one, when the number at rest depends on its entrance, or when a digit at the slot's full
+speed is drawn at one moment only. It fails 102 of 102 on main's engine and passes on this one (worst difference
+outside the windows 23 of 255, on landing 23; a digit at full speed at least 76% soft). A real export of the
+owner's ad through motion/export.js was decoded and read frame by frame.
+
+## 197. Every video is drawn as a camera records it, and measured for jitter as it is made
+
+(Written as 196 on `claude/nifty-pasteur-9wijno`; landed on `main` 2026-12-09 as 197, 196 being the music's.)
+
+Added 2026-12-09. The owner, after rule 195: "clean up test and audit all future videos so we can make it cleaner
+smoother animation", "and less jittery frames".
+
+Measured first (motion/motion-audit.js on 60 seeded ads, 30 full ads and 30 Any looks): 49 of 51 that drew
+failed. Two faults, both in how frames were drawn, not in the encoder:
+
+- **Choppy**: every frame was the picture at one moment. A headline sliding in from off the picture covers most of
+  the way in four frames (outBack starts at its fastest), a phone spinning in, a sticker flying in,
+  a number dropping: each was a sharp copy that jumped to the next frame's copy, which at 30 frames a second
+  reads as a strobe. The headline's own trail drew separate faded copies behind it, which read as ghosts.
+- **Jitter**: things that went back and forth faster than the frames: Penner's bounce put four bounces into an
+  entrance of .3 to .45 s, the last two one and two frames long (the number's `drop`, the headline's `stomp`
+  and `drop_letters`, the stickers' `drop` and `bounce_in`); the elastic turned every 3.5 frames; the impact
+  shake turned 14 and 12 times a second (a picture that flicks every other frame); a neon sign caught on by
+  switching 14 times a second.
+
+1. **The export's shutter** (motion/shutter.js `drawShuttered`, used by motion/export.js for every MP4): each
+   frame is the mean of moments spread over a little more than half the frame's time (.55, the engine's own
+   shutter for the phones), centred on the frame. Two moments, and more where the first two or the last two are
+   further apart than `SHUTTER.step` (each read at 96 px: about 3 px of a sharp edge at 1080), up to 48; a frame
+   starts from most of what the frame before needed. A fast move is a smear, not copies. Where nothing moves
+   every moment is the same picture and each is laid over the mean at 1/(k+1), so a still part of a frame is
+   unchanged to the last level, and no still (they are drawn by `frame`, not the shutter) changes at all: the
+   665 landing stills and 366 partner renders drawn again came out the same files. What blurs itself (the
+   phones, the number's reels) is drawn once a frame across the whole shutter, the blur a frame drawn at one
+   moment always had, and laid down by every moment; the headline's trail of copies (worked out from dt) is gone
+   inside it. A moving ground is moved to the frame's moment once and every moment draws it there. The cost:
+   a 6 s ad at 1080 took 6.8 s to export here (a headless Chrome with no graphics card) and takes 31 to 42 s.
+   The real-time recorder (a browser with no H.264 encoder) still draws one moment a frame.
+2. **Timed for 30 frames a second** (motion/engine.js): one bounce, a fifth of the fall high, at gravity's timing
+   (at least five frames); an elastic that overshoots once by an eighth and settles (turns four frames apart and
+   more); the impact shake at 6 and 5 turns a second; the neon sign catches on in steps of two frames and more
+   (motion/decor.js). Each lands where it always did, so every still is the same.
+3. **Measured, the same way, on what is delivered** (motion/motion-audit.js): jitter is a patch of the picture
+   coming back to where it was on the next frame, on 3 of 5 frames and on 4 frames one after another in one place
+   (a slam, a glitch at the hit and a headline settling after its overshoot are shorter and pass, and two such
+   moments in one video are two, not one shake; a choppy finding is 3 frames one after another), on the picture softened
+   to a letter stroke (a scrolling ticker passes); choppy is the frame against three times as many moments of the
+   same shutter. **Every export runs the jitter half on the frames it encodes** and returns it as `motion`; the
+   motion page says where a look jitters under the saved video's name.
+4. **Checked**: `scripts/motion_smooth_check.mjs` draws 27 looks (16 seeded, 9 named for what was jittery, two
+   controls) through the export's shutter and fails on a finding, and fails if either control passes: a picture
+   shaken back and forth every frame (jitter 84 of 6) and a slide drawn at one moment a frame (choppy 45 of 16),
+   so a change that blinds the audit fails too. 27 of 27 pass; with `MOMENTS=1` (one moment a frame, as before)
+   19 of the 25 looks fail, choppy up to 83.
+5. **The encoder was not the pixelation**: decoded against the frames drawn, an export at 1080 is SSIM .95 and
+   PSNR 37 to 38 dB at 4 Mbit/s, text edges clean; what it loses is the film grain on a flat ground, smoothed
+   into faint blotches. The bitrate is unchanged (a higher one puts a 15 s video near OfferUp's 20 MB).
+
+## 199. The site reads for everyone: WCAG 2.2 AA on every page, in light and in dark, held by a script
+
+Added 2026-12-09. The owner: "test and audit for max accessibility". The ads had legibility gates (rules 52, 113,
+138, 194); the pages around them had none. `scripts/a11y_audit.mjs` opens every page of the sitemap, the tool pages
+people reach (master library, Look Book, pick, approve, confirm, reset, included, 404) and what a click opens (the
+studio, the advanced editor, the sign-in and sign-up dialog), at 1280 and at 320, with reduced motion asked for, in
+light and in dark, and reads what a screen reader gets (Chromium's accessibility tree over CDP).
+
+What it found first: 725 contrast failures in light and 207 in dark, 1,804 pieces of text under 12 px, no `<main>` on
+the landing, footer headings that skipped a level, a sign-in dialog no screen reader knew was one and Escape did not
+close, five unlabelled fields in the editor, footer links too tight to tap, a privacy table that scrolled the page at
+320 and a video with no focus ring. No control lacked a name and no ARIA was broken.
+
+- **Colour.** No blue can carry white words and be a word on the dark ground at once (white needs it at or under
+  luminance 0.18, the dark ground needs it at or over 0.19). So, for the house's blue accent only
+  (`[data-skin=family][data-accent=blue]`; every other accent keeps its own): a solid blue under white words is
+  `--accent-fill` (dark `#076bff`, hover `#0062f3`, deep `#0059e0`; light `#0a5cd9`), blue words are `--accent-type`
+  (dark `#7db1ff`, light `#0a5cd9`), and `--accent` stays for rings, borders and washes. `pages.css`'s `--btn` is the
+  same fill. In light the muted grey is `#5a647a` (was `#616c83`), the link blue `#0a5cd9` (was `#0a5fe0`), the deal
+  green `#09734d` (was `#0b8659`): each the least step that clears 4.5:1 on every colour its page's ground passes
+  through, the top glow included. Nothing is dimmed with opacity under its own colour (the chips' counts were 2.6:1).
+- **Size.** No text under 12 px on the site (the house's floor): 105 declarations raised, none left in any stylesheet.
+- **Structure.** Each page container on the landing is `role=main` (one shows at a time); the editor has a read-aloud
+  h1 (`.sr-only`); headings never skip a level.
+- **Dialogs** are marked (`role=dialog`, `aria-modal`, named by their title), take the focus, close on Escape and give
+  the focus back to what opened them.
+- **Fields** are named by their labels (`for`/`id`), **targets** are 24 px or spaced as 2.5.8 says, a wide table
+  scrolls in its own focusable box, a focused video shows a ring.
+- **Exempt, by the standard:** the wordmark (a logo has no contrast requirement), a disabled control, text read
+  aloud and never seen.
+- **Run it** after a change to a page, a stylesheet or the tokens, in both schemes:
+  `GFX_BASE=… node scripts/a11y_audit.mjs --scheme light --gate` and again with `--scheme dark`.
+- **What it cannot judge:** words over a picture, a canvas or a video (the ads; their own gates hold them), how a page
+  sounds in VoiceOver or NVDA (a person's pass), and AAA's 44 px targets, which it counts (1,517 of 2,525 controls).
+## 200. Videos run 7 to 12 seconds, and one can go out with no music, for a trending sound added where it is posted
+
+Added 2026-12-10. The owner, of the 6-second videos: "why is the video capped at 6s ?", "why not 8 or 10s?", then
+"configurable by preference 7s to 12s". The maker offers 7, 8, 10 and 12 seconds, 10 by default; a look saved at 5 or 6
+plays at 10 (`LENGTHS`, `VIDEO_LEN` in motion/app.js). The catalog's own default stays 6 s for the pictures drawn from it
+(the landing's, the social studio's), whose photo moment counts back from the end: a picture never moves with this.
+
+The music made here was then rebuilt as songs written for each ad (commit a8c595aae, never live: a band, chords that
+move, a topline, a button on the end card). To the owner it still sounded like "video games or practice music", "all
+synth", "cheesy", and not for young people, so it was taken back out. Asked what else could be done, the owner picked letting
+the app add the music: Instagram Reels and TikTok let a poster add a trending sound, and a business account picks from
+their libraries cleared for business. That is the music young people answer to, and it changes every week.
+
+- **The maker's Download menu has "Video, no music (MP4)"** beside Video and Photo: the same video and its photo, the
+  effects and the voice kept, the music, its recording and a recording's credit left out (`no_music`, set after the
+  look is settled, so nothing the picture draws moves). The file is named `…-no-music.mp4`.
+- **Its sound makes room for a song:** levelled to -19 LUFS (the effects-only level) rather than -16, and every
+  pitched cue plays its unpitched stand-in (the braam as a low hit, the chimes as a whoosh into a low hit; no end
+  chime), as over a recording whose key is not known (rule 196, continued): the song added later is in a key nobody
+  knows.
+- **The note after the download says where to add the sound** (Reels: Add audio; TikTok: Add sound; on a business
+  account, the sounds cleared for business) and that Marketplace and OfferUp cannot add music, so the regular video
+  goes there.
+- **The menu is above the ad on a phone.** At 820 px and under the toolbar was static and the ad kept in sight (z-index
+  15) covered the open menu: no item could be tapped. The toolbar now stands at z-index 16 there.
+
+## 201. A best-selling phone turns as its own 3D model; its photograph stands where its back faces the lens
+
+Added 2026-12-10. The owner, after rule 195: "build quality just needs to be better for animations", "what can we
+do to make the highest quality videos"; shown the choices, "Encode + grain test", then "3D phones", then "best
+sellers" first.
+
+**Measured first: the encode is not the lever.** One ad like the owner's (seed 4242, the ticket number) and one on a
+photograph ground, each drawn through the export's shutter and fed to Chrome's own H.264 encoder at today's
+bitrate, twice and three times it, and at fixed quantisers; each file then squeezed as a platform might (x264,
+1080 at 2.5 Mbit/s and 720 at 1.2 Mbit/s) and scored with VMAF against the frames drawn. Today's file scores about
+97 (near-lossless); three times the bitrate (10 MB for 6 s) gains about one point after the squeeze (86.8 to 87.6
+at 720), and the paused frames look the same. Film grain off gains under one point on the grounds that draw it
+(a photograph ground never draws `st.grain`). The bitrate and the grain are unchanged.
+
+**A turning phone was a slab**: the photograph of its back on a box, its sides painted in the body's colour, its
+screen black, its camera bump flat on the back. Apple publishes a "View in AR" model of each phone (kept in
+iCloud Drive, never in this repository); `scripts/build_turn3d.mjs` renders one on the Mac at every 3 degrees of
+turn and writes 120 pictures a phone to `motion/turn3d/<id>/` and their sizes to `motion/turn3d.json`:
+
+1. **Rendered at twice the size and taken down** (the lenses and the frame's edges crisp), in a softer room than
+   the stills' (`--env 1.6 --room 0.2`: a strong room greys a coloured metal), every picture the same box,
+   centred on the turn's axis (half way between the back's middle and the screen's; the body is 0 to 0.5 px off
+   it), so the engine turns it in place.
+2. **Matched to the phone's photograph**: Apple's models are paler or greyer than the photographs every still
+   uses (the 16 Pro Max Desert rendered #c1b1a6 against #af957d, and no light the renderer offers brings the
+   colour up, only down). Each channel is scaled so the back's lower glass, below the logo, averages what the
+   photograph's does; the gains are in `turn3d.json`. Each finish is looked at beside its photograph
+   (`.render/turn3d-check/<id>.png`).
+3. **The photograph where the back faces the lens** (`engine.js` `turn3dMix`): within 4 degrees of square on, the
+   slab as before (the photograph is sharper than any render, its lenses lit), the render past 16 degrees, eased
+   between. The screen side is the model's own: Apple's wallpaper and the real frame and buttons, where the slab
+   drew a black screen.
+4. **Between two renders** the nearer is laid down and the next over it at the share of the way: a few pixels of
+   edge at 3 degrees, inside the shutter's smear (rule 197).
+5. **Loaded only for a video**: `turn3dReady(ids)` before `exportMp4` and the real-time recorder draw their first
+   frame (motion/export.js, so the motion page, the social page and the feed harness all get it), and up to
+   1.5 s before the motion page's preview (it turns them as the video will once they are in). About 2 MB a
+   phone, decoded by the browser as each picture is drawn. The pictures are held 30 days (`_headers`), linked as
+   `?v=<rev>`. The landing's stills and the partner renders never load them, so they are exactly as before;
+   on a page that has, the video's photo and later looks use them too (a phone at rest back up is the
+   photograph either way, so only one that lands face up changes: it shows the model's screen).
+6. **A phone that lands face up on a lock screen** drawn in the ad's colours (fullad.js `lockScreen`, a full ad
+   with `end_face` front or mixed) stays the slab: the model's wallpaper would cover the ad's.
+
+The phones (the owner, 2026-11-22: the 16 Pro Max sells most, push the 17 Pro Max, the 18 Pro Max comes up): the 16 Pro Max in
+Black, Desert, Natural and White, the 17 Pro Max in Cosmic Orange (its file holds no other finish, so Deep Blue
+and Silver stay the slab), the 18 Pro Max in Burgundy, Glacier and Silver. The Duo has no photograph among the
+video phones yet, so it has no turn.
+
+Checked: the motion page under the production CSP exports a three-phone look with the turns loaded by the export
+itself (no violation, no failed request, the export's motion audit clean); the motion audit on five turning looks
+the same with the slab and the 3D turn (a wide-spin look fails on its number's entrance either way, a fault of its
+own); `number_reel_check` 102 of 102 and `motion_smooth_check` 27 of 27.

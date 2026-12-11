@@ -5369,6 +5369,10 @@ Done:
 - **Business only**: `plans.mjs logoAds`, the breakdown's row and Business's bullet; `/export/check` and `/export`
   refuse `logo: true` below Business (403 `logoAds`); both pages offer Business or the ad without the logo.
 - Checks: `logo_check.mjs` 153 passed (browser included), `build_pricing --check`, `plan_economics`.
+- **2026-12-09, the logo from the account** (the owner: "do we know our logo properly?"): the ads read the logo
+  from the browser it was picked in; now `account.js logoKit()` keeps the newest kit saved on the account where
+  the browser has none or an older one, and Easy Mode and the video maker draw again with it (DESIGN-LAW 193,
+  continued). `logo_check.mjs` 160 passed.
 
 Open, the owner's call:
 - **Pro loses the badge on its downloads.** From 2026-11-24 any plan's full-ad download wore the logo; now only
@@ -5376,6 +5380,9 @@ Open, the owner's call:
 - **The default colouring** is Smart match. The ad's colours were the only colouring before.
 
 Open, next steps:
+- **The badge's second line is small**: 310 by 126 px on a 1080 ad, the name's capitals about 30 px and the
+  line under them (PHONE BUYERS) about 9 px, too small to read in a feed. A larger badge, or the name alone on it.
+- **The card maker** reads the account's logo on its next load, not the moment it arrives.
 - **The classic photo templates** (Easy Mode's cards and the Advanced editor) still wear no logo. The editor could
   take it as a layer, as it takes the QR code (`addQrLayer`), gated the same way; Easy Mode's cards would need a
   place on each layout that the pre-flight measures.
@@ -5501,3 +5508,452 @@ Open:
 4. **The landing's and library's stills were not redrawn** here: `landing_check` and `ad_library_check` import
    playwright as ESM and could not run on the machine that made this change. A still whose area names one of the
    16 towns shows its metro's ground until they are redrawn.
+
+## CV. 2026-12-08 — the whole suite run in a cloud session; what a reviewer would hit, fixed
+
+(CV because §CU was taken on `main` the same day.) The owner: "make product more full and
+finished", "test and audit ALL features", "in case someone was judging our product".
+
+Done (`claude/awesome-knuth-l9hitv`):
+- **The editor no longer depends on cdnjs.** fabric 5.3.1, qrcode-generator 1.4.4 and JSZip 3.10.1 are in
+  `vendor/` under versioned names (cached for good, as the video encoder is); the QR loaders keep the CDNs as
+  fallbacks. An ad blocker, an office network or a cdnjs outage had left a visitor with a studio that could not
+  draw; it also failed every browser check in a cloud session. The privacy page says where each comes from.
+- **The brand kit prints only what the customer gave** (§CL "the other kit files still print samples"): no
+  "(555) 555-0123", "123 Main St" or "MON-SAT 10AM-7PM" in a paid file. A line that asks for one contact takes
+  another the customer gave, and is left off when there is none. `scripts/kit_details_check.mjs` (2150 passed;
+  the old code fails 241).
+- **A picture that does not arrive is never shown broken, on every page** (§BY 2): `picture-guard.js` in the head
+  of the studio, the video maker, the card maker, the logo maker, the Look Book, the library and the approvals
+  page. `scripts/picture_guard_check.mjs` (24 passed).
+- **Change password while signed in** (§CJ 3): both account menus, the current password first, every other
+  device signed out, `/api/auth/password`, ten tries an hour for an account. A Google- or Apple-only account is
+  sent to Forgot password?. `scripts/password_change_check.mjs` (25 passed).
+- **`business_card_check`'s "on a Mac" steps** name a Mac's user agent, so they pass off the Mac (14 fewer
+  failures; the page is unchanged).
+- **The Look Book's Image ads tab said 0** on the live site: every library card it read was retired for its
+  rebuilt ad (rule 147). It lists the 665 rebuilt ads now, each opening in Easy Mode; its title is the page's h1.
+- **↻ Another headline / Another hook** could hand back the line already there; it draws again until it changes.
+- **The music** (owner: "audit music and add better types", "music theory", "and variations";
+  `docs/MUSIC-THEORY.md`). Before, every groove drew its chords from five shared families (eleven grooves played
+  the same four minor loops), in seven chord qualities, with the bass on the root. Now:
+  - each groove has its genre's own progressions besides the family's (215 loops; drill's Phrygian bII, gospel's
+    6-2-5-1 and walking bass, Pachelbel, the twelve-bar blues, the bossa tritone substitute, and so on), written
+    as Roman numerals and read by `roman()`;
+  - 22 chord qualities (sus, add9, 6, 6/9, 9, 13, 7b9, m11, dim, dim7, half-diminished, aug), inversions in the
+    bass, an approach note into each change;
+  - half the looks play a verse and a lift (two loops in one mode); the six scored beds have 5 to 7 loops each;
+  - two new grooves, offered by hand: **Afrobeats** and **Corridos (regional Mexican)**.
+  The key, tempo, instrument and every other draw stay where the seed put them (the loop has its own stream). A
+  saved look can play a different chord loop: that is the variation asked for. `scripts/music_theory_check.mjs`
+  (27,248 passed, including every groove rendered on three seeds); `motion_music_check` all clear;
+  `motion_sound_check` passes, except one console error from a host the container cannot reach.
+  **owner, by ear:** the new loops and the two new grooves; whether corridos joins the Spanish-speaking families'
+  music, and Afrobeats others' (rule 154 moves those audiences' draws); whether the retired `afrobeat` alias
+  should now play Afrobeats.
+- **Kevin MacLeod's modern pieces** (owner: "new modern unlicensed music", "trendy music", "kevin macleod",
+  "all the good stuff"). FreePD, his public-domain site, has closed; his incompetech.com pieces are CC BY 4.0, free
+  in an ad on condition it credits him. 19 added as real recordings (house, EDM, funk, disco, chill hip-hop, lo-fi,
+  R&B, upbeat, world, trailer: `km_*`, `scripts/build_motion_tracks.py --add-ccby`), each with a credit line the
+  video draws in its bottom-right corner for its last 3 seconds and the listing and the saved ad's caption end
+  with ("incompetech", no ".com": the marketplaces refuse a web address). Offered by hand; a shuffle plays one in
+  about one look in ten (a stand-in for the retired jazz, so no other draw moves). `scripts/music_credit_check.mjs`
+  (109 passed); `motion_music_check` all clear (trailer bed 211 of 1000, hooks 207). **owner, by ear:** the 19.
+- **iPhones LA gets the ads** (owner: "make sure iphones LA gets the new ads", "communicate for the auto ad
+  posts"): iPLA's server refused the live studio on webuy.ad (CORS 400) and its library link; fixed on iPLA's
+  branch `claude/webuy-ad-feed`, with the feed read `?due=1`, merged and deployed on 2026-12-09 (iPLA c9abbb1:
+  both suites and the deploy green). Live: every studio route answers webuy.ad and the netlify.app name with 204,
+  look-alikes 400. Left for the owner: open the studio from iPLA's `/ads` once on webuy.ad (it sends its library
+  link), save an ad, approve its draft (`docs/IPHONESLA-CONNECTION.md`, "Audit, 2026-12-08").
+- **Live on webuy.ad, 2026-12-09** (`main` at 8e234b3f): `music_credit_check` (109) and `music_theory_check`
+  (27,248, 99 renders) pass against the live site (`GFX_BASE=https://webuy.ad/ GFX_PAGE=motion/`: the live
+  policy refuses the sweep page's inline script, so they load the video maker itself); `/docs` and `/scripts`
+  still 404; `/api/health` ok (mail not configured, as before).
+
+The suite, in a cloud session (Chromium; `puppeteer-core` installed without saving it, `CHROME` the container's
+Chromium, `FABRIC_JS` the vendored copy). Every failure left was run again against an untouched copy of `main`:
+- **Pass:** appleid, approve, area_dialog, audience, bggen, billing (192), brand_card, buylist, business_card
+  (100, alone; `main` fails 17), clip_grounds, full_ad, full_ad_studio, full_colour, googleid, hero_wall,
+  kit_details, library_api, library_handoff, listing, logo (incl. browser), look_preflight, mac_wallpapers, mail
+  (115), make_match, mix, motion_finish, motion_music, password_change, picture_guard, place_photos, quick_ad,
+  retired_grounds, rsus_link, social_signin, social_studio, type_voices, typing_pause (alone), wall_pictures,
+  words; build_pricing --check, plan_economics, tests-iphonesla-link. A crawl of 468 internal links and assets
+  from every customer page: none broken. Every customer page at 390 and 1366: no page errors, no sideways scroll,
+  no broken picture shown; labels, alt text, one h1 and `lang` on each.
+- **Fail the same on `main` (not this work):**
+  - `motion_export_check` and `video_photo_check` open `glassCard-cd06-15`, a card retired on 2026-11-18, and the
+    studio now opens cards on the full ad: the checks need rewriting for the full ad.
+  - `device_picker_check` stops on a field that is no longer on the page (null `classList`): stale the same way.
+  - ~~`motion_sound_check`: audience looks play the `pop` music kit~~ (fixed below, "The music"): the check
+    predated the stand-ins of DESIGN-LAW 174 and now accepts a stand-in for one of the audience's kits.
+  - `motion_phone_check`: two spin steps on the midnight phones under the bar (known, §BJ's notes).
+  - `watermark_check`: on dl_phones_neonNight_royal the mark moves 0.7% of one ninth of the picture where 0.75%
+    is asked (one corner over a dark plate).
+  - `tagline_panel_check` opens `stepsFlow-nn05-30` the old way and finds none of its controls: stale like
+    the two above.
+  - `full_type_check`: Flyer (item 2 below).
+  - `landing_check`: one console error, a third-party host this container cannot reach.
+- **Timing checks** (`typing_pause_check`) fail when the machine is busy and pass when it is quiet.
+- **No verdict here:** `full_style_check` (its tab crashed after 30 minutes of 600 seeds, the container's
+  memory); `ad_library_check`'s browser part waits forever in a container (its function part: no failures). Run
+  both on the Mac.
+- **New on `main` at 8b2c2223 (the town landmarks, §CU), not this work:** `full_ad_check` fails "ordinary words
+  fit": a seeded full ad's pre-flight finds something to say (a long headline set small, or no business name).
+  It passed here before that merge and fails the same on `main` alone. For the landmarks' session to look at.
+
+Open:
+1. **GitHub Pages is switched on for this repository** and runs Jekyll over it on every push to `main`; it fails
+   (a `{{` in a markdown file) and the run shows red. If it ever built, it would publish `DESIGN-LAW.md`, `docs/`
+   and `scripts/`, which `netlify.toml` keeps off the site. **owner**: Settings, Pages, turn it off. Do not add
+   `.nojekyll` to quiet it: that makes it publish.
+2. **`full_type_check`** measures Flyer as passing in a Linux container, where the Mac's run left it out of
+   `motion/full-voices.js`. Adding it moves which voice an Any-look seed draws (rule 154): the owner's call, with
+   the sheet, on the Mac.
+3. **The deploy job's Netlify step still skips** (no `NETLIFY_AUTH_TOKEN` / `NETLIFY_SITE_ID` on the repository);
+   the site is built by Netlify from the branch the second job moves to `main`.
+
+## CW. 2026-12-06 — the background picker refreshed, the full ad's photo lists filled
+
+The owner: "show me all the categories we have for background images", then "what's new and good design versus
+what's cheesy", "or played out", "or looks generic / unattractive", "but we'd lose so much of our variety", and
+"fix and audit".
+
+Done:
+- **Ten new drawn grounds** (`grounds.js`): Grainy gradient, Grain glow, Grain duotone, Bold ring, Bold arc,
+  Colour blocks, Cut paper, Riso print, Terrazzo, Metal leaf. Printed, not glowing: flat inks, hard edges, grain.
+- **The picker** (`EZ_GROUND_STYLES`): they take the places of Mesh, Aurora, Soft blobs, Concentric rings, Arc
+  outlines, Chevron, Sparse confetti, Frosted glass and Starfield; Gradient + vignette (a near-copy of Linear),
+  Bokeh, Low-poly, Carbon weave, City dusk and Window blinds leave it; Spotlight, Linen and Cast shadow (drawn,
+  never listed) join it. 35 drawn grounds in four groups (37 before), with the scene groups below them as they
+  were. **Every old kind still draws**: no card or saved design on one changes.
+- **Not added, already there**: wood, concrete, holographic foil, neon and a product stand are the video maker's
+  scenes in the picker (Materials, Walls & street, Pop & print, Glow & lines, Fresh & clean).
+- **Legibility, measured**: every drawn kind in the picker on all 64 colour themes' fitted palettes, ink against
+  every pixel. The new kinds put 0.6 to 6% of the card under 4.5:1 on average (worst theme 4 to 38%), inside the
+  range of the kinds kept. Marble stays out: it paints pale stone under light ink, 56% of the card under 4.5:1 on
+  average and all of it on the worst themes.
+- **The full ad's photo lists** (`spec/full-grounds.json` pools): Diabetic Supplies had none; it has six of its
+  own goods and four tagged scenes. 46 more photographs of each line's own goods join their lines (phones,
+  audio, computers, wearables, cameras, gold, silver, coins, Pokémon, a BMW key), each tagged, credited, bright
+  enough and read by eye. `build_full_grounds.mjs --check` and `full_colour_check.mjs` pass.
+
+Open, the owner's call:
+- **The falling-money ground** (rule 59, 52 cards) was on the "cheesy" list; it is the owner's own rule, so it is
+  unchanged.
+- **The scene groups** carry looks the same review calls played out (City bokeh, Glow orbs, Pastel clouds,
+  Confetti, Sprinkles, Streamers, Candy paint flames, Starfield, Carbon, Sunset retro grid); the owner approved
+  them (2026-10-04), so they are unchanged.
+- **Kept kinds that read poorly on some themes**: Glow ground, Paper texture, Velvet, Diagonal split, Soft waves
+  and Corner sweep put 19 to 56% of the card under 4.5:1 on average.
+
+Open, next steps:
+- **Car photographs**: done in §CW.1 below.
+- **Sports and gaming** have no photograph of their own goods that may be used (the sports ones are generated,
+  rule 117; the gaming rooms in `assets/bg-offer` are illustrations and too dark).
+- **Untagged**: about 530 photographs in `assets/bg-web` have no tag, so no list can take them.
+
+### CW.1 2026-12-07 — car photographs by market importance, Tacoma first; LA areas reach LA
+
+The owner: "we need tacomas", then "prioritize in a scale of popularity in US markets and particularly socal..
+aspirational cars.. classic cars that are highly regarded.. and general cars that have good public opinion or easy
+to flip", "it needs to be relevant to market importance", and "make sure it properly communicates with iPhones LA".
+
+Done:
+- **The 14 tagged car photographs** in `assets/bg-web`, read at full size: five pass into the cars pool
+  (Wrangler, M3 G80, Civic Type R FL5, '72 Challenger, Aventador). Nine are out: legible plates, faces in the
+  cab, a dealer's domain on a plate frame, and a Transit Connect tagged as a Transit.
+- **38 car search groups** (`spec/free-photo-queries.json`, `car`), public domain and CC0 only. Each group is
+  tied to cut-outs the library has, in three tiers:
+  - 1: trucks and easy flips, Tacoma first;
+  - 2: aspirational cars;
+  - 3: classics.
+- **97 candidates fetched; 32 photographs in** (`assets/bg-free/auto-*.jpg`). Each was read at full size, and
+  20 were retouched (a second full-size audit found three misses: registration stickers on a Bronco Sport
+  and a Model 3, and a dealer's sign behind the Mustang). The retouching blanked licence plates and blurred signs, dealer marks, stickers, banners
+  and bystanders. What was done to each photograph is kept in its `ATTRIBUTION.json` entry (`retouched`).
+- **Tag fixes where a photograph shows a different car from its search's cut-outs**: a Bronco Sport, an A80
+  Supra, a third-generation Range Rover Sport and a 992 911. Each stands only behind its own cut-outs (the
+  `cuts` field). `import_free_photos.mjs` now reads `overrides.json` and `retouched.json` from the staging
+  folder, so these are part of the import.
+- **Two left out after measuring**: a black Tacoma at night and a dark G63 were too dim for the ad's words
+  (L .11 and dark .38).
+- **Coverage now**, counting the bg-web photographs above:
+
+  | Model | Photographs |
+  |---|---|
+  | Tacoma | 4 |
+  | F-150 | 2 |
+  | Silverado | 2 |
+  | Model 3 | 2 |
+  | Prius | 2 |
+  | G63 | 2 |
+  | Tundra, Ram 1500, 4Runner, Bronco Sport, Model Y, RAV4, Highlander, Wrangler, Civic | 1 each |
+  | 911, C8, Mustang, Range Rover Sport, R1T, Urus | 1 each |
+  | A80 Supra, 356, 2002 Turbo, S2000, R34 | 1 each |
+
+- **Tested**:
+  - every one of 337 car cut-outs as a full ad: 539,200 seeded ads in LA, the Inland Empire, Chicago and no
+    place. Not one stood on another car's photograph, and every new photograph is drawn by its own cut-outs;
+  - nine real ads rendered on the new photographs, with no pre-flight fixes;
+  - `build_full_grounds.mjs --check`, `full_colour_check.mjs` and `retired_grounds_check.mjs` pass.
+- **iPhones LA**:
+  - `metroOf` read "Pasadena, CA" as Houston, "Glendale, CA" as Phoenix, "Hollywood" as Miami and "Beverly
+    Hills" as Detroit. All four now read as LA (`build_metros.mjs`: a state after a comma counts, and LA's
+    neighbourhoods and missing cities are named). "Baton Rouge, LA" stays Louisiana.
+  - The link's tests gain one: a background photograph is never sent to iPhones LA as goods the picture shows.
+    69 of 69 pass.
+  - 72,000 seeded iPhone ads for LA drew only LA's places and photographs of their own model.
+
+Open, the owner's call:
+- **Commons has no free photograph that passes for these models**: Camry, Corolla, CR-V, Accord, Escalade,
+  Cybertruck, Huracán, FJ40, the first Bronco, the '69 Camaro, the C1 Corvette and the Golf Mk1. Nearly every
+  car photograph on Commons is CC BY-SA, which asks for a credit line. Allowing CC BY-SA (a small credit on the
+  ad, or in the shop's listing) would fill most of these gaps. The free ones that came back were museum
+  pieces, auction lots, crowded shows, a scale model, a rusted Rabbit and a 2007 Rabbit.
+- **A bare "Pasadena"** (no state) still reads as Houston, because the larger namesake wins.
+- **The brief's `area` from iPhones LA** is shown but not applied to the ad's area. Applying it needs iPhones
+  LA's format.
+- **Sports, surfaces and gaming**: all 16 candidates were turned down (artworks, people, trademarks), and the
+  surfaces group was never fetched.
+
+### CW.2 2026-12-08 — photo credits on the ad; credited Commons car photographs
+
+Pexels' API is closed to new keys and Openverse throttles this network, so the owner chose credited Commons
+photographs (CC BY and CC BY-SA) for the cars Commons has no free photograph of.
+
+Done:
+- **The credit line** (`fullad.js` `photoCredit`): a photograph whose licence asks for one carries "Photo: artist /
+  licence (modified)", small and up the ad's right edge inside the margin the layout keeps clear, in stills and
+  videos alike. `build_full_grounds.mjs` writes it into `GROUND_PHOTOS` (`credit`) from each library's
+  `ATTRIBUTION.json` (`creditOf`); public domain, CC0 and the owner's own work carry none.
+- **82 photographs already in use needed a credit and drew none** (55 of them in the pools: gold, silver, coins,
+  phones, audio, cameras, strips, the Golden Gate and Tahoe wallpapers, and four cars added in §CW.1). They carry
+  it now.
+- `fetch_free_photos.mjs --credit` also takes CC BY and CC BY-SA (only where the artist can be read), searches each
+  gap group's `credit_queries`, and reads twice as many candidates. Pixabay's hosts are allowed in this repo's
+  environment; its key, which goes in the URL, has to be an environment variable the owner adds (PIXABAY_KEY).
+- **52 credited Commons candidates read at full size; 16 kept, 14 pooled** (`assets/bg-free/auto-*`, each behind
+  its own car only, credit on the ad): Camry 2 (XV80, XV70), CR-V 2 (sixth generation), Escalade 2 (fifth
+  generation), Cybertruck 2, Huracan 1 (an STO), first-generation Bronco 2, a 1968 Camaro Z28, a C1 Corvette, a Mk1
+  Golf GTI cabriolet. CR-V 1 (fifth generation) and Corvette C1 2 measured too dark and left the pools. Retouched
+  as `ATTRIBUTION.json` `retouched` says: plates blanked, signs, papers, show cards and bystanders blurred, and a
+  foreign flag painted out of one Cybertruck sky (the US flag stays). Where a candidate was the very file a
+  cut-out was made from (Cybertruck IMG 0642, the Corolla, a Huracan Tecnica pair), it was rejected or keeps off
+  that cut-out (`cuts`). `car_sim`: 337 cut-outs, 539,200 ads, wrong car 0.
+- **Still no photograph**: Accord (all four candidates were older generations), FJ40 (none fit), Corolla (the one
+  good candidate is its cut-out's own source).
+
+Open:
+- **ShareAlike**: a CC BY-SA photograph asks that what is made from it be shared under the same licence. An ad that
+  uses one as its background may count as made from it. CC BY photographs do not ask this; the owner may prefer
+  CC BY where there is a choice, or keep CC BY-SA photographs out of ads they would not share that way.
+- **One credit names a file's title, not its artist** (`phones-apple-iphone-15-1.jpg`: "IPHONE 15"). An
+  ATTRIBUTION entry can carry `credit_name` read from the file page; that page was rate-limited when this was
+  written.
+
+
+### CW.3 2026-12-08 — iPhones LA's library ads drawn again with the current full ad
+
+The owner: "audit and make sure iphones LA gets the new ads".
+
+Found: the partner library (`/api/library/v1/ads`, iPhones LA's feed) served the 366 rebuilt library ads as drawn
+on 2026-11-25. Each render's stamp (`_rebuilt.mjs` `stampOf`) moves only with its recipe, so two weeks of changes
+to the drawing itself (grounds, looks, plates, the photo pools and LA's places, the credit line) never made them
+stale, and `library_api_check` passed.
+
+Done:
+- All 366 drawn again as iPhones LA's copy (Long Beach, (562) 999-4994, www.iPhones.LA); every one came out
+  different (the 21 iPhone ads by 4 to 28% RMSE: plate shapes, phone sizes, stickers). Each keeps its `created`
+  date; `updated` and `uploaded` (and the EXIF) are now, so `?since=2026-12-08` hands iPhones LA all 366 and the
+  feed's links carry the new sha1.
+- `render_rebuilt_ads.mjs`: a picture that comes out the same as the file already there keeps that file and its
+  dates (`exifStrip`), so a later run only moves what changed; `updated` is when the picture last changed.
+- The index records `engine`, one sha1 of the full ad's scripts and tables in `motion/` (`_rebuilt.mjs`
+  `engineOf`; not the video page's engine, sound or export). `library_api_check` fails when the drawing has moved
+  since: run `render_rebuilt_ads.mjs`.
+
+Open:
+- `ad_library_check` needs `FABRIC_JS` pointing at a local fabric.js where the CDN is blocked (without it app.js
+  stops at line 21228 and the check reports "TYPE_VOICES before initialization"). With it, two video-upload
+  steps fail here because this browser decodes no MP4; not the library ads.
+- The landing's recipe stills (`assets/recipe-stills/`) have the same blind spot; not redrawn here.
+- **owner**: whether the 299 rebuilt offer cards join the partner feed (still only library cards).
+
+### CW.4 2026-12-09 — merged with main (§CS to §CU) and deployed: main's rules stand
+
+This branch (`claude/beautiful-gates-bptdlm`, numbered §CR when it was written, then §CV; both were taken on main) was
+built 38 commits behind main and had not taken main's backgrounds audit (§CT: only public domain and CC0 behind
+an ad, card ads painted, a place only behind its own place's ads). Merged 2026-12-09, main's rules stand:
+- 57 photographs this branch had put in the pools leave them (a credited licence, or none recorded): the 14
+  credited cars of §CW.2 (Camry, CR-V, Escalade, Cybertruck, Huracan, classic Bronco, Camaro, C1, Golf), four
+  of §CW's five cars (the M3, Civic Type R, Challenger and Aventador are CC BY-SA; only the Wrangler is CC0), the
+  credited phones, audio, gold, silver and strips fills, the Tahoe and Golden Gate wallpapers behind strips, and
+  the Pokemon slabs (card ads are painted, rule 177). The files and their ATTRIBUTION stay; a pool names them
+  again only if the owner allows credited photographs (DESIGN-LAW 161, 190).
+- The credit line (`photoCredit`, `creditOf`) stays in the code, dormant: no drawable photograph carries one.
+- The 32 public domain and CC0 car photographs of §CW.1 stay in the cars pool, each behind its own car only.
+- iPhones LA's 366 library ads: main's renders (drawn on the audited grounds, §CT) are kept; the merged engine
+  draws them again where it differs, and a picture that comes out the same keeps main's file and dates (§CW.3).
+
+## CZ. 2026-12-09 — the music audit: what the video ads' music sounds like as music (DESIGN-LAW 129, 174, 179)
+
+The whole audit, its measurements and the patches are in `docs/music-audit-2026-12-09/`; the before and after
+renders (46 MP3s) in the session group's notes folder; the listening page puts today's beside each proposal:
+https://claude.ai/artifact/36yUWdguKersAbF22g1a6o. The sound is clean and levelled
+and the trailer rules hold (0 game sounds, jazz, sad pieces or famous tunes in 1000 shuffles and 300 full ads;
+-16 LUFS, nothing clipping). Fixed on the branch (`claude/elegant-tereshkova-67ac47`, 2f9e56d9b): a slow string
+lead on a fast hook (8 of 2000 shuffles), Spring's loop half a beat off the bar, tune accents counted from a
+pickup; `motion_music_check.mjs` part 8 holds them.
+
+Applied (the owner, 2026-12-09, of the five recommended: "Yes, apply them"; DESIGN-LAW 196): A the drop on the home
+chord, B and C a button ending on the beat with the number on an eighth note, E held chords following the hook, G
+the R&B 808's octave. No picture moves with them (61 of the landing's recipes drawn byte for byte as main draws them);
+the landing's stills and iPhones LA's library renders were already stale by the engine's stamp on main (cad6eb9ea),
+and are drawn where main's are (the cloud, §CV), not on a Mac.
+
+Done since (DESIGN-LAW 196, continued): the classical recordings out of the shuffle for the modern credited ones (the
+owner: "modern"), and the overlaps the owner heard ("audit overlapping gets weird"): one chord on the end card, and
+over a recording pitched cues only in a key it is heard in (live 2026-12-10, 5c0bbad0a). Then "it's still really bad
+keep working and modernize music 80s or more recent": modern grooves and leads only in a shuffle, trap hip-hop (live
+6353cf413). Then "the openers are confusing to the music": before the headline hit the bed holds a chord, no pulse.
+Then "why is it all lo fi", "anything more modern and like real music..?": a real modern recording under 81% of looks
+(was 23%), no warm, tape or vinyl tone in a shuffle. Each of those ads credits Kevin MacLeod (CC BY) in its video and
+listing; music that needs no credit (bought or commissioned beats: motion/sounds/tracks/README.md) would lift that.
+
+Still open, the owner's call:
+1. ~~F. Lo-fi at 76 to 90 bpm and house at 116 to 126~~ (moot in a shuffle: lo-fi and house give way to the newer
+   grooves, each at its own KIT_BPM; still offered by hand at any tempo).
+2. ~~The classical recordings in the shuffle~~ (done above: modern).
+3. **`motion_sound_check.mjs` part 1** no longer fails on an audience's music (main's §CV accepts the stand-ins), but
+   1 or 2 audiences a run get a headline that is neither their own nor their look's, on main as on this branch (replayed
+   with Math.random seeded alike, three seeds): the maker's words, not its sound.
+(D, the cues retuned to the chord under them, is not needed with A and B.)
+
+## CX. 2026-12-09: the number's entrance in a video (DESIGN-LAW 195)
+
+(Landed on `main` 2026-12-09, with §DA.) The owner, from iPhones
+LA's session, over a paused video ad: "higher FPS?", "frames look pixelated", "if you cut between looks like this".
+
+Done:
+- The `slot`, `roll` and `type` number entrances turn or type the figures on a plate that stands whole
+  (motion/engine.js `reelKit`, `Ad._reels`; motion/fullad.js `numberPill`). `scripts/number_reel_check.mjs`.
+- The export's frame rate and bitrate are unchanged: 30 a second at 1080, H.264, about 4 Mbit/s as measured.
+- The landing stills: all 665 drawn again on this engine, every picture file the same, the stamps moved
+  (assets/recipe-stills/index.json). The 366 partner renders the same way (assets/rebuilt-ads/index.json).
+
+Open:
+1. **Landed on `main` 2026-12-09**, merged with main's music work (DESIGN-LAW 196), on the owner's word from
+   iPhones LA's session. The checks run on the merged tree are listed in §DA.
+2. **A video already saved keeps its frames.** The fix reaches a video exported after it is live. iPhones LA's
+   auto-post takes videos from the studio's library, so a saved video whose number spins or rolls in strips has
+   to be exported again and saved over the old one, by the owner, signed in. Which saved videos have such a
+   number is not readable from here.
+3. **Other parts that cut the picture on purpose** were read and left as they are: the hook's `slice` transition
+   (four bands across the whole frame) and the `glitch` overlay. The owner has not seen them paused; show a sheet
+   before changing either.
+4. **The headline's per-letter entrances** (`scramble`, `typewriter`, `drop_letters`, `spin_letters`) draw each
+   letter at one moment of the frame. They are whole letters, never pieces, so they were not touched; drawing them
+   across the shutter as the number's figures are is the same work if a paused frame of one reads badly.
+5. `admin-ads/batches/*/engine.js` are batches kept as they were drawn; they still hold the old entrances.
+
+## DA. 2026-12-09: every video drawn as a camera records it, and audited (DESIGN-LAW 197)
+
+(Written as CY on `claude/nifty-pasteur-9wijno`; landed on `main` 2026-12-09 as DA, CY being the town landmarks audit's.) The owner, from
+iPhones LA's session: "clean up test and audit all future videos so we can make it cleaner smoother animation",
+"and less jittery frames".
+
+Done:
+- The export draws every frame through a half-frame shutter, adaptive where a frame moves fast
+  (motion/shutter.js, used by motion/export.js).
+- The bounce, the elastic, the impact shake and the neon sign's flicker are timed for 30 frames a second
+  (motion/engine.js, motion/decor.js).
+- The motion audit (motion/motion-audit.js) runs on every export's frames and comes back as `motion`; the motion
+  page names a jittery look under the saved video's name. `scripts/motion_smooth_check.mjs`: 27 looks and two
+  controls.
+- The landing stills and the partner renders drawn again: the same files, the stamps moved.
+
+Open:
+1. **Landed on `main` 2026-12-09** with §CX, merged with main's music work. On the merged tree:
+   `motion_smooth_check` 27 of 27 (a finding now has to be frames one after another: main's music moved a slam
+   and a typed number onto beats where two short moments added up), `number_reel_check` 102 of 102, the stills'
+   `--check`. The landing stills and partner renders drawn again: four changed, from main's music timing (the
+   moment their still is taken moved): three exactly as main alone draws them, one (r-trustSeal-su02-20) a car
+   still settling at that moment, a few pixels apart. `full_ad_check` fails one step, "ordinary words fit: the
+   page has nothing to say", with a different note each run, and fails it the same way on main alone.
+2. **An export takes longer**: a 6 s ad at 1080 went from 6.8 s to 31 to 42 s in a headless Chrome with no
+   graphics card (most of it the frames where the headline slides in and the end card flies). On the owner's
+   Mac it is to be timed once live. If it is too slow, `SHUTTER.most` (48) and `SHUTTER.step` (30) are the two
+   numbers to move, and `motion_smooth_check` says what that costs in smoothness.
+3. **The social page's export** (social/media.js) and the feed harness (tools/feed-stills/harness.js) call the
+   same `exportMp4`, so they get the shutter and the audit; neither shows the audit's words yet.
+4. **The real-time recorder** (a browser without an H.264 encoder) still draws one moment a frame.
+5. **Where the audit is closest to its limits**: the fastest moves measure choppy 13 to 21 on a frame or two
+   (the limit is 16 on three frames), `headline drop_letters` 15.8 on three. Raising `SHUTTER.most` is the fix
+   if a paused frame of one shows steps.
+6. **The film grain on a flat ground** comes out as faint blotches in the encoded file (SSIM .95 at 4 Mbit/s,
+   text clean). A higher bitrate would keep it, at the cost of file size (OfferUp takes 20 MB); not changed.
+
+## DC. 2026-12-09 — the site's accessibility: WCAG 2.2 AA on every page, light and dark (DESIGN-LAW 199)
+
+The owner: "test and audit for max accessibility".
+
+Done (`claude/backgrounds-audit-246ac2`): `scripts/a11y_audit.mjs`; 37 pages and opened states (the sitemap's 26, the
+tool pages, the studio, the editor, sign in, sign up) clear in light and in dark: names, labels, images, structure,
+contrast, the 12 px floor, 24 px targets, reflow at 320, visible focus, no trap, dialogs, ARIA, reduced motion. The
+colour tokens, the sizes, the landmarks, the sign-in dialog, the editor's fields. `full_ad_studio_check`,
+`full_ad_check` (page) and `tests-iphonesla-link` (69) pass; the studio, editor, sign-in dialog and the main pages
+read by eye before and after (the editor's top bar wraps "Centre all" and "Save template" as it did before).
+
+Open:
+1. **Go-live.** On this branch, not on webuy.ad (one deploy).
+2. **Two tool pages nothing links to**, `pick.html` (Pick good / bad: 185 pictures with no alt, text under 12 px) and
+   `library.html` (Asset Library: 708 pieces of text under 12 px). Left as they are; fix or retire them.
+3. **A person's pass with a screen reader** (VoiceOver on the Mac and the iPhone): the audit reads the tree a screen
+   reader is given, not how it sounds.
+4. **AAA, if wanted:** 1,517 of the 2,525 controls are under 44 x 44 px (2.5.5); AA's 24 px holds everywhere.
+5. `app.js`'s `CSS_FALLBACK` (a copy of an older stylesheet, used only when `styles.css` fails to load) still carries
+   the old colours and sizes.
+## DD. 2026-12-10 — the music after the rebuild: 7 to 12 seconds, a video with no music (DESIGN-LAW 200)
+
+The owner heard every fix to the music made here and the produced recordings under most shuffles, and still: "its 1
+instrument", "sucks", "and 1 chord / style"; chose to rebuild the music made here, and videos "configurable by
+preference 7s to 12s". The rebuild (commit a8c595aae: `motion/composer.js`, a song written for each ad, held by
+`scripts/song_check.mjs`) was heard on the listening page (https://claude.ai/artifact/36yUWdguKersAbF22g1a6o) and
+rejected: "its all synth", "still sounds like video games or practice music", "all terrible sounding", "anything less
+cheesy?", "appeal to young people not boomers". It was taken back out; the lengths stayed. Asked what else could be
+done, the owner picked letting the app add the music: a video with no music, for a trending sound added in Reels or
+TikTok (DESIGN-LAW 200).
+
+1. **Music in the file for Marketplace and OfferUp**, which cannot add any. The routes put to the owner: a pro loop
+   pack built into finished tracks (bought, licence read first), beats bought or commissioned (no credit), or licensed
+   AI music. Free public-domain real-band music skews old: fifteen USAF band cuts (Touch 'N Go's 2015 broadcast beds and
+   others) are on the listening page to audition; none is in the ads.
+2. **The vibe never reaches the music** (`docs/music-audit-2026-12-09/vibes-and-types.md`): on live main every vibe and
+   audience plays the same random spread, the vibes' and audiences' asks are in retired names, and the panel's names do
+   not say what plays. Fix with whichever music the owner settles on.
+3. **The social studio** (`social/`) keeps its 6 and 8 second videos and has no no-music download.
+
+## DE. 2026-12-10: the best sellers turn as their own 3D models (DESIGN-LAW 201)
+
+The owner, after the number fix (§CX): "build quality just needs to be better for animations", "what can we do to
+make the highest quality videos"; then "Encode + grain test", "3D phones", "best sellers".
+
+Done:
+- The encode measured (VMAF, with and without a platform-style squeeze): today's files are near-lossless and three
+  times the bitrate gains about one point after the squeeze; the bitrate and the grain are unchanged.
+- `scripts/build_turn3d.mjs` renders Apple's 3D models on the Mac, 120 turns a phone, colour-matched to each
+  photograph: the 16 Pro Max in four finishes, the 17 Pro Max in Cosmic Orange, the 18 Pro Max in three
+  (`motion/turn3d/`, `motion/turn3d.json`, about 2 MB a phone).
+- The engine turns them (`turn3dReady`, `turn3dMix`, `drawTurn3d`): the photograph where the back faces the lens,
+  the render past 16 degrees, loaded before every video export and for the motion page's preview.
+
+Open:
+1. **Live 2026-12-10** on the owner's "Go live": `main` fast-forwarded to `claude/slot-reel-number-entrance-177c7b`
+   (one deploy). Saved videos keep their old turns until they are exported again (5).
+2. **The renderer** (`scripts/render_usdz.swift`) is on `claude/asset-access-scope-2b2fa5`, not committed yet; this
+   branch's build needs it (`RENDER_USDZ=<binary>`). Land it once from there.
+3. **More phones**: the 17 Pro Max Deep Blue and Silver have no model in their finish (the 17 Pro file is Cosmic
+   Orange only); a material swap in the renderer would make them. Then the next best sellers' models (15 and 14
+   Pro Max, the base and Plus models): one line each in `PHONES`, then a look at each sheet.
+4. **The Duo** has no photograph among the video phones, so no turn.
+5. **Videos already saved** keep their slab turns; a new export draws the 3D ones.

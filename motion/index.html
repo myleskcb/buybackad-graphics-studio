@@ -24,6 +24,7 @@
 <script src="../account.js" defer></script>
 <script src="../ad-library.js" defer></script>
 <script type="module" src="app.js"></script>
+<script src="../picture-guard.js"></script>
 </head>
 <body class="mo">
 <a class="skip" href="#main">Skip to content</a>
@@ -72,6 +73,7 @@
         <button class="mo-btn download" id="dl-toggle" type="button" aria-haspopup="true" aria-expanded="false">&#11015; Download &#9662;</button>
         <span class="mo-dl-menu" id="dl-menu" hidden>
           <button class="mo-btn download" id="download" title="The video, with its photo for OfferUp">Video (MP4)</button>
+          <button class="mo-btn download" id="download-nomusic" title="The video with its sound effects and voice but no music: add a trending sound when you post it on Instagram Reels or TikTok">Video, no music (MP4)</button>
           <button class="mo-btn download" id="download-jpg" title="The ad as a photo, at its best moment">Photo (JPG)</button>
         </span>
       </span>
@@ -308,9 +310,10 @@
           <button data-aspect="16:9" role="radio">Wide 16:9</button>
         </div>
         <div class="mo-seg" id="lengths" role="radiogroup" aria-label="Length">
-          <button data-len="5" role="radio">5 s</button>
-          <button data-len="6" role="radio">6 s</button>
+          <button data-len="7" role="radio">7 s</button>
           <button data-len="8" role="radio">8 s</button>
+          <button data-len="10" role="radio">10 s</button>
+          <button data-len="12" role="radio">12 s</button>
         </div>
         </div>
       <div class="mo-transport">

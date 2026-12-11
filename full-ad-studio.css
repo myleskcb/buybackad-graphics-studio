@@ -2,7 +2,7 @@
    mirrored into app.js (CSS_FALLBACK), and nothing here is needed before the studio is open. */
 
 /* the strip's card: a template card in every way, with a NEW mark in its caption */
-.ez-fulltile .fa-new{display:inline-block;vertical-align:1px;margin-right:5px;padding:2px 5px;border-radius:4px;font:700 8.5px/1 var(--ui);letter-spacing:.08em;color:#fff;background:var(--accent)}
+.ez-fulltile .fa-new{display:inline-block;vertical-align:1px;margin-right:5px;padding:2px 5px;border-radius:4px;font:700 12px/1 var(--ui);letter-spacing:.08em;color:#fff;background:var(--accent-fill,var(--accent))}
 
 /* its form and its preview stand in for a template's while it is on */
 #fa-form,#fa-preview{display:none}
@@ -15,21 +15,21 @@
 
 #fa-form .fa-opt{text-transform:none;font-weight:500;letter-spacing:0}
 #fa-form input[type=text]{width:100%}
-#fa-pairs .fa-any{border:2px solid var(--hairline-strong);border-radius:11px;height:32px;padding:0 12px;background:var(--surface-sunk);color:var(--text-dim);font:600 11.5px/1 var(--ui);cursor:pointer}
+#fa-pairs .fa-any{border:2px solid var(--hairline-strong);border-radius:11px;height:32px;padding:0 12px;background:var(--surface-sunk);color:var(--text-dim);font:600 12px/1 var(--ui);cursor:pointer}
 #fa-pairs .fa-any.active,#fa-pairs .ez-theme.active{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-wash, rgba(37,99,235,.18))}
-#fa-pairs .fa-any.active{color:var(--accent)}
+#fa-pairs .fa-any.active{color:var(--accent-type,var(--accent))}
 .fa-actions .ez-fxrow{margin-bottom:0}
 
 /* what the pre-flight has to say, in the visitor's words */
 .fa-say{margin:2px 0 0;padding:10px 12px;border-radius:12px;background:var(--surface-sunk);border:1px solid var(--hairline-strong);font:500 13.5px/1.4 var(--ui);color:var(--text)}
 .fa-say p{margin:0}
 .fa-say p + p{margin-top:6px}
-.fa-say p.fix b{color:#b3261e}
+.fa-say p.fix b{color:var(--danger,#b3261e)}
 
 /* where the size is chosen: how much larger the product stands on the tall one */
 .fa-tip{display:none}
 .fa-on .fa-tip:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 2px;padding:9px 12px;border-radius:12px;background:var(--surface-sunk);border:1px solid var(--hairline-strong);font:500 13.5px/1.35 var(--ui);color:var(--text)}
-.fa-tip button{margin-left:auto;border:1.5px solid var(--accent);background:none;color:var(--accent);border-radius:999px;padding:6px 12px;font:700 12.5px/1 var(--ui);cursor:pointer}
+.fa-tip button{margin-left:auto;border:1.5px solid var(--accent);background:none;color:var(--accent-type,var(--accent));border-radius:999px;padding:6px 12px;font:700 12.5px/1 var(--ui);cursor:pointer}
 /* the customer's logo on the badge (logo/onad.js, DESIGN-LAW 176 and 193): the switch, its colourings, the kit's
    sets that match the ad as swatches, the fill */
 #fa-logo-field .lg-box{display:flex;flex-direction:column;gap:9px}
@@ -44,7 +44,7 @@
 #fa-logo-field .lg-seg{display:inline-flex;border:1.5px solid var(--hairline-strong);border-radius:999px;overflow:hidden}
 #fa-logo-field .lg-seg button{border:0;background:none;color:var(--text-dim);font:600 12.5px/1 var(--ui);padding:9px 13px;min-height:36px;cursor:pointer}
 #fa-logo-field .lg-seg button + button{border-left:1.5px solid var(--hairline-strong)}
-#fa-logo-field .lg-seg button[aria-checked="true"]{background:var(--accent);color:#fff}
+#fa-logo-field .lg-seg button[aria-checked="true"]{background:var(--accent-fill,var(--accent));color:#fff}
 #fa-logo-field .lg-sets{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 #fa-logo-field .lg-sets button{display:inline-flex;gap:3px;padding:5px;border:2px solid var(--hairline-strong);border-radius:12px;background:var(--surface-sunk);cursor:pointer;min-height:36px;align-items:center}
 #fa-logo-field .lg-sets button i{display:block;width:18px;height:22px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(127,127,127,.35)}

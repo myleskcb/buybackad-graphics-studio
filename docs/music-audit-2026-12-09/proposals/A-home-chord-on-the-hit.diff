@@ -1,0 +1,31 @@
+--- a/motion/music.js
++++ b/motion/music.js
+@@ -364,7 +364,7 @@
+       for (const [rt, q, d] of tune.chords) { if (x < d * k * b - 1e-6) return [rt, q]; x -= d * k * b; }
+       return tune.chords[0];
+     }
+-    if (prog) { const bar = Math.floor((t - start + 1e-6) / (4 * b)); return prog[((bar % prog.length) + prog.length) % prog.length]; }
++    if (prog) { const bar = Math.floor((t - hit + 1e-6) / (4 * b)) + Math.max(0, prog.findIndex(c => c[0] === 0)); return prog[((bar % prog.length) + prog.length) % prog.length]; }
+     return [0, "m"];
+   };
+   // the mode is the chord on the key's own note: a jazz or lush progression can be either
+--- a/motion/audio.js
++++ b/motion/audio.js
+@@ -187,7 +187,7 @@
+   // draws its own progression. Both in this key, so the tune, the groove, the bells and
+   // the number all agree.
+   const A = arrange(st, start, hit, tonic % 12);
+-  const chordAt = A.tune ? A.chordAt : t => prog[((Math.floor((t - start) / bar + 1e-6) % prog.length) + prog.length) % prog.length];
++  const home = Math.max(0, prog.findIndex(c => c[0] === 0)); const chordAt = A.tune ? A.chordAt : t => prog[(((Math.floor((t - hit) / bar + 1e-6) + home) % prog.length) + prog.length) % prog.length];
+   const minor = heard ? heard.minor : A.tune || KITS[kit] ? A.minor : !MAJOR_KITS.has(kit);
+   const bell1 = hz(tonic % 12 + 72), bell2 = hz(tonic % 12 + 79);   // tonic and fifth, C5 to B5
+ 
+@@ -214,7 +214,7 @@
+       boom(0, .8); S.swish(.32, .3, false, 0, .12); if (ad.hookEnd > .6) S.swish(ad.hookEnd - .4, .45, true, 0, .1); break;
+     case "word_beat": {
+       boom(0, .7);
+-      const c0 = A.tune ? A.tune.chords[0] : KITS[kit] ? A.chordAt(0) : prog[0], tones = voicing(tonic + c0[0], c0[1], 67);
++      const c0 = A.tune ? A.tune.chords[0] : KITS[kit] ? A.chordAt(0) : chordAt(0), tones = voicing(tonic + c0[0], c0[1], 67);
+       (ad.hookLines || []).forEach((_, i) => { if (!i) return; const tt = i * (ad.hookBeat || .2); S.thump(tt, .12, 0); S.keys(tt, hz(tones[i % tones.length]), .35, .06, .7); });
+       if (ad.hookEnd > .6) S.swish(ad.hookEnd - .35, .4, true, 0, .1); break;
+     }

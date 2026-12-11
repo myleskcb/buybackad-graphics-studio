@@ -18,6 +18,7 @@ know, else the most energetic steady stretch in the window given), starts it on 
 beat, measures its tempo, evens its loudness and encodes a small stereo MP3.
 
 usage: python3 scripts/build_motion_tracks.py <ffmpeg>   (needs network access to Wikimedia Commons)
+       python3 scripts/build_motion_tracks.py <ffmpeg> --add-ccby   (only Kevin MacLeod's CC BY pieces, from incompetech.com)
 A producer's beats (work-for-hire, owned outright) go in the same way: see LOCAL below.
 """
 import json, os, subprocess, sys, time, urllib.parse, urllib.request, urllib.error
@@ -76,6 +77,40 @@ TRACKS = {
 
 # A producer's beats bought outright: id -> (title, kind, local path, section, licence note)
 LOCAL = {}
+
+# Kevin MacLeod's modern-sounding pieces (owner, 2026-12-08: "new modern unlicensed music",
+# "trendy music", "kevin macleod", "all the good stuff"). Licensed CC BY 4.0 by incompetech.com:
+# free in an ad, sold or not, ON CONDITION the ad credits him. Every one carries `credit`, the
+# line the video draws on its last frames (engine.js musicCredit) and its listing ends with
+# (listing.js), so the credit travels with the file wherever it is posted.
+#   id -> (title shown, kind, incompetech title, section)
+INCOMPETECH = "https://incompetech.com/music/royalty-free/mp3-royaltyfree/"
+CCBY = {
+    "km_werq": ("Werq · Kevin MacLeod", "house", "Werq", ("loud", 0, -1)),
+    "km_raving_energy": ("Raving Energy · Kevin MacLeod", "edm", "Raving Energy", ("loud", 0, -1)),
+    "km_dub_feral": ("Dub Feral · Kevin MacLeod", "edm", "Dub Feral", ("loud", 0, -1)),
+    "km_funkorama": ("Funkorama · Kevin MacLeod", "funk", "Funkorama", ("loud", 0, -1)),
+    "km_disco_medusae": ("Disco Medusae · Kevin MacLeod", "funk", "Disco Medusae", ("loud", 0, -1)),
+    "km_groove_grove": ("Groove Grove · Kevin MacLeod", "hiphop", "Groove Grove", ("loud", 0, -1)),
+    "km_rollin_at_5": ("Rollin at 5 · Kevin MacLeod", "hiphop", "Rollin at 5", ("loud", 0, -1)),
+    "km_cool_vibes": ("Cool Vibes · Kevin MacLeod", "chill", "Cool Vibes", ("loud", 0, -1)),
+    "km_chill_wave": ("Chill Wave · Kevin MacLeod", "chill", "Chill Wave", ("loud", 0, -1)),
+    "km_vibing_over_venus": ("Vibing Over Venus · Kevin MacLeod", "chill", "Vibing Over Venus", ("loud", 0, -1)),
+    "km_smooth_lovin": ("Smooth Lovin · Kevin MacLeod", "rnb", "Smooth Lovin", ("loud", 0, -1)),
+    "km_inspired": ("Inspired · Kevin MacLeod", "uplift", "Inspired", ("loud", 0, -1)),
+    "km_stay_the_course": ("Stay the Course · Kevin MacLeod", "uplift", "Stay the Course", ("loud", 0, -1)),
+    "km_fearless_first": ("Fearless First · Kevin MacLeod", "uplift", "Fearless First", ("loud", 0, -1)),
+    "km_hyperfun": ("Hyperfun · Kevin MacLeod", "uplift", "Hyperfun", ("loud", 0, -1)),
+    "km_pamgaea": ("Pamgaea · Kevin MacLeod", "world", "Pamgaea", ("loud", 0, -1)),
+    "km_volatile_reaction": ("Volatile Reaction · Kevin MacLeod", "trailer", "Volatile Reaction", ("loud", 0, -1)),
+    "km_intrepid": ("Intrepid · Kevin MacLeod", "trailer", "Intrepid", ("loud", 0, -1)),
+    "km_exhilarate": ("Exhilarate · Kevin MacLeod", "trailer", "Exhilarate", ("loud", 0, -1)),
+}
+CCBY_BASIS = "CC BY 4.0, Kevin MacLeod (incompetech.com): credit required"
+# The credit names the site without its ".com": the marketplaces refuse a web address in a listing
+# (listing.js lint: "link") and take down pictures that carry one, so a link is not reasonably
+# practicable there (CC BY 4.0, 3(a)(1)); title, author and licence are always given.
+def credit_of(name): return f'Music: "{name}" by Kevin MacLeod (incompetech), CC BY 4.0'
 
 def api(**p):
     p.update(format="json")
@@ -194,8 +229,20 @@ def main():
             fetch(url, path, spans)
         else:
             meta, path = {"url": "", "license": basis, "artist": "", "date": ""}, src
+        row = cut(tid, path, how)
+        if not row: continue
+        t0, bpm, beat_conf, size = row; total += size
+        manifest.append({"id": tid, "title": title, "kind": kind, "bpm": bpm, "beat": beat_conf, "from": round(t0, 2),
+                         "source": src, "url": meta["url"], "license": meta["license"], "basis": basis})
+        print(f"{tid:20s} {kind:9s} from {t0:6.1f}s  {bpm:6.1f} bpm (beat {beat_conf:.2f})  {meta['license']}")
+    write(manifest)
+    print("tracks:", len(manifest), " KB:", total // 1024)
+
+def cut(tid, path, how):
+    """The 12-second section, levelled and encoded to sounds/tracks/<tid>.mp3: (from, bpm, beat, bytes)."""
+    if True:
         x = decode(path)
-        if len(x) < SR * (CLIP + 1): print("skip (too short):", tid); continue
+        if len(x) < SR * (CLIP + 1): print("skip (too short):", tid); return None
         t0 = section(x, how)
         seg = x[int(t0 * SR):int((t0 + CLIP) * SR)].copy()
         bpm, beat_conf = tempo(seg)
@@ -207,17 +254,35 @@ def main():
         dest = os.path.join(OUT, tid + ".mp3")
         subprocess.run([FF, "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "pipe:0", "-c:a", "libmp3lame", "-b:a", "112k", dest],
                        input=seg.astype(np.float32).tobytes(), check=True)
-        total += os.path.getsize(dest)
-        manifest.append({"id": tid, "title": title, "kind": kind, "bpm": bpm, "beat": beat_conf, "from": round(t0, 2),
-                         "source": src, "url": meta["url"], "license": meta["license"], "basis": basis})
-        print(f"{tid:20s} {kind:9s} from {t0:6.1f}s  {bpm:6.1f} bpm (beat {beat_conf:.2f})  {meta['license']}")
+        return t0, bpm, beat_conf, os.path.getsize(dest)
+
+def write(manifest):
     with open(os.path.join(OUT, "index.json"), "w") as f: json.dump({"tracks": manifest}, f, indent=1, ensure_ascii=False)
-    # the page's own list (motion/tracks.js): what each track is called, what it is, and its tempo
+    # the page's own list (motion/tracks.js): what each track is called, what it is, its tempo, and
+    # for a track that must be credited, the credit
     js = os.path.join(OUT, "..", "..", "tracks.js")
-    rows = [{k: t[k] for k in ("id", "title", "kind", "bpm", "beat")} for t in manifest]
+    rows = [{k: t[k] for k in ("id", "title", "kind", "bpm", "beat", "credit") if k in t} for t in manifest]
     with open(js, "w") as f:
         f.write("// Real recordings the video maker can play under an ad. Made by scripts/build_motion_tracks.py:\n"
-                "// the licence trail for each is in sounds/tracks/index.json.\n\nexport const TRACKS = " + json.dumps(rows, ensure_ascii=False, indent=1) + ";\n")
-    print("tracks:", len(manifest), " KB:", total // 1024)
+                "// the licence trail for each is in sounds/tracks/index.json. A track with `credit` is\n"
+                "// CC BY: the video and its listing carry that line.\n\nexport const TRACKS = " + json.dumps(rows, ensure_ascii=False, indent=1) + ";\n")
 
-main()
+def add_ccby():
+    """Only the CC BY pieces, added to the tracks already built (nothing else is fetched again)."""
+    os.makedirs(CACHE, exist_ok=True)
+    with open(os.path.join(OUT, "index.json")) as f: manifest = [t for t in json.load(f)["tracks"] if t["id"] not in CCBY]
+    for tid, (title, kind, name, how) in CCBY.items():
+        url = INCOMPETECH + urllib.parse.quote(name) + ".mp3"
+        path = os.path.join(CACHE, tid + ".mp3")
+        if not (os.path.exists(path) and os.path.getsize(path) > 0):
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r, open(path + ".part", "wb") as f: f.write(r.read())
+            os.replace(path + ".part", path)
+        row = cut(tid, path, how)
+        if not row: continue
+        t0, bpm, beat_conf, size = row
+        manifest.append({"id": tid, "title": title, "kind": kind, "bpm": bpm, "beat": beat_conf, "from": round(t0, 2), "source": name,
+                         "url": url, "license": "CC BY 4.0", "basis": CCBY_BASIS, "credit": credit_of(name)})
+        print(f"{tid:24s} {kind:8s} from {t0:6.1f}s  {bpm:6.1f} bpm (beat {beat_conf:.2f})  {size // 1024} KB")
+    write(manifest)
+
+add_ccby() if "--add-ccby" in sys.argv else main()

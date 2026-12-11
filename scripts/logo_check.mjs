@@ -498,6 +498,45 @@ if (!NO_BROWSER) {
     ok(errors.length === 0, 'Easy Mode: no page error (' + errors.slice(0, 2).join(' | ') + ')');
     await ctx.close();
   }
+  /* the logo from the account (account.js logoKit, DESIGN-LAW 193): a device with no logo of its own wears the
+     newest kit saved on the account, in Easy Mode and the video maker; a newer pick on the device stands; signed
+     out, a logo that came from an account goes */
+  {
+    const HG = { t: 'seal', name: 'Harbor Gold Buyers', cat: 'gold', voice: 'bold', pair: 'navy_gold', seed: 2 };
+    const kits = (at) => ({ included: 'complete', credits: { essentials: 0, complete: 0 }, prices: { essentials: 1499, complete: 1999 },
+      saved: [{ id: 'k-old', name: 'Old Name', tier: 'complete', spec: { design: { ...KIT, name: 'Old Name' } }, at: at - 1000, via: 'plan' }, { id: 'k-new', name: HG.name, tier: 'complete', spec: { design: HG }, at, via: 'plan' }] });
+    let { page, ctx, errors } = await open('index.html', { demo: false, token: 'tok', route: stand('business', { kits: kits(5000) }) });
+    await page.waitForFunction(() => { const k = JSON.parse(localStorage.getItem('pgfx_logo_kit') || 'null'); return k && k.from === 'account'; }, null, { timeout: 20000 }).catch(() => {});
+    await page.waitForFunction(() => window.FullAdStudio, null, { timeout: 40000 });
+    let r = await page.evaluate(async () => {
+      try { showEasy(); selectEzTpl('full'); } catch (e) { /* on already */ }
+      await new Promise((res) => setTimeout(res, 1500));
+      const k = JSON.parse(localStorage.getItem('pgfx_logo_kit') || 'null'), { ad } = await FullAdStudio.build(1080);
+      return { from: k && k.from, id: k && k.id, name: k && k.design.name, on: FullAdStudio.logoOn(), badge: !!(ad.claim && ad.claim.logo), field: !!document.getElementById('fa-logo-on') };
+    });
+    ok(r.from === 'account' && r.id === 'k-new' && r.name === 'Harbor Gold Buyers', 'a device with no logo keeps the newest kit saved on the account (' + JSON.stringify(r) + ')');
+    ok(r.on && r.badge && r.field, 'Easy Mode\'s full ad wears the account\'s logo, and its form says so');
+    ok(errors.length === 0, 'the account\'s logo: no page error in Easy Mode (' + errors.slice(0, 2).join(' | ') + ')');
+    await ctx.close();
+    ({ page, ctx, errors } = await open('motion/?full=1', { demo: false, token: 'tok', route: stand('business', { kits: kits(5000) }) }));
+    await page.waitForFunction(() => { const f = document.getElementById('full-logo-field'); return f && f.querySelector('#mo-logo-on'); }, null, { timeout: 40000 }).catch(() => {});
+    r = await page.evaluate(() => ({ field: !!document.querySelector('#full-logo-field #mo-logo-on'), from: (JSON.parse(localStorage.getItem('pgfx_logo_kit') || 'null') || {}).from }));
+    ok(r.field && r.from === 'account', 'the video maker wears it too, with its field (' + JSON.stringify(r) + ')');
+    ok(errors.length === 0, 'the account\'s logo: no page error in the video maker (' + errors.slice(0, 2).join(' | ') + ')');
+    await ctx.close();
+    // a pick made on this device after the kit was saved stands
+    ({ page, ctx } = await open('index.html', { demo: false, token: 'tok', route: stand('business', { kits: kits(5000) }), init: () => localStorage.setItem('pgfx_logo_kit', JSON.stringify({ v: 1, design: { t: 'stamp', name: 'Mine Here', cat: 'phones', voice: 'bold', pair: 'black_cyan' }, at: 9000 })) }));
+    await page.waitForTimeout(2500);
+    r = await page.evaluate(() => JSON.parse(localStorage.getItem('pgfx_logo_kit') || 'null'));
+    ok(r && r.design.name === 'Mine Here' && !r.from, 'a newer pick on this device stands over the account\'s kit (' + (r && r.design.name) + ')');
+    await ctx.close();
+    // signed out: a logo that came from an account goes; the device's own pick would stay
+    ({ page, ctx } = await open('index.html', { demo: false, route: stand('free'), init: () => { if (!sessionStorage.getItem('__lc2')) { sessionStorage.setItem('__lc2', '1'); localStorage.setItem('pgfx_logo_kit', JSON.stringify({ v: 1, design: { t: 'seal', name: 'Harbor Gold Buyers', cat: 'gold', voice: 'bold', pair: 'navy_gold' }, at: 5000, from: 'account', id: 'k-new' })); } } }));
+    await page.waitForTimeout(2000);
+    r = await page.evaluate(() => localStorage.getItem('pgfx_logo_kit'));
+    ok(r === null, 'signed out, a logo that came from an account is not kept on the device');
+    await ctx.close();
+  }
   await browser.close();
 }
 console.log((fails ? 'LOGO MAKER: ' + fails + ' failure(s), ' : 'logo_check: ') + passes + ' passed');

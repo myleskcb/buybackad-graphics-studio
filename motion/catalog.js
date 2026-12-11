@@ -554,7 +554,10 @@ export const OPTIONS = {
     "reggaeton", "jersey_club", "drill", "phonk", "baile_funk", "amapiano", "cumbia", "disco", "uk_garage", "swing", "epic", "march", "bossa",
     "pop", "rnb", "motown", "gospel", "classical", "synthwave", "gfunk", "future_bass", "deep_house", "trance", "nu_disco", "none",
     // 2026-11-19 (DESIGN-LAW 174): a trailer's pulse, drums and low strings, last so every earlier look draws as it did
-    "trailer"],
+    "trailer",
+    // 2026-12-08 (owner: "audit music and add better types"): West African pop and Mexican
+    // regional, last for the same reason, offered by hand (weight 0)
+    "afrobeats", "corridos"],
   // braam (2026-11-19): a trailer's brass blast, last for the same reason
   hit: ["impact", "riser", "cymbal", "bass_drop", "gong", "timpani", "whip", "anvil", "crash", "swell", "orchestra", "braam"],
   // confetti: the party popper an ad with falling confetti plays as its number lands (engine.js
@@ -715,7 +718,7 @@ export const WEIGHTS = {
   // stand-in instead (STAND_INS, below). The trailer's own sounds (2026-11-19) weigh nothing
   // here: they come in as stand-ins.
   sound_kit: { uplift: 3, house: 2, hiphop: 2, lofi: 1, minimal: 2, cinematic: 2, none: .5,
-    pop: 0, rnb: 0, motown: 0, gospel: 0, classical: 0, synthwave: 0, gfunk: 0, future_bass: 0, deep_house: 0, trance: 0, nu_disco: 0, trailer: 0 },
+    pop: 0, rnb: 0, motown: 0, gospel: 0, classical: 0, synthwave: 0, gfunk: 0, future_bass: 0, deep_house: 0, trance: 0, nu_disco: 0, trailer: 0, afrobeats: 0, corridos: 0 },
   hit: { braam: 0 },
   // a message ding or a phone buzzing only by hand: a viewer takes them for a real phone near
   // them (owner, 2026-10-11, of the pop that sounded like a voice memo starting: "I actually
@@ -738,7 +741,8 @@ export const WEIGHTS = {
   // by hand, a holiday's only in a holiday ad, the user's own only when they add one. Since
   // 2026-11-19 the jazz is a stand-in's (STAND_INS): a trailer's bed, or the look's own music.
   track: { none: 10, upload: 0, ...Object.fromEntries(TRACKS.map(t => [t.id,
-    ["gladiators", "can_can", "william_tell", "mountain_king"].includes(t.id) || ["christmas", "halloween"].includes(t.kind) ? 0
+    // a credited (CC BY) piece is drawn through the jazz's stand-in below, so no other draw moves
+    ["gladiators", "can_can", "william_tell", "mountain_king"].includes(t.id) || ["christmas", "halloween"].includes(t.kind) || t.credit ? 0
       : t.kind === "jazz" ? 2.5 : t.id === "fur_elise" ? .4 : 1])) },
 };
 
@@ -768,7 +772,7 @@ export const KIT_BPM = { reggaeton: [88, 100], jersey_club: [136, 144], drill: [
   amapiano: [110, 115], cumbia: [90, 100], disco: [116, 124], uk_garage: [130, 134], swing: [140, 168], epic: [88, 108], march: [112, 126], bossa: [120, 136],
   pop: [100, 122], rnb: [68, 80], motown: [100, 120], gospel: [88, 104], classical: [72, 100],
   synthwave: [100, 118], gfunk: [88, 98], future_bass: [140, 152], deep_house: [118, 124], trance: [134, 140], nu_disco: [112, 122],
-  trailer: [100, 112] };
+  trailer: [100, 112], afrobeats: [100, 112], corridos: [100, 116] };
 
 // Sounds retired in the commercial pass (owner, 2026-09-30) play as the nearest one
 // still offered, so a saved or locked look keeps working.
@@ -798,10 +802,15 @@ export const SOUND_ALIASES = {
 // each bed is in where it has one (a jazz or lush progression can be either): a shuffled hook
 // plays its twin over a bed in the other mode (engine.js harmonise).
 export const HOOK_MODE = { lift: "major", skyline: "major", golden: "major", bright_pluck: "major", night_drive: "minor", rise: "minor", street: "minor", pulse_hook: "minor" };
+// The tunes of fast runs (music.js TUNES marked fast): a slow-speaking lead never carries one (engine.js harmonise).
+export const FAST_TUNES = ["mountain_king", "fur_elise", "turkish_march", "bumblebee", "entertainer", "prelude_c", "bright_pluck", "pulse_hook"];
+// The leads that speak slowly: the string section (a 0.2 s bow), and the organ, which plays as it since 2026-11-19.
+export const SLOW_LEADS = ["strings", "organ"];
 export const HOOK_PAIR = { lift: "night_drive", skyline: "rise", golden: "street", bright_pluck: "pulse_hook", night_drive: "lift", rise: "skyline", street: "golden", pulse_hook: "bright_pluck" };
 export const KIT_MODE = { uplift: "major", lofi: "major", house: "minor", hiphop: "minor", minimal: "minor", cinematic: "minor", trailer: "minor",
   reggaeton: "minor", jersey_club: "minor", drill: "minor", phonk: "minor", baile_funk: "minor", disco: "minor", epic: "minor", synthwave: "minor",
-  trance: "minor", nu_disco: "minor", cumbia: "major", march: "major", pop: "major", motown: "major", gospel: "major", classical: "major", future_bass: "major" };
+  trance: "minor", nu_disco: "minor", cumbia: "major", march: "major", pop: "major", motown: "major", gospel: "major", classical: "major", future_bass: "major",
+  afrobeats: "major", corridos: "minor" };
 // A trailer, not a game (owner, 2026-11-18: "funny and cheerful but not always professional",
 // "like I'm playing mario kart", "I need like trailer commercial professional"; 2026-11-19, of
 // building a trailer's sounds, dropping the jazz and evening the number sound: "best suggestion
@@ -833,11 +842,47 @@ export const STAND_INS = {
   accent: [{ gone: OPTIONS.accent.filter(a => a !== "none"), to: { none: 1 } }],
   // the big-band jazz, and the retired pieces that play it: the music made here, half the time
   // a trailer's bed, else one of the most popular genres
-  track: [{ gone: TRACKS.filter(t => JAZZ.includes(t.id) || JAZZ.includes(SOUND_ALIASES.track[t.id])).map(t => t.id), to: { none: 1 },
-    kit: { trailer: 2, pop: .5, deep_house: .4, rnb: .3, future_bass: .3, reggaeton: .2, synthwave: .2, nu_disco: .1 } }],
+  // Since 2026-12-08 (owner: "new modern unlicensed music", "trendy music", "kevin macleod"), one look in
+  // five that drew the jazz plays one of Kevin MacLeod's modern pieces instead (CC BY: the video and the
+  // listing credit him, engine.js musicCredit); the rest the music made here, as before.
+  track: [{ gone: TRACKS.filter(t => JAZZ.includes(t.id) || JAZZ.includes(SOUND_ALIASES.track[t.id])).map(t => t.id),
+    to: { none: 4, ...Object.fromEntries(TRACKS.filter(t => t.credit).map(t => [t.id, 1 / TRACKS.filter(x => x.credit).length])) },
+    kit: { trailer: 2, pop: .5, deep_house: .4, rnb: .3, future_bass: .3, reggaeton: .2, synthwave: .2, nu_disco: .1 } },
+    // The classical recordings, modern instead (owner, 2026-12-09, asked whether Morning Mood and Mozart's 40th should
+    // stay in the shuffle: "modern"; DESIGN-LAW 196, continued): a look that drew one plays one of the modern credited
+    // pieces, each as likely. Still offered by hand; a holiday's own stay.
+    { gone: TRACKS.filter(t => t.kind === "classical" && !SOUND_ALIASES.track[t.id]).map(t => t.id),
+      to: Object.fromEntries(TRACKS.filter(t => t.credit).map(t => [t.id, 1])) }],
 };
 // The axes whose retired sounds a shuffle never leaves in place (standIns plays the stand-in)
 export const RETIRED_AXES = ["accent", "lead", "number_sfx", "hit"];
+// Modern music only in a shuffle (owner, 2026-12-10: "it's still really bad keep working and modernize music 80s or
+// more recent"; DESIGN-LAW 196, continued). The grooves of before the 80s (swing, bossa nova, Motown, gospel, classical,
+// cumbia, disco) and the six first scored beds (their chords an FM electric piano over sine basses, the oldest sound
+// here) give way to the newer grooves; a hook is played on a synth or a piano, never a harp, a vibraphone, a sax, a
+// string section, a nylon guitar or an upright. Each is still offered by hand. Drawn after every stand-in above (engine.js
+// standIns), so none of their draws moves; a name a vibe or an audience gives (funk, edm, trap) is read as its kit.
+export const MODERN = {
+  sound_kit: [{ gone: ["swing", "bossa", "lofi"], to: { rnb: 2, deep_house: 1, pop: 1 } },
+    { gone: ["motown", "disco"], to: { nu_disco: 1 } },
+    { gone: ["gospel", "classical"], to: { pop: 1, rnb: 1 } },
+    { gone: ["cumbia"], to: { reggaeton: 1 } },
+    { gone: ["uplift"], to: { pop: 2, future_bass: 1, afrobeats: .6 } },
+    { gone: ["house"], to: { deep_house: 2, nu_disco: 1, uk_garage: .5, amapiano: .4 } },
+    { gone: ["minimal"], to: { deep_house: 1, synthwave: 1, trailer: 1, afrobeats: .3 } },
+    { gone: ["cinematic"], to: { trailer: 1 } }],
+  lead: [{ gone: ["harp", "vibes", "sax", "strings", "organ", "guitar", "upright", "marimba", "xylophone", "glock", "kalimba"],
+    to: { synth: 2, supersaw: 1, synth_brass: 1, piano: 1 } }],
+  // Real music (owner, 2026-12-10: "why is it all lo fi", "anything more modern and like real music..?"): three
+  // looks in four that would play the music made here play one of the modern produced pieces instead (Kevin MacLeod,
+  // CC BY: the video and the listing credit him), each as likely; its strongest stretch, cut on a strong beat
+  // (scripts/build_motion_tracks.py). Not a holiday ad, a moving scene (its own bed, rule 179) or a look whose music
+  // was picked by hand (engine.js standIns).
+  track: [{ gone: ["none"], to: { none: 1, ...Object.fromEntries(TRACKS.filter(t => t.credit).map(t => [t.id, 3 / TRACKS.filter(x => x.credit).length])) } }],
+  // and no lo-fi mix: the vinyl's crackle and its dark top, the tape's and the warm tone's, on the music and on a
+  // recording alike, give way to the studio's, bright or club
+  tone: [{ gone: ["vinyl", "tape", "warm"], to: { studio: 2, bright: 1, club: 1 } }],
+};
 
 // The panel's names for the sounds; any other shows as its own words ("reggaeton": Reggaeton).
 export const SOUND_NAMES = {
@@ -845,7 +890,8 @@ export const SOUND_NAMES = {
     jersey_club: "Jersey club", baile_funk: "Baile funk", uk_garage: "UK garage", swing: "Swing jazz", epic: "Epic drums", march: "March / circus",
     bossa: "Bossa nova", pop: "Radio pop", rnb: "R&B slow jam", motown: "Motown soul", classical: "Classical (no drums)",
     synthwave: "Synthwave (80s)", gfunk: "G-funk (West Coast)", future_bass: "Future bass", deep_house: "Deep house, synth bass",
-    nu_disco: "Nu-disco", none: "No music", trailer: "Trailer: pulse, drums, low strings" },
+    nu_disco: "Nu-disco", none: "No music", trailer: "Trailer: pulse, drums, low strings",
+    afrobeats: "Afrobeats", corridos: "Corridos (regional Mexican)" },
   hit: { impact: "Low hit", riser: "Swell into a hit", cymbal: "Reverse cymbal", bass_drop: "Sub drop", swell: "Cymbal swell", orchestra: "Orchestra hit", braam: "Braam (trailer brass)" },
   number_sfx: { pop: "Pop", confetti: "Party popper and confetti", chime: "Two bells", register: "Cash register", whoosh_ding: "Whoosh and bell", ticks: "Soft typing",
     shave_haircut: "Shave and a haircut", cash_counter: "Bill counter", text_ding: "Message ding", phone_buzz: "Phone buzz",
@@ -919,7 +965,7 @@ export const LABELS = {
   accents: "Accents", accent_set: "Accent topic", accent_kind: "Accents drawn as", accent_in: "Accents enter by", accent_idle: "Accents move", accent_out: "Accents leave by", entry: "Phones enter by", end_face: "Phones end on", phone_idle: "Phones once landed",
   front_glimpse: "Screens shown", background: "Background", palette: "Palette", camera: "Camera", shake: "Impact shake",
   sound_kit: "Music", melody: "Famous tune (public domain)", lead: "Tune played on", accent: "Opening sound", season: "Holiday music", tone: "Mix tone",
-  track: "Real recording (public domain)", sting: "End chime", hit: "Headline hit sound", number_sfx: "Number sound", glare: "Screen glare", overlay: "Overlay effect", hook: "Opening hook (first second)",
+  track: "Real recording (free to use)", sting: "End chime", hit: "Headline hit sound", number_sfx: "Number sound", glare: "Screen glare", overlay: "Overlay effect", hook: "Opening hook (first second)",
   vibe: "Vibe", board: "Sign board", urgency: "Urgency",
   audience: "Made for", voice: "Voiceover", voice_mood: "Voice mood", voice_cast: "Voice",
   grade: "Colour grade", depth: "Phone depth", transition: "Hook transition", outro: "Ending",

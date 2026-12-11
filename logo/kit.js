@@ -43,8 +43,13 @@ export function cleanDetails(x) {
   return out;
 }
 /** what a preview says where a detail is not given yet: plainly a sample */
-const SAMPLE = { phone: "(555) 555-0123", email: "hello@yourshop.com", site: "yourshop.com", handle: "@yourshop", address: "123 Main St", hours: "MON-SAT 10AM-7PM" };
-const det = (x, k) => x[k] || SAMPLE[k] || "";
+/* The details the customer gave, and nothing else: a kit is paid for, so an empty field is never filled
+   with a sample (DESIGN-LAW 185, the brand card's rule, kept for every file). A line that asks for one
+   kind of contact takes another the customer did give, and is left off when there is none. */
+const ORDER = { phone: ["phone", "site", "handle"], site: ["site", "handle", "phone"], handle: ["handle", "site", "phone"] };
+const reach = (x, k = "phone") => { for (const j of ORDER[k] || [k]) if (x && x[j]) return { kind: j, text: x[j] }; return null; };
+const say = r => !r ? "" : r.kind === "phone" ? "CALL " + r.text : r.kind === "site" ? up(r.text) : r.text;
+const det = (x, k) => { const r = reach(x, k); return r ? r.text : ""; };
 
 /** A kit: the logo (engine design), the details, a look a step (the seed "Try another look" moves), and
  *  the card the customer chose in the card maker, a layout and a background (card.js; DESIGN-LAW 185). */
@@ -146,6 +151,7 @@ function ruled(it, c, str, x, y, maxW, cap, { fill: f = "A", track = .24, rule =
  *  shows on every screen (safe: [x, y, w, h]); the look's decoration may run to the edges. */
 function banner(spec, faces, w, h, { safe = [0, 0, w, h], step = "social", i = 0, contact = "phone", title = "banner" } = {}) {
   const c = ctxOf(spec.design, faces), x = spec.details, look = lookOf(spec, step, i), it = [fill(w, h)];
+  if (contact && !det(x, contact)) contact = null;   // nothing given: the banner is the name and the mark
   deco(it, c, w, h, look === "frame" || look === "band" ? (look === "band" ? "stripes" : "ghost") : look);
   const [sx, sy, sw, sh] = safe, m = Math.min(sw, sh) * .1;
   if (look === "band") {
@@ -163,7 +169,7 @@ function banner(spec, faces, w, h, { safe = [0, 0, w, h], step = "social", i = 0
   const used = ruled(it, c, c.small, sx + sw / 2, y, sw - 2 * m, cap);
   y += used + (sh - 2 * m) * .06;
   if (contact) {
-    const str = contact === "site" ? det(x, "site") : contact === "handle" ? det(x, "handle") : det(x, "phone");
+    const str = det(x, contact);
     const ps = fitSize(c.D, str, sw * .6, cap * 1.55, .03);
     it.push(textLine(c.D, str, ps, sx + sw / 2, y + capOf(c.D, ps), { track: .03, fill: "I", tone: 0 }).item);
   }
@@ -173,8 +179,8 @@ function banner(spec, faces, w, h, { safe = [0, 0, w, h], step = "social", i = 0
 function wordsBeside(it, c, x, bx, sy, bw, sh, contact, w, h, title) {
   const lead = c.N.trail ? c.N.lead : c.N.full, B = fitBlock(c.D, lead, bw, sh * .42, { maxLines: 2, lead: 1.06, capMax: sh * .3 });
   const capH = capOf(c.D, B.size), blockH = capH * (1 + (B.n - 1) * 1.06), sub = c.N.trail || c.small;
-  const ss = fitSize(c.Lb, sub, bw, Math.max(12, capH * .32), .2), cs = contact ? fitSize(c.D, det(c.d && {}, "phone"), bw, capH * .42, .03) : 0;
-  const str = contact === "site" ? det(x, "site") : contact === "handle" ? det(x, "handle") : det(x, "phone");
+  const ss = fitSize(c.Lb, sub, bw, Math.max(12, capH * .32), .2);
+  const str = contact ? det(x, contact) : "";
   const cS = contact ? fitSize(c.D, str, bw, capH * .42, .03) : 0;
   const total = blockH + capH * .5 + capOf(c.Lb, ss) + (contact ? capH * .55 + capOf(c.D, cS) : 0);
   let y = sy + sh / 2 - total / 2;
@@ -183,7 +189,6 @@ function wordsBeside(it, c, x, bx, sy, bw, sh, contact, w, h, title) {
   it.push(textLine(c.Lb, sub, ss, bx, y + capOf(c.Lb, ss), { align: "left", track: .2, fill: "A", tone: 0 }).item);
   y += capOf(c.Lb, ss);
   if (contact) { y += capH * .55; it.push(textLine(c.D, str, cS, bx, y + capOf(c.D, cS), { align: "left", track: .03, fill: "I", tone: 0 }).item); }
-  void cs;
   return svgOf({ w, h, it }, c.P, { mode: "colour", bg: false, pad: 0, title: c.N.full + " " + title, size: [w, h] });
 }
 
@@ -199,7 +204,7 @@ function poster(spec, faces, w, h, o) {
   const lh = logoForm === "primary" ? Math.min((bot - top) * .3, cw * .55 * la.h / la.w) : Math.min((bot - top) * .085, s * .11);
   const lb = place(it, la, left ? m * 1.1 : m, top, left ? cw * .7 : cw, lh, { align: left ? "left" : "center", valign: "top" });
   // the foot: a web address or a handle, small
-  const footStr = o.foot === false ? "" : up(o.foot || [x.site || SAMPLE.site, x.handle].filter(Boolean).join("  ·  "));
+  const footStr = o.foot === false ? "" : up(o.foot || [x.site, x.handle].filter(Boolean).join("  ·  "));
   const fs = footStr ? fitSize(c.Lb, footStr, tw, s * .022, .16) : 0;
   const footY = bot - capOf(c.Lb, fs);
   if (footStr) it.push(textLine(c.Lb, footStr, fs, ax, bot, { align: al, track: .16, fill: look === "band" ? "I" : "A", tone: 0 }).item);
@@ -263,8 +268,8 @@ function signature(spec, faces) {
   it.push({ d: rectD(360, 50, 5, h - 100, 2), fill: "A", tone: 0 });
   const bx = 400, bw = w - bx - 40;
   const lines = [[x.person ? up(x.person) : (c.N.trail ? c.N.lead : c.N.full), c.D, 56, "I", .02], [x.role ? up(x.role) + "  ·  " + c.N.full : c.small, c.Lb, 22, "A", .16],
-    [det(x, "phone") + "   " + (x.email || SAMPLE.email), c.Lb, 26, "I", .02], [(x.site || SAMPLE.site) + (x.handle ? "   " + x.handle : ""), c.Lb, 26, "I", .02]];
-  const sizes = lines.map(([t, F, cap, , tr]) => fitSize(F, t, bw, cap, tr)), gaps = [0, 26, 40, 22];
+    [[x.phone, x.email].filter(Boolean).join("   "), c.Lb, 26, "I", .02], [[x.site, x.handle].filter(Boolean).join("   "), c.Lb, 26, "I", .02]].filter(([t], j) => j < 2 || t);
+  const sizes = lines.map(([t, F, cap, , tr]) => fitSize(F, t, bw, cap, tr)), gaps = [0, 26, 40, 22].slice(0, lines.length);
   const total = lines.reduce((a, [, F], j) => a + capOf(F, sizes[j]) + gaps[j], 0);
   let y = h / 2 - total / 2;
   lines.forEach(([t, F, , f, tr], j) => { y += gaps[j] + capOf(F, sizes[j]); it.push(textLine(F, t, sizes[j], bx, y, { align: "left", track: tr, fill: f, tone: 0 }).item); });
@@ -364,24 +369,24 @@ export const FORMATS = [
   // Complete: 30 more
   ...[["cashTag", "WE BUY"], ["dollar", "PRICES"], ["star", "REVIEWS"], ["check", "SOLD"], ["clock", "HOURS"], ["pin", "VISIT"], ["chat", "CONTACT"], ["sparkle", "NEW"]].map(([ic, word], j) =>
     S({ id: "highlight-" + (j + 1), tier: "complete", step: "posts", dir: "06-instagram-highlights", file: "highlight-" + word.toLowerCase().replace(/\s+/g, "-"), title: "Highlight: " + word[0] + word.slice(1).toLowerCase(), w: 1080, h: 1920, round: "highlight", draw: (s, f) => highlight(s, f, ic, word) })),
-  S({ id: "story-buying", tier: "complete", step: "posts", dir: "07-stories", file: "story-we-are-buying", title: "Story: we're buying", w: 1080, h: 1920, draw: (s, f) => { const c = s.design.cat; return poster(s, f, 1080, 1920, { head: "WE'RE BUYING " + (LINE_WORDS[c] || "PHONES"), sub: promiseFor(c), cta: "CALL " + det(s.details, "phone"), insetTop: 230, insetBot: 260, i: 0, title: "story" }); } }),
-  S({ id: "story-quote", tier: "complete", step: "posts", dir: "07-stories", file: "story-get-a-quote", title: "Story: get a quote", w: 1080, h: 1920, draw: (s, f) => poster(s, f, 1080, 1920, { head: "WHAT'S IT WORTH?", sub: "DM US FOR A FREE QUOTE", cta: det(s.details, "handle"), insetTop: 230, insetBot: 260, i: 1, title: "story" }) }),
-  S({ id: "story-open", tier: "complete", step: "posts", dir: "07-stories", file: "story-open-today", title: "Story: open today", w: 1080, h: 1920, draw: (s, f) => poster(s, f, 1080, 1920, { head: "OPEN TODAY", sub: det(s.details, "hours"), cta: up(s.details.address || ctxTown(s) || SAMPLE.address), insetTop: 230, insetBot: 260, i: 2, title: "story" }) }),
-  S({ id: "story-promise", tier: "complete", step: "posts", dir: "07-stories", file: "story-what-we-buy", title: "Story: what we buy", w: 1080, h: 1920, draw: (s, f) => poster(s, f, 1080, 1920, { head: promiseFor(s.design.cat), list: pointsFor(s.design.cat), cta: "CALL " + det(s.details, "phone"), insetTop: 230, insetBot: 260, i: 3, title: "story" }) }),
-  S({ id: "story-follow", tier: "complete", step: "posts", dir: "07-stories", file: "story-follow-us", title: "Story: follow us", w: 1080, h: 1920, draw: (s, f) => poster(s, f, 1080, 1920, { head: "FOLLOW US", sub: "NEW DEALS EVERY WEEK", cta: det(s.details, "handle"), logo: "primary", insetTop: 230, insetBot: 260, i: 4, foot: false, title: "story" }) }),
+  S({ id: "story-buying", tier: "complete", step: "posts", dir: "07-stories", file: "story-we-are-buying", title: "Story: we're buying", w: 1080, h: 1920, draw: (s, f) => { const c = s.design.cat; return poster(s, f, 1080, 1920, { head: "WE'RE BUYING " + (LINE_WORDS[c] || "PHONES"), sub: promiseFor(c), cta: say(reach(s.details)), insetTop: 230, insetBot: 260, i: 0, title: "story" }); } }),
+  S({ id: "story-quote", tier: "complete", step: "posts", dir: "07-stories", file: "story-get-a-quote", title: "Story: get a quote", w: 1080, h: 1920, draw: (s, f) => poster(s, f, 1080, 1920, { head: "WHAT'S IT WORTH?", sub: "DM US FOR A FREE QUOTE", cta: say(reach(s.details, "handle")), insetTop: 230, insetBot: 260, i: 1, title: "story" }) }),
+  S({ id: "story-open", tier: "complete", step: "posts", dir: "07-stories", file: "story-open-today", title: "Story: open today", w: 1080, h: 1920, draw: (s, f) => poster(s, f, 1080, 1920, { head: "OPEN TODAY", sub: s.details.hours || "", cta: up(s.details.address || ctxTown(s) || ""), insetTop: 230, insetBot: 260, i: 2, title: "story" }) }),
+  S({ id: "story-promise", tier: "complete", step: "posts", dir: "07-stories", file: "story-what-we-buy", title: "Story: what we buy", w: 1080, h: 1920, draw: (s, f) => poster(s, f, 1080, 1920, { head: promiseFor(s.design.cat), list: pointsFor(s.design.cat), cta: say(reach(s.details)), insetTop: 230, insetBot: 260, i: 3, title: "story" }) }),
+  S({ id: "story-follow", tier: "complete", step: "posts", dir: "07-stories", file: "story-follow-us", title: "Story: follow us", w: 1080, h: 1920, draw: (s, f) => poster(s, f, 1080, 1920, { head: "FOLLOW US", sub: "NEW DEALS EVERY WEEK", cta: say(reach(s.details, "handle")), logo: "primary", insetTop: 230, insetBot: 260, i: 4, foot: false, title: "story" }) }),
   S({ id: "post-open", tier: "complete", step: "posts", dir: "08-posts", file: "post-now-open", title: "Post: now open", w: 1080, h: 1080, draw: (s, f) => poster(s, f, 1080, 1080, { head: "NOW OPEN", sub: ctxTown(s) ? "IN " + ctxTown(s) : "COME SAY HELLO", logo: "primary", i: 0, title: "post" }) }),
-  S({ id: "post-buy", tier: "complete", step: "posts", dir: "08-posts", file: "post-we-buy", title: "Post: we buy", w: 1080, h: 1080, draw: (s, f) => poster(s, f, 1080, 1080, { head: headFor(s.design.cat), list: pointsFor(s.design.cat), cta: "CALL " + det(s.details, "phone"), i: 1, title: "post" }) }),
+  S({ id: "post-buy", tier: "complete", step: "posts", dir: "08-posts", file: "post-we-buy", title: "Post: we buy", w: 1080, h: 1080, draw: (s, f) => poster(s, f, 1080, 1080, { head: headFor(s.design.cat), list: pointsFor(s.design.cat), cta: say(reach(s.details)), i: 1, title: "post" }) }),
   S({ id: "post-how", tier: "complete", step: "posts", dir: "08-posts", file: "post-how-it-works", title: "Post: how it works", w: 1080, h: 1080, draw: (s, f) => poster(s, f, 1080, 1080, { head: "HOW IT WORKS", list: ["1  SHOW US WHAT YOU HAVE", "2  GET A FAIR OFFER", "3  GET PAID ON THE SPOT"], i: 2, title: "post" }) }),
   S({ id: "post-thanks", tier: "complete", step: "posts", dir: "08-posts", file: "post-thank-you", title: "Post: thank you", w: 1080, h: 1080, draw: (s, f) => poster(s, f, 1080, 1080, { head: "THANK YOU", sub: "FOR SUPPORTING A LOCAL SHOP", logo: "primary", i: 3, title: "post" }) }),
-  S({ id: "post-hours", tier: "complete", step: "posts", dir: "08-posts", file: "post-hours", title: "Post: our hours", w: 1080, h: 1080, draw: (s, f) => poster(s, f, 1080, 1080, { head: "OUR HOURS", sub: det(s.details, "hours"), cta: up(s.details.address || ctxTown(s) || SAMPLE.address), i: 4, title: "post" }) }),
-  S({ id: "post-worth", tier: "complete", step: "posts", dir: "08-posts", file: "post-whats-it-worth", title: "Post: what's it worth?", w: 1080, h: 1080, draw: (s, f) => poster(s, f, 1080, 1080, { head: "WHAT'S IT WORTH?", sub: "ASK US FOR A FREE QUOTE", cta: "CALL " + det(s.details, "phone"), i: 5, title: "post" }) }),
+  S({ id: "post-hours", tier: "complete", step: "posts", dir: "08-posts", file: "post-hours", title: "Post: our hours", w: 1080, h: 1080, draw: (s, f) => poster(s, f, 1080, 1080, { head: "OUR HOURS", sub: s.details.hours || "", cta: up(s.details.address || ctxTown(s) || ""), i: 4, title: "post" }) }),
+  S({ id: "post-worth", tier: "complete", step: "posts", dir: "08-posts", file: "post-whats-it-worth", title: "Post: what's it worth?", w: 1080, h: 1080, draw: (s, f) => poster(s, f, 1080, 1080, { head: "WHAT'S IT WORTH?", sub: "ASK US FOR A FREE QUOTE", cta: say(reach(s.details)), i: 5, title: "post" }) }),
   S({ id: "cover-fb-group", tier: "complete", step: "social", dir: "03-banners", file: "facebook-group-cover", title: "Facebook group cover", sub: "1640 × 856", w: 1640, h: 856, draw: (s, f) => banner(s, f, 1640, 856, { safe: [220, 120, 1200, 616], i: 5, title: "Facebook group cover" }) }),
   S({ id: "cover-ebay", tier: "complete", step: "social", dir: "03-banners", file: "ebay-store-billboard", title: "eBay store billboard", sub: "1200 × 270", w: 1200, h: 270, draw: (s, f) => banner(s, f, 1200, 270, { safe: [40, 20, 1120, 230], i: 6, contact: "", title: "eBay store billboard" }) }),
-  S({ id: "post-google", tier: "complete", step: "posts", dir: "08-posts", file: "google-business-post", title: "Google Business post", sub: "1200 × 900", w: 1200, h: 900, draw: (s, f) => poster(s, f, 1200, 900, { head: headFor(s.design.cat), sub: promiseFor(s.design.cat), cta: "CALL " + det(s.details, "phone"), i: 6, title: "Google post" }) }),
+  S({ id: "post-google", tier: "complete", step: "posts", dir: "08-posts", file: "google-business-post", title: "Google Business post", sub: "1200 × 900", w: 1200, h: 900, draw: (s, f) => poster(s, f, 1200, 900, { head: headFor(s.design.cat), sub: promiseFor(s.design.cat), cta: say(reach(s.details)), i: 6, title: "Google post" }) }),
   S({ id: "thumb-youtube", tier: "complete", step: "posts", dir: "08-posts", file: "youtube-thumbnail", title: "YouTube thumbnail", sub: "1280 × 720", w: 1280, h: 720, draw: (s, f) => poster(s, f, 1280, 720, { head: "WHAT WE BOUGHT THIS WEEK", foot: false, i: 7, big: .2, title: "YouTube thumbnail" }) }),
-  S({ id: "post-x", tier: "complete", step: "posts", dir: "08-posts", file: "x-post", title: "X post", sub: "1600 × 900", w: 1600, h: 900, draw: (s, f) => poster(s, f, 1600, 900, { head: "NOW BUYING", sub: headFor(s.design.cat).replace(/^WE BUY /, ""), cta: "CALL " + det(s.details, "phone"), i: 8, title: "X post" }) }),
-  S({ id: "sign-window", tier: "complete", step: "print", dir: "09-print", file: "window-poster-18x24", title: "Window poster", sub: "18 × 24 in", w: 1800, h: 2400, vector: true, inches: [18, 24], draw: (s, f) => poster(s, f, 1800, 2400, { head: headFor(s.design.cat), sub: promiseFor(s.design.cat), list: pointsFor(s.design.cat), cta: det(s.details, "phone"), look: lookOf(s, "print"), title: "window poster" }) }),
-  S({ id: "sign-hours", tier: "complete", step: "print", dir: "09-print", file: "door-hours-sign-letter", title: "Door hours sign", sub: "8.5 × 11 in", w: 2550, h: 3300, vector: true, inches: [8.5, 11], draw: (s, f) => poster(s, f, 2550, 3300, { head: "COME ON IN", sub: det(s.details, "hours"), cta: det(s.details, "phone"), logo: "primary", look: lookOf(s, "print", 1), title: "door sign" }) }),
+  S({ id: "post-x", tier: "complete", step: "posts", dir: "08-posts", file: "x-post", title: "X post", sub: "1600 × 900", w: 1600, h: 900, draw: (s, f) => poster(s, f, 1600, 900, { head: "NOW BUYING", sub: headFor(s.design.cat).replace(/^WE BUY /, ""), cta: say(reach(s.details)), i: 8, title: "X post" }) }),
+  S({ id: "sign-window", tier: "complete", step: "print", dir: "09-print", file: "window-poster-18x24", title: "Window poster", sub: "18 × 24 in", w: 1800, h: 2400, vector: true, inches: [18, 24], draw: (s, f) => poster(s, f, 1800, 2400, { head: headFor(s.design.cat), sub: promiseFor(s.design.cat), list: pointsFor(s.design.cat), cta: say(reach(s.details)), look: lookOf(s, "print"), title: "window poster" }) }),
+  S({ id: "sign-hours", tier: "complete", step: "print", dir: "09-print", file: "door-hours-sign-letter", title: "Door hours sign", sub: "8.5 × 11 in", w: 2550, h: 3300, vector: true, inches: [8.5, 11], draw: (s, f) => poster(s, f, 2550, 3300, { head: "COME ON IN", sub: s.details.hours || "", cta: say(reach(s.details)), logo: "primary", look: lookOf(s, "print", 1), title: "door sign" }) }),
   S({ id: "sticker", tier: "complete", step: "print", dir: "09-print", file: "thank-you-sticker-3in", title: "Thank-you sticker", sub: "3 in round", w: 900, h: 900, vector: true, round: true, inches: [3, 3], draw: sticker }),
   S({ id: "watermark", tier: "complete", step: "print", dir: "10-brand", file: "photo-watermark", title: "Photo watermark", sub: "For your listing photos", long: 1200, clear: true, on: "#6b7280", draw: (s, f) => E.logoSvg(s.design, f, { form: "horizontal", mode: "white", pad: .04 }) }),
   S({ id: "email-header", tier: "complete", step: "print", dir: "10-brand", file: "email-header", title: "Email and invoice header", sub: "1200 × 300", w: 1200, h: 300, draw: (s, f) => banner(s, f, 1200, 300, { safe: [40, 20, 1120, 260], step: "print", i: 2, contact: "site", title: "email header" }) }),

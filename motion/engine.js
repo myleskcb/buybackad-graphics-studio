@@ -3,7 +3,7 @@
 
 import { FONTS, FINE_FACES, PALETTES, FINISH_PALETTES, OPTIONS, WEIGHTS, FLAGS, HEADLINES, TAGS,
   NUMBER_LABELS, DEFAULT_STYLE, HOOKS, VIBES, BOARDS, COPY, GROUND_CANDIDATES, THEME_GROUNDS, MOVEMENT_GROUND_KINDS, SOUND_ALIASES, LATE_OPTIONS, KEPT_OPTIONS, KIT_BPM,
-  SEASON_TUNES, SEASON_ACCENTS, SEASON_TRACKS, CLASSICAL_TUNES, TRACKS, TYPE_VOICES, VOICE_OF_FONT, STAND_INS, RETIRED_AXES, HOOK_MODE, HOOK_PAIR, KIT_MODE } from "./catalog.js";
+  SEASON_TUNES, SEASON_ACCENTS, SEASON_TRACKS, CLASSICAL_TUNES, TRACKS, TYPE_VOICES, VOICE_OF_FONT, STAND_INS, MODERN, RETIRED_AXES, HOOK_MODE, HOOK_PAIR, KIT_MODE, FAST_TUNES, SLOW_LEADS } from "./catalog.js";
 import { AUDIENCES, GENERAL } from "./audiences.js";
 import { pickVoice, voiceFits } from "./voices.js";
 import { placeAccents, drawAccents, timeAccents } from "./accents.js";
@@ -43,13 +43,23 @@ export const outCubic = p => 1 - (1 - p) ** 3;
 export const outQuint = p => 1 - (1 - p) ** 5;
 export const inOut = p => 3 * p * p - 2 * p * p * p;
 export const outBack = (p, s = 1.6) => { p -= 1; return 1 + (s + 1) * p ** 3 + s * p ** 2; };
-export const outElastic = p => p === 0 || p === 1 ? p : 2 ** (-10 * p) * Math.sin((p * 10 - 0.75) * (2 * Math.PI / 3)) + 1;
+// Bounce and elastic, timed for a video of 30 frames a second (DESIGN-LAW 197; the owner, 2026-12-09:
+// "less jittery frames"). Each is used for an entrance of 0.3 to 0.45 s. Penner's bounce put four
+// bounces in it, the last two lasting 18% and 9% of it: two frames and one, so the number (drop), the
+// headline (stomp, drop_letters) and the stickers (drop, bounce_in) went up and back down between two
+// frames, which the motion audit counts as jitter, and the old elastic's wobble turned every 0.3 of it
+// (3.5 frames). Now one bounce, a fifth of the fall high, timed as gravity would (a bounce h high lasts
+// 2·√h of the fall), at least five frames long; and an elastic that overshoots once by an eighth, comes
+// back under by a sixtieth and settles, turning every third of it (four frames and more; turning every
+// half was still counted, at the third turn). Both are 0 at 0 and 1 at 1, so where a thing lands, and every still, is the same.
+const BOUNCE_H = .2, BOUNCE_FALL = 1 / (1 + 2 * Math.sqrt(BOUNCE_H));
+export const outElastic = p => p <= 0 ? 0 : p >= 1 ? 1 : 1 - 2 ** (-9 * p) * Math.cos(3 * Math.PI * p);
 export function outBounce(p) {
-  const n = 7.5625, d = 2.75;
-  if (p < 1 / d) return n * p * p;
-  if (p < 2 / d) { p -= 1.5 / d; return n * p * p + .75; }
-  if (p < 2.5 / d) { p -= 2.25 / d; return n * p * p + .9375; }
-  p -= 2.625 / d; return n * p * p + .984375;
+  if (p <= 0) return 0;
+  if (p >= 1) return 1;
+  if (p < BOUNCE_FALL) return (p / BOUNCE_FALL) ** 2;
+  const u = (p - BOUNCE_FALL) / (1 - BOUNCE_FALL);
+  return 1 - BOUNCE_H * 4 * u * (1 - u);
 }
 export const hexRgb = h => { h = h.replace("#", ""); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); };
 export const lum = h => { const [r, g, b] = typeof h === "string" ? hexRgb(h) : h; return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255; };
@@ -145,6 +155,14 @@ function standIns(out, r, locked) {
   }
   // a sound taken out of the maker (SOUND_ALIASES) is never left on a shuffled look: its stand-in plays
   for (const k of RETIRED_AXES) if (!locked.has(k) && SOUND_ALIASES[k] && SOUND_ALIASES[k][out[k]]) out[k] = SOUND_ALIASES[k][out[k]];
+  // modern music only (catalog.js MODERN): after every stand-in, on the same stream, so none of theirs moves
+  for (const [k, rules] of Object.entries(MODERN)) for (const S of rules) {
+    const pick = r.weighted(Object.keys(S.to), S.to), v = (SOUND_ALIASES[k] || {})[out[k]] || out[k];
+    if (locked.has(k) || !S.gone.includes(v) || (own[k] || []).includes(out[k])) continue;
+    // a real recording only where the music is the shuffle's: not a holiday ad, a moving scene's or one picked by hand
+    if (k === "track" && (out.season !== "none" || locked.has("sound_kit") || locked.has("melody") || out.sound_kit === "none")) continue;
+    out[k] = pick;
+  }
   return out;
 }
 
@@ -532,8 +550,11 @@ export function harmonise(st, locked = new Set(), phoneIndex = {}) {
   // its twin (catalog.js HOOK_PAIR); one picked by hand plays as picked (DESIGN-LAW 174)
   { const bed = KIT_MODE[(SOUND_ALIASES.sound_kit || {})[st.sound_kit] || st.sound_kit];
     if (!locked.has("melody") && HOOK_MODE[st.melody] && bed && bed !== HOOK_MODE[st.melody]) st.melody = HOOK_PAIR[st.melody]; }
-  if (["bumblebee", "turkish_march", "fur_elise", "entertainer", "mountain_king"].includes(st.melody) && st.lead === "organ" && !locked.has("lead"))
-    st.lead = ["piano", "harp", "epiano", "strings"][st.seed % 4];   // no mallets (DESIGN-LAW 174)
+  // a tune of fast runs on a lead that speaks fast. It read st.lead === "organ", which the alias at the top has made
+  // "strings" since 2026-11-19 (DESIGN-LAW 174), so it never ran, and the string section's 0.2 s bow smeared the
+  // sixteenths of a shuffled Pulse hook (7 of 2000 shuffles; the music audit, 2026-12-09)
+  if (FAST_TUNES.includes(st.melody) && SLOW_LEADS.includes(st.lead) && !locked.has("lead"))
+    st.lead = ["piano", "synth", "epiano"][st.seed % 3];   // no mallets (DESIGN-LAW 174), nothing before the 80s (196)
   // a take that no longer fits (a shorter ad, another language, a bank that arrived late) is picked again, the same way every time
   if (!voiceFits(st)) pickVoice(st, rng(st.seed * 53 + 7), locked);
   return st;
@@ -1073,6 +1094,60 @@ export class Phone {
   }
 }
 
+/* THE PHONES' 3D TURN (DESIGN-LAW 201). The owner, 2026-12-10, after "the highest quality videos": "3D
+   phones", the best sellers first. A turning phone was the slab alone: its photograph on a box, the sides
+   painted, the screen black, the camera bump flat on the back. A phone in motion/turn3d.json turns through
+   Apple's own 3D model instead, rendered on the Mac every `step` degrees (scripts/build_turn3d.mjs), each
+   picture centred on the turn's axis and colour-matched to the photograph. The photograph still stands
+   where the back faces the lens (sharper than any render), the render past TURN3D_RENDER degrees of it, the
+   one eased into the other (turn3dMix). yaw 0 is the screen to the lens, as flip 0 is; a positive flip
+   brings the screen's right-hand edge round, the model's negative yaw. Between two renders the nearer is
+   laid down and the next over it at the share of the way: a few pixels of edge at 3 degrees, inside the
+   shutter's smear.
+   Loaded only for the phones of an ad about to be drawn as a video (turn3dReady: the export waits for it,
+   the preview a moment), 120 small pictures a phone that the browser decodes as they are drawn. A phone
+   that lands face up on a lock screen drawn in the ad's colours (fullad.js lockScreen) stays the slab: the
+   model's own wallpaper would cover the ad's. The landing's stills and the partner renders never load
+   it; on a page that has, a phone's photo and later looks turn it too (at rest, back up, it is the
+   photograph either way). */
+export const TURN3D = {};
+const TURN3D_BASE = new URL("./", import.meta.url).href;
+let turn3dIndex = null;
+const turn3dLoads = {};
+/** The 3D turn of each phone of `ids` that has one, loaded once a page; never throws (a phone whose
+ *  pictures will not load stays the slab). */
+export async function turn3dReady(ids) {
+  try {
+    turn3dIndex ||= fetch(TURN3D_BASE + "turn3d.json").then(r => r.ok ? r.json() : null).catch(() => null);
+    const idx = await turn3dIndex;
+    if (!idx || !idx.phones) return;
+    await Promise.all([...new Set(ids || [])].filter(id => idx.phones[id]).map(id =>
+      turn3dLoads[id] ||= loadTurn3d(id, idx.step, idx.phones[id]).catch(() => { delete turn3dLoads[id]; })));
+  } catch (e) { /* the slab */ }
+}
+async function loadTurn3d(id, step, m) {
+  const frames = await Promise.all(Array.from({ length: m.n }, (_, i) => new Promise((res, rej) => {
+    const img = new Image(); img.decoding = "async"; img.onload = () => res(img); img.onerror = rej;
+    img.src = TURN3D_BASE + "turn3d/" + id + "/" + String(i).padStart(3, "0") + ".webp?v=" + m.rev;
+  })));
+  TURN3D[id] = { frames, step, hDev: m.hDev, n: m.n };
+}
+/** How much of a 3D-turned phone is the render (0: the photograph on its slab, 1: the render): the
+ *  photograph within TURN3D_PHOTO of the back square on, the render past TURN3D_RENDER, eased between. */
+const TURN3D_PHOTO = 4, TURN3D_RENDER = 16;
+function turn3dMix(flip) {
+  const d = Math.abs(((flip * 180 / Math.PI - 180) % 360 + 540) % 360 - 180);
+  const u = clamp((d - TURN3D_PHOTO) / (TURN3D_RENDER - TURN3D_PHOTO));
+  return u * u * (3 - 2 * u);
+}
+function drawTurn3d(ctx, t3, h, flip) {
+  const deg = ((-flip * 180 / Math.PI) % 360 + 360) % 360, f = deg / t3.step, i0 = Math.floor(f) % t3.n, k = f - Math.floor(f);
+  const sc = h / t3.hDev, A = t3.frames[i0], fw = A.naturalWidth * sc, fh = A.naturalHeight * sc;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(A, -fw / 2, -fh / 2, fw, fh);
+  if (k > .01) { const B = t3.frames[(i0 + 1) % t3.n]; ctx.globalAlpha *= k; ctx.drawImage(B, -fw / 2, -fh / 2, fw, fh); }
+}
+
 export function drawPhone(ctx, p, x, y, scale, rot, flip, z, op, W, tint, noShadow = false, shadowDy = 0) {
   const c = Math.cos(flip), ac = Math.abs(c), front = c >= 0;
   const w = p.w * scale, h = p.h * scale;
@@ -1103,12 +1178,16 @@ export function drawPhone(ctx, p, x, y, scale, rot, flip, z, op, W, tint, noShad
   ctx.globalAlpha = op;
   ctx.translate(x, y);
   ctx.rotate(-rot * Math.PI / 180);
+  // a phone with its 3D turn (rule 201): the photograph while its back faces the lens (sharper than
+  // any render), the render through the rest of the turn and on the screen side, one into the other
+  const t3 = !p.screen && p.meta && TURN3D[p.meta.id], mix = t3 ? turn3dMix(flip) : 0;
+  if (mix >= 1) { drawTurn3d(ctx, t3, h, flip); ctx.restore(); return; }
   // The phone is always the slab, in perspective, flat to the lens too: it is built to its
   // photograph's outline and size, so square on it is the photograph. (Drawn as the bare
   // photograph near flat, it changed at the hand-over: a dark edge blinked out at 0.86 degrees,
   // and its buttons jumped edges.)
   let face = padded(p.img), src = [PAD, PAD, p.img.naturalWidth || p.img.width, p.img.naturalHeight || p.img.height];
-  if (front) {
+  if (front && !t3) {
     // the screen is drawn at twice the size and taken down, so its hairline frame stays as
     // crisp as one drawn in place
     const fc = p._front || (p._front = canvas(1, 1)), ss = 2;
@@ -1118,6 +1197,7 @@ export function drawPhone(ctx, p, x, y, scale, rot, flip, z, op, W, tint, noShad
     face = fc; src = [(fc.width - w * ss) / 2, (fc.height - h * ss) / 2, w * ss, h * ss];   // the screen as drawn, not the canvas's rounded-up size
   }
   drawSlab(ctx, p, w, h, flip, face, rot, src);
+  if (mix > 0) { ctx.globalAlpha = op * mix; drawTurn3d(ctx, t3, h, flip); }
   ctx.restore();
 }
 
@@ -2165,7 +2245,7 @@ export function inkSprite(chars, colors, fontName, size, tracking, fx, p, skew =
     // the movements' lettering (rule 194, movement-lettering.js); anything else is a plain fill
     default: if (!movementInk(fx, { ctx, each, fillAll, strokeAll, noShadow, chars, size, pad, asc, desc, inkW, by, p, ink, darkInk, accent, shadowCol, shade, contrastOf, rrect, canvas })) fillAll();
   }
-  return { c, pad, inkW, xs, asc, desc, extra };
+  return { c, pad, inkW, xs, asc, desc, extra, gap: tracking * size };
 }
 
 class Line {
@@ -2285,6 +2365,37 @@ export function perksSprite(items, fs, hot, align, row = false, face = "oswald",
  *  scripts/motion_cta_audit.mjs, which fails a look under .14. */
 export const LABEL_GAP = .18;
 
+/** The number entrances whose figures turn, or are typed, on a plate that stands whole (Ad._reels). */
+export const REEL_INS = new Set(["slot", "roll", "type"]);
+
+/** What those entrances are drawn from (owner, 2026-12-09, over a paused video whose number was a
+ *  checkerboard of ticket pieces: "frames look pixelated", "if you cut between looks like this").
+ *  The slot and the roll cut the finished sprite, plate and all, into ten or twelve equal strips
+ *  and moved each one: a strip's edge fell through the middle of a figure, the plate's notches and
+ *  shadow travelled with the strips, and every frame of that second was a plate in pieces. So the
+ *  sprite's two layers are kept apart: bare is the sprite without its figures (its own size, or
+ *  null where the sprite is the figures alone), ink the figures and x, y where they stand on it,
+ *  cells each figure's own column on the sprite ([x0, x1, is a digit], cut between two figures,
+ *  never through one), band the window they turn in ([y0, y1] on the sprite: the plate's own top
+ *  and foot), soft how far past it they fade where no plate edges the window, and top what
+ *  lies over the figures (the bar under an underlined number is drawn across their feet). */
+export function reelKit(bare, sp, text, x, y, band, soft = 0, top = null) {
+  const chars = [...text], cells = [];
+  const edge = i => i <= 0 ? x : i >= chars.length ? x + sp.c.width : x + sp.pad + sp.xs[i] - sp.gap / 2;   // where figure i's column starts
+  chars.forEach((ch, i) => { if (ch !== " ") cells.push([edge(i), edge(i + 1), /\d/.test(ch), i]); });
+  // a space belongs half to the figure before it and half to the one after: a shadow or a glow
+  // reaches into it, and a column nobody drew left that part out until the number landed
+  cells.forEach((k, n) => {
+    const next = cells[n + 1];
+    if (next && next[3] > k[3] + 1) k[1] = next[0] = (k[1] + next[0]) / 2;
+    if (!n) k[0] = x; if (!next) k[1] = x + sp.c.width;
+  });
+  // the window on whole pixels: the layer the figures turn on is laid on the sprite at the window's top,
+  // and on a part of a pixel it drew them twice softened, against once on the sprite as it lands
+  return { bare, ink: sp.c, x, y, cells: cells.map(([a, b, digit]) => [Math.round(a), Math.round(b), digit]), band: [Math.floor(band[0]), Math.ceil(band[1])], soft: Math.round(soft), top };
+}
+export const copyOf = c => { const o = canvas(c.width, c.height); o.getContext("2d").drawImage(c, 0, 0); return o; };
+
 export function numberSprite(st, p, size, cta) {
   const text = formatNumber(st.number, st.number_format) || "YOUR NUMBER";
   let font = st.number_font === "same" ? st.font : st.number_font;
@@ -2305,7 +2416,10 @@ export function numberSprite(st, p, size, cta) {
   // stayed full size on the gallery's thumbnails, where the type is a quarter of an export's,
   // and the box grew by half again, up into the line and the sign above it (2026-11-10)
   const sk = Math.max(.2, size / 96);
-  let out;
+  // an entrance that turns the figures (REEL_INS) keeps the plate as it stood before they were drawn on
+  // it, and where they were drawn: [the plate, the figures' sprite, x, y, the plate's top and foot]
+  const reel = REEL_INS.has(st.number_in);
+  let out, kit = null;
   if (style === "tag") {
     // a swing tag (owner, 2026-10-04: "shrink the number 10% and scoot it up ... to
     // essentially center it and give it proper margin so it's not right next to the dot"):
@@ -2325,6 +2439,7 @@ export function numberSprite(st, p, size, cta) {
     x.beginPath(); x.arc(3 + hole, 3 + H / 2, holeR, 0, 7); x.fillStyle = p.ground; x.fill();
     // the figures' ink centred on the plate: baseline at the middle plus half their height
     const base = 3 + H / 2 + (up - down) / 2;
+    if (reel) kit = [copyOf(c), s2, 6 * sk + 3 + lead - s2.pad, 6 * sk + base - (s2.pad + s2.asc), [6 * sk + 3, 6 * sk + 3 + H]];
     x.drawImage(s2.c, 3 + lead - s2.pad, base - (s2.pad + s2.asc));
     out = c;
   } else if (onPlate || style === "outline") {
@@ -2355,6 +2470,7 @@ export function numberSprite(st, p, size, cta) {
         rrect(x, 3, 3, W, H, r); x.fillStyle = plateFill(3, 3 + H); x.fill(); x.restore();
       }
     }
+    if (reel) kit = [copyOf(c), sp, 6 * sk + 3 + px - sp.pad + (style === "tag" ? H * .2 : 0), 6 * sk + 3 + py - sp.pad - sp.asc * .03, [6 * sk + 3, 6 * sk + 3 + H]];
     x.drawImage(sp.c, 3 + px - sp.pad + (style === "tag" ? H * .2 : 0), 3 + py - sp.pad - sp.asc * .03);
     out = c;
   } else if (style === "underline") {
@@ -2363,17 +2479,26 @@ export function numberSprite(st, p, size, cta) {
     x.drawImage(sp.c, 0, 0);
     let acc = p.accent; if (Math.abs(lum(acc) - lum(p.ground)) < .15) acc = p.ink;
     rrect(x, sp.pad, sp.pad + bodyH * .92, sp.inkW, bar, bar / 2); x.fillStyle = acc; x.fill();
+    if (reel) { const b = canvas(c.width, c.height), bx = b.getContext("2d"); rrect(bx, sp.pad, sp.pad + bodyH * .92, sp.inkW, bar, bar / 2); bx.fillStyle = acc; bx.fill(); kit = [null, sp, 0, 0, null, b]; }   // the bar lies over the figures' feet
     out = c;
   } else if (style === "neon") {
     const px = size * .3, py = size * .1, W = sp.inkW + px * 2, H = sp.asc * .95 + py * 2;
     const c = canvas(W + 24, H + 24), x = c.getContext("2d");
     rrect(x, 12, 12, W, H, H * .3); x.fillStyle = "rgba(8,6,20,.62)"; x.fill();
+    if (reel) kit = [copyOf(c), sp, 12 + px - sp.pad, 12 + py - sp.pad - sp.asc * .03, null];   // the glow reaches past its dark plate: the whole sprite is the window
     x.drawImage(sp.c, 12 + px - sp.pad, 12 + py - sp.pad - sp.asc * .03);
     out = c;
-  } else out = sp.c;
+  } else { out = sp.c; if (reel) kit = [null, sp, 0, 0, null]; }
   const trimmed = trim(out);
+  let reels = null;
+  if (kit) {
+    // on the sprite as trimmed: the same cut taken off the plate, the figures' place and their window
+    const [bare, isp, ix, iy, band, over] = kit, tb = trimBox(out) || [0, 0];
+    const cut = l => { if (!l || (l.width === trimmed.width && l.height === trimmed.height)) return l || null; const o = canvas(trimmed.width, trimmed.height); o.getContext("2d").drawImage(l, -tb[0], -tb[1]); return o; };
+    reels = reelKit(cut(bare), isp, text, ix - tb[0], iy - tb[1], band ? [band[0] - tb[1], band[1] - tb[1]] : [0, trimmed.height], band ? 0 : trimmed.height * .22, cut(over));
+  }
   let label = null;
-  if (cta) return { c: trimmed, label: ctaBadge(applyCase(cta.text, "upper"), size, cta.hot, labelFont(st)), text, cta: true };
+  if (cta) return { c: trimmed, label: ctaBadge(applyCase(cta.text, "upper"), size, cta.hot, labelFont(st)), text, cta: true, reels };
   if (st.number_label) {
     const lt = applyCase(st.number_label, "upper");
     // its type follows the ad's size: a 12px floor drew it two to three times too big on the
@@ -2381,7 +2506,17 @@ export function numberSprite(st, p, size, cta) {
     const lsp = inkSprite(lt, lt.split("").map(() => p.ink), labelFont(st), Math.max(4, size * .34), .08, lum(p.ink) < .5 ? "flat" : "shadow", p, 0);
     label = trim(lsp.c);
   }
-  return { c: trimmed, label, text };
+  return { c: trimmed, label, text, reels };
+}
+
+/** The box trim() keeps of a canvas ([x0, y0, x1, y1], by the same test), or null where nothing is drawn. */
+export function trimBox(c) {
+  const { width: w, height: h } = c, d = c.getContext("2d").getImageData(0, 0, w, h).data;
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y += 1) for (let xx = 0; xx < w; xx += 1) {
+    if (d[(y * w + xx) * 4 + 3] > 8) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  }
+  return x1 < 0 ? null : [x0, y0, x1, y1];
 }
 
 export function trim(c) {
@@ -2612,6 +2747,13 @@ export function planFor(style, assets) {
   return plan;
 }
 
+/** The credit line a look's music asks for: the recording's own (CC BY), when the recording
+ *  plays and is heard; else "". */
+export function musicCredit(st) {
+  const rec = st && st.track && st.track !== "none" ? TRACKS.find(x => x.id === st.track) : null;
+  return rec && rec.credit && (st.music_volume ?? .5) > 0 ? rec.credit : "";
+}
+
 export class Ad {
   /** assets: { phones: {id: {img, meta}} } */
   constructor(style, assets, width, height, opts = {}) {
@@ -2622,6 +2764,10 @@ export class Ad {
        do (_camera). */
     style = { ...style, camera: "still" };
     this.st = { ...DEFAULT_STYLE, ...style };
+    // A recording that must be credited (CC BY: Kevin MacLeod's, motion/tracks.js `credit`) is
+    // credited on the video itself, in its last seconds, after whatever a look of any kind draws
+    // (Ad, FeedAd, FullAd), so the credit travels with the file wherever it is posted.
+    { const own = this.frame; this.frame = (ctx, t, ...rest) => { own.call(this, ctx, t, ...rest); this._musicCredit(ctx, t); }; }
     let st = this.st;
     this.W = width || (ASPECTS[st.aspect] || ASPECTS["1:1"])[0];
     this.H = height || (ASPECTS[st.aspect] || ASPECTS["1:1"])[1];
@@ -3030,7 +3176,12 @@ export class Ad {
     const perLetter = ["slide_letters", "drop_letters", "typewriter", "scramble", "spin_letters"].includes(st.text_in);
     const last = this.tl.lines[n - 1] + (perLetter ? .4 : .26);
     this.tl.hit = this.tl.text + (["slam", "stomp"].includes(st.text_in) ? .42 : .3);
-    this.tl.tag = last + .12; this.tl.number = last + .25; this.tl.shine = this.tl.number + .5; this.tl.sparkle = this.tl.number + .35;
+    // the number lands on the music's next eighth note after the headline's last line (the bed puts a bar line on the
+    // hit), so its sound lands on the music, not a flam beside the kick (DESIGN-LAW 196; a median 140 ms off the beat,
+    // now at most a quarter of a beat later than 0.25 s after the last line)
+    const eighth = 30 / (st.bpm || 112), numberAt = last + .25;   // numberAt: where it landed before (the photo keeps to it)
+    this.tl.tag = last + .12; this.tl.number = this.tl.hit + Math.ceil((numberAt - this.tl.hit) / eighth - 1e-6) * eighth;
+    this.tl.shine = this.tl.number + .5; this.tl.sparkle = this.tl.number + .35;
     this.tl.still = Math.max(this.tl.still, this.tl.revealEnd + .25);
     // phones that turn once they settle keep moving until the turn is done (a turntable never stops)
     const settled = p => p.reveal ? p.tReveal + .5 : p.tLand + .15;
@@ -3038,12 +3189,32 @@ export class Ad {
     if (turnEnd) this.tl.still = Math.max(this.tl.still, ...this.phones.map(p => settled(p) + turnEnd + p.order * .07));
     // then, every phone down and done turning, they move as the look says, all together (phoneIdle)
     const idle = this.phones.length > 0 && !!st.phone_idle && st.phone_idle !== "still";
-    this.tl.idle = idle ? Math.max(this.tl.still, this.tl.number + IDLE.hold) : null;
+    // (from where the number landed before the music's grid moved it, so a photo catches the phones where it did; they
+    // still wait 0.74 s or more after the number is in)
+    this.tl.idle = idle ? Math.max(this.tl.still, numberAt + IDLE.hold) : null;
     for (const p of this.phones) { p.tIdle = this.tl.idle; p.beat0 = this.tl.hit; }
     this.livePhones = this.phones.length > 0 && (st.pose === "turntable" || idle);
-    // an ending only where the number has had its time on screen first
-    const tO = st.duration - 1.1;
-    this.tOutro = st.outro && st.outro !== "none" && st.duration >= 4.5 && tO >= this.tl.number + 1.4 ? tO : null;
+    // an ending only where the number has had its time on screen first. It falls on the beat nearest 1.1 s from the end,
+    // so the music can stop on it (DESIGN-LAW 196), and never leaves the end card under 0.9 s (its wash takes 0.4)
+    const beat = 60 / (st.bpm || 112);
+    let tO = this.tl.hit + Math.round((st.duration - 1.1 - this.tl.hit) / beat) * beat;
+    if (st.duration - tO < .9) tO -= beat;
+    const ending = t => st.outro && st.outro !== "none" && st.duration >= 4.5 && t >= this.tl.number + 1.4;
+    this.tOutro = ending(tO) ? tO : null;
+    // The photo's moment is measured from where the number and the end card stood before they moved onto the music's
+    // grid (fullad.js photoAt, stillAt), so a picture (the landing's stills, a library's ads) never moves with the music.
+    const tO0 = st.duration - 1.1;
+    this.photo = { number: numberAt, outro: st.outro && st.outro !== "none" && st.duration >= 4.5 && tO0 >= numberAt + 1.4 ? tO0 : null };
+    // the accents leave half a second before that end card too (accents.js timeAccents): the photo catches them as it did
+    this.tAccentsOut = this.photo.outro ?? this.tOutro;
+  }
+
+  /** When a photo of the ad is taken, from fullad.js's rule (every block landed, before the end card): the moments
+   *  before the music's grid moved the number and the end card (this.photo), never inside the end card as it now is. */
+  photoAt() {
+    const P = this.photo || { number: this.tl.number, outro: this.tOutro };
+    const t = Math.max(isFinite(P.number) ? P.number + 1.2 : 0, (this.tLanded || 0) + .6, (P.outro != null ? P.outro : this.st.duration) - .4);
+    return this.tOutro != null ? Math.min(t, this.tOutro - 1 / 60) : t;   // a frame before it at the latest
   }
 
   /** The number never sits on a phone. Where it shares the phones' width it goes UNDER
@@ -3682,8 +3853,8 @@ export class Ad {
     if (this.arrowsMode || st.urgency === "arrows") keep.push([nb[0] - size * 1.4, nb[1] - size * .8, nb[2] + size * 1.4, nb[3] + size * .4]);
     if (this.arrow) keep.push([Math.min(this.arrow.from[0], this.arrow.to[0]) - size * .3, Math.min(this.arrow.from[1], this.arrow.to[1]) - size * .3, Math.max(this.arrow.from[0], this.arrow.to[0]) + size * .3, Math.max(this.arrow.from[1], this.arrow.to[1]) + size * .3]);
     if (this.tape) { const c = this.tape.corner; keep.push([c.includes("l") ? 0 : W * .55, c.includes("t") ? 0 : H * .55, c.includes("l") ? W * .45 : W, c.includes("t") ? H * .45 : H]); }
-    if (PL) { this.accents = timeAccents(PL.accents.map(a => ({ ...a, x: a.x * W, y: a.y * H, R: a.R * U })), tl, this.tOutro); return; }
-    this.accents = timeAccents(placeAccents(st, W, H, keep, this.board ? [o[0], o[1] - size * .5, o[2], o[3]] : o, (this.assets || {}).accents, rng(st.seed * 61 + 3), this.insetTop, this.phones.length ? onCamera([this.stageC], W, H, settleZoom(st))[0] : null), tl, this.tOutro);
+    if (PL) { this.accents = timeAccents(PL.accents.map(a => ({ ...a, x: a.x * W, y: a.y * H, R: a.R * U })), tl, this.tAccentsOut); return; }
+    this.accents = timeAccents(placeAccents(st, W, H, keep, this.board ? [o[0], o[1] - size * .5, o[2], o[3]] : o, (this.assets || {}).accents, rng(st.seed * 61 + 3), this.insetTop, this.phones.length ? onCamera([this.stageC], W, H, settleZoom(st))[0] : null), tl, this.tAccentsOut);
   }
 
   /** Measure the pixels that will actually sit behind the headline once the
@@ -3934,7 +4105,9 @@ export class Ad {
     let dx = 0, dy = 0;
     for (const [h, amp] of hits) {
       const d = t - h;
-      if (d >= 0 && d < .25) { const a = amp * this.W * Math.exp(-d * 18); dx += a * Math.sin(d * 90 + h * 7); dy += a * Math.cos(d * 75 + h * 5); }
+      // about 6 and 5 turns a second (it was 14 and 12: at 30 frames a second that is nearly a turn
+      // every two frames, a picture that flicks back and forth rather than shakes; DESIGN-LAW 197)
+      if (d >= 0 && d < .25) { const a = amp * this.W * Math.exp(-d * 18); dx += a * Math.sin(d * 40 + h * 7); dy += a * Math.cos(d * 33 + h * 5); }
     }
     return [dx, dy];
   }
@@ -4052,6 +4225,23 @@ export class Ad {
     if (sp > 0 && sp < 1) { ctx.save(); ctx.translate(cx - c.width * s / 2, cy - c.height * s / 2); ctx.scale(s, s); this._shine(ctx, 0, 0, c.width, c.height, sp, c); ctx.restore(); }
   }
 
+  /** The credit a CC BY recording asks for (musicCredit), small in the foot's right corner for the last 3 s,
+   *  on a soft plate so it reads over any ground. Not on a still: a picture plays no music. */
+  _musicCredit(ctx, t) {
+    const line = musicCredit(this.st); if (!line || this._still) return;
+    const d = this.st.duration || 10, t0 = Math.max(0, d - 3), u = prog(t, t0, .35);
+    if (u <= 0) return;
+    // in the bottom right corner, off the area pin and the number that sit low on the left
+    const W = this.W, H = this.H, fs = Math.max(9, Math.round(Math.min(W, H) * .018));
+    ctx.save(); ctx.globalAlpha = u; ctx.font = `500 ${fs}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    const w = Math.min(W * .96, ctx.measureText(line).width + fs * 1.2), h = fs * 1.6, x = W - w - fs * .6, y = H - h - fs * .4;
+    ctx.fillStyle = "rgba(0,0,0,.55)";
+    if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(x, y, w, h, h / 2); ctx.fill(); } else ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = "#ffffff"; ctx.fillText(line, x + w / 2, y + h / 2, w - fs);
+    ctx.restore();
+  }
+
   /** The whole frame's colour, last of all: one grade across every layer, the way a finished film has one. */
   _grade(ctx, t) {
     const g = this.st.grade; if (!g || g === "none") return;
@@ -4096,7 +4286,11 @@ export class Ad {
 
   frame(ctx, t, quality = EXPORT_QUALITY, dt = 1 / 30) {
     const st = this.st, W = this.W, H = this.H, tl = this.tl;
-    const base = this._phonesLayer(t, dt, quality);
+    this._dt = dt; this._quality = quality;            // the number's reels are drawn across the frame's shutter too (_reels)
+    // in an export each frame is several moments (motion/shutter.js); what blurs itself (the phones, the
+    // number's reels) is drawn once for the frame, across its whole shutter, and every moment lays it down
+    const sh = this._shutter;
+    const base = sh ? (sh.base || (sh.base = this._phonesLayer(sh.t, sh.dt, sh.quality))) : this._phonesLayer(t, dt, quality);
     const [z, px, py, rotDeg] = this._camera(t);
     const [sx, sy] = this._shake(t);
     ctx.save();
@@ -4286,38 +4480,15 @@ export class Ad {
         if (k > .02) { ctx.shadowColor = `rgba(255,255,255,${.9 * k})`; ctx.shadowBlur = this.size * .8 * k; }
         ctx.drawImage(c, -c.width / 2, -c.height / 2); ctx.restore(); break;
       }
-      case "slot": {
-        // each slice spins down like a slot reel and stops, left to right
-        const n = Math.max(6, Math.min(12, this.num.text.length));
-        // once every reel has stopped the number is drawn whole: the slices overlap by a pixel, and the
-        // pill's soft shadow, drawn twice in each overlap, stood as a row of ticks under the number
-        // on a light ground (seen 2026-11-12 on Silver & Blue)
-        if (prog(t, tl.number + (n - 1) * .045, .5) >= 1) { draw(nx, ny); break; }
-        for (let i = 0; i < n; i++) {
-          const qi = prog(t, tl.number + i * .045, .5); if (qi <= 0) continue;
-          const x0 = c.width * i / n, w = c.width / n + 1, e = outCubic(qi), off = ((1 - e) * 3 * c.height) % c.height;
-          ctx.save(); ctx.beginPath(); ctx.rect(nx + x0, ny, w, c.height); ctx.clip(); ctx.globalAlpha = qi < 1 ? .85 : 1;
-          ctx.drawImage(c, nx, ny + off); if (off > .5) ctx.drawImage(c, nx, ny + off - c.height);
-          ctx.restore();
-        }
+      // the figures turn, or are typed, on a plate that stands whole (_reels)
+      case "slot": case "roll": case "type": {
+        // landed, a typed number is drawn inside its own box, as it always was (the wipe's clip, whole):
+        // the picture a photo takes of it is the same to the pixel as before the figures were typed apart
+        const whole = st.number_in === "type" ? (x, y, a = 1) => { ctx.save(); ctx.beginPath(); ctx.rect(nx, ny, c.width, c.height); ctx.clip(); draw(x, y, a); ctx.restore(); } : draw;
+        if (this.num.reels) this._reels(ctx, this._shutter ? this._shutter.t : t, nx, ny, pump, whole); else whole(nx, ny, clamp(q * 2.5));   // a sprite with no layers kept apart comes up whole
         break;
       }
       case "flip": draw(nx, ny, clamp(q * 3), 1, Math.max(.01, outBack(q, 1.8))); break;
-      case "type": {
-        const n = this.num.text.length, k = Math.floor(prog(t, tl.number, .06 * n) * n + .001);
-        ctx.save(); ctx.beginPath(); ctx.rect(nx, ny, c.width * (k >= n ? 1 : k / n), c.height); ctx.clip(); draw(nx, ny); ctx.restore(); break;
-      }
-      case "roll": {
-        // each slice of the number rolls up into place, left to right
-        const n = 10;
-        if (prog(t, tl.number + (n - 1) * .04, .35) >= 1) { draw(nx, ny); break; }   // landed: drawn whole (the slices' overlap doubled the shadow)
-        for (let i = 0; i < n; i++) {
-          const qi = prog(t, tl.number + i * .04, .35); if (qi <= 0) continue;
-          const x0 = c.width * i / n, w = c.width / n + 1, off = (1 - outBack(qi, 1.3)) * c.height;
-          ctx.save(); ctx.beginPath(); ctx.rect(nx + x0, ny, w, c.height); ctx.clip(); ctx.globalAlpha = clamp(qi * 3); ctx.drawImage(c, nx, ny + off); ctx.restore();
-        }
-        break;
-      }
       default: { ctx.save(); ctx.beginPath(); ctx.rect(nx, ny, c.width * outCubic(q), c.height); ctx.clip(); draw(nx, ny); ctx.restore(); }
     }
     if (this.num.label && this.pos.label) {
@@ -4330,6 +4501,94 @@ export class Ad {
       }
     }
     { const sp = this._shineP(t, .25); if (sp > 0 && sp < 1) this._shine(ctx, nx, ny, c.width, c.height, sp, c); }
+  }
+
+  /** The number's figures turning on a plate that stands whole (number_in slot, roll and type; the
+   *  layers are numberSprite's reelKit, and its note says what this replaced).
+   *
+   *  The plate comes up in one piece. On it, slot: every digit spins in its own window and they stop
+   *  one after another, left to right, the brackets and the dash standing still as they do on the
+   *  front of a machine; roll: each digit rises into its place in turn; type: the figures appear one
+   *  at a time, on the keys' own clock (audio.js "ticks"). A window is one figure's column, cut between
+   *  two figures and never through one, and a figure only ever shows inside the plate.
+   *
+   *  A reel is drawn at every moment of the frame's shutter, as the phones are (rule: no part jumps
+   *  more than a few px between two moments), so a digit in flight is a streak and a paused frame
+   *  is a blur of one figure, not a hard-edged piece of two. The whole frame's length is the shutter
+   *  here: at the spin's speed a shorter one leaves gaps between one frame's streak and the next.
+   *  Once the last figure is home the sprite itself is drawn, the picture the photo is. */
+  _reels(ctx, t, nx, ny, pump, whole) {
+    const tl = this.tl, R = this.num.reels, c = this.num.c, kind = this.st.number_in, t0 = tl.number;
+    const typed = kind === "type", some = R.cells.some(k => k[2]);
+    const turns = k => typed || !some || k[2];             // a number with no digit in it ("YOUR NUMBER"): every letter turns
+    const m = R.cells.filter(turns).length;
+    const [lead, step, dur] = kind === "slot" ? [.1, .045, .5] : kind === "roll" ? [.08, .04, .35] : [0, Math.min(.06, .7 / Math.max(1, m)), 0];
+    if (t >= t0 + lead + (m - 1) * step + dur) return whole(nx, ny);
+    const [b0, b1] = R.band, bh = b1 - b0, soft = R.soft, per = bh + soft;
+    // the layer the figures are drawn on: the sprite's own box, and what fades past the window above
+    // and below it. A figure that stands still keeps the whole of itself (a bracket's foot hangs under
+    // some plates); one that turns shows only in its window, wy to wy + wh
+    const lh = c.height + soft * 2, wy = b0, wh = bh + soft * 2;
+    const L = this._reelC && this._reelC.width === c.width && this._reelC.height === lh ? this._reelC : (this._reelC = canvas(c.width, lh));
+    const x = L.getContext("2d");
+    x.globalCompositeOperation = "source-over"; x.globalAlpha = 1; x.clearRect(0, 0, L.width, L.height);
+    // the moments are added up, each at its share (a sum, so two windows that meet leave no seam)
+    x.globalCompositeOperation = "lighter";
+    const iy = R.y + soft;                                 // the figures' place on the layer, at rest
+    const span = (this._shutter && this._shutter.dt) || this._dt || 1 / 30, most = this._quality && this._quality.maxSubs ? 16 : 5;
+    // how far a reel still is from home, in px down the window: the slot's runs at one speed and
+    // slows over its last .32 s (the same speed where the two meet); the roll's comes up from under
+    const V = 9 * per, TAIL = .32;
+    const far = (ts, at) => {
+      if (kind === "roll") return (1 - outBack(prog(at, ts, dur), 1.3)) * bh * .9;
+      const stop = ts + dur, left = stop - at;
+      return left <= 0 ? 0 : left >= TAIL ? V * (left - TAIL) + V * TAIL / 3 : V * TAIL / 3 * (left / TAIL) ** 3;
+    };
+    // a figure within a fiftieth of a pixel of home is drawn at home: the figures stand on a half
+    // pixel on some plates, and there a hair's difference draws their top edge a whole row away
+    // (measured: the last figure's flat top moved a row on the frame it landed)
+    const away = (ts, at) => { const d = far(ts, at); return Math.abs(d) < .02 ? 0 : d; };
+    // a figure in flight fades out toward the window's top and foot (a tenth of the plate's height;
+    // where no plate edges the window, the whole of what stands past it): a figure at rest stands
+    // clear of both, so nothing changes when it lands
+    const edge = (soft > 0 ? soft : bh * .1) / wh, fade = x.createLinearGradient(0, wy, 0, wy + wh);
+    fade.addColorStop(0, "rgba(0,0,0,0)"); fade.addColorStop(edge, "rgba(0,0,0,1)"); fade.addColorStop(1 - edge, "rgba(0,0,0,1)"); fade.addColorStop(1, "rgba(0,0,0,0)");
+    let j = 0;
+    for (const cell of R.cells) {
+      const [x0, x1] = cell, turn = turns(cell), ts = t0 + lead + (turn ? j++ : 0) * step;
+      if (typed && t < ts) continue;                       // not typed yet
+      x.save(); x.beginPath();
+      // stands still: typed, the brackets and the dash, or a reel that is home (its shadow may reach past the window)
+      const home = !typed && turn && away(ts, t - span / 2) === 0 && away(ts, t + span / 2) === 0;
+      if (typed || !turn || home) { x.rect(x0, 0, x1 - x0, lh); x.clip(); x.drawImage(R.ink, R.x, iy); x.restore(); continue; }
+      x.rect(x0, wy, x1 - x0, wh); x.clip();
+      if (kind === "roll") {
+        const q = prog(t, ts, dur);
+        if (q > 0) {
+          const n = Math.max(1, Math.min(most, Math.ceil(Math.abs(away(ts, t - span / 2) - away(ts, t + span / 2)) / 2)));
+          for (let k = 0; k < n; k++) { x.globalAlpha = clamp(q * 3) / n; x.drawImage(R.ink, R.x, iy + away(ts, t + ((k + .5) / n - .5) * span)); }
+        }
+      } else {
+        // every reel spins from the start (ts0), and this one stops at its own turn
+        const ts0 = t0 + lead, up = clamp((t - ts0) / .08);
+        if (up > 0) {
+          const n = Math.max(1, Math.min(most, Math.ceil(Math.abs(away(ts, t - span / 2) - away(ts, t + span / 2)) / 2)));
+          for (let k = 0; k < n; k++) {
+            const d = away(ts, t + ((k + .5) / n - .5) * span) % per;   // down the window, as a reel turns: from above, into place
+            x.globalAlpha = up / n; x.drawImage(R.ink, R.x, iy - d); if (d > .5) x.drawImage(R.ink, R.x, iy - d + per);
+          }
+        }
+      }
+      x.globalCompositeOperation = "destination-in"; x.globalAlpha = 1; x.fillStyle = fade; x.fillRect(x0, wy, x1 - x0, wh);
+      x.restore();                                          // the window's clip, and the sum again
+    }
+    // the plate comes up whole, a touch small, and the figures ride on it
+    const q0 = prog(t, t0, .22), s = lerp(.9, 1, outBack(q0, 1.6)) * pump;
+    ctx.save(); ctx.globalAlpha = clamp(q0 * 3); ctx.translate(nx + c.width / 2, ny + c.height / 2); ctx.scale(s, s);
+    if (R.bare) ctx.drawImage(R.bare, -c.width / 2, -c.height / 2);
+    ctx.drawImage(L, -c.width / 2, -c.height / 2 - soft);
+    if (R.top) ctx.drawImage(R.top, -c.width / 2, -c.height / 2);
+    ctx.restore();
   }
 
   /** The starburst, the arrows at the number, the rubber stamp and the caution tape. */
@@ -4513,7 +4772,9 @@ export class Ad {
   /** A still of the finished ad, for galleries, its phones at rest (not caught mid-turn or mid-swell). */
   stillAt(ctx, t) {
     const was = this.restPhones; this.still = null; this.restPhones = true;
-    try { this.frame(ctx, t ?? (this.tOutro != null ? this.tOutro - .05 : this.st.duration - .1), { subsFly: 1, subsMove: 1 }); }
+    // (just before the end card as it stood before the music's grid moved it, and never inside it as it now is)
+    const o = this.photo && this.photo.outro != null ? this.photo.outro : this.tOutro;
+    try { this.frame(ctx, t ?? (o != null ? Math.min(o, this.tOutro ?? Infinity) - .05 : this.st.duration - .1), { subsFly: 1, subsMove: 1 }); }
     finally { this.restPhones = was; this.still = null; }
   }
 }
