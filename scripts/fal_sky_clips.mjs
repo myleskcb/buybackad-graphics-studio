@@ -14,6 +14,9 @@
    usage:  node scripts/fal_sky_clips.mjs --list                    the plan, no key needed
            FAL_KEY=... node scripts/fal_sky_clips.mjs <out dir> [id ...] [--square-only | --tall-only]
            (tall only: one clip a sky, 9:16, which a square ad crops to the sky's middle: half the cost)
+           FAL_KEY=... node scripts/fal_sky_clips.mjs <out dir> --stills-only [id ...]
+           (the skies as pictures only, no video: 3 cents each, for photographs whose sky is replaced:
+           scripts/sky_swap.py. The owner, 2026-12-11: "don't need to use video model for these are photos")
            then  scripts/build_clip_grounds.sh <out dir>  (with these ids added to its list) and the contact
            sheets read by eye before any goes into motion/clips.js
    needs:  node 18+, ffmpeg (the loop), a fal key with credit (about $0.30 a clip; $5 to $8 for the set)
@@ -42,7 +45,7 @@ export const PLAN = [
   ['clouds_racing', 'dramatic white clouds racing across a deep blue sky, strong daylight', 'time-lapse: the clouds race across the sky', 'day'],
   ['clouds_sea_above', 'a sea of clouds seen from above at sunrise, a soft golden sun on the horizon, pastel sky', 'the sea of clouds flows slowly, the sun rises a little', 'sunrise'],
 ];
-const SIZES = { square: { width: 2048, height: 2048 }, tall: { width: 1152, height: 2048 } };
+const SIZES = { square: { width: 2048, height: 2048 }, tall: { width: 1152, height: 2048 }, wide: { width: 2560, height: 1440 } };
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const args = process.argv.slice(2);
@@ -53,7 +56,8 @@ if (args.includes('--list')) {
 const OUT = args.find((a) => !a.startsWith('--')); if (!OUT) { console.error('usage: FAL_KEY=... node scripts/fal_sky_clips.mjs <out dir> [id ...] [--square-only | --tall-only]'); process.exit(2); }
 const KEY = process.env.FAL_KEY; if (!KEY) { console.error('FAL_KEY is not set'); process.exit(2); }
 const only = args.filter((a) => !a.startsWith('--') && a !== OUT);
-const shapes = args.includes('--square-only') ? ['square'] : args.includes('--tall-only') ? ['tall'] : ['square', 'tall'];
+const stillsOnly = args.includes('--stills-only');
+const shapes = stillsOnly ? ['wide'] : args.includes('--square-only') ? ['square'] : args.includes('--tall-only') ? ['tall'] : ['square', 'tall'];
 mkdirSync(OUT, { recursive: true });
 
 /* fal's queue: submit, ask after it until it is done, then read the answer */
@@ -90,12 +94,15 @@ let spent = 0;
 for (const [id, still, move, time] of PLAN) {
   if (only.length && !only.includes(id)) continue;
   for (const shape of shapes) {
-    const name = shape === 'square' ? id : id + '_tall';
-    if (existsSync(`${OUT}/${name}.mp4`)) { console.log(`${name}: already made`); continue; }
+    const name = shape === 'square' ? id : shape === 'wide' ? id + '_still' : id + '_tall';
+    if (existsSync(`${OUT}/${name}.mp4`) || (stillsOnly && existsSync(`${OUT}/${name}.jpg`))) { console.log(`${name}: already made`); continue; }
     try {
-      const img = await run(IMAGE_MODEL, { prompt: `${still}. ${STYLE}`, image_size: SIZES[shape], num_images: 1, enable_safety_checker: true });
+      // a sky to set behind a photograph's landmark is sky alone: the landmark brings the ground and the horizon
+      const words = stillsOnly ? `${still.replace(/,? ?(over (a|the) [^,]*|two palm tree silhouettes at the edges|the sun touching the sea[^,]*|over a dark low horizon)/g, '')}, the whole frame is sky, the warmest glow along the bottom edge, no ground, no sea, no horizon line` : still;
+      const img = await run(IMAGE_MODEL, { prompt: `${words}. ${STYLE}`, image_size: SIZES[shape], num_images: 1, enable_safety_checker: true });
       const url = img.images && img.images[0] && img.images[0].url; if (!url) throw new Error('no picture came back');
       await save(url, `${OUT}/${name}.jpg`); spent += 0.03;
+      if (stillsOnly) { writeFileSync(`${OUT}/${name}.json`, JSON.stringify({ id: name, time, shape, still, image_model: IMAGE_MODEL }, null, 1)); console.log(`${name}: drawn (${time})  ~$${spent.toFixed(2)} so far`); continue; }
       const vid = await run(VIDEO_MODEL, { prompt: `${move}. ${MOTION}`, image_url: url, end_image_url: url, duration: '6', resolution: '768P', prompt_optimizer: false });
       const vurl = (vid.video && vid.video.url) || (vid.videos && vid.videos[0] && vid.videos[0].url); if (!vurl) throw new Error('no video came back: ' + JSON.stringify(vid).slice(0, 300));
       await save(vurl, `${OUT}/${name}.raw.mp4`); spent += 0.27;
