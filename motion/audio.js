@@ -1124,6 +1124,9 @@ function score(M, kit, chordAt, tonic, start, total, b, hit, under = 1) {
       const [deg, q, over] = chordAt(t + 1e-4), root = tonic + deg;   // over: an inversion's bass note
       const keys = voicing(root, q, 60), bassF = hz(voicing(tonic + (over ?? deg), "M", 36)[0]);
       const turn = i > 0 && !same(chordAt(t + 1e-4), chordAt(t - b + 1e-4)), held = d => hold(t, d - i * b);
+      // before the headline hit only the held pads above: no keys, hats or toms keeping a beat under the opener's hits,
+      // which follow the picture (DESIGN-LAW 196, continued: "the openers are confusing to the music")
+      if (!post(t)) continue;
       switch (kit) {
         case "uplift":
           if (post(t)) {

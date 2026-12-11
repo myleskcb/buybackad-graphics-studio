@@ -566,6 +566,18 @@ export function groove(M, kit, A, start, total) {
       const beat = i % 4 === 0, B = bar % 2, S = t < A.hit - 1e-3 ? quiet : M;
       // only once the tune plays: before the hit nothing else moves off the held chord, and the intro stays as it was
       const live = t >= A.hit - 1e-3, turn = live && i > 0 && !sameC(A.chordAt(t + 1e-4), A.chordAt(t - s16 + 1e-4)), held = d => live ? hold(t, d - i * s16) : d;
+      // Before the headline hit the bed is a held chord swelling under the filter, and a soft root: no drums, no ticks,
+      // no rhythm (owner, 2026-12-10: "the openers are confusing to the music"; DESIGN-LAW 196, continued). The opener's
+      // hits and the phones' landings follow the picture, not the beat, and a pulse under them gave the first second two
+      // tempos. The groove, its drums, bass and rhythm, comes in on the hit.
+      if (!live) {
+        if (i === 0 || t - s16 < -1e-6 || !sameC(A.chordAt(t + 1e-4), A.chordAt(t - s16 + 1e-4))) {   // (or the first step on screen)
+          const d = hold(t, Math.min(A.hit, t0 + 16 * s16) - t);   // to the next chord, the bar line or the hit
+          chordTones(t, 60).forEach(m => M.note(t, "pad", m, d, .2));
+          M.bass(t, bass(t, false), d, .07);
+        }
+        continue;
+      }
       switch (kit) {
         case "reggaeton":
           if (beat) S.kick(t, .85);

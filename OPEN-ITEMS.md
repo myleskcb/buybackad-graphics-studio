@@ -5813,7 +5813,8 @@ and are drawn where main's are (the cloud, §CV), not on a Mac.
 Done since (DESIGN-LAW 196, continued): the classical recordings out of the shuffle for the modern credited ones (the
 owner: "modern"), and the overlaps the owner heard ("audit overlapping gets weird"): one chord on the end card, and
 over a recording pitched cues only in a key it is heard in (live 2026-12-10, 5c0bbad0a). Then "it's still really bad
-keep working and modernize music 80s or more recent": modern grooves and leads only in a shuffle, trap hip-hop.
+keep working and modernize music 80s or more recent": modern grooves and leads only in a shuffle, trap hip-hop (live
+6353cf413). Then "the openers are confusing to the music": before the headline hit the bed holds a chord, no pulse.
 
 Still open, the owner's call:
 1. ~~F. Lo-fi at 76 to 90 bpm and house at 116 to 126~~ (moot in a shuffle: lo-fi and house give way to the newer

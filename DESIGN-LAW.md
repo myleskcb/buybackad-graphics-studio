@@ -8306,6 +8306,17 @@ then: "audit overlapping gets weird".
   radio pop 11%, deep house 11%, R&B 7%, trap 6%, future bass, nu-disco and synthwave 3 to 4% each, then reggaeton,
   Afrobeats, UK garage and amapiano. Every one is still offered by hand.
 
+- **The opening is the opener's; the music holds a chord under it** (the owner, 2026-12-10, the modern music live:
+  "the openers are confusing to the music"; `music.js` `groove`, `audio.js` `score`). The music's beat is counted
+  from the headline hit, but nothing in the first second was timed to it: the opener's hits (the first frame's, a
+  word's, a flash's), the phones' landings and the whooshes follow the picture, while under them the bed already
+  pulsed (hi-hats, shakers, rhythmic chord stabs, the trailer bed's clock on every eighth note). Measured over 64 ads
+  with music made here, before the hit: 3.7 drum or tick hits and 4.9 notes an ad under 5.2 effects of the opener's,
+  109 of its 157 hits more than 40 ms off the music's eighth notes: two tempos at once. Now, before the hit, the bed
+  is a held chord on a pad swelling under the filter, with a soft root, struck again only where the chord changes:
+  no drums, no ticks, no rhythm (0 hits an ad). The groove comes in on the hit, as a trailer's or a commercial's
+  does. Nothing in the picture moves; every ad still opens on a hit.
+
 **Checked** by `scripts/motion_music_check.mjs` part 7 (no stand-in's sound, the classics now among them, in 1000
 shuffles and 300 full ads) and part 9 (the end card under the headline's hit as well as over the bed), with the
 other checks of rule 196. The overlap audit is `docs/music-audit-2026-12-09/tools/overlap_audit.mjs`.
