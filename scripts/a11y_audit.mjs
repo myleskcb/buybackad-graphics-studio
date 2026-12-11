@@ -262,6 +262,8 @@ for (const p of PAGES) {
       const st = await page.evaluate(() => {
         const el = document.activeElement;
         if (!el || el === document.body) return null;
+        // focus that moves into a frame is drawn inside it (Netlify's injected badge, a video host's player): not judged here
+        if (el.tagName === 'IFRAME') return { id: 'iframe:' + (el.id || el.src || '').toString().slice(0, 40), at: '#' + (el.id || 'iframe'), txt: el.title || '', shows: true, frame: true };
         const keys = ['outlineStyle', 'outlineWidth', 'outlineColor', 'boxShadow', 'backgroundColor', 'borderColor', 'color', 'textDecorationLine'];
         const on = getComputedStyle(el), a = Object.fromEntries(keys.map(k => [k, on[k]]));
         const id = el.getAttribute('data-a11y-i') || el.tagName + ':' + (el.id || el.className || '').toString().slice(0, 30);
