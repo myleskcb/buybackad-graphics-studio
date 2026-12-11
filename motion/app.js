@@ -28,8 +28,12 @@ const VH = () => window.VideoHelp || { retry: async fn => fn(0), waitVisible: as
 VH().safetyNet();
 const PREVIEW_MAX = 720;
 
+// The video's length: 7 to 12 seconds, 10 unless picked (owner, 2026-12-10: "configurable by preference 7s to 12s",
+// with music written to sound complete at each; DESIGN-LAW 200). The catalog's own default stays 6 s for the pictures
+// drawn from it (the landing's, the social studio's), whose photo moment counts back from the end.
+const LENGTHS = [7, 8, 10, 12], VIDEO_LEN = 10;
 const state = {
-  style: { ...DEFAULT_STYLE, ...CLASSIC, phones: DEFAULT_PHONES.slice() },
+  style: { ...DEFAULT_STYLE, ...CLASSIC, phones: DEFAULT_PHONES.slice(), duration: VIDEO_LEN },
   locked: new Set(["phones", "headline", "tag", "number", "number_label", "aspect", "duration"]),
   history: [],
   assets: { phones: {} },
@@ -214,6 +218,8 @@ function restore() {
   // a saved look from an older version must not stop the page from starting
   if (!Array.isArray(state.style.phones)) state.style.phones = DEFAULT_PHONES.slice();
   if (state.style.audience === "local_buyer") state.style.audience = "direct";   // Local buyer became Sell direct (2026-11-10)
+  // a look saved at 5 or 6 seconds (the lengths before 2026-12-10) plays at the new default; one picked since keeps its own
+  if (!LENGTHS.includes(state.style.duration)) state.style.duration = VIDEO_LEN;
   try {                                              // the studio's brand kit
     const b = JSON.parse(localStorage.getItem("pgfx_brand") || "null");
     if (b && b.phone && !state.style.number) state.style.number = b.phone;
@@ -275,6 +281,8 @@ function restore() {
 
 async function rebuild() {
   const id = ++state.buildId;
+  // a look from anywhere (a link, the Look Book, an older save) plays at the maker's lengths
+  if (!LENGTHS.includes(state.style.duration)) state.style.duration = VIDEO_LEN;
   try {
     if (state.full) await ensureSubject(state.style);
     const st = settle({ ...state.style });
@@ -327,7 +335,7 @@ function recoverLook() {
     return;
   }
   const last = n === 1 && state.lastGood && JSON.stringify(state.lastGood) !== JSON.stringify(state.style) ? state.lastGood : null;
-  const plain = { ...DEFAULT_STYLE, ...CLASSIC, phones: DEFAULT_PHONES.filter(id => state.assets.phones[id]) };
+  const plain = { ...DEFAULT_STYLE, ...CLASSIC, phones: DEFAULT_PHONES.filter(id => state.assets.phones[id]), duration: VIDEO_LEN };
   pushHistory();                                   // Back still reaches the look that failed
   state.style = { ...(last || plain), number: state.style.number };
   save(); syncWords(); drawPhonePicker();

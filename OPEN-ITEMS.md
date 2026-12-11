@@ -5912,3 +5912,18 @@ Open:
 4. **AAA, if wanted:** 1,517 of the 2,525 controls are under 44 x 44 px (2.5.5); AA's 24 px holds everywhere.
 5. `app.js`'s `CSS_FALLBACK` (a copy of an older stylesheet, used only when `styles.css` fails to load) still carries
    the old colours and sizes.
+
+## DD. 2026-12-10 — the music rebuilt as songs, 7 to 12 seconds (DESIGN-LAW 200)
+
+The owner heard every fix to the music made here and the produced recordings under most shuffles, and still: "its 1
+instrument", "sucks", "and 1 chord / style"; chose to rebuild the music made here over more recordings, and the video
+"configurable by preference 7s to 12s". `motion/composer.js` writes a song for each ad (DESIGN-LAW 200), held by
+`scripts/song_check.mjs`. Renders on the listening page (https://claude.ai/artifact/36yUWdguKersAbF22g1a6o).
+
+1. **The owner's ear.** Everything here was measured, not heard: the balance, the spectrum, the theory. Which styles,
+   leads and kits sound right is the owner's call, by ear; each is one table in `composer.js` (`STYLES`, `LEVEL`,
+   `PATCHES`).
+2. **A sung topline.** The lead is an instrument (a vocal chop, a synth, a piano, a guitar); a real voice singing a hook
+   would be the next step up, and would need a singer or a licensed sample pack.
+3. **The tunes and hooks picked by hand** still play over the older grooves (`music.js`), not the new songs.
+4. **The social studio** (`social/`) keeps its 6 and 8 second videos; its music is the same songs.

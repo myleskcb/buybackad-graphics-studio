@@ -33,9 +33,10 @@
       174): 1000 shuffles and 300 full ads play no opening sound, no cartoon hit, no bell,
       mallet, whistle or cork number sound (the popper only under confetti), no famous tune, no
       mallet lead, not the circus march or the whistle groove, no big-band jazz and no retired
-      sound; an original hook only in its bed's mode; since 2026-12-10 a real modern recording under
-      700 or more (15 pieces or more), the music made here the rest (the trailer's bed in 30 or
-      more, eight genres or more, lo-fi under 40, an original hook over 20 or more); the shine adds
+      sound; an original hook only in its bed's mode; since 2026-12-10 (DESIGN-LAW 200: the music
+      made here rebuilt as songs, the owner's pick over the recordings) every shuffle with music
+      plays the music made here, a recording or a tune only where picked by hand (none of the
+      1000 plays either; the trailer's bed in 30 or more, eight genres or more, lo-fi under 40); the shine adds
       nothing; the trailer's bed, the braam, the trailer number sounds, every chime on the
       number and on the end card, a hook over six popular genres and four recordings with
       chimes over them render levelled, the number's sound at least 3 dB under the headline's
@@ -354,13 +355,13 @@ const GAME = {
   const recs = Object.values(res.tracks).reduce((a, n) => a + n, 0);
   console.log(`  1000 shuffles and 300 full ads: ${res.hits.length} game-like or retired sounds; of the 1000, ${recs} play a real recording (${Object.keys(res.tracks).length} pieces), ${made} the music made here (${Object.keys(res.kits).length} genres, the trailer's bed ${trailer}), an original hook over ${res.hooks}, lo-fi ${res.kits.lofi || 0}; the shine adds ${res.shine == null ? '?' : res.shine.toExponential(1)}`);
   expect(!res.hits.length, `shuffles play game-like or retired sounds: ${res.hits.slice(0, 6).join('; ')}`);
-  // since 2026-12-10 (owner: "anything more modern and like real music..?"; DESIGN-LAW 196, continued) three looks in
-  // four that would play the music made here play a modern produced piece: the music made here is the rest, varied
-  expect(recs >= 700, `a real recording under only ${recs} of 1000 shuffles`);
-  expect(Object.keys(res.tracks).length >= 15, `only ${Object.keys(res.tracks).length} recordings in 1000 shuffles`);
+  // since 2026-12-10 (owner: "let's re do the music", the music made here chosen over the recordings; DESIGN-LAW 200)
+  // a shuffle plays a song written for the ad (composer.js): a recording, a famous tune or a hook only by hand. (From
+  // 2026-12-10 until then, three in four played a credited recording and one in fifty a hook.)
+  expect(recs === 0, `a real recording under ${recs} of 1000 shuffles`);
   expect(trailer >= 30 && Object.keys(res.kits).length >= 8, `the music made here: the trailer's bed ${trailer}, ${Object.keys(res.kits).length} genres in 1000 shuffles`);
   expect((res.kits.lofi || 0) < 40, `lo-fi in ${res.kits.lofi} of 1000 shuffles`);
-  expect(res.hooks >= 20, `an original hook over only ${res.hooks} of 1000 shuffles`);
+  expect(res.hooks === 0, `a tune or a hook over ${res.hooks} of 1000 shuffles`);
   for (const r of res.made) {
     console.log('  ' + judge(r.name, r.m) + (r.hit != null ? `; headline ${r.hit.toFixed(1)} dB, number ${r.num.toFixed(1)} dB` : ''));
     if (r.hit != null) expect(r.num < r.hit - 3, `${r.name}: the number's sound (${r.num}) is not 3 dB under the headline's hit (${r.hit})`);
@@ -404,7 +405,8 @@ const GAME = {
     if (Math.abs(n - c) > 1e-6) bad.push(`${id}: notes ${n} beats, chords ${c}`);
   }
   const fast = Object.keys(TUNES).filter(id => TUNES[id].fast).sort().join(), listed = [...FAST_TUNES].sort().join();
-  const OLD_KITS = MODERN.sound_kit.flatMap(r => r.gone), OLD_LEADS = MODERN.lead.flatMap(r => r.gone);
+  // a kit a rule keeps a share of (the trailer's bed, DESIGN-LAW 200: `to` names it too) is not an old one
+  const OLD_KITS = MODERN.sound_kit.flatMap(r => r.gone.filter(k => !(k in r.to))), OLD_LEADS = MODERN.lead.flatMap(r => r.gone);
   const { res: both, errors } = await inPage(async ({ FAST, SLOW, OLD_KITS, OLD_LEADS }) => {
     const { look, C } = window.__mc, hits = [], old = [];
     for (let s = 1; s <= 2000; s++) {
