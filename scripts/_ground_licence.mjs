@@ -22,3 +22,14 @@ for (const dir of ['bg-free', 'bg-web', 'bg-offer', 'landmarks']) {   // landmar
 export const licenceOf = src => HOUSE.test(src) ? 'house' : LICENCES[src] || '';
 /** may stand behind a paid ad: public domain, CC0 or the house's own */
 export const freeLicence = src => /^(house|cc0|public domain)$/i.test(licenceOf(src));
+
+/* CREDITED CARS (2026-12-11, the owner, asked whether credited car photographs may stand on ads with a small
+   credit line: "sure yes"). Rule 161 stands for every other line; a car is the exception because Commons holds
+   almost no free photograph of most models people sell (Camry, CR-V, Escalade, Cybertruck...). A CC BY or
+   CC BY-SA photograph tagged as a car's own (spec/ground-tags.json: shows product, subject car, its make and
+   model) may stand behind that car's ad only (fullad.js groundFits), and carries its credit
+   ("Photo: artist / licence (modified)", build_full_grounds.mjs creditOf, drawn by fullad.js photoCredit). */
+export const creditedLicence = src => /^cc[ -]by(-sa)?[ -]\d/i.test(licenceOf(src));
+export const creditedCar = (src, tag) => !!tag && tag.shows === 'product' && tag.subject === 'car' && !!tag.make && !!tag.model && creditedLicence(src);
+/** may stand behind a paid ad: a free licence, or a credited photograph of a car behind that car's own ad */
+export const mayDraw = (src, tag) => freeLicence(src) || creditedCar(src, tag);

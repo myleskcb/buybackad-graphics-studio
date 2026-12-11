@@ -5794,6 +5794,23 @@ an ad, card ads painted, a place only behind its own place's ads). Merged 2026-1
 - iPhones LA's 366 library ads: main's renders (drawn on the audited grounds, §CT) are kept; the merged engine
   draws them again where it differs, and a picture that comes out the same keeps main's file and dates (§CW.3).
 
+### CW.5 2026-12-11 — credited car photographs back behind their own cars, with the credit line
+
+The owner, 2026-12-11, asked whether credited (CC BY / CC BY-SA) car photographs may go on ads with the small
+credit line: "sure yes". DESIGN-LAW 190 now carries the one exception; every other line keeps rule 161.
+- `_ground_licence.mjs` `creditedCar` (a CC BY or CC BY-SA photograph tagged product/car with make and model) and
+  `mayDraw` (free licence, or a credited car); `build_full_grounds.mjs` pools by `mayDraw`, and its `--check` fails a
+  credited photograph with no credit line; `ground_census.mjs` allows one only on a cars ad that draws the credit.
+- 18 photographs back in the cars pool (63 there now): the 14 credited cars of §CW.2 and the M3, Civic Type R,
+  Challenger and Aventador of §CW. Each carries its credit ("Photo: Alexander-93 / CC BY-SA 4.0 (modified)"), drawn
+  up the right edge by `photoCredit`. No card, place or other line takes a credited photograph.
+- Checked: `build_full_grounds --check`; `ground_census --gate` 12,964 grounds, 0 breaking; the car match over 337
+  cut-outs and 539,200 ads, 7,009 on a car photograph, 0 behind the wrong car, each credited photograph only behind its
+  own car (the CR-V 1 and the C1 2 are too dark to pool). iPhones LA's library renders and the landing's stills drawn
+  again on the new engine stamp.
+- CC BY-SA asks that adaptations be shared alike; an ad that crops and tints the photograph is credited as
+  "(modified)". Whether that is enough for a printed or paid ad is the owner's call (§CW.2).
+
 ## CZ. 2026-12-09 — the music audit: what the video ads' music sounds like as music (DESIGN-LAW 129, 174, 179)
 
 The whole audit, its measurements and the patches are in `docs/music-audit-2026-12-09/`; the before and after

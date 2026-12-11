@@ -8005,6 +8005,20 @@ as suiting every line.
   towns and website opening the ad over the claim (with no footer it is the classic stack). Each is a fifth of the
   seeds, and both are in the maker's Layout under Product.
 
+
+**The one credited exception: a car behind its own ad (2026-12-11).** Asked whether credited (CC BY, CC BY-SA)
+car photographs may stand on ads with a small credit line, the owner: "sure yes". Commons holds almost no public
+domain or CC0 photograph of most models people sell, so for cars only:
+- A credited photograph tagged as a car's own (`spec/ground-tags.json`: shows product, subject car, make and
+  model, and `cuts` where it is one cut-out's own source or another generation) may stand behind that car's ad,
+  never another's (`fullad.js` groundFits; `scripts/_ground_licence.mjs` creditedCar, read by
+  `build_full_grounds.mjs` and `ground_census.mjs`).
+- It carries its credit, "Photo: artist / licence (modified)", small up the ad's right edge (`fullad.js`
+  photoCredit); `build_full_grounds.mjs --check` fails a pooled credited car photograph without one.
+- Every other line keeps rule 161: public domain, CC0 or the house's own, no credit on the ad.
+- CC BY-SA asks that what is made from the photograph be shared alike; the owner may prefer CC BY where there is
+  a choice (OPEN-ITEMS §CW.2).
+
 ## 190, continued (2026-12-06): every ground free to use and of the ad's own place; the census that holds it
 
 The owner: "backgrounds audit", then "proper background fix into all designs.. my auto post iphones LA linked to
