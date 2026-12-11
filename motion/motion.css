@@ -278,7 +278,8 @@ a.mo-btn{display:inline-flex;align-items:center;text-decoration:none}
 /* phones and narrow windows: the ad first and kept in sight, the steps in a row under it */
 @media (max-width:1100px){.mo-tool .mo-grid{grid-template-columns:66px minmax(260px,320px) minmax(0,1fr)}}
 @media (max-width:820px){
-  .mo-toolbar{position:static;gap:6px;padding:6px}
+  /* above the ad kept in sight (z-index 15), so the open Download menu is not under it (it was, on every phone, until 2026-12-10) */
+  .mo-toolbar{position:relative;z-index:16;gap:6px;padding:6px}
   .mo-toolbar .mo-btn{padding:7px 11px;font-size:13px}
   .mo-tool .mo-grid{grid-template-columns:minmax(0,1fr);gap:10px}
   .mo-tool .mo-stage-col{order:-2;position:sticky;top:0;z-index:15;background:var(--bg);padding:4px 0 6px}

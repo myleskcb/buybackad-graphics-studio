@@ -8516,3 +8516,23 @@ music the maker offers is one of them (`STYLE_OF`); the names stay, so a saved l
 - **Held by** `scripts/song_check.mjs`: 4000 planned songs across every style, length, tempo and hit (the form, the
   band, the harmony, the topline, one key, no game's instrument, complete at 7 s), 2000 shuffles, the maker's lengths,
   and one song of each style rendered (levelled, peaks under -1 dBFS, each part inside its window).
+
+## 201. A video can go out with no music, for a trending sound added where it is posted
+
+Added 2026-12-10. The music made here, rebuilt as songs (rule 200), still sounded to the owner like "video games or
+practice music", "all synth", "cheesy", and not for young people. Asked what else could be done, the owner picked letting
+the app add the music: Instagram Reels and TikTok let a poster add a trending sound, and a business account picks from
+their libraries cleared for business. That is the music young people answer to, and it changes every week.
+
+- **The maker's Download menu has "Video, no music (MP4)"** beside Video and Photo: the same video and its photo, the
+  effects and the voice kept, the music, its recording and a recording's credit left out (`no_music`, set after the
+  look is settled, so nothing the picture draws moves). The file is named `…-no-music.mp4`.
+- **Its sound makes room for a song:** levelled to -19 LUFS (the effects-only level) rather than -16, and every
+  pitched cue plays its unpitched stand-in (the braam as a low hit, the chimes as a whoosh into a low hit; no end
+  chime), as over a recording whose key is not known (rule 196, continued): the song added later is in a key nobody
+  knows.
+- **The note after the download says where to add the sound** (Reels: Add audio; TikTok: Add sound; on a business
+  account, the sounds cleared for business) and that Marketplace and OfferUp cannot add music, so the regular video
+  goes there.
+- **The menu is above the ad on a phone.** At 820 px and under the toolbar was static and the ad kept in sight (z-index
+  15) covered the open menu: no item could be tapped. The toolbar now stands at z-index 16 there.

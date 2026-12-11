@@ -952,6 +952,7 @@ function buildPanel() {
     if (state.sound && state.playing) startAudio(curT()); else stopAudio();
   });
   $("download").addEventListener("click", () => download());
+  $("download-nomusic").addEventListener("click", () => download({ music: false }));
   $("download-jpg").addEventListener("click", () => downloadJpg());
   $("mo-star").addEventListener("click", () => saveLook(state.style));
   document.addEventListener("keydown", e => { if (e.target.matches("input,select,textarea")) return; if (e.key === " ") { e.preventDefault(); togglePlay(); } if (e.key === "n") shuffle(false); });
@@ -1633,10 +1634,10 @@ function numberReady() {
 }
 
 async function download(opts = {}) {
-  const how = opts.how || "auto", withSound = opts.sound !== false;
+  const how = opts.how || "auto", withSound = opts.sound !== false, noMusic = opts.music === false;
   landTyping();                                     // what goes out is what the boxes say at the press
   if (!numberReady()) return;
-  const btn = $("download"); if (btn.disabled) return; btn.disabled = true;
+  const btn = $("download"); if (btn.disabled || $("download-nomusic").disabled) return; btn.disabled = true; $("download-nomusic").disabled = true;
   const H = VH();
   $("progress").hidden = false; $("export-note").textContent = "";
   const note = t => { $("export-note").textContent = t; };
@@ -1650,13 +1651,17 @@ async function download(opts = {}) {
       { logo: logoGoesOut(opts.noLogo), without: () => download({ ...opts, noLogo: true }) });
     if (!gate) return;
     const st = settle({ ...state.style }); if (opts.noLogo) st.no_logo = true;
+    // No music (owner, 2026-12-10, of where the music should come from: "Trending sound in-app"; DESIGN-LAW 201): the
+    // effects and the voice stay, the music and a recording's credit go, so the poster adds a trending sound in Reels or
+    // TikTok. Set after the look is settled, so nothing the picture draws moves.
+    if (noMusic) Object.assign(st, { sound_kit: "none", track: "none", melody: "none", no_music: true });
     await readyToDraw(st); if (!await preflightGate(st)) { note("Not saved: the ad is waiting for its fix."); return; }   // every look, full or not, is checked before it goes out
     const made = await makeVideo(st, { how, withSound, prog, note, tried, watermark: gate.watermark });
     ad = made.ad;
     const { out, soundErr, soundDropped, scale, mp4Failed, W0, H0 } = made;
     if (!await gate.count()) { note("Not saved: this plan's downloads are used up."); return; }
 
-    const name = `${fileStem(st)}-${st.aspect.replace(":", "x")}-${st.seed}.${out.ext}`;
+    const name = `${fileStem(st)}-${st.aspect.replace(":", "x")}-${st.seed}${noMusic ? "-no-music" : ""}.${out.ext}`;
     saveVideo(out.blob, name);
     // the photo that goes with it: OfferUp takes a video only with one (makePhoto)
     let photo = null, photoErr = null;
@@ -1670,7 +1675,8 @@ async function download(opts = {}) {
     $("export-note").textContent = `Saved ${name} (${ad.W}×${ad.H}, ${(out.blob.size / 1e6).toFixed(1)} MB${out.audio ? ", with sound" : withSound ? ", no sound" : ", without sound"})` +
       (photo ? ` and its photo for OfferUp, ${photo.name} (${photo.w}×${photo.h}, the moment at ${photo.t.toFixed(1)} s). ` : ". ") +
       // every video is measured as it is made (motion/export.js, DESIGN-LAW 197): a look that jitters says where
-      (out.motion && !out.motion.ok && out.motion.says.length ? `Motion check: ${out.motion.says[0]}. A new look may run smoother.` : "");
+      (out.motion && !out.motion.ok && out.motion.says.length ? `Motion check: ${out.motion.says[0]}. A new look may run smoother.` : "") +
+      (noMusic ? " No music in it: when you post it on Instagram Reels or TikTok, add a trending sound there (Reels: Add audio; TikTok: Add sound). On a business account, pick from the app's sounds cleared for business. Marketplace and OfferUp can't add music, so post the regular video there." : "");
     offerAgain(out.blob, name, photo);
     // saved, but not everything that was asked for: say what happened and how to get the rest
     const catches = [];
@@ -1705,7 +1711,7 @@ async function download(opts = {}) {
       if (e.code === "frames") actions.unshift({ label: "New look", primary: true, run: () => shuffle(false) });
       H.show({ title, message, error: tried.length ? "Tried " + tried.join("\n") : String(e.message || e), report, actions });
     }
-  } finally { btn.disabled = false; setTimeout(() => { $("progress").hidden = true; }, 1500); }
+  } finally { btn.disabled = false; $("download-nomusic").disabled = false; setTimeout(() => { $("progress").hidden = true; }, 1500); }
 }
 
 /* ⬇ Download JPG (owner, 2026-10-11: "download mp4 and jpg option"): the ad

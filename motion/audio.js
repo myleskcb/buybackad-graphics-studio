@@ -264,7 +264,9 @@ function compose(ad, ctx, voDur, rec, musicOnly = false) {
   const { tonic, b, bar, start, A, chordAt, minor, sure, song } = bedHarmony(st, kit, hit, r, recording, ad);
   // over a recording whose key does not read clearly where the ad plays it, nothing pitched: a braam or a chime would
   // sound in the seed's key against the track's own (DESIGN-LAW 196, continued)
-  if (!sure) { hitKind = UNPITCHED[hitKind] || hitKind; numKind = UNPITCHED[numKind] || numKind; sting = null; }
+  // and with no music at all in a video made to have a trending sound added in the app (DESIGN-LAW 201): that song's key
+  // is not known either, so the cues are the unpitched ones and there is no end chime
+  if (!sure || st.no_music) { hitKind = UNPITCHED[hitKind] || hitKind; numKind = UNPITCHED[numKind] || numKind; sting = null; }
   // the button ending's moment (below): the music made here stops on the end card, where it has one
   const endAt = song ? song.end : withMusic && !recording && ad.tOutro != null && ad.tOutro > hit + bar ? ad.tOutro : null;
   const bell1 = hz(tonic % 12 + 72), bell2 = hz(tonic % 12 + 79);   // tonic and fifth, C5 to B5

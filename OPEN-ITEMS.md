@@ -5927,3 +5927,10 @@ instrument", "sucks", "and 1 chord / style"; chose to rebuild the music made her
    would be the next step up, and would need a singer or a licensed sample pack.
 3. **The tunes and hooks picked by hand** still play over the older grooves (`music.js`), not the new songs.
 4. **The social studio** (`social/`) keeps its 6 and 8 second videos; its music is the same songs.
+5. **Owner, after hearing the songs (2026-12-10):** "its all synth", "still sounds like video games or practice music",
+   "all terrible sounding", "anything less cheesy?", "appeal to young people not boomers". The songs (a8c595aae) are not
+   going live. Done instead: a video with no music for a trending sound added in Reels or TikTok (DESIGN-LAW 201).
+   Still open: music in the file for Marketplace and OfferUp (which cannot add any): a pro loop pack built into finished
+   tracks, bought or commissioned beats, or licensed AI music; fifteen public-domain real-band cuts (USAF bands) were
+   auditioned on the listening page, none added yet; and the vibe-to-music fit
+   (`docs/music-audit-2026-12-09/vibes-and-types.md`: on live main the vibe never reaches the music).
