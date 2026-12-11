@@ -7261,3 +7261,24 @@ Found:
   - What a click opens (the studio, the editor, the dialogs) holds as many failures as the pages; audit the states.
 
 RESUME HERE: OPEN-ITEMS §DC 1 (go-live), then §DC 2 (the two tool pages).
+
+
+## 2026-12-10 — the encode measured, and the best sellers turned as 3D models (DESIGN-LAW 201; OPEN-ITEMS DE)
+
+Asked: "build quality just needs to be better for animations", "what can we do to make the highest quality
+videos"; then the encode test, then "3D phones", "best sellers".
+
+Found:
+  - Score the whole chain, not the file: VMAF against the frames drawn, before and after a platform-style squeeze.
+    Our file was already ~97; what a viewer sees is set by the platform's squeeze, which a bigger upload barely
+    moves (+1 at three times the bytes). An engine or encoder swap would have polished the part that was fine.
+  - Feed one drawn frame to several encoders at once (WebCodecs, in the page): every variant sees the same frames.
+  - Apple's AR models are paler and greyer than the phones' photographs, and lighting only darkens them: match
+    each channel to the photograph on a flat patch of the back, and check each finish by eye beside it.
+  - At rest the photograph beats the render (lit lenses, real texture): blend, don't replace. Render at twice the
+    size and take it down, or the lenses go to mud.
+  - Centre every picture on the turn's axis (half way between the back's middle and the screen's), so the engine
+    turns it in place; measure that the body is on it.
+  - Two-size model files hold the Pro beside the Pro Max: drop the Pro's node. The 17 Pro's file has one finish.
+
+RESUME HERE: OPEN-ITEMS §DE 2 (the renderer lands from its own branch), then §DE 3 (more phones).

@@ -12,7 +12,7 @@ import { CASTS, loadVoiceBank, clipById, voiceBank } from "./voices.js";
 import { renderSoundtrack } from "./audio.js";
 import { exportMp4, recordRealtime, canEncode, recorderMime } from "./export.js";
 import { CLIPS, ClipPlayer } from "./clips.js";
-import { lum } from "./engine.js";
+import { lum, turn3dReady } from "./engine.js";
 import { auditLook, drawCurve } from "./audit.js";
 import { loadAccents, IOS_EMOJI } from "./accents.js";
 import { listingFor, lint, priceOf, businessOf, BUSINESS, TONES, ANGLES, ANGLE_AUDIENCE, ANGLE_ALIASES, TITLE_MAX, TITLE_FEED, BODY_MAX, readAd } from "./listing.js";
@@ -286,7 +286,8 @@ async function rebuild() {
   try {
     if (state.full) await ensureSubject(state.style);
     const st = settle({ ...state.style });
-    await readyToDraw(st);
+    // the phones' 3D turns (rule 201) a moment at most: the preview turns them as the video will once in
+    await Promise.all([readyToDraw(st), Promise.race([turn3dReady(st.phones), new Promise(r => setTimeout(r, 1500))])]);
     if (id !== state.buildId) return;
     const [W, H] = ASPECTS[st.aspect] || ASPECTS["1:1"];
     const k = Math.min(1, PREVIEW_MAX / Math.max(W, H));
