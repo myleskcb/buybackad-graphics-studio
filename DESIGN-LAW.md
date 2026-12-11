@@ -8602,3 +8602,56 @@ Checked: the motion page under the production CSP exports a three-phone look wit
 itself (no violation, no failed request, the export's motion audit clean); the motion audit on five turning looks
 the same with the slab and the 3D turn (a wide-spin look fails on its number's entrance either way, a fault of its
 own); `number_reel_check` 102 of 102 and `motion_smooth_check` 27 of 27.
+
+## 202. The 3D phones move every way a phone moves: three moves on the bar to show them off, the full ad's video included
+
+Added 2026-12-11. The owner, the day the 3D phones went live (rule 201): "make sure the 3d renders can be used in
+ads and can be animated any way we want", "to make the video ads cool, fun to watch, and engaging".
+
+**Every way in, every angle, every move turns through the model.** `scripts/turn3d_moves_check.mjs` loads the turns
+and draws 47 looks frame by frame at 30 fps: all 23 entrances, all eight moves once landed, the six angles that turn
+(two edges, turntable, wide spin, side on both ways), landing on screens and half and half, the flash cut and the
+crash zoom, and full ads. On every frame where a 3D phone stands more than 16 degrees off its back square on, a
+picture of its turn must be drawn: 3,007 of 3,007 such frames are. Rule 201's engine already turned it wherever a
+phone turned, with one exception, now closed:
+
+1. **A phone showing a screen of the ad's own** (a full ad's lock screen in its colours, a wallpaper picked: rule 192)
+   was the slab all the way round. It now turns through its model while its back and sides face the lens, and is
+   the slab, with that screen, only within 75 degrees of the screen square on (`engine.js` `screenToLens`; eased out
+   by 105, where little of either face shows). At rest it is drawn as before.
+
+**Three moves made for the models** (`phone_idle`; `engine.js` `phoneIdle`, `barMove`), on the music like the pulse:
+each starts on the first beat once the phones may move (`p.tIdle`, after the number has landed and stood) and goes
+again every bar, every phone in step and the same way round.
+
+- **twirl**: a whole turn with a hop off the ground, quick off the beat and settling slowly (0.8 s), then still for
+  the rest of the bar. The screen side and the frame flash past.
+- **flip**: a half turn with a smaller hop, over to the screen, and a bar later on round to the back. A 3D phone
+  shows Apple's own screen; one on a lock screen of the ad's shows that.
+- **show_sides**: turned 50 degrees to show one side and its camera, held, then the other (eased over 45% of a bar,
+  at most 1 s). At a turned pose's 34 degrees it read as a nudge; side on is 60.
+
+They are picked by hand for now (weight 0, last in `OPTIONS.phone_idle`), so every look number draws the move it drew
+before; whether they join the draw is the owner's call. A turntable's sway is a second move under each of them
+(`IDLE_CLASHES`). The room they need is a spin's (`_idleRoom`: as tall as the near edge stands in perspective). The
+video's photo is taken in the held moment before they start, as a spin's; failing that only where every phone
+stands as it landed (between twirls, a flip back where it landed) or, for show_sides, holds still on a side
+(`Ad._barPhotoWindows`). A spin keeps its own windows exactly.
+
+**A full ad's video may move its phones as any video does.** The house style keeps them still and breathing (`QUIET`),
+which is right for the still. The video maker's Full ad now has **Phones in the video**: how they come in, the angle
+they stand at, how they move once landed, the same settings as Any look's Phones and kept in step with them. A pick
+there reaches the full ad (`fullStyle`'s pick, `PHONE_MOTION`); nothing else passes one, so the studio, the landing's
+stills and the partner renders draw exactly as before. The section is hidden for goods that are not phones.
+
+**Yaw only.** The renders turn about the phone's long axis (rule 201: 120 pictures, every 3 degrees). A tilt toward
+or away from the lens, or a turn about any other axis, needs more renders from the model, made on the Mac
+(`scripts/build_turn3d.mjs`).
+
+Checked: `turn3d_moves_check` 47 of 47 (every turned frame through the model; the three moves' photo windows catch
+every phone as it landed or holding a side; the motion audit on all eight moves of one look, and on the three in a
+full ad, clean: the look's worst choppy tile, 21.2, is the same standing still); `motion_idle_audit --moves
+twirl,flip,show_sides` 414 of 414 (each seen over every other setting that moves); `motion_smooth_check` 27 of 27;
+`number_reel_check` 102 of 102; four exports with music (the three moves at 720×1280, a full ad picked to twirl),
+each export's own motion audit clean. The landing's 665 stills and the 366 library ads drawn again on this engine
+come out byte for byte as they were (r-trustSeal-su02-20, which draws by the order it is drawn in, §CP, kept).

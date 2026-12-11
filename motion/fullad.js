@@ -15,7 +15,7 @@
 // keeps small or leaves out.
 import { Ad, inkSprite, splitLines, trim, canvas, lum, prog, outBack, rng, clamp, contrastOf, fontCss, applyCase, labelFont, burstFontFor,
   headlineLines, numberSprite, perksSprite, pointsOf, randomize, harmonise, formatNumber, oklchOf, REEL_INS, reelKit, trimBox, copyOf } from "./engine.js";
-import { FONTS, FINE_FACES, PALETTES, DEFAULT_STYLE, TYPE_VOICES, DEFAULT_PHONES, VIBES } from "./catalog.js";
+import { FONTS, FINE_FACES, PALETTES, DEFAULT_STYLE, TYPE_VOICES, DEFAULT_PHONES, VIBES, OPTIONS } from "./catalog.js";
 import { MOVEMENT_PLATED } from "./movement-lettering.js";
 import { drawChevrons, fillGradient, fillTexture, okHex } from "./decor.js";
 import { FULL_STYLES, pickFullStyles } from "./full-styles.js";
@@ -2648,8 +2648,13 @@ export function fullStyle(st, seed, phoneIndex = [], pick = {}, keep = [], opts 
     full_treat: (look.ground_photo && look.ground_photo.treat) || "grade" };
   const done = { ...out, ...QUIET, ...look, ...words, ...quiet, ...drawnGround, full: true, phones: subject ? have : (out.phones || []).slice(0, most) };
   if (cardGround) delete done.ground_photo;   // nor carries one it was handed (rule 177)
+  // how the phones come in, stand and move in the video, picked by hand in the video maker (rule 202): a full ad
+  // is still and quiet by the house style (QUIET), but its video may turn them as any video does
+  for (const k of PHONE_MOTION) if (pick[k] && (OPTIONS[k] || []).includes(pick[k])) done[k] = pick[k];
   return done;
 }
+/** The phones' motion a full ad's video takes when it is picked by hand (rule 202); the house style otherwise. */
+export const PHONE_MOTION = ["entry", "pose", "phone_idle"];
 
 /** What would stop this ad going out, in words: a block left out for want of room, a block
  *  inside the margin, two blocks nearer than the gap, type under its floor, a product too

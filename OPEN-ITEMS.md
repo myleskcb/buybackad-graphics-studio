@@ -5358,9 +5358,9 @@ Open:
 
 Rule 192 and §CP stand after the merge of main at cb4a15aee (2026-12-09): main's are 189, 190, 193, 194 and §CM,
 §CN, §CQ, §CS to §CW; again after the merge of main at 78ab7a26 (2026-12-10): main's 195 to 197 and §CX, §CZ,
-§DA; after the merge of main at 3f9e8ec8d (2026-12-11): main's 196 continued, 199 and §DC; and after the merge
-of main at 3b411f93c (2026-12-11, the last before this branch lands): main's 196 continued (the opener's chord,
-real music).
+§DA; after the merge of main at 3f9e8ec8d (2026-12-11): main's 196 continued, 199 and §DC; after the merge
+of main at 3b411f93c (2026-12-11): main's 196 continued (the opener's chord, real music); and after the merge of
+main at 7ed5323dc (2026-12-11): main's 201 and §DE (the 3D phones), with this branch's 202 and §DF beside them.
 
 - **The landing's stills and iPhones LA's library ads are drawn on the merged engine** (2026-12-11, main merged
   at 3b411f93c). Each of the last two merges moved the engine's stamp (main's music commits ab958d08b and
@@ -6026,3 +6026,31 @@ Open:
    Pro Max, the base and Plus models): one line each in `PHONES`, then a look at each sheet.
 4. **The Duo** has no photograph among the video phones, so no turn.
 5. **Videos already saved** keep their slab turns; a new export draws the 3D ones.
+
+## DF. 2026-12-11: the 3D phones in every move; three moves to show them off (DESIGN-LAW 202)
+
+The owner, the day after the 3D phones went live (§DE): "make sure the 3d renders can be used in ads and can be
+animated any way we want", "to make the video ads cool, fun to watch, and engaging".
+
+Done (on `claude/asset-access-scope-2b2fa5`, after the merge of main at 7ed5323dc):
+- `scripts/turn3d_moves_check.mjs`: every entrance, move, angle, face and hook, and full ads, frame by frame with the
+  turns loaded. Every turned frame of a 3D phone is drawn through its model (3,007 of 3,007); 47 of 47 looks pass.
+- A phone showing a screen of the ad's own (a full ad's lock screen, a wallpaper picked) turns through its model on
+  its back half; it was the slab all the way round.
+- Three moves on the bar, by hand: **twirl** (a whole turn with a hop), **flip** (over to the screen, a bar later
+  back), **show_sides** (50 degrees to one side, held, then the other). Each export's motion audit is clean.
+- The video maker's Full ad has **Phones in the video** (entrance, angle, move once landed): a full ad's video may
+  move its phones as any video does. Nothing else passes a pick, so the studio and every still draw as before.
+- Checked: `motion_idle_audit --moves twirl,flip,show_sides` 414 of 414, `motion_smooth_check` 27 of 27,
+  `number_reel_check` 102 of 102; the 665 stills and 366 library ads drawn again on this engine, none changed
+  (r-trustSeal-su02-20 kept as committed, §CP); the stills, library, recipes, subjects, wallpapers, studio and
+  ground checks all pass.
+
+Open:
+1. **Should the three moves join the random draw?** They are by hand only, so every look number keeps its move.
+   Giving them a weight changes the move some saved looks draw (in their videos; never a still). The owner's call.
+2. **Tilt and other turns** need renders the Mac makes (`scripts/build_turn3d.mjs`): the turns are about the long
+   axis only.
+3. **The renderer** (`scripts/render_usdz.swift`, §DE 2) is not on this branch as pushed: it is in the Mac's own
+   checkout, uncommitted. Commit it there, then push (this branch has moved on: pull first).
+4. Sample exports of the three moves (720×1280, with music) were shown to the owner from the session, not kept.

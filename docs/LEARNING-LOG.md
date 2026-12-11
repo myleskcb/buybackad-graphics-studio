@@ -7282,3 +7282,19 @@ Found:
   - Two-size model files hold the Pro beside the Pro Max: drop the Pro's node. The 17 Pro's file has one finish.
 
 RESUME HERE: OPEN-ITEMS §DE 2 (the renderer lands from its own branch), then §DE 3 (more phones).
+
+
+## 2026-12-11 — the 3D phones in every move (DESIGN-LAW 202; OPEN-ITEMS DF)
+
+Asked: "make sure the 3d renders can be used in ads and can be animated any way we want", "to make the video ads
+cool, fun to watch, and engaging".
+
+Found:
+  - Prove "everywhere" by counting, not by looking: wrap drawImage, tag the turn's pictures, and count the frames on
+    which a turned phone drew none. One gap showed (a phone with an ad's own screen stayed the slab), nothing else.
+  - New values for a seeded option go last with weight 0: weighted() then draws every old look number the same.
+  - A move on the music needs its own photo windows: the photo must catch the phones where they landed, not mid-turn.
+  - A full ad's QUIET is right for the still; its video can still move. Let a pick by hand through after QUIET, and
+    keep every other caller's pick free of it, so no still moves.
+
+RESUME HERE: OPEN-ITEMS §DF 1 (the moves in the draw: the owner's call), §DF 3 (the renderer from the Mac).

@@ -2,7 +2,7 @@
 
 import { OPTIONS, LABELS, GROUPS, HEADLINES, COPY, FONTS, PALETTES, DEFAULT_STYLE, CLASSIC, VIBES, THEME_FAMILIES, GROUND_CANDIDATES, SOUND_ALIASES, SOUND_NAMES, countLooks, TYPE_VOICES, DEFAULT_PHONES } from "./catalog.js";
 import { Ad, ASPECTS, rng, randomize, harmonise, settleIdleClashes, loadPhones, loadFonts, fontsFor, phoneFromFile, heightOf, pal, applyVibe, applyCopy, applyAudience, applyVoice, areaOf, linkedLook, pointsOf, strikeOf, lotInto, musicCredit } from "./engine.js";
-import { FullAd, fullStyle, fullPreflight, fullStill, fullWords, loadSubjectSet, COLOURWAYS, COLOUR_OF, fullVoiceOk, fullGroundReady, poolEntryFor, FULL_LAYOUT, paintedLine } from "./fullad.js";
+import { FullAd, fullStyle, fullPreflight, fullStill, fullWords, loadSubjectSet, COLOURWAYS, COLOUR_OF, fullVoiceOk, fullGroundReady, poolEntryFor, FULL_LAYOUT, paintedLine, PHONE_MOTION } from "./fullad.js";
 import { lookPreflight, LOOK_CODES } from "./look-preflight.js";
 import { areaFrom } from "./geo.js";
 import { FULL_VOICES } from "./full-voices.js";
@@ -97,6 +97,8 @@ const fullOf = st => {
   const S = state.full ? subjectOf(st) : null, pick = { ...(st.full_palette && COLOURWAYS.includes(st.full_palette) ? { palette: st.full_palette } : {}), ...(fullVoiceOk(st.full_type) || st.full_type === "house" ? { type_pair: st.full_type } : {}),
     // a layout choice locked under Layout holds (rule 158); the rest follows the look's number
     ...Object.fromEntries(Object.keys(FULL_LAYOUT).filter(k => state.locked.has(k) && st[k]).map(k => [k, st[k]])),
+    // how the phones come in, stand and move in the video, picked by hand (rule 202)
+    ...Object.fromEntries(PHONE_MOTION.filter(k => state.locked.has(k) && st[k]).map(k => [k, st[k]])),
     // the ground's kind and a photograph's treatment, locked under Background (rule 161)
     ...(state.locked.has("full_ground") && GROUND_KINDS[st.full_ground] && st.full_ground !== "look" ? { ground_kind: st.full_ground } : {}),
     ...(state.locked.has("full_treat") && PHOTO_TREAT_NAMES[st.full_treat] ? { photo_treat: st.full_treat } : {}),
@@ -188,7 +190,8 @@ const labelFor = (k, v) => {
     profile_left: "Side on, left edge", profile_right: "Side on, right edge" }[v] || v;
   if (k === "phone_finish") return { standard: "Standard", photo: "Photo-real" }[v] || v;
   if (k === "end_face") return { back: "Their backs", front: "Their screens", mixed: "Half and half" }[v];
-  if (k === "phone_idle") return { spin: "Spin round in place, floating", pulse: "Pulse on the beat", breathe: "Breathe in and out, slowly", float: "Float up and down", still: "Stand still" }[v] || v;
+  if (k === "phone_idle") return { spin: "Spin round in place, floating", pulse: "Pulse on the beat", breathe: "Breathe in and out, slowly", float: "Float up and down", still: "Stand still",
+    twirl: "Twirl round with a hop, on the beat", flip: "Flip to the screen and back, on the bar", show_sides: "Turn to show each side" }[v] || v;
   if (k === "accents") return ["None", "One", "Two", "Three"][v] ?? v;
   if (k === "accent_kind") return { mix: "Best for this device", emoji: IOS_EMOJI ? "iOS emoji" : "iOS emoji (Apple devices; stand-ins here)", asset: "Studio cutouts", symbol: "Keyboard symbols" }[v] || v;
   return String(v).replace(/[_-]/g, " ").replace(/\b\w/g, c => c.toUpperCase());
@@ -713,6 +716,18 @@ function buildPanel() {
     for (const k of Object.keys(FULL_LAYOUT)) {
       const [label, names] = LAYOUT_NAMES[k], row = document.createElement("div"); row.className = "mo-set";
       row.innerHTML = `<label>${label}<select data-key="${k}">${Object.keys(FULL_LAYOUT[k]).map(v => `<option value="${v}">${names[v] || v}</option>`).join("")}</select></label>
+        <button class="mo-lock" data-lock="${k}" aria-pressed="false" title="Lock: keep this when shuffling">&#128275;</button>`;
+      sec.appendChild(row);
+    }
+    design.appendChild(sec);
+  }
+  {   // the phones in the full ad's video (rule 202): how they come in, the angle they stand at, how they move once
+      // landed; the house's own until one is picked (the same settings as Any look's Phones, kept in step with them)
+    const sec = document.createElement("details"); sec.className = "mo-sec mo-full-only mo-phone-only"; sec.open = false;
+    sec.innerHTML = `<summary>Phones in the video</summary><p class="mo-note">The video brings the phones in, turns them and moves them as the look says: in, landed, then breathing. Pick a move to keep it; the best sellers turn as their own 3-D models.</p>`;
+    for (const k of PHONE_MOTION) {
+      const row = document.createElement("div"); row.className = "mo-set";
+      row.innerHTML = `<label>${LABELS[k] || k}<select data-key="${k}">${[...new Set(OPTIONS[k])].map(v => `<option value="${v}">${labelFor(k, v)}</option>`).join("")}</select></label>
         <button class="mo-lock" data-lock="${k}" aria-pressed="false" title="Lock: keep this when shuffling">&#128275;</button>`;
       sec.appendChild(row);
     }
@@ -1828,8 +1843,9 @@ function saveVideo(blob, name) {
    of the same look (every size draws the same plan) from the number's arrival
    to the ending, which shows the number alone and is not the ad; it is then
    drawn again at the photo's own size, never a video frame scaled up. Phones
-   that spin once landed (phone_idle) are taken only where they face as they
-   landed (Ad.photoWindows), never edge on. Low on memory, it is made at the
+   that spin once landed (phone_idle), or twirl or flip (rule 202), are taken only
+   where they face as they landed (Ad.photoWindows), never edge on; turning side to
+   side, before the turn or holding a side. Low on memory, it is made at the
    video's size. */
 async function makePhoto(st, videoName, videoShort, prog = () => {}, gate = {}) {
   const VS = window.VideoStill;

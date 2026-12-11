@@ -417,10 +417,10 @@ export function defaultLabel(st) {
      the hand-held camera              wobbles it all, as slowly as a breath or a float */
 const IDLE_CLASHES = [
   { moves: ["pulse", "breathe"], key: "urgency", val: "beat_pump", calm: "none", name: "Pump on the beat" },
-  { moves: ["spin", "pulse", "breathe", "float"], key: "pose", val: "turntable", calm: "flat", name: "Turntable sway" },
+  { moves: ["spin", "pulse", "breathe", "float", "twirl", "flip", "show_sides"], key: "pose", val: "turntable", calm: "flat", name: "Turntable sway" },
   { moves: ["breathe", "float"], key: "camera", val: "handheld", calm: "push_in", name: "Handheld camera" },
 ];
-const MOVE_WORD = { spin: "spin", pulse: "pulse", breathe: "breathing", float: "floating" };
+const MOVE_WORD = { spin: "spin", pulse: "pulse", breathe: "breathing", float: "floating", twirl: "twirl", flip: "flips", show_sides: "turn" };
 const clashes = st => IDLE_CLASHES.filter(c => c.moves.includes(st.phone_idle) && st[c.key] === c.val);
 
 /** Settle every clash between the phones' move and what would drown it, so the panel never
@@ -1140,6 +1140,12 @@ function turn3dMix(flip) {
   const u = clamp((d - TURN3D_PHOTO) / (TURN3D_RENDER - TURN3D_PHOTO));
   return u * u * (3 - 2 * u);
 }
+/** How square a phone's screen is to the lens, for one showing a screen of the ad's own (rule 202): 1 within
+ *  75 degrees of square on, 0 past 105 (its back half), eased between, where little of either face shows. */
+function screenToLens(flip) {
+  const d = Math.abs(((flip * 180 / Math.PI) % 360 + 540) % 360 - 180), u = clamp((105 - d) / 30);
+  return u * u * (3 - 2 * u);
+}
 function drawTurn3d(ctx, t3, h, flip) {
   const deg = ((-flip * 180 / Math.PI) % 360 + 360) % 360, f = deg / t3.step, i0 = Math.floor(f) % t3.n, k = f - Math.floor(f);
   const sc = h / t3.hDev, A = t3.frames[i0], fw = A.naturalWidth * sc, fh = A.naturalHeight * sc;
@@ -1180,14 +1186,17 @@ export function drawPhone(ctx, p, x, y, scale, rot, flip, z, op, W, tint, noShad
   ctx.rotate(-rot * Math.PI / 180);
   // a phone with its 3D turn (rule 201): the photograph while its back faces the lens (sharper than
   // any render), the render through the rest of the turn and on the screen side, one into the other
-  const t3 = !p.screen && p.meta && TURN3D[p.meta.id], mix = t3 ? turn3dMix(flip) : 0;
+  // a phone showing a screen of the ad's own (a lock screen in its colours, a wallpaper picked) turns through its
+  // render too while its back and sides face the lens, and is the slab, with that screen, only while the screen
+  // does (rule 202: it was the slab all the way round)
+  const t3 = p.meta && TURN3D[p.meta.id], mix = t3 ? turn3dMix(flip) * (p.screen ? 1 - screenToLens(flip) : 1) : 0;
   if (mix >= 1) { drawTurn3d(ctx, t3, h, flip); ctx.restore(); return; }
   // The phone is always the slab, in perspective, flat to the lens too: it is built to its
   // photograph's outline and size, so square on it is the photograph. (Drawn as the bare
   // photograph near flat, it changed at the hand-over: a dark edge blinked out at 0.86 degrees,
   // and its buttons jumped edges.)
   let face = padded(p.img), src = [PAD, PAD, p.img.naturalWidth || p.img.width, p.img.naturalHeight || p.img.height];
-  if (front && !t3) {
+  if (front && (!t3 || p.screen)) {
     // the screen is drawn at twice the size and taken down, so its hairline frame stays as
     // crisp as one drawn in place
     const fc = p._front || (p._front = canvas(1, 1)), ss = 2;
@@ -1729,7 +1738,7 @@ const FULL_TURN = 5 / 6;
 
 /** rest: the phones as they stand once landed, without the move they make after (a still
  *  of the ad, its photo, and what the words are measured against). */
-function phoneState(p, t, st, rest = false) {
+export function phoneState(p, t, st, rest = false) {
   const s = phoneState0(p, t, st);
   const turn = (POSE_TURN[st.pose] || POSE_SIDE[st.pose] || 0) * (st.full ? FULL_TURN : 1);
   if (s && turn) s[4] += turn;
@@ -1763,7 +1772,9 @@ const IDLE = { turn: 3.2, ease: .45, bob: 1.6, rise: .045, lift: .16, rock: 2.2,
   // the moves wait till the number has landed and stood a moment: the ad holds still once
   // with everything in place (the owner's "when they stay still"), and that moment is the
   // video's photo (the spin began as the number arrived in half of 150 looks, so there was none)
-  hold: .9 };
+  hold: .9,
+  // how far show_sides turns them (rule 202), in radians: 50 degrees
+  sides: 50 * Math.PI / 180 };
 function phoneIdle(s, p, t, st) {
   const q = t - p.tIdle, k = p.idleK ?? 1, ramp = inOut(clamp(q / .6));
   // up off the ground, its shadow and reflection left on it; or, with no room above (idleAnchor
@@ -1800,7 +1811,39 @@ function phoneIdle(s, p, t, st) {
       s[5] = Math.max(s[5], .25 * IDLE.lift * k * u); s.rise = 0;
       break;
     }
+    // THE 3-D MOVES (rule 202), on the music: each starts on the first beat once the phones may move and
+    // goes again every bar, every phone in step and the same way round (p.turnSide)
+    case "show_sides": {
+      // turned to show one side, held, then the other, eased between: 50 degrees, between a turned pose (34) and
+      // side on (60), the camera and the buttons plain to see (at a turned pose's angle it read as a nudge)
+      const m = barMove(p, t, st); if (!m) break;
+      const [n, u, bar] = m, A = IDLE.sides * (st.full ? FULL_TURN : 1) * p.turnSide, at = j => j < 0 ? 0 : j % 2 ? -A : A;
+      s[4] += lerp(at(n - 1), at(n), inOut(clamp(u / Math.min(1, bar * .45))));
+      break;
+    }
+    case "twirl": case "flip": {
+      // a whole turn with a hop (twirl), or a half turn over to the screen and, a bar later, on round to the
+      // back (flip): quick off the beat and settling slowly, off the ground and back, its shadow left on it
+      const m = barMove(p, t, st), twirl = st.phone_idle === "twirl";
+      if (!m) { rise(0); break; }
+      const [n, u, bar] = m, e = clamp(u / Math.min(twirl ? .8 : .6, bar * .5)), f = 1 - (1 - e) ** 3 * (1 + 3 * e);
+      s[4] += p.turnSide * (twirl ? 2 : 1) * Math.PI * (n + f);
+      rise(e < 1 ? (twirl ? 1 : .6) * Math.sin(Math.PI * e) : 0);
+      break;
+    }
   }
+}
+
+/** The moves that turn the phones once landed, and those of them on the music's bar (rule 202). */
+const BAR_MOVES = ["twirl", "flip", "show_sides"], TURNING_MOVES = ["spin", ...BAR_MOVES];
+/** Where a move on the bar stands (rule 202): [whole bars gone, seconds into this one, a bar's length], from the
+ *  first beat of the music's grid (p.beat0) once the phones may move (p.tIdle); null before it. */
+function barMove(p, t, st) {
+  const beat = 60 / (st.bpm || 112), bar = 4 * beat, b0 = p.beat0 ?? p.tIdle;
+  const t0 = b0 + Math.ceil((p.tIdle - b0) / beat - 1e-6) * beat;
+  if (t < t0) return null;
+  const n = Math.floor((t - t0) / bar);
+  return [n, t - t0 - n * bar, bar];
 }
 
 /** Half the height a phone stands to, upright or leaning, where it rests. */
@@ -3372,7 +3415,7 @@ export class Ad {
     const amp = { pulse: IDLE.pulse, breathe: breath }[mode] || 0;
     const reach = (p, k, side, anchor) => {
       const g = p.reveal ? 1.06 : 1.02, grow = 1 + amp * k;
-      const tall = mode === "spin" ? 1 + .5 * p.w / ((p.lens || LENS) * p.h - .5 * p.w) : 1;
+      const tall = TURNING_MOVES.includes(mode) ? 1 + .5 * p.w / ((p.lens || LENS) * p.h - .5 * p.w) : 1;
       const hw = p.w * p.size * g * grow / 2, hh = p.h * p.size * g * grow * tall / 2;
       const dy = amp ? (grow - 1) * halfTall(p) * anchor : IDLE.rise * H0(p) * k * (anchor === -1 ? -1 : 1), ang = p.angle + (mode === "float" ? side * IDLE.rock * k : 0);
       const th = -ang * Math.PI / 180, c = Math.cos(th), s = Math.sin(th);
@@ -4752,6 +4795,7 @@ export class Ad {
    *  real time, whose clock runs a little off: there the phones turn 20 degrees in 0.2 s.) */
   photoWindows(from, to) {
     const t0 = this.tl.idle;
+    if (BAR_MOVES.includes(this.st.phone_idle) && t0 != null && t0 < to) return this._barPhotoWindows(from, to, t0);
     if (this.st.phone_idle !== "spin" || t0 == null || t0 >= to) return [[from, to]];
     if (t0 - from >= .5) return [[from, Math.min(to, t0 + .1)]];
     const w = 2 * Math.PI / IDLE.turn, e = IDLE.ease, out = [];
@@ -4767,6 +4811,27 @@ export class Ad {
     // three moments at least to a window: a lone one has no neighbours to show it moving, and would win
     const kept = out.filter(([a, b]) => b - a >= .2 - 1e-6);
     return kept.length ? kept : [[from, to]];
+  }
+
+  /** photoWindows for the moves on the bar (rule 202): in the held moment before they start, as a spin's; else
+   *  where every phone stands as it landed (a twirl between its turns, a flip back as it landed) or, turning
+   *  side to side, holds still on a side; three moments at least to a window, as a spin's. */
+  _barPhotoWindows(from, to, t0) {
+    if (t0 - from >= .5) return [[from, Math.min(to, t0 + .1)]];
+    const step = 1 / 60, sides = this.st.phone_idle === "show_sides", out = [];
+    const off = (a, b) => Math.abs(((a - b) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI);
+    let a = null;
+    for (let t = from; t <= to + 1e-9; t += step) {
+      const ok = this.phones.every(p => {
+        const s = phoneState(p, t, this.st), r = phoneState(p, t, this.st, true), s2 = phoneState(p, t + step, this.st);
+        return s && r && s2 && !(s.rise > .5) && (sides ? off(s[4], s2[4]) < .002 : off(s[4], r[4]) < .01);
+      });
+      if (ok && a == null) a = t;
+      if (!ok && a != null) { out.push([a, t - step]); a = null; }
+    }
+    if (a != null) out.push([a, to]);
+    const kept = out.filter(([x, y]) => y - x >= .2 - 1e-6);
+    return kept.length ? kept : [[from, Math.max(from, Math.min(to, t0))]];
   }
 
   /** A still of the finished ad, for galleries, its phones at rest (not caught mid-turn or mid-swell). */
