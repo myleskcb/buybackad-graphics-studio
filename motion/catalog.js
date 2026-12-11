@@ -873,6 +873,15 @@ export const MODERN = {
     { gone: ["cinematic"], to: { trailer: 1 } }],
   lead: [{ gone: ["harp", "vibes", "sax", "strings", "organ", "guitar", "upright", "marimba", "xylophone", "glock", "kalimba"],
     to: { synth: 2, supersaw: 1, synth_brass: 1, piano: 1 } }],
+  // Real music (owner, 2026-12-10: "why is it all lo fi", "anything more modern and like real music..?"): three
+  // looks in four that would play the music made here play one of the modern produced pieces instead (Kevin MacLeod,
+  // CC BY: the video and the listing credit him), each as likely; its strongest stretch, cut on a strong beat
+  // (scripts/build_motion_tracks.py). Not a holiday ad, a moving scene (its own bed, rule 179) or a look whose music
+  // was picked by hand (engine.js standIns).
+  track: [{ gone: ["none"], to: { none: 1, ...Object.fromEntries(TRACKS.filter(t => t.credit).map(t => [t.id, 3 / TRACKS.filter(x => x.credit).length])) } }],
+  // and no lo-fi mix: the vinyl's crackle and its dark top, the tape's and the warm tone's, on the music and on a
+  // recording alike, give way to the studio's, bright or club
+  tone: [{ gone: ["vinyl", "tape", "warm"], to: { studio: 2, bright: 1, club: 1 } }],
 };
 
 // The panel's names for the sounds; any other shows as its own words ("reggaeton": Reggaeton).

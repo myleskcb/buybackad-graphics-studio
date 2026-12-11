@@ -215,7 +215,8 @@ function compose(ad, ctx, voDur, rec) {
     const lp = (src, to) => {
       const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.Q.value = .5;
       const top = recording ? 17000 : OPEN_HZ[kit] || 17000;
-      if (openAt > 0) { f.frequency.setValueAtTime(900, 0); f.frequency.setValueAtTime(900, Math.max(0, openAt - .55)); f.frequency.exponentialRampToValueAtTime(top, openAt); }
+      // (1800 Hz until it opens: at 900 the opening's held chord read as lo-fi; 2026-12-10, "why is it all lo fi")
+      if (openAt > 0) { f.frequency.setValueAtTime(1800, 0); f.frequency.setValueAtTime(1800, Math.max(0, openAt - .55)); f.frequency.exponentialRampToValueAtTime(top, openAt); }
       else f.frequency.value = top;
       src.connect(f).connect(to); return f;
     };
@@ -1124,6 +1125,9 @@ function score(M, kit, chordAt, tonic, start, total, b, hit, under = 1) {
       const [deg, q, over] = chordAt(t + 1e-4), root = tonic + deg;   // over: an inversion's bass note
       const keys = voicing(root, q, 60), bassF = hz(voicing(tonic + (over ?? deg), "M", 36)[0]);
       const turn = i > 0 && !same(chordAt(t + 1e-4), chordAt(t - b + 1e-4)), held = d => hold(t, d - i * b);
+      // before the headline hit only the held pads above: no keys, hats or toms keeping a beat under the opener's hits,
+      // which follow the picture (DESIGN-LAW 196, continued: "the openers are confusing to the music")
+      if (!post(t)) continue;
       switch (kit) {
         case "uplift":
           if (post(t)) {

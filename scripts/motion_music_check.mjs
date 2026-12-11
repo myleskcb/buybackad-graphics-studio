@@ -33,8 +33,9 @@
       174): 1000 shuffles and 300 full ads play no opening sound, no cartoon hit, no bell,
       mallet, whistle or cork number sound (the popper only under confetti), no famous tune, no
       mallet lead, not the circus march or the whistle groove, no big-band jazz and no retired
-      sound; an original hook only in its bed's mode; the trailer's bed in at least 180, twelve
-      genres or more, lo-fi in under 40, an original hook over at least 150; the shine adds
+      sound; an original hook only in its bed's mode; since 2026-12-10 a real modern recording under
+      700 or more (15 pieces or more), the music made here the rest (the trailer's bed in 30 or
+      more, eight genres or more, lo-fi under 40, an original hook over 20 or more); the shine adds
       nothing; the trailer's bed, the braam, the trailer number sounds, every chime on the
       number and on the end card, a hook over six popular genres and four recordings with
       chimes over them render levelled, the number's sound at least 3 dB under the headline's
@@ -309,11 +310,11 @@ const GAME = {
       for (const x of retired(st)) out.push(`${s}: retired ${x}`);
       return out;
     };
-    const hits = [], kits = {};
+    const hits = [], kits = {}, tracks = {};
     let hooks = 0;
     for (let s = 1; s <= 1000; s++) {
       const st = look(s); hits.push(...game(st, s));
-      if (st.track === 'none') kits[st.sound_kit] = (kits[st.sound_kit] || 0) + 1;
+      if (st.track === 'none') kits[st.sound_kit] = (kits[st.sound_kit] || 0) + 1; else tracks[st.track] = (tracks[st.track] || 0) + 1;
       if (C.HOOK_MODE[st.melody] && st.track === 'none') hooks++;
     }
     for (let s = 1; s <= 300; s++) hits.push(...game(F.fullStyle(E.randomize({ ...C.DEFAULT_STYLE, number: '(323) 555-0199' }, s, new Set(), [], true), s, [], {}, []), `full ${s}`));
@@ -346,16 +347,20 @@ const GAME = {
     const KNOWN = { morning_mood: [4, false], new_world: [4, true], vivaldi_winter: [5, true], mozart40: [7, true], moonlight: [1, true], william_tell: [4, false] };
     const keyed = [];
     for (const [id, [pc, minor]] of Object.entries(KNOWN)) { const buf = await (await import('./music.js')).sampleBuffer('tracks/' + id), h = buf && A.recordingKey(buf); keyed.push({ id, ok: !!h && h.pc === pc && h.minor === minor, h }); }
-    return { hits, kits, hooks, made, keyed, shine: on.buf && off.buf ? same(on.buf, off.buf) : null };
+    return { hits, kits, tracks, hooks, made, keyed, shine: on.buf && off.buf ? same(on.buf, off.buf) : null };
   }, GAME);
   console.log('7. a trailer, not a game');
   const made = Object.values(res.kits).reduce((a, n) => a + n, 0), trailer = res.kits.trailer || 0;
-  console.log(`  1000 shuffles and 300 full ads: ${res.hits.length} game-like or retired sounds; of the 1000, ${trailer} play the trailer's bed, ${Object.keys(res.kits).length} genres in all, an original hook over ${res.hooks}, lo-fi ${res.kits.lofi || 0}; the shine adds ${res.shine == null ? '?' : res.shine.toExponential(1)}`);
+  const recs = Object.values(res.tracks).reduce((a, n) => a + n, 0);
+  console.log(`  1000 shuffles and 300 full ads: ${res.hits.length} game-like or retired sounds; of the 1000, ${recs} play a real recording (${Object.keys(res.tracks).length} pieces), ${made} the music made here (${Object.keys(res.kits).length} genres, the trailer's bed ${trailer}), an original hook over ${res.hooks}, lo-fi ${res.kits.lofi || 0}; the shine adds ${res.shine == null ? '?' : res.shine.toExponential(1)}`);
   expect(!res.hits.length, `shuffles play game-like or retired sounds: ${res.hits.slice(0, 6).join('; ')}`);
-  expect(trailer >= 180, `only ${trailer} of 1000 shuffles play the trailer's bed`);
-  expect(Object.keys(res.kits).length >= 12, `only ${Object.keys(res.kits).length} genres in 1000 shuffles`);
+  // since 2026-12-10 (owner: "anything more modern and like real music..?"; DESIGN-LAW 196, continued) three looks in
+  // four that would play the music made here play a modern produced piece: the music made here is the rest, varied
+  expect(recs >= 700, `a real recording under only ${recs} of 1000 shuffles`);
+  expect(Object.keys(res.tracks).length >= 15, `only ${Object.keys(res.tracks).length} recordings in 1000 shuffles`);
+  expect(trailer >= 30 && Object.keys(res.kits).length >= 8, `the music made here: the trailer's bed ${trailer}, ${Object.keys(res.kits).length} genres in 1000 shuffles`);
   expect((res.kits.lofi || 0) < 40, `lo-fi in ${res.kits.lofi} of 1000 shuffles`);
-  expect(res.hooks >= 150, `an original hook over only ${res.hooks} of 1000 shuffles`);
+  expect(res.hooks >= 20, `an original hook over only ${res.hooks} of 1000 shuffles`);
   for (const r of res.made) {
     console.log('  ' + judge(r.name, r.m) + (r.hit != null ? `; headline ${r.hit.toFixed(1)} dB, number ${r.num.toFixed(1)} dB` : ''));
     if (r.hit != null) expect(r.num < r.hit - 3, `${r.name}: the number's sound (${r.num}) is not 3 dB under the headline's hit (${r.hit})`);
@@ -453,7 +458,7 @@ const GAME = {
   console.log('9. the music lands with the ad');
   console.log(`  2000 shuffles: on the home chord at the hit in ${res.home} of ${res.made} with music made here; ${res.late.length ? res.late.length + ' cues off the grid' : 'every number on an eighth and every end card (' + res.ends + ') on a beat'}`);
   for (const k of res.buttons) console.log(k.error ? `  look ${k.s}: ${k.error}` : `  look ${k.s} (${k.kit}): the button ${k.over.toFixed(1)} dB over the bed before it and ${k.underHit.toFixed(1)} dB under the headline's hit, ${k.lufs.toFixed(2)} LUFS, peak ${k.peak.toFixed(2)} dBFS`);
-  expect(res.made > 1500 && res.home === res.made, `the hit is off the home chord: ${res.off.join('; ')}`);
+  expect(res.made > 300 && res.home === res.made, `the hit is off the home chord (${res.home} of ${res.made}): ${res.off.join('; ')}`);
   expect(!res.late.length, `cues off the beat: ${res.late.slice(0, 6).join('; ')}`);
   for (const k of res.buttons) {
     expect(!k.error, `look ${k.s}: ${k.error}`);
