@@ -14,7 +14,7 @@
 // reuses the engine's painter, placement and collision passes and changes only what the maker
 // keeps small or leaves out.
 import { Ad, inkSprite, splitLines, trim, canvas, lum, prog, outBack, rng, clamp, contrastOf, fontCss, applyCase, labelFont, burstFontFor,
-  headlineLines, numberSprite, perksSprite, pointsOf, randomize, harmonise, formatNumber, oklchOf } from "./engine.js";
+  headlineLines, numberSprite, perksSprite, pointsOf, randomize, harmonise, formatNumber, oklchOf, REEL_INS, reelKit, trimBox, copyOf } from "./engine.js";
 import { FONTS, FINE_FACES, PALETTES, DEFAULT_STYLE, TYPE_VOICES, DEFAULT_PHONES, VIBES } from "./catalog.js";
 import { MOVEMENT_PLATED } from "./movement-lettering.js";
 import { drawChevrons, fillGradient, fillTexture, okHex } from "./decor.js";
@@ -979,7 +979,7 @@ function footRow(text, px, color, family, weight, pinFill) {
  *  4px of its lower edge while 22px stood clear above (review, 2026-11-12; DESIGN-LAW 58: copy is
  *  never touched by a plate's edge). Returns the sprite, the margin its shadow takes round the
  *  pill, and the pill's own size. */
-function numberPill(text, size, font, p, style = "pill", grad = false, bare = p.ink) {
+function numberPill(text, size, font, p, style = "pill", grad = false, bare = p.ink, reel = false) {
   /* the number's treatment (spec/full-styles.json, 2026-11-18: "all of the CTA still look a little too
      common and similar"): a pill, a box, a ticket with its notches, a swing tag with its hole, or no
      plate at all and a bar of the accent under the figures, in the lines' own ink (bare) with their
@@ -993,7 +993,10 @@ function numberPill(text, size, font, p, style = "pill", grad = false, bare = p.
   const plate = style !== "underline", open = plate && (mode === "glass" || mode === "outline");
   const col = plate && !open ? (contrastOf(p.plate_ink, p.plate) >= 3.5 ? p.plate_ink : (lum(p.plate) > .5 ? "#111111" : "#ffffff")) : bare;
   const P = { ...p, ink: col, accent: col };
-  const ink = trim(inkSprite(text, [...text].map(() => col), font, size, 0, (plate && !open) || lum(col) < .5 ? "flat" : "shadow", P, 0).c);
+  const sp = inkSprite(text, [...text].map(() => col), font, size, 0, (plate && !open) || lum(col) < .5 ? "flat" : "shadow", P, 0), ink = trim(sp.c);
+  /* an entrance that turns the figures on the plate (engine.js REEL_INS, Ad._reels): the plate as it stands
+     before they are drawn on it, the figures, each one's column and the window they turn in */
+  const kit = (plateC, ix, iy, band, soft, top = null) => { const tb = trimBox(sp.c) || [0, 0]; return reelKit(plateC, { c: ink, pad: sp.pad - tb[0], xs: sp.xs, gap: sp.gap }, text, ix, iy, band, soft, top); };
   const padX = size * .5, padY = Math.max(size * .17, ink.height * .19), h = Math.ceil(ink.height + padY * 2);
   const extra = style === "tag" ? h * .55 : style === "ticket" ? h * .3 : 0, w = Math.ceil(ink.width + padX * 2 + extra);
   const sk = Math.max(.2, size / 96), m = Math.ceil(16 * sk);
@@ -1002,7 +1005,13 @@ function numberPill(text, size, font, p, style = "pill", grad = false, bare = p.
     const bar = Math.max(4, size * .09); let acc = p.accent; if (Math.abs(lum(acc) - lum(p.ground)) < .15) acc = col;
     x.drawImage(ink, m + (w - ink.width) / 2, m + (h - ink.height) / 2 - bar * .35);
     x.beginPath(); x.roundRect(m + (w - ink.width) / 2, m + h - bar * 1.15, ink.width, bar, bar / 2); x.fillStyle = acc; x.fill();
-    return { c, pad: m, w, h, inkH: ink.height, plate: false, bar: acc };   // the bar is the number's own mark: the pre-flight sets it aside
+    let reels = null;
+    if (reel) {   // the bar stands, drawn over the figures as on the sprite; they turn behind it, fading past the window (no plate edges it)
+      const b = canvas(c.width, c.height), bx = b.getContext("2d");
+      bx.beginPath(); bx.roundRect(m + (w - ink.width) / 2, m + h - bar * 1.15, ink.width, bar, bar / 2); bx.fillStyle = acc; bx.fill();
+      reels = kit(null, m + (w - ink.width) / 2, m + (h - ink.height) / 2 - bar * .35, [m, m + h - bar * 1.3], h * .22, b);
+    }
+    return { c, pad: m, w, h, inkH: ink.height, plate: false, bar: acc, reels };   // the bar is the number's own mark: the pre-flight sets it aside
   }
   const fill = mode === "gradient" ? fillGradient(x, 0, m, 0, m + h, p.plate, col, 3.5) : p.plate;
   x.save(); x.shadowColor = open ? "rgba(0,0,0,.18)" : "rgba(0,0,0,.32)"; x.shadowBlur = (open ? 7 : 11) * sk; x.shadowOffsetY = (open ? 2 : 4) * sk;
@@ -1023,8 +1032,9 @@ function numberPill(text, size, font, p, style = "pill", grad = false, bare = p.
   }
   if (style === "tag") { x.save(); x.globalCompositeOperation = "destination-out"; x.beginPath(); x.arc(m + h * .3, m + h / 2, h * .085, 0, 7); x.fill(); x.restore(); }
   const shift = style === "tag" ? h * .275 : style === "ticket" ? h * .15 : 0;
+  const reels = reel ? kit(copyOf(c), m + (w - ink.width) / 2 + shift, m + (h - ink.height) / 2, [m, m + h], 0) : null;
   x.drawImage(ink, m + (w - ink.width) / 2 + shift, m + (h - ink.height) / 2);
-  return { c, pad: m, w, h, inkH: ink.height, plate: true };
+  return { c, pad: m, w, h, inkH: ink.height, plate: true, reels };
 }
 
 /** A plate's body on the path just drawn, inside the caller's save() (its shadow set), which this
@@ -1557,7 +1567,7 @@ export class FullAd extends Ad {
     // the number: its pill a fixed share of the column, the chevrons either side of it
     const numText = formatNumber(st.number, st.number_format) || "YOUR NUMBER";
     let numFont = st.number_font === "same" ? st.font : st.number_font; if (FINE_FACES.has(numFont) || !FONTS[numFont]) numFont = pair ? pair.label : "oswald";
-    const numFor = z => { const n = numberPill(numText, z, numFont, p, st.number_style, st.plate_fill || !!st.plate_grad, gInk); return { ...n, text: numText, label: null }; };
+    const numFor = z => { const n = numberPill(numText, z, numFont, p, st.number_style, st.plate_fill || !!st.plate_grad, gInk, REEL_INS.has(st.number_in)); return { ...n, text: numText, label: null }; };
     let nz = U * .09, num = numFor(nz);
     nz *= Math.min(colW * FULL.pill / num.w, U * FULL.number / nz); num = numFor(nz);
     for (let k = 0; k < 4 && num.w > colW * FULL.pill * 1.01; k++) { nz *= colW * FULL.pill / num.w; num = numFor(nz); }

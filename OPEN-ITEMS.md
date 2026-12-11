@@ -5822,7 +5822,7 @@ Open:
    sign or Shoreline Village exists (§CU 1).
 2. **Pale goods on a pale sky** (the white PS5, the pink Galaxy, silver iPads): 29% of town-photograph ads and 22.5%
    of metro ones get the pre-flight's product note. Not a town matter; a soft shade behind the product on every
-   photograph is the change to try, shown to the owner first.
+   photograph is the change to try, shown to the owner first. Done, and kept: §DB (5% and 2.5%).
 3. **The gaming desk** now stands behind 5 of the 48 (consoles, headphones, earbuds), each line at its own rate (one
    in eleven at most): the town photographs no longer crowd the line's own out. Photographs of the lines' own world
    would spread it (§CN 1).
@@ -5855,10 +5855,75 @@ Still open, the owner's call:
    retire that part of the check for the full ad.
 (D, the cues retuned to the chord under them, is not needed with A and B.)
 
-## DA. 2026-12-09 — a soft pool behind a product on a photograph; the product check reads what a viewer sees (DESIGN-LAW 197)
+## CX. 2026-12-09: the number's entrance in a video (DESIGN-LAW 195)
 
-The owner, of §CY 2 (pale goods on a pale sky): "Yes, try it". On `claude/product-shade-808147`, local, from
-`claude/grounds-audit-tidy-808147` (pull request 38) with `main` merged at 12530abd.
+(Landed on `main` 2026-12-09, with §DA.) The owner, from iPhones
+LA's session, over a paused video ad: "higher FPS?", "frames look pixelated", "if you cut between looks like this".
+
+Done:
+- The `slot`, `roll` and `type` number entrances turn or type the figures on a plate that stands whole
+  (motion/engine.js `reelKit`, `Ad._reels`; motion/fullad.js `numberPill`). `scripts/number_reel_check.mjs`.
+- The export's frame rate and bitrate are unchanged: 30 a second at 1080, H.264, about 4 Mbit/s as measured.
+- The landing stills: all 665 drawn again on this engine, every picture file the same, the stamps moved
+  (assets/recipe-stills/index.json). The 366 partner renders the same way (assets/rebuilt-ads/index.json).
+
+Open:
+1. **Landed on `main` 2026-12-09**, merged with main's music work (DESIGN-LAW 196), on the owner's word from
+   iPhones LA's session. The checks run on the merged tree are listed in §DA.
+2. **A video already saved keeps its frames.** The fix reaches a video exported after it is live. iPhones LA's
+   auto-post takes videos from the studio's library, so a saved video whose number spins or rolls in strips has
+   to be exported again and saved over the old one, by the owner, signed in. Which saved videos have such a
+   number is not readable from here.
+3. **Other parts that cut the picture on purpose** were read and left as they are: the hook's `slice` transition
+   (four bands across the whole frame) and the `glitch` overlay. The owner has not seen them paused; show a sheet
+   before changing either.
+4. **The headline's per-letter entrances** (`scramble`, `typewriter`, `drop_letters`, `spin_letters`) draw each
+   letter at one moment of the frame. They are whole letters, never pieces, so they were not touched; drawing them
+   across the shutter as the number's figures are is the same work if a paused frame of one reads badly.
+5. `admin-ads/batches/*/engine.js` are batches kept as they were drawn; they still hold the old entrances.
+
+## DA. 2026-12-09: every video drawn as a camera records it, and audited (DESIGN-LAW 197)
+
+(Written as CY on `claude/nifty-pasteur-9wijno`; landed on `main` 2026-12-09 as DA, CY being the town landmarks audit's.) The owner, from
+iPhones LA's session: "clean up test and audit all future videos so we can make it cleaner smoother animation",
+"and less jittery frames".
+
+Done:
+- The export draws every frame through a half-frame shutter, adaptive where a frame moves fast
+  (motion/shutter.js, used by motion/export.js).
+- The bounce, the elastic, the impact shake and the neon sign's flicker are timed for 30 frames a second
+  (motion/engine.js, motion/decor.js).
+- The motion audit (motion/motion-audit.js) runs on every export's frames and comes back as `motion`; the motion
+  page names a jittery look under the saved video's name. `scripts/motion_smooth_check.mjs`: 27 looks and two
+  controls.
+- The landing stills and the partner renders drawn again: the same files, the stamps moved.
+
+Open:
+1. **Landed on `main` 2026-12-09** with §CX, merged with main's music work. On the merged tree:
+   `motion_smooth_check` 27 of 27 (a finding now has to be frames one after another: main's music moved a slam
+   and a typed number onto beats where two short moments added up), `number_reel_check` 102 of 102, the stills'
+   `--check`. The landing stills and partner renders drawn again: four changed, from main's music timing (the
+   moment their still is taken moved): three exactly as main alone draws them, one (r-trustSeal-su02-20) a car
+   still settling at that moment, a few pixels apart. `full_ad_check` fails one step, "ordinary words fit: the
+   page has nothing to say", with a different note each run, and fails it the same way on main alone.
+2. **An export takes longer**: a 6 s ad at 1080 went from 6.8 s to 31 to 42 s in a headless Chrome with no
+   graphics card (most of it the frames where the headline slides in and the end card flies). On the owner's
+   Mac it is to be timed once live. If it is too slow, `SHUTTER.most` (48) and `SHUTTER.step` (30) are the two
+   numbers to move, and `motion_smooth_check` says what that costs in smoothness.
+3. **The social page's export** (social/media.js) and the feed harness (tools/feed-stills/harness.js) call the
+   same `exportMp4`, so they get the shutter and the audit; neither shows the audit's words yet.
+4. **The real-time recorder** (a browser without an H.264 encoder) still draws one moment a frame.
+5. **Where the audit is closest to its limits**: the fastest moves measure choppy 13 to 21 on a frame or two
+   (the limit is 16 on three frames), `headline drop_letters` 15.8 on three. Raising `SHUTTER.most` is the fix
+   if a paused frame of one shows steps.
+6. **The film grain on a flat ground** comes out as faint blotches in the encoded file (SSIM .95 at 4 Mbit/s,
+   text clean). A higher bitrate would keep it, at the cost of file size (OfferUp takes 20 MB); not changed.
+
+## DB. 2026-12-09 — a soft pool behind a product on a photograph; the product check reads what a viewer sees (DESIGN-LAW 198)
+
+The owner, of §CY 2 (pale goods on a pale sky): "Yes, try it"; shown the before and after (2026-12-10): "Keep the
+shade". Built on `claude/product-shade-808147` and carried into pull request 38 (`claude/grounds-audit-tidy-808147`),
+`main` merged at 78ab7a26 (its smoother video took rule 197 and §DA, so this is 198 and §DB).
 
 Done:
 - `motion/fullad.js`: the pre-flight's product note reads the product's own pixels against the visible ring round it
@@ -5870,6 +5935,6 @@ Done:
   --gate` 0, `place_photos_check` 61, `full_colour_check` all clear.
 
 Open:
-1. **The owner's eye.** The pool is visible: a soft dark oval behind three MacBooks, a lighter one behind a purple
-   phone. Keep it, soften it (SHADE_MAX lower), or take only the check's fix.
+1. **Kept** (2026-12-10). The pool is visible, a soft dark oval behind three MacBooks, a lighter one behind a purple
+   phone; if it ever reads too heavy, SHADE_MAX is the one number to lower.
 2. **A watch row** (four watches in a line) can still read 1.00:1: its ring is mostly the other watches. Not chased.

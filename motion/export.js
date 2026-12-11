@@ -1,7 +1,9 @@
 // Phone Ad Maker export: an MP4 made frame by frame with WebCodecs (no server,
 // no upload), or a real-time recording where WebCodecs is missing.
 
-import { canvas, EXPORT_QUALITY } from "./engine.js";
+import { canvas } from "./engine.js";
+import { drawShuttered } from "./shutter.js";
+import { MotionMeter, regionsOf } from "./motion-audit.js";
 import { renderSoundtrack } from "./audio.js";
 
 // Yield to the page without a timer: a background tab throttles setTimeout to
@@ -36,7 +38,10 @@ async function pickAudioCodec() {
 }
 
 /** Render the whole ad to an MP4 Blob. onProgress(0..1, label). Pass audioBuf
- *  (the rendered soundtrack) to reuse one, or null for a silent video. */
+ *  (the rendered soundtrack) to reuse one, or null for a silent video. Every frame
+ *  is drawn through the shutter (motion/shutter.js) and measured for jitter as it
+ *  is encoded: the result's `motion` is motion-audit.js's report (null if the
+ *  meter could not run), DESIGN-LAW 197. */
 export async function exportMp4(ad, onProgress = () => {}, { fps = 30, audioBuf, software = false } = {}) {
   const W = ad.W, H = ad.H, M = window.Mp4Muxer;
   const vcfg = await pickVideoCodec(W, H, fps, software);
@@ -49,7 +54,7 @@ export async function exportMp4(ad, onProgress = () => {}, { fps = 30, audioBuf,
     audio: acodec ? { codec: acodec.muxCodec, numberOfChannels: 2, sampleRate: 44100 } : undefined,
     fastStart: "in-memory",
   });
-  let failed = null, venc = null, aenc = null;
+  let failed = null, venc = null, aenc = null, meter = null;
   // an encoder left open after a failure can hold the hardware encoder the
   // next attempt needs, so every way out of here closes both
   const shut = () => { for (const e of [venc, aenc]) try { e && e.state !== "closed" && e.close(); } catch (x) { /* closed */ } };
@@ -62,8 +67,11 @@ export async function exportMp4(ad, onProgress = () => {}, { fps = 30, audioBuf,
       aenc.configure(acodec.cfg);
     }
 
-    const c = canvas(W, H), ctx = c.getContext("2d");
+    const c = canvas(W, H), ctx = c.getContext("2d"), scratch = canvas(W, H);
     const frames = Math.round(ad.st.duration * fps), dt = 1 / fps;
+    // every video is measured as it is made (DESIGN-LAW 197): the jitter half of the motion audit, on
+    // the frames it encodes (cheap: each frame read at 288 px). A meter that fails never stops the video.
+    try { meter = new MotionMeter(W, H, { fps }); } catch (e) { meter = null; }
     ad.still = null;
     const draw = frameGuard(frames);
     // a moving ground (rule 175): a player of the ad's own, moved to each frame's exact moment before it is drawn
@@ -71,7 +79,8 @@ export async function exportMp4(ad, onProgress = () => {}, { fps = 30, audioBuf,
     for (let i = 0; i < frames; i++) {
       if (failed) throw failed;
       if (ad.prepareFrame) await ad.prepareFrame(i * dt);
-      draw(() => ad.frame(ctx, i * dt, EXPORT_QUALITY, dt));
+      draw(() => drawShuttered(ad, ctx, scratch, i * dt, dt));
+      if (meter) try { meter.frame(c, i * dt); } catch (e) { meter = null; }
       const vf = new VideoFrame(c, { timestamp: Math.round(i * 1e6 / fps), duration: Math.round(1e6 / fps) });
       venc.encode(vf, { keyFrame: i % (fps * 2) === 0 });
       vf.close();
@@ -94,7 +103,9 @@ export async function exportMp4(ad, onProgress = () => {}, { fps = 30, audioBuf,
     muxer.finalize();
   } finally { shut(); if (ad.endExport) ad.endExport(); }
   onProgress(1, "Done");
-  return { blob: new Blob([muxer.target.buffer], { type: "video/mp4" }), ext: "mp4", audio: !!acodec, soundLost: !!audioBuf && !acodec };
+  let motion = null;
+  if (meter) try { motion = meter.report(regionsOf(ad)); if (!motion.ok) console.warn("Motion audit:", motion.says.join("; ")); } catch (e) { motion = null; }
+  return { blob: new Blob([muxer.target.buffer], { type: "video/mp4" }), ext: "mp4", audio: !!acodec, soundLost: !!audioBuf && !acodec, motion };
 }
 
 function codeError(code, message) { const e = new Error(message); e.code = code; return e; }
