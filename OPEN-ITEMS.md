@@ -5357,13 +5357,47 @@ Open:
 ## CP. 2026-12-05 — screens, Apple's wallpapers and the newest goods (DESIGN-LAW 192)
 
 Rule 192 and §CP stand after the merge of main at cb4a15aee (2026-12-09): main's are 189, 190, 193, 194 and §CM,
-§CN, §CQ, §CS to §CW; and again after the merge of main at 78ab7a26 (2026-12-10): main's 195 to 197 and §CX, §CZ,
-§DA.
+§CN, §CQ, §CS to §CW; again after the merge of main at 78ab7a26 (2026-12-10): main's 195 to 197 and §CX, §CZ,
+§DA; after the merge of main at 3f9e8ec8d (2026-12-11): main's 196 continued, 199 and §DC; and after the merge
+of main at 3b411f93c (2026-12-11, the last before this branch lands): main's 196 continued (the opener's chord,
+real music).
 
-- **The landing's stills and iPhones LA's library ads are drawn on the merged engine** (2026-12-10, main merged
-  at 78ab7a26). Drawn in a cloud session (Linux, Chromium through Playwright), where main's were, so lettering
-  sets as it did for them (on the Mac every still had come out different, 4 to 30% of its pixels). All 665 stills
-  and all 366 library ads were drawn again, one page at a time:
+- **The landing's stills and iPhones LA's library ads are drawn on the merged engine** (2026-12-11, main merged
+  at 3b411f93c). Each of the last two merges moved the engine's stamp (main's music commits ab958d08b and
+  6353cf413, then 0ea60d62c and 8741517f7), so all 665 stills and 366 library ads were drawn again after each, in
+  a cloud session as before, one page at a time:
+  - **This round, 1 still and its library ad changed**: `r-slabPoster-nn04-20`, back to the very bytes it had
+    before main's merge 78ab7a26. A second drawing gives the same bytes, and the commit before this merge draws
+    it as committed: the merge is the cause. Its library ad is re-dated (`updated` 2026-12-11).
+  - **`r-trustSeal-su02-20` draws by the order it is drawn in, not by the engine**: after the 600-odd recipes of
+    a full run it came out as main had it before 78ab7a26; drawn alone, six times over, a third set of bytes;
+    on the commit before this merge, alone, not as committed either. The three differ by at most 0.04% of a
+    still's pixels, over the whole picture (a photograph decoded or placed a hair apart), nothing the eye sees;
+    its library ad does the same. Its still and its library ad are kept as committed, with their dates, so the
+    partner's feed is not handed noise; the index takes the new stamp.
+  - **For `main`, rule 196 ("A picture never moves with the music") does not hold for three stills**: of the
+    four main's merge 78ab7a26 moved "from the music's timing", `r-bubblePop-gl02-20`, `r-ticketStub-cd06-15`
+    and `r-slabPoster-nn04-20` are now back to their bytes from before it, moved by music commits each way
+    (the sticker or the picture a fraction of a pixel over); the fourth, `r-trustSeal-su02-20`, follows the
+    drawing order instead. Rule 196's proof drew every eleventh recipe. To find: what in those three stills'
+    moment follows the music; then draw every recipe in the proof, twice over, and once alone.
+  - **The round before (main at 3f9e8ec8d), 2 stills and their 2 library ads changed**: `r-bubblePop-gl02-20`
+    and `r-ticketStub-cd06-15`, by 0.03 to 0.04% of a still's pixels (the sticker a hair's breadth over; nothing
+    the eye sees), each back to the very bytes main had before its merge 78ab7a26. Drawn on the commit before
+    that merge they come out as committed, and a second drawing gives the same bytes: the merge is the cause.
+    Their library ads are re-dated (`updated` 2026-12-11).
+  - Over both rounds every other still and library ad came out the same file; only the stamps moved, so iPhones
+    LA's feed hands out three re-dated ads in all.
+  - `build_recipe_stills.mjs --check`, `library_api_check.mjs`, `build_recipes.mjs --check` (recipes.json
+    unchanged by either merge), `build_full_subjects.mjs --check`, `mac_wallpapers_check`, `full_ad_studio_check`
+    and `ground_census.mjs --gate` pass after each round. Main's `a11y_audit.mjs --gate` (rule 199), after each:
+    every customer page and opened state clear, light and dark, the studio with this branch's controls included;
+    it fails only on `library.html` and `pick.html`, the two tool pages §DC 2 leaves as they are, with the same
+    counts on `main`.
+- **Drawn on the merged engine the first time** (2026-12-10, main merged at 78ab7a26). Drawn in a cloud session
+  (Linux, Chromium through Playwright), where main's were, so lettering sets as it did for them (on the Mac every
+  still had come out different, 4 to 30% of its pixels). All 665 stills and all 366 library ads were drawn
+  again, one page at a time:
   - **10 stills changed**, each a different product picture on the same words, colours and layout: the five
     Switch offer cards (`r-of_switch_band_mint`, `_center_slate`, `_float_oxblood`, `_info_forest`,
     `_split_teal`: the Switch 2 photographs join their turn) and five of the fourteen foldable and camera offer
@@ -5867,14 +5901,22 @@ the R&B 808's octave. No picture moves with them (61 of the landing's recipes dr
 the landing's stills and iPhones LA's library renders were already stale by the engine's stamp on main (cad6eb9ea),
 and are drawn where main's are (the cloud, §CV), not on a Mac.
 
+Done since (DESIGN-LAW 196, continued): the classical recordings out of the shuffle for the modern credited ones (the
+owner: "modern"), and the overlaps the owner heard ("audit overlapping gets weird"): one chord on the end card, and
+over a recording pitched cues only in a key it is heard in (live 2026-12-10, 5c0bbad0a). Then "it's still really bad
+keep working and modernize music 80s or more recent": modern grooves and leads only in a shuffle, trap hip-hop (live
+6353cf413). Then "the openers are confusing to the music": before the headline hit the bed holds a chord, no pulse.
+Then "why is it all lo fi", "anything more modern and like real music..?": a real modern recording under 81% of looks
+(was 23%), no warm, tape or vinyl tone in a shuffle. Each of those ads credits Kevin MacLeod (CC BY) in its video and
+listing; music that needs no credit (bought or commissioned beats: motion/sounds/tracks/README.md) would lift that.
+
 Still open, the owner's call:
-1. **F. Lo-fi at 76 to 90 bpm and house at 116 to 126** (lo-fi plays over 100 bpm in 26 of 35 looks, house under
-   112 in 61 of 183): a `KIT_BPM` entry each; renders on the listening page.
-2. **The classical recordings in the shuffle** (Morning Mood, Mozart's 40th, the New World, Winter: 13.5% of
-   shuffles): Morning Mood is the cartoons' sunrise cue and the 40th's opening was a ringtone. Keep or zero.
-3. **An audience picked by hand in the maker does not set the music** of the full ad (`fullStyle` redraws
-   `sound_kit` and `bpm` from the seed); `motion_sound_check.mjs` part 1 fails on it (18 of 18). Hold them, or
-   retire that part of the check for the full ad.
+1. ~~F. Lo-fi at 76 to 90 bpm and house at 116 to 126~~ (moot in a shuffle: lo-fi and house give way to the newer
+   grooves, each at its own KIT_BPM; still offered by hand at any tempo).
+2. ~~The classical recordings in the shuffle~~ (done above: modern).
+3. **`motion_sound_check.mjs` part 1** no longer fails on an audience's music (main's §CV accepts the stand-ins), but
+   1 or 2 audiences a run get a headline that is neither their own nor their look's, on main as on this branch (replayed
+   with Math.random seeded alike, three seeds): the maker's words, not its sound.
 (D, the cues retuned to the chord under them, is not needed with A and B.)
 
 ## CX. 2026-12-09: the number's entrance in a video (DESIGN-LAW 195)
@@ -5941,9 +5983,30 @@ Open:
 6. **The film grain on a flat ground** comes out as faint blotches in the encoded file (SSIM .95 at 4 Mbit/s,
    text clean). A higher bitrate would keep it, at the cost of file size (OfferUp takes 20 MB); not changed.
 
-## DD. 2026-12-10 — the iPhones drawn from Apple's own 3D models (DESIGN-LAW 200)
+## DC. 2026-12-09 — the site's accessibility: WCAG 2.2 AA on every page, light and dark (DESIGN-LAW 199)
 
-The owner: "do we have 3d renders of all?", "Apple's own 3D models", "start with theirs then remake in ours",
+The owner: "test and audit for max accessibility".
+
+Done (`claude/backgrounds-audit-246ac2`): `scripts/a11y_audit.mjs`; 37 pages and opened states (the sitemap's 26, the
+tool pages, the studio, the editor, sign in, sign up) clear in light and in dark: names, labels, images, structure,
+contrast, the 12 px floor, 24 px targets, reflow at 320, visible focus, no trap, dialogs, ARIA, reduced motion. The
+colour tokens, the sizes, the landmarks, the sign-in dialog, the editor's fields. `full_ad_studio_check`,
+`full_ad_check` (page) and `tests-iphonesla-link` (69) pass; the studio, editor, sign-in dialog and the main pages
+read by eye before and after (the editor's top bar wraps "Centre all" and "Save template" as it did before).
+
+Open:
+1. **Go-live.** On this branch, not on webuy.ad (one deploy).
+2. **Two tool pages nothing links to**, `pick.html` (Pick good / bad: 185 pictures with no alt, text under 12 px) and
+   `library.html` (Asset Library: 708 pieces of text under 12 px). Left as they are; fix or retire them.
+3. **A person's pass with a screen reader** (VoiceOver on the Mac and the iPhone): the audit reads the tree a screen
+   reader is given, not how it sounds.
+4. **AAA, if wanted:** 1,517 of the 2,525 controls are under 44 x 44 px (2.5.5); AA's 24 px holds everywhere.
+5. `app.js`'s `CSS_FALLBACK` (a copy of an older stylesheet, used only when `styles.css` fails to load) still carries
+   the old colours and sizes.
+
+## DF. 2026-12-10 — the iPhones drawn from Apple's own 3D models (DESIGN-LAW 202)
+
+(Written as DD on this branch; DD and DE on `main` are the music after the rebuild and the best sellers' 3D turns.) The owner: "do we have 3d renders of all?", "Apple's own 3D models", "start with theirs then remake in ours",
 "manage the storage well as we edit them", "when it's a finished product then deploy", "Yes, swap them".
 
 Done (branch `claude/asset-access-scope-2b2fa5`, not committed when written):

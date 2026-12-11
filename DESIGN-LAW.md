@@ -8356,6 +8356,74 @@ before the end card at the latest. Drawn through Easy Mode's own path at 1080, 6
 eleventh) came out byte for byte as main's engine draws them (the first cut moved three: a breathing phone and a
 fanned-cash accent caught at another moment, and one photo pulled 0.02 s earlier).
 
+## 196, continued (2026-12-09): one chord on the end card; cues over a recording only in a key it is heard in; modern recordings in place of the classics
+
+The owner, the music changes live, asked whether Morning Mood and Mozart's 40th should stay in the shuffle: "modern";
+then: "audit overlapping gets weird".
+
+- **One chord on the end card** (`audio.js` `compose`, the button). An overlap audit (120 ads, 60 shuffled and 60
+  full ads as the video maker makes them; every cue the mix fires logged against its loudness every 50 ms) found the
+  end card the place where the most sounds landed at once: up to seven (the button's low hit, bass, chord and crash,
+  a reverse cymbal on top of the end card's own rising whoosh, the end chime's chord in another voicing and its own
+  low hit 50 ms after the button's, a flam in the low end), within 1 dB of the headline's hit or over it in 32 of 118.
+  Now, with an end chime, the button is the stop, its low hit and the bass's root, and the chime (on the beat, sharing
+  that low hit) is the chord; with none, the button plays its chord as before. The reverse cymbal is gone, and the
+  button's low hit is .45 (with an end chime, a crash still lands it), under the headline's .85 to .9 as a scene's
+  moment is. After: at most five at once, the end card a median 2.9 dB under the headline's hit, within 1.5 dB of it
+  only where the bed itself is as loud as the hit.
+- **Over a recording, pitched cues only in a key it is heard in** (`audio.js` `bedHarmony`, `recordingKey(buf, secs)`).
+  The braam and the chimes over a recording were tuned to its key read over its first 20 s; three tracks read no key
+  (theirs went to the seed's), and on several the seconds an ad plays (from the track's start, on the headline hit)
+  read another key than the 20 s (Werq D major over 20 s, A over its opening). The key is now read over the stretch
+  the ad plays; where it does not read clearly (r under .6), nothing pitched plays (the braam gives way to the low
+  hit, a chime and the whoosh's bell to the whoosh into a low hit, the confetti's bells to the popper alone, the end
+  chime to none). Over a recording a chime leaves out its third (an octave in its place), so a misread mode cannot
+  clash. Ads over a recording with a pitched cue: 12 of 28 before, 9 after, each in its heard key.
+- **Modern recordings in place of the classics** (`catalog.js` `STAND_INS.track`): a look that drew Morning Mood,
+  Mozart's 40th, the New World finale or Vivaldi's Winter (or the warhorses kept by hand) plays one of Kevin MacLeod's
+  modern credited pieces, each as likely; the video and the listing credit him (engine.js `musicCredit`). In 120 ads,
+  classical recordings 20 to 0, modern ones 8 to 28. Every classic is still offered by hand.
+
+- **Modern music only in a shuffle** (the owner, 2026-12-10, the overlap fix live: "it's still really bad keep
+  working and modernize music 80s or more recent"; `catalog.js` `MODERN`, drawn after every stand-in in `engine.js`
+  `standIns`, so none of their draws moves). The grooves of before the 80s (swing, bossa nova, Motown, gospel,
+  classical, cumbia, disco) and the six first scored beds (uplifting pop, house, minimal, cinematic, lo-fi: their
+  chords an FM electric piano over sine basses) give way to the newer grooves (radio pop, future bass, deep house,
+  nu-disco, UK garage, amapiano, Afrobeats, synthwave, the trailer's bed, R&B, reggaeton); a hook is played on a synth,
+  a supersaw, synth brass or a piano, never a harp, a vibraphone, a sax, a string section, a nylon guitar or an
+  upright. Hip-hop, which no newer groove covers, is trap now: an 808 under the kick, the clap and a snare on three,
+  hi-hats in sixteenths that roll in triplets into every second bar. Radio pop plays a piano, a supersaw or a synth
+  pluck over a synth bass; R&B its Rhodes and a pad; the moving scenes' minimal, cinematic and uplifting beds became
+  synthwave, future bass and radio pop. In 2300 looks (2000 shuffled, 300 full ads): a bed before the 80s or a first
+  scored bed 562 to 0, a hook on an old lead 181 of 488 to 0; the music: the trailer's bed 25%, modern recordings 23%,
+  radio pop 11%, deep house 11%, R&B 7%, trap 6%, future bass, nu-disco and synthwave 3 to 4% each, then reggaeton,
+  Afrobeats, UK garage and amapiano. Every one is still offered by hand.
+
+- **The opening is the opener's; the music holds a chord under it** (the owner, 2026-12-10, the modern music live:
+  "the openers are confusing to the music"; `music.js` `groove`, `audio.js` `score`). The music's beat is counted
+  from the headline hit, but nothing in the first second was timed to it: the opener's hits (the first frame's, a
+  word's, a flash's), the phones' landings and the whooshes follow the picture, while under them the bed already
+  pulsed (hi-hats, shakers, rhythmic chord stabs, the trailer bed's clock on every eighth note). Measured over 64 ads
+  with music made here, before the hit: 3.7 drum or tick hits and 4.9 notes an ad under 5.2 effects of the opener's,
+  109 of its 157 hits more than 40 ms off the music's eighth notes: two tempos at once. Now, before the hit, the bed
+  is a held chord on a pad swelling under the filter, with a soft root, struck again only where the chord changes:
+  no drums, no ticks, no rhythm (0 hits an ad). The groove comes in on the hit, as a trailer's or a commercial's
+  does. Nothing in the picture moves; every ad still opens on a hit.
+
+- **Real music under most ads; no lo-fi** (the owner, 2026-12-10: "why is this the only instrument ??", "and why is it
+  all lo fi", "anything more modern and like real music..?"; `catalog.js` `MODERN.track`, `MODERN.tone`). The music
+  made here is one chord instrument over drums and a bass, and 983 of 2300 looks drew a mix tone that darkened it
+  (warm, tape) or put a record's crackle under it (vinyl), a real recording included. Now three looks in four that
+  would play the music made here play one of the 19 modern produced pieces (Kevin MacLeod, CC BY: the video and the
+  listing credit him; each its strongest stretch, cut on a strong beat): a real recording under 81% of looks, was 23%;
+  not in a holiday ad, a moving scene (its own bed) or where the music was picked by hand. The mix tone is the
+  studio's, bright or club (warm, tape and vinyl 983 to 0; offered by hand). The bed made here opens from 1800 Hz, not
+  900, before the hit.
+
+**Checked** by `scripts/motion_music_check.mjs` part 7 (no stand-in's sound, the classics now among them, in 1000
+shuffles and 300 full ads; since this, a real recording under 700 or more, from 15 pieces or more) and part 9 (the end card under the headline's hit as well as over the bed), with the
+other checks of rule 196. The overlap audit is `docs/music-audit-2026-12-09/tools/overlap_audit.mjs`.
+
 ## 195. A number's entrance turns its figures on a plate that stands whole; no frame of a video is a picture in pieces
 
 (Written on `claude/nifty-pasteur-9wijno`; landed on `main` 2026-12-09 as 195, which the music's rule had left for it.)
@@ -8458,7 +8526,44 @@ failed. Two faults, both in how frames were drawn, not in the encoder:
    PSNR 37 to 38 dB at 4 Mbit/s, text edges clean; what it loses is the film grain on a flat ground, smoothed
    into faint blotches. The bitrate is unchanged (a higher one puts a 15 s video near OfferUp's 20 MB).
 
-## 200. An iPhone is drawn from Apple's own model of it: every finish real, one studio light, its buttons where the model has them
+## 199. The site reads for everyone: WCAG 2.2 AA on every page, in light and in dark, held by a script
+
+Added 2026-12-09. The owner: "test and audit for max accessibility". The ads had legibility gates (rules 52, 113,
+138, 194); the pages around them had none. `scripts/a11y_audit.mjs` opens every page of the sitemap, the tool pages
+people reach (master library, Look Book, pick, approve, confirm, reset, included, 404) and what a click opens (the
+studio, the advanced editor, the sign-in and sign-up dialog), at 1280 and at 320, with reduced motion asked for, in
+light and in dark, and reads what a screen reader gets (Chromium's accessibility tree over CDP).
+
+What it found first: 725 contrast failures in light and 207 in dark, 1,804 pieces of text under 12 px, no `<main>` on
+the landing, footer headings that skipped a level, a sign-in dialog no screen reader knew was one and Escape did not
+close, five unlabelled fields in the editor, footer links too tight to tap, a privacy table that scrolled the page at
+320 and a video with no focus ring. No control lacked a name and no ARIA was broken.
+
+- **Colour.** No blue can carry white words and be a word on the dark ground at once (white needs it at or under
+  luminance 0.18, the dark ground needs it at or over 0.19). So, for the house's blue accent only
+  (`[data-skin=family][data-accent=blue]`; every other accent keeps its own): a solid blue under white words is
+  `--accent-fill` (dark `#076bff`, hover `#0062f3`, deep `#0059e0`; light `#0a5cd9`), blue words are `--accent-type`
+  (dark `#7db1ff`, light `#0a5cd9`), and `--accent` stays for rings, borders and washes. `pages.css`'s `--btn` is the
+  same fill. In light the muted grey is `#5a647a` (was `#616c83`), the link blue `#0a5cd9` (was `#0a5fe0`), the deal
+  green `#09734d` (was `#0b8659`): each the least step that clears 4.5:1 on every colour its page's ground passes
+  through, the top glow included. Nothing is dimmed with opacity under its own colour (the chips' counts were 2.6:1).
+- **Size.** No text under 12 px on the site (the house's floor): 105 declarations raised, none left in any stylesheet.
+- **Structure.** Each page container on the landing is `role=main` (one shows at a time); the editor has a read-aloud
+  h1 (`.sr-only`); headings never skip a level.
+- **Dialogs** are marked (`role=dialog`, `aria-modal`, named by their title), take the focus, close on Escape and give
+  the focus back to what opened them.
+- **Fields** are named by their labels (`for`/`id`), **targets** are 24 px or spaced as 2.5.8 says, a wide table
+  scrolls in its own focusable box, a focused video shows a ring.
+- **Exempt, by the standard:** the wordmark (a logo has no contrast requirement), a disabled control, text read
+  aloud and never seen.
+- **Run it** after a change to a page, a stylesheet or the tokens, in both schemes:
+  `GFX_BASE=… node scripts/a11y_audit.mjs --scheme light --gate` and again with `--scheme dark`.
+- **What it cannot judge:** words over a picture, a canvas or a video (the ads; their own gates hold them), how a page
+  sounds in VoiceOver or NVDA (a person's pass), and AAA's 44 px targets, which it counts (1,517 of 2,525 controls).
+
+## 202. An iPhone is drawn from Apple's own model of it: every finish real, one studio light, its buttons where the model has them
+
+(Written as 200 on this branch; 200 and 201 on `main` are the videos' length and the best sellers' 3D turns.)
 
 Added 2026-12-10. The owner: "do we have 3d renders of all?", "can we make that", "or at least for apple
 products for now"; asked which kind, "Apple's own 3D models"; "start with theirs then remake in ours", "or use

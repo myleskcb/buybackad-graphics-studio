@@ -1,7 +1,7 @@
 {
  "_doc": "Full-size renders of the rebuilt library ads (motion/recipes.json, the recipes made from library cards), for the library API (rule 111, 149). Made by scripts/render_rebuilt_ads.mjs through Easy Mode's full ad at 1080, as iPhones LA's copy. stamp is the recipe it was drawn from: a recipe changed since makes the render stale (library_api_check.mjs); engine, the drawing the whole set was last drawn with (scripts/engine_stamp.mjs, as the landing stills keep it): a drawing changed since makes them all stale. Dates, ISO 8601 UTC: created, the rebuild (the last commit of motion/recipes.json); updated, when its picture last changed; rendered, when the file was drawn.",
- "built": "2026-12-09T23:03:21.645Z",
- "engine": "db70aa2b5ea8",
+ "built": "2026-12-11T03:29:04.028Z",
+ "engine": "fadde8f8899e",
  "size": 1080,
  "quality": 0.88,
  "items": {
@@ -788,14 +788,14 @@
   "r-bubblePop-gl02-20": {
    "w": 1080,
    "h": 1080,
-   "bytes": 243535,
-   "sha1": "c584cef8a3096bc9da7064baf6c04768cad9761c",
+   "bytes": 243664,
+   "sha1": "af25068fce1a28af1df0be2fc846b3596b682601",
    "stamp": "581848c7d262bf4a794cb52e6810800c7e32de0f",
    "from": "bubblePop-gl02-20",
    "title": "Bubble Pop 3",
-   "rendered": "2026-12-09T23:01:11Z",
+   "rendered": "2026-12-11T02:54:13Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-09T23:01:11Z"
+   "updated": "2026-12-11T02:54:13Z"
   },
   "r-bubblePop-ik05-30": {
    "w": 1080,
@@ -3044,14 +3044,14 @@
   "r-slabPoster-nn04-20": {
    "w": 1080,
    "h": 1080,
-   "bytes": 215786,
-   "sha1": "7cf7d60e8a681ec885cf03ec97881587b008af4a",
+   "bytes": 215809,
+   "sha1": "ca9ab0410185bf35b717ed1ae87de0e09579686b",
    "stamp": "20d72b9f27927ebc58ebd94a7507956b08b06526",
    "from": "slabPoster-nn04-20",
    "title": "Slab Poster 4",
-   "rendered": "2026-12-09T23:01:40Z",
+   "rendered": "2026-12-11T03:27:16Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-09T23:01:40Z"
+   "updated": "2026-12-11T03:27:16Z"
   },
   "r-slabPoster-nn05-15": {
    "w": 1080,
@@ -3596,14 +3596,14 @@
   "r-ticketStub-cd06-15": {
    "w": 1080,
    "h": 1080,
-   "bytes": 180285,
-   "sha1": "365be4b3036a3694a2f2713bcd29100bbea0f877",
+   "bytes": 180369,
+   "sha1": "050944d95080f223c585a11dbf5a558965c35105",
    "stamp": "e543682715bf91d60658ba9c23ab58d9b8187f32",
    "from": "ticketStub-cd06-15",
    "title": "Ticket Stub",
-   "rendered": "2026-12-09T23:03:03Z",
+   "rendered": "2026-12-11T02:56:08Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-09T23:03:03Z"
+   "updated": "2026-12-11T02:56:08Z"
   },
   "r-ticketStub-cd10-30": {
    "w": 1080,

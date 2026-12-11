@@ -4270,13 +4270,14 @@ function refreshQuickFields(){
     return;
   }
   wrap.innerHTML = '';
-  texts.forEach(o => {
+  texts.forEach((o, qi) => {
     const f = document.createElement('div');
     f.className = 'field';
     const multi = o.text.includes('\n');
-    f.innerHTML = `<label>${o.name}</label>` + (multi
-      ? `<textarea rows="3" data-qf="${o.name}"></textarea>`
-      : `<input type="${o.pgRole==='phone'?'tel':'text'}" data-qf="${o.name}">`);
+    // the label names its field for a screen reader too (WCAG 1.3.1, 4.1.2; 2026-12-09)
+    f.innerHTML = `<label for="qf-${qi}">${o.name}</label>` + (multi
+      ? `<textarea rows="3" id="qf-${qi}" data-qf="${o.name}"></textarea>`
+      : `<input type="${o.pgRole==='phone'?'tel':'text'}" id="qf-${qi}" data-qf="${o.name}">`);
     const inp = f.querySelector('[data-qf]');
     inp.value = o.text;
     inp.addEventListener('input', () => {
@@ -7084,7 +7085,7 @@ function syncQuotaUI(){
 }
 
 // ── auth UI ──
-let authMode = 'in', authNext = null;
+let authMode = 'in', authNext = null, authOpener = null;
 // Sign in with Apple and Google: account.js draws both buttons (pgfxAccount.social,
 // 2026-11-19), each only when the backend reports its client ID; zero footprint
 // otherwise, no script load, no button. The box keeps its old id, #auth-google.
@@ -7113,6 +7114,7 @@ function ensureGoogleAuth(){
 
 function openAuth(msg, next){
   authNext = next || null;
+  authOpener = document.activeElement;   // the focus goes back here when the dialog closes (WCAG 2.4.3)
   ensureGoogleAuth();
   $('auth-sub').textContent = msg || 'Sign in to download your ads and track your plan.';
   $('auth-forms').style.display = '';
@@ -7758,6 +7760,14 @@ function bindSaasUI(){
   $('auth-go').onclick = submitAuth;
   $('auth-pass').addEventListener('keydown', e => { if (e.key === 'Enter') submitAuth(); });
   $('auth-cancel').onclick = () => { if (authMode === 'forgot') setAuthMode('in'); else $('auth-overlay').classList.remove('show'); };
+  /* the dialog to a keyboard (WCAG 2.1.2, 2.4.3; 2026-12-09): Escape is Cancel, anywhere on the site, and once it
+     closes the focus goes back to what opened it */
+  $('auth-overlay').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); $('auth-cancel').click(); } });
+  new MutationObserver(() => {
+    if ($('auth-overlay').classList.contains('show') || !authOpener) return;
+    const back = authOpener; authOpener = null;
+    if (back.isConnected && back !== document.body) { try { back.focus(); } catch (er) { /* gone */ } }
+  }).observe($('auth-overlay'), { attributes: true, attributeFilter: ['class'] });
   $('auth-forgot').onclick = () => setAuthMode('forgot');
   $('auth-email').addEventListener('keydown', e => { if (e.key === 'Enter' && authMode === 'forgot') submitAuth(); });
   /* the account menus' gentle note (rule 182): send the confirmation link again */

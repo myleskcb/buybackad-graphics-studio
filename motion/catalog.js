@@ -847,10 +847,42 @@ export const STAND_INS = {
   // listing credit him, engine.js musicCredit); the rest the music made here, as before.
   track: [{ gone: TRACKS.filter(t => JAZZ.includes(t.id) || JAZZ.includes(SOUND_ALIASES.track[t.id])).map(t => t.id),
     to: { none: 4, ...Object.fromEntries(TRACKS.filter(t => t.credit).map(t => [t.id, 1 / TRACKS.filter(x => x.credit).length])) },
-    kit: { trailer: 2, pop: .5, deep_house: .4, rnb: .3, future_bass: .3, reggaeton: .2, synthwave: .2, nu_disco: .1 } }],
+    kit: { trailer: 2, pop: .5, deep_house: .4, rnb: .3, future_bass: .3, reggaeton: .2, synthwave: .2, nu_disco: .1 } },
+    // The classical recordings, modern instead (owner, 2026-12-09, asked whether Morning Mood and Mozart's 40th should
+    // stay in the shuffle: "modern"; DESIGN-LAW 196, continued): a look that drew one plays one of the modern credited
+    // pieces, each as likely. Still offered by hand; a holiday's own stay.
+    { gone: TRACKS.filter(t => t.kind === "classical" && !SOUND_ALIASES.track[t.id]).map(t => t.id),
+      to: Object.fromEntries(TRACKS.filter(t => t.credit).map(t => [t.id, 1])) }],
 };
 // The axes whose retired sounds a shuffle never leaves in place (standIns plays the stand-in)
 export const RETIRED_AXES = ["accent", "lead", "number_sfx", "hit"];
+// Modern music only in a shuffle (owner, 2026-12-10: "it's still really bad keep working and modernize music 80s or
+// more recent"; DESIGN-LAW 196, continued). The grooves of before the 80s (swing, bossa nova, Motown, gospel, classical,
+// cumbia, disco) and the six first scored beds (their chords an FM electric piano over sine basses, the oldest sound
+// here) give way to the newer grooves; a hook is played on a synth or a piano, never a harp, a vibraphone, a sax, a
+// string section, a nylon guitar or an upright. Each is still offered by hand. Drawn after every stand-in above (engine.js
+// standIns), so none of their draws moves; a name a vibe or an audience gives (funk, edm, trap) is read as its kit.
+export const MODERN = {
+  sound_kit: [{ gone: ["swing", "bossa", "lofi"], to: { rnb: 2, deep_house: 1, pop: 1 } },
+    { gone: ["motown", "disco"], to: { nu_disco: 1 } },
+    { gone: ["gospel", "classical"], to: { pop: 1, rnb: 1 } },
+    { gone: ["cumbia"], to: { reggaeton: 1 } },
+    { gone: ["uplift"], to: { pop: 2, future_bass: 1, afrobeats: .6 } },
+    { gone: ["house"], to: { deep_house: 2, nu_disco: 1, uk_garage: .5, amapiano: .4 } },
+    { gone: ["minimal"], to: { deep_house: 1, synthwave: 1, trailer: 1, afrobeats: .3 } },
+    { gone: ["cinematic"], to: { trailer: 1 } }],
+  lead: [{ gone: ["harp", "vibes", "sax", "strings", "organ", "guitar", "upright", "marimba", "xylophone", "glock", "kalimba"],
+    to: { synth: 2, supersaw: 1, synth_brass: 1, piano: 1 } }],
+  // Real music (owner, 2026-12-10: "why is it all lo fi", "anything more modern and like real music..?"): three
+  // looks in four that would play the music made here play one of the modern produced pieces instead (Kevin MacLeod,
+  // CC BY: the video and the listing credit him), each as likely; its strongest stretch, cut on a strong beat
+  // (scripts/build_motion_tracks.py). Not a holiday ad, a moving scene (its own bed, rule 179) or a look whose music
+  // was picked by hand (engine.js standIns).
+  track: [{ gone: ["none"], to: { none: 1, ...Object.fromEntries(TRACKS.filter(t => t.credit).map(t => [t.id, 3 / TRACKS.filter(x => x.credit).length])) } }],
+  // and no lo-fi mix: the vinyl's crackle and its dark top, the tape's and the warm tone's, on the music and on a
+  // recording alike, give way to the studio's, bright or club
+  tone: [{ gone: ["vinyl", "tape", "warm"], to: { studio: 2, bright: 1, club: 1 } }],
+};
 
 // The panel's names for the sounds; any other shows as its own words ("reggaeton": Reggaeton).
 export const SOUND_NAMES = {
