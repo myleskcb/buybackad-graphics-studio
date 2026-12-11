@@ -853,6 +853,48 @@
      "view": "back+front pair",
      "faces": "front",
      "source": "assets/cutouts/devices.json"
+    },
+    {
+     "src": "motion/phones/12-black.webp",
+     "bytes": 7620,
+     "finish": "Black",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/12-blue.webp",
+     "bytes": 9624,
+     "finish": "Blue",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/12-green.webp",
+     "bytes": 9734,
+     "finish": "Green",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/12-red.webp",
+     "bytes": 11442,
+     "finish": "(PRODUCT)RED",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/12-purple.webp",
+     "bytes": 9764,
+     "finish": "Purple",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/12-white.webp",
+     "bytes": 8932,
+     "finish": "White",
+     "view": "back",
+     "source": "motion/phones/index.json"
     }
    ],
    "uploaded": {}
@@ -869,6 +911,48 @@
      "view": "back+front pair",
      "faces": "front",
      "source": "assets/cutouts/devices.json"
+    },
+    {
+     "src": "motion/phones/12-mini-black.webp",
+     "bytes": 7812,
+     "finish": "Black",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/12-mini-blue.webp",
+     "bytes": 10114,
+     "finish": "Blue",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/12-mini-green.webp",
+     "bytes": 10174,
+     "finish": "Green",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/12-mini-red.webp",
+     "bytes": 12026,
+     "finish": "(PRODUCT)RED",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/12-mini-purple.webp",
+     "bytes": 10236,
+     "finish": "Purple",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/12-mini-white.webp",
+     "bytes": 9394,
+     "finish": "White",
+     "view": "back",
+     "source": "motion/phones/index.json"
     }
    ],
    "uploaded": {}
@@ -906,6 +990,34 @@
      "view": "back+front pair",
      "faces": "front",
      "source": "assets/cutouts/devices.json"
+    },
+    {
+     "src": "motion/phones/12-pro-gold.webp",
+     "bytes": 12446,
+     "finish": "Gold",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/12-pro-graphite.webp",
+     "bytes": 8828,
+     "finish": "Graphite",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/12-pro-pacific-blue.webp",
+     "bytes": 10606,
+     "finish": "Pacific Blue",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/12-pro-silver.webp",
+     "bytes": 11404,
+     "finish": "Silver",
+     "view": "back",
+     "source": "motion/phones/index.json"
     }
    ],
    "uploaded": {}
@@ -922,6 +1034,34 @@
      "view": "back+front pair",
      "faces": "front",
      "source": "assets/cutouts/devices.json"
+    },
+    {
+     "src": "motion/phones/12-pro-max-gold.webp",
+     "bytes": 11714,
+     "finish": "Gold",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/12-pro-max-graphite.webp",
+     "bytes": 8262,
+     "finish": "Graphite",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/12-pro-max-pacific-blue.webp",
+     "bytes": 9754,
+     "finish": "Pacific Blue",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/12-pro-max-silver.webp",
+     "bytes": 10366,
+     "finish": "Silver",
+     "view": "back",
+     "source": "motion/phones/index.json"
     }
    ],
    "uploaded": {}
@@ -972,6 +1112,48 @@
      "finish": "starlight",
      "view": "catalog",
      "source": "assets/devices.json"
+    },
+    {
+     "src": "motion/phones/13-midnight.webp",
+     "bytes": 7466,
+     "finish": "Midnight",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/13-starlight.webp",
+     "bytes": 9512,
+     "finish": "Starlight",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/13-blue.webp",
+     "bytes": 11160,
+     "finish": "Blue",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/13-pink.webp",
+     "bytes": 10146,
+     "finish": "Pink",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/13-green.webp",
+     "bytes": 8776,
+     "finish": "Green",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/13-red.webp",
+     "bytes": 11724,
+     "finish": "(PRODUCT)RED",
+     "view": "back",
+     "source": "motion/phones/index.json"
     }
    ],
    "uploaded": {}
@@ -987,6 +1169,48 @@
      "finish": null,
      "view": "catalog",
      "source": "assets/devices.json"
+    },
+    {
+     "src": "motion/phones/13-mini-midnight.webp",
+     "bytes": 8098,
+     "finish": "Midnight",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/13-mini-starlight.webp",
+     "bytes": 10186,
+     "finish": "Starlight",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/13-mini-blue.webp",
+     "bytes": 12072,
+     "finish": "Blue",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/13-mini-pink.webp",
+     "bytes": 10892,
+     "finish": "Pink",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/13-mini-green.webp",
+     "bytes": 9312,
+     "finish": "Green",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/13-mini-red.webp",
+     "bytes": 12914,
+     "finish": "(PRODUCT)RED",
+     "view": "back",
+     "source": "motion/phones/index.json"
     }
    ],
    "uploaded": {}
@@ -1030,6 +1254,41 @@
      "finish": "sierra-blue",
      "view": "catalog",
      "source": "assets/devices.json"
+    },
+    {
+     "src": "motion/phones/13-pro-graphite.webp",
+     "bytes": 9232,
+     "finish": "Graphite",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/13-pro-gold.webp",
+     "bytes": 13262,
+     "finish": "Gold",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/13-pro-silver.webp",
+     "bytes": 10806,
+     "finish": "Silver",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/13-pro-sierra-blue.webp",
+     "bytes": 12392,
+     "finish": "Sierra Blue",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/13-pro-alpine-green.webp",
+     "bytes": 10378,
+     "finish": "Alpine Green",
+     "view": "back",
+     "source": "motion/phones/index.json"
     }
    ],
    "uploaded": {}
@@ -1045,6 +1304,41 @@
      "finish": null,
      "view": "catalog",
      "source": "assets/devices.json"
+    },
+    {
+     "src": "motion/phones/13-pro-max-graphite.webp",
+     "bytes": 8488,
+     "finish": "Graphite",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/13-pro-max-gold.webp",
+     "bytes": 14764,
+     "finish": "Gold",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/13-pro-max-silver.webp",
+     "bytes": 10218,
+     "finish": "Silver",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/13-pro-max-sierra-blue.webp",
+     "bytes": 11434,
+     "finish": "Sierra Blue",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/13-pro-max-alpine-green.webp",
+     "bytes": 10038,
+     "finish": "Alpine Green",
+     "view": "back",
+     "source": "motion/phones/index.json"
     }
    ],
    "uploaded": {}
@@ -1060,6 +1354,41 @@
      "finish": null,
      "view": "catalog",
      "source": "assets/devices.json"
+    },
+    {
+     "src": "motion/phones/14-blue.webp",
+     "bytes": 10928,
+     "finish": "Blue",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/14-purple.webp",
+     "bytes": 10398,
+     "finish": "Purple",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/14-midnight.webp",
+     "bytes": 8064,
+     "finish": "Midnight",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/14-starlight.webp",
+     "bytes": 9566,
+     "finish": "Starlight",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/14-red.webp",
+     "bytes": 12534,
+     "finish": "(PRODUCT)RED",
+     "view": "back",
+     "source": "motion/phones/index.json"
     }
    ],
    "uploaded": {}
@@ -1075,6 +1404,41 @@
      "finish": null,
      "view": "catalog",
      "source": "assets/devices.json"
+    },
+    {
+     "src": "motion/phones/14-plus-blue.webp",
+     "bytes": 10140,
+     "finish": "Blue",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/14-plus-purple.webp",
+     "bytes": 9858,
+     "finish": "Purple",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/14-plus-midnight.webp",
+     "bytes": 7600,
+     "finish": "Midnight",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/14-plus-starlight.webp",
+     "bytes": 9322,
+     "finish": "Starlight",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/14-plus-red.webp",
+     "bytes": 11814,
+     "finish": "(PRODUCT)RED",
+     "view": "back",
+     "source": "motion/phones/index.json"
     }
    ],
    "uploaded": {}
@@ -1090,6 +1454,34 @@
      "finish": null,
      "view": "catalog",
      "source": "assets/devices.json"
+    },
+    {
+     "src": "motion/phones/14-pro-purple.webp",
+     "bytes": 10518,
+     "finish": "Deep Purple",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/14-pro-black.webp",
+     "bytes": 9894,
+     "finish": "Space Black",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/14-pro-gold.webp",
+     "bytes": 13924,
+     "finish": "Gold",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/14-pro-silver.webp",
+     "bytes": 10850,
+     "finish": "Silver",
+     "view": "back",
+     "source": "motion/phones/index.json"
     }
    ],
    "uploaded": {}
@@ -1105,6 +1497,34 @@
      "finish": null,
      "view": "catalog",
      "source": "assets/devices.json"
+    },
+    {
+     "src": "motion/phones/14-pro-max-purple.webp",
+     "bytes": 9502,
+     "finish": "Deep Purple",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/14-pro-max-black.webp",
+     "bytes": 8960,
+     "finish": "Space Black",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/14-pro-max-gold.webp",
+     "bytes": 12518,
+     "finish": "Gold",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/14-pro-max-silver.webp",
+     "bytes": 9558,
+     "finish": "Silver",
+     "view": "back",
+     "source": "motion/phones/index.json"
     }
    ],
    "uploaded": {}
@@ -1120,6 +1540,41 @@
      "finish": null,
      "view": "catalog",
      "source": "assets/devices.json"
+    },
+    {
+     "src": "motion/phones/15-pink.webp",
+     "bytes": 11282,
+     "finish": "Pink",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/15-blue.webp",
+     "bytes": 10634,
+     "finish": "Blue",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/15-green.webp",
+     "bytes": 10520,
+     "finish": "Green",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/15-black.webp",
+     "bytes": 7816,
+     "finish": "Black",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/15-yellow.webp",
+     "bytes": 11178,
+     "finish": "Yellow",
+     "view": "back",
+     "source": "motion/phones/index.json"
     }
    ],
    "uploaded": {}
@@ -1135,6 +1590,41 @@
      "finish": null,
      "view": "catalog",
      "source": "assets/devices.json"
+    },
+    {
+     "src": "motion/phones/15-plus-pink.webp",
+     "bytes": 10340,
+     "finish": "Pink",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/15-plus-blue.webp",
+     "bytes": 9758,
+     "finish": "Blue",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/15-plus-green.webp",
+     "bytes": 9736,
+     "finish": "Green",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/15-plus-black.webp",
+     "bytes": 7278,
+     "finish": "Black",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/15-plus-yellow.webp",
+     "bytes": 10514,
+     "finish": "Yellow",
+     "view": "back",
+     "source": "motion/phones/index.json"
     }
    ],
    "uploaded": {}
@@ -1150,6 +1640,34 @@
      "finish": null,
      "view": "catalog",
      "source": "assets/devices.json"
+    },
+    {
+     "src": "motion/phones/15-pro-blue.webp",
+     "bytes": 9082,
+     "finish": "Blue Titanium",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/15-pro-black.webp",
+     "bytes": 7712,
+     "finish": "Black Titanium",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/15-pro-natural.webp",
+     "bytes": 10180,
+     "finish": "Natural Titanium",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/15-pro-white.webp",
+     "bytes": 11544,
+     "finish": "White Titanium",
+     "view": "back",
+     "source": "motion/phones/index.json"
     }
    ],
    "uploaded": {}
@@ -1165,6 +1683,34 @@
      "finish": null,
      "view": "catalog",
      "source": "assets/devices.json"
+    },
+    {
+     "src": "motion/phones/15-pro-max-blue.webp",
+     "bytes": 8328,
+     "finish": "Blue Titanium",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/15-pro-max-black.webp",
+     "bytes": 7438,
+     "finish": "Black Titanium",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/15-pro-max-natural.webp",
+     "bytes": 9418,
+     "finish": "Natural Titanium",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/15-pro-max-white.webp",
+     "bytes": 11098,
+     "finish": "White Titanium",
+     "view": "back",
+     "source": "motion/phones/index.json"
     }
    ],
    "uploaded": {}
@@ -1217,22 +1763,36 @@
      "source": "assets/devices.json"
     },
     {
+     "src": "motion/phones/16-ultramarine.webp",
+     "bytes": 10852,
+     "finish": "Ultramarine",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/16-teal.webp",
+     "bytes": 10236,
+     "finish": "Teal",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
      "src": "motion/phones/16-pink.webp",
-     "bytes": 15236,
+     "bytes": 11430,
      "finish": "Pink",
      "view": "back",
      "source": "motion/phones/index.json"
     },
     {
      "src": "motion/phones/16-white.webp",
-     "bytes": 11728,
+     "bytes": 9040,
      "finish": "White",
      "view": "back",
      "source": "motion/phones/index.json"
     },
     {
      "src": "motion/phones/16-black.webp",
-     "bytes": 11388,
+     "bytes": 7018,
      "finish": "Black",
      "view": "back",
      "source": "motion/phones/index.json"
@@ -1258,6 +1818,41 @@
      "finish": "white",
      "view": "catalog",
      "source": "assets/devices.json"
+    },
+    {
+     "src": "motion/phones/16-plus-black.webp",
+     "bytes": 6224,
+     "finish": "Black",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/16-plus-pink.webp",
+     "bytes": 10022,
+     "finish": "Pink",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/16-plus-teal.webp",
+     "bytes": 9542,
+     "finish": "Teal",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/16-plus-ultramarine.webp",
+     "bytes": 10182,
+     "finish": "Ultramarine",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/16-plus-white.webp",
+     "bytes": 8326,
+     "finish": "White",
+     "view": "back",
+     "source": "motion/phones/index.json"
     }
    ],
    "uploaded": {}
@@ -1273,6 +1868,34 @@
      "finish": null,
      "view": "catalog",
      "source": "assets/devices.json"
+    },
+    {
+     "src": "motion/phones/16-pro-desert.webp",
+     "bytes": 11896,
+     "finish": "Desert Titanium",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/16-pro-natural.webp",
+     "bytes": 11638,
+     "finish": "Natural Titanium",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/16-pro-white.webp",
+     "bytes": 11184,
+     "finish": "White Titanium",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/16-pro-black.webp",
+     "bytes": 8086,
+     "finish": "Black Titanium",
+     "view": "back",
+     "source": "motion/phones/index.json"
     }
    ],
    "uploaded": {}
@@ -1288,6 +1911,34 @@
      "finish": null,
      "view": "catalog",
      "source": "assets/devices.json"
+    },
+    {
+     "src": "motion/phones/16-pro-max-desert.webp",
+     "bytes": 10960,
+     "finish": "Desert Titanium",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/16-pro-max-natural.webp",
+     "bytes": 10554,
+     "finish": "Natural Titanium",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/16-pro-max-white.webp",
+     "bytes": 10454,
+     "finish": "White Titanium",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/16-pro-max-black.webp",
+     "bytes": 7218,
+     "finish": "Black Titanium",
+     "view": "back",
+     "source": "motion/phones/index.json"
     }
    ],
    "uploaded": {}
@@ -1320,14 +1971,14 @@
     },
     {
      "src": "motion/phones/16e-white.webp",
-     "bytes": 9480,
+     "bytes": 6756,
      "finish": "White",
      "view": "back",
      "source": "motion/phones/index.json"
     },
     {
      "src": "motion/phones/16e-black.webp",
-     "bytes": 9160,
+     "bytes": 5496,
      "finish": "Black",
      "view": "back",
      "source": "motion/phones/index.json"
@@ -1488,21 +2139,21 @@
     },
     {
      "src": "motion/phones/17e-soft-pink.webp",
-     "bytes": 10092,
+     "bytes": 8898,
      "finish": "Soft Pink",
      "view": "back",
      "source": "motion/phones/index.json"
     },
     {
      "src": "motion/phones/17e-white.webp",
-     "bytes": 9300,
+     "bytes": 7684,
      "finish": "White",
      "view": "back",
      "source": "motion/phones/index.json"
     },
     {
      "src": "motion/phones/17e-black.webp",
-     "bytes": 9174,
+     "bytes": 5918,
      "finish": "Black",
      "view": "back",
      "source": "motion/phones/index.json"
@@ -1542,6 +2193,13 @@
      "finish": "Black",
      "view": "back",
      "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/18-pro-silver.webp",
+     "bytes": 13358,
+     "finish": "Silver",
+     "view": "back",
+     "source": "motion/phones/index.json"
     }
    ],
    "uploaded": {}
@@ -1576,6 +2234,13 @@
      "src": "motion/phones/18-pro-max-silver.webp",
      "bytes": 14844,
      "finish": "Silver",
+     "view": "back",
+     "source": "motion/phones/index.json"
+    },
+    {
+     "src": "motion/phones/18-pro-max-black.webp",
+     "bytes": 8248,
+     "finish": "Black",
      "view": "back",
      "source": "motion/phones/index.json"
     }
@@ -2801,6 +3466,21 @@
    "uploaded": {}
   },
   {
+   "id": "watch-s12",
+   "name": "Apple Watch Series 12",
+   "line": "watch",
+   "refs": [
+    {
+     "src": "assets/cutouts/qs-watch-s12.webp",
+     "bytes": 77050,
+     "finish": null,
+     "view": "catalog",
+     "source": "assets/devices.json"
+    }
+   ],
+   "uploaded": {}
+  },
+  {
    "id": "watch-s5",
    "name": "Apple Watch Series 5",
    "line": "watch",
@@ -2977,6 +3657,21 @@
      "src": "assets/cutouts/qs-watch-ultra3--titanium-natural.webp",
      "bytes": 45994,
      "finish": "titanium-natural",
+     "view": "catalog",
+     "source": "assets/devices.json"
+    }
+   ],
+   "uploaded": {}
+  },
+  {
+   "id": "watch-ultra4",
+   "name": "Apple Watch Ultra 4",
+   "line": "watch",
+   "refs": [
+    {
+     "src": "assets/cutouts/qs-watch-ultra4.webp",
+     "bytes": 36138,
+     "finish": null,
      "view": "catalog",
      "source": "assets/devices.json"
     }

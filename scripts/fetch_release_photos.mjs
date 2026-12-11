@@ -16,14 +16,17 @@
 
    Nothing goes into assets/ here: the candidates are read by eye on contact sheets first.
 
-   usage:  node scripts/fetch_release_photos.mjs <staging dir> [product id ...]
+   --list-only (2026-12-10): search and list, download nothing: credited.json holds every CC BY and BY-SA
+   candidate with its page, size and a preview address (the owner chose a small credit line for them that day).
+
+   usage:  node scripts/fetch_release_photos.mjs <staging dir> [--list-only] [product id ...]
    output: <staging dir>/<product>-<n>.jpg, candidates.json, credit-needed.json */
 import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync, unlinkSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 
 const ROOT = new URL('../', import.meta.url).pathname;
 const OUT = process.argv[2]; if (!OUT) { console.error('usage: node scripts/fetch_release_photos.mjs <staging dir> [product id ...]'); process.exit(2); }
-const only = process.argv.slice(3);
+const LIST = process.argv.includes('--list-only'), only = process.argv.slice(3).filter(a => !a.startsWith('--'));
 mkdirSync(OUT, { recursive: true });
 const spec = JSON.parse(readFileSync(ROOT + 'spec/release-photo-queries.json', 'utf8'));
 const UA = 'GraphicsStudioPhotoFetch/1.0 (internal product library; free-licence photographs only)';
@@ -96,9 +99,11 @@ for (const pass of [1, 2]) {
         const rec = { product: P.id, query: q, title: p.title, artist, license: lic, usage: strip(m.UsageTerms && m.UsageTerms.value),
           credit: strip(m.Credit && m.Credit.value).slice(0, 200), page: ii.descriptionurl, width: ii.width, height: ii.height, desc };
         if (!FREE.test(lic)) {
-          if (CREDIT.test(lic) && !credit.some(c => c.title === p.title)) { credit.push(rec); writeFileSync(OUT + '/credit-needed.json', JSON.stringify(credit, null, 1)); }
+          if (CREDIT.test(lic) && !credit.some(c => c.title === p.title)){ if (ii.thumburl) rec.preview = ii.thumburl.replace(/\/\d+px-([^/]+)$/, '/330px-$1');
+            credit.push(rec); writeFileSync(OUT + (LIST ? '/credited.json' : '/credit-needed.json'), JSON.stringify(credit, null, 1)); }
           seen.add(p.title); continue;
         }
+        if (LIST){ seen.add(p.title); continue; }                                     // listing only: nothing downloaded
         if (artist && mine().filter(c => c.artist === artist).length >= 2) continue;   // variety: not one photographer's whole burst
         const n = mine().length + 1, file = `${P.id}-${n}.jpg`, raw = `${OUT}/.raw-${P.id}-${n}`;
         await sleep(600);

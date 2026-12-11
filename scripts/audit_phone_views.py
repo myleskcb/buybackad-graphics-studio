@@ -2,14 +2,20 @@
 the engine turns them (motion/phones). Every check is MEASURED off the pixels:
 
   size      900 tall, trimmed edge to edge, the width index.json says
-  shape     width/height against Apple's published dimensions (same 0.993 scale
-            the whole set sits on)
+  shape     the body's width (between its straight rails: a side button standing
+            proud is left out) over its height, against Apple's published
+            dimensions (same 0.993 scale the whole set sits on). It was the
+            picture's width, which counted the buttons: the photographed backs
+            show one side's, the rendered ones (source apple-ar) both, and read
+            2 to 3% wide while their bodies were Apple's to within 1.5%
   square    the silhouette is a true rectangle: left/right edges vertical,
             top/bottom level (a back shot at an angle is a keystone)
   lenses    the camera is seen straight on: every lens is round (a camera seen
             at an angle has oval lenses, and its barrel wall reads backwards
             when the engine turns the phone the other way)
-  grain     softness in the band the set shares
+  grain     softness in the band the set shares (photographed and painted backs:
+            a back rendered from Apple's model is drawn at twice the size and
+            cannot be soft; a dark one is cleaner than a photograph, 0.8 to 1.3)
   design    what the engine draws for the model: notch or Dynamic Island, mute
             switch or Action button, Camera Control (read from engine.js)
   button    where the back shows the side button standing proud of the rail, the
@@ -42,6 +48,7 @@ PHONES = ROOT / "motion" / "phones"
 
 # Apple's published width x height (mm)
 SPEC = {
+    "iPhone 12 mini": (64.2, 131.5), "iPhone 12": (71.5, 146.7), "iPhone 12 Pro": (71.5, 146.7), "iPhone 12 Pro Max": (78.1, 160.8),
     "iPhone 18 Pro": (71.9, 150.0), "iPhone 18 Pro Max": (78.0, 163.4),
     "iPhone 17 Pro": (71.9, 150.0), "iPhone 17 Pro Max": (78.0, 163.4), "iPhone 17": (71.5, 149.6),
     "iPhone 17e": (71.5, 146.7), "iPhone 16e": (71.5, 146.7),
@@ -55,11 +62,13 @@ SPEC = {
 }
 SCALE = .993
 
-# Apple's line-up: (notch, left control, Camera Control). Every 13 has the notch and
+# Apple's line-up: (notch, left control, Camera Control). Every 12 and 13 has the notch and
 # the mute switch. The 15 and 15 Plus kept
 # the mute switch; the Action button came on the 15 Pro and on every 16. The 17e
 # and the 18 Pro are left out until their sheets are checked.
 FACTS = {
+    "iPhone 12 mini": (True, "mute", False), "iPhone 12": (True, "mute", False),
+    "iPhone 12 Pro": (True, "mute", False), "iPhone 12 Pro Max": (True, "mute", False),
     "iPhone 13 mini": (True, "mute", False), "iPhone 13": (True, "mute", False),
     "iPhone 13 Pro": (True, "mute", False), "iPhone 13 Pro Max": (True, "mute", False),
     "iPhone 14": (True, "mute", False), "iPhone 14 Plus": (True, "mute", False),
@@ -91,6 +100,16 @@ def edges(alpha, skip=None):
     bot = [np.where(alpha[:, x] > 128)[0].max() for x in cols]
     slope = lambda xs, ys: abs(np.polyfit(xs, ys, 1)[0])
     return max(slope(rows, left), slope(rows, right)), max(slope(cols, top), slope(cols, bot))
+
+
+def body_width(alpha):
+    """The body's width between its straight rails: the median of each row's outline over the lower half, where
+    no camera stands and a button standing proud of a rail is outvoted."""
+    h, w = alpha.shape
+    rows = range(int(h * .5), int(h * .85), 2)
+    left = [np.where(alpha[y] > 128)[0].min() for y in rows]
+    right = [np.where(alpha[y] > 128)[0].max() for y in rows]
+    return float(np.median(right) - np.median(left) + 1)
 
 
 def lenses(a, alpha):
@@ -228,14 +247,14 @@ def main():
         size_ok = im.size == (p["w"], p["h"]) and p["h"] == 900 and xs.min() == 0 and xs.max() == p["w"] - 1 and ys.min() <= 2 and ys.max() == 899
         if not size_ok: bad.append("size")
         sw, sh = SPEC.get(p["model"], (None, None))
-        shape = (p["w"] / (900 * SCALE * sw / sh) - 1) * 100 if sw else float("nan")
+        shape = (body_width(alpha) / (900 * SCALE * sw / sh) - 1) * 100 if sw else float("nan")
         if sw and abs(shape) > 1.5: bad.append("shape")
         vs, hs = edges(alpha, side_button(alpha))
         if max(vs, hs) > .006: bad.append("square")
         ls = lenses(a, alpha)
         if any(abs(r - 1) > .08 for r in ls): bad.append("lens shape")
         g = sharp(a, alpha)
-        if not 1.4 <= g <= 3.4: bad.append("grain")
+        if p.get("source") != "apple-ar" and not 1.4 <= g <= 3.4: bad.append("grain")
         d = des.get(p["model"])
         fact = FACTS.get(p["model"])
         if d and fact and (d["notch"], d["left"], d["camCtrl"]) != fact:

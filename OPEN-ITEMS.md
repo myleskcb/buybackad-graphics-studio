@@ -5381,6 +5381,8 @@ Rule 192 and §CP stand after the merge of main at cb4a15aee (2026-12-09): main'
     `build_full_subjects.mjs --check`, `mac_wallpapers_check`, `full_ad_studio_check` and
     `ground_census.mjs --gate` pass on it. `mac_wallpapers_check` lit one card of its two: it skips
     `of_mac_center_sun` (the studio opens `dl_phones_neonNight_royal` for it), the same on `main`.
+- **Credited product pictures** (2026-12-10): decided, a small credit line (rule 192); the 158 credited Commons
+  candidates of the newest devices are being read by eye, the best to come in like the CC0 ones.
 - **The newest devices are on Commons under CC BY / BY-SA only**: the iPad mini (A20 Pro), the PROLED and M6
   MacBook Pros, the iPhone 18 Pro and Pro Max, the Galaxy S26 Ultra, Fold8 and Flip8 (302 such photos listed
   in the fetch's `credit-needed.json`, not downloaded). An ad would owe each a credit, and BY-SA asks for the
@@ -5938,3 +5940,35 @@ Open:
    if a paused frame of one shows steps.
 6. **The film grain on a flat ground** comes out as faint blotches in the encoded file (SSIM .95 at 4 Mbit/s,
    text clean). A higher bitrate would keep it, at the cost of file size (OfferUp takes 20 MB); not changed.
+
+## DD. 2026-12-10 — the iPhones drawn from Apple's own 3D models (DESIGN-LAW 200)
+
+The owner: "do we have 3d renders of all?", "Apple's own 3D models", "start with theirs then remake in ours",
+"manage the storage well as we edit them", "when it's a finished product then deploy", "Yes, swap them".
+
+Done (branch `claude/asset-access-scope-2b2fa5`, not committed when written):
+- 170 Apple AR models (971 MB) in iCloud Drive `webuy-3d-models`: iPhone 11 to 18 Pro, Air, Duo, 16e, 17e, iPads,
+  Macs (the 2026 PROLED MacBook Pro among them), iMac, Mac mini and Studio, AirPods, Watch Series 11, Vision Pro.
+- `scripts/render_usdz.swift`: any angle, any finish, flat or with a long lens, cut to the device; `--info` lists
+  a file's finishes and devices. `scripts/bake_apple_phones.mjs` + `spec/apple-phones.json`: the engine's backs.
+- 103 of the engine's 120 backs rendered; the 12 series, 15 and 15 Plus Black and Yellow, the 16 Plus, 18 Pro
+  Silver and 18 Pro Max Black added. MEASURED_CONTROLS for every rendered model; the 12 series in BODY.
+
+Open:
+1. **The landing stills and iPhones LA's library ads** are drawn from the engine: the ones with an iPhone change.
+   Redraw them in a cloud session (where main's are drawn), with the credit line's change (§CP).
+2. **`scripts/audit_phone_views.py`** (Pillow) was not run here: this Mac has no Python image libraries. Its measures
+   were run from Node at its limits, 120 of 120 (the lens check without its arc fit). Run the script itself in the
+   cloud session to confirm: its SPEC and FACTS now name the 12 series, its shape is read off the body between the
+   rails, and its grain band applies to photographed and painted backs.
+3. **The turned views** (`assets/cutouts/view-*`) of the 16 in Black, Pink and White, the 16e and the 17e are
+   still drawn from the old backs: `ONLY=16-black,... node scripts/render_phone_views.mjs` (Pillow) in the cloud.
+   The new rendered phones get none, to keep the library small (17 views a phone).
+4. **Rendered but not in the engine**: the 11 and 11 Pro (one finish each), the Air, the 17 (one finish), the 17 Pro
+   (Cosmic Orange alone), the Duo (closed and open poses). And the renders as product pictures for the other
+   lines: the press pictures for iPads, Macs, AirPods and Watch are about 500 px (`qs-*`); fronts with the
+   finish's own wallpaper, and three-quarter hero shots.
+5. **No Apple file**: the 14 and 14 Plus in Yellow, the iPhone SE; they stay painted or are remade in ours.
+6. **A re-bake is not byte-for-byte**: the GPU renders differ run to run below sight (PSNR over 60 dB), so a re-run
+   changes about a fifth of the files.
+7. **Deploy once finished**, in one push (Netlify credits).

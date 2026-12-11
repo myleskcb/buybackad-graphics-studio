@@ -17,6 +17,7 @@ import { Ad, inkSprite, splitLines, trim, canvas, lum, prog, outBack, rng, clamp
   headlineLines, numberSprite, perksSprite, pointsOf, randomize, harmonise, formatNumber, oklchOf, REEL_INS, reelKit, trimBox, copyOf } from "./engine.js";
 import { FONTS, FINE_FACES, PALETTES, DEFAULT_STYLE, TYPE_VOICES, DEFAULT_PHONES, VIBES } from "./catalog.js";
 import { MOVEMENT_PLATED } from "./movement-lettering.js";
+import { drawCredit } from "./credit-line.js";
 import { drawChevrons, fillGradient, fillTexture, okHex } from "./decor.js";
 import { FULL_STYLES, pickFullStyles } from "./full-styles.js";
 import { placeAccents, timeAccents } from "./accents.js";
@@ -707,18 +708,7 @@ export function treatedPhoto(img, treat, p) {
 /* A credited photograph's line (2026-12-08: the owner's yes to CC BY and CC BY-SA photographs, which ask for
    their artist and licence): small, up the ad's right edge, inside the 1.6% margin the layout keeps clear of
    words and products, light with a soft dark edge so it reads on any picture without drawing the eye. */
-export function photoCredit(ctx, W, H, text) {
-  const S = Math.min(W, H), px = Math.max(9, Math.round(S * .0115));
-  ctx.save();
-  ctx.translate(W - S * .005, H - S * .02);
-  ctx.rotate(-Math.PI / 2);
-  ctx.font = `500 ${px}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
-  ctx.textAlign = "left"; ctx.textBaseline = "bottom";
-  ctx.shadowColor = "rgba(0,0,0,.6)"; ctx.shadowBlur = Math.max(2, px * .35);
-  ctx.fillStyle = "rgba(255,255,255,.85)";
-  ctx.fillText(String(text), 0, 0, H * .6);
-  ctx.restore();
-}
+export function photoCredit(ctx, W, H, text) { drawCredit(ctx, W, H, text); }   // one line for every credit: motion/credit-line.js
 
 /** A fine screen laid over a graded photograph in the words' ink, thinned behind the product. */
 function photoPattern(ox, W, H, p, kind, seed) {
@@ -1171,8 +1161,9 @@ export class FullAd extends Ad {
     vg.addColorStop(0, rgba(this.p.ground, 0)); vg.addColorStop(1, rgba(this.p.ground, (darkPair ? .5 : .35) * (treat === "grade" ? 1 : .6) * (m.town ? .35 : 1)));   // a town's landmark keeps its own colour to the edge
     ox.fillStyle = vg; ox.fillRect(0, 0, W, H);
     if (treat === "pattern") photoPattern(ox, W, H, this.p, gp.pattern || "dots", (st.seed | 0) >>> 0);
-    // a photograph whose licence asks for a credit (CC BY, CC BY-SA) carries it: GROUND_PHOTOS credit
-    if (m.credit) photoCredit(ox, W, H, m.credit);
+    // a photograph whose licence asks for a credit (CC BY, CC BY-SA) carries it: GROUND_PHOTOS credit, drawn
+    // with the product pictures' own on one line, last on each frame (engine.js frame, motion/credit-line.js)
+    if (m.credit) { this.groundCredit = m.credit; this._credit = undefined; }
     this.groundOver = over; this.groundEven = {};   // the evening behind each block of words, kept apart: each comes in with its words
     const bg = canvas(W, H), bx = bg.getContext("2d");
     this._drawPhoto(bx, this.tHold); bx.drawImage(over, 0, 0);
@@ -2810,8 +2801,9 @@ export function fullPreflight(ad, frame) {
   const drawn = q => Math.abs(px[q] - under[q]) + Math.abs(px[q + 1] - under[q + 1]) + Math.abs(px[q + 2] - under[q + 2]) > 96;   // a letter, a plate, a product: not a glow, not a shade
 
   // edge: the box of everything drawn, against the frame
-  let x0 = W, y0 = H, x1 = -1, y1 = -1;
-  for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) if (drawn((y * W + x) * 4)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  // (the credit line stands in the margin on purpose, motion/credit-line.js: it is no mark that may be cut off)
+  let x0 = W, y0 = H, x1 = -1, y1 = -1; const cb = ad.creditBox, inCredit = (x, y) => cb && x >= cb[0] && x <= cb[2] && y >= cb[1] && y <= cb[3];
+  for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) if (!inCredit(x, y) && drawn((y * W + x) * 4)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
   const near = x1 < 0 ? U : Math.min(x0, y0, W - 1 - x1, H - 1 - y1), edgeOk = near >= U * PF.edge;
   checks.push({ id: "edge", ok: edgeOk, value: `${Math.round(near / U * 1080)}px from the edge` });
   if (!edgeOk) say("edge", "fix", "Something on the ad runs to the edge of the picture and may be cut off when it is posted.");
