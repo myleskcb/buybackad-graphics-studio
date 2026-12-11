@@ -12,7 +12,8 @@
    No city, no grid of roofs, no people, no text: a sky, a horizon, at most palm silhouettes or a sea.
 
    usage:  node scripts/fal_sky_clips.mjs --list                    the plan, no key needed
-           FAL_KEY=... node scripts/fal_sky_clips.mjs <out dir> [id ...] [--square-only]
+           FAL_KEY=... node scripts/fal_sky_clips.mjs <out dir> [id ...] [--square-only | --tall-only]
+           (tall only: one clip a sky, 9:16, which a square ad crops to the sky's middle: half the cost)
            then  scripts/build_clip_grounds.sh <out dir>  (with these ids added to its list) and the contact
            sheets read by eye before any goes into motion/clips.js
    needs:  node 18+, ffmpeg (the loop), a fal key with credit (about $0.30 a clip; $5 to $8 for the set)
@@ -30,13 +31,13 @@ const MOTION = 'the clouds drift slowly and the light shifts gently; the camera 
 /* id, the still's words, the motion's words (the sky's own), its time of day (clips.js tags it) */
 export const PLAN = [
   ['sky_dawn', 'a pale dawn sky, soft pink and baby blue, thin wisps of cloud, a faint glow at a low horizon', 'the wisps drift slowly, the glow brightens a little', 'sunrise'],
-  ['sky_golden', 'golden hour sky over the Pacific, warm amber light, a few soft clouds, two palm tree silhouettes at the edges', 'the clouds drift, the palm fronds sway slightly', 'sunset'],
-  ['sky_sunset_sea', 'a vivid sunset over a calm ocean horizon, orange, coral and magenta clouds, the sun touching the sea', 'the sun sinks slowly, the clouds glow and drift, gentle waves', 'sunset'],
+  ['sky_golden', 'golden hour sky over the Pacific, warm amber light, a few soft clouds, the low sun off to the left side of the frame, two palm tree silhouettes at the edges', 'the clouds drift, the palm fronds sway slightly', 'sunset'],
+  ['sky_sunset_sea', 'a vivid sunset over a calm ocean horizon, orange, coral and magenta clouds, the sun touching the sea off to the right side of the frame', 'the sun sinks slowly, the clouds glow and drift, gentle waves', 'sunset'],
   ['sky_blue_hour', 'blue hour sky, deep blue fading to a thin orange line at the horizon, the first stars appearing', 'the stars twinkle faintly, the horizon glow fades slowly', 'night'],
   ['sky_night_stars', 'a clear night sky full of stars over a dark low horizon, a few thin clouds lit by moonlight', 'the thin clouds drift across the stars', 'night'],
   ['sky_clear_day', 'a bright clear blue sky with soft white fair-weather clouds, crisp daylight', 'the white clouds drift slowly across the blue', 'day'],
   ['sky_marine_layer', 'a soft grey-blue coastal morning sky, low marine layer haze over a calm sea, diffuse light', 'the haze rolls slowly, light breaks through a little', 'day'],
-  ['clouds_towering', 'towering cumulus clouds lit gold and white by a low sun against a deep blue sky', 'the cloud towers billow and grow slowly', 'sunset'],
+  ['clouds_towering', 'towering cumulus clouds lit gold and white by a low sun off to one side, against a deep blue sky', 'the cloud towers billow and grow slowly', 'sunset'],
   ['clouds_cotton_candy', 'cotton-candy clouds at dusk, puffy pink, peach and lavender clouds in a pastel sky', 'the puffy clouds drift and glow softly', 'sunset'],
   ['clouds_racing', 'dramatic white clouds racing across a deep blue sky, strong daylight', 'time-lapse: the clouds race across the sky', 'day'],
   ['clouds_sea_above', 'a sea of clouds seen from above at sunrise, a soft golden sun on the horizon, pastel sky', 'the sea of clouds flows slowly, the sun rises a little', 'sunrise'],
@@ -49,10 +50,10 @@ if (args.includes('--list')) {
   for (const [id, still, move, time] of PLAN) console.log(`${id.padEnd(20)} ${time.padEnd(8)} ${still}\n${' '.repeat(29)}moves: ${move}`);
   process.exit(0);
 }
-const OUT = args.find((a) => !a.startsWith('--')); if (!OUT) { console.error('usage: FAL_KEY=... node scripts/fal_sky_clips.mjs <out dir> [id ...] [--square-only]'); process.exit(2); }
+const OUT = args.find((a) => !a.startsWith('--')); if (!OUT) { console.error('usage: FAL_KEY=... node scripts/fal_sky_clips.mjs <out dir> [id ...] [--square-only | --tall-only]'); process.exit(2); }
 const KEY = process.env.FAL_KEY; if (!KEY) { console.error('FAL_KEY is not set'); process.exit(2); }
 const only = args.filter((a) => !a.startsWith('--') && a !== OUT);
-const shapes = args.includes('--square-only') ? ['square'] : ['square', 'tall'];
+const shapes = args.includes('--square-only') ? ['square'] : args.includes('--tall-only') ? ['tall'] : ['square', 'tall'];
 mkdirSync(OUT, { recursive: true });
 
 /* fal's queue: submit, ask after it until it is done, then read the answer */
