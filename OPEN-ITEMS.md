@@ -5353,6 +5353,11 @@ Open:
    if it reads as a copy between rivals, the ticks could lead with the most kept and leave the rest for each shop.
 5. Checked offline and in Chromium with a stand-in account; the Commons search itself was not run from the
    function here (no deploy). The first real town searched after this goes live is the test of the scores.
+6. **Audited live, 2026-12-09** (`main` at cb4a15ae, merged as pull request 36 on 12-07 through §CT): the town
+   gallery's files on webuy.ad are `main`'s byte for byte, `/api/place-photos` answers 401 (live, asks for a
+   sign-in), and every check above passes. One leftover: §CR's refresh (12-06) put the Lake Tahoe wallpaper back
+   in the test strips' pool; the engine never draws it (a place of no metro, §CT's `here`), so it is taken out
+   for the table to say what is drawn.
 
 ## CQ. 2026-12-05 — the logo on the ads and the videos, for Business (DESIGN-LAW 193)
 
@@ -5599,6 +5604,8 @@ Chromium, `FABRIC_JS` the vendored copy). Every failure left was run again again
 - **New on `main` at 8b2c2223 (the town landmarks, §CU), not this work:** `full_ad_check` fails "ordinary words
   fit": a seeded full ad's pre-flight finds something to say (a long headline set small, or no business name).
   It passed here before that merge and fails the same on `main` alone. For the landmarks' session to look at.
+  Rechecked 2026-12-09 on `main` at cb4a15ae (macOS, Chromium): `full_ad_check` all clear, `ground_census --gate`
+  0 of 12,964 draws breaking a rule, `full_order_sheet` 30 of 30. Nothing left to look at here.
 
 Open:
 1. **GitHub Pages is switched on for this repository** and runs Jekyll over it on every push to `main`; it fails
@@ -5794,6 +5801,34 @@ an ad, card ads painted, a place only behind its own place's ads). Merged 2026-1
 - iPhones LA's 366 library ads: main's renders (drawn on the audited grounds, §CT) are kept; the merged engine
   draws them again where it differs, and a picture that comes out the same keeps main's file and dates (§CW.3).
 
+## CY. 2026-12-09 — the town landmarks audited: one place in eleven ads, vehicles on ground, the lighthouse retired (DESIGN-LAW 190, continued)
+
+The owner: "audit", then of the four findings, "Yes, fix them". Built on `claude/grounds-audit-tidy-808147` (pull
+request 38), on `main` at cad6eb9e.
+
+Done:
+- `motion/fullad.js`: `placeSubject`, `PLACE_EACH` (.09), `PLACE_MAX` (.55); a photograph is picked place first; the
+  car lines take only a town photograph with a `floor`.
+- `spec/ground-tags.json`: five town photographs' ground lines; the Lions lighthouse `never`; `spec/full-grounds.json`
+  and `motion/full-grounds.js` without it.
+- `scripts/full_look_sheet.mjs --sizes square`. Before and after: `.render/full-look-sheet-audit.jpg` and
+  `-after-towns.jpg` (24 -> 9 of 48 on town photographs; look-alike pairs 19 -> 6 of 1,128; no near twins either side).
+- Checks: `ground_census --gate` 0 of 12,964 draws breaking a rule, `place_photos_check` 61, `build_full_grounds --check`.
+
+Open:
+1. **Photographs for the towns.** Eleven of sixteen towns have one landmark, Long Beach now three places; each place
+   is at most one ad in eleven, so a town's photographs stand behind fewer ads until there are more of them (the
+   shop's own, or the gallery's approved ones, rule 189). No free photograph of LBX, Belmont Shore, the Long Beach
+   sign or Shoreline Village exists (§CU 1).
+2. **Pale goods on a pale sky** (the white PS5, the pink Galaxy, silver iPads): 29% of town-photograph ads and 22.5%
+   of metro ones get the pre-flight's product note. Not a town matter; a soft shade behind the product on every
+   photograph is the change to try, shown to the owner first. Done, and kept: §DB (5% and 2.5%).
+3. **The gaming desk** now stands behind 5 of the 48 (consoles, headphones, earbuds), each line at its own rate (one
+   in eleven at most): the town photographs no longer crowd the line's own out. Photographs of the lines' own world
+   would spread it (§CN 1).
+4. **The stills.** The ads drawn on a town photograph or by a car line in a landmark town draw differently; the
+   landing's and the library's stills want a redraw at go-live, cloud-drawn as `main`'s are since 12-08.
+
 ## CZ. 2026-12-09 — the music audit: what the video ads' music sounds like as music (DESIGN-LAW 129, 174, 179)
 
 The whole audit, its measurements and the patches are in `docs/music-audit-2026-12-09/`; the before and after
@@ -5883,3 +5918,23 @@ Open:
    if a paused frame of one shows steps.
 6. **The film grain on a flat ground** comes out as faint blotches in the encoded file (SSIM .95 at 4 Mbit/s,
    text clean). A higher bitrate would keep it, at the cost of file size (OfferUp takes 20 MB); not changed.
+
+## DB. 2026-12-09 — a soft pool behind a product on a photograph; the product check reads what a viewer sees (DESIGN-LAW 198)
+
+The owner, of §CY 2 (pale goods on a pale sky): "Yes, try it"; shown the before and after (2026-12-10): "Keep the
+shade". Built on `claude/product-shade-808147` and carried into pull request 38 (`claude/grounds-audit-tidy-808147`),
+`main` merged at 78ab7a26 (its smoother video took rule 197 and §DA, so this is 198 and §DB).
+
+Done:
+- `motion/fullad.js`: the pre-flight's product note reads the product's own pixels against the visible ring round it
+  (`productRing`, `opaqueAt`); `_productShade` lays a pool where a product still does not stand off a photograph.
+- Measured on 600 Long Beach ads (10 lines x 60 seeds): the product note on town photographs 29% (the old check) ->
+  14% (the new check) -> 5% (with the pool); on the metro's 22.5% -> 7.5% -> 2.5%. `.render/shade-before.jpg` and
+  `shade-after.jpg` show four of them.
+- Checks: `full_ad_check` all clear (product notes 33 -> 15 of 120), `full_order_sheet` 30 of 30, `ground_census
+  --gate` 0, `place_photos_check` 61, `full_colour_check` all clear.
+
+Open:
+1. **Kept** (2026-12-10). The pool is visible, a soft dark oval behind three MacBooks, a lighter one behind a purple
+   phone; if it ever reads too heavy, SHADE_MAX is the one number to lower.
+2. **A watch row** (four watches in a line) can still read 1.00:1: its ring is mostly the other watches. Not chased.

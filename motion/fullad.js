@@ -533,6 +533,14 @@ export function groundFits(t, P) {
    knows. A town with none falls back to its metro (GROUND_PLACES), as every ad did before. */
 const GROUND_TOWNS = FULL_GROUNDS.GROUND_TOWNS || {};
 export const TOWN_SCRIM = .1;
+/* HOW OFTEN ONE PLACE COMES BACK (2026-12-09, the audit of the town landmarks: 24 of 48 Long Beach ads stood on five
+   photographs, the Queen Mary on 7 in two shots, and a town's photographs are never tinted, so each repeat looks the
+   same). A place stands behind PLACE_EACH of the ads at most: the area's photographs are drawn PLACE_EACH a place, up to
+   PLACE_MAX in all, and a place is a subject, not a file (two shots of the Queen Mary are one place). Long Beach's
+   three places come to about a quarter of its ads, a town with one to one in eleven, a metro of a dozen to PLACE_MAX. */
+export const PLACE_EACH = .09, PLACE_MAX = .55;
+/** The place a photograph shows: a town landmark's name less its shot number (long-beach--queen-mary-2 is long-beach--queen-mary); any other photograph is its own. */
+export const placeSubject = src => GROUND_PHOTOS[src] && GROUND_PHOTOS[src].town ? String(src).replace(/^.*\//, "").replace(/\.\w+$/, "").replace(/-\d+$/, "") : src;
 const TOWN_NAMES = Object.keys(GROUND_TOWNS).map(k => [k, new RegExp("(^|[^a-z])" + k.replace(/-/g, "[ -]") + "([^a-z]|$)")]).sort((a, b) => b[0].length - a[0].length);
 /** The town an ad's area names that has landmarks ("90802 · Long Beach" is long-beach), or "". */
 export function townOf(area) {
@@ -572,7 +580,10 @@ export function groundFor(subject, seed, pairKey, product, lean = null, place = 
      chose them and never saw the library's; where none of theirs suits the pair, the library's are drawn */
   const ownHere = want.area && !(product && product.bare) ? OWN_PLACES.filter(suits) : [];
   // then a town's own landmarks, in their own colours (so the pair's colour test does not apply); else the metro's
-  const townPics = !ownHere.length && want.town && !(product && product.bare) ? (GROUND_TOWNS[want.town] || []).filter(src => GROUND_PHOTOS[src] && !GROUND_PHOTOS[src].never && !GROUND_PHOTOS[src].dim) : [];
+  /* a car or a truck stands on a town's photograph only where it has ground (ground-tags' floor: a road, a forecourt): over
+     water, a lawn or a view from a hill it hung in the sky (the audit of 2026-12-09: a truck over the Queen Mary); a town
+     with none of those falls back to its metro's, as a town with no landmark does */
+  const townPics = !ownHere.length && want.town && !(product && product.bare) ? (GROUND_TOWNS[want.town] || []).filter(src => GROUND_PHOTOS[src] && !GROUND_PHOTOS[src].never && !GROUND_PHOTOS[src].dim && (cat !== "cars" || GROUND_PHOTOS[src].floor > 0)) : [];
   const placed = ownHere.length ? ownHere : townPics.length ? townPics : place && !(product && product.bare) ? (GROUND_PLACES[place] || []).filter(src => GROUND_PHOTOS[src] && !GROUND_PHOTOS[src].never && suits(src)) : [];
   /* and no photograph of somewhere else that can be told (the Golden Gate behind a New York ad): ground-tags' where.
      RELEVANT, OR NOT AT ALL (2026-12-05; the owner: "make sure background images are relevant", "location based
@@ -600,7 +611,14 @@ export function groundFor(subject, seed, pairKey, product, lean = null, place = 
   /* a pool of a few photographs is drawn from less often (2026-12-05): the table's share where it holds PHOTO_VARIETY or
      more, a part of it below (one photograph alone, a quarter), so one picture never stands behind a third of a line's ads */
   const variety = Math.min(1, new Set(pool).size / PHOTO_VARIETY);
-  const share = { photo: pool.length ? (placed.length ? Math.max(GROUND_SHARES.photo, .55) : GROUND_SHARES.photo) * variety : 0, scene: GROUND_SCENES.length && !darkWords ? GROUND_SHARES.scene : 0, gradient: GROUND_GRADIENTS.length ? (GROUND_SHARES.gradient || 0) : 0,
+  /* the photograph's part of the draw, in two parts: the area's places, PLACE_EACH a place (placeSubject) up to PLACE_MAX, and
+     the line's own, the table's share by its pool's size (PHOTO_VARIETY); together no more than PLACE_MAX where the area has
+     places, the table's share where it has none (as before) */
+  const lineList = bare || painted ? [] : pool.filter(src => !placed.includes(src));
+  const places = [...new Set(placed.map(placeSubject))];
+  const placeShare = bare || painted || !placed.length ? 0 : Math.min(PLACE_MAX, PLACE_EACH * places.length);
+  const lineShare = lineList.length ? GROUND_SHARES.photo * Math.min(1, new Set(lineList).size / PHOTO_VARIETY) : 0;
+  const share = { photo: pool.length ? Math.min(placed.length ? Math.max(GROUND_SHARES.photo, PLACE_MAX) : GROUND_SHARES.photo, placeShare + lineShare) : 0, scene: GROUND_SCENES.length && !darkWords ? GROUND_SHARES.scene : 0, gradient: GROUND_GRADIENTS.length ? (GROUND_SHARES.gradient || 0) : 0,
     pattern: GROUND_PATTERNS.length ? (GROUND_SHARES.pattern || 0) : 0, house: GROUND_SHARES.house,
     /* the four families of 2026-11-22 (rule 163; motion/full-families.js): abstract, shape and type are painted in the
        pair's own colours; the product ones paint the ad's own pictures, so an ad that shows none has none */
@@ -650,7 +668,13 @@ export function groundFor(subject, seed, pairKey, product, lean = null, place = 
   const held = painted && !bare && !only ? (placed.length ? Math.max(GROUND_SHARES.photo, .55) : GROUND_SHARES.photo) : 0;
   const painting = Object.values(share).reduce((a, b) => a + b, 0);
   let u = g() * (painting + held);
-  if ((u -= share.photo) < 0) { const src = pool[Math.floor(g() * pool.length) % pool.length]; return { background: "photo", ground_photo: townPhoto(src, tf) }; }
+  if ((u -= share.photo) < 0) {
+    // a place first by its part (each place as often as another, whatever its shots), then one of its shots; else the line's own
+    let src;
+    if (g() * (placeShare + lineShare) < placeShare) { const pl = places[Math.floor(g() * places.length) % places.length], shots = placed.filter(s0 => placeSubject(s0) === pl); src = shots[Math.floor(g() * shots.length) % shots.length]; }
+    else src = lineList[Math.floor(g() * lineList.length) % lineList.length];
+    return { background: "photo", ground_photo: townPhoto(src, tf) };
+  }
   if ((u -= held) < 0) u = g() * painting;
   if ((u -= share.scene) < 0) return { background: GROUND_SCENES[Math.floor(g() * GROUND_SCENES.length) % GROUND_SCENES.length] };
   // a vivid gradient in the pair's own two families (decor.js pairGradientGround; the owner: "Also don't see any gradients really?")
@@ -1062,6 +1086,7 @@ export class FullAd extends Ad {
     }
     this._evenProduct();
     this._evenGround();
+    this._productShade();   // last: it reads the ground round the product as the evening left it
   }
 
   _drawRays(ctx, t) { if (!this._raysAtRest) super._drawRays(ctx, t); }
@@ -1092,6 +1117,15 @@ export class FullAd extends Ad {
     }
   }
 
+  /** The ground round a product as a viewer sees it: the median relative luminance of the lit ground in the ring
+   *  just past its edge (productRing), where _productShade lays its pool and the pre-flight reads it. */
+  _ringAt(q) {
+    const d = this.bg.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, this.W, this.H).data, L = [];
+    productRing(q, this.W, this.H, (x, y) => { const o = (y * this.W + x) * 4; L.push(.2126 * lin8(d[o]) + .7152 * lin8(d[o + 1]) + .0722 * lin8(d[o + 2])); });
+    if (!L.length) return this._groundAt(q);
+    L.sort((u, v) => u - v); return L[L.length >> 1];
+  }
+
   /** The ground behind a phone's middle, as the pre-flight reads it: the median relative luminance of
    *  the lit ground over the patch at its centre. */
   _groundAt(q) {
@@ -1117,6 +1151,44 @@ export class FullAd extends Ad {
     }
   }
 
+  /** A SOFT SHADE BEHIND THE PRODUCT ON A PHOTOGRAPH (2026-12-09; the owner, of the audit's pale goods on a pale
+   *  sky: "Yes, try it"). _productLight lays the colourway's light behind every product, and on a bright photograph
+   *  a white console, a silver tablet or a pink phone stood on a pale pool on a pale sky: the pre-flight's product
+   *  note came on 29% of town-photograph ads and 22.5% of the metro's, and a heavier grade over the whole picture
+   *  moved it by three points. Here, on a photograph only, each product's middle (its own picture, PRODUCT_PATCH of
+   *  it, as the pre-flight samples it) is read against the ground behind it as lit; where the two are within
+   *  SHADE_AT, a soft pool is laid behind that product alone, just deep enough to reach it: a neutral shade behind
+   *  goods lighter than the ground, the colourway's light behind darker ones, never past SHADE_MAX at its middle,
+   *  feathered to nothing at its rim, so the photograph keeps its own colour everywhere else. */
+  _productShade() {
+    const st = this.st; if (!(st.background === "photo" && st.ground_photo && this.groundImg)) return;
+    for (const q of this.phones) {
+      const Lp = productLum(q.img); if (Lp == null) continue;
+      const Lg = this._ringAt(q), ratio = (Math.max(Lp, Lg) + .05) / (Math.min(Lp, Lg) + .05);
+      if (ratio >= SHADE_AT) continue;
+      // the pool's depth at its middle: a shade over the ground (black at a) leaves Lg(1-a); a light (the colourway's
+      // light at a) brings it toward that light's own luminance
+      // either way may be the one that can get there (a mid-grey console on a bright sky cannot be lit off it, only
+      // shaded): the pool that reaches SHADE_AT with less, else the one that comes nearest at SHADE_MAX
+      const lightCol = lift(this.p.light, .55), Ll = relLum(lightCol);
+      const tDark = (Lp + .05) / SHADE_AT - .05, aDark = tDark > 0 ? 1 - tDark / Math.max(.001, Lg) : Infinity;
+      const tLight = SHADE_AT * (Lp + .05) - .05, aLight = Ll > Lg && tLight <= Ll ? (tLight - Lg) / (Ll - Lg) : Infinity;
+      const gainAt = (dark, k) => { const g2 = dark ? Lg * (1 - k) : Lg + (Ll - Lg) * k; return (Math.max(Lp, g2) + .05) / (Math.min(Lp, g2) + .05); };
+      let dark = aDark <= aLight, a = dark ? aDark : aLight;
+      if (!(a <= SHADE_MAX)) { dark = gainAt(true, SHADE_MAX) >= gainAt(false, SHADE_MAX); a = SHADE_MAX; }
+      const col = dark ? "#000000" : lightCol;
+      a = Math.min(SHADE_MAX, Math.max(.12, a)); if (!(a > 0)) continue;
+      // an even pool over the product and just past its edge (where it shows), fading to nothing a third further out
+      const reach = SHADE_REACH, [hw, hh] = productHalf(q), cx = q.home[0], cy = q.home[1], rx = hw * reach, ry = hh * reach;
+      const even = Math.min(.92, (1 + 2 * RING) / reach + .02);   // even across the ring a viewer reads round the product, then fading
+      for (const x of this._groundCtxs()) {
+        x.save(); x.translate(cx, cy); x.scale(rx, ry);
+        const gl = x.createRadialGradient(0, 0, 0, 0, 0, 1); gl.addColorStop(0, rgba(col, a)); gl.addColorStop(even, rgba(col, a)); gl.addColorStop(1, rgba(col, 0));
+        x.fillStyle = gl; x.fillRect(-1, -1, 2, 2); x.restore();
+      }
+    }
+  }
+
   /** The ground's canvases a painter writes into: the ground, and on a photograph its overlay. */
   _groundCtxs() { return [this.bg, this.groundOver].filter(Boolean).map(c => c.getContext("2d", { willReadFrequently: true })); }
 
@@ -1130,7 +1202,7 @@ export class FullAd extends Ad {
     const st = this.st, gp = st.background === "photo" && st.ground_photo; if (!gp || !gp.src) return false;
     const img = groundImage(gp.src), clip = clipOf(gp);
     if (!img) {
-      loadGroundPhoto(gp.src).then(() => { if (this._photoGround()) { this._sceneBeats(); this._productLight(); this._evenProduct(); this._evenGround(); this.still = null; } }).catch(() => {});
+      loadGroundPhoto(gp.src).then(() => { if (this._photoGround()) { this._sceneBeats(); this._productLight(); this._evenProduct(); this._evenGround(); this._productShade(); this.still = null; } }).catch(() => {});
       return false;
     }
     if (this.groundImg) return false;
@@ -2244,6 +2316,66 @@ export const LOCK_LAYOUTS = ["classic", "widgets", "tall", "compact"];
 const LOCK_LAYOUTS_SET = LOCK_LAYOUTS;
 const rgba = (hex, a) => { const h = String(hex || "#000000"); const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) || 0); return `rgba(${r},${g},${b},${a})`; };
 const lin8 = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; };
+/* _productShade: the contrast under which a product on a photograph gets a pool of its own (the pre-flight's floor is
+   PF.product, 1.25; this keeps a margin over it), the pool's most at its middle, and the share of a product's own
+   picture read as its middle (the pre-flight's patch is ±.12 of its smaller side round its middle) */
+const SHADE_AT = 1.6, SHADE_MAX = .55, PRODUCT_PATCH = .24, SHADE_REACH = 1.6, RING = .18;
+/** A product's half width and half height on the frame, turned as it stands. */
+function productHalf(q) {
+  const w = q.w * q.size, h = q.h * q.size, a = (q.angle || 0) * Math.PI / 180, c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a));
+  return [(w * c + h * s) / 2, (h * c + w * s) / 2];
+}
+/** Each pixel of the ring just past a product's edge (RING of its size out from its box), every third. */
+function productRing(q, W, H, f) {
+  const [hw, hh] = productHalf(q), cx = q.home[0], cy = q.home[1], m = Math.max(4, Math.min(hw, hh) * 2 * RING);
+  for (let y = Math.max(0, (cy - hh - m) | 0); y <= Math.min(H - 1, (cy + hh + m) | 0); y += 3)
+    for (let x = Math.max(0, (cx - hw - m) | 0); x <= Math.min(W - 1, (cx + hw + m) | 0); x += 3)
+      if (Math.abs(x - cx) > hw || Math.abs(y - cy) > hh) f(x, y);
+}
+const PRODUCT_LUM = new WeakMap(), PRODUCT_ALPHA = new WeakMap();
+/** Where a flat product (its own photograph, drawn upright at q.home, q.w x q.h at q.size) covers the frame: (x, y) => opaque. */
+function opaqueAt(q) {
+  const img = q.img; if (!img) return null;
+  let m = PRODUCT_ALPHA.get(img);
+  if (m === undefined) {
+    m = null;
+    try {
+      const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, k = Math.min(1, 128 / Math.max(w, h)), cw = Math.max(2, Math.round(w * k)), ch = Math.max(2, Math.round(h * k));
+      const c = canvas(cw, ch), x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(img, 0, 0, cw, ch);
+      const d = x.getImageData(0, 0, cw, ch).data, a = new Uint8Array(cw * ch); for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3];
+      m = { a, cw, ch };
+    } catch (e) { m = null; }
+    PRODUCT_ALPHA.set(img, m);
+  }
+  if (!m) return null;
+  const w = q.w * q.size, h = q.h * q.size, x0 = q.home[0] - w / 2, y0 = q.home[1] - h / 2;
+  return (x, y) => { const u = (x - x0) / w, v = (y - y0) / h; if (u < 0 || v < 0 || u >= 1 || v >= 1) return false; return m.a[((v * m.ch) | 0) * m.cw + ((u * m.cw) | 0)] > 200; };
+}
+/** A product picture's middle: the median relative luminance of its opaque pixels in the centre patch, or null. */
+function productLum(img) {
+  if (!img) return null;
+  if (PRODUCT_LUM.has(img)) return PRODUCT_LUM.get(img);
+  let out = null;
+  try {
+    const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, s = Math.max(2, Math.round(Math.min(w, h) * PRODUCT_PATCH));
+    if (w && h) {
+      const c = canvas(s, s), x = c.getContext("2d", { willReadFrequently: true });
+      x.drawImage(img, (w - s) / 2, (h - s) / 2, s, s, 0, 0, s, s);
+      const d = x.getImageData(0, 0, s, s).data, L = [];
+      for (let i = 0; i < d.length; i += 8) if (d[i + 3] > 200) L.push(.2126 * lin8(d[i]) + .7152 * lin8(d[i + 1]) + .0722 * lin8(d[i + 2]));
+      if (L.length > 8) { L.sort((u, v) => u - v); out = L[L.length >> 1]; }
+      else {
+        // a picture with a gap in its middle (a pair of earbuds): its whole shape, as the pre-flight reads it
+        const k = Math.min(1, 160 / Math.max(w, h)), cw = Math.max(2, Math.round(w * k)), ch = Math.max(2, Math.round(h * k)), c2 = canvas(cw, ch), x2 = c2.getContext("2d", { willReadFrequently: true });
+        x2.drawImage(img, 0, 0, cw, ch); const d2 = x2.getImageData(0, 0, cw, ch).data, L2 = [];
+        for (let i = 0; i < d2.length; i += 4) if (d2[i + 3] > 200) L2.push(.2126 * lin8(d2[i]) + .7152 * lin8(d2[i + 1]) + .0722 * lin8(d2[i + 2]));
+        if (L2.length > 8) { L2.sort((u, v) => u - v); out = L2[L2.length >> 1]; }
+      }
+    }
+  } catch (e) { out = null; }   // a picture the canvas may not read: no pool, as before
+  PRODUCT_LUM.set(img, out);
+  return out;
+}
 const relLum = hex => { const h = String(hex || "#000000"); return .2126 * lin8(parseInt(h.slice(1, 3), 16) || 0) + .7152 * lin8(parseInt(h.slice(3, 5), 16) || 0) + .0722 * lin8(parseInt(h.slice(5, 7), 16) || 0); };
 const ratio = (a, b) => (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
 const lift = (hex, k) => { const h = String(hex || "#000000"); return "#" + [1, 3, 5].map(i => { const v = parseInt(h.slice(i, i + 2), 16) || 0; return Math.round(k >= 0 ? v + (255 - v) * k : v * (1 + k)).toString(16).padStart(2, "0"); }).join(""); };
@@ -2863,9 +2995,22 @@ export function fullPreflight(ad, frame) {
   if (F.group && ad.phones.length) {
     let low = 99;
     for (const q of ad.phones) {
+      /* the product's own pixels only (2026-12-09): a pair of earbuds, a watch's open band or any picture with a gap
+         in its middle had its middle read as the product, and the ground showing through the gap scored 1.00:1, a note
+         to the customer about nothing. A flat picture (a product's own photograph) is read where it is opaque, in
+         the middle patch, or over its whole shape where the middle is empty; a drawn phone is solid there. */
       const cx = q.home[0] | 0, cy = q.home[1] | 0, s = Math.max(4, Math.round(Math.min(q.w, q.h) * q.size * .12)), P = [], G = [];
-      for (let y = cy - s; y <= cy + s; y += 2) for (let x = cx - s; x <= cx + s; x += 2) { if (x < 0 || y < 0 || x >= W || y >= H) continue; const o = (y * W + x) * 4; P.push(Lat(px, o)); G.push(Lat(bg, o)); }
+      const solid = q.meta && q.meta.flat ? opaqueAt(q) : null;
+      const take = (x0, y0, x1, y1, step) => { for (let y = y0; y <= y1; y += step) for (let x = x0; x <= x1; x += step) { if (x < 0 || y < 0 || x >= W || y >= H || (solid && !solid(x, y))) continue; const o = (y * W + x) * 4; P.push(Lat(px, o)); G.push(Lat(bg, o)); } };
+      take(cx - s, cy - s, cx + s, cy + s, 2);
+      if (solid && P.length < 12) { const hw = q.w * q.size / 2, hh = q.h * q.size / 2; P.length = 0; G.length = 0; take((cx - hw) | 0, (cy - hh) | 0, (cx + hw) | 0, (cy + hh) | 0, 3); }
       if (!P.length) continue;
+      /* and against the ground a viewer sees round it (2026-12-09): the ring just past its edge where the delivered
+         picture is the ground itself (not a chip, the sticker or a word over it); the ground behind its middle is
+         hidden by it. Too little of the ring showing: the ground behind its middle, as before. */
+      const ring = [];
+      productRing(q, W, H, (x, y) => { const o = (y * W + x) * 4; if (Math.abs(px[o] - bg[o]) + Math.abs(px[o + 1] - bg[o + 1]) + Math.abs(px[o + 2] - bg[o + 2]) <= 18) ring.push(Lat(bg, o)); });
+      if (ring.length >= 24) { G.length = 0; G.push(...ring); }
       const mid = a => { a.sort((u, v) => u - v); return a[a.length >> 1]; };
       low = Math.min(low, cr(mid(P), mid(G)));
     }

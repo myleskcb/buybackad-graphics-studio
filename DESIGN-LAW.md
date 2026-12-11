@@ -8364,3 +8364,53 @@ failed. Two faults, both in how frames were drawn, not in the encoder:
 5. **The encoder was not the pixelation**: decoded against the frames drawn, an export at 1080 is SSIM .95 and
    PSNR 37 to 38 dB at 4 Mbit/s, text edges clean; what it loses is the film grain on a flat ground, smoothed
    into faint blotches. The bitrate is unchanged (a higher one puts a 15 s video near OfferUp's 20 MB).
+
+## 190, continued (2026-12-09): one place comes back no more than one ad in eleven; a vehicle stands on ground
+
+The owner, after an audit of a Long Beach shop's ads: "Yes, fix them". The audit (48 square ads, then 4,800 by seed)
+found the town landmarks of §CU repeating: 42% of a Long Beach shop's ads stood on its five photographs, the Queen
+Mary alone on 17% in two shots, and a town's photographs are drawn in their own colours, so every repeat looked the
+same; the lighthouse, a tall photograph with its tower in the middle, was hidden behind the words on every draw; and
+a car or truck hung in the sky over the water (the Queen Mary) because no town photograph said where its ground was.
+
+- **A place is a subject, and each comes back PLACE_EACH (.09) of the ads at most** (`fullad.js placeSubject`,
+  `PLACE_EACH`, `PLACE_MAX`): the area's photographs (the account's own, a town's landmarks, a metro's) are drawn
+  .09 a place up to .55 in all, the line's own photographs as before (rule 190's `PHOTO_VARIETY`), together no more
+  than .55; a seed that draws a photograph picks a place first, every place as often as another, then one of its
+  shots. Two shots of one landmark are one place (long-beach--queen-mary-1 and -2). Measured, 300 seeds x 16 lines:
+  Long Beach 42% -> 24% on its town's photographs, its most used place 17.3% -> 8.8%; Torrance and Anaheim, one
+  landmark each, 20% -> 9 and 10%; a town in a metro of a dozen places and no landmark of its own (Downey) keeps
+  its photographs (47% -> 45% of its ads). A shop that
+  approves more of its town's photographs in the gallery (rule 189) brings the share back up, a place at a time.
+- **A vehicle stands only on ground.** A town photograph a car or a truck may stand on carries its ground line
+  (ground-tags' `floor`, read by eye on a 10% grid: Anaheim's station plaza .82, Long Beach's downtown road .86,
+  Moreno Valley's city-hall forecourt .74, Mount Rubidoux's road .88, the street before Pasadena's city hall .93); the
+  car lines draw only those, and a town with none falls back to its metro's, as a town with no landmark does. 260 of
+  4,800 Long Beach vehicle draws stood on water, sand or a view from a hill before; none after.
+- **The lighthouse is retired** (`never`, rule 183): a tall photograph's middle is where the words go.
+- **Pale goods on a pale sky were measured and left.** The pre-flight's "product close to the background" note came
+  on 29% of the town-photograph ads at TOWN_SCRIM .1, 27% at .2 and 26% at .3, against 22.5% on the metro's
+  photographs: a heavier shade costs the landmarks their own colour for almost nothing. A soft shade behind the
+  product, on every photograph, is the fix to try (OPEN-ITEMS §CY).
+
+## 198. A product on a photograph stands off it: a soft pool where it shows, and the check reads the ground a viewer sees
+
+Added 2026-12-09. The owner, of the town-landmark audit's pale goods on a pale sky (a white console, silver tablets,
+a pink phone): "Yes, try it"; shown the before and after (2026-12-10): "Keep the shade".
+
+- **The check read the wrong ground.** The pre-flight's product note compared the middle of the product with the ground
+  *behind its middle*, which the product hides. A pair of earbuds or a watch's open band had its middle read as the
+  product, and the ground through the gap scored 1.00:1. The note now compares the product's own pixels with the
+  ground in the ring just past its edge where the delivered picture is the ground itself (`productRing`: not a chip,
+  the sticker or a word over it), and only where too little of that ring shows, the ground behind its middle. A flat
+  picture is read where it is opaque (`opaqueAt`), over its whole shape where its middle is empty. On 600 Long Beach
+  ads the note fell from 29% of town-photograph ads to 14% and from 22.5% of the metro's to 7.5% by this alone: half
+  of it had been false.
+- **A soft pool where the product still does not stand off** (`_productShade`, photograph grounds only, run after the
+  ground is evened): where a product's middle (`productLum`) and the ring round it (`_ringAt`) are within `SHADE_AT`
+  (1.6:1), a pool is laid behind that product alone, even across the ring and fading by `SHADE_REACH` (1.6 of its
+  size), just deep enough to reach 1.6:1 and never past `SHADE_MAX` (.55): a neutral shade or the colourway's light,
+  whichever gets there with less (a mid-grey console on a bright sky cannot be lit off it, only shaded). The rest of
+  the photograph keeps its own colour. With it: 5% of town-photograph ads, 2.5% of the metro's.
+- **It shows, and is kept.** Behind three MacBooks on Rainbow Harbor it reads as a soft dark oval; behind an iPad or a
+  pair of earbuds as a darker sky. The owner saw both and kept it.

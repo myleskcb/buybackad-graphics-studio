@@ -126,8 +126,7 @@
     ],
     "strips": [
       "assets/bg-web/strips-blood-glucose-test-strips-2.jpg",
-      "assets/bg-web/strips-blood-glucose-test-strips-3.jpg",
-      "assets/bg-web/wallpaper-emerald-bay-lake-tahoe-2.jpg"
+      "assets/bg-web/strips-blood-glucose-test-strips-3.jpg"
     ],
     "pokemon": [],
     "sports": []
@@ -4325,7 +4324,6 @@
     ],
     "long-beach": [
       "assets/landmarks/long-beach--downtown-palms.jpg",
-      "assets/landmarks/long-beach--lions-lighthouse.jpg",
       "assets/landmarks/long-beach--queen-mary-1.jpg",
       "assets/landmarks/long-beach--queen-mary-2.jpg",
       "assets/landmarks/long-beach--rainbow-harbor.jpg"

@@ -2070,7 +2070,8 @@
   "assets/landmarks/anaheim--artic-station.jpg": {
    "shows": "scene",
    "where": "los-angeles",
-   "town": "anaheim"
+   "town": "anaheim",
+   "floor": 0.82
   },
   "assets/landmarks/burbank--valley-dusk.jpg": {
    "shows": "scene",
@@ -2105,12 +2106,14 @@
   "assets/landmarks/long-beach--downtown-palms.jpg": {
    "shows": "scene",
    "where": "los-angeles",
-   "town": "long-beach"
+   "town": "long-beach",
+   "floor": 0.86
   },
   "assets/landmarks/long-beach--lions-lighthouse.jpg": {
    "shows": "scene",
    "where": "los-angeles",
-   "town": "long-beach"
+   "town": "long-beach",
+   "never": "the tower stands in the middle of a tall photograph, where the full ad's words go: in the square crop every draw hid it behind the headline and the panels, so a local could not name it (2026-12-09, the audit of the town landmarks; rule 183)"
   },
   "assets/landmarks/long-beach--queen-mary-1.jpg": {
    "shows": "scene",
@@ -2135,7 +2138,8 @@
   "assets/landmarks/moreno-valley--city-hall.jpg": {
    "shows": "scene",
    "where": "inland-empire",
-   "town": "moreno-valley"
+   "town": "moreno-valley",
+   "floor": 0.74
   },
   "assets/landmarks/newport-beach--pier-sunset-1.jpg": {
    "shows": "scene",
@@ -2155,7 +2159,8 @@
   "assets/landmarks/pasadena--city-hall.jpg": {
    "shows": "scene",
    "where": "los-angeles",
-   "town": "pasadena"
+   "town": "pasadena",
+   "floor": 0.93
   },
   "assets/landmarks/pasadena--colorado-street-bridge.jpg": {
    "shows": "scene",
@@ -2170,7 +2175,8 @@
   "assets/landmarks/riverside--mount-rubidoux.jpg": {
    "shows": "scene",
    "where": "inland-empire",
-   "town": "riverside"
+   "town": "riverside",
+   "floor": 0.88
   },
   "assets/landmarks/santa-monica--pier-aerial.jpg": {
    "shows": "scene",
