@@ -254,6 +254,8 @@ for (const p of PAGES) {
     row.count.controls = dom.controls.length;
     // 2. focus: Tab through, and every stop shows a change
     const stops = [];
+    // no transitions while the focus is read: a ring that fades in reads as none in its first frame
+    await page.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation-duration:0s!important}' });
     await page.evaluate(() => { document.activeElement && document.activeElement.blur(); window.scrollTo(0, 0); });
     for (let i = 0; i < 60; i++) {
       await page.keyboard.press('Tab');

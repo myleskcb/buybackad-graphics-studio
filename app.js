@@ -4270,13 +4270,14 @@ function refreshQuickFields(){
     return;
   }
   wrap.innerHTML = '';
-  texts.forEach(o => {
+  texts.forEach((o, qi) => {
     const f = document.createElement('div');
     f.className = 'field';
     const multi = o.text.includes('\n');
-    f.innerHTML = `<label>${o.name}</label>` + (multi
-      ? `<textarea rows="3" data-qf="${o.name}"></textarea>`
-      : `<input type="${o.pgRole==='phone'?'tel':'text'}" data-qf="${o.name}">`);
+    // the label names its field for a screen reader too (WCAG 1.3.1, 4.1.2; 2026-12-09)
+    f.innerHTML = `<label for="qf-${qi}">${o.name}</label>` + (multi
+      ? `<textarea rows="3" id="qf-${qi}" data-qf="${o.name}"></textarea>`
+      : `<input type="${o.pgRole==='phone'?'tel':'text'}" id="qf-${qi}" data-qf="${o.name}">`);
     const inp = f.querySelector('[data-qf]');
     inp.value = o.text;
     inp.addEventListener('input', () => {

@@ -785,8 +785,8 @@ input,textarea,select{font-family:inherit;color:var(--text)}
 .tb-btn svg{width:16px;height:16px}
 .tb-spacer{flex:1}
 /* AI wears the accent (2026-09-30: one colour in the chrome). */
-#enhance-btn{border:.5px solid rgba(var(--accent-rgb),.4);color:var(--ai);background:rgba(var(--accent-rgb),.10)}
-#enhance-btn:hover{background:rgba(var(--accent-rgb),.18);color:var(--ai)}
+#enhance-btn{border:.5px solid rgba(var(--accent-rgb),.4);color:var(--accent-type,var(--ai));background:rgba(var(--accent-rgb),.10)}
+#enhance-btn:hover{background:rgba(var(--accent-rgb),.18);color:var(--accent-type,var(--ai))}
 #enhance-btn.busy{opacity:.6;pointer-events:none}
 #export-btn{background:linear-gradient(180deg,var(--accent-fill,var(--accent)),var(--accent-fill-deep,var(--accent-deep)));color:var(--accent-ink);border:none;font-weight:650;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),var(--glow-accent)}
 #export-btn:hover{filter:brightness(1.06)}
@@ -960,7 +960,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   box-shadow:var(--glass-shadow-lift);transition:all .3s cubic-bezier(.4,0,.2,1);
 }
 #tut-bubble .tb-step{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.09em;color:var(--accent-type,var(--accent));text-transform:uppercase;margin-bottom:7px}
-#tut-bubble h4{font-size:16px;font-weight:650;letter-spacing:-.02em;margin-bottom:6px}
+#tut-bubble h2{font-size:16px;font-weight:650;letter-spacing:-.02em;margin-bottom:6px}
 #tut-bubble p{font-size:13.5px;color:var(--text-2);line-height:1.55;margin-bottom:15px}
 .tut-dots{display:flex;gap:5px;margin-bottom:14px}
 .tut-dots span{width:7px;height:7px;border-radius:50%;background:var(--hairline-strong);transition:background .2s}
@@ -1441,7 +1441,7 @@ a.view-item{text-decoration:none}   /* the More menus' links read as the menus' 
 /* the theme groups (rule 125): a heading on its own line before each group's chips */
 .ez-theme-grp{flex-basis:100%;font:700 12px/1.2 var(--ui);color:var(--text-dim);letter-spacing:.09em;text-transform:uppercase;margin:6px 0 -2px}
 .ez-theme-grp:first-of-type{margin-top:2px}
-.ez-theme-grp small{font-weight:500;letter-spacing:0;text-transform:none;font-size:12px;margin-left:4px;opacity:.85}
+.ez-theme-grp small{font-weight:500;letter-spacing:0;text-transform:none;font-size:12px;margin-left:4px}
 .ez-theme{display:flex;border:2px solid var(--hairline-strong);border-radius:11px;overflow:hidden;padding:0;cursor:pointer;width:52px;height:32px;background:none;transition:border-color .13s,transform .13s}
 .ez-theme span{flex:1;display:block}
 .ez-theme:hover{border-color:var(--accent);transform:translateY(-1px)}
@@ -3119,3 +3119,5 @@ a.view-item{text-decoration:none}   /* the More menus' links read as the menus' 
   .places-grid{grid-template-columns:repeat(2,1fr);gap:8px}
 }
 .modal-actions .area-photos{margin-right:auto}
+/* read aloud, never seen: a page's heading where its design has none (WCAG 1.3.1, 2.4.6; 2026-12-09) */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}

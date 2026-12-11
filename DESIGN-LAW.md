@@ -8411,3 +8411,38 @@ failed. Two faults, both in how frames were drawn, not in the encoder:
 5. **The encoder was not the pixelation**: decoded against the frames drawn, an export at 1080 is SSIM .95 and
    PSNR 37 to 38 dB at 4 Mbit/s, text edges clean; what it loses is the film grain on a flat ground, smoothed
    into faint blotches. The bitrate is unchanged (a higher one puts a 15 s video near OfferUp's 20 MB).
+
+## 199. The site reads for everyone: WCAG 2.2 AA on every page, in light and in dark, held by a script
+
+Added 2026-12-09. The owner: "test and audit for max accessibility". The ads had legibility gates (rules 52, 113,
+138, 194); the pages around them had none. `scripts/a11y_audit.mjs` opens every page of the sitemap, the tool pages
+people reach (master library, Look Book, pick, approve, confirm, reset, included, 404) and what a click opens (the
+studio, the advanced editor, the sign-in and sign-up dialog), at 1280 and at 320, with reduced motion asked for, in
+light and in dark, and reads what a screen reader gets (Chromium's accessibility tree over CDP).
+
+What it found first: 725 contrast failures in light and 207 in dark, 1,804 pieces of text under 12 px, no `<main>` on
+the landing, footer headings that skipped a level, a sign-in dialog no screen reader knew was one and Escape did not
+close, five unlabelled fields in the editor, footer links too tight to tap, a privacy table that scrolled the page at
+320 and a video with no focus ring. No control lacked a name and no ARIA was broken.
+
+- **Colour.** No blue can carry white words and be a word on the dark ground at once (white needs it at or under
+  luminance 0.18, the dark ground needs it at or over 0.19). So, for the house's blue accent only
+  (`[data-skin=family][data-accent=blue]`; every other accent keeps its own): a solid blue under white words is
+  `--accent-fill` (dark `#076bff`, hover `#0062f3`, deep `#0059e0`; light `#0a5cd9`), blue words are `--accent-type`
+  (dark `#7db1ff`, light `#0a5cd9`), and `--accent` stays for rings, borders and washes. `pages.css`'s `--btn` is the
+  same fill. In light the muted grey is `#5a647a` (was `#616c83`), the link blue `#0a5cd9` (was `#0a5fe0`), the deal
+  green `#09734d` (was `#0b8659`): each the least step that clears 4.5:1 on every colour its page's ground passes
+  through, the top glow included. Nothing is dimmed with opacity under its own colour (the chips' counts were 2.6:1).
+- **Size.** No text under 12 px on the site (the house's floor): 105 declarations raised, none left in any stylesheet.
+- **Structure.** Each page container on the landing is `role=main` (one shows at a time); the editor has a read-aloud
+  h1 (`.sr-only`); headings never skip a level.
+- **Dialogs** are marked (`role=dialog`, `aria-modal`, named by their title), take the focus, close on Escape and give
+  the focus back to what opened them.
+- **Fields** are named by their labels (`for`/`id`), **targets** are 24 px or spaced as 2.5.8 says, a wide table
+  scrolls in its own focusable box, a focused video shows a ring.
+- **Exempt, by the standard:** the wordmark (a logo has no contrast requirement), a disabled control, text read
+  aloud and never seen.
+- **Run it** after a change to a page, a stylesheet or the tokens, in both schemes:
+  `GFX_BASE=… node scripts/a11y_audit.mjs --scheme light --gate` and again with `--scheme dark`.
+- **What it cannot judge:** words over a picture, a canvas or a video (the ads; their own gates hold them), how a page
+  sounds in VoiceOver or NVDA (a person's pass), and AAA's 44 px targets, which it counts (1,517 of 2,525 controls).

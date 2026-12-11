@@ -5887,3 +5887,24 @@ Open:
    if a paused frame of one shows steps.
 6. **The film grain on a flat ground** comes out as faint blotches in the encoded file (SSIM .95 at 4 Mbit/s,
    text clean). A higher bitrate would keep it, at the cost of file size (OfferUp takes 20 MB); not changed.
+
+## DC. 2026-12-09 — the site's accessibility: WCAG 2.2 AA on every page, light and dark (DESIGN-LAW 199)
+
+The owner: "test and audit for max accessibility".
+
+Done (`claude/backgrounds-audit-246ac2`): `scripts/a11y_audit.mjs`; 37 pages and opened states (the sitemap's 26, the
+tool pages, the studio, the editor, sign in, sign up) clear in light and in dark: names, labels, images, structure,
+contrast, the 12 px floor, 24 px targets, reflow at 320, visible focus, no trap, dialogs, ARIA, reduced motion. The
+colour tokens, the sizes, the landmarks, the sign-in dialog, the editor's fields. `full_ad_studio_check`,
+`full_ad_check` (page) and `tests-iphonesla-link` (69) pass; the studio, editor, sign-in dialog and the main pages
+read by eye before and after (the editor's top bar wraps "Centre all" and "Save template" as it did before).
+
+Open:
+1. **Go-live.** On this branch, not on webuy.ad (one deploy).
+2. **Two tool pages nothing links to**, `pick.html` (Pick good / bad: 185 pictures with no alt, text under 12 px) and
+   `library.html` (Asset Library: 708 pieces of text under 12 px). Left as they are; fix or retire them.
+3. **A person's pass with a screen reader** (VoiceOver on the Mac and the iPhone): the audit reads the tree a screen
+   reader is given, not how it sounds.
+4. **AAA, if wanted:** 1,517 of the 2,525 controls are under 44 x 44 px (2.5.5); AA's 24 px holds everywhere.
+5. `app.js`'s `CSS_FALLBACK` (a copy of an older stylesheet, used only when `styles.css` fails to load) still carries
+   the old colours and sizes.

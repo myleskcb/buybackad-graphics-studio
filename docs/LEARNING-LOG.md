@@ -7242,3 +7242,22 @@ Found:
     text effect, hook, entrance or idle, but a neon sign's flicker in decor.js.
 
 RESUME HERE: OPEN-ITEMS §CX 2 (the saved videos, with the owner) and §DA 2 (the export's time on the owner's Mac).
+
+
+## 2026-12-09 — the site's accessibility (DESIGN-LAW 199; OPEN-ITEMS DC)
+
+Asked: "test and audit for max accessibility".
+
+Found:
+  - No axe-core on the Mac and a download would have needed the owner's yes; Chromium's own accessibility tree
+    (CDP `Accessibility.getFullAXTree`) gives the names a screen reader gets, and the DOM gives the rest.
+  - The pages follow the device's light or dark setting, so every check runs twice; dark found what light did not.
+  - A texture of CSS gradients on the body hid every page's text from a "solid ground" contrast check; judging the
+    text against every colour the gradient passes through, the worst kept, found 700 failures it had hidden. An
+    opaque gradient must not count the colour under it (a false 1:1 on the Pro badge).
+  - One blue cannot be both a fill under white words and a word on the dark ground: split the token (fill, type)
+    and scope the new ones to the house accent, or every other accent theme turns blue.
+  - Focus read in the first frame of a transition looks like no focus at all: switch transitions off for the walk.
+  - What a click opens (the studio, the editor, the dialogs) holds as many failures as the pages; audit the states.
+
+RESUME HERE: OPEN-ITEMS §DC 1 (go-live), then §DC 2 (the two tool pages).
