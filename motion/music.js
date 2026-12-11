@@ -350,8 +350,10 @@ export const KITS = {
   bossa: { prog: "jazz", keys: ["guitar", "guitar", "epiano", "vibes"], bass: "upright_bass" },
   // 2026-10-02 (owner: "more classics, fewer bleeps"): radio pop, a slow jam, soul, church,
   // and a drum-free classical accompaniment that always carries a classic
-  pop: { prog: "major", keys: ["piano", "epiano", "guitar", "upright"], bass: "bass_guitar" },
-  rnb: { prog: "lush", keys: ["epiano", "guitar", "strings"] },
+  // (2026-12-10, "80s or more recent": the piano, a supersaw or a synth pluck, not a nylon guitar or an upright; the
+  // bass guitar stays: a synth bass there sat at 41 to 78 Hz, a third of the bed, and buried the hits under it)
+  pop: { prog: "major", keys: ["piano", "supersaw", "synth_pluck", "piano"], bass: "bass_guitar" },
+  rnb: { prog: "lush", keys: ["epiano", "pad", "epiano"] },   // (2026-12-10: the Rhodes and a pad, not a nylon guitar or strings)
   motown: { prog: "major", keys: ["piano", "vibes", "funk_guitar", "clav"], bass: "bass_guitar" },
   gospel: { prog: "major", keys: ["organ_b3", "organ_b3", "upright"], bass: "bass_guitar" },
   classical: { prog: "major", keys: ["piano", "harp", "harpsichord", "guitar", "upright"] },

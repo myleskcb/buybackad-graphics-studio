@@ -74,6 +74,10 @@ const OPEN_HZ = { lofi: 5200, cinematic: 9000, minimal: 12000 };
 // a chord of its own, an orchestra hit or a glockenspiel run, takes the kit's third)
 const MAJOR_KITS = new Set(["uplift", "lofi"]);
 const hasMusic = kit => kit !== "none" && !!(PROGS[kit] || KITS[kit]);
+// Over a recording whose key does not read clearly, the pitched cues give way to unpitched ones (DESIGN-LAW 196, continued)
+const UNPITCHED = { braam: "impact", orchestra: "impact", chime_piano: "whoosh_boom", chime_logo: "whoosh_boom", chime_strings: "whoosh_boom",
+  chime_brass: "whoosh_boom", whoosh_ding: "whoosh_boom", chime: "whoosh_boom", register: "whoosh_boom", bells: "whoosh_boom", text_ding: "whoosh_boom",
+  glock_run: "whoosh_boom", harp_gliss: "whoosh_boom", shave_haircut: "tick_boom" };
 
 const hz = m => 440 * 2 ** ((m - 69) / 12);
 const voicing = (root, q, lo) => QUAL[q].map(iv => { let m = root + iv; while (m < lo) m += 12; while (m >= lo + 12) m -= 12; return m; }).sort((a, b) => a - b);
@@ -150,7 +154,11 @@ const soundStyle = st => ({ ...st, melody: alias("melody", st.melody), lead: ali
  *  chordAt: the scored kits' chords (or the tune's); heardAt: the chord the music made here is on at a time. */
 function bedHarmony(st, kit, hit, r, recording) {
   const drawn = r.pick([57, 58, 60, 62, 55, 53]);          // A, Bb, C, D, G, F
-  const heard = recording ? recordingKey(recording) : null;
+  // over a recording, the key it is heard in over the stretch the ad plays of it (from its start, on the headline hit, to
+  // the end), where that reads clearly (r .6 or more; DESIGN-LAW 196, continued): read over 20 s, a track whose opening
+  // is in another key, or in none, had its braam and chimes in the wrong key or in the seed's
+  const heardIn = recording ? recordingKey(recording, Math.min(20, Math.max(4, Math.ceil(st.duration - hit)))) : null;
+  const heard = heardIn && heardIn.r >= .6 ? heardIn : null;
   const tonic = heard ? 53 + ((heard.pc - 53) % 12 + 12) % 12 : drawn;
   // (the first draw keeps its place on the seed's stream; the loop itself comes from a stream of
   // its own, over the loops added since: 2026-12-08, docs/MUSIC-THEORY.md)
@@ -164,7 +172,7 @@ function bedHarmony(st, kit, hit, r, recording) {
   const home = Math.max(0, prog.findIndex(c => c[0] === 0));
   const chordAt = A.tune ? A.chordAt : t => prog[(((Math.floor((t - hit) / bar + 1e-6) + home) % prog.length) + prog.length) % prog.length];
   const minor = heard ? heard.minor : A.tune || KITS[kit] ? A.minor : !MAJOR_KITS.has(kit);
-  return { heard, tonic, prog, b, bar, start, A, chordAt, minor, heardAt: A.tune || KITS[kit] ? A.chordAt : chordAt };
+  return { heard, sure: !recording || !!heard, tonic, prog, b, bar, start, A, chordAt, minor, heardAt: A.tune || KITS[kit] ? A.chordAt : chordAt };
 }
 
 /** The chord the music made here is on at time t, as [semitones over the key's tonic, quality]; null where no music
@@ -178,7 +186,8 @@ export function bedChord(ad, t) {
 /** The bed's graph, built in ctx. rec: the recordings it may play (recordingsFor). */
 function compose(ad, ctx, voDur, rec) {
   const st = soundStyle(ad.st), tl = ad.tl, T = st.duration;
-  const kit = alias("sound_kit", st.sound_kit || "uplift"), hitKind = alias("hit", st.hit), numKind = alias("number_sfx", st.number_sfx);
+  const kit = alias("sound_kit", st.sound_kit || "uplift");
+  let hitKind = alias("hit", st.hit), numKind = alias("number_sfx", st.number_sfx), sting = st.sting && st.sting !== "none" ? st.sting : null;
   const r = rng(st.seed * 17 + 3);
   const noise = noiseBuffer(ctx, 2, st.seed);
 
@@ -222,13 +231,18 @@ function compose(ad, ctx, voDur, rec) {
   const musicLevel = (st.music_volume ?? .5) * 1.3, music = bus(musicLevel, true, tone.input);
 
   // ---- the key and the chords, drawn from the seed (bedHarmony)
-  const { tonic, b, bar, start, A, chordAt, minor } = bedHarmony(st, kit, hit, r, recording);
+  const { tonic, b, bar, start, A, chordAt, minor, sure } = bedHarmony(st, kit, hit, r, recording);
+  // over a recording whose key does not read clearly where the ad plays it, nothing pitched: a braam or a chime would
+  // sound in the seed's key against the track's own (DESIGN-LAW 196, continued)
+  if (!sure) { hitKind = UNPITCHED[hitKind] || hitKind; numKind = UNPITCHED[numKind] || numKind; sting = null; }
+  // the button ending's moment (below): the music made here stops on the end card, where it has one
+  const endAt = withMusic && !recording && ad.tOutro != null && ad.tOutro > hit + bar ? ad.tOutro : null;
   const bell1 = hz(tonic % 12 + 72), bell2 = hz(tonic % 12 + 79);   // tonic and fifth, C5 to B5
 
   const S = synth(ctx, noise, r, sfx, rec), M = synth(ctx, noise, r, music, rec);
   playedByHand(M, st, rec);                                  // the music only: the effects stay exact
   const booms = [];
-  const boom = (t, g) => { if (t < -.02) return; S.boom(Math.max(0, t), g); booms.push(Math.max(0, t)); };
+  const boom = (t, g) => { if (t < -.02) return; S.boom(Math.max(0, t), g); booms.push(Math.max(0, t)); }, boom0 = boom;
 
   // ---- the phones arrive: a soft swish each and a muted landing
   const nP = Math.max(1, ad.phones.length), each = 1 / Math.sqrt(Math.max(1, nP / 3));
@@ -310,8 +324,10 @@ function compose(ad, ctx, voDur, rec) {
   // ---- chimes in the bed's key (2026-11-19: "make more tunes, songs, or chimes we can use";
   // DESIGN-LAW 174): on the number, or on the end card (st.sting). Each lands on a soft low hit,
   // so the music steps back under it; nothing in them is pitched above about 1.2 kHz.
-  const chime = (kind, t) => {
-    const root = 60 + A.keyPc, third = minor ? 3 : 4;
+  // own: a chime brings its own soft low hit, except on the button, whose low hit it shares (two, 50 ms apart, flammed).
+  // Over a recording the chime leaves out its third (an octave instead): a major or minor misread cannot clash.
+  const chime = (kind, t, own = true) => {
+    const root = 60 + A.keyPc, third = recording ? 12 : minor ? 3 : 4, boom = own ? boom0 : () => {};
     switch (kind) {
       case "chime_piano": [root - 12, root - 5, root + 2, root + third].forEach((m, i) => S.note(t + i * .012, "piano", m, 1.6, .3)); boom(t, .18); break;
       case "chime_logo": [[7, .5, .38, -.1], [14, .5, .36, .15], [12, 1.3, .42, 0]].forEach(([iv, d, g, pan], i) => S.note(t + i * .16, "epiano", root + iv, d, g, pan)); boom(t + .32, .16); break;
@@ -356,7 +372,7 @@ function compose(ad, ctx, voDur, rec) {
       S.popper(tl.number, .5); S.hit(tl.number + .01, "tamb_shake", .45, .2);
       const scale = minor ? [0, 3, 5, 7, 10] : [0, 2, 4, 7, 9], fall = [];
       for (let m = 99; m >= 79 && fall.length < 10; m--) if (hz(m) < 2600 && scale.includes(((m - A.keyPc) % 12 + 12) % 12)) fall.push(m);
-      fall.forEach((m, i) => S.bell(tl.number + .12 + i * .09 + (r() - .5) * .025, hz(m), .075 * (1 - i / 14), i % 2 ? .45 : -.45));
+      if (sure) fall.forEach((m, i) => S.bell(tl.number + .12 + i * .09 + (r() - .5) * .025, hz(m), .075 * (1 - i / 14), i % 2 ? .45 : -.45));
       break;
     }
     default: S.pop(tl.number + .05, .15, bell1);
@@ -370,7 +386,8 @@ function compose(ad, ctx, voDur, rec) {
   if (cues.burst != null) S.thump(cues.burst, .1, 0);
   if (cues.stamp != null) { S.thump(cues.stamp + .2, .32, 0); S.tock(cues.stamp + .2, .08, 0); }
   if (cues.tape != null) S.swish(cues.tape, .38, false, .3, .08);
-  if (ad.tOutro != null) { S.swish(ad.tOutro - .35, .4, true, 0, .08); if (st.sting && st.sting !== "none") chime(st.sting, ad.tOutro + .05); }
+  // the end chime: on the button's beat where the music stops there, sharing its low hit; else just after the end card
+  if (ad.tOutro != null) { S.swish(ad.tOutro - .35, .4, true, 0, .08); if (sting) chime(sting, endAt ?? ad.tOutro + .05, endAt == null); }
   // a moving scene's beats (DESIGN-LAW 179, FullAd._sceneBeats): the scene's own sound into the moment the clip and the
   // light share, the sticker stamping again just after, the push to the call to action, and in a long ad a soft whoosh
   // under the second light. The moment's low hit .4 to .48 against the headline's .85 to .9 (its loudest tenth of a
@@ -394,12 +411,13 @@ function compose(ad, ctx, voDur, rec) {
   // on; a cymbal draws into it; a low hit, the bass's root and the home chord ring out under the end chime (st.sting),
   // on a bus of their own. It ran through the end card on whatever chord it had reached (the home chord in 6% of ads)
   // and was faded out mid-bar. A recording plays on: it cannot be stopped on a beat of its own.
-  const endAt = withMusic && !recorded && ad.tOutro != null && ad.tOutro > hit + bar ? ad.tOutro : null;
   const button = t => {
     const fin = bus(musicLevel, true, tone.input), F = synth(ctx, noise, r, fin, rec);
     const q = minor ? "m" : "M", big = ["trailer", "epic", "cinematic"].includes(kit);
-    S.reverseCymbal(t - b, t, .07); boom(t, big ? .7 : .5);
+    boom(t, .45);               // under the headline's (.85 to .9), as a scene's moment is; the end card's own whoosh rises into it
     F.bass(t, hz(voicing(tonic, "M", 36)[0]), 1.3, .26);
+    // the end chime is the chord: one chord on the end card, not two; a crash still lands it (unpitched, so nothing clashes)
+    if (sting) { if (!big) F.hit(t, "crash", .2); return; }
     if (big) { S.braam(t, .3, 36 + A.keyPc); voicing(tonic, q, 55).forEach(m => F.note(t, "strings", m, 1.2, .3)); }
     else {
       const inst = KITS[kit] && !SYNTHS[A.keysInst] ? A.keysInst : "piano";   // the groove's own keys where they are played, not made here
@@ -1016,14 +1034,15 @@ function recordingGain(buf) {
 
 // Krumhansl-Kessler key profiles (major, minor), from the tonic up
 const KK = [[6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88], [6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17]];
-const HEARD = new WeakMap();
+const HEARD = new WeakMap();   // a recording's keys, by the seconds read
 /** The key a recording is heard in: its pitch classes over the clip (a Goertzel bank, E2 to B5,
  *  on 370 ms Hann frames after a fourfold decimation) against the Krumhansl-Kessler profiles.
  *  { pc, minor, r }, or null where no key fits clearly (r under .5). Measured once a recording. */
-export function recordingKey(buf) {
-  if (HEARD.has(buf)) return HEARD.get(buf);
-  // the first 20 s: what plays under an ad (a whole uploaded song would take a second to read)
-  const D = 4, n = Math.floor(Math.min(buf.length, buf.sampleRate * 20) / D), x = new Float32Array(n), C = buf.numberOfChannels;
+export function recordingKey(buf, secs = 20) {
+  const seen = HEARD.get(buf) || new Map(); HEARD.set(buf, seen);
+  if (seen.has(secs)) return seen.get(secs);
+  // the first 20 s by default (a whole uploaded song would take a second to read); an ad reads the stretch it plays
+  const D = 4, n = Math.floor(Math.min(buf.length, buf.sampleRate * secs) / D), x = new Float32Array(n), C = buf.numberOfChannels;
   for (let c = 0; c < C; c++) { const d = buf.getChannelData(c); for (let i = 0; i < n; i++) { let q = 0; for (let j = 0; j < D; j++) q += d[i * D + j]; x[i] += q / (D * C); } }
   const fs = buf.sampleRate / D, N = 4096, hop = 2048, win = new Float32Array(N), chroma = new Float64Array(12);
   for (let i = 0; i < N; i++) win[i] = .5 - .5 * Math.cos(2 * Math.PI * i / (N - 1));
@@ -1042,7 +1061,7 @@ export function recordingKey(buf) {
     if (!best || r > best.r) best = { pc, minor, r };
   }
   const out = best && best.r >= .5 ? best : null;
-  HEARD.set(buf, out);
+  seen.set(secs, out);
   return out;
 }
 
@@ -1122,12 +1141,16 @@ function score(M, kit, chordAt, tonic, start, total, b, hit, under = 1) {
             if (i === 0 || i === 2) keys.forEach(m => M.keys(t + b * .5, hz(m), b * .6, .035 * under, .9));
           } else M.hat(t + b / 2, .03, false, .15);
           break;
-        case "hiphop":
+        case "hiphop":                                    // (2026-12-10, "80s or more recent": trap, not boom bap)
           if (i === 0 || turn) keys.forEach(m => M.keys(t, hz(m), held(bar * .9), .03 * under, .5));
           if (post(t)) {
-            if (i === 0) { M.kick(t, .6); M.bass(t, bassF, b * 2.3, .28); }
-            if (i === 2) { M.clap(t, .2); M.kick(t + b * .5, .45); M.bass(t + b * .5, bassF, b * 1.3, .24); }
-            [0, 1].forEach(e => M.hat(t + e * b / 2 + (e ? .06 * b : 0), e ? .03 : .045, false, e ? .15 : -.15));
+            // an 808 under the kick, sliding into the next chord's root; the clap and a snare on three
+            if (i === 0) { M.kick(t, .62); M.bass808(t, bassF, b * 1.9, .42); }
+            if (i === 2) { M.clap(t, .22); M.snare(t, .12); M.kick(t + b * .75, .4); M.bass808(t + b * .75, bassF, b * 1.1, .34); }
+            // hi-hats in sixteenths, the off ones softer; on the last beat of every second bar they roll in triplets
+            const roll = i === 3 && k % 2 === 1;
+            if (roll) for (let e = 0; e < 6; e++) M.hat(t + e * b / 6, .022 + e * .004, false, e % 2 ? .15 : -.15);
+            else for (let e = 0; e < 4; e++) M.hat(t + e * b / 4, e === 0 ? .045 : e === 2 ? .035 : .02, false, e % 2 ? .15 : -.15);
           }
           break;
         case "lofi": {
