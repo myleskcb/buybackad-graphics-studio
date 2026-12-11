@@ -8275,7 +8275,7 @@ then: "audit overlapping gets weird".
   low hit 50 ms after the button's, a flam in the low end), within 1 dB of the headline's hit or over it in 32 of 118.
   Now, with an end chime, the button is the stop, its low hit and the bass's root, and the chime (on the beat, sharing
   that low hit) is the chord; with none, the button plays its chord as before. The reverse cymbal is gone, and the
-  button's low hit is .4 (.45 under the trailer, cinematic and epic beds), under the headline's .85 to .9 as a scene's
+  button's low hit is .45 (with an end chime, a crash still lands it), under the headline's .85 to .9 as a scene's
   moment is. After: at most five at once, the end card a median 2.9 dB under the headline's hit, within 1.5 dB of it
   only where the bed itself is as loud as the hit.
 - **Over a recording, pitched cues only in a key it is heard in** (`audio.js` `bedHarmony`, `recordingKey(buf, secs)`).
@@ -8290,6 +8290,21 @@ then: "audit overlapping gets weird".
   Mozart's 40th, the New World finale or Vivaldi's Winter (or the warhorses kept by hand) plays one of Kevin MacLeod's
   modern credited pieces, each as likely; the video and the listing credit him (engine.js `musicCredit`). In 120 ads,
   classical recordings 20 to 0, modern ones 8 to 28. Every classic is still offered by hand.
+
+- **Modern music only in a shuffle** (the owner, 2026-12-10, the overlap fix live: "it's still really bad keep
+  working and modernize music 80s or more recent"; `catalog.js` `MODERN`, drawn after every stand-in in `engine.js`
+  `standIns`, so none of their draws moves). The grooves of before the 80s (swing, bossa nova, Motown, gospel,
+  classical, cumbia, disco) and the six first scored beds (uplifting pop, house, minimal, cinematic, lo-fi: their
+  chords an FM electric piano over sine basses) give way to the newer grooves (radio pop, future bass, deep house,
+  nu-disco, UK garage, amapiano, Afrobeats, synthwave, the trailer's bed, R&B, reggaeton); a hook is played on a synth,
+  a supersaw, synth brass or a piano, never a harp, a vibraphone, a sax, a string section, a nylon guitar or an
+  upright. Hip-hop, which no newer groove covers, is trap now: an 808 under the kick, the clap and a snare on three,
+  hi-hats in sixteenths that roll in triplets into every second bar. Radio pop plays a piano, a supersaw or a synth
+  pluck over a synth bass; R&B its Rhodes and a pad; the moving scenes' minimal, cinematic and uplifting beds became
+  synthwave, future bass and radio pop. In 2300 looks (2000 shuffled, 300 full ads): a bed before the 80s or a first
+  scored bed 562 to 0, a hook on an old lead 181 of 488 to 0; the music: the trailer's bed 25%, modern recordings 23%,
+  radio pop 11%, deep house 11%, R&B 7%, trap 6%, future bass, nu-disco and synthwave 3 to 4% each, then reggaeton,
+  Afrobeats, UK garage and amapiano. Every one is still offered by hand.
 
 **Checked** by `scripts/motion_music_check.mjs` part 7 (no stand-in's sound, the classics now among them, in 1000
 shuffles and 300 full ads) and part 9 (the end card under the headline's hit as well as over the bed), with the

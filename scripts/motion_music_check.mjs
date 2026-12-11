@@ -42,7 +42,8 @@
       sounds and none it retired.
    8. The tunes as music (the music audit, 2026-12-09): every tune that can play is a whole number of
       4/4 bars with chords as long (Spring was 12.5 beats and came round half a beat off the bar), the
-      fast tunes are catalog.js FAST_TUNES, and 2000 shuffles put no slow-speaking lead on a fast tune.
+      fast tunes are catalog.js FAST_TUNES, and 2000 shuffles put no slow-speaking lead on a fast tune, and
+      play nothing catalog.js MODERN takes out (a bed before the 80s or a first scored bed, an old lead).
    9. The music lands with the ad (DESIGN-LAW 196): over 2000 shuffles the music made here is on its home
       chord on the headline hit, the number on an eighth note and the end card on a beat (0.9 s or more
       left); three rendered looks stop on a button at least 2 dB over the bed before it, levelled.
@@ -389,7 +390,7 @@ const GAME = {
 //    never put a slow-speaking lead (the string section, the organ that plays as it) on a tune of fast runs
 {
   const { TUNES } = await import('../motion/music.js');
-  const { SOUND_ALIASES, FAST_TUNES, SLOW_LEADS } = await import('../motion/catalog.js');
+  const { SOUND_ALIASES, FAST_TUNES, SLOW_LEADS, MODERN } = await import('../motion/catalog.js');
   const bad = [];
   for (const [id, T] of Object.entries(TUNES)) {
     if (SOUND_ALIASES.melody[id]) continue;                      // retired: its stand-in plays
@@ -398,13 +399,21 @@ const GAME = {
     if (Math.abs(n - c) > 1e-6) bad.push(`${id}: notes ${n} beats, chords ${c}`);
   }
   const fast = Object.keys(TUNES).filter(id => TUNES[id].fast).sort().join(), listed = [...FAST_TUNES].sort().join();
-  const { res, errors } = await inPage(async ({ FAST, SLOW }) => {
-    const { look } = window.__mc, hits = [];
-    for (let s = 1; s <= 2000; s++) { const st = look(s); if (FAST.includes(st.melody) && SLOW.includes(st.lead)) hits.push(`${s}: ${st.melody} on ${st.lead}`); }
-    return hits;
-  }, { FAST: FAST_TUNES, SLOW: SLOW_LEADS });
+  const OLD_KITS = MODERN.sound_kit.flatMap(r => r.gone), OLD_LEADS = MODERN.lead.flatMap(r => r.gone);
+  const { res: both, errors } = await inPage(async ({ FAST, SLOW, OLD_KITS, OLD_LEADS }) => {
+    const { look, C } = window.__mc, hits = [], old = [];
+    for (let s = 1; s <= 2000; s++) {
+      const st = look(s), kit = (C.SOUND_ALIASES.sound_kit || {})[st.sound_kit] || st.sound_kit, rec = st.track && st.track !== 'none';
+      if (FAST.includes(st.melody) && SLOW.includes(st.lead)) hits.push(`${s}: ${st.melody} on ${st.lead}`);
+      if (!rec && OLD_KITS.includes(kit)) old.push(`${s}: ${kit}`);
+      if (!rec && st.melody !== 'none' && OLD_LEADS.includes(st.lead)) old.push(`${s}: a hook on ${st.lead}`);
+    }
+    return { hits, old };
+  }, { FAST: FAST_TUNES, SLOW: SLOW_LEADS, OLD_KITS, OLD_LEADS });
+  const res = both.hits;
   console.log('8. the tunes as music');
-  console.log(`  ${Object.keys(TUNES).length} tunes: ${bad.length ? bad.join('; ') : 'every one that plays loops on the bar'}; fast ones ${fast === listed ? 'as listed' : 'NOT as listed'}; 2000 shuffles: ${res.length} slow leads on fast tunes`);
+  console.log(`  ${Object.keys(TUNES).length} tunes: ${bad.length ? bad.join('; ') : 'every one that plays loops on the bar'}; fast ones ${fast === listed ? 'as listed' : 'NOT as listed'}; 2000 shuffles: ${res.length} slow leads on fast tunes, ${both.old.length} beds or leads from before the 80s or the first scored beds (DESIGN-LAW 196, continued)`);
+  expect(!both.old.length, `shuffles play music that is not modern: ${both.old.slice(0, 6).join('; ')}`);
   expect(!bad.length, `tunes that drift against the bar: ${bad.join('; ')}`);
   expect(fast === listed, `catalog.js FAST_TUNES (${listed}) is not music.js's fast tunes (${fast})`);
   expect(!res.length, `slow leads on fast tunes: ${res.slice(0, 6).join('; ')}`);

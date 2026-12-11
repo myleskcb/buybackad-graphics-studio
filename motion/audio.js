@@ -414,9 +414,10 @@ function compose(ad, ctx, voDur, rec) {
   const button = t => {
     const fin = bus(musicLevel, true, tone.input), F = synth(ctx, noise, r, fin, rec);
     const q = minor ? "m" : "M", big = ["trailer", "epic", "cinematic"].includes(kit);
-    boom(t, big ? .45 : .4);    // under the headline's (.85 to .9), as a scene's moment is; the end card's own whoosh rises into it
+    boom(t, .45);               // under the headline's (.85 to .9), as a scene's moment is; the end card's own whoosh rises into it
     F.bass(t, hz(voicing(tonic, "M", 36)[0]), 1.3, .26);
-    if (sting) return;                               // the end chime is the chord: one chord on the end card, not two
+    // the end chime is the chord: one chord on the end card, not two; a crash still lands it (unpitched, so nothing clashes)
+    if (sting) { if (!big) F.hit(t, "crash", .2); return; }
     if (big) { S.braam(t, .3, 36 + A.keyPc); voicing(tonic, q, 55).forEach(m => F.note(t, "strings", m, 1.2, .3)); }
     else {
       const inst = KITS[kit] && !SYNTHS[A.keysInst] ? A.keysInst : "piano";   // the groove's own keys where they are played, not made here
@@ -1140,12 +1141,16 @@ function score(M, kit, chordAt, tonic, start, total, b, hit, under = 1) {
             if (i === 0 || i === 2) keys.forEach(m => M.keys(t + b * .5, hz(m), b * .6, .035 * under, .9));
           } else M.hat(t + b / 2, .03, false, .15);
           break;
-        case "hiphop":
+        case "hiphop":                                    // (2026-12-10, "80s or more recent": trap, not boom bap)
           if (i === 0 || turn) keys.forEach(m => M.keys(t, hz(m), held(bar * .9), .03 * under, .5));
           if (post(t)) {
-            if (i === 0) { M.kick(t, .6); M.bass(t, bassF, b * 2.3, .28); }
-            if (i === 2) { M.clap(t, .2); M.kick(t + b * .5, .45); M.bass(t + b * .5, bassF, b * 1.3, .24); }
-            [0, 1].forEach(e => M.hat(t + e * b / 2 + (e ? .06 * b : 0), e ? .03 : .045, false, e ? .15 : -.15));
+            // an 808 under the kick, sliding into the next chord's root; the clap and a snare on three
+            if (i === 0) { M.kick(t, .62); M.bass808(t, bassF, b * 1.9, .42); }
+            if (i === 2) { M.clap(t, .22); M.snare(t, .12); M.kick(t + b * .75, .4); M.bass808(t + b * .75, bassF, b * 1.1, .34); }
+            // hi-hats in sixteenths, the off ones softer; on the last beat of every second bar they roll in triplets
+            const roll = i === 3 && k % 2 === 1;
+            if (roll) for (let e = 0; e < 6; e++) M.hat(t + e * b / 6, .022 + e * .004, false, e % 2 ? .15 : -.15);
+            else for (let e = 0; e < 4; e++) M.hat(t + e * b / 4, e === 0 ? .045 : e === 2 ? .035 : .02, false, e % 2 ? .15 : -.15);
           }
           break;
         case "lofi": {

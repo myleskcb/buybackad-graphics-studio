@@ -3,7 +3,7 @@
 
 import { FONTS, FINE_FACES, PALETTES, FINISH_PALETTES, OPTIONS, WEIGHTS, FLAGS, HEADLINES, TAGS,
   NUMBER_LABELS, DEFAULT_STYLE, HOOKS, VIBES, BOARDS, COPY, GROUND_CANDIDATES, THEME_GROUNDS, MOVEMENT_GROUND_KINDS, SOUND_ALIASES, LATE_OPTIONS, KEPT_OPTIONS, KIT_BPM,
-  SEASON_TUNES, SEASON_ACCENTS, SEASON_TRACKS, CLASSICAL_TUNES, TRACKS, TYPE_VOICES, VOICE_OF_FONT, STAND_INS, RETIRED_AXES, HOOK_MODE, HOOK_PAIR, KIT_MODE, FAST_TUNES, SLOW_LEADS } from "./catalog.js";
+  SEASON_TUNES, SEASON_ACCENTS, SEASON_TRACKS, CLASSICAL_TUNES, TRACKS, TYPE_VOICES, VOICE_OF_FONT, STAND_INS, MODERN, RETIRED_AXES, HOOK_MODE, HOOK_PAIR, KIT_MODE, FAST_TUNES, SLOW_LEADS } from "./catalog.js";
 import { AUDIENCES, GENERAL } from "./audiences.js";
 import { pickVoice, voiceFits } from "./voices.js";
 import { placeAccents, drawAccents, timeAccents } from "./accents.js";
@@ -155,6 +155,12 @@ function standIns(out, r, locked) {
   }
   // a sound taken out of the maker (SOUND_ALIASES) is never left on a shuffled look: its stand-in plays
   for (const k of RETIRED_AXES) if (!locked.has(k) && SOUND_ALIASES[k] && SOUND_ALIASES[k][out[k]]) out[k] = SOUND_ALIASES[k][out[k]];
+  // modern music only (catalog.js MODERN): after every stand-in, on the same stream, so none of theirs moves
+  for (const [k, rules] of Object.entries(MODERN)) for (const S of rules) {
+    const pick = r.weighted(Object.keys(S.to), S.to), v = (SOUND_ALIASES[k] || {})[out[k]] || out[k];
+    if (locked.has(k) || !S.gone.includes(v) || (own[k] || []).includes(out[k])) continue;
+    out[k] = pick;
+  }
   return out;
 }
 
@@ -546,7 +552,7 @@ export function harmonise(st, locked = new Set(), phoneIndex = {}) {
   // "strings" since 2026-11-19 (DESIGN-LAW 174), so it never ran, and the string section's 0.2 s bow smeared the
   // sixteenths of a shuffled Pulse hook (7 of 2000 shuffles; the music audit, 2026-12-09)
   if (FAST_TUNES.includes(st.melody) && SLOW_LEADS.includes(st.lead) && !locked.has("lead"))
-    st.lead = ["piano", "harp", "epiano"][st.seed % 3];   // no mallets (DESIGN-LAW 174)
+    st.lead = ["piano", "synth", "epiano"][st.seed % 3];   // no mallets (DESIGN-LAW 174), nothing before the 80s (196)
   // a take that no longer fits (a shorter ad, another language, a bank that arrived late) is picked again, the same way every time
   if (!voiceFits(st)) pickVoice(st, rng(st.seed * 53 + 7), locked);
   return st;
