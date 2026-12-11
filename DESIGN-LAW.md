@@ -8467,60 +8467,16 @@ close, five unlabelled fields in the editor, footer links too tight to tap, a pr
   `GFX_BASE=… node scripts/a11y_audit.mjs --scheme light --gate` and again with `--scheme dark`.
 - **What it cannot judge:** words over a picture, a canvas or a video (the ads; their own gates hold them), how a page
   sounds in VoiceOver or NVDA (a person's pass), and AAA's 44 px targets, which it counts (1,517 of 2,525 controls).
+## 200. Videos run 7 to 12 seconds, and one can go out with no music, for a trending sound added where it is posted
 
-## 200. The music made here is a song written for each ad: a band, chords that move, a topline, a button, 7 to 12 seconds
+Added 2026-12-10. The owner, of the 6-second videos: "why is the video capped at 6s ?", "why not 8 or 10s?", then
+"configurable by preference 7s to 12s". The maker offers 7, 8, 10 and 12 seconds, 10 by default; a look saved at 5 or 6
+plays at 10 (`LENGTHS`, `VIDEO_LEN` in motion/app.js). The catalog's own default stays 6 s for the pictures drawn from it
+(the landing's, the social studio's), whose photo moment counts back from the end: a picture never moves with this.
 
-Added 2026-12-10. The owner, of the music after every fix before it: "its 1 instrument", "sucks", "and 1 chord / style",
-"remake it and learn from our past and mistakes", "by the new lengths we should relearn good music theory... and use
-more pop and recent references..", "nothing to gamer-y", "or at least only a little bit of that". Asked whether to play
-more of the produced recordings or rebuild the music made here, the owner chose the rebuild; asked how long the video
-should be: "configurable by preference 7s to 12s? but music is designed for up to 12s minimum and feels complete?".
-
-`motion/composer.js` plans a song for the ad (pure: the same ad gives the same song) and plays it through the synth in
-`audio.js`. Ten styles from the last ten years of pop: radio pop, future bass, deep and tropical house, nu-disco, 80s
-synth-pop as it came back, R&B, trap and hip-hop, afrobeats and amapiano, reggaeton and Latin pop, cinematic pop. Every
-music the maker offers is one of them (`STYLE_OF`); the names stay, so a saved look keeps its own.
-
-- **The form.** Before the headline hit, a held chord and nothing else (rule 196, continued: the opener's hits follow
-  the picture); that chord leads home (V, bVII or IV). The band comes in on the hit, on the home chord (rule 196). Then
-  a two-bar phrase asked and answered, the counter-line joining on its repeat, a fill over the last beats, the drums out
-  for the half beat before the end card, and a button on it: the home chord, its bass, a kick, a crash and the low hit,
-  ringing out (with an end chime the chime is the chord). Nothing else is struck after the button. With no end card the
-  button falls on the last bar line (or half bar) a second or more before the end.
-- **Chords that move.** A four-chord loop of the style (pop's I V vi IV, I vi IV V, Iadd9 V vi7 IVM7...; house's
-  i9 bVIM7 bIIIM7 bVII...; R&B's ninths and sevenths), one chord a bar, or one every two beats where under twelve beats
-  are left, so the loop is heard at 7 seconds too; then a cadence into the button (IV V, ii7 V, bVI bVII, iv V7...). The
-  last chord before the button is a dominant (V or bVII); a chord is never struck twice running as if new. Where the time
-  left is not whole bars the last bar is shorter, as a score bends to a cut.
-- **A band, never one instrument.** Drums, bass, chords and a lead melody from the hit; a pad and a counter-line (an
-  arpeggio, a guitar, string stabs, a low string ostinato) in most. Each style draws its kit, bass, chord rhythm, lead
-  and counter-line from a few, so two ads of one style rarely sound alike.
-- **A topline.** Chord tones on the beats, steps between them on the pentatonic, never a semitone from a chord tone; the
-  question rises and the answer falls; the first two bars' shape repeats over the later chords, so it is a hook; the run
-  home ends on a note of the home chord with the button. Within an octave and a half, no leap over a sixth.
-- **Produced as records are now.** A punchy kick, claps on two and four (on three in half time), 808s that glide into
-  the next chord, the chords pumping under the kick (sidechain), a vocal-chop lead (a sung "ah": formants), a gated 80s
-  snare, swing on the sixteenths where the style has it. The chords and pad are high-passed at 200 Hz, the melodies at
-  150; the music takes 3 dB out at 350 Hz and 2 dB of air at 8 kHz.
-- **The balance, measured** (each part rendered alone, K-weighted, against the music after the hit): drums about 3 dB
-  under it, bass and lead about 6, chords about 8, counter-line about 12, pad about 15. The first draft had the bass as
-  loud as the rest together and the chords 12 to 22 dB under it: the "one instrument" the owner heard.
-- **Not a game, not lo-fi.** No mallets, bells, square-wave chiptune or acid line in a song (rule 174); no lo-fi tone in
-  a shuffle (rule 196).
-- **The shuffle.** Every shuffle with music plays a song: a recording (the credited Kevin MacLeod pieces among them), a
-  famous tune or one of the eight hooks plays only where it is picked by hand, over the groove it was written for. Pop
-  leads (about a quarter); the trailer's bed, a third of shuffles before, keeps about one in ten.
-- **The length.** The maker offers 7, 8, 10 and 12 seconds, 10 by default; a look saved at 5 or 6 plays at 10. The
-  catalog's default stays 6 for the pictures drawn from it (the landing's, the social studio's): their photo moment
-  counts back from the end, and a picture never moves with the music.
-- **Held by** `scripts/song_check.mjs`: 4000 planned songs across every style, length, tempo and hit (the form, the
-  band, the harmony, the topline, one key, no game's instrument, complete at 7 s), 2000 shuffles, the maker's lengths,
-  and one song of each style rendered (levelled, peaks under -1 dBFS, each part inside its window).
-
-## 201. A video can go out with no music, for a trending sound added where it is posted
-
-Added 2026-12-10. The music made here, rebuilt as songs (rule 200), still sounded to the owner like "video games or
-practice music", "all synth", "cheesy", and not for young people. Asked what else could be done, the owner picked letting
+The music made here was then rebuilt as songs written for each ad (commit a8c595aae, never live: a band, chords that
+move, a topline, a button on the end card). To the owner it still sounded like "video games or practice music", "all
+synth", "cheesy", and not for young people, so it was taken back out. Asked what else could be done, the owner picked letting
 the app add the music: Instagram Reels and TikTok let a poster add a trending sound, and a business account picks from
 their libraries cleared for business. That is the music young people answer to, and it changes every week.
 

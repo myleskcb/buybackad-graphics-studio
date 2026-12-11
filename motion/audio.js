@@ -41,7 +41,6 @@ import { SOUND_ALIASES } from "./catalog.js";
 import { TRACKS } from "./tracks.js";
 import { clipById, VO_START, voWindow } from "./voices.js";
 import { soundManifest, sampleBuffer, sampler, arrange, playTune, groove, KITS, SHAVE, LEADS, SYNTHS, STRINGS, QUAL as MQUAL, roman } from "./music.js";
-import { planSong, playSong, styleOf } from "./composer.js";
 
 const SR = 44100, TARGET_LUFS = -16, QUIET_LUFS = -19, CEILING = .891;   // .891 = -1 dBFS
 
@@ -86,8 +85,7 @@ const alias = (k, v) => (SOUND_ALIASES[k] && SOUND_ALIASES[k][v]) || v;
 
 /** The soundtrack: the bed (the effects and the music) levelled to the target, with the
  *  look's voiceover laid over it where it has one. solo: "voice" or "bed" renders one stem
- *  alone, for measuring the mix (scripts/motion_sound_check.mjs); "music" the music alone, the
- *  effects silent and nothing levelled (scripts/song_check.mjs weighs its parts). */
+ *  alone, for measuring the mix (scripts/motion_sound_check.mjs). */
 export async function renderSoundtrack(ad, { solo = "" } = {}) {
   const st = ad.st, kit = alias("sound_kit", st.sound_kit || "uplift"), len = Math.ceil(st.duration * SR);
   const voice = await voiceFor(st);
@@ -100,7 +98,6 @@ export async function renderSoundtrack(ad, { solo = "" } = {}) {
   // levelled with the voice in, the music either side of the words would drop, and a
   // voiced mix stays within 1 dB of the same mix without one.
   const rec = await recordingsFor(ad);
-  if (solo === "music") return mixBed(ad, 0, rec, true);
   const plain = await mixBed(ad, 0, rec);
   const gain = levelGain(plain, hasMusic(kit) || (rec && rec.track) ? TARGET_LUFS : QUIET_LUFS);
   if (!voice) { applyLevel(plain, gain); return plain; }
@@ -140,9 +137,9 @@ async function trackFor(ad) {
 }
 
 /** The effects and the music, rendered; voDur, the length of a voiceover to duck under. */
-async function mixBed(ad, voDur, rec, musicOnly = false) {
+async function mixBed(ad, voDur, rec) {
   const ctx = new OfflineAudioContext(2, Math.ceil(ad.st.duration * SR), SR);
-  compose(ad, ctx, voDur, rec, musicOnly);
+  compose(ad, ctx, voDur, rec);
   return ctx.startRendering();
 }
 
@@ -155,7 +152,7 @@ const soundStyle = st => ({ ...st, melody: alias("melody", st.melody), lead: ali
  *  way, so the seed's other draws never move). A tune (music.js) brings its chords and the bed follows them; a groove
  *  of its own draws its own progression; both in this key, so the tune, the groove, the bells and the number agree.
  *  chordAt: the scored kits' chords (or the tune's); heardAt: the chord the music made here is on at a time. */
-function bedHarmony(st, kit, hit, r, recording, ad = null) {
+function bedHarmony(st, kit, hit, r, recording) {
   const drawn = r.pick([57, 58, 60, 62, 55, 53]);          // A, Bb, C, D, G, F
   // over a recording, the key it is heard in over the stretch the ad plays of it (from its start, on the headline hit, to
   // the end), where that reads clearly (r .6 or more; DESIGN-LAW 196, continued): read over 20 s, a track whose opening
@@ -175,25 +172,7 @@ function bedHarmony(st, kit, hit, r, recording, ad = null) {
   const home = Math.max(0, prog.findIndex(c => c[0] === 0));
   const chordAt = A.tune ? A.chordAt : t => prog[(((Math.floor((t - hit) / bar + 1e-6) + home) % prog.length) + prog.length) % prog.length];
   const minor = heard ? heard.minor : A.tune || KITS[kit] ? A.minor : !MAJOR_KITS.has(kit);
-  // the song made here (composer.js, DESIGN-LAW 200), in the same key: it brings its own chords and mode
-  const end = ad && songs(st, kit, recording) ? songEnd(ad, hit, b) : null;
-  const song = end != null ? planSong({ seed: st.seed, kit, bpm, hit, end, T: st.duration, keyMidi: tonic, season: st.season }) : null;
-  if (song) return { heard, sure: true, tonic, prog, b, bar, start, A, chordAt: song.chordAt, minor: song.minor, heardAt: song.chordAt, song };
   return { heard, sure: !recording || !!heard, tonic, prog, b, bar, start, A, chordAt, minor, heardAt: A.tune || KITS[kit] ? A.chordAt : chordAt };
-}
-
-/** A song is written for every look whose music is made here (composer.js), unless a famous tune or a hook was picked
- *  for it by hand: that plays over the groove it was written for (music.js). */
-const songs = (st, kit, recording) => !recording && hasMusic(kit) && (!st.melody || st.melody === "none") && !!styleOf(kit);
-
-/** Where the song ends, on a button: the end card, which falls on a beat (engine.js _typeTimeline); with no end card, the
- *  last bar line a second or more before the ad ends (the half bar where a whole one would leave a long tail). */
-function songEnd(ad, hit, b) {
-  const T = ad.st.duration, bar = 4 * b;
-  if (ad.tOutro != null && ad.tOutro > hit + 2 * b) return ad.tOutro;
-  let e = hit + Math.floor((T - 1 - hit) / bar) * bar;
-  if (T - e > 1 + bar / 2) e += bar / 2;
-  return e > hit + 2 * b ? e : null;
 }
 
 /** The chord the music made here is on at time t, as [semitones over the key's tonic, quality]; null where no music
@@ -201,11 +180,11 @@ function songEnd(ad, hit, b) {
 export function bedChord(ad, t) {
   const st = soundStyle(ad.st), kit = alias("sound_kit", st.sound_kit || "uplift");
   if (!hasMusic(kit) || (alias("track", st.track) || "none") !== "none") return null;
-  return bedHarmony(st, kit, ad.tl.hit, rng(st.seed * 17 + 3), null, ad).heardAt(t);
+  return bedHarmony(st, kit, ad.tl.hit, rng(st.seed * 17 + 3), null).heardAt(t);
 }
 
 /** The bed's graph, built in ctx. rec: the recordings it may play (recordingsFor). */
-function compose(ad, ctx, voDur, rec, musicOnly = false) {
+function compose(ad, ctx, voDur, rec) {
   const st = soundStyle(ad.st), tl = ad.tl, T = st.duration;
   const kit = alias("sound_kit", st.sound_kit || "uplift");
   let hitKind = alias("hit", st.hit), numKind = alias("number_sfx", st.number_sfx), sting = st.sting && st.sting !== "none" ? st.sting : null;
@@ -235,7 +214,7 @@ function compose(ad, ctx, voDur, rec, musicOnly = false) {
     // for a recording, which is mixed already)
     const lp = (src, to) => {
       const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.Q.value = .5;
-      const top = recording || songs(st, kit, recording) ? 17000 : OPEN_HZ[kit] || 17000;
+      const top = recording ? 17000 : OPEN_HZ[kit] || 17000;
       // (1800 Hz until it opens: at 900 the opening's held chord read as lo-fi; 2026-12-10, "why is it all lo fi")
       if (openAt > 0) { f.frequency.setValueAtTime(1800, 0); f.frequency.setValueAtTime(1800, Math.max(0, openAt - .55)); f.frequency.exponentialRampToValueAtTime(top, openAt); }
       else f.frequency.value = top;
@@ -246,29 +225,21 @@ function compose(ad, ctx, voDur, rec, musicOnly = false) {
     lp(g, duck); lp(v, room);
     return { in: g, verb: v, duck };
   };
-  const sfx = bus(musicOnly ? 0 : 1, false);
+  const sfx = bus(1, false);
   // the music's own character (the look's mix tone), on the music alone, before the levelling
   const tone = toneChain(ctx, st.tone, T);
   tone.output.connect(master);
-  // a song's mix (composer.js): a little out of the low middle, where its chords, pad and bass meet, and a little air on top
-  const songMix = songs(st, kit, recording);
-  let musicIn = tone.input;
-  if (songMix) {
-    const mud = ctx.createBiquadFilter(); mud.type = "peaking"; mud.frequency.value = 350; mud.Q.value = .9; mud.gain.value = -3;
-    const air = ctx.createBiquadFilter(); air.type = "highshelf"; air.frequency.value = 8000; air.gain.value = 2;
-    mud.connect(air).connect(tone.input); musicIn = mud;
-  }
-  const musicLevel = (st.music_volume ?? .5) * 1.3, music = bus(musicLevel, true, musicIn);
+  const musicLevel = (st.music_volume ?? .5) * 1.3, music = bus(musicLevel, true, tone.input);
 
   // ---- the key and the chords, drawn from the seed (bedHarmony)
-  const { tonic, b, bar, start, A, chordAt, minor, sure, song } = bedHarmony(st, kit, hit, r, recording, ad);
+  const { tonic, b, bar, start, A, chordAt, minor, sure } = bedHarmony(st, kit, hit, r, recording);
   // over a recording whose key does not read clearly where the ad plays it, nothing pitched: a braam or a chime would
   // sound in the seed's key against the track's own (DESIGN-LAW 196, continued)
-  // and with no music at all in a video made to have a trending sound added in the app (DESIGN-LAW 201): that song's key
+  // and with no music at all in a video made to have a trending sound added in the app (DESIGN-LAW 200): that song's key
   // is not known either, so the cues are the unpitched ones and there is no end chime
   if (!sure || st.no_music) { hitKind = UNPITCHED[hitKind] || hitKind; numKind = UNPITCHED[numKind] || numKind; sting = null; }
   // the button ending's moment (below): the music made here stops on the end card, where it has one
-  const endAt = song ? song.end : withMusic && !recording && ad.tOutro != null && ad.tOutro > hit + bar ? ad.tOutro : null;
+  const endAt = withMusic && !recording && ad.tOutro != null && ad.tOutro > hit + bar ? ad.tOutro : null;
   const bell1 = hz(tonic % 12 + 72), bell2 = hz(tonic % 12 + 79);   // tonic and fifth, C5 to B5
 
   const S = synth(ctx, noise, r, sfx, rec), M = synth(ctx, noise, r, music, rec);
@@ -294,7 +265,7 @@ function compose(ad, ctx, voDur, rec, musicOnly = false) {
       boom(0, .8); S.swish(.32, .3, false, 0, .12); if (ad.hookEnd > .6) S.swish(ad.hookEnd - .4, .45, true, 0, .1); break;
     case "word_beat": {
       boom(0, .7);
-      const c0 = A.tune ? A.tune.chords[0] : !song && KITS[kit] ? A.chordAt(0) : chordAt(0), tones = voicing(tonic + c0[0], c0[1], 67);
+      const c0 = A.tune ? A.tune.chords[0] : KITS[kit] ? A.chordAt(0) : chordAt(0), tones = voicing(tonic + c0[0], c0[1], 67);
       (ad.hookLines || []).forEach((_, i) => { if (!i) return; const tt = i * (ad.hookBeat || .2); S.thump(tt, .12, 0); S.keys(tt, hz(tones[i % tones.length]), .35, .06, .7); });
       if (ad.hookEnd > .6) S.swish(ad.hookEnd - .35, .4, true, 0, .1); break;
     }
@@ -456,21 +427,7 @@ function compose(ad, ctx, voDur, rec, musicOnly = false) {
       voicing(tonic, q, 57).forEach((m, i) => F.note(t + i * .01, inst, m, 1.3, .32)); F.hit(t, "crash", .22);
     }
   };
-  if (withMusic && !recorded && song) try {
-    // the song (composer.js): its band on the music's bus, its chords on a bus of their own that ducks under the kick
-    // (sidechain), its button on a third, which plays on past the end card
-    const has = id => !!(rec && rec.man && rec.man.hits[id]) && (rec.probe || !!rec.bufs.get(id));
-    // the chords and the pad high-passed at 200 Hz, the melodies at 150 (the bass and the kick own the low end)
-    const hp = (f, to) => { const x = ctx.createBiquadFilter(); x.type = "highpass"; x.frequency.value = f; x.Q.value = .6; x.connect(to); return x; };
-    const pumpIn = ctx.createGain(); pumpIn.connect(hp(200, music.in));
-    const Q = synth(ctx, noise, r, music, rec), P = synth(ctx, noise, r, { in: pumpIn, verb: music.verb }, rec);
-    const L = synth(ctx, noise, r, { in: hp(150, music.in), verb: music.verb }, rec);
-    const fin = bus(musicLevel, true, musicIn), F = synth(ctx, noise, r, fin, rec);
-    boom(song.end, .4);
-    playSong({ M: Q, P, L, F, pumpGain: pumpIn, has }, song, { sting: !!sting });
-    if (st.season === "christmas") for (let t = hit + b / 2; t < Math.min(song.end - .002, T - .3); t += b) Q.hit(t, "sleigh", .28, .3);
-  } catch (e) { console.warn("Music skipped:", e); }
-  else if (withMusic && !recorded) try {
+  if (withMusic && !recorded) try {
     const until = endAt != null ? endAt - .002 : T;    // nothing struck on the end card itself but the button
     if (KITS[kit]) groove(M, kit, A, start, until);
     else score(M, kit, chordAt, tonic, start, until, b, hit, A.tune ? .5 : 1);
@@ -834,33 +791,6 @@ function synth(ctx, noise, r, bus, rec) {
       const g = ctx.createGain(); env(g, t, .004, gain, .5); o.connect(g); out(g, 0, .35);
       const n = noiseSrc(t, .04), gn = ctx.createGain(); env(gn, t, .001, gain * .2, .03); n.connect(filt("lowpass", 700)).connect(gn); out(gn, 0, .35);
     },
-    /** A produced kick (composer.js, 2026-12-10): a sine falling from 165 Hz onto its body, a knock and a click a
-     *  phone speaker plays, driven a little. */
-    punch(t, gain) {
-      if (t < -.001) return;
-      const o = osc("sine", t, .5, 165); o.frequency.exponentialRampToValueAtTime(50, T0(t) + .075);
-      const ws = ctx.createWaveShaper(); ws.curve = curve(1.5);
-      const g = ctx.createGain(); env(g, t, .002, gain * .75, .36); o.connect(ws).connect(g); out(g);
-      const k = osc("triangle", t, .07, 220); k.frequency.exponentialRampToValueAtTime(115, T0(t) + .035);
-      const gk = ctx.createGain(); env(gk, t, .001, gain * .3, .05); k.connect(gk); out(gk);
-      const n = noiseSrc(t, .015), gn = ctx.createGain(); env(gn, t, .001, gain * .2, .007); n.connect(filt("bandpass", 3800, .9)).connect(gn); out(gn);
-    },
-    /** A finger snap: a short, bright crack. */
-    snap(t, gain, pan = 0) {
-      if (t < -.001) return;
-      const n = noiseSrc(t, .05), g = ctx.createGain(); env(g, t, .001, gain, .03); n.connect(filt("bandpass", 2700, 2.4)).connect(g); out(g, pan, .3);
-      const o = osc("sine", t, .03, 1850), go = ctx.createGain(); env(go, t, .001, gain * .25, .014); o.connect(go); out(go, pan, .3);
-    },
-    /** An 80s snare: a crack, then its room held and cut off (the gated reverb of a drum machine record). */
-    gated(t, gain) {
-      if (t < -.001) return;
-      const n = noiseSrc(t, .3), g = ctx.createGain();
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + .002); g.gain.setTargetAtTime(gain * .4, t + .01, .04);
-      g.gain.setValueAtTime(gain * .33, t + .19); g.gain.linearRampToValueAtTime(0, t + .23);
-      n.connect(filt("highpass", 350)).connect(filt("lowpass", 7000)).connect(g); out(g, 0, .3);
-      const o = osc("triangle", t, .15, 205); o.frequency.exponentialRampToValueAtTime(165, T0(t) + .08);
-      const go = ctx.createGain(); env(go, t, .001, gain * .5, .1); o.connect(go); out(go, 0, .2);
-    },
     bass(t, f, dur, gain) {
       if (t + dur <= 0) return;
       if (t < 0) { dur += t; t = 0; }
@@ -974,12 +904,7 @@ function synth(ctx, noise, r, bus, rec) {
         if (fm) fm.connect(o.frequency);
         const og = ctx.createGain(); og.gain.value = lvl; o.connect(og).connect(lp);
       }
-      if (P.formants) {                                  // a vowel: band-pass peaks in parallel (the vocal-chop lead, composer.js)
-        const sum = ctx.createGain();
-        for (const [ff, fq, fl] of P.formants) { const bp = filt("bandpass", ff, fq), bg = ctx.createGain(); bg.gain.value = fl * fq * .5; lp.connect(bp).connect(bg).connect(sum); }
-        sum.connect(g);
-      } else lp.connect(g);
-      out(g, pan, .2);                                   // in the room as the recorded instruments are
+      lp.connect(g); out(g, pan, .2);                    // in the room as the recorded instruments are
     },
     /** One note on a plucked string (Karplus-Strong, made once per pitch and kept). */
     string(t, f, dur, gain, P, pan = 0) {

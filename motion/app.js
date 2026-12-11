@@ -28,9 +28,9 @@ const VH = () => window.VideoHelp || { retry: async fn => fn(0), waitVisible: as
 VH().safetyNet();
 const PREVIEW_MAX = 720;
 
-// The video's length: 7 to 12 seconds, 10 unless picked (owner, 2026-12-10: "configurable by preference 7s to 12s",
-// with music written to sound complete at each; DESIGN-LAW 200). The catalog's own default stays 6 s for the pictures
-// drawn from it (the landing's, the social studio's), whose photo moment counts back from the end.
+// The video's length: 7 to 12 seconds, 10 unless picked (owner, 2026-12-10: "configurable by preference 7s to 12s";
+// DESIGN-LAW 200). The catalog's own default stays 6 s for the pictures drawn from it (the landing's, the social
+// studio's), whose photo moment counts back from the end.
 const LENGTHS = [7, 8, 10, 12], VIDEO_LEN = 10;
 const state = {
   style: { ...DEFAULT_STYLE, ...CLASSIC, phones: DEFAULT_PHONES.slice(), duration: VIDEO_LEN },
@@ -1651,7 +1651,7 @@ async function download(opts = {}) {
       { logo: logoGoesOut(opts.noLogo), without: () => download({ ...opts, noLogo: true }) });
     if (!gate) return;
     const st = settle({ ...state.style }); if (opts.noLogo) st.no_logo = true;
-    // No music (owner, 2026-12-10, of where the music should come from: "Trending sound in-app"; DESIGN-LAW 201): the
+    // No music (owner, 2026-12-10, of where the music should come from: "Trending sound in-app"; DESIGN-LAW 200): the
     // effects and the voice stay, the music and a recording's credit go, so the poster adds a trending sound in Reels or
     // TikTok. Set after the look is settled, so nothing the picture draws moves.
     if (noMusic) Object.assign(st, { sound_kit: "none", track: "none", melody: "none", no_music: true });

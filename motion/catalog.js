@@ -870,23 +870,18 @@ export const MODERN = {
     { gone: ["uplift"], to: { pop: 2, future_bass: 1, afrobeats: .6 } },
     { gone: ["house"], to: { deep_house: 2, nu_disco: 1, uk_garage: .5, amapiano: .4 } },
     { gone: ["minimal"], to: { deep_house: 1, synthwave: 1, trailer: 1, afrobeats: .3 } },
-    { gone: ["cinematic"], to: { trailer: 1 } },
-    // more pop (owner, 2026-12-10: "use more pop and recent references"; DESIGN-LAW 200): the trailer's bed, a third of
-    // shuffles after the rules above, keeps one look in three of them; the rest play radio pop and the dance-pop styles
-    { gone: ["trailer"], to: { trailer: 1, pop: 1.1, future_bass: .3, nu_disco: .25, afrobeats: .2, reggaeton: .15 } }],
+    { gone: ["cinematic"], to: { trailer: 1 } }],
   lead: [{ gone: ["harp", "vibes", "sax", "strings", "organ", "guitar", "upright", "marimba", "xylophone", "glock", "kalimba"],
     to: { synth: 2, supersaw: 1, synth_brass: 1, piano: 1 } }],
-  // The music made here, rebuilt as songs (owner, 2026-12-10: "let's re do the music", the music made here chosen over
-  // the produced recordings; DESIGN-LAW 200, composer.js): a shuffle plays a song written for the ad, and a recording
-  // (Kevin MacLeod's credited pieces among them) only where one is picked by hand. From 2026-12-10 until then, three
-  // looks in four played a credited recording. Not a holiday ad, which keeps its own (engine.js standIns).
-  track: [{ gone: TRACKS.map(t => t.id), to: { none: 1 } }],
+  // Real music (owner, 2026-12-10: "why is it all lo fi", "anything more modern and like real music..?"): three
+  // looks in four that would play the music made here play one of the modern produced pieces instead (Kevin MacLeod,
+  // CC BY: the video and the listing credit him), each as likely; its strongest stretch, cut on a strong beat
+  // (scripts/build_motion_tracks.py). Not a holiday ad, a moving scene (its own bed, rule 179) or a look whose music
+  // was picked by hand (engine.js standIns).
+  track: [{ gone: ["none"], to: { none: 1, ...Object.fromEntries(TRACKS.filter(t => t.credit).map(t => [t.id, 3 / TRACKS.filter(x => x.credit).length])) } }],
   // and no lo-fi mix: the vinyl's crackle and its dark top, the tape's and the warm tone's, on the music and on a
   // recording alike, give way to the studio's, bright or club
   tone: [{ gone: ["vinyl", "tape", "warm"], to: { studio: 2, bright: 1, club: 1 } }],
-  // and the song writes its own topline (composer.js): a famous tune or one of the eight hooks plays only where it is
-  // picked by hand, over the groove it was written for (a holiday ad keeps its own tunes)
-  melody: [{ gone: OPTIONS.melody.filter(m => m !== "none"), to: { none: 1 } }],
 };
 
 // The panel's names for the sounds; any other shows as its own words ("reggaeton": Reggaeton).
