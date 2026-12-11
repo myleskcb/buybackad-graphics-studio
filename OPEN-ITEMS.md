@@ -5357,13 +5357,28 @@ Open:
 ## CP. 2026-12-05 — screens, Apple's wallpapers and the newest goods (DESIGN-LAW 192)
 
 Rule 192 and §CP stand after the merge of main at cb4a15aee (2026-12-09): main's are 189, 190, 193, 194 and §CM,
-§CN, §CQ, §CS to §CW; and again after the merge of main at 78ab7a26 (2026-12-10): main's 195 to 197 and §CX, §CZ,
-§DA.
+§CN, §CQ, §CS to §CW; again after the merge of main at 78ab7a26 (2026-12-10): main's 195 to 197 and §CX, §CZ,
+§DA; and after the merge of main at 3f9e8ec8d (2026-12-11): main's 196 continued, 199 and §DC.
 
-- **The landing's stills and iPhones LA's library ads are drawn on the merged engine** (2026-12-10, main merged
-  at 78ab7a26). Drawn in a cloud session (Linux, Chromium through Playwright), where main's were, so lettering
-  sets as it did for them (on the Mac every still had come out different, 4 to 30% of its pixels). All 665 stills
-  and all 366 library ads were drawn again, one page at a time:
+- **The landing's stills and iPhones LA's library ads are drawn on the merged engine** (2026-12-11, main merged
+  at 3f9e8ec8d). Main's music commits (ab958d08b, 6353cf413) move the engine's stamp, so all 665 stills and 366
+  library ads were drawn again, in a cloud session as before, one page at a time:
+  - **2 stills and their 2 library ads changed**: `r-bubblePop-gl02-20` and `r-ticketStub-cd06-15`, by 0.03 to
+    0.04% of a still's pixels (the sticker a hair's breadth over; nothing the eye sees). Each is back to the very
+    bytes main had before its merge 78ab7a26 moved them "from the music's timing": the newer music undoes it.
+    Drawn on the commit before this merge, in the same container, they come out as committed, so the merge is
+    the cause, and a second drawing gives the same bytes. The two library ads are re-dated (`updated` 2026-12-11),
+    so iPhones LA's feed hands out those two again. The other 663 stills and 364 library ads came out the same
+    files; only the stamps moved.
+  - `build_recipe_stills.mjs --check`, `library_api_check.mjs`, `build_recipes.mjs --check` (recipes.json
+    unchanged by the merge), `build_full_subjects.mjs --check`, `mac_wallpapers_check`, `full_ad_studio_check`
+    and `ground_census.mjs --gate` pass on it. Main's `a11y_audit.mjs --gate` (rule 199): every customer page
+    and opened state clear, light and dark, the studio with this branch's controls included; it fails only on
+    `library.html` and `pick.html`, the two tool pages §DC 2 leaves as they are, with the same counts on `main`.
+- **Drawn on the merged engine the first time** (2026-12-10, main merged at 78ab7a26). Drawn in a cloud session
+  (Linux, Chromium through Playwright), where main's were, so lettering sets as it did for them (on the Mac every
+  still had come out different, 4 to 30% of its pixels). All 665 stills and all 366 library ads were drawn
+  again, one page at a time:
   - **10 stills changed**, each a different product picture on the same words, colours and layout: the five
     Switch offer cards (`r-of_switch_band_mint`, `_center_slate`, `_float_oxblood`, `_info_forest`,
     `_split_teal`: the Switch 2 photographs join their turn) and five of the fourteen foldable and camera offer
