@@ -8294,3 +8294,105 @@ then: "audit overlapping gets weird".
 **Checked** by `scripts/motion_music_check.mjs` part 7 (no stand-in's sound, the classics now among them, in 1000
 shuffles and 300 full ads) and part 9 (the end card under the headline's hit as well as over the bed), with the
 other checks of rule 196. The overlap audit is `docs/music-audit-2026-12-09/tools/overlap_audit.mjs`.
+
+## 195. A number's entrance turns its figures on a plate that stands whole; no frame of a video is a picture in pieces
+
+(Written on `claude/nifty-pasteur-9wijno`; landed on `main` 2026-12-09 as 195, which the music's rule had left for it.)
+
+Added 2026-12-09. The owner, over an iPhones LA video ad paused on its phone number, which read as a
+checkerboard of ticket pieces: "higher FPS?", "frames look pixelated", "and dont render good", "if you cut
+between looks like this".
+
+Measured before anything was changed: the export is 30 frames a second at 1080, H.264 High at about 4 Mbit/s,
+and the frames it encoded were the frames the engine drew. The engine drew them that way. Two of the ten number
+entrances, `slot` and `roll` (425 of 2,000 seeded full ads, 377 of 2,000 Any looks), cut the finished number
+sprite, plate, notches, shadow and figures together, into ten or twelve equal strips and moved each strip up or
+down. A strip's edge fell through the middle of a figure, the strips were hard-edged and the slot's moved up to
+six tenths of the plate's height between two frames with nothing drawn between, and the sprite's clear margin
+travelled with them as pale blocks. For a second (slot) or .7 s (roll) every frame was a plate in pieces. More
+frames a second would have shown more of the same frames.
+
+1. **The plate stands whole; only the figures move.** The number's two layers are kept apart when the entrance
+   needs them (`reelKit` in motion/engine.js, built by `numberSprite` and by the full ad's `numberPill`): the
+   sprite without its figures, the figures, and what lies over them (an underline's bar). The plate comes up in
+   one piece (.22 s, a touch small); the figures ride on it.
+2. **A window is one figure's own column**, cut between two figures and never through one (the ink sprite's own
+   origins and letter gap; a space is shared by its two neighbours, because a shadow reaches into it).
+3. **A figure in flight is drawn across the frame's shutter** (`Ad._reels`), as the phones are: up to 16 moments
+   of the frame added up, so a paused frame shows a streak of one figure. The whole frame is the shutter here; a
+   shorter one leaves gaps between one frame's streak and the next at the slot's speed (nine windows a second,
+   three tenths of a window a frame, under the half a window at which a turning reel reads as running backwards).
+4. **What stands still is drawn whole**: the brackets and the dash, a typed figure, and a reel that is home. Only
+   a figure in flight is held to the plate's window and faded toward its top and foot.
+5. **`slot`**: every digit spins from the start and they stop left to right; **`roll`**: each digit rises into
+   place in turn; **`type`**: the figures appear one at a time on the keys' own clock (audio.js "ticks"), on a
+   plate that is already whole (it used to grow from the left with them, cut wherever a twelfth fell).
+6. **The picture at rest does not move.** Landed, the sprite itself is drawn, as before: 192 stills drawn by
+   main's engine and by this one are the same to the byte, and every entrance but these three draws the same
+   frames. A typed number keeps its old clip at rest for that reason.
+7. **Landing is checked to the pixel, and three things it found are in the code**: a figure a hundredth of a
+   pixel from home drew its top edge a whole row away where the figures stand on a half pixel (a figure within
+   .02 px of home is drawn at home); a window on a part of a pixel drew the figures twice softened (the window
+   is on whole pixels); a bracket's foot hangs under some plates and was cut by the window (a figure that stands
+   still keeps its whole height).
+
+Checked: `scripts/number_reel_check.mjs` draws the three entrances for every number style on the full ad and on
+the engine's own ad, in two number formats (102 cases), and fails when a number has no layers kept apart, when
+anything outside the figures' windows differs from the same frame with the number at rest, when the last moving
+frame is not the landed one, when the number at rest depends on its entrance, or when a digit at the slot's full
+speed is drawn at one moment only. It fails 102 of 102 on main's engine and passes on this one (worst difference
+outside the windows 23 of 255, on landing 23; a digit at full speed at least 76% soft). A real export of the
+owner's ad through motion/export.js was decoded and read frame by frame.
+
+## 197. Every video is drawn as a camera records it, and measured for jitter as it is made
+
+(Written as 196 on `claude/nifty-pasteur-9wijno`; landed on `main` 2026-12-09 as 197, 196 being the music's.)
+
+Added 2026-12-09. The owner, after rule 195: "clean up test and audit all future videos so we can make it cleaner
+smoother animation", "and less jittery frames".
+
+Measured first (motion/motion-audit.js on 60 seeded ads, 30 full ads and 30 Any looks): 49 of 51 that drew
+failed. Two faults, both in how frames were drawn, not in the encoder:
+
+- **Choppy**: every frame was the picture at one moment. A headline sliding in from off the picture covers most of
+  the way in four frames (outBack starts at its fastest), a phone spinning in, a sticker flying in,
+  a number dropping: each was a sharp copy that jumped to the next frame's copy, which at 30 frames a second
+  reads as a strobe. The headline's own trail drew separate faded copies behind it, which read as ghosts.
+- **Jitter**: things that went back and forth faster than the frames: Penner's bounce put four bounces into an
+  entrance of .3 to .45 s, the last two one and two frames long (the number's `drop`, the headline's `stomp`
+  and `drop_letters`, the stickers' `drop` and `bounce_in`); the elastic turned every 3.5 frames; the impact
+  shake turned 14 and 12 times a second (a picture that flicks every other frame); a neon sign caught on by
+  switching 14 times a second.
+
+1. **The export's shutter** (motion/shutter.js `drawShuttered`, used by motion/export.js for every MP4): each
+   frame is the mean of moments spread over a little more than half the frame's time (.55, the engine's own
+   shutter for the phones), centred on the frame. Two moments, and more where the first two or the last two are
+   further apart than `SHUTTER.step` (each read at 96 px: about 3 px of a sharp edge at 1080), up to 48; a frame
+   starts from most of what the frame before needed. A fast move is a smear, not copies. Where nothing moves
+   every moment is the same picture and each is laid over the mean at 1/(k+1), so a still part of a frame is
+   unchanged to the last level, and no still (they are drawn by `frame`, not the shutter) changes at all: the
+   665 landing stills and 366 partner renders drawn again came out the same files. What blurs itself (the
+   phones, the number's reels) is drawn once a frame across the whole shutter, the blur a frame drawn at one
+   moment always had, and laid down by every moment; the headline's trail of copies (worked out from dt) is gone
+   inside it. A moving ground is moved to the frame's moment once and every moment draws it there. The cost:
+   a 6 s ad at 1080 took 6.8 s to export here (a headless Chrome with no graphics card) and takes 31 to 42 s.
+   The real-time recorder (a browser with no H.264 encoder) still draws one moment a frame.
+2. **Timed for 30 frames a second** (motion/engine.js): one bounce, a fifth of the fall high, at gravity's timing
+   (at least five frames); an elastic that overshoots once by an eighth and settles (turns four frames apart and
+   more); the impact shake at 6 and 5 turns a second; the neon sign catches on in steps of two frames and more
+   (motion/decor.js). Each lands where it always did, so every still is the same.
+3. **Measured, the same way, on what is delivered** (motion/motion-audit.js): jitter is a patch of the picture
+   coming back to where it was on the next frame, on 3 of 5 frames and on 4 frames one after another in one place
+   (a slam, a glitch at the hit and a headline settling after its overshoot are shorter and pass, and two such
+   moments in one video are two, not one shake; a choppy finding is 3 frames one after another), on the picture softened
+   to a letter stroke (a scrolling ticker passes); choppy is the frame against three times as many moments of the
+   same shutter. **Every export runs the jitter half on the frames it encodes** and returns it as `motion`; the
+   motion page says where a look jitters under the saved video's name.
+4. **Checked**: `scripts/motion_smooth_check.mjs` draws 27 looks (16 seeded, 9 named for what was jittery, two
+   controls) through the export's shutter and fails on a finding, and fails if either control passes: a picture
+   shaken back and forth every frame (jitter 84 of 6) and a slide drawn at one moment a frame (choppy 45 of 16),
+   so a change that blinds the audit fails too. 27 of 27 pass; with `MOMENTS=1` (one moment a frame, as before)
+   19 of the 25 looks fail, choppy up to 83.
+5. **The encoder was not the pixelation**: decoded against the frames drawn, an export at 1080 is SSIM .95 and
+   PSNR 37 to 38 dB at 4 Mbit/s, text edges clean; what it loses is the film grain on a flat ground, smoothed
+   into faint blotches. The bitrate is unchanged (a higher one puts a 15 s video near OfferUp's 20 MB).

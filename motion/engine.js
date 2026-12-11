@@ -43,13 +43,23 @@ export const outCubic = p => 1 - (1 - p) ** 3;
 export const outQuint = p => 1 - (1 - p) ** 5;
 export const inOut = p => 3 * p * p - 2 * p * p * p;
 export const outBack = (p, s = 1.6) => { p -= 1; return 1 + (s + 1) * p ** 3 + s * p ** 2; };
-export const outElastic = p => p === 0 || p === 1 ? p : 2 ** (-10 * p) * Math.sin((p * 10 - 0.75) * (2 * Math.PI / 3)) + 1;
+// Bounce and elastic, timed for a video of 30 frames a second (DESIGN-LAW 197; the owner, 2026-12-09:
+// "less jittery frames"). Each is used for an entrance of 0.3 to 0.45 s. Penner's bounce put four
+// bounces in it, the last two lasting 18% and 9% of it: two frames and one, so the number (drop), the
+// headline (stomp, drop_letters) and the stickers (drop, bounce_in) went up and back down between two
+// frames, which the motion audit counts as jitter, and the old elastic's wobble turned every 0.3 of it
+// (3.5 frames). Now one bounce, a fifth of the fall high, timed as gravity would (a bounce h high lasts
+// 2·√h of the fall), at least five frames long; and an elastic that overshoots once by an eighth, comes
+// back under by a sixtieth and settles, turning every third of it (four frames and more; turning every
+// half was still counted, at the third turn). Both are 0 at 0 and 1 at 1, so where a thing lands, and every still, is the same.
+const BOUNCE_H = .2, BOUNCE_FALL = 1 / (1 + 2 * Math.sqrt(BOUNCE_H));
+export const outElastic = p => p <= 0 ? 0 : p >= 1 ? 1 : 1 - 2 ** (-9 * p) * Math.cos(3 * Math.PI * p);
 export function outBounce(p) {
-  const n = 7.5625, d = 2.75;
-  if (p < 1 / d) return n * p * p;
-  if (p < 2 / d) { p -= 1.5 / d; return n * p * p + .75; }
-  if (p < 2.5 / d) { p -= 2.25 / d; return n * p * p + .9375; }
-  p -= 2.625 / d; return n * p * p + .984375;
+  if (p <= 0) return 0;
+  if (p >= 1) return 1;
+  if (p < BOUNCE_FALL) return (p / BOUNCE_FALL) ** 2;
+  const u = (p - BOUNCE_FALL) / (1 - BOUNCE_FALL);
+  return 1 - BOUNCE_H * 4 * u * (1 - u);
 }
 export const hexRgb = h => { h = h.replace("#", ""); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); };
 export const lum = h => { const [r, g, b] = typeof h === "string" ? hexRgb(h) : h; return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255; };
@@ -2168,7 +2178,7 @@ export function inkSprite(chars, colors, fontName, size, tracking, fx, p, skew =
     // the movements' lettering (rule 194, movement-lettering.js); anything else is a plain fill
     default: if (!movementInk(fx, { ctx, each, fillAll, strokeAll, noShadow, chars, size, pad, asc, desc, inkW, by, p, ink, darkInk, accent, shadowCol, shade, contrastOf, rrect, canvas })) fillAll();
   }
-  return { c, pad, inkW, xs, asc, desc, extra };
+  return { c, pad, inkW, xs, asc, desc, extra, gap: tracking * size };
 }
 
 class Line {
@@ -2288,6 +2298,37 @@ export function perksSprite(items, fs, hot, align, row = false, face = "oswald",
  *  scripts/motion_cta_audit.mjs, which fails a look under .14. */
 export const LABEL_GAP = .18;
 
+/** The number entrances whose figures turn, or are typed, on a plate that stands whole (Ad._reels). */
+export const REEL_INS = new Set(["slot", "roll", "type"]);
+
+/** What those entrances are drawn from (owner, 2026-12-09, over a paused video whose number was a
+ *  checkerboard of ticket pieces: "frames look pixelated", "if you cut between looks like this").
+ *  The slot and the roll cut the finished sprite, plate and all, into ten or twelve equal strips
+ *  and moved each one: a strip's edge fell through the middle of a figure, the plate's notches and
+ *  shadow travelled with the strips, and every frame of that second was a plate in pieces. So the
+ *  sprite's two layers are kept apart: bare is the sprite without its figures (its own size, or
+ *  null where the sprite is the figures alone), ink the figures and x, y where they stand on it,
+ *  cells each figure's own column on the sprite ([x0, x1, is a digit], cut between two figures,
+ *  never through one), band the window they turn in ([y0, y1] on the sprite: the plate's own top
+ *  and foot), soft how far past it they fade where no plate edges the window, and top what
+ *  lies over the figures (the bar under an underlined number is drawn across their feet). */
+export function reelKit(bare, sp, text, x, y, band, soft = 0, top = null) {
+  const chars = [...text], cells = [];
+  const edge = i => i <= 0 ? x : i >= chars.length ? x + sp.c.width : x + sp.pad + sp.xs[i] - sp.gap / 2;   // where figure i's column starts
+  chars.forEach((ch, i) => { if (ch !== " ") cells.push([edge(i), edge(i + 1), /\d/.test(ch), i]); });
+  // a space belongs half to the figure before it and half to the one after: a shadow or a glow
+  // reaches into it, and a column nobody drew left that part out until the number landed
+  cells.forEach((k, n) => {
+    const next = cells[n + 1];
+    if (next && next[3] > k[3] + 1) k[1] = next[0] = (k[1] + next[0]) / 2;
+    if (!n) k[0] = x; if (!next) k[1] = x + sp.c.width;
+  });
+  // the window on whole pixels: the layer the figures turn on is laid on the sprite at the window's top,
+  // and on a part of a pixel it drew them twice softened, against once on the sprite as it lands
+  return { bare, ink: sp.c, x, y, cells: cells.map(([a, b, digit]) => [Math.round(a), Math.round(b), digit]), band: [Math.floor(band[0]), Math.ceil(band[1])], soft: Math.round(soft), top };
+}
+export const copyOf = c => { const o = canvas(c.width, c.height); o.getContext("2d").drawImage(c, 0, 0); return o; };
+
 export function numberSprite(st, p, size, cta) {
   const text = formatNumber(st.number, st.number_format) || "YOUR NUMBER";
   let font = st.number_font === "same" ? st.font : st.number_font;
@@ -2308,7 +2349,10 @@ export function numberSprite(st, p, size, cta) {
   // stayed full size on the gallery's thumbnails, where the type is a quarter of an export's,
   // and the box grew by half again, up into the line and the sign above it (2026-11-10)
   const sk = Math.max(.2, size / 96);
-  let out;
+  // an entrance that turns the figures (REEL_INS) keeps the plate as it stood before they were drawn on
+  // it, and where they were drawn: [the plate, the figures' sprite, x, y, the plate's top and foot]
+  const reel = REEL_INS.has(st.number_in);
+  let out, kit = null;
   if (style === "tag") {
     // a swing tag (owner, 2026-10-04: "shrink the number 10% and scoot it up ... to
     // essentially center it and give it proper margin so it's not right next to the dot"):
@@ -2328,6 +2372,7 @@ export function numberSprite(st, p, size, cta) {
     x.beginPath(); x.arc(3 + hole, 3 + H / 2, holeR, 0, 7); x.fillStyle = p.ground; x.fill();
     // the figures' ink centred on the plate: baseline at the middle plus half their height
     const base = 3 + H / 2 + (up - down) / 2;
+    if (reel) kit = [copyOf(c), s2, 6 * sk + 3 + lead - s2.pad, 6 * sk + base - (s2.pad + s2.asc), [6 * sk + 3, 6 * sk + 3 + H]];
     x.drawImage(s2.c, 3 + lead - s2.pad, base - (s2.pad + s2.asc));
     out = c;
   } else if (onPlate || style === "outline") {
@@ -2358,6 +2403,7 @@ export function numberSprite(st, p, size, cta) {
         rrect(x, 3, 3, W, H, r); x.fillStyle = plateFill(3, 3 + H); x.fill(); x.restore();
       }
     }
+    if (reel) kit = [copyOf(c), sp, 6 * sk + 3 + px - sp.pad + (style === "tag" ? H * .2 : 0), 6 * sk + 3 + py - sp.pad - sp.asc * .03, [6 * sk + 3, 6 * sk + 3 + H]];
     x.drawImage(sp.c, 3 + px - sp.pad + (style === "tag" ? H * .2 : 0), 3 + py - sp.pad - sp.asc * .03);
     out = c;
   } else if (style === "underline") {
@@ -2366,17 +2412,26 @@ export function numberSprite(st, p, size, cta) {
     x.drawImage(sp.c, 0, 0);
     let acc = p.accent; if (Math.abs(lum(acc) - lum(p.ground)) < .15) acc = p.ink;
     rrect(x, sp.pad, sp.pad + bodyH * .92, sp.inkW, bar, bar / 2); x.fillStyle = acc; x.fill();
+    if (reel) { const b = canvas(c.width, c.height), bx = b.getContext("2d"); rrect(bx, sp.pad, sp.pad + bodyH * .92, sp.inkW, bar, bar / 2); bx.fillStyle = acc; bx.fill(); kit = [null, sp, 0, 0, null, b]; }   // the bar lies over the figures' feet
     out = c;
   } else if (style === "neon") {
     const px = size * .3, py = size * .1, W = sp.inkW + px * 2, H = sp.asc * .95 + py * 2;
     const c = canvas(W + 24, H + 24), x = c.getContext("2d");
     rrect(x, 12, 12, W, H, H * .3); x.fillStyle = "rgba(8,6,20,.62)"; x.fill();
+    if (reel) kit = [copyOf(c), sp, 12 + px - sp.pad, 12 + py - sp.pad - sp.asc * .03, null];   // the glow reaches past its dark plate: the whole sprite is the window
     x.drawImage(sp.c, 12 + px - sp.pad, 12 + py - sp.pad - sp.asc * .03);
     out = c;
-  } else out = sp.c;
+  } else { out = sp.c; if (reel) kit = [null, sp, 0, 0, null]; }
   const trimmed = trim(out);
+  let reels = null;
+  if (kit) {
+    // on the sprite as trimmed: the same cut taken off the plate, the figures' place and their window
+    const [bare, isp, ix, iy, band, over] = kit, tb = trimBox(out) || [0, 0];
+    const cut = l => { if (!l || (l.width === trimmed.width && l.height === trimmed.height)) return l || null; const o = canvas(trimmed.width, trimmed.height); o.getContext("2d").drawImage(l, -tb[0], -tb[1]); return o; };
+    reels = reelKit(cut(bare), isp, text, ix - tb[0], iy - tb[1], band ? [band[0] - tb[1], band[1] - tb[1]] : [0, trimmed.height], band ? 0 : trimmed.height * .22, cut(over));
+  }
   let label = null;
-  if (cta) return { c: trimmed, label: ctaBadge(applyCase(cta.text, "upper"), size, cta.hot, labelFont(st)), text, cta: true };
+  if (cta) return { c: trimmed, label: ctaBadge(applyCase(cta.text, "upper"), size, cta.hot, labelFont(st)), text, cta: true, reels };
   if (st.number_label) {
     const lt = applyCase(st.number_label, "upper");
     // its type follows the ad's size: a 12px floor drew it two to three times too big on the
@@ -2384,7 +2439,17 @@ export function numberSprite(st, p, size, cta) {
     const lsp = inkSprite(lt, lt.split("").map(() => p.ink), labelFont(st), Math.max(4, size * .34), .08, lum(p.ink) < .5 ? "flat" : "shadow", p, 0);
     label = trim(lsp.c);
   }
-  return { c: trimmed, label, text };
+  return { c: trimmed, label, text, reels };
+}
+
+/** The box trim() keeps of a canvas ([x0, y0, x1, y1], by the same test), or null where nothing is drawn. */
+export function trimBox(c) {
+  const { width: w, height: h } = c, d = c.getContext("2d").getImageData(0, 0, w, h).data;
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y += 1) for (let xx = 0; xx < w; xx += 1) {
+    if (d[(y * w + xx) * 4 + 3] > 8) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  }
+  return x1 < 0 ? null : [x0, y0, x1, y1];
 }
 
 export function trim(c) {
@@ -3973,7 +4038,9 @@ export class Ad {
     let dx = 0, dy = 0;
     for (const [h, amp] of hits) {
       const d = t - h;
-      if (d >= 0 && d < .25) { const a = amp * this.W * Math.exp(-d * 18); dx += a * Math.sin(d * 90 + h * 7); dy += a * Math.cos(d * 75 + h * 5); }
+      // about 6 and 5 turns a second (it was 14 and 12: at 30 frames a second that is nearly a turn
+      // every two frames, a picture that flicks back and forth rather than shakes; DESIGN-LAW 197)
+      if (d >= 0 && d < .25) { const a = amp * this.W * Math.exp(-d * 18); dx += a * Math.sin(d * 40 + h * 7); dy += a * Math.cos(d * 33 + h * 5); }
     }
     return [dx, dy];
   }
@@ -4152,7 +4219,11 @@ export class Ad {
 
   frame(ctx, t, quality = EXPORT_QUALITY, dt = 1 / 30) {
     const st = this.st, W = this.W, H = this.H, tl = this.tl;
-    const base = this._phonesLayer(t, dt, quality);
+    this._dt = dt; this._quality = quality;            // the number's reels are drawn across the frame's shutter too (_reels)
+    // in an export each frame is several moments (motion/shutter.js); what blurs itself (the phones, the
+    // number's reels) is drawn once for the frame, across its whole shutter, and every moment lays it down
+    const sh = this._shutter;
+    const base = sh ? (sh.base || (sh.base = this._phonesLayer(sh.t, sh.dt, sh.quality))) : this._phonesLayer(t, dt, quality);
     const [z, px, py, rotDeg] = this._camera(t);
     const [sx, sy] = this._shake(t);
     ctx.save();
@@ -4342,38 +4413,15 @@ export class Ad {
         if (k > .02) { ctx.shadowColor = `rgba(255,255,255,${.9 * k})`; ctx.shadowBlur = this.size * .8 * k; }
         ctx.drawImage(c, -c.width / 2, -c.height / 2); ctx.restore(); break;
       }
-      case "slot": {
-        // each slice spins down like a slot reel and stops, left to right
-        const n = Math.max(6, Math.min(12, this.num.text.length));
-        // once every reel has stopped the number is drawn whole: the slices overlap by a pixel, and the
-        // pill's soft shadow, drawn twice in each overlap, stood as a row of ticks under the number
-        // on a light ground (seen 2026-11-12 on Silver & Blue)
-        if (prog(t, tl.number + (n - 1) * .045, .5) >= 1) { draw(nx, ny); break; }
-        for (let i = 0; i < n; i++) {
-          const qi = prog(t, tl.number + i * .045, .5); if (qi <= 0) continue;
-          const x0 = c.width * i / n, w = c.width / n + 1, e = outCubic(qi), off = ((1 - e) * 3 * c.height) % c.height;
-          ctx.save(); ctx.beginPath(); ctx.rect(nx + x0, ny, w, c.height); ctx.clip(); ctx.globalAlpha = qi < 1 ? .85 : 1;
-          ctx.drawImage(c, nx, ny + off); if (off > .5) ctx.drawImage(c, nx, ny + off - c.height);
-          ctx.restore();
-        }
+      // the figures turn, or are typed, on a plate that stands whole (_reels)
+      case "slot": case "roll": case "type": {
+        // landed, a typed number is drawn inside its own box, as it always was (the wipe's clip, whole):
+        // the picture a photo takes of it is the same to the pixel as before the figures were typed apart
+        const whole = st.number_in === "type" ? (x, y, a = 1) => { ctx.save(); ctx.beginPath(); ctx.rect(nx, ny, c.width, c.height); ctx.clip(); draw(x, y, a); ctx.restore(); } : draw;
+        if (this.num.reels) this._reels(ctx, this._shutter ? this._shutter.t : t, nx, ny, pump, whole); else whole(nx, ny, clamp(q * 2.5));   // a sprite with no layers kept apart comes up whole
         break;
       }
       case "flip": draw(nx, ny, clamp(q * 3), 1, Math.max(.01, outBack(q, 1.8))); break;
-      case "type": {
-        const n = this.num.text.length, k = Math.floor(prog(t, tl.number, .06 * n) * n + .001);
-        ctx.save(); ctx.beginPath(); ctx.rect(nx, ny, c.width * (k >= n ? 1 : k / n), c.height); ctx.clip(); draw(nx, ny); ctx.restore(); break;
-      }
-      case "roll": {
-        // each slice of the number rolls up into place, left to right
-        const n = 10;
-        if (prog(t, tl.number + (n - 1) * .04, .35) >= 1) { draw(nx, ny); break; }   // landed: drawn whole (the slices' overlap doubled the shadow)
-        for (let i = 0; i < n; i++) {
-          const qi = prog(t, tl.number + i * .04, .35); if (qi <= 0) continue;
-          const x0 = c.width * i / n, w = c.width / n + 1, off = (1 - outBack(qi, 1.3)) * c.height;
-          ctx.save(); ctx.beginPath(); ctx.rect(nx + x0, ny, w, c.height); ctx.clip(); ctx.globalAlpha = clamp(qi * 3); ctx.drawImage(c, nx, ny + off); ctx.restore();
-        }
-        break;
-      }
       default: { ctx.save(); ctx.beginPath(); ctx.rect(nx, ny, c.width * outCubic(q), c.height); ctx.clip(); draw(nx, ny); ctx.restore(); }
     }
     if (this.num.label && this.pos.label) {
@@ -4386,6 +4434,94 @@ export class Ad {
       }
     }
     { const sp = this._shineP(t, .25); if (sp > 0 && sp < 1) this._shine(ctx, nx, ny, c.width, c.height, sp, c); }
+  }
+
+  /** The number's figures turning on a plate that stands whole (number_in slot, roll and type; the
+   *  layers are numberSprite's reelKit, and its note says what this replaced).
+   *
+   *  The plate comes up in one piece. On it, slot: every digit spins in its own window and they stop
+   *  one after another, left to right, the brackets and the dash standing still as they do on the
+   *  front of a machine; roll: each digit rises into its place in turn; type: the figures appear one
+   *  at a time, on the keys' own clock (audio.js "ticks"). A window is one figure's column, cut between
+   *  two figures and never through one, and a figure only ever shows inside the plate.
+   *
+   *  A reel is drawn at every moment of the frame's shutter, as the phones are (rule: no part jumps
+   *  more than a few px between two moments), so a digit in flight is a streak and a paused frame
+   *  is a blur of one figure, not a hard-edged piece of two. The whole frame's length is the shutter
+   *  here: at the spin's speed a shorter one leaves gaps between one frame's streak and the next.
+   *  Once the last figure is home the sprite itself is drawn, the picture the photo is. */
+  _reels(ctx, t, nx, ny, pump, whole) {
+    const tl = this.tl, R = this.num.reels, c = this.num.c, kind = this.st.number_in, t0 = tl.number;
+    const typed = kind === "type", some = R.cells.some(k => k[2]);
+    const turns = k => typed || !some || k[2];             // a number with no digit in it ("YOUR NUMBER"): every letter turns
+    const m = R.cells.filter(turns).length;
+    const [lead, step, dur] = kind === "slot" ? [.1, .045, .5] : kind === "roll" ? [.08, .04, .35] : [0, Math.min(.06, .7 / Math.max(1, m)), 0];
+    if (t >= t0 + lead + (m - 1) * step + dur) return whole(nx, ny);
+    const [b0, b1] = R.band, bh = b1 - b0, soft = R.soft, per = bh + soft;
+    // the layer the figures are drawn on: the sprite's own box, and what fades past the window above
+    // and below it. A figure that stands still keeps the whole of itself (a bracket's foot hangs under
+    // some plates); one that turns shows only in its window, wy to wy + wh
+    const lh = c.height + soft * 2, wy = b0, wh = bh + soft * 2;
+    const L = this._reelC && this._reelC.width === c.width && this._reelC.height === lh ? this._reelC : (this._reelC = canvas(c.width, lh));
+    const x = L.getContext("2d");
+    x.globalCompositeOperation = "source-over"; x.globalAlpha = 1; x.clearRect(0, 0, L.width, L.height);
+    // the moments are added up, each at its share (a sum, so two windows that meet leave no seam)
+    x.globalCompositeOperation = "lighter";
+    const iy = R.y + soft;                                 // the figures' place on the layer, at rest
+    const span = (this._shutter && this._shutter.dt) || this._dt || 1 / 30, most = this._quality && this._quality.maxSubs ? 16 : 5;
+    // how far a reel still is from home, in px down the window: the slot's runs at one speed and
+    // slows over its last .32 s (the same speed where the two meet); the roll's comes up from under
+    const V = 9 * per, TAIL = .32;
+    const far = (ts, at) => {
+      if (kind === "roll") return (1 - outBack(prog(at, ts, dur), 1.3)) * bh * .9;
+      const stop = ts + dur, left = stop - at;
+      return left <= 0 ? 0 : left >= TAIL ? V * (left - TAIL) + V * TAIL / 3 : V * TAIL / 3 * (left / TAIL) ** 3;
+    };
+    // a figure within a fiftieth of a pixel of home is drawn at home: the figures stand on a half
+    // pixel on some plates, and there a hair's difference draws their top edge a whole row away
+    // (measured: the last figure's flat top moved a row on the frame it landed)
+    const away = (ts, at) => { const d = far(ts, at); return Math.abs(d) < .02 ? 0 : d; };
+    // a figure in flight fades out toward the window's top and foot (a tenth of the plate's height;
+    // where no plate edges the window, the whole of what stands past it): a figure at rest stands
+    // clear of both, so nothing changes when it lands
+    const edge = (soft > 0 ? soft : bh * .1) / wh, fade = x.createLinearGradient(0, wy, 0, wy + wh);
+    fade.addColorStop(0, "rgba(0,0,0,0)"); fade.addColorStop(edge, "rgba(0,0,0,1)"); fade.addColorStop(1 - edge, "rgba(0,0,0,1)"); fade.addColorStop(1, "rgba(0,0,0,0)");
+    let j = 0;
+    for (const cell of R.cells) {
+      const [x0, x1] = cell, turn = turns(cell), ts = t0 + lead + (turn ? j++ : 0) * step;
+      if (typed && t < ts) continue;                       // not typed yet
+      x.save(); x.beginPath();
+      // stands still: typed, the brackets and the dash, or a reel that is home (its shadow may reach past the window)
+      const home = !typed && turn && away(ts, t - span / 2) === 0 && away(ts, t + span / 2) === 0;
+      if (typed || !turn || home) { x.rect(x0, 0, x1 - x0, lh); x.clip(); x.drawImage(R.ink, R.x, iy); x.restore(); continue; }
+      x.rect(x0, wy, x1 - x0, wh); x.clip();
+      if (kind === "roll") {
+        const q = prog(t, ts, dur);
+        if (q > 0) {
+          const n = Math.max(1, Math.min(most, Math.ceil(Math.abs(away(ts, t - span / 2) - away(ts, t + span / 2)) / 2)));
+          for (let k = 0; k < n; k++) { x.globalAlpha = clamp(q * 3) / n; x.drawImage(R.ink, R.x, iy + away(ts, t + ((k + .5) / n - .5) * span)); }
+        }
+      } else {
+        // every reel spins from the start (ts0), and this one stops at its own turn
+        const ts0 = t0 + lead, up = clamp((t - ts0) / .08);
+        if (up > 0) {
+          const n = Math.max(1, Math.min(most, Math.ceil(Math.abs(away(ts, t - span / 2) - away(ts, t + span / 2)) / 2)));
+          for (let k = 0; k < n; k++) {
+            const d = away(ts, t + ((k + .5) / n - .5) * span) % per;   // down the window, as a reel turns: from above, into place
+            x.globalAlpha = up / n; x.drawImage(R.ink, R.x, iy - d); if (d > .5) x.drawImage(R.ink, R.x, iy - d + per);
+          }
+        }
+      }
+      x.globalCompositeOperation = "destination-in"; x.globalAlpha = 1; x.fillStyle = fade; x.fillRect(x0, wy, x1 - x0, wh);
+      x.restore();                                          // the window's clip, and the sum again
+    }
+    // the plate comes up whole, a touch small, and the figures ride on it
+    const q0 = prog(t, t0, .22), s = lerp(.9, 1, outBack(q0, 1.6)) * pump;
+    ctx.save(); ctx.globalAlpha = clamp(q0 * 3); ctx.translate(nx + c.width / 2, ny + c.height / 2); ctx.scale(s, s);
+    if (R.bare) ctx.drawImage(R.bare, -c.width / 2, -c.height / 2);
+    ctx.drawImage(L, -c.width / 2, -c.height / 2 - soft);
+    if (R.top) ctx.drawImage(R.top, -c.width / 2, -c.height / 2);
+    ctx.restore();
   }
 
   /** The starburst, the arrows at the number, the rubber stamp and the caution tape. */
