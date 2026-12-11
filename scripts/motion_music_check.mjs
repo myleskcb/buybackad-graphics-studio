@@ -42,7 +42,8 @@
       sounds and none it retired.
    8. The tunes as music (the music audit, 2026-12-09): every tune that can play is a whole number of
       4/4 bars with chords as long (Spring was 12.5 beats and came round half a beat off the bar), the
-      fast tunes are catalog.js FAST_TUNES, and 2000 shuffles put no slow-speaking lead on a fast tune.
+      fast tunes are catalog.js FAST_TUNES, and 2000 shuffles put no slow-speaking lead on a fast tune, and
+      play nothing catalog.js MODERN takes out (a bed before the 80s or a first scored bed, an old lead).
    9. The music lands with the ad (DESIGN-LAW 196): over 2000 shuffles the music made here is on its home
       chord on the headline hit, the number on an eighth note and the end card on a beat (0.9 s or more
       left); three rendered looks stop on a button at least 2 dB over the bed before it, levelled.
@@ -389,7 +390,7 @@ const GAME = {
 //    never put a slow-speaking lead (the string section, the organ that plays as it) on a tune of fast runs
 {
   const { TUNES } = await import('../motion/music.js');
-  const { SOUND_ALIASES, FAST_TUNES, SLOW_LEADS } = await import('../motion/catalog.js');
+  const { SOUND_ALIASES, FAST_TUNES, SLOW_LEADS, MODERN } = await import('../motion/catalog.js');
   const bad = [];
   for (const [id, T] of Object.entries(TUNES)) {
     if (SOUND_ALIASES.melody[id]) continue;                      // retired: its stand-in plays
@@ -398,13 +399,21 @@ const GAME = {
     if (Math.abs(n - c) > 1e-6) bad.push(`${id}: notes ${n} beats, chords ${c}`);
   }
   const fast = Object.keys(TUNES).filter(id => TUNES[id].fast).sort().join(), listed = [...FAST_TUNES].sort().join();
-  const { res, errors } = await inPage(async ({ FAST, SLOW }) => {
-    const { look } = window.__mc, hits = [];
-    for (let s = 1; s <= 2000; s++) { const st = look(s); if (FAST.includes(st.melody) && SLOW.includes(st.lead)) hits.push(`${s}: ${st.melody} on ${st.lead}`); }
-    return hits;
-  }, { FAST: FAST_TUNES, SLOW: SLOW_LEADS });
+  const OLD_KITS = MODERN.sound_kit.flatMap(r => r.gone), OLD_LEADS = MODERN.lead.flatMap(r => r.gone);
+  const { res: both, errors } = await inPage(async ({ FAST, SLOW, OLD_KITS, OLD_LEADS }) => {
+    const { look, C } = window.__mc, hits = [], old = [];
+    for (let s = 1; s <= 2000; s++) {
+      const st = look(s), kit = (C.SOUND_ALIASES.sound_kit || {})[st.sound_kit] || st.sound_kit, rec = st.track && st.track !== 'none';
+      if (FAST.includes(st.melody) && SLOW.includes(st.lead)) hits.push(`${s}: ${st.melody} on ${st.lead}`);
+      if (!rec && OLD_KITS.includes(kit)) old.push(`${s}: ${kit}`);
+      if (!rec && st.melody !== 'none' && OLD_LEADS.includes(st.lead)) old.push(`${s}: a hook on ${st.lead}`);
+    }
+    return { hits, old };
+  }, { FAST: FAST_TUNES, SLOW: SLOW_LEADS, OLD_KITS, OLD_LEADS });
+  const res = both.hits;
   console.log('8. the tunes as music');
-  console.log(`  ${Object.keys(TUNES).length} tunes: ${bad.length ? bad.join('; ') : 'every one that plays loops on the bar'}; fast ones ${fast === listed ? 'as listed' : 'NOT as listed'}; 2000 shuffles: ${res.length} slow leads on fast tunes`);
+  console.log(`  ${Object.keys(TUNES).length} tunes: ${bad.length ? bad.join('; ') : 'every one that plays loops on the bar'}; fast ones ${fast === listed ? 'as listed' : 'NOT as listed'}; 2000 shuffles: ${res.length} slow leads on fast tunes, ${both.old.length} beds or leads from before the 80s or the first scored beds (DESIGN-LAW 196, continued)`);
+  expect(!both.old.length, `shuffles play music that is not modern: ${both.old.slice(0, 6).join('; ')}`);
   expect(!bad.length, `tunes that drift against the bar: ${bad.join('; ')}`);
   expect(fast === listed, `catalog.js FAST_TUNES (${listed}) is not music.js's fast tunes (${fast})`);
   expect(!res.length, `slow leads on fast tunes: ${res.slice(0, 6).join('; ')}`);
@@ -414,7 +423,7 @@ const GAME = {
 // 9. the music lands with the ad (DESIGN-LAW 196; the owner's pick from the music audit, 2026-12-09): over 2000 shuffles
 //    the music made here is on its home chord on the headline hit, the number lands on an eighth note of the music and
 //    the end card on a beat with at least 0.9 s of it left; and the end card's button (the music stopping on its home
-//    chord under a low hit) stands at least 2 dB over the bed in the second before it, on three rendered looks
+//    chord under a low hit) stands at least 2 dB over the bed before its run-in and no louder than the headline's hit, on three rendered looks
 {
   const { res, errors } = await inPage(async () => {
     const { E, A, look, sound, phones } = window.__mc, off = [], late = [];
@@ -434,19 +443,21 @@ const GAME = {
     for (const s of [83, 22, 24]) {
       const st = look(s), ad = new E.Ad(st, { phones }, 160, 160), m = await sound(st);
       if (m.error || ad.tOutro == null) { buttons.push({ s, error: m.error || 'no end card' }); continue; }
-      const T = ad.tOutro, bed = db(m.buf, T - 1, T - .1, .9);
-      buttons.push({ s, kit: st.sound_kit, over: db(m.buf, T - .05, T + .6, .05) - bed, lufs: m.lufs, peak: m.peak });
+      // the bed before the end card's run-in (its whoosh starts .35 s before it, a string chime's swell .45 s)
+      const T = ad.tOutro, bed = db(m.buf, T - 1.3, T - .5, .8);
+      // and the end card stays under the headline's hit (one chord there, one low hit: DESIGN-LAW 196, continued)
+      buttons.push({ s, kit: st.sound_kit, over: db(m.buf, T - .05, T + .6, .05) - bed, underHit: db(m.buf, ad.tl.hit - .03, ad.tl.hit + .3, .05) - db(m.buf, T - .05, T + .6, .05), lufs: m.lufs, peak: m.peak });
     }
     return { made, home, off, late, ends, buttons };
   });
   console.log('9. the music lands with the ad');
   console.log(`  2000 shuffles: on the home chord at the hit in ${res.home} of ${res.made} with music made here; ${res.late.length ? res.late.length + ' cues off the grid' : 'every number on an eighth and every end card (' + res.ends + ') on a beat'}`);
-  for (const k of res.buttons) console.log(k.error ? `  look ${k.s}: ${k.error}` : `  look ${k.s} (${k.kit}): the button ${k.over.toFixed(1)} dB over the bed before it, ${k.lufs.toFixed(2)} LUFS, peak ${k.peak.toFixed(2)} dBFS`);
+  for (const k of res.buttons) console.log(k.error ? `  look ${k.s}: ${k.error}` : `  look ${k.s} (${k.kit}): the button ${k.over.toFixed(1)} dB over the bed before it and ${k.underHit.toFixed(1)} dB under the headline's hit, ${k.lufs.toFixed(2)} LUFS, peak ${k.peak.toFixed(2)} dBFS`);
   expect(res.made > 1500 && res.home === res.made, `the hit is off the home chord: ${res.off.join('; ')}`);
   expect(!res.late.length, `cues off the beat: ${res.late.slice(0, 6).join('; ')}`);
   for (const k of res.buttons) {
     expect(!k.error, `look ${k.s}: ${k.error}`);
-    if (!k.error) { expect(k.over >= 2, `look ${k.s}: the button is only ${k.over.toFixed(1)} dB over the bed`); expect(k.peak <= -1 && Math.abs(k.lufs + 16) <= 1, `look ${k.s}: ${k.lufs.toFixed(2)} LUFS, peak ${k.peak.toFixed(2)}`); }
+    if (!k.error) { expect(k.over >= 2, `look ${k.s}: the button is only ${k.over.toFixed(1)} dB over the bed`); expect(k.underHit >= 0, `look ${k.s}: the end card is ${(-k.underHit).toFixed(1)} dB louder than the headline's hit`); expect(k.peak <= -1 && Math.abs(k.lufs + 16) <= 1, `look ${k.s}: ${k.lufs.toFixed(2)} LUFS, peak ${k.peak.toFixed(2)}`); }
   }
   expect(!errors.length, `the landing page logged errors: ${errors.join(' | ')}`);
 }
