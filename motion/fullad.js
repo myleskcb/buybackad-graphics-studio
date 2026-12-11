@@ -1039,6 +1039,23 @@ const stackRows = (rows, gap, left = false) => {
   return c;
 };
 
+/** A car photograph's frame (2026-12-11): it fills at least this share of the frame's height, else shows as wide as it is. */
+const WIDE_MIN_H = .62;
+/** The soft backdrop behind a photograph framed nearly whole: itself cover-fit and blurred (drawn small, then large), a
+ *  little darker, so the space above and below it is the photograph's own colour and light. */
+function wideBackdrop(img, W, H) {
+  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, k = Math.max(W / iw, H / ih);
+  const sw = W / k, sh = H / k;
+  const mid = canvas(Math.ceil(W / 6), Math.ceil(H / 6)), mx = mid.getContext("2d");
+  mx.imageSmoothingQuality = "high"; mx.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, 0, 0, mid.width, mid.height);
+  const small = canvas(Math.ceil(W / 28), Math.ceil(H / 28)), sx = small.getContext("2d");
+  sx.imageSmoothingQuality = "high"; sx.drawImage(mid, 0, 0, small.width, small.height);
+  const out = canvas(W, H), ox = out.getContext("2d");
+  ox.imageSmoothingQuality = "high"; ox.drawImage(small, 0, 0, W, H);
+  ox.fillStyle = "rgba(0,0,0,.18)"; ox.fillRect(0, 0, W, H);
+  return out;
+}
+
 export class FullAd extends Ad {
   constructor(style, assets, width, height) {
     super(style, assets, width, height, { plan: false });   // laid out at this size by the rules below, never from the plain engine's plan
@@ -1150,6 +1167,10 @@ export class FullAd extends Ad {
     // the foot of the product band, where the product's own shadow falls (the owner: "bg and assets line up")
     const shows = gp.shows || m.shows, floor = gp.floor != null ? +gp.floor : m.floor;
     this.groundFloor = shows === "scene" && floor > 0 && floor < 1 && this.full && this.full.group ? floor : null;
+    // a car's own photograph (2026-12-11, the owner: "why is it so zoomed in?"): a car photograph is wide (3:2, up to
+    // 2.2:1) and a cover-fit square or tall frame kept only its middle half; it is framed nearly whole instead, at
+    // least WIDE_MIN_H of the frame's height, over a soft blur of itself that fills above and below (_drawPhoto)
+    this.groundWide = !clip && shows === "product" && m.subject === "car" ? wideBackdrop(img, W, H) : null;
     // the still's moment (fullStill's): the picture pushes in until then, and holds
     this.tHold = this.photoAt();
     this.groundDrift = ((st.seed | 0) % 2 ? 1 : -1) * .025;
@@ -1191,6 +1212,26 @@ export class FullAd extends Ad {
     const img = tile ? tile.img : live || still;
     const u = clamp(t / Math.max(.5, this.tHold), 0, 1), e = 1 - (1 - u) ** 3;   // eases to rest
     const k = Math.max(W / iw, H / ih);
+    if (this.groundWide && !tile && !live) {
+      // nearly whole (groundWide): the blur first, then the photograph across the frame, its top and foot fading into it
+      const kw = Math.min(k, Math.max(W / iw, WIDE_MIN_H * H / ih));
+      if (kw < k * .98) {
+        const kz = kw * (1.02 + .07 * e), dw = iw * kz, dh = Math.min(H, ih * kz);
+        const [fx] = this.groundFocus, drift = this.groundDrift * (1 - e) * dw;
+        const x = clamp(W / 2 - fx * dw + drift, Math.min(0, W - dw), Math.max(0, W - dw)), y = (H - dh) / 2;
+        ctx.drawImage(this.groundWide, 0, 0, W, H);
+        const bh = Math.ceil(dh), band = this._wideBand && this._wideBand.width === W && this._wideBand.height === bh ? this._wideBand : (this._wideBand = canvas(W, bh));
+        const bx = band.getContext("2d"); bx.globalCompositeOperation = "source-over"; bx.clearRect(0, 0, W, bh);
+        bx.drawImage(img, x, -(ih * kz - dh) / 2, dw, ih * kz);
+        if (dh < H * .98) {
+          const f = clamp((H - dh) / H, .08, .16), g = bx.createLinearGradient(0, 0, 0, bh);
+          g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(f, "rgba(0,0,0,1)"); g.addColorStop(1 - f, "rgba(0,0,0,1)"); g.addColorStop(1, "rgba(0,0,0,0)");
+          bx.globalCompositeOperation = "destination-in"; bx.fillStyle = g; bx.fillRect(0, 0, W, bh); bx.globalCompositeOperation = "source-over";
+        }
+        ctx.drawImage(band, 0, y);
+        return;
+      }
+    }
     let zoom = 1.02 + .07 * e, sh = H / (k * zoom), sy;
     if (this.groundFloor != null) {
       // the floor line onto the product's foot: as close as cover-fit allows, pushing in (to 1.45x at

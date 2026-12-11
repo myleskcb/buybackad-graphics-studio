@@ -5810,6 +5810,11 @@ credit line: "sure yes". DESIGN-LAW 190 now carries the one exception; every oth
   again on the new engine stamp.
 - CC BY-SA asks that adaptations be shared alike; an ad that crops and tints the photograph is credited as
   "(modified)". Whether that is enough for a printed or paid ad is the owner's call (§CW.2).
+- Framed nearly whole (the owner, same day: "why is it so zoomed in?"). A car photograph is wide (3:2 typical, up to
+  2.2:1), and cover-fit into a square or tall ad kept only its middle half, then pushed in 9%. `fullad.js` now frames
+  a car's own photograph as wide as it is, filling at least 62% of the ad's height (`WIDE_MIN_H`), over a soft, slightly
+  darker blur of itself (`wideBackdrop`) that fills above and below, the photograph's top and foot fading into it.
+  Every other photograph keeps cover-fit. `full_colour_check` all clear.
 
 ## CZ. 2026-12-09 — the music audit: what the video ads' music sounds like as music (DESIGN-LAW 129, 174, 179)
 
