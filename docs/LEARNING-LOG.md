@@ -7281,4 +7281,4 @@ Found:
     turns it in place; measure that the body is on it.
   - Two-size model files hold the Pro beside the Pro Max: drop the Pro's node. The 17 Pro's file has one finish.
 
-RESUME HERE: OPEN-ITEMS §DE 1 (go-live, with the owner), §DE 2 (the renderer lands from its own branch).
+RESUME HERE: OPEN-ITEMS §DE 2 (the renderer lands from its own branch), then §DE 3 (more phones).

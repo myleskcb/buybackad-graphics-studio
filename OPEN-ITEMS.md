@@ -5928,7 +5928,8 @@ Done:
   the render past 16 degrees, loaded before every video export and for the motion page's preview.
 
 Open:
-1. **Go-live**: one push to `main` with this branch (each push to `main` is a Netlify deploy).
+1. **Live 2026-12-10** on the owner's "Go live": `main` fast-forwarded to `claude/slot-reel-number-entrance-177c7b`
+   (one deploy). Saved videos keep their old turns until they are exported again (5).
 2. **The renderer** (`scripts/render_usdz.swift`) is on `claude/asset-access-scope-2b2fa5`, not committed yet; this
    branch's build needs it (`RENDER_USDZ=<binary>`). Land it once from there.
 3. **More phones**: the 17 Pro Max Deep Blue and Silver have no model in their finish (the 17 Pro file is Cosmic
