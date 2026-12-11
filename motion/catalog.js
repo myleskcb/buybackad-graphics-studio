@@ -532,7 +532,7 @@ export const OPTIONS = {
   // round where they stand while they float, swell on the music's beat, breathe (the same
   // day: "a slower [pulse] that's more of a breathing effect"), or float; standing still is
   // a pick by hand. Drawn from a stream of its own, so a look number keeps the rest.
-  // The three after it turn the phones to show their 3-D models off (rule 202; the owner,
+  // The three after it turn the phones to show their 3-D models off (rule 203; the owner,
   // 2026-12-11: "make sure the 3d renders can be used in ads and can be animated any way we
   // want", "to make the video ads cool, fun to watch, and engaging"): a quick full turn with a
   // hop every other bar, over to the screen and back on the bar, or turned to show one side
@@ -704,7 +704,7 @@ export const WEIGHTS = {
   pose: { flat: 3, edge_left: 1, edge_right: 1, turntable: 2, wide_spin: 1,   // turned, as often as a turntable, either edge
     profile_left: 0, profile_right: 0 },   // by hand only (rule 124)
   phone_finish: { standard: 1, photo: 0 },
-  phone_idle: { spin: 2, pulse: 2, breathe: 2, float: 1, still: 0, twirl: 0, flip: 0, show_sides: 0 },   // the 3-D moves by hand (rule 202)
+  phone_idle: { spin: 2, pulse: 2, breathe: 2, float: 1, still: 0, twirl: 0, flip: 0, show_sides: 0 },   // the 3-D moves by hand (rule 203)
   accents: { 0: 6, 1: 3, 2: 2, 3: 1 },                   // DESIGN-LAW 88: some looks (about half), and few
   accent_kind: { mix: 3, emoji: 1, asset: 2, symbol: 2 },
   front_glimpse: { spin: 3, hold: 1 },

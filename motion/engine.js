@@ -11,6 +11,7 @@ import { vibeBackground, candidateGround, themeGround, freshGround, sceneryOver,
   drawAwning, drawNeonArrow, buildTicker, drawTicker, drawTape, buildStamp, drawStamp, chevronRoom, drawChevrons, drawFlashBorder, beatPulse,
   drawSticker, pairGradientGround, fillGradient, fullPatternGround, toneOf as okTone } from "./decor.js";
 import { familyGround } from "./full-families.js";   // the full ad's product, abstract, shape and type grounds (rule 163)
+import { creditLine, drawCredit } from "./credit-line.js";   // a credited photograph's line (2026-12-10: product pictures too)
 import { movementInk, MOVEMENT_OUTLINE, MOVEMENT_PLATED } from "./movement-lettering.js";   // the movements' lettering (rule 194)
 
 // ------------------------------------------------------------ small tools
@@ -637,6 +638,7 @@ export function designOf(model) {
 // than a 16 Pro, and stands taller beside it: a set draws each phone at its own height
 // (heightOf). The 18 Pro is drawn on the 17 Pro's body, as the phone audit's SPEC has it.
 const BODY = {
+  "iPhone 12 mini": [64.2, 7.40, 131.5], "iPhone 12": [71.5, 7.40, 146.7], "iPhone 12 Pro": [71.5, 7.40, 146.7], "iPhone 12 Pro Max": [78.1, 7.40, 160.8],
   "iPhone 13 mini": [64.2, 7.65, 131.5], "iPhone 13": [71.5, 7.65, 146.7], "iPhone 13 Pro": [71.5, 7.65, 146.7], "iPhone 13 Pro Max": [78.1, 7.65, 160.8],
   "iPhone 14": [71.5, 7.80, 146.7], "iPhone 14 Plus": [78.1, 7.80, 160.8], "iPhone 14 Pro": [71.5, 7.85, 147.5], "iPhone 14 Pro Max": [77.6, 7.85, 160.7],
   "iPhone 15": [71.6, 7.80, 147.6], "iPhone 15 Plus": [77.8, 7.80, 160.9], "iPhone 15 Pro": [70.6, 8.25, 146.6], "iPhone 15 Pro Max": [76.7, 8.25, 159.9],
@@ -657,6 +659,32 @@ const CONTROLS = { mute: [.183, .213], action: [.176, .216], volUp: [.256, .33],
 const MEASURED_CONTROLS = {
   "iPhone 17 Pro": { power: [.311, .429] }, "iPhone 17 Pro Max": { power: [.287, .394] },
   "iPhone 18 Pro": { power: [.312, .429] }, "iPhone 18 Pro Max": { power: [.287, .393] },
+  // every model whose backs are rendered from Apple's own 3D model (motion/phones source apple-ar,
+  // 2026-12-10): each control where the model has it, measured off its back (the rows its outline
+  // stands out past the rail). Drawn at the generic shares, a turned 16 or 16 Pro showed a see-through
+  // sliver between its drawn volume button and the rendered one (scripts/motion_phone_check.mjs, gap 5)
+  "iPhone 12": { mute: [.159, .197], volUp: [.231, .306], volDown: [.327, .401], power: [.257, .376] },
+  "iPhone 12 Pro": { mute: [.159, .197], volUp: [.23, .306], volDown: [.326, .401], power: [.256, .376] },
+  "iPhone 12 Pro Max": { mute: [.19, .224], volUp: [.256, .324], volDown: [.343, .411], power: [.279, .388] },
+  "iPhone 12 mini": { mute: [.157, .199], volUp: [.237, .321], volDown: [.343, .427], power: [.266, .399] },
+  "iPhone 13": { mute: [.201, .239], volUp: [.273, .348], volDown: [.368, .443], power: [.299, .418] },
+  "iPhone 13 Pro": { mute: [.201, .239], volUp: [.272, .348], volDown: [.368, .443], power: [.298, .418] },
+  "iPhone 13 Pro Max": { mute: [.183, .218], volUp: [.249, .318], volDown: [.336, .404], power: [.272, .381] },
+  "iPhone 13 mini": { mute: [.157, .199], volUp: [.238, .321], volDown: [.343, .428], power: [.266, .399] },
+  "iPhone 14": { mute: [.199, .238], volUp: [.272, .348], volDown: [.369, .446], power: [.298, .419] },
+  "iPhone 14 Plus": { mute: [.182, .217], volUp: [.248, .318], volDown: [.337, .406], power: [.272, .382] },
+  "iPhone 14 Pro": { mute: [.192, .23], volUp: [.264, .34], volDown: [.361, .437], power: [.317, .437] },
+  "iPhone 14 Pro Max": { mute: [.177, .211], volUp: [.242, .312], volDown: [.331, .4], power: [.29, .4] },
+  "iPhone 15": { mute: [.203, .241], volUp: [.276, .351], volDown: [.372, .448], power: [.302, .421] },
+  "iPhone 15 Plus": { mute: [.181, .216], volUp: [.248, .317], volDown: [.336, .406], power: [.271, .381] },
+  "iPhone 15 Pro": { action: [.196, .237], volUp: [.27, .347], volDown: [.367, .443], power: [.323, .443] },
+  "iPhone 15 Pro Max": { action: [.179, .218], volUp: [.248, .318], volDown: [.337, .407], power: [.297, .407] },
+  "iPhone 16": { action: [.208, .254], volUp: [.289, .364], volDown: [.384, .461], power: [.314, .434] },
+  "iPhone 16 Plus": { action: [.191, .233], volUp: [.266, .334], volDown: [.353, .423], power: [.289, .399] },
+  "iPhone 16 Pro": { action: [.204, .251], volUp: [.286, .36], volDown: [.38, .454], power: [.311, .429] },
+  "iPhone 16 Pro Max": { action: [.188, .23], volUp: [.262, .33], volDown: [.349, .418], power: [.286, .393] },
+  "iPhone 16e": { action: [.19, .237], volUp: [.271, .348], volDown: [.369, .444], power: [.298, .419] },
+  "iPhone 17e": { action: [.19, .237], volUp: [.271, .348], volDown: [.369, .444], power: [.298, .419] },
 };
 
 // A turned phone is drawn as what it is: a rounded slab as deep as its model, turned
@@ -1058,6 +1086,9 @@ export const RAIL = {
   "17-pro-max-deep-blue": "#434a61", "17-pro-silver": "#d9d9d8", "17-pro-max-silver": "#dadada",
   "18-pro-burgundy": "#5d333a", "18-pro-max-burgundy": "#5e343b", "18-pro-glacier": "#bbc8d9",
   "18-pro-max-glacier": "#bbc8da", "18-pro-black": "#262628", "18-pro-max-silver": "#e4e5e2",
+  // the two finishes first drawn from Apple's own model (2026-12-10), measured off the rendered back's plateau as the
+  // audit does (taken first from the other size's photograph, the Silver's side was 25 levels lighter than its back)
+  "18-pro-max-black": "#252525", "18-pro-silver": "#cbcbc9",
 };
 
 // A side whose colour is its metal's own (RAIL) is lit as a surface is: the colour scaled by
@@ -1140,7 +1171,7 @@ function turn3dMix(flip) {
   const u = clamp((d - TURN3D_PHOTO) / (TURN3D_RENDER - TURN3D_PHOTO));
   return u * u * (3 - 2 * u);
 }
-/** How square a phone's screen is to the lens, for one showing a screen of the ad's own (rule 202): 1 within
+/** How square a phone's screen is to the lens, for one showing a screen of the ad's own (rule 203): 1 within
  *  75 degrees of square on, 0 past 105 (its back half), eased between, where little of either face shows. */
 function screenToLens(flip) {
   const d = Math.abs(((flip * 180 / Math.PI) % 360 + 540) % 360 - 180), u = clamp((105 - d) / 30);
@@ -1188,7 +1219,7 @@ export function drawPhone(ctx, p, x, y, scale, rot, flip, z, op, W, tint, noShad
   // any render), the render through the rest of the turn and on the screen side, one into the other
   // a phone showing a screen of the ad's own (a lock screen in its colours, a wallpaper picked) turns through its
   // render too while its back and sides face the lens, and is the slab, with that screen, only while the screen
-  // does (rule 202: it was the slab all the way round)
+  // does (rule 203: it was the slab all the way round)
   const t3 = p.meta && TURN3D[p.meta.id], mix = t3 ? turn3dMix(flip) * (p.screen ? 1 - screenToLens(flip) : 1) : 0;
   if (mix >= 1) { drawTurn3d(ctx, t3, h, flip); ctx.restore(); return; }
   // The phone is always the slab, in perspective, flat to the lens too: it is built to its
@@ -1773,7 +1804,7 @@ const IDLE = { turn: 3.2, ease: .45, bob: 1.6, rise: .045, lift: .16, rock: 2.2,
   // with everything in place (the owner's "when they stay still"), and that moment is the
   // video's photo (the spin began as the number arrived in half of 150 looks, so there was none)
   hold: .9,
-  // how far show_sides turns them (rule 202), in radians: 50 degrees
+  // how far show_sides turns them (rule 203), in radians: 50 degrees
   sides: 50 * Math.PI / 180 };
 function phoneIdle(s, p, t, st) {
   const q = t - p.tIdle, k = p.idleK ?? 1, ramp = inOut(clamp(q / .6));
@@ -1811,7 +1842,7 @@ function phoneIdle(s, p, t, st) {
       s[5] = Math.max(s[5], .25 * IDLE.lift * k * u); s.rise = 0;
       break;
     }
-    // THE 3-D MOVES (rule 202), on the music: each starts on the first beat once the phones may move and
+    // THE 3-D MOVES (rule 203), on the music: each starts on the first beat once the phones may move and
     // goes again every bar, every phone in step and the same way round (p.turnSide)
     case "show_sides": {
       // turned to show one side, held, then the other, eased between: 50 degrees, between a turned pose (34) and
@@ -1834,9 +1865,9 @@ function phoneIdle(s, p, t, st) {
   }
 }
 
-/** The moves that turn the phones once landed, and those of them on the music's bar (rule 202). */
+/** The moves that turn the phones once landed, and those of them on the music's bar (rule 203). */
 const BAR_MOVES = ["twirl", "flip", "show_sides"], TURNING_MOVES = ["spin", ...BAR_MOVES];
-/** Where a move on the bar stands (rule 202): [whole bars gone, seconds into this one, a bar's length], from the
+/** Where a move on the bar stands (rule 203): [whole bars gone, seconds into this one, a bar's length], from the
  *  first beat of the music's grid (p.beat0) once the phones may move (p.tIdle); null before it. */
 function barMove(p, t, st) {
   const beat = 60 / (st.bpm || 112), bar = 4 * beat, b0 = p.beat0 ?? p.tIdle;
@@ -4367,6 +4398,9 @@ export class Ad {
     if (st.rgb_hit) { const d = t - tl.hit; if (d >= 0 && d < .16) this._rgbShift(ctx, Math.round(W * .006 * (1 - d / .16))); }
     this._outro(ctx, t);
     this._grade(ctx, t);
+    // the credits the ad owes (its background's, its product pictures'), one line up the right edge, last
+    if (this._credit === undefined) this._credit = creditLine(this.groundCredit, this.phones);
+    if (this._credit) this.creditBox = drawCredit(ctx, W, H, this._credit);
   }
 
   _headline(ctx, t, dt) {
@@ -4813,7 +4847,7 @@ export class Ad {
     return kept.length ? kept : [[from, to]];
   }
 
-  /** photoWindows for the moves on the bar (rule 202): in the held moment before they start, as a spin's; else
+  /** photoWindows for the moves on the bar (rule 203): in the held moment before they start, as a spin's; else
    *  where every phone stands as it landed (a twirl between its turns, a flip back as it landed) or, turning
    *  side to side, holds still on a side; three moments at least to a window, as a spin's. */
   _barPhotoWindows(from, to, t0) {

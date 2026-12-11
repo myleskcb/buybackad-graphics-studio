@@ -7284,7 +7284,7 @@ Found:
 RESUME HERE: OPEN-ITEMS §DE 2 (the renderer lands from its own branch), then §DE 3 (more phones).
 
 
-## 2026-12-11 — the 3D phones in every move (DESIGN-LAW 202; OPEN-ITEMS DF)
+## 2026-12-11 — the 3D phones in every move (DESIGN-LAW 203; OPEN-ITEMS DG)
 
 Asked: "make sure the 3d renders can be used in ads and can be animated any way we want", "to make the video ads
 cool, fun to watch, and engaging".
@@ -7297,4 +7297,4 @@ Found:
   - A full ad's QUIET is right for the still; its video can still move. Let a pick by hand through after QUIET, and
     keep every other caller's pick free of it, so no still moves.
 
-RESUME HERE: OPEN-ITEMS §DF 1 (the moves in the draw: the owner's call), §DF 3 (the renderer from the Mac).
+RESUME HERE: OPEN-ITEMS §DG 1 (the moves in the draw: the owner's call).

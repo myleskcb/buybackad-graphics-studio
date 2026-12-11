@@ -8120,6 +8120,18 @@ variety and high quality". Asked whether Apple's own wallpapers may be lifted of
   five colours, the 17 Pro Max in its three and three fronts, the iPhone Air in its four and side on, the Duo
   in both finishes closed, open, from behind and as a tent, the Switch 2 and the Sony a7 V (24; the ROG Xbox Ally X was dropped at the audit: its "public domain" file is a composite with the makers' logos laid on).
   As photographed, in the store's warm light (rule 188 is the pass that would relight one).
+- **A credited product picture carries its credit** (the owner, 2026-12-10, of the newest devices' photographs
+  on Commons that are free only with a credit: "Small credit line"; asked first whether to use them with none,
+  told their licence requires one): `scripts/build_cutout_credits.mjs` writes `motion/cutout-credits.js` from
+  `assets/cutouts/ATTRIBUTION.json`, every cut-out whose licence is CC BY or CC BY-SA with its artist and
+  licence (397). `motion/credit-line.js` makes one line of every credit an ad owes, its background's and its
+  product pictures' ("Photo: who / licence (modified)", "Photos: …; … (modified)" for two), and the engine draws
+  it last on each frame (`engine.js` frame), so the full ad, its download, its video and the video maker's
+  own ads all carry it: small, up the right edge, inside the margin the layout keeps clear. This also mends
+  what was owed before: 195 of the 416 product pictures an ad could draw (almost every car, many Commons
+  product photographs) were CC BY or BY-SA and drew no credit. A background's credit, drawn into its overlay
+  since 2026-12-08, now goes on the same line. Public domain, CC0, painted and the shop's own pictures carry
+  none.
 - **Keeping up**: `spec/releases.json` lists what each line has released (sources per entry) and
   `scripts/check_releases.mjs` names every release with no real picture and every finish without one (a
   painted stand-in does not count; `--strict` fails on one released in the last 90 days).
@@ -8603,7 +8615,51 @@ itself (no violation, no failed request, the export's motion audit clean); the m
 the same with the slab and the 3D turn (a wide-spin look fails on its number's entrance either way, a fault of its
 own); `number_reel_check` 102 of 102 and `motion_smooth_check` 27 of 27.
 
-## 202. The 3D phones move every way a phone moves: three moves on the bar to show them off, the full ad's video included
+## 202. An iPhone is drawn from Apple's own model of it: every finish real, one studio light, its buttons where the model has them
+
+(Written as 200 on this branch; 200 and 201 on `main` are the videos' length and the best sellers' 3D turns.)
+
+Added 2026-12-10. The owner: "do we have 3d renders of all?", "can we make that", "or at least for apple
+products for now"; asked which kind, "Apple's own 3D models"; "start with theirs then remake in ours", "or use
+theirs directly if we can"; of storage, "manage the storage well as we edit them", "so we don't run out", "and
+when it's a finished product then deploy"; shown the backs beside the ones ads drew, "Yes, swap them".
+
+The engine laid its iPhones out from straight-on backs (motion/phones), and most of the 13 to 16 were painted:
+one back photograph recoloured per finish with the generation's camera set in, one body and one light for all
+(the owner, 2026-10-13: "unify styling for maximum similarity and so they look recognizable"). Apple publishes a "View in AR" model of each phone it sells, and keeps the old ones on apple.com.
+
+1. **The backs are rendered from Apple's model wherever Apple has one** (`spec/apple-phones.json`, baked by
+   `scripts/bake_apple_phones.mjs` through `scripts/render_usdz.swift`, SceneKit on the Mac): 103 of the 120,
+   source `apple-ar` in index.json. Every finish is Apple's own; the cameras, buttons and outline are the
+   device's. Straight on with no perspective, cut to the device, 900 tall, about 10 KB, as the painted ones.
+   New with it: the iPhone 12, 12 mini, 12 Pro and 12 Pro Max in every colour (their sizes in the engine's
+   BODY), the 15 and 15 Plus in Black and Yellow, the 16 Plus, the 18 Pro in Silver and the 18 Pro Max in Black.
+2. **The models stay out of the repository**: 170 files (971 MB) in the iCloud Drive folder `webuy-3d-models`
+   (`SOURCES.txt` says where each came from, `CATALOGUE.jsonl` what each holds). A finish is a USD variant,
+   chosen through a layer of a few lines over the packed file, never an unpacked copy.
+3. **One studio light for every back**, chosen by eye against the painted and photographed ones: a lighter room,
+   0.4 stop down (pale finishes, the 15 in Blue, White Titanium, kept their colour, they had come out white),
+   a dim box facing the lens (a polished logo mirrors it soft grey, not black). Apple's flat glow on a material
+   is kept: the 15 Pro's back glass is lit by it, and White Titanium went dark taupe without it.
+4. **What the engine draws on the side matches the picture.** Each rendered model's buttons are measured off its
+   back into `MEASURED_CONTROLS` (a 16 Pro's sit 3% of the height lower than the generic shares: a turned one
+   showed a see-through sliver between the drawn and the rendered button), and each back's straight sides end
+   on a whole pixel, as a photograph's do (a render's half-covered outer column flashed the ground through as a
+   dark phone came flat: 309 px in one step on a 12 mini in Black, now 12).
+5. **Held as they are**: the six 18 Pro backs on the landing's hero wall (approved picks; their renders look
+   the same), the 17 Pro photographs (Apple's file has Cosmic Orange alone), and the 14 Yellow and the 17's
+   colours on a 16 White, which Apple has no file for.
+6. **Checked**: `motion_phone_check` passes (it failed two 13 turns before, which the renders fixed); every one
+   of the 120 comes flat within 26 px a step, back and screen (bar 60); full ads drawn on the new backs; the
+   phone audit's measures, at its limits, 120 of 120 (run from Node on this Mac: `audit_phone_views.py` wants
+   Pillow). The audit now reads a back's shape off its body between the rails: it read the picture's width, which
+   counts a button standing proud, and a render shows both sides' where a photograph showed one (2 to 3% wide,
+   their bodies Apple's to within 1.5%, the photographs' to 1.6%). Its grain band is for photographs and
+   paintings; a render is drawn at twice the size and a dark one is cleaner (0.8 to 1.3). It found two faults,
+   fixed: the 18 Pro Silver's side was its sister size's (25 levels lighter than its back), and the 14 Pro Max's
+   sides went unsnapped (its mmWave window and button pulled the side's measure a pixel off).
+
+## 203. The 3D phones move every way a phone moves: three moves on the bar to show them off, the full ad's video included
 
 Added 2026-12-11. The owner, the day the 3D phones went live (rule 201): "make sure the 3d renders can be used in
 ads and can be animated any way we want", "to make the video ads cool, fun to watch, and engaging".
@@ -8646,7 +8702,7 @@ stills and the partner renders draw exactly as before. The section is hidden for
 
 **Yaw only.** The renders turn about the phone's long axis (rule 201: 120 pictures, every 3 degrees). A tilt toward
 or away from the lens, or a turn about any other axis, needs more renders from the model, made on the Mac
-(`scripts/build_turn3d.mjs`).
+(`scripts/render_usdz.swift` renders any angle; `scripts/build_turn3d.mjs` sweeps the one turn).
 
 Checked: `turn3d_moves_check` 47 of 47 (every turned frame through the model; the three moves' photo windows catch
 every phone as it landed or holding a side; the motion audit on all eight moves of one look, and on the three in a

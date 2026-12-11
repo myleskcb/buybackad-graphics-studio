@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* THE 3D PHONES IN EVERY MOVE (DESIGN-LAW 201, 202): does each way a phone can come in, stand and move turn it
+/* THE 3D PHONES IN EVERY MOVE (DESIGN-LAW 201, 203): does each way a phone can come in, stand and move turn it
    through its 3D model wherever it is turned, and is every move on the bar smooth?
 
    The owner, 2026-12-11: "make sure the 3d renders can be used in ads and can be animated any way we want",

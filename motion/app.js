@@ -97,7 +97,7 @@ const fullOf = st => {
   const S = state.full ? subjectOf(st) : null, pick = { ...(st.full_palette && COLOURWAYS.includes(st.full_palette) ? { palette: st.full_palette } : {}), ...(fullVoiceOk(st.full_type) || st.full_type === "house" ? { type_pair: st.full_type } : {}),
     // a layout choice locked under Layout holds (rule 158); the rest follows the look's number
     ...Object.fromEntries(Object.keys(FULL_LAYOUT).filter(k => state.locked.has(k) && st[k]).map(k => [k, st[k]])),
-    // how the phones come in, stand and move in the video, picked by hand (rule 202)
+    // how the phones come in, stand and move in the video, picked by hand (rule 203)
     ...Object.fromEntries(PHONE_MOTION.filter(k => state.locked.has(k) && st[k]).map(k => [k, st[k]])),
     // the ground's kind and a photograph's treatment, locked under Background (rule 161)
     ...(state.locked.has("full_ground") && GROUND_KINDS[st.full_ground] && st.full_ground !== "look" ? { ground_kind: st.full_ground } : {}),
@@ -721,7 +721,7 @@ function buildPanel() {
     }
     design.appendChild(sec);
   }
-  {   // the phones in the full ad's video (rule 202): how they come in, the angle they stand at, how they move once
+  {   // the phones in the full ad's video (rule 203): how they come in, the angle they stand at, how they move once
       // landed; the house's own until one is picked (the same settings as Any look's Phones, kept in step with them)
     const sec = document.createElement("details"); sec.className = "mo-sec mo-full-only mo-phone-only"; sec.open = false;
     sec.innerHTML = `<summary>Phones in the video</summary><p class="mo-note">The video brings the phones in, turns them and moves them as the look says: in, landed, then breathing. Pick a move to keep it; the best sellers turn as their own 3-D models.</p>`;
@@ -1843,7 +1843,7 @@ function saveVideo(blob, name) {
    of the same look (every size draws the same plan) from the number's arrival
    to the ending, which shows the number alone and is not the ad; it is then
    drawn again at the photo's own size, never a video frame scaled up. Phones
-   that spin once landed (phone_idle), or twirl or flip (rule 202), are taken only
+   that spin once landed (phone_idle), or twirl or flip (rule 203), are taken only
    where they face as they landed (Ad.photoWindows), never edge on; turning side to
    side, before the turn or holding a side. Low on memory, it is made at the
    video's size. */

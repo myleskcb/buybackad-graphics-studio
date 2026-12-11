@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Whether the phones' move once landed (motion/engine.js phoneIdle: spin, pulse,
-   breathe, float; and by hand twirl, flip, show_sides, rule 202: --moves twirl,flip,show_sides) can be seen whatever else the ad is set to, including what is
+   breathe, float; and by hand twirl, flip, show_sides, rule 203: --moves twirl,flip,show_sides) can be seen whatever else the ad is set to, including what is
    picked by hand. Owner, 2026-10-11: "we wanna make sure there's no overlapping
    effects that may contradict the breathing in case we were to manually configure
    the effects ... it says breathing, but doesn't breathe it appears broken".
@@ -135,7 +135,7 @@ const rows = await page.evaluate(async ([MOVES, AXES, SIZE]) => {
   return out;
 }, [MOVES, AXES, SIZE]);
 
-// a move that turns (a spin, and the moves on the bar: rule 202) turns whole whatever the room: room sets only its hop
+// a move that turns (a spin, and the moves on the bar: rule 203) turns whole whatever the room: room sets only its hop
 const fails = r => r.seen < SEEN_BAR || (!['spin', 'twirl', 'flip', 'show_sides'].includes(r.move) && r.idleK < ROOM_BAR);
 const bad = rows.filter(fails);
 for (const r of rows) console.log(`${fails(r) ? 'FAIL' : '    '} ${r.look.padEnd(6)} ${r.move.padEnd(7)} ${r.test.padEnd(26)} seen ${String(r.seen).padStart(5)}  signal ${String(r.signal).padStart(5)}  noise ${String(r.noise).padStart(5)}  room ${r.idleK}${r.kept !== r.move ? '  move became ' + r.kept : ''}${r.gaveWay ? '  gave way: ' + r.gaveWay : ''}`);

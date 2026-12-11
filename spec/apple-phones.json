@@ -1,0 +1,802 @@
+{
+ "_doc": "The video maker's phone backs rendered from Apple's own 3D models (the \"View in AR\" USDZ files on apple.com), the owner's choice 2026-12-10: \"Apple's own 3D models\", \"start with theirs then remake in ours\", \"or use theirs directly if we can\". Each entry: the engine's phone id (motion/phones/<id>.webp), its model and finish as index.json names them, the model file under models (an iCloud Drive folder, never in the repository: \"manage the storage well\", \"so we don't run out\"), the turn that shows its back (read by eye on a contact sheet: Apple's files face either way), the node to leave out where one file holds two sizes, and the finish (a USD variant) where one file holds several. light: the studio for a straight-on back, chosen by eye against the painted and photographed backs (a lighter room and 0.4 stop down keep pale finishes their colour; a dim box facing the lens gives a polished logo its soft grey instead of a black mirror). Baked by scripts/bake_apple_phones.mjs.",
+ "models": "~/Library/Mobile Documents/com~apple~CloudDocs/webuy-3d-models",
+ "light": [
+  "--room=1",
+  "--env=1.6",
+  "--exposure=-0.4",
+  "--face=0.25:0.3"
+ ],
+ "hold": {
+  "_why": "Not baked: the six 18 Pro backs the engine already draws (from Apple's own straight-on pictures) stand on the landing's hero wall, whose picks the owner approved; their renders look the same. Only the two finishes the engine lacked (18 Pro Silver, 18 Pro Max Black) come from the model.",
+  "ids": [
+   "18-pro-max-burgundy",
+   "18-pro-burgundy",
+   "18-pro-max-glacier",
+   "18-pro-glacier",
+   "18-pro-max-silver",
+   "18-pro-black"
+  ]
+ },
+ "phones": [
+  {
+   "id": "12-pro-gold",
+   "model": "iPhone 12 Pro",
+   "finish": "Gold",
+   "file": "iphone-12-pro/2020/iphone_12_pro_gold_5G_ios14.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "12-pro-graphite",
+   "model": "iPhone 12 Pro",
+   "finish": "Graphite",
+   "file": "iphone-12-pro/2020/iphone_12_pro_graphite_5G_ios14.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "12-pro-max-gold",
+   "model": "iPhone 12 Pro Max",
+   "finish": "Gold",
+   "file": "iphone-12-pro/2020/iphone_12_pro_max_gold_5G_ios14.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "12-pro-max-graphite",
+   "model": "iPhone 12 Pro Max",
+   "finish": "Graphite",
+   "file": "iphone-12-pro/2020/iphone_12_pro_max_graphite_5G_ios14.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "12-pro-max-pacific-blue",
+   "model": "iPhone 12 Pro Max",
+   "finish": "Pacific Blue",
+   "file": "iphone-12-pro/2020/iphone_12_pro_max_pacific_blue_5G_ios14.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "12-pro-max-silver",
+   "model": "iPhone 12 Pro Max",
+   "finish": "Silver",
+   "file": "iphone-12-pro/2020/iphone_12_pro_max_silver_5G_ios14.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "12-pro-pacific-blue",
+   "model": "iPhone 12 Pro",
+   "finish": "Pacific Blue",
+   "file": "iphone-12-pro/2020/iphone_12_pro_pacific_blue_5G_ios14.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "12-pro-silver",
+   "model": "iPhone 12 Pro",
+   "finish": "Silver",
+   "file": "iphone-12-pro/2020/iphone_12_pro_silver_5G_ios14.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "12-black",
+   "model": "iPhone 12",
+   "finish": "Black",
+   "file": "iphone-12/2020/iphone_12_black_5G_ios14.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "12-blue",
+   "model": "iPhone 12",
+   "finish": "Blue",
+   "file": "iphone-12/2020/iphone_12_blue_5G_ios14.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "12-green",
+   "model": "iPhone 12",
+   "finish": "Green",
+   "file": "iphone-12/2020/iphone_12_green_5G_ios14.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "12-mini-black",
+   "model": "iPhone 12 mini",
+   "finish": "Black",
+   "file": "iphone-12/2020/iphone_12_mini_black_5G_ios14.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "12-mini-blue",
+   "model": "iPhone 12 mini",
+   "finish": "Blue",
+   "file": "iphone-12/2020/iphone_12_mini_blue_5G_ios14.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "12-mini-green",
+   "model": "iPhone 12 mini",
+   "finish": "Green",
+   "file": "iphone-12/2020/iphone_12_mini_green_5G_ios14.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "12-mini-red",
+   "model": "iPhone 12 mini",
+   "finish": "(PRODUCT)RED",
+   "file": "iphone-12/2020/iphone_12_mini_product_red_5G_ios14.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "12-mini-purple",
+   "model": "iPhone 12 mini",
+   "finish": "Purple",
+   "file": "iphone-12/2020/iphone_12_mini_purple_5G_ios14.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "12-mini-white",
+   "model": "iPhone 12 mini",
+   "finish": "White",
+   "file": "iphone-12/2020/iphone_12_mini_white_5G_ios14.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "12-red",
+   "model": "iPhone 12",
+   "finish": "(PRODUCT)RED",
+   "file": "iphone-12/2020/iphone_12_product_red_5G_ios14.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "12-purple",
+   "model": "iPhone 12",
+   "finish": "Purple",
+   "file": "iphone-12/2020/iphone_12_purple_5G_ios14.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "12-white",
+   "model": "iPhone 12",
+   "finish": "White",
+   "file": "iphone-12/2020/iphone_12_white_5G_ios14.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "13-pro-graphite",
+   "model": "iPhone 13 Pro",
+   "finish": "Graphite",
+   "file": "iphone-13-pro/2021/iphone_13_pro_graphite_5G_ios15.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "13-pro-max-graphite",
+   "model": "iPhone 13 Pro Max",
+   "finish": "Graphite",
+   "file": "iphone-13-pro/2021/iphone_13_pro_max_graphite_5G_ios15.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "13-pro-alpine-green",
+   "model": "iPhone 13 Pro",
+   "finish": "Alpine Green",
+   "file": "iphone-13-pro/2022/iphone_13_pro_alpine_green_5G_ios15.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "13-pro-gold",
+   "model": "iPhone 13 Pro",
+   "finish": "Gold",
+   "file": "iphone-13-pro/2022/iphone_13_pro_gold_5G_ios15.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "13-pro-max-alpine-green",
+   "model": "iPhone 13 Pro Max",
+   "finish": "Alpine Green",
+   "file": "iphone-13-pro/2022/iphone_13_pro_max_alpine_green_5G_ios15.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "13-pro-max-gold",
+   "model": "iPhone 13 Pro Max",
+   "finish": "Gold",
+   "file": "iphone-13-pro/2022/iphone_13_pro_max_gold_5G_ios15.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "13-pro-max-sierra-blue",
+   "model": "iPhone 13 Pro Max",
+   "finish": "Sierra Blue",
+   "file": "iphone-13-pro/2022/iphone_13_pro_max_sierra_blue_5G_ios15.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "13-pro-max-silver",
+   "model": "iPhone 13 Pro Max",
+   "finish": "Silver",
+   "file": "iphone-13-pro/2022/iphone_13_pro_max_silver_5G_ios15.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "13-pro-sierra-blue",
+   "model": "iPhone 13 Pro",
+   "finish": "Sierra Blue",
+   "file": "iphone-13-pro/2022/iphone_13_pro_sierra_blue_5G_ios15.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "13-pro-silver",
+   "model": "iPhone 13 Pro",
+   "finish": "Silver",
+   "file": "iphone-13-pro/2022/iphone_13_pro_silver_5G_ios15.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "13-mini-midnight",
+   "model": "iPhone 13 mini",
+   "finish": "Midnight",
+   "file": "iphone-13/2021/iphone_13_mini_midnight_5G_ios15.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "13-mini-pink",
+   "model": "iPhone 13 mini",
+   "finish": "Pink",
+   "file": "iphone-13/2021/iphone_13_mini_pink_5G_ios15.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "13-mini-red",
+   "model": "iPhone 13 mini",
+   "finish": "(PRODUCT)RED",
+   "file": "iphone-13/2021/iphone_13_mini_product_red_5G_ios15.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "13-mini-starlight",
+   "model": "iPhone 13 mini",
+   "finish": "Starlight",
+   "file": "iphone-13/2021/iphone_13_mini_starlight_5G_ios15.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "13-pink",
+   "model": "iPhone 13",
+   "finish": "Pink",
+   "file": "iphone-13/2021/iphone_13_pink_5G_ios15.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "13-blue",
+   "model": "iPhone 13",
+   "finish": "Blue",
+   "file": "iphone-13/2022/iphone_13_blue_5G_ios15.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "13-green",
+   "model": "iPhone 13",
+   "finish": "Green",
+   "file": "iphone-13/2022/iphone_13_green_5G_ios15.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "13-midnight",
+   "model": "iPhone 13",
+   "finish": "Midnight",
+   "file": "iphone-13/2022/iphone_13_midnight_5G_ios15.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "13-mini-blue",
+   "model": "iPhone 13 mini",
+   "finish": "Blue",
+   "file": "iphone-13/2022/iphone_13_mini_blue_5G_ios15.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "13-mini-green",
+   "model": "iPhone 13 mini",
+   "finish": "Green",
+   "file": "iphone-13/2022/iphone_13_mini_green_5G_ios15.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "13-red",
+   "model": "iPhone 13",
+   "finish": "(PRODUCT)RED",
+   "file": "iphone-13/2022/iphone_13_product_red_5G_ios15.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "13-starlight",
+   "model": "iPhone 13",
+   "finish": "Starlight",
+   "file": "iphone-13/2022/iphone_13_starlight_5G_ios15.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "17e-black",
+   "model": "iPhone 17e",
+   "finish": "Black",
+   "file": "iphone-17e/2026/iphone-17e-e-sim-black.usdz",
+   "yaw": 180
+  },
+  {
+   "id": "17e-soft-pink",
+   "model": "iPhone 17e",
+   "finish": "Soft Pink",
+   "file": "iphone-17e/2026/iphone-17e-e-sim-soft-pink.usdz",
+   "yaw": 180
+  },
+  {
+   "id": "17e-white",
+   "model": "iPhone 17e",
+   "finish": "White",
+   "file": "iphone-17e/2026/iphone-17e-e-sim-white.usdz",
+   "yaw": 180
+  },
+  {
+   "id": "18-pro-black",
+   "model": "iPhone 18 Pro",
+   "finish": "Black",
+   "file": "iphone-18-pro/2026/iphone-18-pro-e-sim.usdz",
+   "yaw": 0,
+   "drop": "wUOhcMgiBmCgGaw",
+   "variant": "Black"
+  },
+  {
+   "id": "18-pro-burgundy",
+   "model": "iPhone 18 Pro",
+   "finish": "Burgundy",
+   "file": "iphone-18-pro/2026/iphone-18-pro-e-sim.usdz",
+   "yaw": 0,
+   "drop": "wUOhcMgiBmCgGaw",
+   "variant": "Burgundy"
+  },
+  {
+   "id": "18-pro-glacier",
+   "model": "iPhone 18 Pro",
+   "finish": "Glacier",
+   "file": "iphone-18-pro/2026/iphone-18-pro-e-sim.usdz",
+   "yaw": 0,
+   "drop": "wUOhcMgiBmCgGaw",
+   "variant": "Glacier"
+  },
+  {
+   "id": "18-pro-silver",
+   "model": "iPhone 18 Pro",
+   "finish": "Silver",
+   "file": "iphone-18-pro/2026/iphone-18-pro-e-sim.usdz",
+   "yaw": 0,
+   "drop": "wUOhcMgiBmCgGaw",
+   "variant": "Silver"
+  },
+  {
+   "id": "18-pro-max-black",
+   "model": "iPhone 18 Pro Max",
+   "finish": "Black",
+   "file": "iphone-18-pro/2026/iphone-18-pro-e-sim.usdz",
+   "yaw": 180,
+   "drop": "UBGArkKGrAMRRnj",
+   "variant": "Black"
+  },
+  {
+   "id": "18-pro-max-burgundy",
+   "model": "iPhone 18 Pro Max",
+   "finish": "Burgundy",
+   "file": "iphone-18-pro/2026/iphone-18-pro-e-sim.usdz",
+   "yaw": 180,
+   "drop": "UBGArkKGrAMRRnj",
+   "variant": "Burgundy"
+  },
+  {
+   "id": "18-pro-max-glacier",
+   "model": "iPhone 18 Pro Max",
+   "finish": "Glacier",
+   "file": "iphone-18-pro/2026/iphone-18-pro-e-sim.usdz",
+   "yaw": 180,
+   "drop": "UBGArkKGrAMRRnj",
+   "variant": "Glacier"
+  },
+  {
+   "id": "18-pro-max-silver",
+   "model": "iPhone 18 Pro Max",
+   "finish": "Silver",
+   "file": "iphone-18-pro/2026/iphone-18-pro-e-sim.usdz",
+   "yaw": 180,
+   "drop": "UBGArkKGrAMRRnj",
+   "variant": "Silver"
+  },
+  {
+   "id": "14-pro-purple",
+   "model": "iPhone 14 Pro",
+   "finish": "Deep Purple",
+   "file": "iphone-14-pro/2022/iphone_14_pro_deep_purple_5G.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "14-pro-gold",
+   "model": "iPhone 14 Pro",
+   "finish": "Gold",
+   "file": "iphone-14-pro/2022/iphone_14_pro_gold_5G.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "14-pro-max-purple",
+   "model": "iPhone 14 Pro Max",
+   "finish": "Deep Purple",
+   "file": "iphone-14-pro/2022/iphone_14_pro_max_deep_purple_5G.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "14-pro-max-gold",
+   "model": "iPhone 14 Pro Max",
+   "finish": "Gold",
+   "file": "iphone-14-pro/2022/iphone_14_pro_max_gold_5G.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "14-pro-max-silver",
+   "model": "iPhone 14 Pro Max",
+   "finish": "Silver",
+   "file": "iphone-14-pro/2022/iphone_14_pro_max_silver_5G.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "14-pro-max-black",
+   "model": "iPhone 14 Pro Max",
+   "finish": "Space Black",
+   "file": "iphone-14-pro/2022/iphone_14_pro_max_space_black_5G.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "14-pro-silver",
+   "model": "iPhone 14 Pro",
+   "finish": "Silver",
+   "file": "iphone-14-pro/2022/iphone_14_pro_silver_5G.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "14-pro-black",
+   "model": "iPhone 14 Pro",
+   "finish": "Space Black",
+   "file": "iphone-14-pro/2022/iphone_14_pro_space_black_5G.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "14-blue",
+   "model": "iPhone 14",
+   "finish": "Blue",
+   "file": "iphone-14/2022/iphone_14_blue_5G.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "14-midnight",
+   "model": "iPhone 14",
+   "finish": "Midnight",
+   "file": "iphone-14/2022/iphone_14_midnight_5G.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "14-plus-blue",
+   "model": "iPhone 14 Plus",
+   "finish": "Blue",
+   "file": "iphone-14/2022/iphone_14_plus_blue_5G.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "14-plus-midnight",
+   "model": "iPhone 14 Plus",
+   "finish": "Midnight",
+   "file": "iphone-14/2022/iphone_14_plus_midnight_5G.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "14-plus-red",
+   "model": "iPhone 14 Plus",
+   "finish": "(PRODUCT)RED",
+   "file": "iphone-14/2022/iphone_14_plus_product_red_5G.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "14-plus-purple",
+   "model": "iPhone 14 Plus",
+   "finish": "Purple",
+   "file": "iphone-14/2022/iphone_14_plus_purple_5G.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "14-plus-starlight",
+   "model": "iPhone 14 Plus",
+   "finish": "Starlight",
+   "file": "iphone-14/2022/iphone_14_plus_starlight_5G.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "14-red",
+   "model": "iPhone 14",
+   "finish": "(PRODUCT)RED",
+   "file": "iphone-14/2022/iphone_14_product_red_5G.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "14-purple",
+   "model": "iPhone 14",
+   "finish": "Purple",
+   "file": "iphone-14/2022/iphone_14_purple_5G.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "14-starlight",
+   "model": "iPhone 14",
+   "finish": "Starlight",
+   "file": "iphone-14/2022/iphone_14_starlight_5G.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "15-pro-black",
+   "model": "iPhone 15 Pro",
+   "finish": "Black Titanium",
+   "file": "iphone-15-pro/2023/iphone_15_pro_black_titanium_5G.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "15-pro-blue",
+   "model": "iPhone 15 Pro",
+   "finish": "Blue Titanium",
+   "file": "iphone-15-pro/2023/iphone_15_pro_blue_titanium_5G.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "15-pro-max-black",
+   "model": "iPhone 15 Pro Max",
+   "finish": "Black Titanium",
+   "file": "iphone-15-pro/2023/iphone_15_pro_max_black_titanium_5G.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "15-pro-max-blue",
+   "model": "iPhone 15 Pro Max",
+   "finish": "Blue Titanium",
+   "file": "iphone-15-pro/2023/iphone_15_pro_max_blue_titanium_5G.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "15-pro-max-natural",
+   "model": "iPhone 15 Pro Max",
+   "finish": "Natural Titanium",
+   "file": "iphone-15-pro/2023/iphone_15_pro_max_natural_titanium_5G.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "15-pro-max-white",
+   "model": "iPhone 15 Pro Max",
+   "finish": "White Titanium",
+   "file": "iphone-15-pro/2023/iphone_15_pro_max_white_titanium_5G.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "15-pro-natural",
+   "model": "iPhone 15 Pro",
+   "finish": "Natural Titanium",
+   "file": "iphone-15-pro/2023/iphone_15_pro_natural_titanium_5G.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "15-pro-white",
+   "model": "iPhone 15 Pro",
+   "finish": "White Titanium",
+   "file": "iphone-15-pro/2023/iphone_15_pro_white_titanium_5G.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "15-black",
+   "model": "iPhone 15",
+   "finish": "Black",
+   "file": "iphone-15/2023/iphone_15_black_5G.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "15-blue",
+   "model": "iPhone 15",
+   "finish": "Blue",
+   "file": "iphone-15/2023/iphone_15_blue_5G.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "15-green",
+   "model": "iPhone 15",
+   "finish": "Green",
+   "file": "iphone-15/2023/iphone_15_green_5G.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "15-pink",
+   "model": "iPhone 15",
+   "finish": "Pink",
+   "file": "iphone-15/2023/iphone_15_pink_5G.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "15-plus-black",
+   "model": "iPhone 15 Plus",
+   "finish": "Black",
+   "file": "iphone-15/2023/iphone_15_plus_black_5G.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "15-plus-blue",
+   "model": "iPhone 15 Plus",
+   "finish": "Blue",
+   "file": "iphone-15/2023/iphone_15_plus_blue_5G.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "15-plus-green",
+   "model": "iPhone 15 Plus",
+   "finish": "Green",
+   "file": "iphone-15/2023/iphone_15_plus_green_5G.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "15-plus-pink",
+   "model": "iPhone 15 Plus",
+   "finish": "Pink",
+   "file": "iphone-15/2023/iphone_15_plus_pink_5G.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "15-plus-yellow",
+   "model": "iPhone 15 Plus",
+   "finish": "Yellow",
+   "file": "iphone-15/2023/iphone_15_plus_yellow_5G.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "15-yellow",
+   "model": "iPhone 15",
+   "finish": "Yellow",
+   "file": "iphone-15/2023/iphone_15_yellow_5G.usdz",
+   "yaw": 0
+  },
+  {
+   "id": "16-pro-max-black",
+   "model": "iPhone 16 Pro Max",
+   "finish": "Black Titanium",
+   "file": "iphone-16-pro/2024/iphone-16-pro-max-no-sim-black-titanium.usdz",
+   "yaw": 180
+  },
+  {
+   "id": "16-pro-max-desert",
+   "model": "iPhone 16 Pro Max",
+   "finish": "Desert Titanium",
+   "file": "iphone-16-pro/2024/iphone-16-pro-max-no-sim-desert-titanium.usdz",
+   "yaw": 180
+  },
+  {
+   "id": "16-pro-max-natural",
+   "model": "iPhone 16 Pro Max",
+   "finish": "Natural Titanium",
+   "file": "iphone-16-pro/2024/iphone-16-pro-max-no-sim-natural-titanium.usdz",
+   "yaw": 180
+  },
+  {
+   "id": "16-pro-max-white",
+   "model": "iPhone 16 Pro Max",
+   "finish": "White Titanium",
+   "file": "iphone-16-pro/2024/iphone-16-pro-max-no-sim-white-titanium.usdz",
+   "yaw": 180
+  },
+  {
+   "id": "16-pro-black",
+   "model": "iPhone 16 Pro",
+   "finish": "Black Titanium",
+   "file": "iphone-16-pro/2024/iphone-16-pro-no-sim-black-titanium.usdz",
+   "yaw": 180
+  },
+  {
+   "id": "16-pro-desert",
+   "model": "iPhone 16 Pro",
+   "finish": "Desert Titanium",
+   "file": "iphone-16-pro/2024/iphone-16-pro-no-sim-desert-titanium.usdz",
+   "yaw": 180
+  },
+  {
+   "id": "16-pro-natural",
+   "model": "iPhone 16 Pro",
+   "finish": "Natural Titanium",
+   "file": "iphone-16-pro/2024/iphone-16-pro-no-sim-natural-titanium.usdz",
+   "yaw": 180
+  },
+  {
+   "id": "16-pro-white",
+   "model": "iPhone 16 Pro",
+   "finish": "White Titanium",
+   "file": "iphone-16-pro/2024/iphone-16-pro-no-sim-white-titanium.usdz",
+   "yaw": 180
+  },
+  {
+   "id": "16-black",
+   "model": "iPhone 16",
+   "finish": "Black",
+   "file": "iphone-16/2024/iphone-16-black-no-sim.usdz",
+   "yaw": 180
+  },
+  {
+   "id": "16-pink",
+   "model": "iPhone 16",
+   "finish": "Pink",
+   "file": "iphone-16/2024/iphone-16-pink-no-sim.usdz",
+   "yaw": 180
+  },
+  {
+   "id": "16-plus-black",
+   "model": "iPhone 16 Plus",
+   "finish": "Black",
+   "file": "iphone-16/2024/iphone-16-plus-black-no-sim.usdz",
+   "yaw": 180
+  },
+  {
+   "id": "16-plus-pink",
+   "model": "iPhone 16 Plus",
+   "finish": "Pink",
+   "file": "iphone-16/2024/iphone-16-plus-pink-no-sim.usdz",
+   "yaw": 180
+  },
+  {
+   "id": "16-plus-teal",
+   "model": "iPhone 16 Plus",
+   "finish": "Teal",
+   "file": "iphone-16/2024/iphone-16-plus-teal-no-sim.usdz",
+   "yaw": 180
+  },
+  {
+   "id": "16-plus-ultramarine",
+   "model": "iPhone 16 Plus",
+   "finish": "Ultramarine",
+   "file": "iphone-16/2024/iphone-16-plus-ultramarine-no-sim.usdz",
+   "yaw": 180
+  },
+  {
+   "id": "16-plus-white",
+   "model": "iPhone 16 Plus",
+   "finish": "White",
+   "file": "iphone-16/2024/iphone-16-plus-white-no-sim.usdz",
+   "yaw": 180
+  },
+  {
+   "id": "16-teal",
+   "model": "iPhone 16",
+   "finish": "Teal",
+   "file": "iphone-16/2024/iphone-16-teal-no-sim.usdz",
+   "yaw": 180
+  },
+  {
+   "id": "16-ultramarine",
+   "model": "iPhone 16",
+   "finish": "Ultramarine",
+   "file": "iphone-16/2024/iphone-16-ultramarine-no-sim.usdz",
+   "yaw": 180
+  },
+  {
+   "id": "16-white",
+   "model": "iPhone 16",
+   "finish": "White",
+   "file": "iphone-16/2024/iphone-16-white-no-sim.usdz",
+   "yaw": 180
+  },
+  {
+   "id": "16e-black",
+   "model": "iPhone 16e",
+   "finish": "Black",
+   "file": "iphone-16e/2025/iphone16_e_black.usdz",
+   "yaw": 180
+  },
+  {
+   "id": "16e-white",
+   "model": "iPhone 16e",
+   "finish": "White",
+   "file": "iphone-16e/2025/iphone16_e_white.usdz",
+   "yaw": 180
+  }
+ ]
+}
