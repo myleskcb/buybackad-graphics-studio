@@ -7,8 +7,8 @@
 @font-face{font-family:'Satoshi';src:url('assets/fonts/satoshi-500.woff2') format('woff2');font-weight:500;font-display:swap}
 @font-face{font-family:'Satoshi';src:url('assets/fonts/satoshi-700.woff2') format('woff2');font-weight:700;font-display:swap}
 @font-face{font-family:'Inter Tight';src:url('assets/fonts/inter-tight-latin.woff2') format('woff2');font-weight:500 800;font-display:swap}
-:root{color-scheme:dark;--bg:#070d1c;--bg-2:#0d1a36;--glow:rgba(56,124,255,.28);--panel:#101a30;--line:#2b3959;--text:#f4f7ff;--text-2:#a3aec6;--muted:#8a96b0;--accent:#7db1ff;--accent-ink:#ffffff;--btn:#3d8bff;--btn-hover:#5a9cff;--veil:rgba(255,255,255,.08);--deal:#4be3a3;--mark:#2fd58f}
-@media (prefers-color-scheme:light){:root{color-scheme:light;--bg:#f2f4f8;--bg-2:#e6edf9;--glow:rgba(10,108,255,.12);--panel:#ffffff;--line:#d2d8e3;--text:#0a1224;--text-2:#4e5970;--muted:#616c83;--accent:#0a5fe0;--accent-ink:#ffffff;--btn:#0a5fe0;--btn-hover:#0059d6;--veil:rgba(10,18,36,.06);--deal:#0b8659;--mark:#0e9f6a}}
+:root{color-scheme:dark;--bg:#070d1c;--bg-2:#0d1a36;--glow:rgba(56,124,255,.28);--panel:#101a30;--line:#2b3959;--text:#f4f7ff;--text-2:#a3aec6;--muted:#8a96b0;--accent:#7db1ff;--accent-ink:#ffffff;--btn:#076bff;--btn-hover:#0062f3;--veil:rgba(255,255,255,.08);--deal:#4be3a3;--mark:#2fd58f}
+@media (prefers-color-scheme:light){:root{color-scheme:light;--bg:#f2f4f8;--bg-2:#e6edf9;--glow:rgba(10,108,255,.12);--panel:#ffffff;--line:#d2d8e3;--text:#0a1224;--text-2:#4e5970;--muted:#5a647a;--accent:#0a5cd9;--accent-ink:#ffffff;--btn:#0a5cd9;--btn-hover:#0059d6;--veil:rgba(10,18,36,.06);--deal:#09734d;--mark:#0e9f6a}}
 
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -62,7 +62,7 @@ footer.bottom a{color:var(--text-2)}
 footer.bottom .cats{flex-basis:100%;columns:4 190px;column-gap:24px;margin-bottom:10px}
 footer.bottom .cat-grp{break-inside:avoid;padding:3px 0}
 footer.bottom .cat-sub{display:flex;gap:2px 12px;flex-wrap:wrap;margin:3px 0 2px;padding-left:10px;border-left:1px solid var(--line)}
-footer.bottom .cat-sub a{color:var(--muted);font-size:13px}
+footer.bottom .cat-sub a{color:var(--muted);font-size:13px;display:inline-block;padding:3px 0}   /* 24 px to tap (WCAG 2.5.8) */
 footer.bottom span{color:var(--muted)}
 /* learn.html: the explainer videos, one beside its words (stacked on a phone) */
 .vids{margin:30px 0 8px}
@@ -169,3 +169,7 @@ main.acct-page{max-width:560px}
 .acct-ok{margin:0 0 16px;padding:13px 15px;border-radius:14px;background:color-mix(in srgb,var(--deal) 14%,transparent);border:1px solid color-mix(in srgb,var(--deal) 45%,transparent);color:var(--text);font-size:15.5px;line-height:1.5}
 .acct-card .btn{border:0;cursor:pointer;font-family:inherit}
 .acct-card .btn:disabled{opacity:.55;cursor:default}
+/* WCAG 2.2 AA (scripts/a11y_audit.mjs, 2026-12-09): a focused video shows it, and a wide table scrolls inside its own box at 320 px, never the page */
+video:focus-visible,video:focus-within{outline:3px solid var(--accent);outline-offset:3px}   /* Tab lands in the player's own controls */
+.table-scroll{overflow-x:auto;max-width:100%}
+.table-scroll:focus-visible{outline:3px solid var(--accent);outline-offset:3px}

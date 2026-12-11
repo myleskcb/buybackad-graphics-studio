@@ -124,7 +124,7 @@
 <body>
 
 <!-- ═══════════════════ LANDING ═══════════════════ -->
-<div id="page-landing">
+<div id="page-landing" role="main">
   <nav class="lp-nav">
     <button class="logo" id="lp-logo"><span class="logo-mark" aria-hidden="true">▰</span>webuy<em>.ad</em></button>
     <div class="lp-nav-links">
@@ -426,7 +426,7 @@
         <p>Buyback graphics that look like a business. Nothing else.</p>
       </div>
       <div class="lpf-col">
-        <h4>Product</h4>
+        <h3>Product</h3>
         <a href="#lp-templates">Templates</a>
         <a href="motion/">Video ads</a>
         <a href="logo/">Logo and brand kit</a>
@@ -441,7 +441,7 @@
         <a href="#" id="lpf-studio">Open the studio</a>
       </div>
       <div class="lpf-col lpf-col-ads">
-        <h4>Ad templates</h4>
+        <h3>Ad templates</h3>
         <div class="lpf-ads">
           <!-- ad-templates: written by scripts/build_seo_pages.mjs from its CATS; edit there -->
           <div class="lpf-grp"><a href="ads/we-buy-apple.html">We buy Apple</a><div class="lpf-subs"><a href="ads/we-buy-iphones.html">iPhone</a><a href="ads/we-buy-ipads.html">iPad</a><a href="ads/we-buy-macbooks.html">MacBook</a><a href="ads/we-buy-apple-watch.html">Apple Watch</a><a href="ads/we-buy-airpods.html">AirPods</a></div></div>
@@ -460,13 +460,13 @@
         </div>
       </div>
       <div class="lpf-col">
-        <h4>Programs</h4>
+        <h3>Programs</h3>
         <a href="#lp-partners">Creators</a>
         <a href="#lp-partners">Partnership program</a>
         <a href="#lp-partners">Businesses</a>
       </div>
       <div class="lpf-col">
-        <h4>Talk to us</h4>
+        <h3>Talk to us</h3>
         <a href="mailto:support@webuy.ad">Email support@webuy.ad</a>
         <a href="#" id="lpf-signup">Create free account</a>
         <a href="#" id="lpf-login">Log in</a>
@@ -474,7 +474,7 @@
         <a href="https://wa.me/15623867000" target="_blank" rel="noopener">WhatsApp the founder</a>
       </div>
       <div class="lpf-col">
-        <h4>Legal</h4>
+        <h3>Legal</h3>
         <a href="terms.html">Terms</a>
         <a href="privacy.html">Privacy</a>
       </div>
@@ -486,15 +486,15 @@
 
 
 <!-- ═══════════════════ EASY MODE (default) ═══════════════════ -->
-<div id="page-easy">
+<div id="page-easy" role="main">
   <nav class="ez-nav">
     <button class="logo" id="ez-logo"><span class="logo-mark" aria-hidden="true">▰</span>webuy<em>.ad</em></button>
     <span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end">
       <button class="theme-btn" data-theme-toggle title="Switch between dark and light" aria-label="Switch between dark and light"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg></button>
-      <span class="view-menu"><button class="ez-adv-link" id="nav-more" aria-haspopup="true" aria-expanded="false" aria-controls="more-menu">More <span class="caret">▾</span></button><div class="view-drop acct-drop" id="more-menu"><a class="view-item" href="logo/" title="Logos in your business name, and the same logo on your card, your ads and your social pages">Logo and brand kit</a><a class="view-item" href="cards/">Business cards</a></div></span>
+      <span class="view-menu"><button class="ez-adv-link" id="nav-more" aria-haspopup="true" aria-expanded="false" aria-controls="more-menu">More <span class="caret" aria-hidden="true">▾</span></button><div class="view-drop acct-drop" id="more-menu"><a class="view-item" href="logo/" title="Logos in your business name, and the same logo on your card, your ads and your social pages">Logo and brand kit</a><a class="view-item" href="cards/">Business cards</a></div></span>
       <button class="ez-adv-link" id="nav-community">🌐 Community</button>
       <span class="view-menu">
-        <button class="ez-adv-link" id="nav-history">⬇ Export <span class="caret">▾</span></button>
+        <button class="ez-adv-link" id="nav-history">⬇ Export <span class="caret" aria-hidden="true">▾</span></button>
         <div class="view-drop acct-drop" id="export-menu"></div>
       </span>
       <button class="ez-adv-link" id="nav-adlib" style="display:none" title="Your saved ads and their public link">📚 Library</button>
@@ -668,7 +668,8 @@
 </div>
 
 <!-- ═══════════════════ EDITOR ═══════════════════ -->
-<div id="page-editor">
+<div id="page-editor" role="main">
+  <h1 class="sr-only">Advanced editor</h1>
   <div class="topbar">
     <button class="logo" id="ed-logo" title="Back to home"><span class="logo-mark" aria-hidden="true">▰</span>webuy<em>.ad</em></button>
     <div class="tb-sep"></div>
@@ -1155,7 +1156,7 @@
   </div>
 </div>
 <div class="modal-overlay" id="auth-overlay">
-  <div class="modal auth-modal">
+  <div class="modal auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title" aria-describedby="auth-sub">
     <div class="auth-brand"><span class="logo-mark">▰</span></div>
     <h3 id="auth-title">Welcome to WeBuy.AD</h3>
     <div class="modal-sub" id="auth-sub">Sign in to download your ads and track your plan.</div>
@@ -1247,7 +1248,7 @@
   </div>
 </div>
 
-<div id="page-plans">
+<div id="page-plans" role="main">
   <div class="plans-wrap">
     <div class="plans-head">
       <h1>Choose your plan</h1>
@@ -1402,7 +1403,7 @@
   <div id="tut-spot"></div>
   <div id="tut-bubble">
     <div class="tb-step" id="tut-stepnum">Step 1 of 6</div>
-    <h4 id="tut-title"></h4>
+    <h2 id="tut-title"></h2>
     <p id="tut-body"></p>
     <div class="tut-dots" id="tut-dots"></div>
     <div class="tut-actions">
