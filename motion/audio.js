@@ -215,7 +215,8 @@ function compose(ad, ctx, voDur, rec) {
     const lp = (src, to) => {
       const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.Q.value = .5;
       const top = recording ? 17000 : OPEN_HZ[kit] || 17000;
-      if (openAt > 0) { f.frequency.setValueAtTime(900, 0); f.frequency.setValueAtTime(900, Math.max(0, openAt - .55)); f.frequency.exponentialRampToValueAtTime(top, openAt); }
+      // (1800 Hz until it opens: at 900 the opening's held chord read as lo-fi; 2026-12-10, "why is it all lo fi")
+      if (openAt > 0) { f.frequency.setValueAtTime(1800, 0); f.frequency.setValueAtTime(1800, Math.max(0, openAt - .55)); f.frequency.exponentialRampToValueAtTime(top, openAt); }
       else f.frequency.value = top;
       src.connect(f).connect(to); return f;
     };

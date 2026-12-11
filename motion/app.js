@@ -2076,12 +2076,14 @@ function writeListing(st, force = false, only = "") {
   $("qa-stale").hidden = !edited;
   if (edited) { showCheck(); return; }                // the boxes stay the user's until they ask for the rewrite
   let L;
+  // a CC BY recording is credited at the foot of the description; the description to avoid repeating is compared
+  // without it, or ↻ could hand back the same words with the same credit (2026-12-10: most ads now play one)
+  const credit = musicCredit(st), bare = x => credit && typeof x === "string" ? x.replace("\n\n" + credit + ".", "") : x;
   try {
     L = listingFor(st, indexById(), { angle: quick.angle, tone: quick.tone, titleVariant: quick.tv, bodyVariant: quick.bv, history: recent(), key: adKey(st),
-      biz: quick.biz, area: areaOf(st), avoid: only === "title" ? { title: [$("qa-title").value, quick.listing && quick.listing.title] } : only === "body" ? { body: [$("qa-body").value, quick.listing && quick.listing.description] } : {} });
+      biz: quick.biz, area: areaOf(st), avoid: only === "title" ? { title: [$("qa-title").value, quick.listing && quick.listing.title] } : only === "body" ? { body: [bare($("qa-body").value), bare(quick.listing && quick.listing.description)] } : {} });
   } catch (e) { console.warn("The listing could not be written:", e); return; }
   // a CC BY recording is credited at the foot of the description too (the video carries it on its last frames)
-  const credit = musicCredit(st);
   if (credit && !L.description.includes(credit)) L = { ...L, description: (L.description + "\n\n" + credit + ".").slice(0, BODY_MAX) };
   quick.listing = L;
   if (only !== "body") { $("qa-title").value = L.title; quick.edited.title = false; }

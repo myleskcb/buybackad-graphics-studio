@@ -8317,8 +8317,18 @@ then: "audit overlapping gets weird".
   no drums, no ticks, no rhythm (0 hits an ad). The groove comes in on the hit, as a trailer's or a commercial's
   does. Nothing in the picture moves; every ad still opens on a hit.
 
+- **Real music under most ads; no lo-fi** (the owner, 2026-12-10: "why is this the only instrument ??", "and why is it
+  all lo fi", "anything more modern and like real music..?"; `catalog.js` `MODERN.track`, `MODERN.tone`). The music
+  made here is one chord instrument over drums and a bass, and 983 of 2300 looks drew a mix tone that darkened it
+  (warm, tape) or put a record's crackle under it (vinyl), a real recording included. Now three looks in four that
+  would play the music made here play one of the 19 modern produced pieces (Kevin MacLeod, CC BY: the video and the
+  listing credit him; each its strongest stretch, cut on a strong beat): a real recording under 81% of looks, was 23%;
+  not in a holiday ad, a moving scene (its own bed) or where the music was picked by hand. The mix tone is the
+  studio's, bright or club (warm, tape and vinyl 983 to 0; offered by hand). The bed made here opens from 1800 Hz, not
+  900, before the hit.
+
 **Checked** by `scripts/motion_music_check.mjs` part 7 (no stand-in's sound, the classics now among them, in 1000
-shuffles and 300 full ads) and part 9 (the end card under the headline's hit as well as over the bed), with the
+shuffles and 300 full ads; since this, a real recording under 700 or more, from 15 pieces or more) and part 9 (the end card under the headline's hit as well as over the bed), with the
 other checks of rule 196. The overlap audit is `docs/music-audit-2026-12-09/tools/overlap_audit.mjs`.
 
 ## 195. A number's entrance turns its figures on a plate that stands whole; no frame of a video is a picture in pieces

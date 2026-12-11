@@ -159,6 +159,8 @@ function standIns(out, r, locked) {
   for (const [k, rules] of Object.entries(MODERN)) for (const S of rules) {
     const pick = r.weighted(Object.keys(S.to), S.to), v = (SOUND_ALIASES[k] || {})[out[k]] || out[k];
     if (locked.has(k) || !S.gone.includes(v) || (own[k] || []).includes(out[k])) continue;
+    // a real recording only where the music is the shuffle's: not a holiday ad, a moving scene's or one picked by hand
+    if (k === "track" && (out.season !== "none" || locked.has("sound_kit") || locked.has("melody") || out.sound_kit === "none")) continue;
     out[k] = pick;
   }
   return out;
