@@ -1,0 +1,144 @@
+{
+ "step": 3,
+ "phones": {
+  "16-pro-max-desert": {
+   "n": 120,
+   "hDev": 903,
+   "w": 442,
+   "h": 938,
+   "rev": "a02e072172",
+   "gains": [
+    0.9016,
+    0.8418,
+    0.747
+   ],
+   "model": "iphone-16-pro-max-no-sim-desert-titanium.usdz",
+   "render": "#c1b1a6",
+   "photo": "#ae957c",
+   "swing": 0,
+   "bytes": 1959144
+  },
+  "16-pro-max-black": {
+   "n": 120,
+   "hDev": 903,
+   "w": 444,
+   "h": 938,
+   "rev": "a7686b7c2c",
+   "gains": [
+    1.0667,
+    1.0667,
+    1.1111
+   ],
+   "model": "iphone-16-pro-max-no-sim-black-titanium.usdz",
+   "render": "#2d2d2d",
+   "photo": "#303032",
+   "swing": 0.3,
+   "bytes": 1701384
+  },
+  "16-pro-max-natural": {
+   "n": 120,
+   "hDev": 903,
+   "w": 444,
+   "h": 938,
+   "rev": "1ca20b1b77",
+   "gains": [
+    1.1528,
+    1.15,
+    1.1185
+   ],
+   "model": "iphone-16-pro-max-no-sim-natural-titanium.usdz",
+   "render": "#908c87",
+   "photo": "#a6a197",
+   "swing": 0.5,
+   "bytes": 2047962
+  },
+  "16-pro-max-white": {
+   "n": 120,
+   "hDev": 903,
+   "w": 442,
+   "h": 938,
+   "rev": "7412d916ef",
+   "gains": [
+    0.8734,
+    0.8655,
+    0.8596
+   ],
+   "model": "iphone-16-pro-max-no-sim-white-titanium.usdz",
+   "render": "#edeeeb",
+   "photo": "#cfceca",
+   "swing": 0,
+   "bytes": 1807886
+  },
+  "17-pro-max-cosmic-orange": {
+   "n": 120,
+   "hDev": 902,
+   "w": 446,
+   "h": 936,
+   "rev": "bd948463b7",
+   "gains": [
+    1.2051,
+    1.1359,
+    0.8548
+   ],
+   "model": "iphone-17-pro-e-sim.usdz",
+   "render": "#c3673e",
+   "photo": "#eb7535",
+   "swing": 0,
+   "bytes": 3207818
+  },
+  "18-pro-max-burgundy": {
+   "n": 120,
+   "hDev": 902,
+   "w": 444,
+   "h": 936,
+   "rev": "2bb16c60ff",
+   "gains": [
+    1.125,
+    0.8718,
+    1
+   ],
+   "model": "iphone-18-pro-e-sim.usdz",
+   "finish": "Burgundy",
+   "render": "#38272a",
+   "photo": "#3f222a",
+   "swing": 0,
+   "bytes": 2698190
+  },
+  "18-pro-max-glacier": {
+   "n": 120,
+   "hDev": 902,
+   "w": 444,
+   "h": 936,
+   "rev": "624bf0fe49",
+   "gains": [
+    1.0507,
+    1.0671,
+    1.0172
+   ],
+   "model": "iphone-18-pro-e-sim.usdz",
+   "finish": "Glacier",
+   "render": "#8a95ae",
+   "photo": "#919fb1",
+   "swing": 0,
+   "bytes": 3122998
+  },
+  "18-pro-max-silver": {
+   "n": 120,
+   "hDev": 902,
+   "w": 444,
+   "h": 936,
+   "rev": "b566efc9a5",
+   "gains": [
+    1.1299,
+    1.1299,
+    1.1299
+   ],
+   "model": "iphone-18-pro-e-sim.usdz",
+   "finish": "Silver",
+   "render": "#b1b1b1",
+   "photo": "#c8c8c8",
+   "swing": 0,
+   "bytes": 2677952
+  }
+ }
+}

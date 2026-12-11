@@ -8548,3 +8548,57 @@ close, five unlabelled fields in the editor, footer links too tight to tap, a pr
   `GFX_BASE=… node scripts/a11y_audit.mjs --scheme light --gate` and again with `--scheme dark`.
 - **What it cannot judge:** words over a picture, a canvas or a video (the ads; their own gates hold them), how a page
   sounds in VoiceOver or NVDA (a person's pass), and AAA's 44 px targets, which it counts (1,517 of 2,525 controls).
+
+## 201. A best-selling phone turns as its own 3D model; its photograph stands where its back faces the lens
+
+Added 2026-12-10. The owner, after rule 195: "build quality just needs to be better for animations", "what can we
+do to make the highest quality videos"; shown the choices, "Encode + grain test", then "3D phones", then "best
+sellers" first.
+
+**Measured first: the encode is not the lever.** One ad like the owner's (seed 4242, the ticket number) and one on a
+photograph ground, each drawn through the export's shutter and fed to Chrome's own H.264 encoder at today's
+bitrate, twice and three times it, and at fixed quantisers; each file then squeezed as a platform might (x264,
+1080 at 2.5 Mbit/s and 720 at 1.2 Mbit/s) and scored with VMAF against the frames drawn. Today's file scores about
+97 (near-lossless); three times the bitrate (10 MB for 6 s) gains about one point after the squeeze (86.8 to 87.6
+at 720), and the paused frames look the same. Film grain off gains under one point on the grounds that draw it
+(a photograph ground never draws `st.grain`). The bitrate and the grain are unchanged.
+
+**A turning phone was a slab**: the photograph of its back on a box, its sides painted in the body's colour, its
+screen black, its camera bump flat on the back. Apple publishes a "View in AR" model of each phone (kept in
+iCloud Drive, never in this repository); `scripts/build_turn3d.mjs` renders one on the Mac at every 3 degrees of
+turn and writes 120 pictures a phone to `motion/turn3d/<id>/` and their sizes to `motion/turn3d.json`:
+
+1. **Rendered at twice the size and taken down** (the lenses and the frame's edges crisp), in a softer room than
+   the stills' (`--env 1.6 --room 0.2`: a strong room greys a coloured metal), every picture the same box,
+   centred on the turn's axis (half way between the back's middle and the screen's; the body is 0 to 0.5 px off
+   it), so the engine turns it in place.
+2. **Matched to the phone's photograph**: Apple's models are paler or greyer than the photographs every still
+   uses (the 16 Pro Max Desert rendered #c1b1a6 against #af957d, and no light the renderer offers brings the
+   colour up, only down). Each channel is scaled so the back's lower glass, below the logo, averages what the
+   photograph's does; the gains are in `turn3d.json`. Each finish is looked at beside its photograph
+   (`.render/turn3d-check/<id>.png`).
+3. **The photograph where the back faces the lens** (`engine.js` `turn3dMix`): within 4 degrees of square on, the
+   slab as before (the photograph is sharper than any render, its lenses lit), the render past 16 degrees, eased
+   between. The screen side is the model's own: Apple's wallpaper and the real frame and buttons, where the slab
+   drew a black screen.
+4. **Between two renders** the nearer is laid down and the next over it at the share of the way: a few pixels of
+   edge at 3 degrees, inside the shutter's smear (rule 197).
+5. **Loaded only for a video**: `turn3dReady(ids)` before `exportMp4` and the real-time recorder draw their first
+   frame (motion/export.js, so the motion page, the social page and the feed harness all get it), and up to
+   1.5 s before the motion page's preview (it turns them as the video will once they are in). About 2 MB a
+   phone, decoded by the browser as each picture is drawn. The pictures are held 30 days (`_headers`), linked as
+   `?v=<rev>`. The landing's stills and the partner renders never load them, so they are exactly as before;
+   on a page that has, the video's photo and later looks use them too (a phone at rest back up is the
+   photograph either way, so only one that lands face up changes: it shows the model's screen).
+6. **A phone that lands face up on a lock screen** drawn in the ad's colours (fullad.js `lockScreen`, a full ad
+   with `end_face` front or mixed) stays the slab: the model's wallpaper would cover the ad's.
+
+The phones (the owner, 2026-11-22: the 16 Pro Max sells most, push the 17 Pro Max, the 18 Pro Max comes up): the 16 Pro Max in
+Black, Desert, Natural and White, the 17 Pro Max in Cosmic Orange (its file holds no other finish, so Deep Blue
+and Silver stay the slab), the 18 Pro Max in Burgundy, Glacier and Silver. The Duo has no photograph among the
+video phones yet, so it has no turn.
+
+Checked: the motion page under the production CSP exports a three-phone look with the turns loaded by the export
+itself (no violation, no failed request, the export's motion audit clean); the motion audit on five turning looks
+the same with the slab and the 3D turn (a wide-spin look fails on its number's entrance either way, a fault of its
+own); `number_reel_check` 102 of 102 and `motion_smooth_check` 27 of 27.

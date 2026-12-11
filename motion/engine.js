@@ -1094,6 +1094,60 @@ export class Phone {
   }
 }
 
+/* THE PHONES' 3D TURN (DESIGN-LAW 201). The owner, 2026-12-10, after "the highest quality videos": "3D
+   phones", the best sellers first. A turning phone was the slab alone: its photograph on a box, the sides
+   painted, the screen black, the camera bump flat on the back. A phone in motion/turn3d.json turns through
+   Apple's own 3D model instead, rendered on the Mac every `step` degrees (scripts/build_turn3d.mjs), each
+   picture centred on the turn's axis and colour-matched to the photograph. The photograph still stands
+   where the back faces the lens (sharper than any render), the render past TURN3D_RENDER degrees of it, the
+   one eased into the other (turn3dMix). yaw 0 is the screen to the lens, as flip 0 is; a positive flip
+   brings the screen's right-hand edge round, the model's negative yaw. Between two renders the nearer is
+   laid down and the next over it at the share of the way: a few pixels of edge at 3 degrees, inside the
+   shutter's smear.
+   Loaded only for the phones of an ad about to be drawn as a video (turn3dReady: the export waits for it,
+   the preview a moment), 120 small pictures a phone that the browser decodes as they are drawn. A phone
+   that lands face up on a lock screen drawn in the ad's colours (fullad.js lockScreen) stays the slab: the
+   model's own wallpaper would cover the ad's. The landing's stills and the partner renders never load
+   it; on a page that has, a phone's photo and later looks turn it too (at rest, back up, it is the
+   photograph either way). */
+export const TURN3D = {};
+const TURN3D_BASE = new URL("./", import.meta.url).href;
+let turn3dIndex = null;
+const turn3dLoads = {};
+/** The 3D turn of each phone of `ids` that has one, loaded once a page; never throws (a phone whose
+ *  pictures will not load stays the slab). */
+export async function turn3dReady(ids) {
+  try {
+    turn3dIndex ||= fetch(TURN3D_BASE + "turn3d.json").then(r => r.ok ? r.json() : null).catch(() => null);
+    const idx = await turn3dIndex;
+    if (!idx || !idx.phones) return;
+    await Promise.all([...new Set(ids || [])].filter(id => idx.phones[id]).map(id =>
+      turn3dLoads[id] ||= loadTurn3d(id, idx.step, idx.phones[id]).catch(() => { delete turn3dLoads[id]; })));
+  } catch (e) { /* the slab */ }
+}
+async function loadTurn3d(id, step, m) {
+  const frames = await Promise.all(Array.from({ length: m.n }, (_, i) => new Promise((res, rej) => {
+    const img = new Image(); img.decoding = "async"; img.onload = () => res(img); img.onerror = rej;
+    img.src = TURN3D_BASE + "turn3d/" + id + "/" + String(i).padStart(3, "0") + ".webp?v=" + m.rev;
+  })));
+  TURN3D[id] = { frames, step, hDev: m.hDev, n: m.n };
+}
+/** How much of a 3D-turned phone is the render (0: the photograph on its slab, 1: the render): the
+ *  photograph within TURN3D_PHOTO of the back square on, the render past TURN3D_RENDER, eased between. */
+const TURN3D_PHOTO = 4, TURN3D_RENDER = 16;
+function turn3dMix(flip) {
+  const d = Math.abs(((flip * 180 / Math.PI - 180) % 360 + 540) % 360 - 180);
+  const u = clamp((d - TURN3D_PHOTO) / (TURN3D_RENDER - TURN3D_PHOTO));
+  return u * u * (3 - 2 * u);
+}
+function drawTurn3d(ctx, t3, h, flip) {
+  const deg = ((-flip * 180 / Math.PI) % 360 + 360) % 360, f = deg / t3.step, i0 = Math.floor(f) % t3.n, k = f - Math.floor(f);
+  const sc = h / t3.hDev, A = t3.frames[i0], fw = A.naturalWidth * sc, fh = A.naturalHeight * sc;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(A, -fw / 2, -fh / 2, fw, fh);
+  if (k > .01) { const B = t3.frames[(i0 + 1) % t3.n]; ctx.globalAlpha *= k; ctx.drawImage(B, -fw / 2, -fh / 2, fw, fh); }
+}
+
 export function drawPhone(ctx, p, x, y, scale, rot, flip, z, op, W, tint, noShadow = false, shadowDy = 0) {
   const c = Math.cos(flip), ac = Math.abs(c), front = c >= 0;
   const w = p.w * scale, h = p.h * scale;
@@ -1124,12 +1178,16 @@ export function drawPhone(ctx, p, x, y, scale, rot, flip, z, op, W, tint, noShad
   ctx.globalAlpha = op;
   ctx.translate(x, y);
   ctx.rotate(-rot * Math.PI / 180);
+  // a phone with its 3D turn (rule 201): the photograph while its back faces the lens (sharper than
+  // any render), the render through the rest of the turn and on the screen side, one into the other
+  const t3 = !p.screen && p.meta && TURN3D[p.meta.id], mix = t3 ? turn3dMix(flip) : 0;
+  if (mix >= 1) { drawTurn3d(ctx, t3, h, flip); ctx.restore(); return; }
   // The phone is always the slab, in perspective, flat to the lens too: it is built to its
   // photograph's outline and size, so square on it is the photograph. (Drawn as the bare
   // photograph near flat, it changed at the hand-over: a dark edge blinked out at 0.86 degrees,
   // and its buttons jumped edges.)
   let face = padded(p.img), src = [PAD, PAD, p.img.naturalWidth || p.img.width, p.img.naturalHeight || p.img.height];
-  if (front) {
+  if (front && !t3) {
     // the screen is drawn at twice the size and taken down, so its hairline frame stays as
     // crisp as one drawn in place
     const fc = p._front || (p._front = canvas(1, 1)), ss = 2;
@@ -1139,6 +1197,7 @@ export function drawPhone(ctx, p, x, y, scale, rot, flip, z, op, W, tint, noShad
     face = fc; src = [(fc.width - w * ss) / 2, (fc.height - h * ss) / 2, w * ss, h * ss];   // the screen as drawn, not the canvas's rounded-up size
   }
   drawSlab(ctx, p, w, h, flip, face, rot, src);
+  if (mix > 0) { ctx.globalAlpha = op * mix; drawTurn3d(ctx, t3, h, flip); }
   ctx.restore();
 }
 
