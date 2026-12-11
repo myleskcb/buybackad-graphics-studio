@@ -5358,23 +5358,42 @@ Open:
 
 Rule 192 and §CP stand after the merge of main at cb4a15aee (2026-12-09): main's are 189, 190, 193, 194 and §CM,
 §CN, §CQ, §CS to §CW; again after the merge of main at 78ab7a26 (2026-12-10): main's 195 to 197 and §CX, §CZ,
-§DA; and after the merge of main at 3f9e8ec8d (2026-12-11): main's 196 continued, 199 and §DC.
+§DA; after the merge of main at 3f9e8ec8d (2026-12-11): main's 196 continued, 199 and §DC; and after the merge
+of main at 3b411f93c (2026-12-11, the last before this branch lands): main's 196 continued (the opener's chord,
+real music).
 
 - **The landing's stills and iPhones LA's library ads are drawn on the merged engine** (2026-12-11, main merged
-  at 3f9e8ec8d). Main's music commits (ab958d08b, 6353cf413) move the engine's stamp, so all 665 stills and 366
-  library ads were drawn again, in a cloud session as before, one page at a time:
-  - **2 stills and their 2 library ads changed**: `r-bubblePop-gl02-20` and `r-ticketStub-cd06-15`, by 0.03 to
-    0.04% of a still's pixels (the sticker a hair's breadth over; nothing the eye sees). Each is back to the very
-    bytes main had before its merge 78ab7a26 moved them "from the music's timing": the newer music undoes it.
-    Drawn on the commit before this merge, in the same container, they come out as committed, so the merge is
-    the cause, and a second drawing gives the same bytes. The two library ads are re-dated (`updated` 2026-12-11),
-    so iPhones LA's feed hands out those two again. The other 663 stills and 364 library ads came out the same
-    files; only the stamps moved.
+  at 3b411f93c). Each of the last two merges moved the engine's stamp (main's music commits ab958d08b and
+  6353cf413, then 0ea60d62c and 8741517f7), so all 665 stills and 366 library ads were drawn again after each, in
+  a cloud session as before, one page at a time:
+  - **This round, 1 still and its library ad changed**: `r-slabPoster-nn04-20`, back to the very bytes it had
+    before main's merge 78ab7a26. A second drawing gives the same bytes, and the commit before this merge draws
+    it as committed: the merge is the cause. Its library ad is re-dated (`updated` 2026-12-11).
+  - **`r-trustSeal-su02-20` draws by the order it is drawn in, not by the engine**: after the 600-odd recipes of
+    a full run it came out as main had it before 78ab7a26; drawn alone, six times over, a third set of bytes;
+    on the commit before this merge, alone, not as committed either. The three differ by at most 0.04% of a
+    still's pixels, over the whole picture (a photograph decoded or placed a hair apart), nothing the eye sees;
+    its library ad does the same. Its still and its library ad are kept as committed, with their dates, so the
+    partner's feed is not handed noise; the index takes the new stamp.
+  - **For `main`, rule 196 ("A picture never moves with the music") does not hold for three stills**: of the
+    four main's merge 78ab7a26 moved "from the music's timing", `r-bubblePop-gl02-20`, `r-ticketStub-cd06-15`
+    and `r-slabPoster-nn04-20` are now back to their bytes from before it, moved by music commits each way
+    (the sticker or the picture a fraction of a pixel over); the fourth, `r-trustSeal-su02-20`, follows the
+    drawing order instead. Rule 196's proof drew every eleventh recipe. To find: what in those three stills'
+    moment follows the music; then draw every recipe in the proof, twice over, and once alone.
+  - **The round before (main at 3f9e8ec8d), 2 stills and their 2 library ads changed**: `r-bubblePop-gl02-20`
+    and `r-ticketStub-cd06-15`, by 0.03 to 0.04% of a still's pixels (the sticker a hair's breadth over; nothing
+    the eye sees), each back to the very bytes main had before its merge 78ab7a26. Drawn on the commit before
+    that merge they come out as committed, and a second drawing gives the same bytes: the merge is the cause.
+    Their library ads are re-dated (`updated` 2026-12-11).
+  - Over both rounds every other still and library ad came out the same file; only the stamps moved, so iPhones
+    LA's feed hands out three re-dated ads in all.
   - `build_recipe_stills.mjs --check`, `library_api_check.mjs`, `build_recipes.mjs --check` (recipes.json
-    unchanged by the merge), `build_full_subjects.mjs --check`, `mac_wallpapers_check`, `full_ad_studio_check`
-    and `ground_census.mjs --gate` pass on it. Main's `a11y_audit.mjs --gate` (rule 199): every customer page
-    and opened state clear, light and dark, the studio with this branch's controls included; it fails only on
-    `library.html` and `pick.html`, the two tool pages §DC 2 leaves as they are, with the same counts on `main`.
+    unchanged by either merge), `build_full_subjects.mjs --check`, `mac_wallpapers_check`, `full_ad_studio_check`
+    and `ground_census.mjs --gate` pass after each round. Main's `a11y_audit.mjs --gate` (rule 199), after each:
+    every customer page and opened state clear, light and dark, the studio with this branch's controls included;
+    it fails only on `library.html` and `pick.html`, the two tool pages §DC 2 leaves as they are, with the same
+    counts on `main`.
 - **Drawn on the merged engine the first time** (2026-12-10, main merged at 78ab7a26). Drawn in a cloud session
   (Linux, Chromium through Playwright), where main's were, so lettering sets as it did for them (on the Mac every
   still had come out different, 4 to 30% of its pixels). All 665 stills and all 366 library ads were drawn
