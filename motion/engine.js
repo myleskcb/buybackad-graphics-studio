@@ -2054,12 +2054,18 @@ function openTracking(m, chars, size, tracking, fontName, fx) {
   return Math.min(need, tracking + .12);       // a face the measure misreads opens a little, not a lot
 }
 
+/** How far an extruded headline's copy lies down and to the right of each letter, in pixels. */
+const extrudeDepth = size => Math.max(3, Math.round(size * .08));
+
 export function inkSprite(chars, colors, fontName, size, tracking, fx, p, skew = 0, withSkew = true) {
   const m0 = canvas(4, 4).getContext("2d");
   m0.font = fontCss(fontName, size);
   tracking = openTracking(m0, chars, size, tracking, fontName, fx);
+  // an extrude's copy lies its depth down and to the right of each letter, into the space after a word: each space
+  // opens by that depth (2026-12-12, the owner's audit: "CASH IN" read as "CASHIN" in an extruded serif)
+  const wordOpen = fx === "extrude" ? extrudeDepth(size) : 0;
   const xs = []; let x = 0;
-  for (const ch of chars) { xs.push(x); x += m0.measureText(ch).width + tracking * size; }
+  for (const ch of chars) { xs.push(x); x += m0.measureText(ch).width + tracking * size + (ch === " " ? wordOpen : 0); }
   const inkW = Math.max(1, x - tracking * size);
   const mH = m0.measureText("HÉgy");
   const asc = mH.fontBoundingBoxAscent || mH.actualBoundingBoxAscent || size * .8;
@@ -2098,9 +2104,12 @@ export function inkSprite(chars, colors, fontName, size, tracking, fx, p, skew =
       noShadow(); fillAll(); break;
     }
     case "extrude": {
-      const depth = Math.max(3, Math.round(size * .08));
-      const col = Math.abs(lum(accent) - lum(ink)) < .2 ? shade(ink, darkInk ? .6 : -.65) : accent;
-      const depthFor = c0 => contrastOf(c0, col) < 2.5 ? shade(c0, lum(c0) > .5 ? -.62 : .55) : col;
+      const depth = extrudeDepth(size);
+      // the depth reads as the letter's own solid edge: the accent where it is darker than the letter and stands off
+      // it, else a darker shade of the letter's own colour (2026-12-12, the owner's audit: a light accent's copy
+      // behind dark letters, on a light photograph, read as a blurred ghost and not as depth). A near-black letter has
+      // no darker shade that shows (its copy merged into it, the letters smudged fat): its edge is a grey of itself
+      const depthFor = c0 => lum(accent) < lum(c0) && contrastOf(c0, accent) >= 2.5 ? accent : lum(c0) < .1 ? shade(c0, .5) : shade(c0, -.6);
       ctx.shadowColor = "rgba(0,0,0,.3)"; ctx.shadowBlur = size * .08; ctx.shadowOffsetY = size * .03;
       for (let k = depth; k >= 1; k--) {
         ctx.save(); ctx.translate(k, k); each((ch, cx, cy, c0) => { ctx.fillStyle = depthFor(c0); ctx.fillText(ch, cx, cy); }); ctx.restore();

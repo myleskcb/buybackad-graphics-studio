@@ -5821,6 +5821,13 @@ credit line: "sure yes". DESIGN-LAW 190 now carries the one exception; every oth
   some 150px past its words, under the product, and its crisp straight edge read as the product's shadow. The margin is now
   held to a twentieth of the frame's short side, and the shade is its blur alone, soft all round. The pre-flight still adds
   coats until every line reads (`full_colour_check` all clear); 106 of iPhones LA's 366 renders and 201 stills changed.
+- 2026-12-12, the owner's font audit of two iPhones LA heroes. "Skip the Coin Shop" (Barrio: Barrio over Barlow
+  Condensed, double outline) is sound. "Cash in your Silver" (Luxe: Gloock over Schibsted Grotesk, extruded) had two faults,
+  both the extrude's (engine.js inkSprite), fixed on the owner's word ("A", "B"): its copy, 8% of the size down and to the
+  right, filled the word space ("CASH IN" read "CASHIN"), so each space in an extruded line now opens by that depth; and it
+  was drawn in the light accent, a ghost on a light photograph, so it is now the accent only where that is darker than the
+  letter and stands off it, else a darker shade of the letter, a near-black letter's a grey of itself. 37 library renders
+  and 57 stills changed. Not changed: a rebuilt recipe's face is a lean (the silver card's: stadium, varsity, retro, luxe).
   Every other photograph keeps cover-fit. `full_colour_check` all clear.
 
 ## CZ. 2026-12-09 — the music audit: what the video ads' music sounds like as music (DESIGN-LAW 129, 174, 179)
