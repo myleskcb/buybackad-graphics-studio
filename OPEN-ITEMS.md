@@ -5816,6 +5816,11 @@ credit line: "sure yes". DESIGN-LAW 190 now carries the one exception; every oth
   a car's own photograph now fills the frame cover-fit and settles at exactly that at the still's moment, no push-in.
 - 2026-12-12, "add the next": the same for every pooled photograph of the product itself (24 more: 11 gold, 5 coins,
   3 Macs, 2 strips, an iPhone, a camera, silver). The 148 scenes (rooms, streets, towns) keep the push-in.
+- 2026-12-12, "this asset shadow is odd" (a gold bar beside a four-line checklist): not the cut-out's shadow but the shade
+  laid behind words on a photograph (`_evenGround`). Its margin was half the block's height, so a tall checklist's shade ran
+  some 150px past its words, under the product, and its crisp straight edge read as the product's shadow. The margin is now
+  held to a twentieth of the frame's short side, and the shade is its blur alone, soft all round. The pre-flight still adds
+  coats until every line reads (`full_colour_check` all clear); 106 of iPhones LA's 366 renders and 201 stills changed.
   Every other photograph keeps cover-fit. `full_colour_check` all clear.
 
 ## CZ. 2026-12-09 — the music audit: what the video ads' music sounds like as music (DESIGN-LAW 129, 174, 179)

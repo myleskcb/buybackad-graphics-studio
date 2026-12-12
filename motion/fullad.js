@@ -1358,10 +1358,16 @@ export class FullAd extends Ad {
       // on a photograph, into a layer of the block's own as well, which fades in with its words (_drawLiveGround)
       const xs = [bx, ...(this.groundEven ? [(this.groundEven[name] ||= canvas(W, H)).getContext("2d")] : [])];
       for (let a = .55; reads(r) < need && a <= 1.001; a += .15) {
-        const pad = (r[3] - r[1]) * (name === "headline" ? .22 : .5), blur = pad * .9;
+        // its margin: a share of the block's height, held to a twentieth of the frame's short side (2026-12-12, the owner on a
+        // gold bar beside a four-line checklist: "this asset shadow is odd"; half that tall block's height laid the panel's
+        // edge out under the product, where it read as the product's shadow)
+        const pad = Math.min((r[3] - r[1]) * (name === "headline" ? .22 : .5), Math.min(W, H) * .05), blur = pad * .9;
         for (const x of xs) {
-          x.save(); x.globalAlpha = a; x.fillStyle = this.p.ground; x.shadowColor = this.p.ground; x.shadowBlur = blur;
-          x.beginPath(); x.roundRect(r[0] - pad, r[1] - pad * .5, r[2] - r[0] + pad * 2, r[3] - r[1] + pad, pad); x.fill(); x.restore();
+          // the shade alone, its edge soft all round: the shape is drawn a frame's width off to the left and only its blurred
+          // shadow lands here (a crisp-edged fill read as a dark box, its straight side as a product's shadow)
+          const off = W * 2;
+          x.save(); x.globalAlpha = a; x.fillStyle = "#000"; x.shadowColor = this.p.ground; x.shadowBlur = blur; x.shadowOffsetX = off;
+          x.beginPath(); x.roundRect(r[0] - pad - off, r[1] - pad * .5, r[2] - r[0] + pad * 2, r[3] - r[1] + pad, pad); x.fill(); x.restore();
         }
         looks = null;
         if (!F.evened.includes(name)) F.evened.push(name);
