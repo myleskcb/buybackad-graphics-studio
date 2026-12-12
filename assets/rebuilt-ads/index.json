@@ -1,7 +1,7 @@
 {
  "_doc": "Full-size renders of the rebuilt library ads (motion/recipes.json, the recipes made from library cards), for the library API (rule 111, 149). Made by scripts/render_rebuilt_ads.mjs through Easy Mode's full ad at 1080, as iPhones LA's copy. stamp is the recipe it was drawn from: a recipe changed since makes the render stale (library_api_check.mjs); engine, the drawing the whole set was last drawn with (scripts/engine_stamp.mjs, as the landing stills keep it): a drawing changed since makes them all stale. Dates, ISO 8601 UTC: created, the rebuild (the last commit of motion/recipes.json); updated, when its picture last changed; rendered, when the file was drawn.",
- "built": "2026-12-11T07:28:10.950Z",
- "engine": "831b2696bdf8",
+ "built": "2026-12-12T09:58:46.419Z",
+ "engine": "794173598f5c",
  "size": 1080,
  "quality": 0.88,
  "items": {
@@ -152,14 +152,14 @@
   "r-arcCrown-du05-30": {
    "w": 1080,
    "h": 1080,
-   "bytes": 318215,
-   "sha1": "dd003ad3390a53edd6218b06beb9f946341b1fbf",
+   "bytes": 322273,
+   "sha1": "7b186cd2a81bdb4f67f39f34c3825f09ded51d85",
    "stamp": "6861a9000c6b40d1fd2c6b168f6112d145598b98",
    "from": "arcCrown-du05-30",
    "title": "Arc Crown 2",
-   "rendered": "2026-12-09T08:50:26Z",
+   "rendered": "2026-12-12T09:57:25Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-09T08:50:26Z"
+   "updated": "2026-12-12T09:57:25Z"
   },
   "r-arcCrown-du07-15": {
    "w": 1080,
@@ -200,14 +200,14 @@
   "r-arcCrown-jw07-15": {
    "w": 1080,
    "h": 1080,
-   "bytes": 229528,
-   "sha1": "4f2a52339489781cc354836921a017c33b1714bf",
+   "bytes": 229386,
+   "sha1": "549e67515d91f5218226dff90b49f235b3c2cdff",
    "stamp": "c05a3cb773a8bb754a5f2b0520233c2d7e27a4c8",
    "from": "arcCrown-jw07-15",
    "title": "Arc Crown 3",
-   "rendered": "2026-12-09T08:50:27Z",
+   "rendered": "2026-12-12T09:57:25Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-09T08:50:27Z"
+   "updated": "2026-12-12T09:57:25Z"
   },
   "r-arcCrown-jw10-30": {
    "w": 1080,
@@ -224,14 +224,14 @@
   "r-arcCrown-nn03-25": {
    "w": 1080,
    "h": 1080,
-   "bytes": 287747,
-   "sha1": "e2dc2a34205cbc0ecf328d689c37d3e6d6d5dc99",
+   "bytes": 280280,
+   "sha1": "30a2c3d69ede5cc6d1237110f01de757f65bdc0b",
    "stamp": "9c3b62047aa6010464f93e1d4663e827468b06e3",
    "from": "arcCrown-nn03-25",
    "title": "Arc Crown 4",
-   "rendered": "2026-12-09T08:49:30Z",
+   "rendered": "2026-12-12T09:56:50Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-09T08:49:30Z"
+   "updated": "2026-12-12T09:56:50Z"
   },
   "r-arcCrown-nn03-30": {
    "w": 1080,
@@ -1604,14 +1604,14 @@
   "r-glassCard-su03-35": {
    "w": 1080,
    "h": 1080,
-   "bytes": 258109,
-   "sha1": "0c8d1e7a3e772264441a883b0696015cd57a17d1",
+   "bytes": 259619,
+   "sha1": "a57ac3cd4c502937c02562160efe84a0afd1aa4a",
    "stamp": "b7629de3d74306600d11cf8072d7bfb15a7a4c54",
    "from": "glassCard-su03-35",
    "title": "Glass Card 4",
-   "rendered": "2026-12-09T08:50:10Z",
+   "rendered": "2026-12-12T09:57:15Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-09T08:50:10Z"
+   "updated": "2026-12-12T09:57:15Z"
   },
   "r-gradientWave-cd04-25": {
    "w": 1080,
@@ -2048,14 +2048,14 @@
   "r-hudTech-pa05-20": {
    "w": 1080,
    "h": 1080,
-   "bytes": 282445,
-   "sha1": "e7a5abe2bff9818fa24f9b5ad3056d82a63342df",
+   "bytes": 279027,
+   "sha1": "6ed9c2b07d7200e2d28ee5b0cad31fdb0f26f6f0",
    "stamp": "3368e3837905d62e8c705d67eeba2d4d59241c61",
    "from": "hudTech-pa05-20",
    "title": "HUD Tech",
-   "rendered": "2026-12-09T08:50:12Z",
+   "rendered": "2026-12-12T09:57:16Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-09T08:50:12Z"
+   "updated": "2026-12-12T09:57:16Z"
   },
   "r-hudTech-pp02-15": {
    "w": 1080,
@@ -2084,14 +2084,14 @@
   "r-neonNight-cd06-25": {
    "w": 1080,
    "h": 1080,
-   "bytes": 212294,
-   "sha1": "4c431d398f7b395c30eb5a29593ee6155e6116e3",
+   "bytes": 207462,
+   "sha1": "ba7fe9e3e234bea0d21d26cb79786674439b42ae",
    "stamp": "41c18d813ebffa453b74db37384fcd1d996b6abc",
    "from": "neonNight-cd06-25",
    "title": "Neon Night 1",
-   "rendered": "2026-12-09T08:51:39Z",
+   "rendered": "2026-12-12T09:58:10Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-09T08:51:39Z"
+   "updated": "2026-12-12T09:58:10Z"
   },
   "r-neonNight-cd06-30": {
    "w": 1080,
@@ -2192,14 +2192,14 @@
   "r-neonNight-du07-31": {
    "w": 1080,
    "h": 1080,
-   "bytes": 338561,
-   "sha1": "d8a15755104af171381216f786d5795b45dd5232",
+   "bytes": 332412,
+   "sha1": "bdba025aef9a06d64f0566dd39ccd717e5399d3a",
    "stamp": "e0217f5fd27ead2c348e4536191bd95caaf7bb48",
    "from": "neonNight-du07-31",
    "title": "Neon Night 2",
-   "rendered": "2026-12-09T08:50:47Z",
+   "rendered": "2026-12-12T09:57:36Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-09T08:50:47Z"
+   "updated": "2026-12-12T09:57:36Z"
   },
   "r-neonNight-du08-15": {
    "w": 1080,
@@ -2324,26 +2324,26 @@
   "r-neonNight-jw02-35": {
    "w": 1080,
    "h": 1080,
-   "bytes": 241696,
-   "sha1": "7d6e54ea732a66d7bf2aba44a30f007b57f14b69",
+   "bytes": 243049,
+   "sha1": "793a6fca9e8805388e9c1adc4d53042a215a026e",
    "stamp": "7b9cd67e993404fd21db43860bfaac7219bd0a55",
    "from": "neonNight-jw02-35",
    "title": "Neon Night 3",
-   "rendered": "2026-12-09T08:49:42Z",
+   "rendered": "2026-12-12T09:56:58Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-09T08:49:42Z"
+   "updated": "2026-12-12T09:56:58Z"
   },
   "r-neonNight-jw04-20": {
    "w": 1080,
    "h": 1080,
-   "bytes": 191971,
-   "sha1": "e98f44a32e18eaa9a0aaa34517c59c0a75f0eca7",
+   "bytes": 185891,
+   "sha1": "bfd781204fb0b62c7f64a138ada06eedac7c04f8",
    "stamp": "67dbc4ff9968ff364aadee959a1afda8bade133d",
    "from": "neonNight-jw04-20",
    "title": "Neon Night 2",
-   "rendered": "2026-12-09T08:49:03Z",
+   "rendered": "2026-12-12T09:56:33Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-09T08:49:03Z"
+   "updated": "2026-12-12T09:56:33Z"
   },
   "r-neonNight-jw05-20": {
    "w": 1080,
@@ -2672,14 +2672,14 @@
   "r-scriptRetro-ik05-20": {
    "w": 1080,
    "h": 1080,
-   "bytes": 268252,
-   "sha1": "516c79c033cfd1e84cd2a4ba099f27f43f67820d",
+   "bytes": 272283,
+   "sha1": "c711c29443ac31469ce2240c228498854ed88bf2",
    "stamp": "2b75b83b510d8855d45e4bddcb7f7ba03d8e213b",
    "from": "scriptRetro-ik05-20",
    "title": "Script Retro 2",
-   "rendered": "2026-12-09T08:50:51Z",
+   "rendered": "2026-12-12T09:57:38Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-09T08:50:51Z"
+   "updated": "2026-12-12T09:57:38Z"
   },
   "r-scriptRetro-ik05-30": {
    "w": 1080,
@@ -2708,14 +2708,14 @@
   "r-scriptRetro-jw05-15": {
    "w": 1080,
    "h": 1080,
-   "bytes": 263722,
-   "sha1": "67b87af729c5d0147b31634d13583e03b046aa9c",
+   "bytes": 264098,
+   "sha1": "7bd035c9756b7b311206bdda16797033e6b733b3",
    "stamp": "6256cd9e82a83d4dc4cf757ee79cdd7d5662ea55",
    "from": "scriptRetro-jw05-15",
    "title": "Script Retro 3",
-   "rendered": "2026-12-09T08:50:52Z",
+   "rendered": "2026-12-12T09:57:39Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-09T08:50:52Z"
+   "updated": "2026-12-12T09:57:39Z"
   },
   "r-scriptRetro-jw05-16": {
    "w": 1080,
@@ -2828,14 +2828,14 @@
   "r-scriptRetro-pp02-20": {
    "w": 1080,
    "h": 1080,
-   "bytes": 236915,
-   "sha1": "6d8d6ce33f976a0b78812719c39a4bfe294f2900",
+   "bytes": 238095,
+   "sha1": "fb35a411880e521e6606bf05d7873821ba8552f4",
    "stamp": "2178bddee1e6c215453dbbe4ac18ad2f7dd6bf66",
    "from": "scriptRetro-pp02-20",
    "title": "Script Retro 4",
-   "rendered": "2026-12-09T08:50:53Z",
+   "rendered": "2026-12-12T09:57:39Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-09T08:50:53Z"
+   "updated": "2026-12-12T09:57:39Z"
   },
   "r-scriptRetro-su02-25": {
    "w": 1080,
@@ -3044,14 +3044,14 @@
   "r-slabPoster-nn04-20": {
    "w": 1080,
    "h": 1080,
-   "bytes": 215809,
-   "sha1": "cc3e2c5bcae090b9f81e68f1a9b906ccf9d438f4",
+   "bytes": 210206,
+   "sha1": "72ff7c3b0b527233b3f24f688c0b84798c3ed267",
    "stamp": "20d72b9f27927ebc58ebd94a7507956b08b06526",
    "from": "slabPoster-nn04-20",
    "title": "Slab Poster 4",
-   "rendered": "2026-12-11T07:26:29Z",
+   "rendered": "2026-12-12T09:57:01Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-11T07:26:29Z"
+   "updated": "2026-12-12T09:57:01Z"
   },
   "r-slabPoster-nn05-15": {
    "w": 1080,
@@ -3164,14 +3164,14 @@
   "r-stepsFlow-cd06-30": {
    "w": 1080,
    "h": 1080,
-   "bytes": 220284,
-   "sha1": "b07a16f412b936512b60210b0e86d6266f226e0c",
+   "bytes": 214092,
+   "sha1": "50297b5da479f6477133513fc6e4f5cc6ead5b5f",
    "stamp": "2308e4136e50e353c0832a01d830da19febd76e1",
    "from": "stepsFlow-cd06-30",
    "title": "Steps Flow 1",
-   "rendered": "2026-12-09T08:51:44Z",
+   "rendered": "2026-12-12T09:58:13Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-09T08:51:44Z"
+   "updated": "2026-12-12T09:58:13Z"
   },
   "r-stepsFlow-cd07-35": {
    "w": 1080,
@@ -3320,14 +3320,14 @@
   "r-stepsFlow-du10-35": {
    "w": 1080,
    "h": 1080,
-   "bytes": 277311,
-   "sha1": "22c4813eb1421cc31f4884be8380aaefa821beb8",
+   "bytes": 279154,
+   "sha1": "3128539d0a1fc47638f8d968941a4f3853bd590c",
    "stamp": "df2e18da03fbc5d6f24c5fd0c9dde951c221aa89",
    "from": "stepsFlow-du10-35",
    "title": "Steps Flow 4",
-   "rendered": "2026-12-09T08:50:57Z",
+   "rendered": "2026-12-12T09:57:41Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-09T08:50:57Z"
+   "updated": "2026-12-12T09:57:41Z"
   },
   "r-stepsFlow-gl04-30": {
    "w": 1080,
@@ -3428,14 +3428,14 @@
   "r-stepsFlow-jw07-15": {
    "w": 1080,
    "h": 1080,
-   "bytes": 236859,
-   "sha1": "5e11b4369f9d6e16448cf6213364449d6700493c",
+   "bytes": 230906,
+   "sha1": "db8365212c04f52b23a261c85828d861e9336cb8",
    "stamp": "37684a551d89d1ed397421df8b8bb016d7185633",
    "from": "stepsFlow-jw07-15",
    "title": "Steps Flow 2",
-   "rendered": "2026-12-09T08:51:44Z",
+   "rendered": "2026-12-12T09:58:14Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-09T08:51:44Z"
+   "updated": "2026-12-12T09:58:14Z"
   },
   "r-stepsFlow-jw07-16": {
    "w": 1080,
@@ -3680,26 +3680,26 @@
   "r-ticketStub-ik07-35": {
    "w": 1080,
    "h": 1080,
-   "bytes": 200291,
-   "sha1": "e2eb31fef4c3e75a32504162478c296e1d1b8246",
+   "bytes": 192642,
+   "sha1": "1f5d395fdf00b3e69685bd7dd33138f8198daeba",
    "stamp": "2240d88eb1162d3454218b8e37b7e402bff97e62",
    "from": "ticketStub-ik07-35",
    "title": "Ticket Stub 2",
-   "rendered": "2026-12-09T08:50:19Z",
+   "rendered": "2026-12-12T09:57:20Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-09T08:50:19Z"
+   "updated": "2026-12-12T09:57:20Z"
   },
   "r-ticketStub-jw07-20": {
    "w": 1080,
    "h": 1080,
-   "bytes": 253572,
-   "sha1": "08d649afbc1bc3bccd20cccd1cf043fa3203054c",
+   "bytes": 251701,
+   "sha1": "40c1b624d1c904686ae4b2aadaaceaa69ecbd4fe",
    "stamp": "b7a1b9eede1492980409a93aed68d63c5c27b762",
    "from": "ticketStub-jw07-20",
    "title": "Ticket Stub",
-   "rendered": "2026-12-09T08:49:19Z",
+   "rendered": "2026-12-12T09:56:43Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-09T08:49:19Z"
+   "updated": "2026-12-12T09:56:43Z"
   },
   "r-ticketStub-nn06-35": {
    "w": 1080,
@@ -4100,14 +4100,14 @@
   "r-voltStack-ck03-20": {
    "w": 1080,
    "h": 1080,
-   "bytes": 233259,
-   "sha1": "43b38fc04fa08b4d79c63f0bfcaae551edb2b8f7",
+   "bytes": 239073,
+   "sha1": "d2b17f7bb8fd124b94dc9a9fa7daad3ceef82b87",
    "stamp": "e5c63a0b867c3ac6535459071397bab37c3aab15",
    "from": "voltStack-ck03-20",
    "title": "Volt Stack 2",
-   "rendered": "2026-12-09T08:49:56Z",
+   "rendered": "2026-12-12T09:57:07Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-09T08:49:56Z"
+   "updated": "2026-12-12T09:57:07Z"
   },
   "r-voltStack-du01-20": {
    "w": 1080,
@@ -4232,14 +4232,14 @@
   "r-voltStack-gl07-35": {
    "w": 1080,
    "h": 1080,
-   "bytes": 221620,
-   "sha1": "fc2243d478d33e34d178bcdd7fdfa5fba507859b",
+   "bytes": 217582,
+   "sha1": "23fcc483ebe10d153ced4dbe3052f612d7c143de",
    "stamp": "1f255ad855a0bd3b17376c3e86e53db49cae2d0f",
    "from": "voltStack-gl07-35",
    "title": "Volt Stack 3",
-   "rendered": "2026-12-09T08:50:22Z",
+   "rendered": "2026-12-12T09:57:22Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-09T08:50:22Z"
+   "updated": "2026-12-12T09:57:22Z"
   },
   "r-voltStack-ik05-20": {
    "w": 1080,

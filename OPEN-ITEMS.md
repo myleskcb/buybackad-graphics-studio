@@ -5814,6 +5814,8 @@ credit line: "sure yes". DESIGN-LAW 190 now carries the one exception; every oth
   up to 2.2:1), and the full ad cover-fit it into a square or tall ad, then pushed in 9%. Shown whole, as wide as the
   ad over a blur of itself, it was not what the owner wanted ("leave them as squares even if it's cropping slightly"):
   a car's own photograph now fills the frame cover-fit and settles at exactly that at the still's moment, no push-in.
+- 2026-12-12, "add the next": the same for every pooled photograph of the product itself (24 more: 11 gold, 5 coins,
+  3 Macs, 2 strips, an iPhone, a camera, silver). The 148 scenes (rooms, streets, towns) keep the push-in.
   Every other photograph keeps cover-fit. `full_colour_check` all clear.
 
 ## CZ. 2026-12-09 — the music audit: what the video ads' music sounds like as music (DESIGN-LAW 129, 174, 179)
