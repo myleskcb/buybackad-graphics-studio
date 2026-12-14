@@ -4832,6 +4832,13 @@ Open:
    credit wherever the picture is shown, the Charizard's problem without the card art. Ways out: a
    credit line the studio adds to an ad that draws one (small, in the footer), or replacing them with
    the shop's own photographs, painted pictures or public-domain ones line by line. The owner's call.
+   **Decided 2026-12-14** (the owner: "credit if we have to. otherwise the bare minimum is best"): a full ad that
+   draws a credited cut-out carries the shortest credit its licence allows, the author and the licence, joined with
+   its background photograph's in one line up the right edge (`fullad.js creditLine`); the shop's own, public domain
+   and CC0 pictures carry nothing. `scripts/build_cutout_credits.mjs` writes `motion/cutout-credits.js` (397) from
+   ATTRIBUTION.json, its `--check` failing a credited cut-out with no printable author (13 set by hand from their
+   Commons pages). 103 of iPhones LA's 366 renders and 258 stills gained the line, nothing else in them moved.
+   Not covered: the photo studio's own ads (app.js), which draw cut-outs their own way.
 3. `photo-subjects.js` keeps the Charizard photographs' focus and subject grid under the new names; the
    painted scenes put their slab where the photograph's was, so it holds, but `scripts/photo_subjects.py`
    should measure them when Pillow is on this Mac. The same for `scripts/bggen_entities.py`, which would
