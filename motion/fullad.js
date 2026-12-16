@@ -22,7 +22,7 @@ import { FULL_STYLES, pickFullStyles } from "./full-styles.js";
 import { placeAccents, timeAccents } from "./accents.js";
 import { HOUSE_COLOURS, LINES, PAIR_LOOKS } from "./house-colours.js";
 import { FULL_VOICES } from "./full-voices.js";
-import { CUTOUT_CREDITS } from "./cutout-credits.js";
+import { creditLine as joinCredits, photoCredit } from "./credit-line.js";
 import { bannedIn } from "./banned-words.js";
 import { PHONE_WEIGHT, PHONE_REST, PHONE_VIEWS, PHONE_COUNTS, PHONE_LINEUP, pickWeighted } from "./product-demand.js";
 import { GROUND_SHARES, GROUND_SCENES, GROUND_GRADIENTS, GROUND_PATTERNS, GROUND_POOLS, GROUND_LINE_CAT, GROUND_PHOTOS, GROUND_PLACES, GROUND_LINE_PATTERNS, GROUND_PAINTED } from "./full-grounds.js";
@@ -706,34 +706,16 @@ export function treatedPhoto(img, treat, p) {
   per.set(key, c); return c;
 }
 /* A credited photograph's line (2026-12-08: the owner's yes to CC BY and CC BY-SA photographs, which ask for
-   their artist and licence): small, up the ad's right edge, inside the 1.6% margin the layout keeps clear of
-   words and products, light with a soft dark edge so it reads on any picture without drawing the eye. */
-/** The one credit line an ad carries: its background photograph's and its product pictures' (motion/cutout-credits.js,
- *  CC BY and CC BY-SA cut-outs), each once, the author and the licence and nothing more; "" when none asks for one
- *  (the shop's own photographs, public domain, CC0). Every picture is cut, graded or framed, so "(modified)". */
+   their artist and licence), drawn by motion/credit-line.js, which the photo studio's ads share. */
+/** The one credit line an ad carries: its background photograph's and its product pictures' (subject
+ *  cut-outs, "sub-<file>[@k]"), each once; "" when none asks for one. */
 export function creditLine(groundCredit, phones = []) {
-  const parts = [];
-  if (groundCredit) parts.push(String(groundCredit).replace(/^Photos?:\s*/i, "").replace(/\s*\(modified\)\s*$/i, ""));
-  for (const p of phones) {
-    const id = p && p.meta && p.meta.id, file = typeof id === "string" && id.startsWith("sub-") ? id.slice(4).replace(/@.*$/, "") : "";
-    const c = file && CUTOUT_CREDITS[file];
-    if (c && !parts.includes(c)) parts.push(c);
-  }
-  return parts.length ? (parts.length > 1 ? "Photos: " : "Photo: ") + parts.join(" · ") + " (modified)" : "";
+  return joinCredits(groundCredit, phones.map(p => {
+    const id = p && p.meta && p.meta.id;
+    return typeof id === "string" && id.startsWith("sub-") ? id.slice(4).replace(/@.*$/, "") : "";
+  }));
 }
-
-export function photoCredit(ctx, W, H, text) {
-  const S = Math.min(W, H), px = Math.max(9, Math.round(S * .0115));
-  ctx.save();
-  ctx.translate(W - S * .005, H - S * .02);
-  ctx.rotate(-Math.PI / 2);
-  ctx.font = `500 ${px}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
-  ctx.textAlign = "left"; ctx.textBaseline = "bottom";
-  ctx.shadowColor = "rgba(0,0,0,.6)"; ctx.shadowBlur = Math.max(2, px * .35);
-  ctx.fillStyle = "rgba(255,255,255,.85)";
-  ctx.fillText(String(text), 0, 0, H * .92);   // up the right edge; several credits may take most of its height
-  ctx.restore();
-}
+export { photoCredit };
 
 /** A fine screen laid over a graded photograph in the words' ink, thinned behind the product. */
 function photoPattern(ox, W, H, p, kind, seed) {

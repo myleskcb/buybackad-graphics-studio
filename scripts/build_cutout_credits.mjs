@@ -31,7 +31,8 @@ const AUTHOR = {
   'photo-gold-nugget': 'CSIRO',                                          // read as "division, CSIRO"
 };
 // the rest: the first line with words, without "from <place>", a gallery's note, a talk-page link or a leading dash
-const tidy = a => String(a || '').split('\n').map(s => s.trim()).find(Boolean)
+/* NFKC: full-width brackets and letters ("KKPCW（Kyu3）") as ordinary ones, which set evenly in the line */
+const tidy = a => String(a || '').normalize('NFKC').replace(/(\S)\(/g, '$1 (').split('\n').map(s => s.trim()).find(Boolean)
   ?.replace(/^[—–-]\s*/, '').replace(/\s*\(talk\)$/i, '').replace(/\s+Photo gallery$/i, '').replace(/\s+from\s+[A-Z][^,()]*(,\s*[^,()]+)*$/u, '').replace(/[.\s]+$/, '').trim() || '';
 const fit = a => !!a && a.length <= 40 && !/[<>]|https?:|^file:/i.test(a);
 

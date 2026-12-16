@@ -3189,7 +3189,7 @@ function renderThumb(tpl, px, q){                         // q: JPEG quality (0.
   /* no renderAll first: toDataURL paints the scene itself, at thumbnail size.
      The full-size paint before it was thrown away, and was half the cost of
      every thumbnail (78ms to 39ms, the same pixels; rule 93) */
-  const url = sc.toDataURL({ format:'jpeg', quality:q || 0.82, multiplier:(px||300)/TPL_W });
+  const url = sceneDataUrl(sc, (px||300)/TPL_W, 'jpeg', q || 0.82);   // the library's pictures carry their credit
   sc.dispose();
   return url;
 }
@@ -4786,9 +4786,47 @@ async function addImageFromFile(f){
   });
 }
 
+// ═══════════════ PICTURE CREDITS ═══════════════
+/* (2026-12-16; the owner: "credit if we have to. otherwise the bare minimum is best".) A CC BY or
+   CC BY-SA cut-out on an ad asks for its author and licence: one small line up the right edge, the
+   full ad's own (motion/credit-line.js). It is drawn over the finished pixels of every still
+   (sceneDataUrl) and every video frame (motionDraw), never added to the scene, so no check measures
+   it, no layout moves for it and no motion animates it. The shop's own pictures, public domain and
+   CC0 carry nothing. */
+let CREDIT = null, _creditLoad = null;
+function creditReady(){
+  return _creditLoad || (_creditLoad = import('./motion/credit-line.js').then(M => (CREDIT = M))
+    .catch(e => { _creditLoad = null; console.warn('GraphicsStudio credits:', e); return null; }));
+}
+creditReady();
+/* the cut-outs a scene shows, by their files (assets/cutouts/<file>.webp), groups included */
+function sceneCredit(sc){
+  if (!CREDIT || !sc) return '';
+  const files = [];
+  const walk = list => (list || []).forEach(o => {
+    if (!o || o.visible === false || o.opacity === 0) return;
+    if (o._objects) walk(o._objects);
+    const el = typeof o.getElement === 'function' ? o.getElement() : null;
+    const m = el && /\/assets\/cutouts\/([^/?#]+)\.(?:webp|png)(?:[?#]|$)/.exec(el.src || '');
+    if (m) files.push(decodeURIComponent(m[1]));
+  });
+  walk(sc.getObjects());
+  return CREDIT.creditLine(null, files);
+}
+function stampCredit(x, w, h, text){ if (text && CREDIT) CREDIT.photoCredit(x, w, h, text); }
+/* a scene out as a picture, as fabric's toDataURL makes it, with its credit when it needs one */
+function sceneDataUrl(sc, multiplier, fmt, q){
+  fmt = fmt || 'png'; q = q || 1;
+  const credit = sceneCredit(sc);
+  if (!credit) return sc.toDataURL({ format:fmt, quality:q, multiplier });
+  const c = sc.toCanvasElement(multiplier);
+  stampCredit(c.getContext('2d'), c.width, c.height, credit);
+  return c.toDataURL('image/' + fmt, q);
+}
+
 // ═══════════════ SAVED TEMPLATES ═══════════════
 function snapshotPng(px, fmt, q){
-  return canvas.toDataURL({ format:fmt||'png', quality:q||1, multiplier: px/(CW*zoomScale) });
+  return sceneDataUrl(canvas, px/(CW*zoomScale), fmt, q);
 }
 function saveCurrentAsTemplate(name){
   const saved = getSaved();
@@ -7587,6 +7625,7 @@ function logoAdsUpsell(){
 }
 async function gateExport(pxWanted, kind, opts){
   opts = opts || {};
+  await creditReady();   // every download carries the credit its pictures ask for (PICTURE CREDITS)
   if (!account) await loadAccount();
   if (!account){
     openAuth('Sign in to download, free accounts get 3 exports a week.');
@@ -10694,7 +10733,7 @@ function renderEzCanvas(px, fmt, q, mode, format, keep){
   keepLetterGaps(sc.getObjects());       // last, on the card as it is drawn: each line keeps its width, so nothing moves (rule 132)
   sc.renderAll();
   if (keep) return sc;          // the video export animates this exact scene, and disposes it
-  const url = sc.toDataURL({ format: fmt || 'jpeg', quality: q || 0.85, multiplier: (px || 560) / Math.min(DW, DH) });
+  const url = sceneDataUrl(sc, (px || 560) / Math.min(DW, DH), fmt || 'jpeg', q || 0.85);
   sc.dispose();
   return url;
 }
@@ -13954,7 +13993,7 @@ function motionBake(sc, docW, docH, outW, outH){
     return { bmp:c, x:r.x, y:r.y };
   };
   const only = set => objs.forEach((o, i) => { o.visible = saved.vis[i] !== false && set.has(o); });
-  const bake = { W:outW, H:outH, z, base: saved.col || '#101014', bg:null, bgHi:null, layers:[], rig };
+  const bake = { W:outW, H:outH, z, base: saved.col || '#101014', bg:null, bgHi:null, layers:[], rig, credit: sceneCredit(sc) };
   try {
     if (rig.bg){
       objs.forEach(o => { o.visible = false; });
@@ -14035,6 +14074,7 @@ function motionDraw(x, b, t){
     x.drawImage(L.bmp, L.x, L.y);
     x.restore();
   }
+  if (b.credit) stampCredit(x, W, H, b.credit);     // over every frame, still as the drift moves (PICTURE CREDITS)
 }
 
 /* ── SOUND ──────────────────────────────────────────────────────────────────

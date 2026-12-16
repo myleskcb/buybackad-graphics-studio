@@ -1,0 +1,36 @@
+/* PICTURE CREDITS: the one small line an ad carries when one of its pictures' licences asks for it
+   (CC BY and CC BY-SA: the author and the licence). The owner, 2026-12-14: "credit if we have to.
+   otherwise the bare minimum is best". The shop's own photographs, public domain and CC0 carry nothing.
+   Shared by the full ad (motion/fullad.js) and the photo studio's ads (app.js, its stills and videos),
+   so every ad credits the same way. */
+import { CUTOUT_CREDITS } from "./cutout-credits.js";
+
+/** The credit a product cut-out (its file name, no folder or extension) asks for, or "". */
+export const cutoutCredit = file => (file && CUTOUT_CREDITS[file]) || "";
+
+/** The one line: a background photograph's credit and each credited cut-out's, each once.
+ *  Every picture is cut, graded or framed, so "(modified)". "" when none asks for one. */
+export function creditLine(groundCredit, files = []) {
+  const parts = [];
+  if (groundCredit) parts.push(String(groundCredit).replace(/^Photos?:\s*/i, "").replace(/\s*\(modified\)\s*$/i, ""));
+  for (const f of files) {
+    const c = cutoutCredit(f);
+    if (c && !parts.includes(c)) parts.push(c);
+  }
+  return parts.length ? (parts.length > 1 ? "Photos: " : "Photo: ") + parts.join(" · ") + " (modified)" : "";
+}
+
+/* Small, up the ad's right edge, inside the margin the layouts keep clear of words and products,
+   light with a soft dark edge so it reads on any picture without drawing the eye. */
+export function photoCredit(ctx, W, H, text) {
+  const S = Math.min(W, H), px = Math.max(9, Math.round(S * .0115));
+  ctx.save();
+  ctx.translate(W - S * .005, H - S * .02);
+  ctx.rotate(-Math.PI / 2);
+  ctx.font = `500 ${px}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
+  ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+  ctx.shadowColor = "rgba(0,0,0,.6)"; ctx.shadowBlur = Math.max(2, px * .35);
+  ctx.fillStyle = "rgba(255,255,255,.85)";
+  ctx.fillText(String(text), 0, 0, H * .92);   // up the right edge; several credits may take most of its height
+  ctx.restore();
+}

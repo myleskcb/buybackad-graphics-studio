@@ -4838,7 +4838,15 @@ Open:
    and CC0 pictures carry nothing. `scripts/build_cutout_credits.mjs` writes `motion/cutout-credits.js` (397) from
    ATTRIBUTION.json, its `--check` failing a credited cut-out with no printable author (13 set by hand from their
    Commons pages). 103 of iPhones LA's 366 renders and 258 stills gained the line, nothing else in them moved.
-   Not covered: the photo studio's own ads (app.js), which draw cut-outs their own way.
+   **2026-12-16, the photo studio's ads too:** the line and its lookup moved to `motion/credit-line.js`, which the full
+   ad and app.js share. app.js reads the cut-outs a finished scene shows (`sceneCredit`, by file) and draws the line
+   over the finished pixels, never into the scene: every still (`sceneDataUrl`: the editor's downloads and prints,
+   Easy Mode's, the library renders through `renderThumb`) and every video frame (`motionBake`/`motionDraw`), so no
+   check measures it and no motion moves it; a download waits for the credits to load (`gateExport`). Credited
+   cut-outs reach these ads through the offer cards (8), the asset library (1), the showcase (1 card, the MacBook)
+   and whatever a user places. Tested in the browser: a still differs from the uncredited one only in a 13 px strip
+   at the right edge; a video frame and an editor download carry the same line. NFKC in the build's author tidy
+   (KKPCW (Kyu3), not full-width brackets). The full ad's 366 renders and 665 stills came out identical.
 3. `photo-subjects.js` keeps the Charizard photographs' focus and subject grid under the new names; the
    painted scenes put their slab where the photograph's was, so it holds, but `scripts/photo_subjects.py`
    should measure them when Pillow is on this Mac. The same for `scripts/bggen_entities.py`, which would
