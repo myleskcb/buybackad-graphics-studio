@@ -92,12 +92,13 @@ if (errors.length) console.log('page errors: ' + errors.slice(0, 3).join(' | '))
 /* the rules, held to every photograph drawn */
 const catOf = line => line === 'iphone' ? 'phones' : out.lineCat[line] || '';
 /* a photograph's licence, from its folder's ATTRIBUTION.json (scripts/_ground_licence.mjs) */
-const { licenceOf, freeLicence } = await import(new URL('./_ground_licence.mjs', import.meta.url).href);
+const { licenceOf, freeLicence, creditedCar } = await import(new URL('./_ground_licence.mjs', import.meta.url).href);
 function breaks(r) {
   if (!r.src || r.clip) return [];
   const t = { ...(tags[r.src] || {}), ...(table.photos[r.src] || {}) }, why = [], cat = catOf(r.line);
   if (out.painted.includes(cat)) why.push('card line on a photograph');
-  if (!freeLicence(r.src)) why.push(licenceOf(r.src) ? `credited (${licenceOf(r.src)})` : 'licence unknown');
+  // a credited car photograph only behind a car line (the owner, 2026-12-11; groundFits keeps it to its own make and model)
+  if (!freeLicence(r.src) && !(cat === 'cars' && creditedCar(r.src, tags[r.src]) && t.credit)) why.push(licenceOf(r.src) ? `credited (${licenceOf(r.src)})` : 'licence unknown');
   if (t.never) why.push('retired: ' + String(t.never).slice(0, 60));
   if (t.where && t.where !== r.metro) why.push(METROS.has(t.where) ? `${t.where} behind ${r.metro || 'no area'}` : `${t.where} (no metro)`);
   if (t.shows === 'scene' && t.suits && !t.suits.includes(cat)) why.push(`scene for ${t.suits.join('/')}`);

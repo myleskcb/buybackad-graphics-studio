@@ -4832,6 +4832,13 @@ Open:
    credit wherever the picture is shown, the Charizard's problem without the card art. Ways out: a
    credit line the studio adds to an ad that draws one (small, in the footer), or replacing them with
    the shop's own photographs, painted pictures or public-domain ones line by line. The owner's call.
+   **Decided 2026-12-14** (the owner: "credit if we have to. otherwise the bare minimum is best"): a full ad that
+   draws a credited cut-out carries the shortest credit its licence allows, the author and the licence, joined with
+   its background photograph's in one line up the right edge (`fullad.js creditLine`); the shop's own, public domain
+   and CC0 pictures carry nothing. `scripts/build_cutout_credits.mjs` writes `motion/cutout-credits.js` (397) from
+   ATTRIBUTION.json, its `--check` failing a credited cut-out with no printable author (13 set by hand from their
+   Commons pages). 103 of iPhones LA's 366 renders and 258 stills gained the line, nothing else in them moved.
+   Not covered: the photo studio's own ads (app.js), which draw cut-outs their own way.
 3. `photo-subjects.js` keeps the Charizard photographs' focus and subject grid under the new names; the
    painted scenes put their slab where the photograph's was, so it holds, but `scripts/photo_subjects.py`
    should measure them when Pillow is on this Mac. The same for `scripts/bggen_entities.py`, which would
@@ -5794,6 +5801,42 @@ an ad, card ads painted, a place only behind its own place's ads). Merged 2026-1
 - The 32 public domain and CC0 car photographs of §CW.1 stay in the cars pool, each behind its own car only.
 - iPhones LA's 366 library ads: main's renders (drawn on the audited grounds, §CT) are kept; the merged engine
   draws them again where it differs, and a picture that comes out the same keeps main's file and dates (§CW.3).
+
+### CW.5 2026-12-11 — credited car photographs back behind their own cars, with the credit line
+
+The owner, 2026-12-11, asked whether credited (CC BY / CC BY-SA) car photographs may go on ads with the small
+credit line: "sure yes". DESIGN-LAW 190 now carries the one exception; every other line keeps rule 161.
+- `_ground_licence.mjs` `creditedCar` (a CC BY or CC BY-SA photograph tagged product/car with make and model) and
+  `mayDraw` (free licence, or a credited car); `build_full_grounds.mjs` pools by `mayDraw`, and its `--check` fails a
+  credited photograph with no credit line; `ground_census.mjs` allows one only on a cars ad that draws the credit.
+- 18 photographs back in the cars pool (63 there now): the 14 credited cars of §CW.2 and the M3, Civic Type R,
+  Challenger and Aventador of §CW. Each carries its credit ("Photo: Alexander-93 / CC BY-SA 4.0 (modified)"), drawn
+  up the right edge by `photoCredit`. No card, place or other line takes a credited photograph.
+- Checked: `build_full_grounds --check`; `ground_census --gate` 12,964 grounds, 0 breaking; the car match over 337
+  cut-outs and 539,200 ads, 7,009 on a car photograph, 0 behind the wrong car, each credited photograph only behind its
+  own car (the CR-V 1 and the C1 2 are too dark to pool). iPhones LA's library renders and the landing's stills drawn
+  again on the new engine stamp.
+- CC BY-SA asks that adaptations be shared alike; an ad that crops and tints the photograph is credited as
+  "(modified)". Whether that is enough for a printed or paid ad is the owner's call (§CW.2).
+- Framed with the least crop (the owner, same day: "why is it so zoomed in?"). A car photograph is wide (3:2 typical,
+  up to 2.2:1), and the full ad cover-fit it into a square or tall ad, then pushed in 9%. Shown whole, as wide as the
+  ad over a blur of itself, it was not what the owner wanted ("leave them as squares even if it's cropping slightly"):
+  a car's own photograph now fills the frame cover-fit and settles at exactly that at the still's moment, no push-in.
+- 2026-12-12, "add the next": the same for every pooled photograph of the product itself (24 more: 11 gold, 5 coins,
+  3 Macs, 2 strips, an iPhone, a camera, silver). The 148 scenes (rooms, streets, towns) keep the push-in.
+- 2026-12-12, "this asset shadow is odd" (a gold bar beside a four-line checklist): not the cut-out's shadow but the shade
+  laid behind words on a photograph (`_evenGround`). Its margin was half the block's height, so a tall checklist's shade ran
+  some 150px past its words, under the product, and its crisp straight edge read as the product's shadow. The margin is now
+  held to a twentieth of the frame's short side, and the shade is its blur alone, soft all round. The pre-flight still adds
+  coats until every line reads (`full_colour_check` all clear); 106 of iPhones LA's 366 renders and 201 stills changed.
+- 2026-12-12, the owner's font audit of two iPhones LA heroes. "Skip the Coin Shop" (Barrio: Barrio over Barlow
+  Condensed, double outline) is sound. "Cash in your Silver" (Luxe: Gloock over Schibsted Grotesk, extruded) had two faults,
+  both the extrude's (engine.js inkSprite), fixed on the owner's word ("A", "B"): its copy, 8% of the size down and to the
+  right, filled the word space ("CASH IN" read "CASHIN"), so each space in an extruded line now opens by that depth; and it
+  was drawn in the light accent, a ghost on a light photograph, so it is now the accent only where that is darker than the
+  letter and stands off it, else a darker shade of the letter, a near-black letter's a grey of itself. 37 library renders
+  and 57 stills changed. Not changed: a rebuilt recipe's face is a lean (the silver card's: stadium, varsity, retro, luxe).
+  Every other photograph keeps cover-fit. `full_colour_check` all clear.
 
 ## CZ. 2026-12-09 — the music audit: what the video ads' music sounds like as music (DESIGN-LAW 129, 174, 179)
 

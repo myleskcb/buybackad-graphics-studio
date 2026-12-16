@@ -22,6 +22,7 @@ import { FULL_STYLES, pickFullStyles } from "./full-styles.js";
 import { placeAccents, timeAccents } from "./accents.js";
 import { HOUSE_COLOURS, LINES, PAIR_LOOKS } from "./house-colours.js";
 import { FULL_VOICES } from "./full-voices.js";
+import { CUTOUT_CREDITS } from "./cutout-credits.js";
 import { bannedIn } from "./banned-words.js";
 import { PHONE_WEIGHT, PHONE_REST, PHONE_VIEWS, PHONE_COUNTS, PHONE_LINEUP, pickWeighted } from "./product-demand.js";
 import { GROUND_SHARES, GROUND_SCENES, GROUND_GRADIENTS, GROUND_PATTERNS, GROUND_POOLS, GROUND_LINE_CAT, GROUND_PHOTOS, GROUND_PLACES, GROUND_LINE_PATTERNS, GROUND_PAINTED } from "./full-grounds.js";
@@ -707,6 +708,20 @@ export function treatedPhoto(img, treat, p) {
 /* A credited photograph's line (2026-12-08: the owner's yes to CC BY and CC BY-SA photographs, which ask for
    their artist and licence): small, up the ad's right edge, inside the 1.6% margin the layout keeps clear of
    words and products, light with a soft dark edge so it reads on any picture without drawing the eye. */
+/** The one credit line an ad carries: its background photograph's and its product pictures' (motion/cutout-credits.js,
+ *  CC BY and CC BY-SA cut-outs), each once, the author and the licence and nothing more; "" when none asks for one
+ *  (the shop's own photographs, public domain, CC0). Every picture is cut, graded or framed, so "(modified)". */
+export function creditLine(groundCredit, phones = []) {
+  const parts = [];
+  if (groundCredit) parts.push(String(groundCredit).replace(/^Photos?:\s*/i, "").replace(/\s*\(modified\)\s*$/i, ""));
+  for (const p of phones) {
+    const id = p && p.meta && p.meta.id, file = typeof id === "string" && id.startsWith("sub-") ? id.slice(4).replace(/@.*$/, "") : "";
+    const c = file && CUTOUT_CREDITS[file];
+    if (c && !parts.includes(c)) parts.push(c);
+  }
+  return parts.length ? (parts.length > 1 ? "Photos: " : "Photo: ") + parts.join(" · ") + " (modified)" : "";
+}
+
 export function photoCredit(ctx, W, H, text) {
   const S = Math.min(W, H), px = Math.max(9, Math.round(S * .0115));
   ctx.save();
@@ -716,7 +731,7 @@ export function photoCredit(ctx, W, H, text) {
   ctx.textAlign = "left"; ctx.textBaseline = "bottom";
   ctx.shadowColor = "rgba(0,0,0,.6)"; ctx.shadowBlur = Math.max(2, px * .35);
   ctx.fillStyle = "rgba(255,255,255,.85)";
-  ctx.fillText(String(text), 0, 0, H * .6);
+  ctx.fillText(String(text), 0, 0, H * .92);   // up the right edge; several credits may take most of its height
   ctx.restore();
 }
 
@@ -1150,6 +1165,10 @@ export class FullAd extends Ad {
     // the foot of the product band, where the product's own shadow falls (the owner: "bg and assets line up")
     const shows = gp.shows || m.shows, floor = gp.floor != null ? +gp.floor : m.floor;
     this.groundFloor = shows === "scene" && floor > 0 && floor < 1 && this.full && this.full.group ? floor : null;
+    // a photograph of the product itself (2026-12-11, the owner on a car's: "why is it so zoomed in?", then "leave them as
+    // squares even if it's cropping slightly"; 2026-12-12 "add the next": gold, coins, Macs, strips and the rest): it
+    // fills the frame, cover-fit and no closer at the still's moment (_drawPhoto), not pushed in 9%. A scene keeps the push-in
+    this.groundWide = !clip && shows === "product";
     // the still's moment (fullStill's): the picture pushes in until then, and holds
     this.tHold = this.photoAt();
     this.groundDrift = ((st.seed | 0) % 2 ? 1 : -1) * .025;
@@ -1170,8 +1189,9 @@ export class FullAd extends Ad {
     vg.addColorStop(0, rgba(this.p.ground, 0)); vg.addColorStop(1, rgba(this.p.ground, (darkPair ? .5 : .35) * (treat === "grade" ? 1 : .6) * (m.town ? .35 : 1)));   // a town's landmark keeps its own colour to the edge
     ox.fillStyle = vg; ox.fillRect(0, 0, W, H);
     if (treat === "pattern") photoPattern(ox, W, H, this.p, gp.pattern || "dots", (st.seed | 0) >>> 0);
-    // a photograph whose licence asks for a credit (CC BY, CC BY-SA) carries it: GROUND_PHOTOS credit
-    if (m.credit) photoCredit(ox, W, H, m.credit);
+    // a photograph whose licence asks for a credit (CC BY, CC BY-SA) carries it: GROUND_PHOTOS credit, drawn with the
+    // product pictures' in one line over the finished frame (creditLine)
+    this.groundCredit = m.credit || null;
     this.groundOver = over; this.groundEven = {};   // the evening behind each block of words, kept apart: each comes in with its words
     const bg = canvas(W, H), bx = bg.getContext("2d");
     this._drawPhoto(bx, this.tHold); bx.drawImage(over, 0, 0);
@@ -1191,7 +1211,9 @@ export class FullAd extends Ad {
     const img = tile ? tile.img : live || still;
     const u = clamp(t / Math.max(.5, this.tHold), 0, 1), e = 1 - (1 - u) ** 3;   // eases to rest
     const k = Math.max(W / iw, H / ih);
-    let zoom = 1.02 + .07 * e, sh = H / (k * zoom), sy;
+    // a photograph of the product itself (groundWide) eases back to the cover-fit itself, the least it can be cropped and still fill the
+    // frame; any other photograph pushes in to 1.09x
+    let zoom = this.groundWide ? 1 + .06 * (1 - e) : 1.02 + .07 * e, sh = H / (k * zoom), sy;
     if (this.groundFloor != null) {
       // the floor line onto the product's foot: as close as cover-fit allows, pushing in (to 1.45x at
       // most) where the photograph is too short above or below its floor to reach it otherwise
@@ -1352,10 +1374,16 @@ export class FullAd extends Ad {
       // on a photograph, into a layer of the block's own as well, which fades in with its words (_drawLiveGround)
       const xs = [bx, ...(this.groundEven ? [(this.groundEven[name] ||= canvas(W, H)).getContext("2d")] : [])];
       for (let a = .55; reads(r) < need && a <= 1.001; a += .15) {
-        const pad = (r[3] - r[1]) * (name === "headline" ? .22 : .5), blur = pad * .9;
+        // its margin: a share of the block's height, held to a twentieth of the frame's short side (2026-12-12, the owner on a
+        // gold bar beside a four-line checklist: "this asset shadow is odd"; half that tall block's height laid the panel's
+        // edge out under the product, where it read as the product's shadow)
+        const pad = Math.min((r[3] - r[1]) * (name === "headline" ? .22 : .5), Math.min(W, H) * .05), blur = pad * .9;
         for (const x of xs) {
-          x.save(); x.globalAlpha = a; x.fillStyle = this.p.ground; x.shadowColor = this.p.ground; x.shadowBlur = blur;
-          x.beginPath(); x.roundRect(r[0] - pad, r[1] - pad * .5, r[2] - r[0] + pad * 2, r[3] - r[1] + pad, pad); x.fill(); x.restore();
+          // the shade alone, its edge soft all round: the shape is drawn a frame's width off to the left and only its blurred
+          // shadow lands here (a crisp-edged fill read as a dark box, its straight side as a product's shadow)
+          const off = W * 2;
+          x.save(); x.globalAlpha = a; x.fillStyle = "#000"; x.shadowColor = this.p.ground; x.shadowBlur = blur; x.shadowOffsetX = off;
+          x.beginPath(); x.roundRect(r[0] - pad - off, r[1] - pad * .5, r[2] - r[0] + pad * 2, r[3] - r[1] + pad, pad); x.fill(); x.restore();
         }
         looks = null;
         if (!F.evened.includes(name)) F.evened.push(name);
@@ -2024,6 +2052,10 @@ export class FullAd extends Ad {
       if (q > 0) { ctx.save(); ctx.globalAlpha = q; ctx.drawImage(this.site, this.pos.site[0], this.pos.site[1] + (1 - q) * U * .02); ctx.restore(); }
     }
     this._ctaMark(ctx, t);
+    // the credits the pictures' licences ask for, over everything, on every frame: a credit must be seen wherever its
+    // picture is (2026-12-14, the owner: "credit if we have to. otherwise the bare minimum is best")
+    const credit = creditLine(this.groundCredit, this.phones);
+    if (credit) photoCredit(ctx, this.W, this.H, credit);
   }
 
   /** The call to action's mark, drawn and moved its own way (_buildDecor chose it and its size): the
