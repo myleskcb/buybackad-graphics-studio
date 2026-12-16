@@ -1141,6 +1141,10 @@ export class FullAd extends Ad {
     // the foot of the product band, where the product's own shadow falls (the owner: "bg and assets line up")
     const shows = gp.shows || m.shows, floor = gp.floor != null ? +gp.floor : m.floor;
     this.groundFloor = shows === "scene" && floor > 0 && floor < 1 && this.full && this.full.group ? floor : null;
+    // a photograph of the product itself (2026-12-11, the owner on a car's: "why is it so zoomed in?", then "leave them as
+    // squares even if it's cropping slightly"; 2026-12-12 "add the next": gold, coins, Macs, strips and the rest): it
+    // fills the frame, cover-fit and no closer at the still's moment (_drawPhoto), not pushed in 9%. A scene keeps the push-in
+    this.groundWide = !clip && shows === "product";
     // the still's moment (fullStill's): the picture pushes in until then, and holds
     this.tHold = this.photoAt();
     this.groundDrift = ((st.seed | 0) % 2 ? 1 : -1) * .025;
@@ -1183,7 +1187,9 @@ export class FullAd extends Ad {
     const img = tile ? tile.img : live || still;
     const u = clamp(t / Math.max(.5, this.tHold), 0, 1), e = 1 - (1 - u) ** 3;   // eases to rest
     const k = Math.max(W / iw, H / ih);
-    let zoom = 1.02 + .07 * e, sh = H / (k * zoom), sy;
+    // a photograph of the product itself (groundWide) eases back to the cover-fit itself, the least it can be cropped and still fill the
+    // frame; any other photograph pushes in to 1.09x
+    let zoom = this.groundWide ? 1 + .06 * (1 - e) : 1.02 + .07 * e, sh = H / (k * zoom), sy;
     if (this.groundFloor != null) {
       // the floor line onto the product's foot: as close as cover-fit allows, pushing in (to 1.45x at
       // most) where the photograph is too short above or below its floor to reach it otherwise

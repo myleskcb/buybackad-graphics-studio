@@ -8005,6 +8005,20 @@ as suiting every line.
   towns and website opening the ad over the claim (with no footer it is the classic stack). Each is a fifth of the
   seeds, and both are in the maker's Layout under Product.
 
+
+**The one credited exception: a car behind its own ad (2026-12-11).** Asked whether credited (CC BY, CC BY-SA)
+car photographs may stand on ads with a small credit line, the owner: "sure yes". Commons holds almost no public
+domain or CC0 photograph of most models people sell, so for cars only:
+- A credited photograph tagged as a car's own (`spec/ground-tags.json`: shows product, subject car, make and
+  model, and `cuts` where it is one cut-out's own source or another generation) may stand behind that car's ad,
+  never another's (`fullad.js` groundFits; `scripts/_ground_licence.mjs` creditedCar, read by
+  `build_full_grounds.mjs` and `ground_census.mjs`).
+- It carries its credit, "Photo: artist / licence (modified)", small up the ad's right edge (`fullad.js`
+  photoCredit); `build_full_grounds.mjs --check` fails a pooled credited car photograph without one.
+- Every other line keeps rule 161: public domain, CC0 or the house's own, no credit on the ad.
+- CC BY-SA asks that what is made from the photograph be shared alike; the owner may prefer CC BY where there is
+  a choice (OPEN-ITEMS §CW.2).
+
 ## 190, continued (2026-12-06): every ground free to use and of the ad's own place; the census that holds it
 
 The owner: "backgrounds audit", then "proper background fix into all designs.. my auto post iphones LA linked to
@@ -8560,6 +8574,31 @@ close, five unlabelled fields in the editor, footer links too tight to tap, a pr
   `GFX_BASE=… node scripts/a11y_audit.mjs --scheme light --gate` and again with `--scheme dark`.
 - **What it cannot judge:** words over a picture, a canvas or a video (the ads; their own gates hold them), how a page
   sounds in VoiceOver or NVDA (a person's pass), and AAA's 44 px targets, which it counts (1,517 of 2,525 controls).
+## 200. Videos run 7 to 12 seconds, and one can go out with no music, for a trending sound added where it is posted
+
+Added 2026-12-10. The owner, of the 6-second videos: "why is the video capped at 6s ?", "why not 8 or 10s?", then
+"configurable by preference 7s to 12s". The maker offers 7, 8, 10 and 12 seconds, 10 by default; a look saved at 5 or 6
+plays at 10 (`LENGTHS`, `VIDEO_LEN` in motion/app.js). The catalog's own default stays 6 s for the pictures drawn from it
+(the landing's, the social studio's), whose photo moment counts back from the end: a picture never moves with this.
+
+The music made here was then rebuilt as songs written for each ad (commit a8c595aae, never live: a band, chords that
+move, a topline, a button on the end card). To the owner it still sounded like "video games or practice music", "all
+synth", "cheesy", and not for young people, so it was taken back out. Asked what else could be done, the owner picked letting
+the app add the music: Instagram Reels and TikTok let a poster add a trending sound, and a business account picks from
+their libraries cleared for business. That is the music young people answer to, and it changes every week.
+
+- **The maker's Download menu has "Video, no music (MP4)"** beside Video and Photo: the same video and its photo, the
+  effects and the voice kept, the music, its recording and a recording's credit left out (`no_music`, set after the
+  look is settled, so nothing the picture draws moves). The file is named `…-no-music.mp4`.
+- **Its sound makes room for a song:** levelled to -19 LUFS (the effects-only level) rather than -16, and every
+  pitched cue plays its unpitched stand-in (the braam as a low hit, the chimes as a whoosh into a low hit; no end
+  chime), as over a recording whose key is not known (rule 196, continued): the song added later is in a key nobody
+  knows.
+- **The note after the download says where to add the sound** (Reels: Add audio; TikTok: Add sound; on a business
+  account, the sounds cleared for business) and that Marketplace and OfferUp cannot add music, so the regular video
+  goes there.
+- **The menu is above the ad on a phone.** At 820 px and under the toolbar was static and the ad kept in sight (z-index
+  15) covered the open menu: no item could be tapped. The toolbar now stands at z-index 16 there.
 
 ## 201. A best-selling phone turns as its own 3D model; its photograph stands where its back faces the lens
 

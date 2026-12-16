@@ -90,9 +90,9 @@ const lineCat = Object.fromEntries(subjects.map(s => [s.key, s.cat]));
 const TAGS = existsSync(ROOT + 'spec/ground-tags.json') ? JSON.parse(readFileSync(ROOT + 'spec/ground-tags.json', 'utf8')).tags : {};
 const TAG_KEYS = ['shows', 'subject', 'make', 'model', 'vehicle', 'floor', 'never', 'cuts', 'where', 'suits', 'town'];
 const dim = m => m.L < spec.limits.minL || m.dark > spec.limits.maxDark;
-/* A photograph whose licence asks for a credit (CC BY, CC BY-SA) would carry its line, and fullad.js draws it small
-   on the ad (2026-12-08: the owner's yes to credited car photographs). Dormant since main's rule (below, DESIGN-LAW
-   161, 170, 190: only public domain and CC0 reach an ad), merged 2026-12-09: no drawable photograph carries one. Read from each library's ATTRIBUTION.json: its artist and licence, and "modified",
+/* A photograph whose licence asks for a credit (CC BY, CC BY-SA) carries its line, and fullad.js draws it small on
+   the ad. Only credited car photographs reach an ad (below, and _ground_licence.mjs creditedCar: the owner,
+   2026-12-11, "sure yes"); every other line stands on public domain and CC0 (DESIGN-LAW 161, 170, 190). Read from each library's ATTRIBUTION.json: its artist and licence, and "modified",
    since the ad crops and grades every photograph. Public domain, CC0 and the owner's own work need none. */
 const FREE_LICENCE = /^(public domain|pd\b|pd-|cc0|cc-zero|cc zero|own work)/i;
 export const creditOf = c => {
@@ -115,8 +115,9 @@ for (const d of ['bg-web', 'bg-offer', 'bg-free']) {
    ATTRIBUTION.json (scripts/_ground_licence.mjs). Only a free one, never retired (ground-tags never), reaches
    GROUND_PHOTOS, and the pools and places the site reads hold only those; --check fails a pool or place that
    still names another. */
-const { licenceOf, freeLicence } = await import(new URL('./_ground_licence.mjs', import.meta.url).href);
-const drawable = f => freeLicence(f) && !(TAGS[f] && TAGS[f].never);
+const { licenceOf, freeLicence, mayDraw } = await import(new URL('./_ground_licence.mjs', import.meta.url).href);
+// a credited photograph of a car behind that car's own ad, with its credit, since 2026-12-11 (_ground_licence.mjs creditedCar)
+const drawable = f => mayDraw(f, TAGS[f]) && !(TAGS[f] && TAGS[f].never);
 const photos = Object.fromEntries([...pooled, ...carded].filter(f => spec.photos[f] && !spec.photos[f].error && drawable(f)).map(f => {
   const m = spec.photos[f], t = TAGS[f] || {}, card = !pooled.includes(f);
   return [f, { focus: m.focus || [.5, .5], L: m.L, hue: m.hue, C: m.C, w: m.w, h: m.h, ...Object.fromEntries(TAG_KEYS.filter(k => t[k] != null && t[k] !== '').map(k => [k, t[k]])), ...(card ? { card: true } : {}), ...(card && dim(m) ? { dim: true } : {}), ...(CREDITS[f] ? { credit: CREDITS[f] } : {}) }];
@@ -159,7 +160,8 @@ if (process.argv.includes('--check')) {
     else if (!m || m.L == null) bad.push(`${f}: not measured (run --measure)`);
     else if (m.L < spec.limits.minL || m.dark > spec.limits.maxDark) bad.push(`${f}: too dark (L ${m.L}, ${Math.round(m.dark * 100)}% near black)`);
     if (!credited(f)) bad.push(`${f}: no credit in its folder's ATTRIBUTION.json`);
-    else if (!freeLicence(f)) bad.push(`${f}: pooled, but its licence is ${licenceOf(f) || 'unknown'}: a paid ad stands only on public domain, CC0 or the house's own (rules 161, 170)`);
+    else if (!mayDraw(f, TAGS[f])) bad.push(`${f}: pooled, but its licence is ${licenceOf(f) || 'unknown'}: a paid ad stands only on public domain, CC0 or the house's own (rules 161, 170), or a credited car photograph tagged as that car's own`);
+    else if (!freeLicence(f) && !CREDITS[f]) bad.push(`${f}: a credited car photograph with no credit line`);
     if (TAGS[f] && TAGS[f].never) bad.push(`${f}: pooled, but retired in spec/ground-tags.json (${String(TAGS[f].never).slice(0, 80)})`);
   }
   // every gradient and pattern the table names is one the engine paints (motion/decor.js PAIR_GRADIENTS, FULL_PATTERNS)
