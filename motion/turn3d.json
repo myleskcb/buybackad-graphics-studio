@@ -3,24 +3,39 @@
  "phones": {
   "16-pro-max-desert": {
    "n": 120,
-   "hDev": 903,
+   "hDev": 898.8,
    "w": 442,
    "h": 938,
-   "rev": "a02e072172",
+   "rev": "d07dbf5f01",
    "gains": [
-    0.9016,
-    0.8418,
-    0.747
+    1.0013,
+    1.0083,
+    1.0172
    ],
    "model": "iphone-16-pro-max-no-sim-desert-titanium.usdz",
    "render": "#c1b1a6",
-   "photo": "#ae957c",
+   "photo": "#c1b2a8",
    "swing": 0,
-   "bytes": 1959144
+   "bytes": 2018200,
+   "screen": {
+    "rect": [
+     -201.7,
+     -439,
+     201.7,
+     439
+    ],
+    "pts": 440,
+    "ink": "#ffffff",
+    "deep": "#2e2422",
+    "footY": 0.0295,
+    "topY": 0.0448
+   },
+   "pivot": 12.4,
+   "grow": 0.00273
   },
   "16-pro-max-black": {
    "n": 120,
-   "hDev": 903,
+   "hDev": 898.8,
    "w": 444,
    "h": 938,
    "rev": "a7686b7c2c",
@@ -33,45 +48,90 @@
    "render": "#2d2d2d",
    "photo": "#303032",
    "swing": 0.3,
-   "bytes": 1701384
+   "bytes": 1701384,
+   "screen": {
+    "rect": [
+     -201.8,
+     -439,
+     201.8,
+     439
+    ],
+    "pts": 440,
+    "ink": "#ffffff",
+    "deep": "#242630",
+    "footY": 0.031,
+    "topY": 0.0419
+   },
+   "pivot": 12.4,
+   "grow": 0.00273
   },
   "16-pro-max-natural": {
    "n": 120,
-   "hDev": 903,
+   "hDev": 898.8,
    "w": 444,
    "h": 938,
-   "rev": "1ca20b1b77",
+   "rev": "8e492726fa",
    "gains": [
-    1.1528,
-    1.15,
-    1.1185
+    1.0031,
+    1.0051,
+    1.0138
    ],
    "model": "iphone-16-pro-max-no-sim-natural-titanium.usdz",
    "render": "#908c87",
-   "photo": "#a6a197",
+   "photo": "#918d88",
    "swing": 0.5,
-   "bytes": 2047962
+   "bytes": 1958992,
+   "screen": {
+    "rect": [
+     -202.8,
+     -439,
+     200.8,
+     439
+    ],
+    "pts": 440,
+    "ink": "#ffffff",
+    "deep": "#282623",
+    "footY": 0.0305,
+    "topY": 0.0495
+   },
+   "pivot": 12.4,
+   "grow": 0.00273
   },
   "16-pro-max-white": {
    "n": 120,
-   "hDev": 903,
+   "hDev": 898.8,
    "w": 442,
    "h": 938,
-   "rev": "7412d916ef",
+   "rev": "65b4e552e5",
    "gains": [
-    0.8734,
-    0.8655,
-    0.8596
+    1.0051,
+    1.0076,
+    1.0065
    ],
    "model": "iphone-16-pro-max-no-sim-white-titanium.usdz",
    "render": "#edeeeb",
-   "photo": "#cfceca",
+   "photo": "#eeeeec",
    "swing": 0,
-   "bytes": 1807886
+   "bytes": 1913252,
+   "screen": {
+    "rect": [
+     -201.5,
+     -439,
+     201.3,
+     439
+    ],
+    "pts": 440,
+    "ink": "#ffffff",
+    "deep": "#21282a",
+    "footY": 0.0345,
+    "topY": 0.0593
+   },
+   "pivot": 12.4,
+   "grow": 0.00273
   },
   "17-pro-max-cosmic-orange": {
    "n": 120,
-   "hDev": 902,
+   "hDev": 897.7,
    "w": 446,
    "h": 936,
    "rev": "bd948463b7",
@@ -84,11 +144,26 @@
    "render": "#c3673e",
    "photo": "#eb7535",
    "swing": 0,
-   "bytes": 3207818
+   "bytes": 3207818,
+   "screen": {
+    "rect": [
+     -202.2,
+     -437.6,
+     202.2,
+     437.6
+    ],
+    "pts": 440,
+    "ink": "#ffffff",
+    "deep": "#302318",
+    "footY": 0.1054,
+    "topY": 0.0392
+   },
+   "pivot": 12.8,
+   "grow": 0.00295
   },
   "18-pro-max-burgundy": {
    "n": 120,
-   "hDev": 902,
+   "hDev": 897.5,
    "w": 444,
    "h": 936,
    "rev": "2bb16c60ff",
@@ -102,11 +177,26 @@
    "render": "#38272a",
    "photo": "#3f222a",
    "swing": 0,
-   "bytes": 2698190
+   "bytes": 2698190,
+   "screen": {
+    "rect": [
+     -201.2,
+     -437.7,
+     201.2,
+     437.7
+    ],
+    "pts": 440,
+    "ink": "#ffffff",
+    "deep": "#391d23",
+    "footY": 0.0409,
+    "topY": 0.0542
+   },
+   "pivot": 14.1,
+   "grow": 0.00322
   },
   "18-pro-max-glacier": {
    "n": 120,
-   "hDev": 902,
+   "hDev": 897.5,
    "w": 444,
    "h": 936,
    "rev": "624bf0fe49",
@@ -120,11 +210,26 @@
    "render": "#8a95ae",
    "photo": "#919fb1",
    "swing": 0,
-   "bytes": 3122998
+   "bytes": 3122998,
+   "screen": {
+    "rect": [
+     -201.2,
+     -437.7,
+     201.2,
+     437.7
+    ],
+    "pts": 440,
+    "ink": "#20282e",
+    "deep": "#20282e",
+    "footY": 0.5322,
+    "topY": 0.525
+   },
+   "pivot": 14.1,
+   "grow": 0.00322
   },
   "18-pro-max-silver": {
    "n": 120,
-   "hDev": 902,
+   "hDev": 897.5,
    "w": 444,
    "h": 936,
    "rev": "b566efc9a5",
@@ -138,7 +243,22 @@
    "render": "#b1b1b1",
    "photo": "#c8c8c8",
    "swing": 0,
-   "bytes": 2677952
+   "bytes": 2677952,
+   "screen": {
+    "rect": [
+     -201.2,
+     -437.7,
+     201.2,
+     437.7
+    ],
+    "pts": 440,
+    "ink": "#262625",
+    "deep": "#262625",
+    "footY": 0.6942,
+    "topY": 0.6725
+   },
+   "pivot": 14.1,
+   "grow": 0.00322
   }
  }
 }

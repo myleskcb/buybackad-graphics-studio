@@ -1068,6 +1068,121 @@ function drawFront(ctx, w, h, metal, glare, rot, flip, cxNorm, notch = false, sc
   rrect(ctx, -w / 2 + .5, -h / 2 + .5, w - 1, h - 1, R); ctx.strokeStyle = "rgba(255,255,255,.22)"; ctx.lineWidth = Math.max(1, w * .006); ctx.stroke();
 }
 
+/* THE LOCK SCREEN'S DETAILS (moved here from fullad.js lockScreen, 2026-12-16, DESIGN-LAW 204): the status
+   bar, the date over the clock in one of four layouts, the flashlight and the camera, the home bar, drawn on
+   a lock screen's wallpaper already laid in `x` (w x h). The full ad's lock screens draw them over their own
+   wallpaper; a 3D phone draws them over Apple's in its render (drawLockOver), so the two can never drift
+   apart. o: ink and deep (the colours read off the wallpaper), footY (the foot's luminance), notch, layout,
+   lang, r (the screen's random stream: the widgets' order), pts (the display's width in iOS points). */
+const LOCK_DAY = { en: "Tuesday, September 9", es: "martes, 9 de septiembre" };
+const LOCK_FACE = '"SF Pro Display", "SF Pro Text", system-ui, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif';
+export const LOCK_LAYOUTS = ["classic", "widgets", "tall", "compact"];
+export function drawLockFace(x, w, h, o = {}) {
+  const { ink, deep, footY, lang = "en", r } = o;
+  // (fullad.js's own rgba, kept so a lock screen's colours are the very strings they were)
+  const rgba = (hex, a) => { const s = String(hex || "#000000"); const [cr, cg, cb] = [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16) || 0); return `rgba(${cr},${cg},${cb},${a})`; };
+  // the status bar, in iOS's own measures (u: one point of its 393-point screen): signal, Wi-Fi and battery,
+  // 72 points of them, ending 34 points in from the right edge, level with the island's middle; under a
+  // notch a touch smaller and lower, in the ear between the notch and the glass's round corner (the
+  // owner, 2026-11-18: "readjust the status bar size and positioning slightly")
+  // (a display of another width in points keeps iOS's sizes: o.pts, 440 on a Pro Max, the 3D phones' renders)
+  const pts = o.pts || 393, u = w / pts, k = o.notch ? .94 : 1, sy = o.notch ? 24 * u : o.pts ? .0805 * 393 * u : .0805 * w, ex = (o.notch ? pts - 37 : pts - 34) * u;
+  x.fillStyle = ink; x.strokeStyle = ink;
+  const rr = (x0, y0, ww, hh, rad) => { x.beginPath(); if (x.roundRect) x.roundRect(x0, y0, ww, hh, rad); else x.rect(x0, y0, ww, hh); };
+  // battery: a 25 x 12 body (its outline faint), its charge inset two points, a cap
+  const bw = 25 * u * k, bh = 12 * u * k, bx = ex - 2.4 * u * k - bw;
+  x.globalAlpha = .4; x.lineWidth = 1.1 * u; rr(bx, sy - bh / 2, bw, bh, 3.8 * u * k); x.stroke();
+  rr(bx + bw + u * k, sy - 2 * u * k, 1.4 * u * k, 4 * u * k, .7 * u); x.fill();
+  x.globalAlpha = 1; rr(bx + 2 * u * k, sy - bh / 2 + 2 * u * k, (bw - 4 * u * k) * .8, bh - 4 * u * k, 2.2 * u * k); x.fill();
+  // Wi-Fi: 16 x 12, three arcs over a dot, six points before the battery
+  const wcx = bx - (6 + 8) * u * k, wy = sy + 5.6 * u * k;
+  x.lineCap = "round"; x.lineWidth = 2.5 * u * k;
+  for (const ra of [3.3, 7.2, 11.1]) { x.beginPath(); x.arc(wcx, wy, ra * u * k, Math.PI * 1.25, Math.PI * 1.75); x.stroke(); }
+  x.beginPath(); x.arc(wcx, wy - .4 * u * k, 1.5 * u * k, 0, Math.PI * 2); x.fill();
+  // signal: four bars, 3 points wide with 1.7 between, rising from 4 to 11, five points before the Wi-Fi
+  const gx = wcx - 8 * u * k - 5 * u * k - 17.1 * u * k;
+  for (let i = 0; i < 4; i++) { const bhh = (4 + 2.35 * i) * u * k; rr(gx + i * 4.7 * u * k, sy + 5.5 * u * k - bhh, 3 * u * k, bhh, .9 * u); x.fill(); }
+  /* THE LAYOUT, one for the ad's phones (LOCK_LAYOUTS; the owner, 2026-11-18: "What are the other iOS lock
+     screen layouts? Don't somehow have widgets what about some that are closer to the iOS 26 or 27"):
+     classic, the date over a large clock; widgets, a row of four under it (iOS 16 on); tall, iOS 26's
+     Glass clock stretched to fill the top, its widgets moved to the foot; compact, iOS 27's small clock
+     in the top row beside two widgets, the wallpaper left open. Widgets are tinted one colour, as iOS
+     tints them, on a vibrant disc of it: weather, a battery ring, an alarm, the calendar's day. */
+  const layout = LOCK_LAYOUTS.includes(o.layout) ? o.layout : "classic", es = lang === "es";
+  const footInk = footY < .68 ? "#ffffff" : deep;
+  x.textAlign = "center"; x.textBaseline = "alphabetic";
+  const dateAt = (y, size, col = ink, align = "center", ax = w / 2) => { x.save(); x.textAlign = align; x.fillStyle = col; x.globalAlpha = .9; x.font = `600 ${Math.round(w * size)}px ${LOCK_FACE}`; x.fillText(LOCK_DAY[lang] || LOCK_DAY.en, ax, y); x.restore(); };
+  const clockAt = (cx, y, size, stretch = 1, glass = false, align = "center") => {
+    x.save(); x.textAlign = align; x.font = `700 ${Math.round(w * size)}px ${LOCK_FACE}`;
+    if ("letterSpacing" in x) x.letterSpacing = `${-Math.round(w * size * .02)}px`;
+    x.translate(cx, y); x.scale(1, stretch);
+    if (glass) {   // Liquid Glass: the numerals clear at their foot, brighter at their head, a lit edge round them
+      const g = x.createLinearGradient(0, -w * size * .74, 0, 0); g.addColorStop(0, rgba(ink, .82)); g.addColorStop(1, rgba(ink, .34));
+      x.fillStyle = g; x.fillText("9:41", 0, 0);
+      x.lineWidth = Math.max(1, w * .0045) / stretch; x.strokeStyle = rgba(ink, .9); x.strokeText("9:41", 0, 0);
+    } else { x.fillStyle = ink; x.fillText("9:41", 0, 0); }
+    x.restore();
+  };
+  const widget = (kind, cx, cy, r0, col) => {
+    x.save(); x.beginPath(); x.arc(cx, cy, r0, 0, Math.PI * 2); x.fillStyle = rgba(col, .16); x.fill();
+    x.fillStyle = col; x.strokeStyle = col; x.textAlign = "center"; x.lineCap = "round";
+    if (kind === "battery") {   // a ring, eighty-two percent round, the figure inside
+      x.lineWidth = r0 * .13; x.globalAlpha = .3; x.beginPath(); x.arc(cx, cy, r0 * .72, 0, Math.PI * 2); x.stroke();
+      x.globalAlpha = 1; x.beginPath(); x.arc(cx, cy, r0 * .72, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * .82); x.stroke();
+      x.font = `700 ${Math.round(r0 * .58)}px ${LOCK_FACE}`; x.fillText("82", cx, cy + r0 * .2);
+    } else if (kind === "weather") {   // the sun over the temperature
+      const sx0 = cx, sy0 = cy - r0 * .22, sr = r0 * .2; x.beginPath(); x.arc(sx0, sy0, sr, 0, Math.PI * 2); x.fill();
+      x.lineWidth = r0 * .07; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; x.beginPath(); x.moveTo(sx0 + Math.cos(a) * sr * 1.45, sy0 + Math.sin(a) * sr * 1.45); x.lineTo(sx0 + Math.cos(a) * sr * 1.9, sy0 + Math.sin(a) * sr * 1.9); x.stroke(); }
+      x.font = `600 ${Math.round(r0 * .44)}px ${LOCK_FACE}`; x.fillText("72°", cx + r0 * .06, cy + r0 * .62);
+    } else if (kind === "alarm") {   // a clock face with its two bells, the time under it
+      const ay = cy - r0 * .2, ar = r0 * .26; x.lineWidth = r0 * .08; x.beginPath(); x.arc(cx, ay, ar, 0, Math.PI * 2); x.stroke();
+      x.beginPath(); x.moveTo(cx, ay); x.lineTo(cx, ay - ar * .55); x.moveTo(cx, ay); x.lineTo(cx + ar * .4, ay); x.stroke();
+      for (const sgn of [-1, 1]) { x.beginPath(); x.arc(cx + sgn * ar * .85, ay - ar * .85, ar * .32, 0, Math.PI * 2); x.fill(); }
+      x.font = `600 ${Math.round(r0 * .38)}px ${LOCK_FACE}`; x.fillText("7:00", cx, cy + r0 * .62);
+    } else {   // the calendar: the day's name over its number
+      x.font = `700 ${Math.round(r0 * .3)}px ${LOCK_FACE}`; x.globalAlpha = .8; x.fillText(es ? "MAR" : "TUE", cx, cy - r0 * .22); x.globalAlpha = 1;
+      x.font = `700 ${Math.round(r0 * .72)}px ${LOCK_FACE}`; x.fillText("9", cx, cy + r0 * .5);
+    }
+    x.restore();
+  };
+  const kinds = ["weather", "battery", "alarm", "calendar"].map(k => [k, r()]).sort((p0, p1) => p0[1] - p1[1]).map(p0 => p0[0]);
+  const row = (y, n, r0, col) => { const gap = r0 * .5, total = n * 2 * r0 + (n - 1) * gap; let cx = w / 2 - total / 2 + r0; for (const k of kinds.slice(0, n)) { widget(k, cx, y, r0, col); cx += 2 * r0 + gap; } };
+  if (layout === "tall") {
+    dateAt(h * .118, .054);
+    clockAt(w / 2, h * .425, .3, 2.1, true);
+    row(h * .795, 3, w * .082, footInk);
+  } else if (layout === "compact") {
+    dateAt(h * .112, .05, ink, "left", w * .085);
+    clockAt(w * .08, h * .19, .17, 1, false, "left");
+    const r0 = w * .07; widget(kinds[0], w * .66, h * .165, r0, ink); widget(kinds[1], w * .84, h * .165, r0, ink);
+  } else {
+    dateAt(h * .134, .056);
+    clockAt(w / 2, h * .262, .285);
+    if (layout === "widgets") row(h * .335, 4, w * .082, ink);
+  }
+  // the flashlight and the camera, in glass circles at the foot: smoked over a light wallpaper, frosted over a deep one
+  const cr = w * .075, cy = h * .905, glass = footY < .1 ? "rgba(255,255,255,.2)" : "rgba(0,0,0,.26)";
+  for (const bxx of [w * .17, w * .83]) { x.beginPath(); x.arc(bxx, cy, cr, 0, Math.PI * 2); x.fillStyle = glass; x.fill(); x.lineWidth = Math.max(1, w * .003); x.strokeStyle = "rgba(255,255,255,.22)"; x.stroke(); }
+  x.fillStyle = "#ffffff";
+  { // the flashlight: a head wider than its body, the switch a dark slot
+    const fx = w * .17, s = cr;
+    x.beginPath(); x.moveTo(fx - s * .27, cy - s * .5); x.lineTo(fx + s * .27, cy - s * .5); x.lineTo(fx + s * .19, cy - s * .2); x.lineTo(fx - s * .19, cy - s * .2); x.closePath(); x.fill();
+    x.beginPath(); if (x.roundRect) x.roundRect(fx - s * .16, cy - s * .24, s * .32, s * .74, s * .07); else x.rect(fx - s * .16, cy - s * .24, s * .32, s * .74); x.fill();
+    x.beginPath(); if (x.roundRect) x.roundRect(fx - s * .05, cy - s * .08, s * .1, s * .2, s * .05); else x.rect(fx - s * .05, cy - s * .08, s * .1, s * .2); x.fillStyle = "rgba(0,0,0,.45)"; x.fill();
+  }
+  x.fillStyle = "#ffffff";
+  { // the camera: a body, its viewfinder bump, its lens
+    const kx = w * .83, s = cr;
+    x.beginPath(); if (x.roundRect) x.roundRect(kx - s * .44, cy - s * .27, s * .88, s * .62, s * .12); else x.rect(kx - s * .44, cy - s * .27, s * .88, s * .62); x.fill();
+    x.beginPath(); if (x.roundRect) x.roundRect(kx - s * .17, cy - s * .38, s * .34, s * .16, s * .05); else x.rect(kx - s * .17, cy - s * .38, s * .34, s * .16); x.fill();
+    x.beginPath(); x.arc(kx, cy + s * .04, s * .19, 0, Math.PI * 2); x.fillStyle = "rgba(0,0,0,.5)"; x.fill();
+    x.beginPath(); x.arc(kx, cy + s * .04, s * .1, 0, Math.PI * 2); x.fillStyle = "#ffffff"; x.fill();
+  }
+  // the home bar
+  x.fillStyle = ink === "#ffffff" ? "rgba(255,255,255,.92)" : rgba(deep, .85);
+  x.beginPath(); if (x.roundRect) x.roundRect(w * .33, h * .972, w * .34, h * .008, h * .004); else x.rect(w * .33, h * .972, w * .34, h * .008); x.fill();
+}
+
 function shadowSprite(w, h, blur) {
   const pad = blur * 3 + 4;
   const c = canvas(w + pad * 2, h + pad * 2), x = c.getContext("2d");
@@ -1161,7 +1276,7 @@ async function loadTurn3d(id, step, m) {
     const img = new Image(); img.decoding = "async"; img.onload = () => res(img); img.onerror = rej;
     img.src = TURN3D_BASE + "turn3d/" + id + "/" + String(i).padStart(3, "0") + ".webp?v=" + m.rev;
   })));
-  TURN3D[id] = { frames, step, hDev: m.hDev, n: m.n };
+  TURN3D[id] = { frames, step, hDev: m.hDev, n: m.n, pivot: m.pivot || 0, grow: m.grow || 0, screen: m.screen || null };
 }
 /** How much of a 3D-turned phone is the render (0: the photograph on its slab, 1: the render): the
  *  photograph within TURN3D_PHOTO of the back square on, the render past TURN3D_RENDER, eased between. */
@@ -1177,12 +1292,73 @@ function screenToLens(flip) {
   const d = Math.abs(((flip * 180 / Math.PI) % 360 + 540) % 360 - 180), u = clamp((105 - d) / 30);
   return u * u * (3 - 2 * u);
 }
+/* A 3D PHONE'S LOCK SCREEN (DESIGN-LAW 204). The owner, 2026-12-16, shown the 3D phones landed face up on
+   Apple's wallpaper and nothing else: "time and other details?". The render's screen side is Apple's
+   wallpaper, frame and island; over its display (turn3d.json screen.rect, measured by
+   scripts/turn3d_screens.mjs) go the lock screen's details, drawn as the full ad's are (drawLockFace): the
+   status bar beside the island, the date over the clock in the ad's layout, the flashlight and the camera,
+   the home bar, in the ink the wallpaper takes. Laid on in the render's own perspective (TURN3D_LENS: a phone
+   stands 928 px tall side on against 898 back on, so its camera is 6.6 heights off), in strips whose edges
+   fall on whole pixels of a canvas of their own, so no seam crosses a numeral, and only while the screen
+   faces the lens. A phone showing a screen of the ad's own (p.screen) draws that instead (rule 203). */
+const TURN3D_LENS = 6.6;
+// fullad.js mixSeed, so a 3D phone's layout is the one the full ad picks for the same seed
+const lockMix = s => { s = Math.imul((s >>> 0) ^ 0x9e3779b9, 0x85ebca6b); s ^= s >>> 13; s = Math.imul(s, 0xc2b2ae35); return (s ^ (s >>> 16)) >>> 0; };
+export const lockLayoutOf = seed => LOCK_LAYOUTS[lockMix((seed >>> 0) * 17 + 3) % LOCK_LAYOUTS.length];
+function lockOver(p, t3) {
+  const S = t3.screen, L = p.lock || { seed: 1, lang: "en", layout: "classic" }, key = `${L.seed}|${L.lang}|${L.layout}`;
+  if (p._lockOver && p._lockOver.key === key && p._lockOver.t3 === t3) return p._lockOver.c;
+  const [l, t, r0, b] = S.rect, c = canvas((r0 - l) * 2, (b - t) * 2);
+  drawLockFace(c.getContext("2d"), c.width, c.height, { ink: S.ink, deep: S.deep, footY: S.footY, lang: L.lang, layout: L.layout,
+    r: rng(lockMix((L.seed >>> 0) * 53 + 7)), pts: S.pts });
+  p._lockOver = { key, t3, c };
+  return c;
+}
+function drawLockOver(ctx, p, t3, w, h, flip) {
+  const c = Math.cos(flip), s = Math.sin(flip);
+  if (c <= .02) return;
+  // the display as measured square on, at the size the front is drawn (turn3dAt: the turn in place, the back's size)
+  const over = lockOver(p, t3), sc = h / t3.hDev * (1 - t3.grow) / (1 + t3.grow), [l, t, r0, b] = t3.screen.rect.map(v => v * sc);
+  const zf = (p.design.depth || THICKNESS) * w / 2, D = TURN3D_LENS * h, focus = D - zf;
+  const proj = x => { const f = focus / (D - x * s - zf * c); return [(x * c - zf * s) * f, f]; };
+  const unproj = X => (X * (D - zf * c) + focus * zf * s) / (focus * c + X * s);
+  const [Xa, fa] = proj(l), [Xb, fb] = proj(r0);
+  const ox = Math.floor(Xa) - 1, oy = Math.floor(Math.min(t * fa, t * fb)) - 1;
+  const cw = Math.ceil(Xb) + 1 - ox, ch = Math.ceil(Math.max(b * fa, b * fb)) + 1 - oy;
+  const oc = p._lockC || (p._lockC = canvas(1, 1));
+  if (oc.width !== cw || oc.height !== ch) { oc.width = cw; oc.height = ch; }
+  const x = oc.getContext("2d"); x.clearRect(0, 0, cw, ch); x.imageSmoothingQuality = "high";
+  // strips narrow enough that the perspective across one moves the display's top and foot under a quarter
+  // pixel (its scale changes by |sin| / D a pixel across, half the display's height away): one strip square on
+  const step = Math.max(2, Math.min(cw, .5 * D / Math.max(1e-6, Math.abs(s)) / Math.max(1, b - t)));
+  const n = Math.min(96, Math.max(1, Math.ceil((Xb - Xa) / step))), x0 = Math.floor(Xa), x1 = Math.ceil(Xb), k = over.width / (r0 - l);
+  for (let i = 0; i < n; i++) {
+    const A = x0 + Math.round(i * (x1 - x0) / n), B = x0 + Math.round((i + 1) * (x1 - x0) / n);
+    if (B <= A) continue;
+    const ua = clamp((unproj(A) - l) * k, 0, over.width), ub = clamp((unproj(B) - l) * k, 0, over.width);
+    if (ub - ua < 1e-3) continue;
+    const f = proj((unproj(A) + unproj(B)) / 2)[1];
+    x.drawImage(over, ua, 0, ub - ua, over.height, A - ox, t * f - oy, B - A, (b - t) * f);
+  }
+  const al = ctx.globalAlpha; ctx.globalAlpha = al * clamp((c - .02) / .12);
+  ctx.drawImage(oc, ox, oy); ctx.globalAlpha = al;
+}
+/** Where a picture of the turn goes (rule 204): Apple's models turn about a point 2.3 to 2.6 mm off the body's
+ *  middle in depth (turn3d.json pivot: the body's middle that far off the axis side on; grow: the screen that much
+ *  nearer the lens than the back), so the phone swayed up to 14 px sideways on a 900 px one as it turned, landed
+ *  off its back picture, and its front stood 0.6% larger. Each picture is drawn back onto the body's middle at the
+ *  back's size, so it turns in place as the slab does: [shift across, scale] for the picture at `yaw` degrees. */
+function turn3dAt(t3, yaw, sc) {
+  const a = yaw * Math.PI / 180, g = t3.grow || 0, k = sc * (1 - g) / (1 + g * Math.cos(a));
+  return [-(t3.pivot || 0) * Math.sin(a) * k, k];
+}
 function drawTurn3d(ctx, t3, h, flip) {
-  const deg = ((-flip * 180 / Math.PI) % 360 + 360) % 360, f = deg / t3.step, i0 = Math.floor(f) % t3.n, k = f - Math.floor(f);
-  const sc = h / t3.hDev, A = t3.frames[i0], fw = A.naturalWidth * sc, fh = A.naturalHeight * sc;
+  const deg = ((-flip * 180 / Math.PI) % 360 + 360) % 360, f = deg / t3.step, i0 = Math.floor(f) % t3.n, u = f - Math.floor(f), sc = h / t3.hDev;
+  const one = i => { const A = t3.frames[i], [dx, k] = turn3dAt(t3, i * t3.step, sc), fw = A.naturalWidth * k, fh = A.naturalHeight * k;
+    ctx.drawImage(A, dx - fw / 2, -fh / 2, fw, fh); };
   ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(A, -fw / 2, -fh / 2, fw, fh);
-  if (k > .01) { const B = t3.frames[(i0 + 1) % t3.n]; ctx.globalAlpha *= k; ctx.drawImage(B, -fw / 2, -fh / 2, fw, fh); }
+  one(i0);
+  if (u > .01) { ctx.globalAlpha *= u; one((i0 + 1) % t3.n); }
 }
 
 export function drawPhone(ctx, p, x, y, scale, rot, flip, z, op, W, tint, noShadow = false, shadowDy = 0) {
@@ -1221,7 +1397,7 @@ export function drawPhone(ctx, p, x, y, scale, rot, flip, z, op, W, tint, noShad
   // render too while its back and sides face the lens, and is the slab, with that screen, only while the screen
   // does (rule 203: it was the slab all the way round)
   const t3 = p.meta && TURN3D[p.meta.id], mix = t3 ? turn3dMix(flip) * (p.screen ? 1 - screenToLens(flip) : 1) : 0;
-  if (mix >= 1) { drawTurn3d(ctx, t3, h, flip); ctx.restore(); return; }
+  if (mix >= 1) { drawTurn3d(ctx, t3, h, flip); if (front && !p.screen && t3.screen) drawLockOver(ctx, p, t3, w, h, flip); ctx.restore(); return; }
   // The phone is always the slab, in perspective, flat to the lens too: it is built to its
   // photograph's outline and size, so square on it is the photograph. (Drawn as the bare
   // photograph near flat, it changed at the hand-over: a dark edge blinked out at 0.86 degrees,
@@ -2961,6 +3137,7 @@ export class Ad {
       p.lens = st.pose === "wide_spin" ? WIDE_LENS : LENS;      // a wide lens makes the spin wide
       p.finish = st.phone_finish === "photo" ? "photo" : "standard";   // rule 124, chosen by hand
       p.turnSide = st.seed % 2 ? 1 : -1; p.order = i;           // every phone turns the same way
+      p.lock = { seed: (st.seed | 0) + i, lang: st.lang || "en", layout: lockLayoutOf(st.seed) };   // its lock screen, where a 3D one shows it (rule 204)
       return p;
     });
     this.drawOrder = this.phones.map((_, i) => i);
@@ -4847,11 +5024,12 @@ export class Ad {
     return kept.length ? kept : [[from, to]];
   }
 
-  /** photoWindows for the moves on the bar (rule 203): in the held moment before they start, as a spin's; else
-   *  where every phone stands as it landed (a twirl between its turns, a flip back as it landed) or, turning
-   *  side to side, holds still on a side; three moments at least to a window, as a spin's. */
+  /** photoWindows for the moves on the bar (rule 203): where every phone stands as it landed (in the held moment
+   *  before the first bar, a twirl between its turns, a flip back as it landed) or, turning side to side, holds
+   *  still on a side; three moments at least to a window, as a spin's. Every moment is looked at, the held one
+   *  before the first bar too: an entrance can still be landing when the number comes (a drop settled 0.8 s
+   *  after it, 2026-12-16), so the spin's whole stretch up to its start would catch a phone turning. */
   _barPhotoWindows(from, to, t0) {
-    if (t0 - from >= .5) return [[from, Math.min(to, t0 + .1)]];
     const step = 1 / 60, sides = this.st.phone_idle === "show_sides", out = [];
     const off = (a, b) => Math.abs(((a - b) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI);
     let a = null;

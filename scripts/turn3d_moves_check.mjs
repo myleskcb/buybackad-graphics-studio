@@ -20,9 +20,12 @@
    with the turns loaded, and their photo windows (Ad.photoWindows) must catch every phone as it landed
    (a twirl or a flip) or holding still on a side (show_sides). A full ad's picked move must reach its
    style (fullStyle's pick, PHONE_MOTION).
+   And the lock screen (rule 204): on every frame where a 3D phone's screen faces the lens (within 80 degrees
+   of square on), its lock screen's details are drawn over the render (engine.js drawLockOver), except on a
+   phone showing a screen of the ad's own, which never takes them.
 
    usage:  python3 -m http.server 8931   (in the repo), then
-           [GFX_BASE=http://127.0.0.1:8931/] [WORKERS=3] [AUDIT=0] node scripts/turn3d_moves_check.mjs
+           [GFX_BASE=http://127.0.0.1:8931/] [WORKERS=3] [AUDIT=0] [ONLY=<words>] node scripts/turn3d_moves_check.mjs
    AUDIT=0 skips the motion audit (the slowest part). Exits non-zero on a finding. */
 import { createRequire } from 'node:module';
 
@@ -45,6 +48,7 @@ for (const pose of ['edge_left', 'edge_right', 'turntable', 'wide_spin', 'profil
   cases.push({ name: `stands ${pose}`, kind: 'ad', seed: 2024, set: { entry: 'drop', pose, phone_idle: pose === 'turntable' ? 'still' : 'breathe', hook: 'none' } });
 // the faces they land on, and the hooks that bring them in their own way
 for (const end_face of ['front', 'mixed']) cases.push({ name: `lands on ${end_face}`, kind: 'ad', seed: 31337, set: { entry: 'fly_spin', end_face, front_glimpse: 'hold', phone_idle: 'twirl', hook: 'none' } });
+cases.push({ name: 'lands on front, in Spanish', kind: 'ad', seed: 808, set: { entry: 'drop', end_face: 'front', phone_idle: 'show_sides', hook: 'none', lang: 'es' } });
 for (const hook of ['flash_cut', 'crash_zoom']) cases.push({ name: `hook ${hook}`, kind: 'ad', seed: 555, set: { hook, phone_idle: 'flip' } });
 // a full ad: the house's own (breathing, flat), a move picked by hand, and phones that land on a lock screen in its colours
 cases.push({ name: 'full ad, its own look', kind: 'full', seed: 4242, pick: {} });
@@ -52,6 +56,8 @@ for (const phone_idle of BAR) cases.push({ name: `full ad, ${phone_idle} picked`
 cases.push({ name: 'full ad, lock screen, twirl', kind: 'full', seed: 1000, pick: { phone_idle: 'twirl', entry: 'flip_in' }, set: { end_face: 'front' }, screens: true });
 cases.push({ name: 'full ad, lock screen, show_sides', kind: 'full', seed: 7919, pick: { phone_idle: 'show_sides', entry: 'fly_spin' }, set: { end_face: 'mixed' }, screens: true });
 
+// ONLY=<words>: just the looks whose names hold them (ONLY="lands on,photo")
+if (process.env.ONLY) { const keep = process.env.ONLY.split(',').map(w => w.trim()).filter(Boolean); cases.splice(0, cases.length, ...cases.filter(c => keep.some(w => c.name.includes(w)))); }
 const browser = await chromium.launch();
 const results = [], errors = [];
 let next = 0;
@@ -92,18 +98,24 @@ const worker = async () => {
         if (!p3.length) return { ok: false, says: ['no phone with a 3D turn in the ad'] };
         if (cs.screens && !p3.some(p => p.screen)) says.push('no phone shows a lock screen');
         // count the pictures of a turn drawn, frame by frame (the shutter at one moment, so a frame is its moment)
-        let drawn = 0;
+        let drawn = 0, locks = 0, lockOnScreen = 0;
         const proto = CanvasRenderingContext2D.prototype, plain = proto.drawImage;
-        proto.drawImage = function (img, ...a) { if (frames.has(img)) drawn++; return plain.call(this, img, ...a); };
+        proto.drawImage = function (img, ...a) {
+          if (frames.has(img)) drawn++;
+          const q = p3.find(p => p._lockC === img); if (q) { if (q.screen) lockOnScreen++; else locks++; }
+          return plain.call(this, img, ...a); };
         const c = document.createElement('canvas'); c.width = ad.W; c.height = ad.H; const ctx = c.getContext('2d');
         const deg = f => ((f * 180 / Math.PI) % 360 + 360) % 360;                 // 0: the screen to the lens, 180: the back
         const offBack = f => Math.abs(deg(f) - 180), offScreen = f => Math.min(deg(f), 360 - deg(f));
-        let turned = 0, modelled = 0, slab = 0, firstSlab = null;
+        let turned = 0, modelled = 0, slab = 0, firstSlab = null, faced = 0, unlocked = 0, firstBare = null;
         try {
           for (let i = 0, n = Math.round(st.duration * 30); i < n; i++) {
             const t = i / 30;
-            ad.still = null; drawn = 0;
+            ad.still = null; drawn = 0; locks = 0;
             ad.frame(ctx, t, { subsFly: 1, subsMove: 1 }, 1 / 30);
+            // the 3D phones whose own screen faces the lens: each draws its lock screen
+            const facing = p3.filter(p => { if (p.screen) return false; const s = E.phoneState(p, t, ad.st, ad.restPhones); return s && s[6] >= .05 && offScreen(s[4]) < 80; }).length;
+            if (facing) { faced++; if (locks < facing) { unlocked++; if (firstBare == null) firstBare = t; } }
             const want = p3.filter(p => {
               const s = E.phoneState(p, t, ad.st, ad.restPhones); if (!s || s[6] < .05) return false;
               return offBack(s[4]) > 17 && (!p.screen || offScreen(s[4]) > 106);
@@ -114,6 +126,8 @@ const worker = async () => {
           }
         } finally { proto.drawImage = plain; }
         if (slab) says.push(`${slab} turned frame(s) drawn as the slab, the first at ${firstSlab.toFixed(2)} s`);
+        if (unlocked) says.push(`${unlocked} frame(s) with a 3D phone's screen to the lens and no lock screen on it, the first at ${firstBare.toFixed(2)} s`);
+        if (lockOnScreen) says.push(`a phone showing the ad's own screen also drew the 3D lock screen (${lockOnScreen} times)`);
         const still = ad.st.pose === 'flat' && ad.st.phone_idle === 'still' && ['pop', 'zoom', 'float_up', 'snap', 'slide_up', 'zipper', 'conveyor'].includes(ad.st.entry);
         if (!turned && !still) says.push('the phones never turn through their model');
         // the photo: where the moves on the bar leave every phone as it landed, or holding still on a side
@@ -137,10 +151,10 @@ const worker = async () => {
           audit = { jitter: rep.worstJitter, choppy: rep.worstChoppy };
           if (!rep.ok) says.push(...rep.says.map(x => 'motion audit: ' + x));
         }
-        return { ok: !says.length, says, turned, modelled, frames: Math.round(st.duration * 30), photo, audit, entry: ad.st.entry, pose: ad.st.pose, move: ad.st.phone_idle };
+        return { ok: !says.length, says, turned, modelled, faced, frames: Math.round(st.duration * 30), photo, audit, entry: ad.st.entry, pose: ad.st.pose, move: ad.st.phone_idle };
       }, { cs, SIZE, AUDIT });
       results.push({ ...cs, ...r, ms: Date.now() - t0 });
-      const share = r.turned != null ? `turned ${String(r.turned).padStart(3)} of ${r.frames} frames, ${String(r.modelled).padStart(3)} through the model` : '';
+      const share = r.turned != null ? `turned ${String(r.turned).padStart(3)} of ${r.frames} frames, ${String(r.modelled).padStart(3)} through the model, ${String(r.faced).padStart(3)} with a lock screen` : '';
       const au = r.audit ? `  jitter ${r.audit.jitter} choppy ${r.audit.choppy}` : '';
       console.log(`${r.ok ? 'ok  ' : 'FAIL'} ${cs.name.padEnd(34)} ${share}${au}  ${((Date.now() - t0) / 1000).toFixed(0)}s${r.ok ? '' : '\n       ' + r.says.join('\n       ')}`);
     } catch (e) { results.push({ ...cs, ok: false, says: ['could not be drawn: ' + String(e).slice(0, 200)] }); console.log(`FAIL ${cs.name}: could not be drawn: ${String(e).slice(0, 300)}`); }
@@ -151,7 +165,7 @@ await Promise.all(Array.from({ length: Math.min(WORKERS, cases.length) }, worker
 await browser.close();
 
 const failed = results.filter(r => !r.ok);
-const T = results.reduce((a, r) => a + (r.turned || 0), 0), Mo = results.reduce((a, r) => a + (r.modelled || 0), 0);
-console.log(`\n${results.length - failed.length} of ${results.length} looks turn their phones through the 3D model wherever they are turned (${Mo} of ${T} turned frames)`);
+const T = results.reduce((a, r) => a + (r.turned || 0), 0), Mo = results.reduce((a, r) => a + (r.modelled || 0), 0), Fa = results.reduce((a, r) => a + (r.faced || 0), 0);
+console.log(`\n${results.length - failed.length} of ${results.length} looks turn their phones through the 3D model wherever they are turned (${Mo} of ${T} turned frames); every 3D screen to the lens shows its lock screen (${Fa} frames)`);
 if (errors.length) console.log('page errors:', errors.slice(0, 3));
 process.exit(failed.length || errors.length ? 1 : 0);

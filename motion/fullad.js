@@ -13,7 +13,7 @@
 // A subclass of the engine's Ad, the way the social studio's CampaignAd is (social/media.js): it
 // reuses the engine's painter, placement and collision passes and changes only what the maker
 // keeps small or leaves out.
-import { Ad, inkSprite, splitLines, trim, canvas, lum, prog, outBack, rng, clamp, contrastOf, fontCss, applyCase, labelFont, burstFontFor,
+import { Ad, drawLockFace, LOCK_LAYOUTS, inkSprite, splitLines, trim, canvas, lum, prog, outBack, rng, clamp, contrastOf, fontCss, applyCase, labelFont, burstFontFor,
   headlineLines, numberSprite, perksSprite, pointsOf, randomize, harmonise, formatNumber, oklchOf, REEL_INS, reelKit, trimBox, copyOf } from "./engine.js";
 import { FONTS, FINE_FACES, PALETTES, DEFAULT_STYLE, TYPE_VOICES, DEFAULT_PHONES, VIBES, OPTIONS } from "./catalog.js";
 import { MOVEMENT_PLATED } from "./movement-lettering.js";
@@ -2229,11 +2229,8 @@ export function subjectDraw(key, seed, loaded) {
    into mud (a warm hue only lightens, rule 103). Its middle stays the screen's own colour, so the face
    of the phone still stands off the ground (screenBase, _evenProduct). The clock, the date and the
    glyphs are white on a deep wallpaper and a deep tone of it on a light one, as iOS tints them. */
-const LOCK_DAY = { en: "Tuesday, September 9", es: "martes, 9 de septiembre" };
-const LOCK_FACE = '"SF Pro Display", "SF Pro Text", system-ui, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif';
 export const LOCK_WALLS = ["glow", "gradient", "waves", "ripples"];
-export const LOCK_LAYOUTS = ["classic", "widgets", "tall", "compact"];
-const LOCK_LAYOUTS_SET = LOCK_LAYOUTS;
+export { LOCK_LAYOUTS };   // the layouts, the clock and the status bar are drawn by the engine (drawLockFace), as the 3D phones' screens are
 const rgba = (hex, a) => { const h = String(hex || "#000000"); const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) || 0); return `rgba(${r},${g},${b},${a})`; };
 const lin8 = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; };
 const relLum = hex => { const h = String(hex || "#000000"); return .2126 * lin8(parseInt(h.slice(1, 3), 16) || 0) + .7152 * lin8(parseInt(h.slice(3, 5), 16) || 0) + .0722 * lin8(parseInt(h.slice(5, 7), 16) || 0); };
@@ -2294,105 +2291,7 @@ export function lockScreen(p, seed = 1, lang = "en", base = null, opts = {}) {
   const topY = lumOf(w * .15, h * .02, w * .85, h * .27), footY = lumOf(0, h * .85, w, h * .95);
   // white as iOS sets it, on all but a near-white wallpaper (gold, orange, a mid blue keep a white clock)
   const deep = okHex(.27, Math.min(.12, chroma * .7), hue), ink = topY < .68 ? "#ffffff" : deep;
-  // the status bar, in iOS's own measures (u: one point of its 393-point screen): signal, Wi-Fi and battery,
-  // 72 points of them, ending 34 points in from the right edge, level with the island's middle; under a
-  // notch a touch smaller and lower, in the ear between the notch and the glass's round corner (the
-  // owner, 2026-11-18: "readjust the status bar size and positioning slightly")
-  const u = w / 393, k = opts.notch ? .94 : 1, sy = opts.notch ? 24 * u : .0805 * w, ex = (opts.notch ? 356 : 359) * u;
-  x.fillStyle = ink; x.strokeStyle = ink;
-  const rr = (x0, y0, ww, hh, rad) => { x.beginPath(); if (x.roundRect) x.roundRect(x0, y0, ww, hh, rad); else x.rect(x0, y0, ww, hh); };
-  // battery: a 25 x 12 body (its outline faint), its charge inset two points, a cap
-  const bw = 25 * u * k, bh = 12 * u * k, bx = ex - 2.4 * u * k - bw;
-  x.globalAlpha = .4; x.lineWidth = 1.1 * u; rr(bx, sy - bh / 2, bw, bh, 3.8 * u * k); x.stroke();
-  rr(bx + bw + u * k, sy - 2 * u * k, 1.4 * u * k, 4 * u * k, .7 * u); x.fill();
-  x.globalAlpha = 1; rr(bx + 2 * u * k, sy - bh / 2 + 2 * u * k, (bw - 4 * u * k) * .8, bh - 4 * u * k, 2.2 * u * k); x.fill();
-  // Wi-Fi: 16 x 12, three arcs over a dot, six points before the battery
-  const wcx = bx - (6 + 8) * u * k, wy = sy + 5.6 * u * k;
-  x.lineCap = "round"; x.lineWidth = 2.5 * u * k;
-  for (const ra of [3.3, 7.2, 11.1]) { x.beginPath(); x.arc(wcx, wy, ra * u * k, Math.PI * 1.25, Math.PI * 1.75); x.stroke(); }
-  x.beginPath(); x.arc(wcx, wy - .4 * u * k, 1.5 * u * k, 0, Math.PI * 2); x.fill();
-  // signal: four bars, 3 points wide with 1.7 between, rising from 4 to 11, five points before the Wi-Fi
-  const gx = wcx - 8 * u * k - 5 * u * k - 17.1 * u * k;
-  for (let i = 0; i < 4; i++) { const bhh = (4 + 2.35 * i) * u * k; rr(gx + i * 4.7 * u * k, sy + 5.5 * u * k - bhh, 3 * u * k, bhh, .9 * u); x.fill(); }
-  /* THE LAYOUT, one for the ad's phones (LOCK_LAYOUTS; the owner, 2026-11-18: "What are the other iOS lock
-     screen layouts? Don't somehow have widgets what about some that are closer to the iOS 26 or 27"):
-     classic, the date over a large clock; widgets, a row of four under it (iOS 16 on); tall, iOS 26's
-     Glass clock stretched to fill the top, its widgets moved to the foot; compact, iOS 27's small clock
-     in the top row beside two widgets, the wallpaper left open. Widgets are tinted one colour, as iOS
-     tints them, on a vibrant disc of it: weather, a battery ring, an alarm, the calendar's day. */
-  const layout = LOCK_LAYOUTS_SET.includes(opts.layout) ? opts.layout : "classic", es = lang === "es";
-  const footInk = footY < .68 ? "#ffffff" : deep;
-  x.textAlign = "center"; x.textBaseline = "alphabetic";
-  const dateAt = (y, size, col = ink, align = "center", ax = w / 2) => { x.save(); x.textAlign = align; x.fillStyle = col; x.globalAlpha = .9; x.font = `600 ${Math.round(w * size)}px ${LOCK_FACE}`; x.fillText(LOCK_DAY[lang] || LOCK_DAY.en, ax, y); x.restore(); };
-  const clockAt = (cx, y, size, stretch = 1, glass = false, align = "center") => {
-    x.save(); x.textAlign = align; x.font = `700 ${Math.round(w * size)}px ${LOCK_FACE}`;
-    if ("letterSpacing" in x) x.letterSpacing = `${-Math.round(w * size * .02)}px`;
-    x.translate(cx, y); x.scale(1, stretch);
-    if (glass) {   // Liquid Glass: the numerals clear at their foot, brighter at their head, a lit edge round them
-      const g = x.createLinearGradient(0, -w * size * .74, 0, 0); g.addColorStop(0, rgba(ink, .82)); g.addColorStop(1, rgba(ink, .34));
-      x.fillStyle = g; x.fillText("9:41", 0, 0);
-      x.lineWidth = Math.max(1, w * .0045) / stretch; x.strokeStyle = rgba(ink, .9); x.strokeText("9:41", 0, 0);
-    } else { x.fillStyle = ink; x.fillText("9:41", 0, 0); }
-    x.restore();
-  };
-  const widget = (kind, cx, cy, r0, col) => {
-    x.save(); x.beginPath(); x.arc(cx, cy, r0, 0, Math.PI * 2); x.fillStyle = rgba(col, .16); x.fill();
-    x.fillStyle = col; x.strokeStyle = col; x.textAlign = "center"; x.lineCap = "round";
-    if (kind === "battery") {   // a ring, eighty-two percent round, the figure inside
-      x.lineWidth = r0 * .13; x.globalAlpha = .3; x.beginPath(); x.arc(cx, cy, r0 * .72, 0, Math.PI * 2); x.stroke();
-      x.globalAlpha = 1; x.beginPath(); x.arc(cx, cy, r0 * .72, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * .82); x.stroke();
-      x.font = `700 ${Math.round(r0 * .58)}px ${LOCK_FACE}`; x.fillText("82", cx, cy + r0 * .2);
-    } else if (kind === "weather") {   // the sun over the temperature
-      const sx0 = cx, sy0 = cy - r0 * .22, sr = r0 * .2; x.beginPath(); x.arc(sx0, sy0, sr, 0, Math.PI * 2); x.fill();
-      x.lineWidth = r0 * .07; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; x.beginPath(); x.moveTo(sx0 + Math.cos(a) * sr * 1.45, sy0 + Math.sin(a) * sr * 1.45); x.lineTo(sx0 + Math.cos(a) * sr * 1.9, sy0 + Math.sin(a) * sr * 1.9); x.stroke(); }
-      x.font = `600 ${Math.round(r0 * .44)}px ${LOCK_FACE}`; x.fillText("72°", cx + r0 * .06, cy + r0 * .62);
-    } else if (kind === "alarm") {   // a clock face with its two bells, the time under it
-      const ay = cy - r0 * .2, ar = r0 * .26; x.lineWidth = r0 * .08; x.beginPath(); x.arc(cx, ay, ar, 0, Math.PI * 2); x.stroke();
-      x.beginPath(); x.moveTo(cx, ay); x.lineTo(cx, ay - ar * .55); x.moveTo(cx, ay); x.lineTo(cx + ar * .4, ay); x.stroke();
-      for (const sgn of [-1, 1]) { x.beginPath(); x.arc(cx + sgn * ar * .85, ay - ar * .85, ar * .32, 0, Math.PI * 2); x.fill(); }
-      x.font = `600 ${Math.round(r0 * .38)}px ${LOCK_FACE}`; x.fillText("7:00", cx, cy + r0 * .62);
-    } else {   // the calendar: the day's name over its number
-      x.font = `700 ${Math.round(r0 * .3)}px ${LOCK_FACE}`; x.globalAlpha = .8; x.fillText(es ? "MAR" : "TUE", cx, cy - r0 * .22); x.globalAlpha = 1;
-      x.font = `700 ${Math.round(r0 * .72)}px ${LOCK_FACE}`; x.fillText("9", cx, cy + r0 * .5);
-    }
-    x.restore();
-  };
-  const kinds = ["weather", "battery", "alarm", "calendar"].map(k => [k, r()]).sort((p0, p1) => p0[1] - p1[1]).map(p0 => p0[0]);
-  const row = (y, n, r0, col) => { const gap = r0 * .5, total = n * 2 * r0 + (n - 1) * gap; let cx = w / 2 - total / 2 + r0; for (const k of kinds.slice(0, n)) { widget(k, cx, y, r0, col); cx += 2 * r0 + gap; } };
-  if (layout === "tall") {
-    dateAt(h * .118, .054);
-    clockAt(w / 2, h * .425, .3, 2.1, true);
-    row(h * .795, 3, w * .082, footInk);
-  } else if (layout === "compact") {
-    dateAt(h * .112, .05, ink, "left", w * .085);
-    clockAt(w * .08, h * .19, .17, 1, false, "left");
-    const r0 = w * .07; widget(kinds[0], w * .66, h * .165, r0, ink); widget(kinds[1], w * .84, h * .165, r0, ink);
-  } else {
-    dateAt(h * .134, .056);
-    clockAt(w / 2, h * .262, .285);
-    if (layout === "widgets") row(h * .335, 4, w * .082, ink);
-  }
-  // the flashlight and the camera, in glass circles at the foot: smoked over a light wallpaper, frosted over a deep one
-  const cr = w * .075, cy = h * .905, glass = footY < .1 ? "rgba(255,255,255,.2)" : "rgba(0,0,0,.26)";
-  for (const bxx of [w * .17, w * .83]) { x.beginPath(); x.arc(bxx, cy, cr, 0, Math.PI * 2); x.fillStyle = glass; x.fill(); x.lineWidth = Math.max(1, w * .003); x.strokeStyle = "rgba(255,255,255,.22)"; x.stroke(); }
-  x.fillStyle = "#ffffff";
-  { // the flashlight: a head wider than its body, the switch a dark slot
-    const fx = w * .17, s = cr;
-    x.beginPath(); x.moveTo(fx - s * .27, cy - s * .5); x.lineTo(fx + s * .27, cy - s * .5); x.lineTo(fx + s * .19, cy - s * .2); x.lineTo(fx - s * .19, cy - s * .2); x.closePath(); x.fill();
-    x.beginPath(); if (x.roundRect) x.roundRect(fx - s * .16, cy - s * .24, s * .32, s * .74, s * .07); else x.rect(fx - s * .16, cy - s * .24, s * .32, s * .74); x.fill();
-    x.beginPath(); if (x.roundRect) x.roundRect(fx - s * .05, cy - s * .08, s * .1, s * .2, s * .05); else x.rect(fx - s * .05, cy - s * .08, s * .1, s * .2); x.fillStyle = "rgba(0,0,0,.45)"; x.fill();
-  }
-  x.fillStyle = "#ffffff";
-  { // the camera: a body, its viewfinder bump, its lens
-    const kx = w * .83, s = cr;
-    x.beginPath(); if (x.roundRect) x.roundRect(kx - s * .44, cy - s * .27, s * .88, s * .62, s * .12); else x.rect(kx - s * .44, cy - s * .27, s * .88, s * .62); x.fill();
-    x.beginPath(); if (x.roundRect) x.roundRect(kx - s * .17, cy - s * .38, s * .34, s * .16, s * .05); else x.rect(kx - s * .17, cy - s * .38, s * .34, s * .16); x.fill();
-    x.beginPath(); x.arc(kx, cy + s * .04, s * .19, 0, Math.PI * 2); x.fillStyle = "rgba(0,0,0,.5)"; x.fill();
-    x.beginPath(); x.arc(kx, cy + s * .04, s * .1, 0, Math.PI * 2); x.fillStyle = "#ffffff"; x.fill();
-  }
-  // the home bar
-  x.fillStyle = ink === "#ffffff" ? "rgba(255,255,255,.92)" : rgba(deep, .85);
-  x.beginPath(); if (x.roundRect) x.roundRect(w * .33, h * .972, w * .34, h * .008, h * .004); else x.rect(w * .33, h * .972, w * .34, h * .008); x.fill();
+  drawLockFace(x, w, h, { ink, deep, footY, notch: opts.notch, layout: opts.layout, lang, r });
   return c;
 }
 

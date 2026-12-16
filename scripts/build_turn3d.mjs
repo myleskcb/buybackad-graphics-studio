@@ -22,6 +22,10 @@
    channel scaled so the back's lower glass averages what the photograph's does (Apple's models are paler
    and greyer than the phones' photographs: the 16 Pro Max Desert rendered #c1b1a6 against #af957d). The
    engine still draws the photograph where the back faces the lens (it is sharper than any render).
+   Each phone's display and lock-screen ink are then read off its new front (scripts/turn3d_screens.mjs,
+   rule 204), and the colour match is made against motion/phones as it stands: build again whenever a
+   phone's back picture changes (the Mac's Apple-model backs, rule 202, came after these turns, and the
+   cloud session re-matched three of them in place, 2026-12-16: OPEN-ITEMS DH).
 
    usage:  node scripts/build_turn3d.mjs [id ...]          (all of PHONES when none is named)
      RENDER_USDZ=<binary>  the renderer, compiled from scripts/render_usdz.swift (swiftc -O ... -o <binary>);
@@ -36,6 +40,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, existsSync, rmSync
 import { tmpdir, homedir } from 'node:os';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
+import { measure } from './turn3d_screens.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const OUT = join(ROOT, 'motion/turn3d');
@@ -134,6 +139,9 @@ for (const id of want) {
   const rev = sum.digest('hex').slice(0, 10);
   manifest.phones[id] = { n, hDev: bb[3] - bb[2] + 1, w: crop[2], h: crop[3], rev, gains: gains.map(g => +g.toFixed(4)), model: spec.model.split('/').pop(), ...(spec.finish ? { finish: spec.finish } : {}),
     render: hex(r), photo: hex(p), swing: +swing.toFixed(1), bytes };
+  // its back's height where the outline stands at half cover, where its display is and the ink its lock screen
+  // takes, read off the new pictures (rule 204)
+  Object.assign(manifest.phones[id], await measure(id, manifest.phones[id]));
   writeFileSync(manifestFile, JSON.stringify(manifest, null, 1) + '\n');
   if (CHECK) {
     // the photograph beside the matched back, the bodies the same height, then eight turns, on grey
