@@ -5360,12 +5360,23 @@ Rule 192 and §CP stand after the merge of main at cb4a15aee (2026-12-09): main'
 §CN, §CQ, §CS to §CW; again after the merge of main at 78ab7a26 (2026-12-10): main's 195 to 197 and §CX, §CZ,
 §DA; after the merge of main at 3f9e8ec8d (2026-12-11): main's 196 continued, 199 and §DC; after the merge
 of main at 3b411f93c (2026-12-11): main's 196 continued (the opener's chord, real music); and after the merge of
-main at 7ed5323dc (2026-12-11): main's 201 and §DE (the 3D phones). This branch also holds 202 and §DF (the iPhones
-drawn from Apple's models, from the Mac) and 203 and §DG (the 3D phones in every move).
+main at 7ed5323dc (2026-12-11): main's 201 and §DE (the 3D phones); and after the merge of main at 617dbe055
+(2026-12-16): main's car and product photographs filling the frame. This branch also holds 202 and §DF (the iPhones
+drawn from Apple's models, from the Mac), 203 and §DG (the 3D phones in every move) and 204 and §DH (the 3D phones'
+lock screens, and the turns audited).
 
-- **The landing's stills and iPhones LA's library ads are drawn on the merged engine** (2026-12-11, last with
-  main at 7ed5323dc, the Mac's iPhones from Apple's models and credit line (§DF), and the 3D moves (§DG)):
-  - **The latest round, 280 stills and 121 library ads changed, every one for a reason in the Mac's commit
+- **The landing's stills and iPhones LA's library ads are drawn on the merged engine** (2026-12-16, last with
+  main at 617dbe055 and the 3D phones' lock screens (§DH)):
+  - **The latest round (2026-12-16), 8 stills and 6 library ads changed, every one for main's photographs filling
+    the frame** (617dbe055 and the four commits before it): stills `r-arcCrown-du05-30`, `r-neonNight-jw02-35`,
+    `r-of_car_center_lime`, `r-of_gold_row_cobalt`, `r-scriptRetro-jw05-15`, `r-stepsFlow-du10-35`,
+    `r-ticketStub-ik07-35`, `r-voltStack-gl07-35`, and the library ads of the six library cards among them. Both
+    sides had drawn these again (main for its photographs, this branch for the credit line), so the merge took
+    main's and the redraw has both: each is within 0.2% of main's pixels. The other 656 stills and 359 library
+    ads came out byte for byte, the full ad's offer cards with lock screens among them (their drawing moved into
+    the engine, §DH). `r-trustSeal-su02-20` (drawing order, below) is kept as main has it. Drawn twice over, the
+    second time after the lock screen's alpha fix: the same.
+  - **The round of 2026-12-11, 280 stills and 121 library ads changed, every one for a reason in the Mac's commit
     5ba2f860f**: 24 iPhone cards draw the backs rendered from Apple's models (§DF; 4 more drew phones that kept
     their pictures), and 256 cards of the other lines carry the credit line up their right edge, new or redrawn
     (motion/credit-line.js: a credited product picture's line joins the background's). Measured on every one of
@@ -6147,3 +6158,38 @@ Open:
    `scripts/build_turn3d.mjs` would need a second sweep and the engine a way to draw it.
 3. Sample exports of the three moves (720×1280, with music) and of a full ad picked to twirl were shown to the owner
    from the session, not kept.
+
+## DH. 2026-12-16: the 3D phones' lock screens, and the turns audited against Apple and the backs (DESIGN-LAW 204)
+
+The owner, of 3D phones landed screen up: "time and other details?"; of three from the back in a video: "audit for
+accuracy and thickness correctness".
+
+Done (on `claude/asset-access-scope-2b2fa5`, in the cloud, with main merged at 617dbe055):
+- Every 3D phone with its screen to the lens shows a lock screen (status bar, date, time, flashlight and camera,
+  home bar) over its render's wallpaper, in the full ad's layouts and the ad's language, in the render's
+  perspective. Deep ink on Silver and Glacier, white on the rest. The full ad's lock screen draws through the same
+  code (`engine.js` `drawLockFace`), unchanged.
+- Thickness checked against Apple: right (16 Pro Max 0.0506 of its height, Apple 0.0506; 17 and 18 Pro Max 0.0539,
+  Apple 0.0536).
+- Desert, White and Natural's turns re-matched to the backs rule 202 drew (they were 6.6 to 10.1 off in lightness).
+- Every turn drawn at its true size (it was half a per cent small) and turned about its own middle (it swayed 12 to
+  14 pixels: Apple's models pivot 2.3 to 2.6 mm off centre). The step at the hand-off to the photograph is now under
+  about a pixel and a half.
+- `scripts/turn3d_screens.mjs` measures each phone (screen, ink, size, pivot); `--check` says whether
+  `motion/turn3d.json` is current. `turn3d_moves_check` now also fails a frame where a 3D screen faces the lens
+  without its lock screen, or with one fainter than the phone (it was: the turn's cross-fade left its alpha set),
+  and has a Spanish look landing screen up (48 looks).
+- `motion_idle_audit.mjs` runs its sweep with no time limit on the call (three moves took 190 s here, past
+  puppeteer's 180).
+- The bar moves' photo window no longer catches a phone still landing (`Ad._barPhotoWindows`).
+
+Open:
+1. **Re-encoded once more.** The three re-matched turns were corrected from their WebP pictures and saved again
+   (47 to 55 dB from what they were, alpha untouched). Built again on the Mac from Apple's models
+   (`node scripts/build_turn3d.mjs 16-pro-max-desert 16-pro-max-natural 16-pro-max-white`), they would come straight
+   from the renders; the build now matches to the current backs and writes the measures itself.
+2. **The 17 Pro Max's back photograph is 1.5 per cent narrower than Apple's numbers** (0.4704 of its height, against
+   78.0 / 163.4 = 0.4774), so its hand-off keeps a step of about 2 pixels. Rule 202 kept that photograph; drawing it
+   again from the model would close it. The owner's call.
+3. `scripts/audit_phone_views.py` (§DF 2) has no "iPhone 16 Plus" in its SPEC (77.8 × 160.9 mm), and the 18 series
+   is unchecked there. Not changed here.

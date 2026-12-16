@@ -7298,3 +7298,27 @@ Found:
     keep every other caller's pick free of it, so no still moves.
 
 RESUME HERE: OPEN-ITEMS §DG 1 (the moves in the draw: the owner's call).
+
+## 2026-12-16 — the 3D phones' lock screens, and the turns audited (DESIGN-LAW 204; OPEN-ITEMS DH)
+
+Asked: "time and other details?" (3D phones screen up, Apple's wallpaper alone); "audit for accuracy and thickness
+correctness".
+
+Found:
+  - Measure thickness side on, against the maker's numbers: the renders were right to under a pixel. The faults were
+    elsewhere: colour, size and where the model turns about.
+  - A picture matched to another one goes wrong when that one is drawn again. Rule 201 matched the turns to the backs
+    of its day; rule 202 drew new backs. Match at build time, against what stands.
+  - Count a height at half cover, not to the last faint pixel: 903 against 898.8 is half a per cent on every frame.
+  - A 3D model's turn need not be about its middle. Find the sway (the middle's x round the turn) and the size of the
+    front against the back, and put each frame back.
+  - To lay a flat screen into a perspective render, draw it in strips no wider than a quarter pixel of the result:
+    strips a few pixels wide broke the home bar into dashes at 45 degrees.
+  - A new look in a check finds old faults: a look landing by drop showed the bar moves' photo window skipping ahead.
+  - A draw that sets the alpha puts it back. The turn's cross-fade left its fraction, and the lock screen drawn after
+    it pulsed every 3 degrees. Counting draws could not see it; recording the alpha at each draw can.
+  - Look at the picture, not only the count: the check passed 1,196 lock-screen frames before a still of one phone
+    at six angles showed the clock half see-through.
+
+RESUME HERE: OPEN-ITEMS §DH 1 (rebuild the three turns on the Mac), §DH 2 (the 17 Pro Max back: the owner's call),
+§DG 1 (the moves in the draw: the owner's call).

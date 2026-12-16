@@ -8751,3 +8751,60 @@ twirl,flip,show_sides` 414 of 414 (each seen over every other setting that moves
 each export's own motion audit clean. The landing's 665 stills and the 366 library ads drawn again on this engine
 come out byte for byte as they were (r-trustSeal-su02-20, which draws by the order it is drawn in, §CP, kept): the
 moves touch no still. (Drawn again once rule 202 and its credit line were merged, they changed for those: §CP.)
+
+## 204. A 3D phone's screen is a lock screen; its turn is the phone it hands over to, to the pixel
+
+Added 2026-12-16. The owner, of three 3D phones landed screen up showing only Apple's wallpaper: "time and other
+details?"; and of three from the back in a video ad: "audit for accuracy and thickness correctness".
+
+**The screen.** Every 3D phone whose screen faces the lens shows a lock screen over its render's own wallpaper: the
+status bar, the date and the time, the flashlight and camera buttons and the home bar, in the full ad's lock-screen
+layouts (classic, widgets, tall, compact, picked by the ad's seed as the full ad picks one) and in the ad's language
+(Spanish dates in Spanish; both languages take the English date, as the full ad does). The full ad's own drawing
+moved into the engine (`engine.js` `drawLockFace`, `LOCK_LAYOUTS`) and the full ad draws through it as before.
+
+- **Where the screen is** comes from each phone's renders (`scripts/turn3d_screens.mjs`, written by
+  `build_turn3d.mjs` into `motion/turn3d.json` `screen`): the body's outline at half cover, inset by Apple's own
+  display (2868 × 1320 at 460 ppi, in a body 163.0 × 77.6 mm, or 163.4 × 78.0). It is laid out at the Pro Max's
+  440 points across.
+- **The ink**: white, unless the top of the wallpaper is light (Y of .45 or more): then a deep ink of the
+  wallpaper's own hue (OKLCH L .27). Silver and Glacier take the deep ink. The full ad's rule is .68; Apple's Silver
+  and Glacier, at Y .67 and .52, read 1.5:1 and 1.8:1 under white.
+- **Drawn in the render's own perspective** (`drawLockOver`: the renders' camera stands 6.6 phone heights away),
+  strip by strip a quarter pixel apart, so the home bar stays one bar at every angle. It fades in as the screen
+  comes round: none within a degree of edge on, whole from 8 degrees in.
+- **As solid as the phone under it.** The turn lays the next picture over the last one as far as it has turned;
+  that left its fraction as the alpha, and the lock screen drawn next took it, so the clock pulsed every 3 degrees.
+  `drawTurn3d` puts the alpha back.
+- A phone with a screen of the ad's own (`p.screen`: the full ad's lock screen, a picked wallpaper, rule 203) is the
+  slab on its screen side as before, and takes no second lock screen.
+
+**The audit** (2026-12-16), each 3D turn against Apple's numbers and against the photograph it hands over to:
+
+1. **Thickness is right.** Side on, the renders' body is 0.0506 of its height for the 16 Pro Max (Apple: 8.25 /
+   163.0 = 0.0506) and 0.0539 for the 17 and 18 Pro Max (8.75 / 163.4 = 0.0536: 0.6 per cent, under a pixel at 900).
+   The slab is drawn at Apple's depths (`BODY`), in a lens of 6.5 phone heights against the renders' 6.6.
+2. **Three turns had the wrong colour.** Rule 201 matched each turn to the back photograph of its day; rule 202 then
+   drew the backs again from Apple's models, so at the hand-off Desert went 8.9 darker, White 10.1 darker and Natural
+   6.6 lighter (OKLab lightness × 100). Their 360 pictures are corrected, channel by channel, to the backs as they
+   stand now, measured on the lower glass (Black, the 17 and the 18s were within 1, and are kept). `build_turn3d.mjs`
+   matches against `motion/phones` as it stands whenever it is run.
+3. **Every turn was drawn half a per cent small**: its height was counted to the last faint pixel of its edge
+   (903 / 902). It is now counted at half cover (898.8, 897.7, 897.5), as the photographs are.
+4. **Apple's models do not turn about their middle.** They turn about a point 2.3 to 2.6 mm off it, so a turn
+   swayed 12 to 14 pixels across and its screen side stood 0.6 per cent larger than its back. Each picture is now
+   placed back where the phone's middle is (`turn3dAt`: `pivot`, `grow`): turned in place, the same size round.
+   At the hand-off to the photograph the step was 5.7 to 6.6 pixels across and 3.6 short; it is now 0.7 to 1.1 and
+   0.2. The 17 Pro Max keeps about 2: its back photograph is 1.5 per cent narrower than Apple's numbers (rule 202
+   kept it).
+
+**A move on the bar takes its photo where every phone has landed.** A drop settles 0.8 s after the bar it lands on;
+the photo window no longer jumps to the moment before the move without looking (`Ad._barPhotoWindows`).
+
+Checked: `turn3d_screens --check` (every phone measured and current); `turn3d_moves_check` 48 of 48 (3,247 of 3,247
+turned frames through the model; on 1,196 frames every 3D screen to the lens shows its lock screen, as solid as its
+phone; none drawn over a screen of the ad's own; jitter 0 on every look); `motion_idle_audit --moves
+twirl,flip,show_sides` 414 of 414; `motion_phone_check` all pass; `motion_smooth_check` 27 of 27;
+`number_reel_check` 102 of 102. The landing's 665 stills and the 366 library ads drawn again on this engine: only
+main's merged photographs changed any (§CP); the full ad's lock screens, now drawn by the engine, came out byte for
+byte. The stills, library, recipes, subjects, wallpapers, studio and ground checks all pass.

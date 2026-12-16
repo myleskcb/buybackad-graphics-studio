@@ -1358,7 +1358,9 @@ function drawTurn3d(ctx, t3, h, flip) {
     ctx.drawImage(A, dx - fw / 2, -fh / 2, fw, fh); };
   ctx.imageSmoothingQuality = "high";
   one(i0);
-  if (u > .01) { ctx.globalAlpha *= u; one((i0 + 1) % t3.n); }
+  // the next picture over it as far as the turn has gone, then the alpha as it was: the lock screen drawn after
+  // (rule 204) took the fraction, and pulsed every 3 degrees
+  if (u > .01) { const al = ctx.globalAlpha; ctx.globalAlpha = al * u; one((i0 + 1) % t3.n); ctx.globalAlpha = al; }
 }
 
 export function drawPhone(ctx, p, x, y, scale, rot, flip, z, op, W, tint, noShadow = false, shadowDy = 0) {

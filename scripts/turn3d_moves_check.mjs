@@ -98,11 +98,19 @@ const worker = async () => {
         if (!p3.length) return { ok: false, says: ['no phone with a 3D turn in the ad'] };
         if (cs.screens && !p3.some(p => p.screen)) says.push('no phone shows a lock screen');
         // count the pictures of a turn drawn, frame by frame (the shutter at one moment, so a frame is its moment)
-        let drawn = 0, locks = 0, lockOnScreen = 0;
+        let drawn = 0, locks = 0, lockOnScreen = 0, base = 1, prevTurn = false, tNow = 0, faint = 0, firstFaint = null, faintAt = 1;
         const proto = CanvasRenderingContext2D.prototype, plain = proto.drawImage;
         proto.drawImage = function (img, ...a) {
-          if (frames.has(img)) drawn++;
-          const q = p3.find(p => p._lockC === img); if (q) { if (q.screen) lockOnScreen++; else locks++; }
+          const isTurn = frames.has(img);
+          if (isTurn) { drawn++; if (!prevTurn) base = this.globalAlpha; }    // the turn's first picture: the phone's own alpha
+          const q = p3.find(p => p._lockC === img);
+          if (q) {
+            if (q.screen) lockOnScreen++; else locks++;
+            // a lock screen square enough to the lens is drawn as solid as the phone under it
+            const s = E.phoneState(q, tNow, ad.st, ad.restPhones), ratio = this.globalAlpha / Math.max(1e-6, base);
+            if (s && offScreen(s[4]) < 78 && ratio < .98) { faint++; if (firstFaint == null) { firstFaint = tNow; faintAt = ratio; } }
+          }
+          prevTurn = isTurn;
           return plain.call(this, img, ...a); };
         const c = document.createElement('canvas'); c.width = ad.W; c.height = ad.H; const ctx = c.getContext('2d');
         const deg = f => ((f * 180 / Math.PI) % 360 + 360) % 360;                 // 0: the screen to the lens, 180: the back
@@ -111,7 +119,7 @@ const worker = async () => {
         try {
           for (let i = 0, n = Math.round(st.duration * 30); i < n; i++) {
             const t = i / 30;
-            ad.still = null; drawn = 0; locks = 0;
+            ad.still = null; drawn = 0; locks = 0; tNow = t; prevTurn = false;
             ad.frame(ctx, t, { subsFly: 1, subsMove: 1 }, 1 / 30);
             // the 3D phones whose own screen faces the lens: each draws its lock screen
             const facing = p3.filter(p => { if (p.screen) return false; const s = E.phoneState(p, t, ad.st, ad.restPhones); return s && s[6] >= .05 && offScreen(s[4]) < 80; }).length;
@@ -127,6 +135,7 @@ const worker = async () => {
         } finally { proto.drawImage = plain; }
         if (slab) says.push(`${slab} turned frame(s) drawn as the slab, the first at ${firstSlab.toFixed(2)} s`);
         if (unlocked) says.push(`${unlocked} frame(s) with a 3D phone's screen to the lens and no lock screen on it, the first at ${firstBare.toFixed(2)} s`);
+        if (faint) says.push(`${faint} lock screen(s) drawn fainter than the phone they are on (${(faintAt * 100).toFixed(0)}% at ${firstFaint.toFixed(2)} s)`);
         if (lockOnScreen) says.push(`a phone showing the ad's own screen also drew the 3D lock screen (${lockOnScreen} times)`);
         const still = ad.st.pose === 'flat' && ad.st.phone_idle === 'still' && ['pop', 'zoom', 'float_up', 'snap', 'slide_up', 'zipper', 'conveyor'].includes(ad.st.entry);
         if (!turned && !still) says.push('the phones never turn through their model');
@@ -166,6 +175,6 @@ await browser.close();
 
 const failed = results.filter(r => !r.ok);
 const T = results.reduce((a, r) => a + (r.turned || 0), 0), Mo = results.reduce((a, r) => a + (r.modelled || 0), 0), Fa = results.reduce((a, r) => a + (r.faced || 0), 0);
-console.log(`\n${results.length - failed.length} of ${results.length} looks turn their phones through the 3D model wherever they are turned (${Mo} of ${T} turned frames); every 3D screen to the lens shows its lock screen (${Fa} frames)`);
+console.log(`\n${results.length - failed.length} of ${results.length} looks turn their phones through the 3D model wherever they are turned (${Mo} of ${T} turned frames); every 3D screen to the lens shows its lock screen, as solid as its phone (${Fa} frames)`);
 if (errors.length) console.log('page errors:', errors.slice(0, 3));
 process.exit(failed.length || errors.length ? 1 : 0);

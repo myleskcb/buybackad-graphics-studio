@@ -40,7 +40,8 @@ const SEEN_BAR = 1.5, ROOM_BAR = .5;
 let browser;
 try {
   const { default: puppeteer } = await import('puppeteer-core');
-  browser = await puppeteer.launch({ executablePath: process.env.CHROME, headless: 'new', args: ['--no-sandbox'] });
+  // the whole sweep is one call into the page: no limit on it (puppeteer's default, 180 s, is about one sweep of three moves)
+  browser = await puppeteer.launch({ executablePath: process.env.CHROME, headless: 'new', args: ['--no-sandbox'], protocolTimeout: 0 });
 } catch (e) {
   const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright');
   browser = await chromium.launch();
