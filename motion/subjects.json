@@ -2314,8 +2314,25 @@
    ],
    "models_es": "Astro A50 X, Turtle Beach Stealth, SteelSeries Arctis",
    "points": "FREE QUOTE, CASH SAME DAY, NO FEES",
-   "sets": [],
-   "pool": []
+   "sets": [
+    [
+     {
+      "file": "photo-gaming-headset-avell",
+      "k": 1
+     }
+    ]
+   ],
+   "pool": [
+    {
+     "set": [
+      {
+       "file": "photo-gaming-headset-avell",
+       "k": 1
+      }
+     ],
+     "w": 1
+    }
+   ]
   },
   {
    "key": "speaker",
@@ -2334,8 +2351,25 @@
    ],
    "models_es": "Bocinas Bluetooth portátiles",
    "points": "FREE QUOTE, CASH SAME DAY, NO FEES",
-   "sets": [],
-   "pool": []
+   "sets": [
+    [
+     {
+      "file": "photo-audio-jbl-boombox3",
+      "k": 1
+     }
+    ]
+   ],
+   "pool": [
+    {
+     "set": [
+      {
+       "file": "photo-audio-jbl-boombox3",
+       "k": 1
+      }
+     ],
+     "w": 1
+    }
+   ]
   },
   {
    "key": "monitor",
@@ -2354,8 +2388,25 @@
    ],
    "models_es": "Monitores gamer y de oficina, de 24 pulgadas o más",
    "points": "FREE QUOTE, CASH SAME DAY, NO FEES",
-   "sets": [],
-   "pool": []
+   "sets": [
+    [
+     {
+      "file": "photo-monitor-dell",
+      "k": 1
+     }
+    ]
+   ],
+   "pool": [
+    {
+     "set": [
+      {
+       "file": "photo-monitor-dell",
+       "k": 1
+      }
+     ],
+     "w": 1
+    }
+   ]
   },
   {
    "key": "laptop",
@@ -2374,8 +2425,25 @@
    ],
    "models_es": "Laptops Windows, modelos recientes",
    "points": "FREE QUOTE, CASH SAME DAY, NO FEES",
-   "sets": [],
-   "pool": []
+   "sets": [
+    [
+     {
+      "file": "photo-laptop-windows-legion",
+      "k": 1
+     }
+    ]
+   ],
+   "pool": [
+    {
+     "set": [
+      {
+       "file": "photo-laptop-windows-legion",
+       "k": 1
+      }
+     ],
+     "w": 1
+    }
+   ]
   },
   {
    "key": "ssd",
@@ -2498,8 +2566,25 @@
    ],
    "models_es": "De cualquier marca, nuevas en su caja",
    "points": "FREE QUOTE, CASH SAME DAY, NO FEES",
-   "sets": [],
-   "pool": []
+   "sets": [
+    [
+     {
+      "file": "photo-chromebook-box",
+      "k": 1
+     }
+    ]
+   ],
+   "pool": [
+    {
+     "set": [
+      {
+       "file": "photo-chromebook-box",
+       "k": 1
+      }
+     ],
+     "w": 1
+    }
+   ]
   },
   {
    "key": "watch",
@@ -2889,8 +2974,25 @@
    ],
    "models_es": "Galaxy Watch, Pixel Watch y más",
    "points": "FREE QUOTE, CASH SAME DAY, NO FEES",
-   "sets": [],
-   "pool": []
+   "sets": [
+    [
+     {
+      "file": "photo-wear-pixel-watch",
+      "k": 1
+     }
+    ]
+   ],
+   "pool": [
+    {
+     "set": [
+      {
+       "file": "photo-wear-pixel-watch",
+       "k": 1
+      }
+     ],
+     "w": 1
+    }
+   ]
   },
   {
    "key": "metaglasses",

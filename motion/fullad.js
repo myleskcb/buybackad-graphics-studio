@@ -21,6 +21,7 @@ import { drawChevrons, fillGradient, fillTexture, okHex } from "./decor.js";
 import { FULL_STYLES, pickFullStyles } from "./full-styles.js";
 import { placeAccents, timeAccents } from "./accents.js";
 import { HOUSE_COLOURS, LINES, PAIR_LOOKS } from "./house-colours.js";
+import { productFrame } from "./product-frames.js";
 import { FULL_VOICES } from "./full-voices.js";
 import { creditLine as joinCredits, photoCredit } from "./credit-line.js";
 import { bannedIn } from "./banned-words.js";
@@ -2713,11 +2714,11 @@ export async function loadSubjectSet(subject, setIndex = 0, base = "../assets/cu
   const imgs = new Map();
   await Promise.all([...new Set(set.map(p => p.file))].map(async file => {
     const img = await new Promise((res, rej) => { const i = new Image(); i.decoding = "async"; i.onload = () => res(i); i.onerror = () => rej(new Error("The picture " + file + " did not load.")); i.src = base + file + ".webp?v=" + CUTOUT_REV; });
-    imgs.set(file, img);
+    imgs.set(file, productFrame(file, img));
   }));
   for (const p of set) {
     const id = idOf(p), img = imgs.get(p.file);
-    if (!assets[id]) { assets[id] = { img, meta: { id, model: subject.label, finish: "", w: img.naturalWidth, h: img.naturalHeight, metal: "#888888", flat: true, k: p.k || 1 } }; ids.push(id); }
+    if (!assets[id]) { assets[id] = { img, meta: { id, model: subject.label, finish: "", w: img.naturalWidth || img.width, h: img.naturalHeight || img.height, metal: "#888888", flat: true, k: p.k || 1 } }; ids.push(id); }
   }
   if (auto) POOLS.set(subject.key, pool.map(e => ({ ids: e.set.map(idOf), w: e.w })));
   return { ids, assets };

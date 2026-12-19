@@ -424,6 +424,9 @@ const KINDS = [
   ['console', /\bCONSOLES?\b|\bPS5\b|\bXBOX\b|\bPLAYSTATION\b/, /ps5|xbox|playstation|dock|oled-set|console/i],
 ];
 const FOLD_KIND = { controller: 'controller', vr: 'vr', gamelaptop: 'laptop', switch: 'switch', tablet: 'tablet' };
+// These two lines share menus with consoles and desktops. Bind the specific photo
+// to the recipe so a general console ad never draws a VR headset (or vice versa).
+const FOLDED_PHOTO = { vr: 'photo-vr-quest-3', gamelaptop: 'photo-laptop-gaming-victus' };
 const BROAD = new Set(Object.values(ALIAS));
 const KIND_TURN = {};
 const MODEL_FILES = [[/\bPS5\b|\bPLAYSTATION\b/, /ps5|playstation/i], [/\bXBOX\b/, /xbox/i], [/\bSWITCH\b/, /switch/i], [/\bSTEAM DECKS?\b/, /steam-?deck/i], [/\bQUESTS?\b/, /quest/i]];
@@ -495,6 +498,8 @@ for (const ad of all) {
   const kind = kindOf(ad, subject, words.headline || ''); let words_only = !!wordsOnly, keep = !!make;
   if (kind) {
     const file = KINDS.find(k => k[0] === kind)[2], mine = pictures.filter(p => file.test(p.file));
+    const folded = FOLDED_PHOTO[ad.line];
+    if (folded && !mine.length && usable(folded)) mine.push({ file: folded, k: 1 });
     let fits = (S.pool || []).filter(e => (e.set || []).length && e.set.every(x => file.test(x.file)));
     // a model its headline names, where the pool has it (PS5 OR XBOX? shows a PS5 or an Xbox, not a Switch)
     const named = MODEL_FILES.filter(([w]) => w.test(words.headline || '')).map(([, f]) => f), nf = fits.filter(e => e.set.every(x => named.some(f => f.test(x.file))));

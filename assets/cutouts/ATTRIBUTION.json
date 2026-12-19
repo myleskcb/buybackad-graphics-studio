@@ -4966,5 +4966,53 @@
     "artist": "Per A.J. Andersson",
     "page": "https://commons.wikimedia.org/wiki/File:ASUS_Chromebook_C201_(PICT6638k).jpg",
     "note": "cut from assets/source-web/chromebook-asus-c201.jpg: an ASUS Chromebook C201, open; its screen (a web page with photographs of people) filled dark; cut 2026-11-18 in a browser canvas (no rembg here): the ground learnt from the frame's border (k-means in Lab), flood-filled from the border within a tolerance, the largest object kept with its holes, edges feathered and de-fringed against the ground colour"
+  },
+  "photo-vr-quest-3": {
+    "license": "CC BY-SA 4.0",
+    "artist": "Kyu3a",
+    "page": "https://commons.wikimedia.org/wiki/File:Meta_Quest_3_-_2.jpg",
+    "note": "Meta Quest 3. WebP for the ad renderer. Displayed inside a product silhouette."
+  },
+  "photo-gaming-headset-avell": {
+    "license": "CC BY 4.0",
+    "artist": "Marketing Avell",
+    "page": "https://commons.wikimedia.org/wiki/File:Headset_Sem_Fio_Avell_Fusion.png",
+    "note": "Avell Fusion wireless gaming headset. WebP for the ad renderer. Transparent original."
+  },
+  "photo-audio-jbl-boombox3": {
+    "license": "CC BY-SA 4.0",
+    "artist": "TaurusEmerald",
+    "page": "https://commons.wikimedia.org/wiki/File:JBL_Boombox3.jpg",
+    "note": "JBL Boombox 3. WebP for the ad renderer. Displayed inside a product silhouette."
+  },
+  "photo-monitor-dell": {
+    "license": "CC BY-SA 4.0",
+    "artist": "IT Photography",
+    "page": "https://commons.wikimedia.org/wiki/File:Dell_Computer_Monitor.png",
+    "note": "Dell desktop monitor. WebP for the ad renderer. Transparent original."
+  },
+  "photo-laptop-windows-legion": {
+    "license": "CC BY-SA 2.0",
+    "artist": "TAKA@P.P.R.S",
+    "page": "https://commons.wikimedia.org/wiki/File:Lenovo_Legion_Y520_(1).jpg",
+    "note": "Lenovo Legion Y520 running Windows. WebP for the ad renderer. Displayed inside a product silhouette."
+  },
+  "photo-laptop-gaming-victus": {
+    "license": "CC BY-SA 4.0",
+    "artist": "OhanaUnited",
+    "page": "https://commons.wikimedia.org/wiki/File:HP_Victus_laptop_2.jpg",
+    "note": "HP Victus gaming laptop. WebP for the ad renderer. Displayed inside a product silhouette."
+  },
+  "photo-chromebook-box": {
+    "license": "CC BY-SA 4.0",
+    "artist": "Amin",
+    "page": "https://commons.wikimedia.org/wiki/File:Samsung-Chromebook-box.jpg",
+    "note": "Samsung Chromebook retail packaging detail. WebP for the ad renderer. Displayed inside a product silhouette."
+  },
+  "photo-wear-pixel-watch": {
+    "license": "CC BY-SA 4.0",
+    "artist": "KKPCW（Kyu3）",
+    "page": "https://commons.wikimedia.org/wiki/File:Google_Pixel_Watch_-_1_(cropped).jpg",
+    "note": "Google Pixel Watch. WebP for the ad renderer. Displayed inside a product silhouette."
   }
 }

@@ -25,7 +25,8 @@ export function creditLine(groundCredit, files = []) {
 export function photoCredit(ctx, W, H, text) {
   const S = Math.min(W, H), px = Math.max(9, Math.round(S * .0115));
   ctx.save();
-  ctx.translate(W - S * .005, H - S * .02);
+  // Keep the whole credit inside the 1.6% pre-flight margin, including the shadow.
+  ctx.translate(W - S * .02, H - S * .025);
   ctx.rotate(-Math.PI / 2);
   ctx.font = `500 ${px}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
   ctx.textAlign = "left"; ctx.textBaseline = "bottom";
