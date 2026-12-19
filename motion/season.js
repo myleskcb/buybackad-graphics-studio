@@ -74,7 +74,7 @@ function snowflake(c, x, y, r, phase) {
   c.restore();
 }
 
-function fireworks(c, e, t, w, h, u, col) {
+export function fireworks(c, e, t, w, h, u, col) {
   const age = t - e.t;
   if (age < -.45 || age > 1.58) return;
   const fountain = e.kind === "fountain", fan = e.kind === "fan" || fountain;

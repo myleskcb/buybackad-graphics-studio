@@ -1,3 +1,4 @@
+import {STAGES,stageFor} from "./season-stage.js";
 // Phone video ad maker: the page. Engine in engine.js, sound in audio.js, export in export.js.
 
 import { mixes } from "./direction.js";
@@ -303,7 +304,7 @@ async function rebuild() {
     const ad = adFor(st, Math.round(W * k), Math.round(H * k));
     if (id !== state.buildId) return;
     state.ad = ad; attachClip(ad);
-    if (state.full && state.style.points == null && document.activeElement !== $("f-points")) $("f-points").value = st.points || "";
+    if (state.full && state.style.points == null && document.activeElement !== $("f-points") && ![...waiting.values()].some(v=>v.box===$("f-points"))) $("f-points").value = st.points || "";
     const c = $("preview"); c.width = ad.W; c.height = ad.H;
     state.t0 = performance.now(); state.tPaused = 0;
     state.audio = null;
@@ -938,6 +939,18 @@ function buildPanel() {
   // after a reload, without it, the ad plays its other music
   const fill = (id,list) => { for (const [key,title] of list) $(id).add(new Option(title,key)); };
   fill("mix-mode", [["auto","Match the design"],...mixes,["custom","My settings"]]);
+  fill("mix-stage",[["","Standard layout"],...STAGES.map(s=>[s.key,s.name])]);
+  $("mix-stage").onchange=e=>{
+    landTyping();pushHistory();
+    const s=state.style;
+    s.season_stage=e.target.value;
+    if(s.season_stage){
+      const stage=STAGES.find(v=>v.key===s.season_stage);
+      s.season=stage.season;s.festive=stage.festive;s.take=0;
+      state.locked.add("season");
+    }
+    save();rebuild();
+  };
   fill("mix-season", OPTIONS.season.map(k=>[k,SOUND_NAMES.season[k]]));
   const ideas = [
     ["today",calendarLook(new Date(),state.style.seed)],
@@ -949,7 +962,7 @@ function buildPanel() {
   $("mix-apply").onclick=()=>{
     landTyping(); pushHistory();
     const s=state.style, v=ideas.find(([k])=>k===$("mix-date").value)[1];
-    s.tag=v.line; delete s.feed_line; s.season=v.season; s.festive=v.festive||"";
+    delete s.season_stage; s.tag=v.line; delete s.feed_line; s.season=v.season; s.festive=v.festive||"";
     s.season_icon=v.icon; s.take=0;
     state.locked.add("season"); state.locked.add("tag");
     save(); syncWords(); rebuild();
@@ -985,7 +998,7 @@ function buildPanel() {
       const value=e.target.value, st=state.style;
       if (k==="shot") { st.spot = value!==""; st.shot=Number(value); }
       else if (k==="season" || k==="festive") {
-        st[k]=value; delete st.season_icon; st.take=0;
+        delete st.season_stage; st[k]=value; delete st.season_icon; st.take=0;
         if (k==="festive" && value) st.season="new_year";
         if (k==="season" && value!=="new_year") delete st.festive;
         state.locked.add("season");
@@ -1098,6 +1111,12 @@ function syncPanel(st) {
   $("mix-snow").disabled=!winter(st);
   $("mix-season").value=state.style.season || "none";
   $("mix-look").value=st.festive || "";
+  $("mix-stage").value=stageFor(st)?.key||"";
+  $("mix-stage").disabled=st.aspect!=="1:1" || !!st.subject && st.subject!=="iphone";
+  const stageNote=state.ad?.stageNote;
+  $("stage-note").hidden=!stageNote;
+  $("stage-note").textContent=stageNote?"Using Standard layout. "+stageNote:"";
+  $("mix-shot").disabled=!!stageFor(st);
   $("mix-shot").value=st.spot ? String(st.shot ?? st.seed % shots.length) : "";
   $("mix-music").value=Math.round(100*(st.music_volume ?? .5));
   $("mix-sfx").value=Math.round(100*(st.sfx_volume ?? (["christmas","new_year"].includes(st.season) ? .53 : st.direction === "Soft focus" ? .65 : .9)));

@@ -10,7 +10,13 @@ const year=process.argv.includes("--new-year");
 if(process.argv.includes("--publish") && (christmas===year || !process.argv.includes("--encode"))) {
   throw Error("Use --encode and exactly one of --christmas or --new-year before --publish");
 }
-const root=christmas?".render/christmas":year?".render/ny-live":".render/season", publish="assets/offerup-ny27";
+// Dated iPhones LA releases own their badge. Never install a brand in the
+// library or in other customers' styles. Keep old staged files out of a rebuild.
+const dated=christmas||year;
+const mark=dated?"data:image/png;base64,"+fs.readFileSync(new URL("brands/iphones-la.png",import.meta.url)).toString("base64"):"";
+const sets=["clock","orbit","toast","lights","orbit","deco","lights","clock","deco","orbit","toast","lights","pine","parcel","globe","frost",
+  "parcel","pine","globe","mint","snow","box","pine","parcel"];
+const root=christmas?".render/stage-christmas":year?".render/stage-ny":".render/season", publish="assets/offerup-ny27";
 fs.mkdirSync(root,{recursive:true});
 const day=[30,30,31,31,101,101,102,102,103,103,28,29,25,26,27,28];
 const looks = [...NEW_YEAR, ...[
@@ -73,17 +79,18 @@ try {
  page.on("console",m=>{if(!m.text().startsWith("Canvas2D") && (m.type()==="warn" || m.type()==="error")) console.error(m.text().slice(0,210));});
  page.on("pageerror",e=>console.error(e.message));
  await page.goto(new URL("tools/feed-stills/",process.env.GFX_BASE||"http://127.0.0.1:8899/").href);
- await page.evaluate(async()=>{
+ await page.evaluate(async src=>{
+   if(src){const img=new Image();img.src=src;await img.decode();window.shopLogo=img;}
    const [E,F,K,A,X,S]=await Promise.all(["engine","fullad","catalog","audio","export","season"].map(m=>import("/motion/"+m+".js")));
    Object.assign(window,{E,F,K,A,X,S,...await E.loadPhones("/motion/phones/")});
- });
+ },mark);
  for(let i=christmas?16:0;i<looks.length;i++){
   if (process.env.ONLY && !process.env.ONLY.split(",").includes(String(i+1))) continue;
   const look=looks[i], [shot,copy,idea]=concepts[i], encode=process.argv.includes("--encode"), file=root+"/"+look.id;
   const date=christmas?String(20261200+holidayDays[i-16]):day[i] ? String(day[i]<100?20261200+day[i]:20270000+day[i]) : null;
   if(encode&&fs.existsSync(file+".json")&&!process.env.ONLY&&!process.argv.includes("--rebuild")) continue;
   const size=date?1080:720;
-  const result=await page.evaluate(async({look,shot,copy,i,ids,clip,size,encode,christmas})=>{
+  const result=await page.evaluate(async({look,shot,copy,i,ids,clip,size,encode,christmas,stage})=>{
     const {E,F,K,A,X,S,phones,index}=window;
     const ny=i<16, winter=christmas||(i>=16&&i<20), duet=[1,3,5,6,7].includes(shot);
     const season=ny?"new_year":winter?"christmas":"off";
@@ -98,21 +105,28 @@ try {
       feed_line:ny?(look.winter?"HOLIDAY CASH • NEW YEAR":"HAPPY NEW YEAR"):winter?"HAPPY HOLIDAYS":"LOCAL BUYERS",feed_burst:christmas?"":ny?"2027":winter?"CASH!":"TODAY",
       points:["Used, Broken, Sealed","Cracked, Used, New","New, Used, Damaged","Sealed, Open Box, Used"][i%4],
       phones:[ids[i%ids.length],...(duet?[ids[(i+3+(i%2))%ids.length]]:[])],season,festive:look.id,melody:winter?["jingle_bells","we_wish","joy_to_world","carol_bells"][(i-16)%4]:"none",voice:"off",spot:true,shot,spot_copy:copy};
+    if(stage)Object.assign(base,{
+      season_stage:stage,feed_burst:"",number_label:"FOR AN OFFER",
+      headline:i%3===1?"Cash for iPhones":"We buy iPhones"
+    });
     let ad,st,check;
+    const fits=()=>ad.spot && ad.phones.length===base.phones.length &&
+      (stage ? ad.stage?.logo && ad.stage.s.key===stage && (!ad.stage.s.clip || ad.groundClip===ad.stage.s.clip) : ad.groundClip);
     for(let a=0;a<40;a++){
       const seed=251210+i*53+a+(winter ? (i-16+3-(251210+i*53)%3)%3 : 0);
       st=F.fullStyle({...base,seed},seed,index,{palette:look.palette,type_pair:["block","tech","grotesk","speed","house","stadium","pop","street"][i%8],...(christmas?{full_chips:i%2?"tab":"pill"}:{}),photo_treat:"grade",ground_kind:"moving",ground_clip:"clip_"+clip,feed_icon:"",outro:i%2?"settle":"end_card",end_face:"back"},["duration","lang","voice","season",...(selection?["track"]:[]),...(winter?["melody"]:[])],{moving:true});
       await F.fullGroundReady(st); await E.loadFonts(E.fontsFor(st));
-      ad=new F.FullAd(st,{phones},size,size);
+      ad=new F.FullAd(stage?{...st,claim_logo:window.shopLogo}:st,{phones},size,size);
       check=F.fullPreflight(ad,F.fullStill(ad));
       if (!a && !check.ok) console.warn(look.id,JSON.stringify(check.findings));
-      if (check.ok && ad.spot && ad.groundClip && ad.phones.length===base.phones.length && (!christmas || ad.burst?.ornament)) break;
+      if(stage&&!ad.stage)throw Error(look.id+" "+ad.stageNote);
+      if (check.ok && fits()) break;
     }
-    if (!check.ok || !ad.spot || !ad.groundClip || (christmas&&!ad.burst?.ornament)) throw Error([look.id,!!ad.spot,ad.groundClip,JSON.stringify(check.findings)].join(" "));
+    if (!check.ok || !fits()) throw Error([look.id,!!ad.spot,ad.groundClip,JSON.stringify(check.findings)].join(" "));
     if(selection && (st.track!==selection || !await (await import("/motion/music.js")).sampleBuffer("tracks/"+selection))) throw Error("Recording unavailable: "+selection+" saw "+st.track);
     const fire=S.bursts(ad), t=fire.filter(e=>e.t+.39<(ad.tOutro??8)-.15&&e.t>ad.spot.end+.83).at(-1)?.t ?? 4.7;
     const frame=Math.round((t+.39)*30);
-    const info={icon:ad.burst?.ornament,snow:st.snow,seed:st.seed,products:F.renderedProducts(ad),texts:[st.headline,st.feed_line,st.points,st.number_label,st.number,st.feed_claim,st.feed_where,st.feed_burst],clip:ad.groundClip,cut:ad.spot.end,fire:fire.map(e=>e.t),frame,track:st.track,lead:st.lead,melody:st.melody,kit:st.sound_kit,outro:ad.tOutro,direction:st.direction,tempo:st.bpm};
+    const info={stage,logo:!!ad.stage?.logo,icon:stage||ad.burst?.ornament,snow:st.snow,seed:st.seed,products:F.renderedProducts(ad),texts:[st.headline,st.feed_line,st.points,st.number_label,st.number,st.feed_claim,st.feed_where,st.feed_burst],clip:ad.groundClip,cut:ad.spot.end,fire:fire.map(e=>e.t),frame,track:st.track,lead:st.lead,melody:st.melody,kit:st.sound_kit,outro:ad.tOutro,direction:st.direction,tempo:st.bpm};
     if (!encode) {
       const c=E.canvas(900,300),cx=c.getContext("2d"),src=E.canvas(size,size);
       for (const [j,time] of [.85,frame/30,7.86].entries()){
@@ -124,7 +138,7 @@ try {
     const out=await X.exportMp4(ad,()=>{},{fps:30,audioBuf});
     if(!out.audio)throw Error("Missing audio");
     return {...info,level:A.loudness(audioBuf),motion:out.motion,data:await new Promise(res=>{let r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(out.blob)})};
-  },{look,shot,copy,ids,i,clip:i<16?clips[i]:["phone_light","city_gold","city_aerial","neon_street","neon_street","city_gold","circuit","phone_light","city_aerial","phone_light","circuit","city_gold","city_aerial","neon_street","circuit","city_gold"][i-16],size,encode,christmas});
+  },{look,shot,copy,ids,i,clip:i<16?clips[i]:["phone_light","city_gold","city_aerial","neon_street","neon_street","city_gold","circuit","phone_light","city_aerial","phone_light","circuit","city_gold","city_aerial","neon_street","circuit","city_gold"][i-16],size,encode,christmas,stage:dated?sets[i]:null});
   const {data,...meta}=result;
   fs.writeFileSync(file+(encode?".raw.mp4":".jpg"),Buffer.from(data.split(",")[1],"base64"));
   console.log(look.id,meta.seed,meta.melody,meta.clip,meta.level||"proof");
@@ -144,7 +158,7 @@ try {
     const {image,video,pair_id,date,products,texts,name,frame}=JSON.parse(fs.readFileSync(root+"/"+id+".json"));
     if(christmas || year) {
       const m=JSON.parse(fs.readFileSync(root+"/"+id+".json"));
-      if(!m.motion.ok || !m.track || m.track==="none" || Math.abs(m.level+16)>.5 || !texts.includes("MESSAGE US")) throw Error(id);
+      if(!m.logo || !m.stage || !m.motion.ok || !m.track || m.track==="none" || Math.abs(m.level+16)>.5 || !texts.includes("MESSAGE US")) throw Error(id);
       if(christmas && (m.direction!=="Christmas" || !m.icon || date!==String(20261200+holidayDays[+id.slice(2)-1]))) throw Error(id);
     }
     fs.copyFileSync(root+"/"+id+".mp4",publish+"/"+video.filename);

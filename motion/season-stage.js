@@ -1,0 +1,808 @@
+// FullAd's continuous square layout. A stage selects lighting and choreography.
+// All words, product IDs, marks and contact data belong to the calling style.
+import { canvas, drawPhone, formatNumber, inkSprite, loadFonts, perksSprite, pointsOf, trim, turn3dReady } from "./engine.js";
+import { FONTS } from "./catalog.js";
+import { NEW_YEAR, bursts, fireworks } from "./season.js";
+import { ledge } from "./seasonal-art.js";
+
+export const STAGES = [
+  // key, name, display face, colourway, ground or clip, treatment, opening cue
+  ["parcel", "Satin parcel", "gloock", "red_yellow", "ruby", "", 6],
+  ["globe", "First snow", "gloock", "midnight_cyan", "polar", "", 2],
+  ["pine", "Evergreen", "gloock", "green_gold", "city_gold", "", 4],
+  ["mint", "Peppermint", "shrikhand", "red_yellow", "spiral", "", 1],
+  ["box", "Boxing day", "bricolage", "red_yellow", "ruby", "", 6],
+  ["snow", "Snow day", "shrikhand", "midnight_cyan", "polar", "", 4],
+  ["deco", "Golden hour", "gloock", "black_gold", "phone_light", "ny06", 4],
+  ["orbit", "Polar orbit", "unbounded", "midnight_cyan", "neon_street", "ny15", 2],
+  ["clock", "Midnight in LA", "barlow-cond", "navy_gold", "city_aerial", "ny01", 3],
+  ["lights", "Starlight", "unbounded", "purple_gold", "neon_street", "ny04", 1],
+  ["toast", "Champagne", "gloock", "black_gold", "city_gold", "ny03", 4],
+  ["frost", "Winter finale", "gloock", "navy_gold", "polar", "ny16", 1],
+].map(([key, name, face, palette, ground, festive, shot]) => ({
+  key,
+  name,
+  face,
+  palette,
+  ground,
+  festive,
+  shot,
+  season: festive ? "new_year" : "christmas",
+  clip: ["ruby", "polar", "spiral"].includes(ground) ? "" : "clip_" + ground,
+}));
+export function stageFor(st) {
+  if (!st?.season_stage || st.aspect !== "1:1" || (st.subject && st.subject !== "iphone")) return;
+  const s = STAGES.find((v) => v.key === st.season_stage);
+  // Dated campaigns can pair a set with any of the sixteen New Year scores.
+  if (s && st.season === "new_year" && NEW_YEAR.some((v) => v.id === st.festive))
+    return { ...s, season: "new_year", festive: st.festive };
+  return s;
+}
+const label = "schibsted",
+  images = {},
+  pending = {},
+  ready = new Set();
+async function art(key) {
+  if (images[key]) return;
+  if (!pending[key])
+    pending[key] = (async () => {
+      const img = new Image();
+      img.src = new URL("./stage-art/" + key + ".webp", import.meta.url).href;
+      try {
+        await img.decode();
+        images[key] = img;
+      } finally {
+        delete pending[key];
+      }
+    })();
+  return pending[key];
+}
+export async function stageReady(st) {
+  const s = stageFor(st);
+  if (!s) return;
+  const faces = [s.face, label];
+  await Promise.all([
+    art("trims"),
+    ...(!s.clip && s.ground !== "spiral" ? [art(s.ground)] : []),
+    loadFonts(faces),
+    turn3dReady(st.phones),
+  ]);
+  for (const id of faces) {
+    const [fam, wt] = FONTS[id];
+    if (
+      ![...document.fonts].some((f) => f.family.replace(/"/g, "") === fam && f.status === "loaded" && String(f.weight) === String(wt))
+    )
+      throw Error("Stage font unavailable: " + id);
+  }
+  ready.add(s.key);
+}
+const tau = 2 * Math.PI,
+  clamp = (x) => Math.max(0, Math.min(1, x)),
+  quad = (x) => 1 - (1 - clamp(x)) ** 3;
+function smooth(x) {
+  x = clamp(x);
+  return x * x * (3 - 2 * x);
+}
+function rand(i) {
+  const a = Math.sin(i * 41.491 + 5) * 23220;
+  return a - Math.floor(a);
+}
+const crops = {
+  red: [9, 40, 397, 359],
+  foil: [436, 16, 370, 357],
+  pine: [832, 72, 419, 268],
+  cane: [36, 424, 342, 409],
+  snowman: [456, 397, 317, 442],
+  tree: [888, 391, 305, 449],
+  ball: [42, 840, 347, 410],
+  ice: [426, 844, 396, 407],
+  star: [832, 847, 415, 395],
+};
+function prop(c, kind, x, y, w, ang = 0, shadow = 0) {
+  const src = crops[kind];
+  if (!src || w <= 0) return;
+  const h = (w * src[3]) / src[2];
+  c.save();
+  c.translate(x, y);
+  c.rotate(ang);
+  if (shadow) {
+    c.shadowColor = "#0f0009a6";
+    c.shadowBlur = shadow;
+    c.shadowOffsetY = shadow * 0.63;
+    c.shadowOffsetX = shadow * 0.22;
+  }
+  c.drawImage(images.trims, ...src, -w / 2, -h / 2, w, h);
+  c.restore();
+}
+function oval(c, x, y, w, h, fill) {
+  c.fillStyle = fill;
+  c.beginPath();
+  c.ellipse(x, y, w, h, 0, 0, tau);
+  c.fill();
+}
+function grad(c, x, y, X, Y, colors) {
+  const f = c.createLinearGradient(x, y, X, Y);
+  colors.forEach((a, i) => f.addColorStop(i / (colors.length - 1), a));
+  return f;
+}
+const brass = ["#a75c10", "#fadd94", "#fff8dc", "#e6ad49", "#a65b11", "#f9dc82"],
+  velvet = ["#4f0011", "#d51529", "#ff4d67", "#b90522", "#650218", "#a51126"];
+function halo(c, x, y, r, fill, aspect = 1) {
+  c.save();
+  c.translate(x, y);
+  c.scale(1, aspect);
+  const g = c.createRadialGradient(0, 0, 0, 0, 0, r);
+  g.addColorStop(0, fill);
+  g.addColorStop(1, fill.slice(0, 7) + "00");
+  c.fillStyle = g;
+  c.fillRect(-r, -r, r * 2, r * 2);
+  c.restore();
+}
+function lens(c, x, y, r, f) {
+  halo(c, x, y, r * 2, f + "66");
+  c.save();
+  c.translate(x, y);
+  c.fillStyle = f;
+  c.beginPath();
+  c.moveTo(0, -r);
+  for (let i = 1; i <= 4; i++) c.quadraticCurveTo(0, 0, Math.sin((tau * i) / 4) * r, -Math.cos((tau * i) / 4) * r);
+  c.fill();
+  c.restore();
+}
+// A band follows the physical width of the back. The upper 59% is protected.
+// Partners never have a second bow. The tie faces the key light.
+function sash(c, p, pose, t, kind) {
+  const [x, y, scale, angle, flip, , alpha] = pose,
+    co = -Math.cos(flip);
+  if (co < 0.3 || !kind) return;
+  const w = p.w * scale * co,
+    h = p.h * scale;
+  c.save();
+  c.translate(x, y);
+  c.rotate((-angle * tau) / 360);
+  c.translate(0, h * 0.265);
+  c.globalAlpha *= clamp(alpha) * smooth((co - 0.3) / 0.22);
+  const bh = w * 0.117,
+    palette = kind === "foil" ? velvet : brass;
+  c.shadowColor = "#15000e88";
+  c.shadowBlur = w * 0.024;
+  c.shadowOffsetY = w * 0.02;
+  c.fillStyle = grad(c, 0, -bh / 2, 0, bh / 2, palette);
+  c.fillRect(-w * 0.509, -bh / 2, w * 1.018, bh);
+  c.shadowColor = "transparent";
+  for (const side of [-1, 1]) {
+    c.fillStyle = "#fff5bead";
+    c.fillRect(-w * 0.5, bh * 0.38 * side, w, bh * 0.032);
+  }
+  const sw = ((t * 1.06) % 1.9) - 1;
+  const g = grad(c, w * sw - bh, 0, w * sw + bh, 0, ["#ffffff00", "#ffffff95", "#ffffff00"]);
+  c.fillStyle = g;
+  c.fillRect(-w * 0.49, -bh * 0.5, w * 0.98, bh);
+  prop(c, kind, 0.1 * w, 0.015 * w, w * (kind === "red" ? 0.56 : 0.46), -0.135, w * 0.036);
+  c.restore();
+}
+function flurry(c, t, amount, front) {
+  for (let i = 0; i < amount; i++) {
+    let a = rand(i + 320),
+      x = rand(i) * 1110 - 55 + 17 * Math.sin(t * 1.37 + i * 7);
+    const y = ((rand(i + 54) + t * (0.05 + 0.074 * a)) % 1) * 1110 - 55;
+    if (front && x > 202 && x < 798) continue;
+    const r = front ? 5 + 6 * a : 1.3 + a * a * 3.5;
+    oval(c, x, y, r, r, front ? "#f8ffff61" : "#ffffffbe");
+  }
+}
+function garland(c, t, color, n = 40) {
+  for (let i = 0; i < n; i++) {
+    const y = rand(i) * 800,
+      x = i % 2 ? 997 - rand(i + 73) * 266 : rand(i + 73) * 249;
+    const r = 1.6 + Math.pow(rand(i + 33), 2) * 13;
+    c.save();
+    c.globalAlpha = 0.2 + 0.63 * (0.5 + 0.5 * Math.sin(2.4 * t + i));
+    halo(c, x, y, r * 2.1, color + "a8");
+    oval(c, x, y, r * 0.6, r * 0.6, color + "88");
+    c.restore();
+  }
+}
+function hang(c, t, kind, x, y, w, i) {
+  const a = 0.092 * Math.cos(t * 2.92 + i) * Math.exp(-t * 0.49);
+  c.save();
+  c.translate(x, -16);
+  c.rotate(a);
+  c.fillStyle = grad(c, -1, 0, 1, 0, brass);
+  c.fillRect(-1.5, 0, 3, y - w * 0.41);
+  prop(c, kind, 0, y, w, -0.4 * a, w * 0.045);
+  c.restore();
+}
+function pedestal(c, x, y, w, color) {
+  const h = w * 0.083;
+  c.fillStyle = grad(c, x - w, y, x + w, y, color);
+  c.fillRect(x - w, y, w * 2, 510);
+  oval(c, x, y + 12, w, h, "#c38227");
+  oval(c, x, y + 5, w, h, "#ffe2a0");
+  oval(c, x, y, w, h, grad(c, x, y - h, x, y + h, [color[1], color[0], color[1]]));
+}
+function peppermint(c, t) {
+  c.fillStyle = "#ffefda";
+  c.fillRect(0, 0, 1000, 1000);
+  c.save();
+  c.translate(500, 350);
+  c.rotate(0.053 * t);
+  for (let i = 0; i < 18; i++) {
+    c.rotate(tau / 18);
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.quadraticCurveTo(465, -20, 900, 430);
+    c.lineTo(824, 606);
+    c.quadraticCurveTo(460, 67, 0, 0);
+    c.fillStyle = "#da1238";
+    c.fill();
+  }
+  c.restore();
+  halo(c, 500, 340, 510, "#fff2dbec");
+}
+function bubbles(c, t) {
+  for (let i = 0; i < 86; i++) {
+    let x = rand(i) * 1020 + 9 * Math.sin(t * 3 + i),
+      y = 760 - ((rand(i + 102) + t * (0.049 + 0.115 * rand(i + 23))) % 1) * 820;
+    const r = 2 + 19 * rand(i + 54) ** 3;
+    c.save();
+    c.strokeStyle = "#f7cf8b8a";
+    c.lineWidth = 1.5;
+    const g = c.createRadialGradient(x - r * 0.31, y - r * 0.32, 0, x, y, r);
+    g.addColorStop(0, "#fff6c644");
+    g.addColorStop(0.74, "#fbb13a04");
+    g.addColorStop(1, "#fed58887");
+    oval(c, x, y, r, r, g);
+    c.stroke();
+    oval(c, x - 0.36 * r, y - 0.55 * r, 0.25 * r, 0.125 * r, "#fff4cebd");
+    c.restore();
+  }
+}
+function dial(c, t, x, y, r, ratio) {
+  c.save();
+  c.translate(x, y);
+  for (let i = 0; i < 60; i++) {
+    c.fillStyle = i % 5 ? "#ffe4a499" : "#fff2bc";
+    let w = i % 5 ? 2 : 6;
+    c.fillRect(-w / 2, -r, w, i % 5 ? 12 : 27);
+    c.rotate(tau / 60);
+  }
+  c.beginPath();
+  c.arc(0, 0, r + 12, 0, tau);
+  c.lineWidth = 2;
+  c.strokeStyle = "#ebb455";
+  c.stroke();
+  c.rotate(tau * (1 - 0.22 * (1 - ratio)));
+  c.fillStyle = "#f9cd74";
+  c.fillRect(-2, -r + 32, 4, 42);
+  c.restore();
+}
+function box(c, x, y, w, h) {
+  c.save();
+  c.translate(x, y);
+  c.fillStyle = grad(c, -w / 2, 0, w / 2, 0, ["#5a0012", "#cc112a", "#a20019", "#731123"]);
+  c.fillRect(-w / 2, 0, w, h);
+  c.fillStyle = grad(c, -w * 0.07, 0, w * 0.07, 0, brass);
+  c.fillRect(-w * 0.07, 0, w * 0.14, h);
+  c.fillStyle = "#ff9293";
+  c.fillRect(-w / 2, 0, w, 3);
+  c.restore();
+}
+function glass(c, x, y, r, front) {
+  c.save();
+  c.translate(x, y);
+  const g = c.createRadialGradient(0, 0, r * 0.78, 0, 0, r);
+  const color = front ? "#efffff" : "#93d8fc";
+  g.addColorStop(0, color + "00");
+  g.addColorStop(0.82, color + "23");
+  g.addColorStop(0.97, color + "67");
+  g.addColorStop(1, color + "ba");
+  oval(c, 0, 0, r, r, g);
+  if (front)
+    for (let [a, b, w] of [
+      [3.69, 4.27, 8],
+      [3.55, 4, 3],
+      [5.92, 6.55, 4],
+      [4.92, 5.24, 4],
+    ]) {
+      c.beginPath();
+      c.strokeStyle = "#ffffffbc";
+      c.lineWidth = w;
+      c.lineCap = "round";
+      c.arc(0, 0, r - (w === 8 ? 18 : 30), a, b);
+      c.stroke();
+    }
+  c.restore();
+}
+function band(c, t, front) {
+  c.save();
+  c.translate(500, 395);
+  c.rotate(-0.28);
+  let v = front ? 0 : Math.PI;
+  const g = grad(c, -370, 0, 370, 0, ["#9092ff", "#4ae9ff", "#fff", "#40d6ff", "#434be6"]);
+  for (const [j, w] of [
+    [0, 7],
+    [1, 2],
+    [2, 1.5],
+  ]) {
+    c.beginPath();
+    c.ellipse(0, 0, 331 + 19 * j, 89 + 14 * j, 0, v, v + Math.PI);
+    c.strokeStyle = g;
+    c.lineWidth = w;
+    c.shadowColor = "#04dfff";
+    c.shadowBlur = 24;
+    c.stroke();
+  }
+  const a = (t * 4.6 + 1) % tau;
+  if (a < Math.PI === front) lens(c, 331 * Math.cos(a), 89 * Math.sin(a), 26, "#ffffff");
+  c.restore();
+}
+
+// The same measured lettering as every FullAd. Trim AFTER inkSprite has opened
+// tight pairs. Fit by one scale for both axes. Never condense a line to fit.
+function type(text, face, color, w, h, tracking = 0) {
+  const size = 144,
+    p = { ink: color, accent: color, ground: "#101014" };
+  const sp = inkSprite(text, [], face, size, tracking, "flat", p);
+  const c = trim(sp.c),
+    k = Math.min(w / c.width, h / c.height);
+  return { c, w: c.width * k, h: c.height * k, px: size * k, face, text };
+}
+function put(c, item, x, y) {
+  c.drawImage(item.c, x - item.w / 2, y - item.h / 2, item.w, item.h);
+}
+function rect(x, y, w, h, k) {
+  return [x - w / 2, y - h / 2, x + w / 2, y + h / 2].map((v) => v * k);
+}
+const colours = {
+  green_gold: ["#03271d", "#ffdc87"],
+  red_yellow: ["#520116", "#ffda89"],
+  midnight_cyan: ["#031939", "#86f2ff"],
+  black_gold: ["#100b07", "#fbd799"],
+  purple_gold: ["#18062e", "#ffdc94"],
+  navy_gold: ["#071732", "#ffda85"],
+};
+
+// A single text plane from frame zero, including the exact customer's badge.
+// Nothing in this layout chooses a business or injects a contact destination.
+export function planStage(ad, { numberPill, pin }) {
+  const { st, W, H, phones } = ad,
+    s = stageFor(st);
+  if (!s) return;
+  const standard = (message) => {
+    ad.stageNote = message;
+    return null;
+  };
+  if (W !== H || !phones.length || phones.length > 2 || phones.some((p) => p.meta?.flat))
+    return standard("Choose one or two phones in a square ad to use this stage.");
+  if (!ready.has(s.key) || (s.clip && !ad.groundImg)) return standard("Stage artwork or fonts could not load. Try the stage again.");
+  if (st.feed_burst) return standard("Clear the text sticker to use the stage artwork.");
+  const [dark, hot] = colours[s.palette],
+    ink = s.key === "mint" ? "#fff3da" : "#ffffff",
+    k = W / 1000;
+  const p = { ...ad.p, ground: dark, ink, accent: hot, plate: hot, plate_ink: dark };
+  const plate = canvas(W, H),
+    c = plate.getContext("2d"),
+    R = {},
+    px = {},
+    left = [];
+  c.scale(k, k);
+  const set = (name, item, x, y, key = name) => {
+    put(c, item, x, y);
+    R[name] = rect(x, y, item.w, item.h, k);
+    px[key] = item.px * k;
+  };
+  const img = !st.no_logo && st.claim_logo;
+  const logo = !!(img?.width && img.height);
+  const w = logo ? Math.min(215, (98 * img.width) / img.height) : 0;
+  const claim = logo
+    ? { c: img, w, h: (w * img.height) / img.width, px: 36 }
+    : type(st.feed_claim || st.biz || "", label, ink, 216, 32, 0.024);
+  c.save();
+  c.shadowColor = "#00000099";
+  c.shadowBlur = 9 * k;
+  c.shadowOffsetY = 2 * k;
+  if (logo || claim.text) set("claim", claim, 41 + claim.w / 2, logo ? 37 + claim.h / 2 : 63);
+  const site = st.site || st.feed_site || "",
+    place = st.feed_where || "";
+  if (place || site) {
+    const loc = type(place || site, label, ink, place ? 190 : 241, place ? 26 : 32, 0.045);
+    const web = place && site ? type(site, label, ink, 241, 31, 0.01) : null;
+    const x = 956 - loc.w / 2;
+    set("footer", loc, x, 62);
+    if (place) {
+      pin(c, 956 - loc.w - 21, 62, 33, hot, dark);
+      R.footer[0] -= 34 * k;
+    }
+    if (web) {
+      put(c, web, 956 - web.w / 2, 107);
+      R.footer[0] = Math.min(R.footer[0], (956 - web.w) * k);
+      R.footer[3] = (107 + web.h / 2) * k;
+      px.footer = Math.min(px.footer, web.px * k);
+    }
+  }
+  c.restore();
+  const title = type(st.headline, s.face, ink, 905, 105, s.face === "shrikhand" ? 0.04 : 0);
+  c.save();
+  c.shadowColor = "#00000087";
+  c.shadowOffsetY = 4 * k;
+  c.shadowBlur = 12 * k;
+  set("headline", title, 500, 593);
+  c.restore();
+  if (st.feed_line) set("line", type(st.feed_line, label, hot, 888, 43, 0.034), 500, 688);
+
+  const points = pointsOf(st);
+  if (!points.length) return standard("Add selling points to use this stage.");
+  const chips = perksSprite(points, 46, hot, "c", true, label, false, { shape: "bare", ink, ground: dark });
+  const scale = Math.min(920 / chips.w, 1),
+    cx = (1000 - chips.w * scale) / 2,
+    cy = 762 - (chips.h * scale) / 2;
+  c.drawImage(chips.c, cx - chips.pad * scale, cy - chips.pad * scale, chips.c.width * scale, chips.c.height * scale);
+  R["selling points"] = rect(500, 762, chips.w * scale, chips.h * scale, k);
+  px.chips = 46 * k * scale;
+
+  const text = formatNumber(st.number, st.number_format) || "YOUR NUMBER";
+  const num = numberPill(text, 108, label, p, "pill", true);
+  const nk = Math.min(114 / num.h, (st.number_label ? 651 : 894) / num.w);
+  const words = String(st.number_label || "")
+      .trim()
+      .split(/\s+/),
+    mid = Math.ceil(words.length / 2);
+  const call = [words.slice(0, mid).join(" "), words.slice(mid).join(" ")]
+    .filter(Boolean)
+    .map((l) => type(l, label, ink, 207, 35, 0.035));
+  const cw = Math.max(0, ...call.map((a) => a.w)),
+    gap = call.length ? 37 : 0;
+  const mx = 500 - (cw + gap) / 2,
+    ax = 500 + (num.w * nk + gap) / 2,
+    my = 897;
+  if (cw) {
+    call.forEach((a, i) => put(c, a, ax, my + (i - (call.length - 1) / 2) * 46));
+    R["call to action"] = rect(ax, my, cw, call.length * 46, k);
+    px.cta = Math.min(...call.map((a) => a.px)) * k;
+  }
+  c.drawImage(num.c, mx - (num.c.width * nk) / 2, my - (num.c.height * nk) / 2, num.c.width * nk, num.c.height * nk);
+  R.number = rect(mx, my, num.w * nk, num.h * nk, k);
+  px.number = 108 * nk * k;
+  // Text which cannot fill these slots at the engine's minimum sizes belongs
+  // in the variable-height standard layout. Never shrink or drop a typed field.
+  const floors = { headline: 64, line: 40, claim: 30, footer: 27, cta: 36, number: 70, chips: 30 };
+  const small = Object.keys(px).find((key) => px[key] < k * floors[key]);
+  if (small) {
+    const block = {
+      headline: "headline",
+      line: "line under the headline",
+      claim: "business name or claim",
+      footer: "location or website",
+      cta: "call to action",
+      number: "phone number",
+      chips: "selling points",
+    }[small];
+    return standard("Shorten the " + block + " to use this stage.");
+  }
+  const group = rect(500, 285, 420, 465, k);
+  const bg = canvas(W, H);
+  ad.stage = {
+    s,
+    plate,
+    bg,
+    hot,
+    dark,
+    ink,
+    logo,
+    points,
+    rows: chips.rows.map((r) => cx + (r.x + r.w / 2 - chips.pad) * scale),
+    digits: s.key === "clock" ? ["3", "2", "1"].map((a) => type(a, label, hot, 186, 208)) : [],
+    title,
+  };
+  ad.full = {
+    U: W,
+    rects: R,
+    px,
+    left,
+    group,
+    layout: { align: "center", chips: "bare" },
+    order: "stage",
+    ink,
+    lineInk: hot,
+    footBand: null,
+  };
+  ad.bg = bg;
+  ad.scrimC = null;
+  ad.p = ad.pHead = p;
+  ad.hot = hot;
+  ad.claim = R.claim ? { ...claim, x: R.claim[0], y: R.claim[1], logo, plain: !logo, ink } : null;
+  ad.num = { ...num, text, inkH: num.inkH * nk * k };
+  ad.numBox = R.number;
+  ad.ctaMark = "none";
+  ad.fullChevrons = ad.markSize = 0;
+  const beat = 60 / (st.bpm || 112);
+  // A cue is a landing on the beat, never a second card.
+  const end = Math.min(st.duration * 0.39, beat * 4);
+  ad.spot = { end, shot: s.shot, b: beat };
+  ad.cues = { cut: end, points: points.map((_, i) => end + (1 + i) * beat * 0.5), pulse: st.duration - 1.1 };
+  ad.tOutro = null;
+  if (!s.clip) {
+    ad.groundClip = null;
+    ad.groundImg = null;
+    ad.groundCredit = null;
+  }
+  return ad.stage;
+}
+
+// Only the setting fills the canvas. Keep a clean plate at the same instant
+// for FullAd's contrast and edge measurements, including on a moving clip.
+function ground(ad, t) {
+  const { s, bg, dark, hot } = ad.stage,
+    c = bg.getContext("2d"),
+    k = ad.W / 1000;
+  c.save();
+  c.fillStyle = dark;
+  c.fillRect(0, 0, ad.W, ad.H);
+  if (s.clip && ad.groundImg) ad._drawPhoto(c, t);
+  c.scale(k, k);
+  if (s.ground === "polar" || s.ground === "ruby") {
+    const ice = s.ground === "polar";
+    c.drawImage(images[s.ground], 0, ice ? -65 : -176, 1000, 1000);
+    flurry(c, t, ice ? 136 : 46);
+    if (!ice) garland(c, t, "#ffcb6e", 33);
+  } else if (s.ground === "spiral") {
+    peppermint(c, t);
+  } else {
+    c.fillStyle = dark + (s.key === "pine" ? "ed" : "bb");
+    c.fillRect(0, 0, 1000, 1000);
+    const light = { pine: "#00a86b", orbit: "#0888ff", clock: "#1869d1", lights: "#bf40ff" }[s.key] || "#df9025";
+    halo(c, 500, 255, 500, light + "82", 0.75);
+  }
+  switch (s.key) {
+    case "pine":
+      garland(c, t, "#ffe09a", 64);
+      hang(c, t, "ball", 121, 248, 109, 1);
+      hang(c, t, "star", 813, 189, 115, 2);
+      hang(c, t, "ball", 937, 297, 69, 4);
+      pedestal(c, 500, 495, 418, ["#02513d", "#043824", "#016a49", "#00271c"]);
+      break;
+    case "mint":
+      halo(c, 497, 264, 333, "#700323b8");
+      pedestal(c, 500, 479, 538, ["#8c071b", "#dc1a2b", "#a60219", "#c20728"]);
+      break;
+    case "deco":
+      for (let j = 0; j < 5; j++) {
+        const r = 196 + j * 29;
+        c.strokeStyle = j % 2 ? "#ad8044" : "#edce8d";
+        c.lineWidth = j % 2 ? 1.6 : 4;
+        c.beginPath();
+        c.arc(500, 344, r, Math.PI, 2 * Math.PI);
+        c.lineTo(500 + r, 564);
+        c.moveTo(500 - r, 344);
+        c.lineTo(500 - r, 564);
+        c.stroke();
+      }
+      pedestal(c, 500, 485, 383, ["#100b09", "#413023", "#1c1710", "#070601"]);
+      break;
+    case "toast":
+      bubbles(c, t);
+      garland(c, t, "#ffa644", 24);
+      dial(c, t, 500, 281, 232, smooth(t / ad.spot.end));
+      break;
+    case "lights":
+      for (let i = 0; i < 7; i++) {
+        c.save();
+        c.translate(490, 524);
+        c.rotate(i * 0.48 - 1.46 + 0.32 * Math.sin(t * 2 + i * 0.9));
+        c.fillStyle = grad(c, 0, 0, 0, -660, ["#ffe48aa6", "#ea6bff3a", "#6d00ee00"]);
+        c.beginPath();
+        c.moveTo(0, 0);
+        c.lineTo(-97, -660);
+        c.lineTo(97, -660);
+        c.fill();
+        c.restore();
+      }
+      break;
+    case "clock":
+      dial(c, t, 500, 278, 226, smooth(t / ad.spot.end));
+      break;
+    case "orbit":
+      flurry(c, t, 84);
+      break;
+  }
+  if (s.key === "parcel" || s.key === "lights") halo(c, 567, 270, 308, "#1a0015bf");
+  if (s.key === "globe") flurry(c, t, 67);
+  for (const e of bursts(ad)) fireworks(c, { ...e, x: e.pan < 0 ? 0.164 : 0.836, y: 0.38 + e.y * 0.37 }, t, 1000, 562, 900, hot);
+  // Protect the wordmark and location from the changing light at the corners.
+  const top = grad(c, 0, 0, 0, 202, [dark + "fa", dark + "d1", dark + "00"]);
+  c.fillStyle = top;
+  c.fillRect(0, 0, 1000, 202);
+  c.fillStyle = grad(c, 0, 486, 0, 644, [dark + "00", dark + "f0", dark]);
+  c.fillRect(0, 486, 1000, 190);
+  c.fillStyle = dark;
+  c.fillRect(0, 675, 1000, 325);
+  c.restore();
+}
+
+export function paintStage(c, ad, t) {
+  const { stage, phones, W, spot, st } = ad,
+    { s, hot } = stage,
+    k = W / 1000;
+  ground(ad, t);
+  c.drawImage(stage.bg, 0, 0);
+  c.save();
+  c.scale(k, k);
+  const q = smooth(t / spot.end),
+    beat = spot.b;
+  const swing = Math.sin(((t - spot.end) * tau) / (beat * 8)),
+    lift = Math.sin((t * tau) / (beat * 6));
+  // A first turn onto the beat, then a second look at the rail and camera.
+  // Yaw goes through drawPhone's turn3d blend. Keep the chosen finish visible.
+  const arc = smooth((t - spot.end) / (0.9 * beat)) * Math.sin(Math.PI * clamp((t - spot.end) / (beat * 6)));
+  const push = smooth((t - st.duration + 1.8) / 0.8) * (1 - smooth((t - st.duration + 0.95) / 0.95));
+  let bounds;
+  const phone = (i, x, y, h, roll, yaw, tie, floor) => {
+    // One camera move, with the same transform applied to the measured bounds.
+    const zoom = 1 + 0.022 * push;
+    x = 500 + (x - 500) * zoom;
+    y = 280 + (y - 280) * zoom;
+    h *= zoom;
+    const p = phones[i],
+      size = h / p.h,
+      ang = (roll * tau) / 360;
+    const z = 0.06 + 0.12 * (1 - q) + 0.17 * arc;
+    const w = p.w * size * (Math.abs(Math.cos(yaw)) + 0.13 * Math.abs(Math.sin(yaw)));
+    const bw = w * Math.abs(Math.cos(ang)) + h * Math.abs(Math.sin(ang));
+    const bh = h * Math.abs(Math.cos(ang)) + w * Math.abs(Math.sin(ang));
+    const { claim, footer } = ad.full.rects;
+    // The actual glyph and logo dimensions bound each turn, including at entry.
+    if (claim && (s.key !== "clock" || phones.length === 1)) x = Math.max(x, claim[2] / k + 18 + bw / 2);
+    if (footer && (s.key !== "clock" || phones.length === 1)) x = Math.min(x, footer[0] / k - 18 - bw / 2);
+    y = Math.max(39 + bh / 2, Math.min(y, 520 - bh / 2));
+    const pose = [x, y, size, roll, Math.PI + yaw, z, 1];
+    if (floor) halo(c, x, floor, h * 0.33, "#130816c7", 0.093);
+    drawPhone(c, p, ...pose, 1000);
+    if (tie) sash(c, p, pose, t, tie);
+    const r = rect(x, y, bw, bh, k);
+    bounds = bounds ? r.map((v, i) => (i < 2 ? Math.min(bounds[i], v) : Math.max(bounds[i], v))) : r;
+    p.home = [x * k, y * k];
+    p.size = size * k;
+  };
+  const pair = phones.length === 2;
+  const duet = (x, y, h, spread, angle, tie, floor) => {
+    if (!pair) return phone(0, x, y, h, angle * 0.24 + lift * 2, -0.88 * (1 - q) + 0.86 * arc, tie, floor);
+    for (const i of [0, 1]) {
+      const side = i ? 1 : -1,
+        slide = 1 - quad((t - i * beat * 0.28) / (spot.end * 0.88));
+      phone(
+        i,
+        x + side * (spread + 36 * slide + 17 * arc),
+        y + slide * 13 - arc * 7,
+        h * (i ? 1 : 0.97),
+        -side * (angle + slide * 6 + arc * 3 + lift * 1.3),
+        side * (0.84 * slide + 0.76 * arc + 0.093 * swing),
+        i ? tie : "",
+        floor,
+      );
+    }
+  };
+  c.save();
+  switch (s.key) {
+    case "parcel":
+      duet(500, 277, 425, 83, 6, "red", 493);
+      break;
+    case "globe": {
+      glass(c, 500, 266, 238, false);
+      c.save();
+      c.beginPath();
+      c.arc(500, 266, 235, 0, tau);
+      c.clip();
+      if (pair) duet(500, 266, 309, 68, 6);
+      else phone(0, 500, 267 + 7 * lift, 363, -7 + 10 * q + 3 * swing, -1.04 * (1 - q) + 0.86 * arc + 0.11 * swing);
+      flurry(c, t * 1.35, 89);
+      c.restore();
+      glass(c, 500, 266, 238, true);
+      prop(c, "pine", 435, 476, 218, 0.013, 8);
+      prop(c, "ice", 587, 470, 91, -0.15, 6);
+      lens(c, 662, 108, 13 + 8 * Math.cos(t * 3), "#fffefa");
+      break;
+    }
+    case "pine":
+      prop(c, "tree", pair ? 205 : 260, 341, 207, 0, 11);
+      if (pair) duet(507, 287, 399, 85, 4, "foil", 495);
+      else phone(0, 538, 274 - 9 * arc, 434, 2.5 * lift, 0.63 * (1 - q) - 0.72 * arc + 0.07 * swing, "foil", 494);
+      prop(c, "pine", pair ? 795 : 729, 470, 223, -0.18, 8);
+      break;
+    case "mint":
+      duet(500, 271, 391, 88, 9, "", 476);
+      prop(c, "cane", pair ? 269 : 332, 396 + lift * 3, 203, -0.14 + 0.05 * swing, 12);
+      break;
+    case "box": {
+      const f = 1 - quad(t / spot.end);
+      c.save();
+      c.beginPath();
+      c.rect(0, 0, 1000, 381);
+      c.clip();
+      duet(500, 261 + 58 * f, 369, 88, 9);
+      c.restore();
+      box(c, 500, 357, 467, 138);
+      prop(c, "red", 500, 398, 151, 0.07 + 0.035 * swing, 8);
+      break;
+    }
+    case "snow":
+      prop(c, "tree", pair ? 191 : 245, 340, 190, 0, 7);
+      if (pair) duet(481, 281, 384, 80, 5);
+      else phone(0, 466, 279 - 9 * arc, 423, -6 + 5 * q + 1.5 * lift, -0.89 * (1 - q) + 0.97 * arc, "", 494);
+      prop(c, "snowman", pair ? 803 : 712, 365 - 15 * Math.exp(-t * 1.2) * Math.abs(Math.sin(t * 6)), 188, -0.1 + 0.052 * lift, 10);
+      prop(c, "ice", 239, 477, 94, -0.12, 7);
+      break;
+    case "deco":
+      duet(500, 270, 415, 88, 6, "", 488);
+      prop(c, "star", 221, 306 + 11 * lift, 125, -0.19 + 0.3 * swing, 9);
+      prop(c, "star", 751, 190 + 13 * swing, 86, 0.11 - 0.21 * lift, 7);
+      break;
+    case "orbit":
+      c.save();
+      c.translate(95, -46);
+      c.scale(0.81, 0.81);
+      band(c, t, false);
+      c.restore();
+      if (pair) duet(500, 276, 406, 86, 9);
+      else phone(0, 500, 282 + 13 * lift, 408, -17 + 22 * q + 9 * swing, -0.93 * (1 - q) + 1.25 * arc + 0.15 * swing);
+      c.save();
+      c.translate(95, -46);
+      c.scale(0.81, 0.81);
+      band(c, t, true);
+      c.restore();
+      prop(c, "ice", 751, 249 + 13 * swing, 130, 0.22 * lift, 9);
+      break;
+    case "clock": {
+      const step = (spot.end - 0.36) / 3;
+      if (pair) {
+        const i = Math.min(3, Math.floor(t / step));
+        if (i < 3) put(c, stage.digits[i], 500, 267);
+        else prop(c, "star", 500, 268, 165 + 9 * lift, 0.18 * swing, 10);
+        for (const j of [0, 1]) {
+          const u = j ? 1 : -1;
+          phone(j, 500 + u * (185 + 47 * q + 9 * arc), 321, 321, -u * (9 - 6 * q + 2 * swing), u * (0.52 * (1 - q) + 0.62 * arc));
+        }
+      } else duet(500, 283, 407, 0, 8);
+      break;
+    }
+    case "lights":
+      duet(500, 280, 381, 91, 11);
+      prop(c, "star", 704, 432 + 13 * lift, 137, 0.11 + 0.16 * swing, 10);
+      break;
+    case "toast":
+      duet(500, 282, 402, 78, 7, "foil");
+      break;
+    case "frost":
+      duet(500, 290, 384, 88, 6, "", 488);
+      prop(c, "pine", 565, 472, 260, -0.06, 8);
+      prop(c, "red", 484, 463, 133, 0.06, 8);
+      break;
+  }
+  c.restore();
+  ad.full.rects.product = ad.full.group = bounds;
+  // A highlight runs across the checkmarks in score order. The words stay lit.
+  c.drawImage(stage.plate, 0, 0, 1000, 1000);
+  stage.rows.forEach((x, i) => {
+    const strength = 1 - clamp(Math.abs(t - ad.cues.points[i]) / 0.23);
+    if (strength) {
+      c.save();
+      c.globalAlpha = strength;
+      halo(c, x, 761, 117, hot + "49", 0.34);
+      c.restore();
+    }
+  });
+  const [x, y, X, Y] = ad.numBox.map((v) => v / k);
+  const a = (t - ad.cues.pulse + 0.53) / 1.06;
+  if (a > 0 && a < 1) {
+    c.save();
+    c.beginPath();
+    c.roundRect(x, y, X - x, Y - y, (Y - y) / 2);
+    c.clip();
+    const mid = x - 80 + (X - x + 160) * a;
+    c.fillStyle = grad(c, mid - 67, y, mid + 67, Y, ["#ffffff00", "#ffffff33", "#ffffff00"]);
+    c.fillRect(x, y, X - x, Y - y);
+    c.restore();
+  }
+  if (["globe", "snow", "frost", "orbit"].includes(s.key)) ledge(c, st, x + 70, y, X - x - 140, Y - y, t, 1, 14);
+  c.restore();
+}

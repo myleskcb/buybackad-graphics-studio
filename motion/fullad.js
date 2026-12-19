@@ -1,3 +1,4 @@
+import {stageFor, stageReady, planStage, paintStage} from "./season-stage.js";
 import { ledge } from "./seasonal-art.js";
 import { planSpot, opening } from "./spot.js";
 import { seasonOf, treatment, holidayGround, heroTrim } from "./season.js";
@@ -461,6 +462,7 @@ export function loadGroundPhoto(src) {
 const groundImage = src => (GROUND_IMG.get(src) || {}).img || null;
 /** Before a full ad is drawn for keeps (a download, a still for the library): its photograph loaded. */
 export async function fullGroundReady(st) {
+  if (stageFor(st)) await stageReady(st);
   const src = st && st.background === "photo" && st.ground_photo && st.ground_photo.src;
   if (src) { try { await loadGroundPhoto(src); } catch (e) { /* drawn on the house gradient */ } }
   // a moving ground's sheet too: what its readability is read on (rule 175)
@@ -1065,7 +1067,9 @@ export class FullAd extends Ad {
     // and a video look's shade round its words is laid into its ground once too: it is the ground's shading, as a
     // photograph's is, not something drawn on it (over a sunset's bright stripes the pre-flight read it as a mark at the edge)
     if (this.st.full_look && this.scrimC && !this.liveGround) { this.bg.getContext("2d").drawImage(this.scrimC, 0, 0, this.W, this.H); this.scrimC = null; }
-    this._photoGround(); this._sceneBeats(); planSpot(this);
+    this._photoGround(); this._sceneBeats();
+    if (planStage(this, {numberPill, pin})) return;
+    planSpot(this);
     // a drawn scene that moves (aurora, drift) paints over the ground every frame: what must stay readable
     // over it (the shade behind the words, the pool behind a screen) is kept in layers drawn after it
     if (!this.groundImg && this.liveGround && !GROUNDS.includes(this.st.background)) { this.groundEven = {}; this.productOver = canvas(this.W, this.H); }
@@ -1476,7 +1480,7 @@ export class FullAd extends Ad {
        badge (1.8 times) and never wider than the column. It is the badge, so it is drawn as the claim is (it pops in;
        no glow round it), and the layout keeps its room. A style without one, or one handed on as JSON (the
        video maker's hand-off), draws the claim as ever. */
-    const logoPic = st.claim_logo && st.claim_logo.width > 0 && st.claim_logo.height > 0 ? st.claim_logo : null;
+    const logoPic = !st.no_logo && st.claim_logo && st.claim_logo.width > 0 && st.claim_logo.height > 0 ? st.claim_logo : null;
     if (logoPic) {
       const h0 = Math.round(U * FULL.claim * 1.7 * 1.8), k = Math.min(h0 / logoPic.height, colW / logoPic.width);
       const c = canvas(Math.max(1, Math.round(logoPic.width * k)), Math.max(1, Math.round(logoPic.height * k))), x = c.getContext("2d");
@@ -2042,6 +2046,12 @@ export class FullAd extends Ad {
   }
 
   frame(ctx, t, quality, dt) {
+    if (this.stage) {
+      paintStage(ctx, this, t);
+      const credit = creditLine(this.groundCredit, this.phones);
+      if (credit) photoCredit(ctx, this.W, this.H, credit);
+      return;
+    }
     super.frame(ctx, t, quality, dt);
     const C = this.claim, U = this.full.U;
     // A moving number used to land on a badge left at mid-frame. Carry
@@ -2477,6 +2487,12 @@ export function videoLookFor(st, seed, mode) {
 export function fullStyle(st, seed, phoneIndex = [], pick = {}, keep = [], opts = {}) {
   const r = rng((seed >>> 0) * 7 + 11), one = a => a[Math.floor(r() * a.length) % a.length];
   const es = st.lang === "es";
+  const stage = stageFor(st);
+  if (stage) {
+    st = { ...st, season:stage.season, festive:stage.festive, spot:false, feed_burst:st.feed_burst??"" };
+    pick = { ...pick, palette:stage.palette, ground_kind:stage.clip?"moving":"gradient",
+      ground_clip:stage.clip, end_face:"back", outro:"settle", number_style:"pill", plate_fill:"gradient" };
+  }
   st = { ...st, season: seasonOf(st) };
   const holiday = treatment(st);
   if (holiday && !pick.palette) pick = { ...pick, palette: holiday.palette };
@@ -2678,14 +2694,22 @@ export function fullStyle(st, seed, phoneIndex = [], pick = {}, keep = [], opts 
      the line's own promises and any buyer's, each in one of its phrasings, in the ad's language (a line's old fixed list
      counts as untyped) */
   const typedPoints = st.points != null && !OLD_DEFAULTS.has(String(st.points).trim().toUpperCase());
-  const points = typedPoints ? st.points
+  let points = typedPoints ? st.points
     : (drawPoints(st.subject, r, [st.headline, line], sharesWord, es ? "es" : "en") || (es ? pointsOf({ ...st, points: null }).join(", ") : "") || fresh(FULL_WORDS.points, [st.headline, line]));
+  // One horizontal row. Select from the engine's own promises before
+  // measuring them. The copy in the input, the file and the listing agree.
+  if(stage && !typedPoints) {
+    const choices=points.split(",").map(t=>t.trim()).filter(Boolean).sort((a,b)=>a.length-b.length);
+    while(choices.length>2 && choices.join("").length>31)choices.pop();
+    points=choices.join(", ");
+  }
   // who is buying: a business name, where one is given, takes the badge (the first thing read). An ad
   // with no name on it is the pattern of the buyers nobody trusts (competitor research, 2026-11-12:
   // the brand is what carries the eye to the rest of an ad; "top dollar" is on every sign in the trade)
   const biz = String(st.biz || "").trim();
   const cards = kindOf(st.subject) === "cards", W_ = k => FULL_WORDS[k + (cards ? "_cards" : "") + (es ? "_es" : "")] || FULL_WORDS[k + (es ? "_es" : "")];
-  const claim = st.feed_claim ?? (biz ? biz.toUpperCase() : fresh(W_("claim"), [st.headline, line, points], !cards));
+  const claims = stage ? (es ? ["BUEN PAGO", "PAGO HOY", "SIN PRESIÓN"] : ["LOCAL BUYER", "FAIR OFFER", "NO PRESSURE"]) : W_("claim");
+  const claim = st.feed_claim ?? (biz ? biz.toUpperCase() : fresh(claims, [st.headline, line, points], !cards));
   // Never displace a buyer's own sticker or change the location of other blocks.
   if (st.season==="christmas" && st.season_icon==null && st.feed_burst==null)
     st.season_icon=["tree","snowman","cane"][(seed>>>0)%3];
@@ -2717,6 +2741,7 @@ export function fullStyle(st, seed, phoneIndex = [], pick = {}, keep = [], opts 
     const choices = done.phones.length > 1 ? [1, 2, 5, 6, 7, 0, 4, ...(st.season === "new_year" ? [3, 3] : [])] : [0, 2, 4];
     done.shot = choices[(seed >>> 0) % choices.length];
   }
+  if(stage) Object.assign(done, {season_stage:stage.key, font:stage.face, spot:false, end_face:"back", outro:"settle"});
   scoreStyle(done, locked);
   if (cardGround) delete done.ground_photo;   // nor carries one it was handed (rule 177)
   return done;
@@ -2924,7 +2949,7 @@ export function fullPreflight(ad, frame) {
   // each small line in its own ink (rule 158): on the ground the small lines' (F.ink), on a sign the sign's, in a
   // speech bubble or on a band that plate's; a bubble and a band are read on their straight middles, as a pill is
   const gk = F.ink || ink, onSign = !!F.board;
-  const lines = [["line", "the line under the headline", onSign ? ink : gk, PF.small], ["call to action", "the line over the number", F.cta ? F.cta.ink : gk, PF.small], ["footer", "the towns and website", F.footBand ? F.footBand.ink : gk, PF.small],
+  const lines = [["line", "the line under the headline", onSign ? ink : F.lineInk || gk, PF.small], ["call to action", "the line over the number", F.cta ? F.cta.ink : gk, PF.small], ["footer", "the towns and website", F.footBand ? F.footBand.ink : gk, PF.small],
     ["number", "the phone number", numInk, PF.large], ["claim", "the claim", ad.claim ? ad.claim.ink : plateInk, PF.small]];
   let worst = 99, worstName = "";
   for (const [key, name, col, need] of lines) {
@@ -2933,7 +2958,7 @@ export function fullPreflight(ad, frame) {
     if (key === "number" && ad.st.number_style !== "underline") r = inPill(r);
     if (key === "call to action" && F.cta) r = inPill([r[0], r[1], r[2], r[1] + F.cta.h]);
     if (key === "footer" && F.footBand) r = inPill(r);
-    if (key === "claim") r = inPill([ad.claim.x, ad.claim.y, ad.claim.x + ad.claim.c.width, ad.claim.y + ad.claim.c.height]);
+    if (key === "claim" && !ad.claim.plain) r = inPill([ad.claim.x, ad.claim.y, ad.claim.x + ad.claim.c.width, ad.claim.y + ad.claim.c.height]);
     const got = reads(r, col, key === "footer" ? ad.hot : key === "number" && F.numBar ? F.numBar : null);
     if (got < worst) { worst = got; worstName = name; }
     if (got < need) say("reads", got < need * .8 ? "fix" : "note", `${name[0].toUpperCase() + name.slice(1)} is hard to read against what is behind it. Try another colour, or New look.`);
