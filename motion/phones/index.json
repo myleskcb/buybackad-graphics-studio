@@ -66,10 +66,11 @@
    "model": "iPhone 17 Pro Max",
    "finish": "Cosmic Orange",
    "metal": "#fdb482",
-   "w": 426,
+   "w": 435,
    "h": 900,
    "repaint": false,
-   "ok": true
+   "ok": true,
+   "source": "apple-ar"
   },
   {
    "id": "17-pro-cosmic-orange",

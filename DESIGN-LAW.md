@@ -8686,7 +8686,8 @@ one back photograph recoloured per finish with the generation's camera set in, o
    on a whole pixel, as a photograph's do (a render's half-covered outer column flashed the ground through as a
    dark phone came flat: 309 px in one step on a 12 mini in Black, now 12).
 5. **Held as they are**: the six 18 Pro backs on the landing's hero wall (approved picks; their renders look
-   the same), the 17 Pro photographs (Apple's file has Cosmic Orange alone), and the 14 Yellow and the 17's
+   the same), the 17 Pro photographs (Apple's file has Cosmic Orange alone; the 17 Pro Max in Cosmic Orange is
+   drawn from the model since 2026-12-19, rule 204), and the 14 Yellow and the 17's
    colours on a 16 White, which Apple has no file for.
 6. **Checked**: `motion_phone_check` passes (it failed two 13 turns before, which the renders fixed); every one
    of the 120 comes flat within 26 px a step, back and screen (bar 60); full ads drawn on the new backs; the
@@ -8795,8 +8796,31 @@ moved into the engine (`engine.js` `drawLockFace`, `LOCK_LAYOUTS`) and the full 
    swayed 12 to 14 pixels across and its screen side stood 0.6 per cent larger than its back. Each picture is now
    placed back where the phone's middle is (`turn3dAt`: `pivot`, `grow`): turned in place, the same size round.
    At the hand-off to the photograph the step was 5.7 to 6.6 pixels across and 3.6 short; it is now 0.7 to 1.1 and
-   0.2. The 17 Pro Max keeps about 2: its back photograph is 1.5 per cent narrower than Apple's numbers (rule 202
-   kept it).
+   0.2. The 17 Pro Max kept about 2, its back photograph 1.5 per cent narrower than Apple's numbers, until its back
+   was drawn from the model (below).
+
+**The 17 Pro Max in Cosmic Orange is drawn from Apple's model** (2026-12-19; the owner: "Redraw 17 Pro Max back").
+Apple's photograph of it was 1.5 per cent narrow, so its turn handed over with a step. Its back is now the turn's
+own picture square on to the back (`motion/turn3d/17-pro-max-cosmic-orange/060.webp`), made as the Mac makes a back
+(`bake_apple_phones.mjs`): the body 900 tall, the straight sides on whole pixels, cut to the solid outline, one
+WebP pass, with the ripple the turn's taking down left (cover 1 to 5, two pixels out) cleared first. It is the model
+in the turn's softer room, its glass matched to Apple's photograph (rule 201), not the Mac's studio light, so the
+hand-off is one picture: at 800 pixels tall the cross-fade's double edge was up to 3.8 pixels and the back stood 1.4
+off centre; now 0.1. The phone audit passes it (shape +1.0 per cent, as the Mac's renders read +0.1 to +1.0).
+- **Its metal is deeper than the photograph showed it**: the plateau #da5b1f against #ee8c50, which was a
+  highlight; the glass is the same (#ea7434 against #eb7638). Its side (`RAIL`) follows the plateau, as the audit
+  checks, or a turned phone's sides would not be its back's.
+- **The model shows both sides' buttons**: the Action button and the volume stood at the generic shares, up to 1.5
+  per cent of the height off; they are where the model has them now (`MEASURED_CONTROLS`, within a pixel of the
+  16 Pro Max's). The side button was already where the model has it.
+- **Deep Blue and Silver stay Apple's photographs** (the model file has Cosmic Orange alone), 1.6 per cent narrower
+  than the Orange now. Their lenses stand where the model's do (the narrowness is all on the far side), so a stretch
+  would move them: they are kept as photographed.
+- Checked: `audit_phone_views.py` 120 of 120 (its size, shape, side colour and side button); `motion_phone_check`
+  all pass (the Orange's side meets its back at 1.00, was 1.02; coming flat, 4 pixels a step, was 6);
+  `turn3d_moves_check` 48 of 48; `turn3d_screens --check` current; the stills, library, recipes, subjects,
+  wallpapers, studio, ground, idle, smooth and number checks all pass. Drawn again, 2 stills and their 2 library ads
+  changed, both for the 17 Pro Max (§CP).
 
 **A move on the bar takes its photo where every phone has landed.** A drop settles 0.8 s after the bar it lands on;
 the photo window no longer jumps to the moment before the move without looking (`Ad._barPhotoWindows`).

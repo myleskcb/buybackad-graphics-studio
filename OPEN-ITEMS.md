@@ -5365,9 +5365,13 @@ main at 7ed5323dc (2026-12-11): main's 201 and §DE (the 3D phones); and after t
 drawn from Apple's models, from the Mac), 203 and §DG (the 3D phones in every move) and 204 and §DH (the 3D phones'
 lock screens, and the turns audited).
 
-- **The landing's stills and iPhones LA's library ads are drawn on the merged engine** (2026-12-16, last with
-  main at 617dbe055 and the 3D phones' lock screens (§DH)):
-  - **The latest round (2026-12-16), 8 stills and 6 library ads changed, every one for main's photographs filling
+- **The landing's stills and iPhones LA's library ads are drawn on the merged engine** (2026-12-19, last with the
+  17 Pro Max's back from Apple's model (§DH 2); main at 617dbe055):
+  - **The latest round (2026-12-19), 2 stills and their 2 library ads changed, both for the 17 Pro Max**:
+    `r-scriptRetro-ck03-15` shows a 17 Pro Max in Cosmic Orange, now at its model's width, and in
+    `r-checklistHero-jw10-30` a 17 Pro Max's volume buttons stand where the model has them (6 pixels). The other
+    662 stills and 363 library ads came out byte for byte; `r-trustSeal-su02-20` kept as main has it.
+  - **The round of 2026-12-16, 8 stills and 6 library ads changed, every one for main's photographs filling
     the frame** (617dbe055 and the four commits before it): stills `r-arcCrown-du05-30`, `r-neonNight-jw02-35`,
     `r-of_car_center_lime`, `r-of_gold_row_cobalt`, `r-scriptRetro-jw05-15`, `r-stepsFlow-du10-35`,
     `r-ticketStub-ik07-35`, `r-voltStack-gl07-35`, and the library ads of the six library cards among them. Both
@@ -6188,8 +6192,16 @@ Open:
    (47 to 55 dB from what they were, alpha untouched). Built again on the Mac from Apple's models
    (`node scripts/build_turn3d.mjs 16-pro-max-desert 16-pro-max-natural 16-pro-max-white`), they would come straight
    from the renders; the build now matches to the current backs and writes the measures itself.
-2. **The 17 Pro Max's back photograph is 1.5 per cent narrower than Apple's numbers** (0.4704 of its height, against
-   78.0 / 163.4 = 0.4774), so its hand-off keeps a step of about 2 pixels. Rule 202 kept that photograph; drawing it
-   again from the model would close it. The owner's call.
+2. **Done (2026-12-19), the owner: "Redraw 17 Pro Max back".** The 17 Pro Max in Cosmic Orange is drawn from Apple's
+   model: its turn's own back-on picture, made as the Mac makes a back (DESIGN-LAW 204). The hand-off's step, up to
+   3.8 pixels at 800 tall, is 0.1; its Action and volume buttons are where the model has them. Still open:
+   - **Deep Blue and Silver are Apple's photographs**, 1.6 per cent narrower than the Orange and lit as photographed
+     (Apple's model file has Cosmic Orange alone). In one ad together the Orange stands a little wider.
+   - **The 17 Pro (not Max) in Cosmic Orange is the photograph**, its plateau lighter (#ed8d50) than the Pro Max's
+     now (#da5b1f): side by side, one finish reads two ways. The model file holds both sizes (`build_turn3d.mjs`
+     leaves the Pro out with `drop`); rendering the Pro from it needs the Mac.
+   - **The Mac's studio light**: added to `spec/apple-phones.json` (the turn's file and `drop`), `bake_apple_phones.mjs`
+     would render the Pro Max Orange as the other backs are lit, then `build_turn3d.mjs 17-pro-max-cosmic-orange`
+     matches its turn to it. The owner's call.
 3. `scripts/audit_phone_views.py` (§DF 2) has no "iPhone 16 Plus" in its SPEC (77.8 × 160.9 mm), and the 18 series
    is unchecked there. Not changed here.

@@ -7322,3 +7322,19 @@ Found:
 
 RESUME HERE: OPEN-ITEMS §DH 1 (rebuild the three turns on the Mac), §DH 2 (the 17 Pro Max back: the owner's call),
 §DG 1 (the moves in the draw: the owner's call).
+
+## 2026-12-19 — the 17 Pro Max's back from Apple's model (DESIGN-LAW 204; OPEN-ITEMS DH 2)
+
+Asked: "Redraw 17 Pro Max back".
+
+Found:
+  - With no Mac and no model file, the model is still in the repository: the 3D turn's picture square on to the back
+    is a render of it. Made into a back as the Mac makes one, it is the very picture the turn hands over to.
+  - A picture taken down with a sharp filter leaves a ripple of faint cover two pixels out. Cut to "any cover", it
+    made the body 0.6 per cent short of the full height. Clear it first; then cut to the solid outline, as the
+    audit's size test wants.
+  - A photograph narrower than its device can still have its lenses in the right place. Measure before stretching.
+  - Edit a shared index by id, never with a find-and-replace on a value: one sed on "w": 437 changed two other phones.
+  - A back that changes colour takes its side colour with it (RAIL), or a turned phone's sides are another phone's.
+
+RESUME HERE: OPEN-ITEMS §DH 2 (Deep Blue, Silver, the 17 Pro and the Mac's light: the owner's call), §DG 1.

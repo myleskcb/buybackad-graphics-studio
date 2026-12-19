@@ -657,7 +657,10 @@ const CONTROLS = { mute: [.183, .213], action: [.176, .216], volUp: [.256, .33],
 // turned phone shows two side buttons. The 17 and 18 Pro's side button is 46.8 to
 // 64.4 mm from the top on both sizes (scripts/audit_phone_views.py measures it).
 const MEASURED_CONTROLS = {
-  "iPhone 17 Pro": { power: [.311, .429] }, "iPhone 17 Pro Max": { power: [.287, .394] },
+  "iPhone 17 Pro": { power: [.311, .429] },
+  // off the 17 Pro Max's back from Apple's model (2026-12-19), which shows both sides' buttons: the photograph showed
+  // the side button only, and the Action button and the volume stood at the generic shares, up to 1.5% of the height off
+  "iPhone 17 Pro Max": { action: [.189, .231], volUp: [.262, .331], volDown: [.349, .418], power: [.287, .394] },
   "iPhone 18 Pro": { power: [.312, .429] }, "iPhone 18 Pro Max": { power: [.287, .393] },
   // every model whose backs are rendered from Apple's own 3D model (motion/phones source apple-ar,
   // 2026-12-10): each control where the model has it, measured off its back (the rows its outline
@@ -1197,13 +1200,15 @@ function shadowSprite(w, h, blur) {
 // is read off the back's thin rim, where the studio light catches it: 1.1 to 3.4 times too
 // light on these, the Cosmic Orange's side a peach.
 export const RAIL = {
-  "17-pro-cosmic-orange": "#ed8d50", "17-pro-max-cosmic-orange": "#ee8c50", "17-pro-deep-blue": "#434a61",
+  "17-pro-cosmic-orange": "#ed8d50", "17-pro-max-cosmic-orange": "#da5b1f", "17-pro-deep-blue": "#434a61",
   "17-pro-max-deep-blue": "#434a61", "17-pro-silver": "#d9d9d8", "17-pro-max-silver": "#dadada",
   "18-pro-burgundy": "#5d333a", "18-pro-max-burgundy": "#5e343b", "18-pro-glacier": "#bbc8d9",
   "18-pro-max-glacier": "#bbc8da", "18-pro-black": "#262628", "18-pro-max-silver": "#e4e5e2",
   // the two finishes first drawn from Apple's own model (2026-12-10), measured off the rendered back's plateau as the
   // audit does (taken first from the other size's photograph, the Silver's side was 25 levels lighter than its back)
   "18-pro-max-black": "#252525", "18-pro-silver": "#cbcbc9",
+  // the 17 Pro Max in Cosmic Orange drawn from Apple's model too (2026-12-19, rule 204): its 3D turn's own picture
+  // of the back. The model's anodised plateau is deeper than Apple's photograph showed it (#ee8c50, a highlight)
 };
 
 // A side whose colour is its metal's own (RAIL) is lit as a surface is: the colour scaled by
