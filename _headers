@@ -99,6 +99,12 @@
 # Owner tools that stay reachable by link but should never be in search:
 # the good/bad picker, the asset library and the old single-file build.
 # Mirrors netlify.toml.
+/image-picks.html
+  X-Robots-Tag: noindex, nofollow
+
+/image-picks
+  X-Robots-Tag: noindex, nofollow
+
 /pick.html
   X-Robots-Tag: noindex, nofollow
 

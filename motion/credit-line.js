@@ -3,7 +3,7 @@
    otherwise the bare minimum is best". The shop's own photographs, public domain and CC0 carry nothing.
    Shared by the full ad (motion/fullad.js) and the photo studio's ads (app.js, its stills and videos),
    so every ad credits the same way. */
-import { CUTOUT_CREDITS } from "./cutout-credits.js";
+import { CUTOUT_CREDITS, LINKED_CREDITS } from "./cutout-credits.js";
 
 /** The credit a product cut-out (its file name, no folder or extension) asks for, or "". */
 export const cutoutCredit = file => (file && CUTOUT_CREDITS[file]) || "";
@@ -17,7 +17,7 @@ export function creditLine(groundCredit, files = []) {
     const c = cutoutCredit(f);
     if (c && !parts.includes(c)) parts.push(c);
   }
-  return parts.length ? (parts.length > 1 ? "Photos: " : "Photo: ") + parts.join(" · ") + " (modified)" : "";
+  return parts.length ? (parts.length > 1 ? "Photos: " : "Photo: ") + parts.join(" · ") + " (modified)" + (files.some(f => LINKED_CREDITS.has(f)) ? " · webuy.ad/credits" : "") : "";
 }
 
 /* Small, up the ad's right edge, inside the margin the layouts keep clear of words and products,

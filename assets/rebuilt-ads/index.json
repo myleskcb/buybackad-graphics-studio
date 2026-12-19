@@ -1,7 +1,7 @@
 {
  "_doc": "Full-size renders of the rebuilt library ads (motion/recipes.json, the recipes made from library cards), for the library API (rule 111, 149). Made by scripts/render_rebuilt_ads.mjs through Easy Mode's full ad at 1080, as iPhones LA's copy. stamp is the recipe it was drawn from: a recipe changed since makes the render stale (library_api_check.mjs); engine, the drawing the whole set was last drawn with (scripts/engine_stamp.mjs, as the landing stills keep it): a drawing changed since makes them all stale. Dates, ISO 8601 UTC: created, the rebuild (the last commit of motion/recipes.json); updated, when its picture last changed; rendered, when the file was drawn.",
- "built": "2026-12-19T09:27:51.878Z",
- "engine": "da7cfaa06695",
+ "built": "2026-12-19T11:47:59.940Z",
+ "engine": "f1e8f42e8178",
  "size": 1080,
  "quality": 0.88,
  "items": {
@@ -272,14 +272,14 @@
   "r-arcCrown-pp04-15": {
    "w": 1080,
    "h": 1080,
-   "bytes": 238261,
-   "sha1": "a87e3a911bd73ade2f18ec40187ad230dce19013",
-   "stamp": "858ae154ea44d0f4f891b77c7338f1fd557981dd",
+   "bytes": 238030,
+   "sha1": "3f5ddfe305f4686d35b264bfa87b38d5389b05dd",
+   "stamp": "76a96e4be3ac3d0b9dcbd962ed8ac2f80fe8f59a",
    "from": "arcCrown-pp04-15",
    "title": "Arc Crown 1",
-   "rendered": "2026-12-19T08:44:19Z",
+   "rendered": "2026-12-19T11:41:42Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T08:44:19Z"
+   "updated": "2026-12-19T11:41:42Z"
   },
   "r-arcCrown-su02-20": {
    "w": 1080,
@@ -392,14 +392,14 @@
   "r-bandKnockout-du02-30": {
    "w": 1080,
    "h": 1080,
-   "bytes": 291372,
-   "sha1": "b2f9ce05b8a9ba6bdc8de12bdce4335c85454f96",
-   "stamp": "bd0b60e2b5290b03077bdcbee1633e99a9891e62",
+   "bytes": 296359,
+   "sha1": "94fb9864740764717e494cf80cc51ad7c7849207",
+   "stamp": "f5cf27c47b4206b190b4b2b20694f8ff857c6fe2",
    "from": "bandKnockout-du02-30",
    "title": "Band Knockout 2",
-   "rendered": "2026-12-19T08:43:27Z",
+   "rendered": "2026-12-19T11:40:55Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T08:43:27Z"
+   "updated": "2026-12-19T11:40:55Z"
   },
   "r-bandKnockout-gl04-30": {
    "w": 1080,
@@ -428,14 +428,14 @@
   "r-bandKnockout-jw05-15": {
    "w": 1080,
    "h": 1080,
-   "bytes": 223412,
-   "sha1": "000ab2c017f9da488da84714fa6468e397959313",
-   "stamp": "af2e4f422d33dc63383da68af8d3b7a35f68bf24",
+   "bytes": 207246,
+   "sha1": "406b734f035471dd1e1cc69106be51b221cd17fb",
+   "stamp": "01b721c83474265dd5c39f3a38136758e50d3482",
    "from": "bandKnockout-jw05-15",
    "title": "Band Knockout 2",
-   "rendered": "2026-12-19T09:27:42Z",
+   "rendered": "2026-12-19T11:42:05Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T09:27:42Z"
+   "updated": "2026-12-19T11:42:05Z"
   },
   "r-bandKnockout-jw05-30": {
    "w": 1080,
@@ -548,14 +548,14 @@
   "r-bandKnockout-su01-35": {
    "w": 1080,
    "h": 1080,
-   "bytes": 215335,
-   "sha1": "a45287dbc5223d4d50c3d5af57a369181f040883",
-   "stamp": "1fc9024080b895897a17816b917050bc5474b9ca",
+   "bytes": 209514,
+   "sha1": "edba822d47d7e867689e3e68285d044e4c51f417",
+   "stamp": "9f1ae74b1fe6eeda590b4f65ebf11a1cbe2bd536",
    "from": "bandKnockout-su01-35",
    "title": "Band Knockout 3",
-   "rendered": "2026-12-19T09:27:42Z",
+   "rendered": "2026-12-19T11:42:05Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T09:27:42Z"
+   "updated": "2026-12-19T11:42:05Z"
   },
   "r-bandKnockout-su02-30": {
    "w": 1080,
@@ -572,14 +572,14 @@
   "r-bandKnockout-su05-35": {
    "w": 1080,
    "h": 1080,
-   "bytes": 218520,
-   "sha1": "87bd88acd0f09135b6b189936a04c5830ee9aa3f",
-   "stamp": "66fc383cdbb19d06dfb1329a1f359096845d0503",
+   "bytes": 205566,
+   "sha1": "f2b9c56c33e7df2881f1a44e3ac27112252992a0",
+   "stamp": "db71589734ca252192b23b42a92889cc4f66804f",
    "from": "bandKnockout-su05-35",
    "title": "Band Knockout 3",
-   "rendered": "2026-12-19T08:43:27Z",
+   "rendered": "2026-12-19T11:40:56Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T08:43:27Z"
+   "updated": "2026-12-19T11:40:56Z"
   },
   "r-bubblePop-ca07-15": {
    "w": 1080,
@@ -620,14 +620,14 @@
   "r-bubblePop-cd06-30": {
    "w": 1080,
    "h": 1080,
-   "bytes": 221758,
-   "sha1": "422524e2cfff3a4851be0526a65db0d0ff0349b9",
-   "stamp": "205d8c419ad2ad61c553760c2ad919bd2d9b6d2d",
+   "bytes": 236851,
+   "sha1": "4cfec308c5d24f4d7cf50b775f93f78e5b3bc27d",
+   "stamp": "8396076ba9e9b1a44533078b57e9011df3297b2d",
    "from": "bubblePop-cd06-30",
    "title": "Bubble Pop 1",
-   "rendered": "2026-12-19T08:43:44Z",
+   "rendered": "2026-12-19T11:41:07Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T08:43:44Z"
+   "updated": "2026-12-19T11:41:07Z"
   },
   "r-bubblePop-cd10-15": {
    "w": 1080,
@@ -824,14 +824,14 @@
   "r-bubblePop-io06-35": {
    "w": 1080,
    "h": 1080,
-   "bytes": 241496,
-   "sha1": "8cb8b2d6189b06760398c0dc0a2e1ceb390e0514",
-   "stamp": "b6036b1eec8fccaaed73164d2da852fd2dd94a26",
+   "bytes": 238521,
+   "sha1": "9129158e221d0a53f6eebe23eebab2c002050172",
+   "stamp": "bffc2f451674ad975b0a81e91ab230148111ea32",
    "from": "bubblePop-io06-35",
    "title": "Bubble Pop 1",
-   "rendered": "2026-12-19T08:44:36Z",
+   "rendered": "2026-12-19T11:42:05Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T08:44:36Z"
+   "updated": "2026-12-19T11:42:05Z"
   },
   "r-bubblePop-jw04-20": {
    "w": 1080,
@@ -1112,14 +1112,14 @@
   "r-checklistHero-du07-15": {
    "w": 1080,
    "h": 1080,
-   "bytes": 172113,
-   "sha1": "f45a8dc019125d9d2981bfac3262745bb21ea31c",
-   "stamp": "78de0995ce0adfbcc3c42a2f118cd48e7f2f1b6c",
+   "bytes": 169172,
+   "sha1": "4ca3341616a37cc10946e3d605054c2e5dd25b3c",
+   "stamp": "f48627f80659abddc47cb1918004c12aab5e05ab",
    "from": "checklistHero-du07-15",
    "title": "Checklist Hero 1",
-   "rendered": "2026-12-19T09:27:43Z",
+   "rendered": "2026-12-19T11:42:06Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T09:27:43Z"
+   "updated": "2026-12-19T11:42:06Z"
   },
   "r-checklistHero-du08-16": {
    "w": 1080,
@@ -1208,14 +1208,14 @@
   "r-checklistHero-jw10-15": {
    "w": 1080,
    "h": 1080,
-   "bytes": 235244,
-   "sha1": "8716f68b8f70a492c16a5cfbbf99907d3182aecd",
-   "stamp": "523627508a1e99d46c8dd9489f3ea699f17f4355",
+   "bytes": 236688,
+   "sha1": "7c8f680a2456cbdca9ce6aadab4185e3913d25c9",
+   "stamp": "fc415d3be1395510cb9aa6b14d09d904594f0fae",
    "from": "checklistHero-jw10-15",
    "title": "Checklist Hero 2",
-   "rendered": "2026-12-19T08:44:37Z",
+   "rendered": "2026-12-19T11:42:06Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T08:44:37Z"
+   "updated": "2026-12-19T11:42:06Z"
   },
   "r-checklistHero-jw10-30": {
    "w": 1080,
@@ -1280,14 +1280,14 @@
   "r-checklistHero-pp09-35": {
    "w": 1080,
    "h": 1080,
-   "bytes": 227978,
-   "sha1": "a53ba3c8b88cf564aeb037dc00aea2ce4d72789d",
-   "stamp": "087cef9c3bbe93ec7a95ca966d546d51838d9673",
+   "bytes": 219307,
+   "sha1": "2825089d2ef6073aedc1dac46762a9d6e1c9be16",
+   "stamp": "34812e5f63cde0c02cd62c86b3080df5db078cb5",
    "from": "checklistHero-pp09-35",
    "title": "Checklist Hero 3",
-   "rendered": "2026-12-19T08:44:37Z",
+   "rendered": "2026-12-19T11:42:07Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T08:44:37Z"
+   "updated": "2026-12-19T11:42:07Z"
   },
   "r-glassCard-ca03-35": {
    "w": 1080,
@@ -1316,14 +1316,14 @@
   "r-glassCard-ca07-15": {
    "w": 1080,
    "h": 1080,
-   "bytes": 217706,
-   "sha1": "6f9e4bc1173b5255d34e4d7322aed9df9a4c975b",
-   "stamp": "d0c88aef0e400f23b399f199c097071c0b06c9a6",
+   "bytes": 219555,
+   "sha1": "35a0ddfd6ab4ab75d25dd5dfa431cad3ca7066d7",
+   "stamp": "173eb8e2fe0f832eb3aa78421b139475b14dade8",
    "from": "glassCard-ca07-15",
    "title": "Glass Card 1",
-   "rendered": "2026-12-19T08:44:37Z",
+   "rendered": "2026-12-19T11:42:07Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T08:44:37Z"
+   "updated": "2026-12-19T11:42:07Z"
   },
   "r-glassCard-ca09-35": {
    "w": 1080,
@@ -1352,14 +1352,14 @@
   "r-glassCard-cd08-35": {
    "w": 1080,
    "h": 1080,
-   "bytes": 208445,
-   "sha1": "ec599732cc783b1093c3da3f5ccd78a0b05483fa",
-   "stamp": "284fa8167bc3972a5873e17488b4e50755abf37c",
+   "bytes": 213069,
+   "sha1": "32809cb14823d94f88e94880d39d996f5b3c3131",
+   "stamp": "746430bc1cc9dc2f67e755c3399dbeeaecf26dcb",
    "from": "glassCard-cd08-35",
    "title": "Glass Card 2",
-   "rendered": "2026-12-19T08:44:37Z",
+   "rendered": "2026-12-19T11:42:07Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T08:44:37Z"
+   "updated": "2026-12-19T11:42:07Z"
   },
   "r-glassCard-cd10-30": {
    "w": 1080,
@@ -1532,14 +1532,14 @@
   "r-glassCard-jw10-30": {
    "w": 1080,
    "h": 1080,
-   "bytes": 250385,
-   "sha1": "f39982dade0040fa356dccdd15af42e553c9c277",
-   "stamp": "92f2b91ce2932fbf7dbdf797d4b1c7299a4700ad",
+   "bytes": 244992,
+   "sha1": "96ffbdc195bfaadfbc8656793e28bb8b59e9c155",
+   "stamp": "460bce82ddb3faa54f356fb03eed1ad1c4f36c2b",
    "from": "glassCard-jw10-30",
    "title": "Glass Card 3",
-   "rendered": "2026-12-19T08:43:31Z",
+   "rendered": "2026-12-19T11:40:58Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T08:43:31Z"
+   "updated": "2026-12-19T11:40:58Z"
   },
   "r-glassCard-nn01-20": {
    "w": 1080,
@@ -1616,26 +1616,26 @@
   "r-gradientWave-cd04-25": {
    "w": 1080,
    "h": 1080,
-   "bytes": 233952,
-   "sha1": "230e1b66eeb855464db82c38d21bfff6347530a6",
-   "stamp": "37e2033cefc60b0a1eb63815f09b9151161ae3b9",
+   "bytes": 240938,
+   "sha1": "bb20a3753b71ad475de7a780acc54e6c6efd1760",
+   "stamp": "982124864d79c9c02ea583f734e2212ce5b1ef20",
    "from": "gradientWave-cd04-25",
    "title": "Gradient Wave",
-   "rendered": "2026-12-19T08:44:13Z",
+   "rendered": "2026-12-19T11:41:37Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T08:44:13Z"
+   "updated": "2026-12-19T11:41:37Z"
   },
   "r-gradientWave-cd04-30": {
    "w": 1080,
    "h": 1080,
-   "bytes": 208235,
-   "sha1": "a007282286ba30c341f3608279729471e4213f83",
-   "stamp": "7fdc98a5b7858c03d2aff6d23efdfcc2a93c87f8",
+   "bytes": 212066,
+   "sha1": "dde25ad921fc476f7e692a6014d07e8bd7b26329",
+   "stamp": "4b717f0231b440d452ffd47bf0fa06ad2cb4e269",
    "from": "gradientWave-cd04-30",
    "title": "Gradient Wave 1",
-   "rendered": "2026-12-19T08:44:22Z",
+   "rendered": "2026-12-19T11:41:46Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T08:44:22Z"
+   "updated": "2026-12-19T11:41:46Z"
   },
   "r-gradientWave-cd10-20": {
    "w": 1080,
@@ -1688,14 +1688,14 @@
   "r-gradientWave-du07-15": {
    "w": 1080,
    "h": 1080,
-   "bytes": 204208,
-   "sha1": "096a68e17f09eb60ce6b4afd02eeae247b290322",
-   "stamp": "8d48b4bdec8c244d21f0df223dbb8f1f60135c9b",
+   "bytes": 206336,
+   "sha1": "db645d0b01b6e97a601d704c9b4eb11099184ab9",
+   "stamp": "f26b0e9dd87dc6cf5776e8a8ff0c5d227ac13552",
    "from": "gradientWave-du07-15",
    "title": "Gradient Wave 1",
-   "rendered": "2026-12-19T09:27:45Z",
+   "rendered": "2026-12-19T11:42:07Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T09:27:45Z"
+   "updated": "2026-12-19T11:42:07Z"
   },
   "r-gradientWave-du07-20": {
    "w": 1080,
@@ -1772,14 +1772,14 @@
   "r-gradientWave-gl07-35": {
    "w": 1080,
    "h": 1080,
-   "bytes": 220139,
-   "sha1": "a88659bd38822e18d2738d179349ad1815524b2b",
-   "stamp": "b8cd3bc5efd060e579fe0ce60860f9fb86234971",
+   "bytes": 224501,
+   "sha1": "9284e28e4fcb87c0fd20c6539f2792dae2ddc71e",
+   "stamp": "6f1a0d59c29ae209d525cf6e93356434a167397a",
    "from": "gradientWave-gl07-35",
    "title": "Gradient Wave 2",
-   "rendered": "2026-12-19T08:44:38Z",
+   "rendered": "2026-12-19T11:42:08Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T08:44:38Z"
+   "updated": "2026-12-19T11:42:08Z"
   },
   "r-gradientWave-ik01-35": {
    "w": 1080,
@@ -1796,14 +1796,14 @@
   "r-gradientWave-ik05-30": {
    "w": 1080,
    "h": 1080,
-   "bytes": 228378,
-   "sha1": "70847b0460c544918d85ad1fbc656ba0410dce94",
-   "stamp": "3138a2f245b308689f0e10b58085debd47060785",
+   "bytes": 227155,
+   "sha1": "ee8df14d75b39e2f0fb04cdb5c169e4390e510b1",
+   "stamp": "63b73d967582edbd532a454b34406761f97947b6",
    "from": "gradientWave-ik05-30",
    "title": "Gradient Wave 3",
-   "rendered": "2026-12-19T08:44:38Z",
+   "rendered": "2026-12-19T11:42:08Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T08:44:38Z"
+   "updated": "2026-12-19T11:42:08Z"
   },
   "r-gradientWave-io03-20": {
    "w": 1080,
@@ -1844,14 +1844,14 @@
   "r-gradientWave-jw05-20": {
    "w": 1080,
    "h": 1080,
-   "bytes": 242851,
-   "sha1": "ac325359799f9e237cafdae964283de815430ecb",
-   "stamp": "ca451caf75b74d672785820ca289c7f12ff254b1",
+   "bytes": 243827,
+   "sha1": "8d588be9163ab67dea05821502d39d05263ee13e",
+   "stamp": "0a874546f001288d0a083905e9067cedec93d455",
    "from": "gradientWave-jw05-20",
    "title": "Gradient Wave 4",
-   "rendered": "2026-12-19T08:44:38Z",
+   "rendered": "2026-12-19T11:42:08Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T08:44:38Z"
+   "updated": "2026-12-19T11:42:08Z"
   },
   "r-gradientWave-jw07-15": {
    "w": 1080,
@@ -1928,14 +1928,14 @@
   "r-hudTech-cd06-20": {
    "w": 1080,
    "h": 1080,
-   "bytes": 230366,
-   "sha1": "8a3758cd7267aba728f6b822404fddd4ebe61ebf",
-   "stamp": "d4d17aceb4b95dbc8322e194f9764c5c01e2ecbb",
+   "bytes": 224311,
+   "sha1": "86c3ffb08c625e41c59d9febeac58568ec6975c6",
+   "stamp": "6579245581b72e8b8416d6d6c33c203abd5e2768",
    "from": "hudTech-cd06-20",
    "title": "HUD Tech 1",
-   "rendered": "2026-12-19T08:44:39Z",
+   "rendered": "2026-12-19T11:42:09Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T08:44:39Z"
+   "updated": "2026-12-19T11:42:09Z"
   },
   "r-hudTech-cd10-20": {
    "w": 1080,
@@ -2000,14 +2000,14 @@
   "r-hudTech-jw03-20": {
    "w": 1080,
    "h": 1080,
-   "bytes": 220862,
-   "sha1": "669df1ac1d8e098aeac404f66558196eb3a64ed0",
-   "stamp": "9142888dab41cf530e34d7fc15c775636f5abb88",
+   "bytes": 210300,
+   "sha1": "823d46facb0646ef9b9cb13135107f4d15b4ff26",
+   "stamp": "4353cf9eee0715a449edbed1815e828545e06729",
    "from": "hudTech-jw03-20",
    "title": "HUD Tech 2",
-   "rendered": "2026-12-19T08:44:39Z",
+   "rendered": "2026-12-19T11:42:09Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T08:44:39Z"
+   "updated": "2026-12-19T11:42:09Z"
   },
   "r-hudTech-jw05-15": {
    "w": 1080,
@@ -2072,26 +2072,26 @@
   "r-neonNight-cd06-16": {
    "w": 1080,
    "h": 1080,
-   "bytes": 178326,
-   "sha1": "ec10b69225823520c5ddfd9d8b37057690f08b19",
-   "stamp": "d0f2ada6122125fbf9fed720fba1b34e3b1dfc15",
+   "bytes": 189434,
+   "sha1": "303f108c332d2cde46e250af8235b7cc4838fd8e",
+   "stamp": "a1c3581fc56d400f3d4970a6dca5074ff33ac95b",
    "from": "neonNight-cd06-16",
    "title": "Neon Night 1",
-   "rendered": "2026-12-19T08:44:40Z",
+   "rendered": "2026-12-19T11:42:10Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T08:44:40Z"
+   "updated": "2026-12-19T11:42:10Z"
   },
   "r-neonNight-cd06-25": {
    "w": 1080,
    "h": 1080,
-   "bytes": 209633,
-   "sha1": "6c83860fa080a4431e0e044afcc3e91e6a99dc4f",
-   "stamp": "41c18d813ebffa453b74db37384fcd1d996b6abc",
+   "bytes": 211298,
+   "sha1": "a9e912e1df90e1ef566e0388f948c038eda2eca1",
+   "stamp": "164dc560f0448ac926be7a85669538df3140ecdb",
    "from": "neonNight-cd06-25",
    "title": "Neon Night 1",
-   "rendered": "2026-12-19T08:44:23Z",
+   "rendered": "2026-12-19T11:41:47Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T08:44:23Z"
+   "updated": "2026-12-19T11:41:47Z"
   },
   "r-neonNight-cd06-30": {
    "w": 1080,
@@ -2156,14 +2156,14 @@
   "r-neonNight-du05-31": {
    "w": 1080,
    "h": 1080,
-   "bytes": 240256,
-   "sha1": "4a66a515d305455afe48a87fe76e2f61d0db6ad3",
-   "stamp": "ccf290aead74f2e858b70e3901ebc43c9e605103",
+   "bytes": 243626,
+   "sha1": "c453c44b18d8f054a17afa827989ad53a27975e9",
+   "stamp": "44be090a4a6aac9a7f923a139b09b3b82eda6dac",
    "from": "neonNight-du05-31",
    "title": "Neon Night 2",
-   "rendered": "2026-12-19T08:44:23Z",
+   "rendered": "2026-12-19T11:41:47Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T08:44:23Z"
+   "updated": "2026-12-19T11:41:47Z"
   },
   "r-neonNight-du07-15": {
    "w": 1080,
@@ -2264,14 +2264,14 @@
   "r-neonNight-ik04-35": {
    "w": 1080,
    "h": 1080,
-   "bytes": 228532,
-   "sha1": "a133d7961871e6cd500978782d9e08776f688e45",
-   "stamp": "a382d87c55ffcaec06a69af06064b910884224a0",
+   "bytes": 232387,
+   "sha1": "8ba72520866429dc11174fc876d5195154d43709",
+   "stamp": "539557a23881a5594ecf77290f9e5be1e2c4d77b",
    "from": "neonNight-ik04-35",
    "title": "Neon Night 2",
-   "rendered": "2026-12-19T09:26:30Z",
+   "rendered": "2026-12-19T11:40:59Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T09:26:30Z"
+   "updated": "2026-12-19T11:40:59Z"
   },
   "r-neonNight-ik05-20": {
    "w": 1080,
@@ -2420,14 +2420,14 @@
   "r-neonNight-nn05-15": {
    "w": 1080,
    "h": 1080,
-   "bytes": 202328,
-   "sha1": "e577c81135fbca1dfd2d58476d2c9739b66324fc",
-   "stamp": "e3d9a3fd285a5fce0b4f634d76ade5feb3a917f6",
+   "bytes": 200084,
+   "sha1": "556b03a9460f64f56d40349a16980d361ca1f464",
+   "stamp": "7ff5578f9f200951e35b68815f171217f4f6fba7",
    "from": "neonNight-nn05-15",
    "title": "Neon Night 4",
-   "rendered": "2026-12-19T08:44:41Z",
+   "rendered": "2026-12-19T11:42:11Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T08:44:41Z"
+   "updated": "2026-12-19T11:42:11Z"
   },
   "r-neonNight-su02-30": {
    "w": 1080,
@@ -2444,26 +2444,26 @@
   "r-reviewProof-ca07-20": {
    "w": 1080,
    "h": 1080,
-   "bytes": 240525,
-   "sha1": "c7cd1d9c1fb041d66d66a9b0d6261fea63a90e8d",
-   "stamp": "ee5f09fbfb878426ddae5ff57e26680b12d0c924",
+   "bytes": 236093,
+   "sha1": "2f16869e45b2d95b57f1bf84fd90484b66d51230",
+   "stamp": "bf94bdca5f8e9284b127ec3cfdc19adcf01a6b70",
    "from": "reviewProof-ca07-20",
    "title": "Review Proof",
-   "rendered": "2026-12-19T08:43:34Z",
+   "rendered": "2026-12-19T11:40:59Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T08:43:34Z"
+   "updated": "2026-12-19T11:40:59Z"
   },
   "r-reviewProof-cd04-20": {
    "w": 1080,
    "h": 1080,
-   "bytes": 172630,
-   "sha1": "67e51bf6c363805c1107eb7fa052d7fa91592e49",
-   "stamp": "df3efa856b0d6993ba94c768609643e65438e7fc",
+   "bytes": 181687,
+   "sha1": "23897611d938aa1a4ee8f1faca3aa9f67726a438",
+   "stamp": "4df51fc96fa6fa98b8551ee3e870aa5122e4619a",
    "from": "reviewProof-cd04-20",
    "title": "Review Proof 1",
-   "rendered": "2026-12-19T08:44:41Z",
+   "rendered": "2026-12-19T11:42:11Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T08:44:41Z"
+   "updated": "2026-12-19T11:42:11Z"
   },
   "r-reviewProof-cd06-20": {
    "w": 1080,
@@ -2528,14 +2528,14 @@
   "r-reviewProof-io03-15": {
    "w": 1080,
    "h": 1080,
-   "bytes": 188356,
-   "sha1": "b5f358e39e7b7a31800c7df03611a9cae7b4eb3e",
-   "stamp": "416f869346ebf7cdd8420a07f7fcc866dc2011ce",
+   "bytes": 197588,
+   "sha1": "808b1798f661e26031118135070d9ec14bdb13d9",
+   "stamp": "4addd567b7e7c8c96af6d992315c820607fff034",
    "from": "reviewProof-io03-15",
    "title": "Review Proof 2",
-   "rendered": "2026-12-19T08:44:41Z",
+   "rendered": "2026-12-19T11:42:11Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T08:44:41Z"
+   "updated": "2026-12-19T11:42:11Z"
   },
   "r-reviewProof-io03-20": {
    "w": 1080,
@@ -2564,14 +2564,14 @@
   "r-reviewProof-pp02-20": {
    "w": 1080,
    "h": 1080,
-   "bytes": 233352,
-   "sha1": "2cdce01aa8f61331a2d47bc215cebf9af2fab3d9",
-   "stamp": "d421780485ab0458d3710cfe5c4badde16f54050",
+   "bytes": 235038,
+   "sha1": "79e1bae8c9c9b894142b8e49dee2b66b1416d3fc",
+   "stamp": "058bc7731ffa02be9f478c2fddda8c941e762661",
    "from": "reviewProof-pp02-20",
    "title": "Review Proof 3",
-   "rendered": "2026-12-19T09:26:56Z",
+   "rendered": "2026-12-19T11:41:25Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T09:26:56Z"
+   "updated": "2026-12-19T11:41:25Z"
   },
   "r-scriptRetro-ca07-20": {
    "w": 1080,
@@ -2648,14 +2648,14 @@
   "r-scriptRetro-du07-15": {
    "w": 1080,
    "h": 1080,
-   "bytes": 217943,
-   "sha1": "f4d5f4ca8c5df1ad38b9b69e68e120728bf2d6a4",
-   "stamp": "1d28349044ac3e4cdf3492f01736a8376a40c7d9",
+   "bytes": 224280,
+   "sha1": "26bfe0fa5dbb9dda91d16b4716488336383623b1",
+   "stamp": "66144cbd05a24293ff6d2fe3702ac14b09094416",
    "from": "scriptRetro-du07-15",
    "title": "Script Retro 2",
-   "rendered": "2026-12-19T08:44:41Z",
+   "rendered": "2026-12-19T11:42:12Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T08:44:41Z"
+   "updated": "2026-12-19T11:42:12Z"
   },
   "r-scriptRetro-du07-30": {
    "w": 1080,
@@ -2744,14 +2744,14 @@
   "r-scriptRetro-jw07-16": {
    "w": 1080,
    "h": 1080,
-   "bytes": 255511,
-   "sha1": "22625db868bc49328d7eaceebf1bdbd9bfa13e66",
-   "stamp": "080739cba35b200de945740197231c3fe3a23cd9",
+   "bytes": 249914,
+   "sha1": "8bd83b5715fe8318e4ff5958f5a06f4c672f338b",
+   "stamp": "9880a01a7415508ec7493f8caf0b3ca375d8076d",
    "from": "scriptRetro-jw07-16",
    "title": "Script Retro 3",
-   "rendered": "2026-12-19T09:27:49Z",
+   "rendered": "2026-12-19T11:42:12Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T09:27:49Z"
+   "updated": "2026-12-19T11:42:12Z"
   },
   "r-scriptRetro-nn01-15": {
    "w": 1080,
@@ -2768,14 +2768,14 @@
   "r-scriptRetro-nn01-30": {
    "w": 1080,
    "h": 1080,
-   "bytes": 194651,
-   "sha1": "49f73fa201c893f98625cabf3afcc2215144aefd",
-   "stamp": "deeae08c66d876be63f7ea5a860b21a8f876227f",
+   "bytes": 196200,
+   "sha1": "25d7f838defed2b56563f5cc63e3cc64b4bcd2bc",
+   "stamp": "c489f35561e9213839eaa9e5e67c97d73ba2a593",
    "from": "scriptRetro-nn01-30",
    "title": "Script Retro 1",
-   "rendered": "2026-12-19T08:43:34Z",
+   "rendered": "2026-12-19T11:40:59Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T08:43:34Z"
+   "updated": "2026-12-19T11:40:59Z"
   },
   "r-scriptRetro-nn04-20": {
    "w": 1080,
@@ -2852,14 +2852,14 @@
   "r-scriptRetro-su02-30": {
    "w": 1080,
    "h": 1080,
-   "bytes": 398371,
-   "sha1": "64c8fdffa233abdc3ba39bc10bedd8e3f85cecf4",
-   "stamp": "05ce02782f1d35477ca77a1163cee3c632f0da8d",
+   "bytes": 395386,
+   "sha1": "f379bfaecf9163dad0e34f3a59abb6415d0cdd84",
+   "stamp": "7d9fb6551c209b2d5f52386b8d7c7d1c422f5d57",
    "from": "scriptRetro-su02-30",
    "title": "Script Retro 2",
-   "rendered": "2026-12-19T09:27:22Z",
+   "rendered": "2026-12-19T11:41:49Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T09:27:22Z"
+   "updated": "2026-12-19T11:41:49Z"
   },
   "r-slabPoster-cd01-25": {
    "w": 1080,
@@ -3284,14 +3284,14 @@
   "r-stepsFlow-du07-15": {
    "w": 1080,
    "h": 1080,
-   "bytes": 234979,
-   "sha1": "88d4629baafb9049296cb9b7bd28f287cb6d2c00",
-   "stamp": "228bc549385326219e0b423d0f5f19437cd55337",
+   "bytes": 230336,
+   "sha1": "345f53ac05df50a19d62fcc523f96ffc71d0e2bc",
+   "stamp": "45e01cfee07d0eedb49532516630683712b9a2ce",
    "from": "stepsFlow-du07-15",
    "title": "Steps Flow 1",
-   "rendered": "2026-12-19T08:44:42Z",
+   "rendered": "2026-12-19T11:42:12Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T08:44:42Z"
+   "updated": "2026-12-19T11:42:12Z"
   },
   "r-stepsFlow-du07-30": {
    "w": 1080,
@@ -3452,14 +3452,14 @@
   "r-stepsFlow-jw07-17": {
    "w": 1080,
    "h": 1080,
-   "bytes": 164068,
-   "sha1": "9fbb6a726b10204cb11ea76f2119df5ca1d1a7ab",
-   "stamp": "85d490e3605263bc4a9fd0946b8fb1dea4a5e777",
+   "bytes": 172277,
+   "sha1": "eac514a1cfda3b174c5b0664ecf4cd42e1838169",
+   "stamp": "81af2c5a1ea65de5ce1ba5e584f9b6da1db0fa0c",
    "from": "stepsFlow-jw07-17",
    "title": "Steps Flow 4",
-   "rendered": "2026-12-19T08:44:42Z",
+   "rendered": "2026-12-19T11:42:13Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T08:44:42Z"
+   "updated": "2026-12-19T11:42:13Z"
   },
   "r-stepsFlow-jw08-35": {
    "w": 1080,
@@ -3656,14 +3656,14 @@
   "r-ticketStub-gl04-30": {
    "w": 1080,
    "h": 1080,
-   "bytes": 196440,
-   "sha1": "a437fc1b62683f04f8ec53fa7170e1aacd885a2b",
-   "stamp": "20eafdad9b7f2a86c084f87bd74def21ba8b0762",
+   "bytes": 193407,
+   "sha1": "d920a2d40ec142ef9b3b5e5d1b6a1715b3c01ba0",
+   "stamp": "a3342152e057251be5de8f0460cf6ec13d9b9cb1",
    "from": "ticketStub-gl04-30",
    "title": "Ticket Stub 2",
-   "rendered": "2026-12-19T08:44:26Z",
+   "rendered": "2026-12-19T11:41:51Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T08:44:26Z"
+   "updated": "2026-12-19T11:41:51Z"
   },
   "r-ticketStub-ik01-35": {
    "w": 1080,
@@ -3740,26 +3740,26 @@
   "r-trustSeal-cd02-35": {
    "w": 1080,
    "h": 1080,
-   "bytes": 227861,
-   "sha1": "274ba6adc5cfc2f5bda5d224878076baf970eefb",
-   "stamp": "7d7445ed49f3b59801fe1c73066fdb7708412752",
+   "bytes": 229670,
+   "sha1": "61cac1ca9656d4b57539d1fe5679f29ec51718ff",
+   "stamp": "9a6b90d9f7e38c9193dbe8b41aff8921995ecfe1",
    "from": "trustSeal-cd02-35",
    "title": "Trust Seal 2",
-   "rendered": "2026-12-19T08:43:39Z",
+   "rendered": "2026-12-19T11:41:03Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T08:43:39Z"
+   "updated": "2026-12-19T11:41:03Z"
   },
   "r-trustSeal-cd04-30": {
    "w": 1080,
    "h": 1080,
-   "bytes": 253414,
-   "sha1": "fcbb58976662bfaee38effc931b717efb6d65bc7",
-   "stamp": "da5f9ff970c4ab9f23011330127527e054556894",
+   "bytes": 254676,
+   "sha1": "269de8a901ee2b1f1feefcb9c62cfd00349ebf23",
+   "stamp": "69f25f87bc7b291fc4fb5e19b5da1e830829c827",
    "from": "trustSeal-cd04-30",
    "title": "Trust Seal 1",
-   "rendered": "2026-12-19T08:44:43Z",
+   "rendered": "2026-12-19T11:42:13Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T08:44:43Z"
+   "updated": "2026-12-19T11:42:13Z"
   },
   "r-trustSeal-cd06-26": {
    "w": 1080,
@@ -3776,14 +3776,14 @@
   "r-trustSeal-cd08-35": {
    "w": 1080,
    "h": 1080,
-   "bytes": 211045,
-   "sha1": "01cecab1ce176beed10c88d76a1118a4af636c78",
-   "stamp": "a66cdbe177077d0f0ddb5fab0a5ed11d8d5869ea",
+   "bytes": 209616,
+   "sha1": "9b3a150c4540508f317c611b0b0e2eb8af128c89",
+   "stamp": "570b3245b5c940322df2ab0b5b05c3f113803007",
    "from": "trustSeal-cd08-35",
    "title": "Trust Seal 1",
-   "rendered": "2026-12-19T08:44:27Z",
+   "rendered": "2026-12-19T11:41:51Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T08:44:27Z"
+   "updated": "2026-12-19T11:41:51Z"
   },
   "r-trustSeal-cd10-15": {
    "w": 1080,
@@ -3800,14 +3800,14 @@
   "r-trustSeal-cd10-20": {
    "w": 1080,
    "h": 1080,
-   "bytes": 241368,
-   "sha1": "b002c2e5c498568127266793f2569393eca2d93b",
-   "stamp": "b68d227cc12edbb97606438c9c4285e59d18a926",
+   "bytes": 246382,
+   "sha1": "07d9cec842e9b45ace6f5f2e18d31709bb5d7ce5",
+   "stamp": "8f1a5869ed51527a011239bf411d63f7a7e86fe8",
    "from": "trustSeal-cd10-20",
    "title": "Trust Seal 2",
-   "rendered": "2026-12-19T08:44:27Z",
+   "rendered": "2026-12-19T11:41:52Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T08:44:27Z"
+   "updated": "2026-12-19T11:41:52Z"
   },
   "r-trustSeal-cd10-30": {
    "w": 1080,
@@ -3944,26 +3944,26 @@
   "r-trustSeal-jw03-31": {
    "w": 1080,
    "h": 1080,
-   "bytes": 185775,
-   "sha1": "316493b0475b68525e2799a040cda5ed024fc32b",
-   "stamp": "01139cfff6b4c5f61a47775355d9330d1d1506d2",
+   "bytes": 206857,
+   "sha1": "f97fbcc7a0b4801eb6a08025f9205c5def387c83",
+   "stamp": "8b8f8dd1ea1ad92f9c66653c939ebf0819546ca4",
    "from": "trustSeal-jw03-31",
    "title": "Trust Seal 2",
-   "rendered": "2026-12-19T08:43:53Z",
+   "rendered": "2026-12-19T11:41:13Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T08:43:53Z"
+   "updated": "2026-12-19T11:41:13Z"
   },
   "r-trustSeal-jw07-15": {
    "w": 1080,
    "h": 1080,
-   "bytes": 192190,
-   "sha1": "a22f01174031554d3fdad7623f9dc03a42fe8d4a",
-   "stamp": "44c255a2e6175e16f36f0715237a55685d2c452c",
+   "bytes": 190221,
+   "sha1": "ee5aa49441dd9b8c38d4b102f45e22a1e39ec1cb",
+   "stamp": "8035976979cbcbd9458d9fed195b6f279165ea18",
    "from": "trustSeal-jw07-15",
    "title": "Trust Seal 3",
-   "rendered": "2026-12-19T09:27:51Z",
+   "rendered": "2026-12-19T11:42:14Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T09:27:51Z"
+   "updated": "2026-12-19T11:42:14Z"
   },
   "r-trustSeal-jw07-16": {
    "w": 1080,
@@ -4040,14 +4040,14 @@
   "r-trustSeal-pa05-20": {
    "w": 1080,
    "h": 1080,
-   "bytes": 217165,
-   "sha1": "255fa984ef5ea76a96d86a7fffd4d5fba29114ce",
-   "stamp": "8752d58babff0a697b8ba1eea29c769172b6947e",
+   "bytes": 213566,
+   "sha1": "c67acf61ed612bd1ada728c1c667a7c0ffd0ba40",
+   "stamp": "18810f1c5a4519d3c2d774e796e3b4d5ea383ba5",
    "from": "trustSeal-pa05-20",
    "title": "Trust Seal 4",
-   "rendered": "2026-12-19T08:44:43Z",
+   "rendered": "2026-12-19T11:42:14Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T08:44:43Z"
+   "updated": "2026-12-19T11:42:14Z"
   },
   "r-trustSeal-pp06-35": {
    "w": 1080,
@@ -4076,14 +4076,14 @@
   "r-voltStack-ca07-15": {
    "w": 1080,
    "h": 1080,
-   "bytes": 173050,
-   "sha1": "0cb378b44ae11c813abda9ebd31a170e29524167",
-   "stamp": "e058140e6e6d87efe78fb4176cf0bccfb261268a",
+   "bytes": 182064,
+   "sha1": "853d5f9f6a78bca4de4354f17c15b40f64a07f66",
+   "stamp": "99f8c2b47a0f88b25189f8466403d55302606fe4",
    "from": "voltStack-ca07-15",
    "title": "Volt Stack 1",
-   "rendered": "2026-12-19T08:44:43Z",
+   "rendered": "2026-12-19T11:42:14Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T08:44:43Z"
+   "updated": "2026-12-19T11:42:14Z"
   },
   "r-voltStack-ck01-15": {
    "w": 1080,
@@ -4100,14 +4100,14 @@
   "r-voltStack-ck03-20": {
    "w": 1080,
    "h": 1080,
-   "bytes": 238897,
-   "sha1": "f57a516419b8406a4fee71312740b7ad09a28fbf",
-   "stamp": "e5c63a0b867c3ac6535459071397bab37c3aab15",
+   "bytes": 238851,
+   "sha1": "246171fa3ebe5daf6a78e9afff8f01587480ef71",
+   "stamp": "3886c830574756643344bc20901a5ddea8338677",
    "from": "voltStack-ck03-20",
    "title": "Volt Stack 2",
-   "rendered": "2026-12-19T08:43:40Z",
+   "rendered": "2026-12-19T11:41:04Z",
    "created": "2026-12-06T21:34:20Z",
-   "updated": "2026-12-19T08:43:40Z"
+   "updated": "2026-12-19T11:41:04Z"
   },
   "r-voltStack-du01-20": {
    "w": 1080,

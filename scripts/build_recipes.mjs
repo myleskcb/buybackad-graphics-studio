@@ -61,6 +61,7 @@ const BASE = (process.env.GFX_BASE || 'http://127.0.0.1:8931/').replace(/\/?$/, 
 const CHECK = process.argv.includes('--check');
 const read = p => readFileSync(ROOT + p, 'utf8');
 
+const { poolEntryFor } = await import(new URL('../motion/fullad.js', import.meta.url).href);
 const { bannedIn } = await import(new URL('../motion/banned-words.js', import.meta.url).href);
 const { HOUSE_COLOURS } = await import(new URL('../motion/house-colours.js', import.meta.url).href);
 const { FONTS, TYPE_VOICES } = await import(new URL('../motion/catalog.js', import.meta.url).href);
@@ -280,11 +281,14 @@ function picturesOf(ad, subject, headline, claim, notes) {
     return { pictures: pics.slice(0, 2).map(file => ({ file, k: 1 })), make: 'motorcycle', wordsOnly: !pics.length };
   }
   if (CAR_SUBJECTS.has(subject)) {
-    const named = Object.keys(MAKES).filter(k => MAKES[k].test(headline + ' ' + claim));
+    const primary = Object.keys(MAKES).filter(k => MAKES[k].test(headline));
+    const named = primary.length ? primary : Object.keys(MAKES).filter(k => MAKES[k].test(claim));
     if (named.length) {
       make = named[0];
       // every model of the make its words name: a picture of any of them (a models line of four BMWs is not one X3)
-      const models = MODELS.filter(([re, mk]) => mk === make && re.test(headline + ' ' + claim)).map(m => m[2]), model = models.join('/');
+      const modelsIn = text => MODELS.filter(([re, mk]) => mk === make && re.test(text)).map(m => m[2]);
+      const mainModels = modelsIn(headline);
+      const models = mainModels.length ? mainModels : modelsIn(claim), model = models.join('/');
       const ofModel = f => !models.length || models.some(md => f.includes('-' + md));
       const now = OLD_WANTED.test(headline + ' ' + claim) ? () => true : recentCar, prefer = l => l.filter(now).length ? l.filter(now) : l;
       const fits = f => makeOfFile(f) === make && ofModel(f);
@@ -478,6 +482,12 @@ const KNOWN = {
 /* ---------------------------------------------------------------- the recipes */
 const GEN = { sc: 'library card', dl: 'designer layout', of: 'offer card' };
 const all = [...got.templates.map(t => ({ ...t, gen: /^dl_/.test(t.id) ? 'dl' : 'of' })), ...got.cards.map(c => ({ ...c, gen: 'sc' }))];
+// Cleared against the final headline, tag AND seeded badges. Other strip designs
+// need retail cartons. build_image_picks.mjs checks the actual preview wording.
+const vialOffers = new Set([
+  'arcCrown-pp04-15', 'gradientWave-cd04-30', 'neonNight-cd06-25', 'neonNight-du05-31',
+  'scriptRetro-su02-30', 'ticketStub-gl04-30', 'trustSeal-cd08-35', 'trustSeal-cd10-20',
+]);
 const recipes = [];
 for (const ad of all) {
   const dropped = [], notes = [];
@@ -523,6 +533,47 @@ for (const ad of all) {
     pictures.splice(0, pictures.length, { file: 'silver-flatware-set', k: 1 });
     keep = true;
   }
+  // Match the product to the offer without rerolling the design, copy or seed.
+  // Keep the line's draw when it already fits. Review-only photos never enter CUTS.
+  const seed = refresh['r-' + ad.id] ?? (2 + hash('recipe:' + ad.id) % 99991);
+  const pool = S.pool || [];
+  const drawn = keep ? pictures : pool.length ? pool[poolEntryFor(pool, seed)].set : S.sets[0];
+  const has = pattern => drawn.some(p => pattern.test(p.file));
+  const hero = (...files) => {
+    if (!files.every(usable)) throw Error('Missing or blocked photo for ' + ad.id + ': ' + files.join(', '));
+    pictures.splice(0, pictures.length, ...files.map((file, i) => ({ file, k: i ? .9 : 1 })));
+    keep = true;
+  };
+  const title = words.headline || '', line = ad.line || subject;
+  const pick = (...files) => files[hash('product:' + ad.id) % files.length];
+  if (subject === 'gold' && /jewelry/i.test(title) && has(/photo-gold-(bars|eagle|double-eagle|buffalo|krugerrand)/))
+    hero(pick('photo-gold-bangle-beaded', 'photo-gold-ring-diamonds-garnets', 'photo-gold-bracelet-filigree'));
+  if (subject === 'silver' && /coins.*bars/i.test(title) && has(/silver-flatware/))
+    hero(pick('photo-silver-maple-pile', 'photo-silver-peace-dollar-pair'));
+  if (subject === 'camera' && /camera/i.test(title) && has(/camera-canon-100mm/)) hero('photo-camera-sony-a7r5');
+  if (subject === 'coins' && has(/half-dollar-stacks/) && /coins buyer/i.test(title)) hero('photo-coin-buffalo-nickel-stack');
+  if (subject === 'strips' && vialOffers.has(ad.id) && !/\b(box(es)?|sealed|unopened)\b/i.test([title, words.tag || S.models, words.claim, words.points].join(' '))) {
+    const extras = /CGM/i.test(title) ? ['photo-strip-libre-reader'] : [];
+    hero('photo-strip-contour-next-vial', ...extras);
+  }
+  if (subject === 'sports' && !/graded|slab|rookie|sealed|auto|box/i.test(JSON.stringify(words))) {
+    const cards = ['photo-sports-baker', 'photo-sports-cobb', 'photo-sports-bender'];
+    const i = hash(ad.id) % cards.length;
+    hero(cards[i], cards[(i + 1) % cards.length]);
+  }
+  // Add an alternate angle to selected layouts that repeated one picture across the whole row.
+  if (ad.gen === 'of') {
+    const alternate = /_(band|float|row|info)_/.test(ad.id);
+    if (line === 'headphones' && /bose.*sony.*beats/i.test(title)) hero('photo-audio-sony-xm3');
+    if (line === 'laptop' && alternate) hero('photo-laptop-windows-studio');
+    if (line === 'pchandheld') hero('photo-gaming-steam-deck');
+    if (line === 'speaker' && alternate) hero(pick('photo-speaker-flip-teal', 'photo-speaker-flip-sand'));
+    if (line === 'tablet' && alternate) hero('photo-pixel-tablet-front');
+    if (line === 'vr' && alternate) hero('photo-vr-quest-2');
+    if (line === 'drone' && alternate) hero('photo-camera-dji-folded');
+    if (line === 'metaglasses' && alternate) hero('photo-meta-case');
+    if (line === 'smartwatch' && alternate) hero('photo-watch-galaxy-classic');
+  }
   // the product (the owner: "the heros all look so simialr"): the card's own only where its words name
   // it (a make, a model, a van, a kind of goods) or its line has no pool; else the seed draws from the line's pool
   if (pictures.length && !keep && (subject === 'iphone' || (S.pool || []).length)) {
@@ -531,7 +582,7 @@ for (const ad of all) {
   }
   const { family, colourway } = lineageOf(ad), type_pair = voiceOf(display);
   recipes.push({ id: 'r-' + ad.id, from: ad.id, gen: ad.gen, cat: S.cat, subject, label: `${ad.name} (${GEN[ad.gen]})`,
-    seed: refresh['r-' + ad.id] ?? (2 + hash('recipe:' + ad.id) % 99991), look: { family, ...(colourway ? { colourway } : {}) }, hint: hintOf(ad.gen, family, colourway, type_pair),
+    seed, look: { family, ...(colourway ? { colourway } : {}) }, hint: hintOf(ad.gen, family, colourway, type_pair),
     words, pictures, ...(words_only ? { words_only } : {}), ground_photo, pair, type_pair, ...(make ? { make } : {}), ...(dropped.length ? { dropped } : {}), ...(notes.length ? { notes } : {}) });
 }
 {

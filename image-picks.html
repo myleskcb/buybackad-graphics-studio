@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Image picks · WeBuy.ad</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/image-picks.css">
+  <script type="module" src="/image-picks.js"></script>
+</head>
+<body>
+<header><div class="bar">
+  <img src="/assets/brand/wordmark-on-light.png" alt="WeBuy.ad">
+  <span class="divider"></span><h1>Image picks</h1>
+  <span class="spacer"></span>
+  <span id="saved">On this device</span>
+  <button id="export" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Export CSV</button>
+</div></header>
+<main>
+  <div class="filters">
+    <select id="scope" aria-label="Collection"><option value="new">New finds</option><option value="all">Whole library</option><option value="used">In ads</option><option value="voted">Reviewed</option></select>
+    <select id="group" aria-label="Category"><option value="">All categories</option></select>
+    <span id="count" role="status">Loading…</span>
+    <progress id="progress" max="1" value="0" aria-label="Images reviewed"></progress>
+  </div>
+  <section class="work">
+    <div id="stage">
+      <div id="viewer"><span>Loading images…</span></div>
+      <div class="tools">
+        <button id="backdrop" aria-label="Toggle dark background" title="Toggle dark background" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3v18a9 9 0 0 0 0-18Z"/></svg></button>
+        <button id="zoom" aria-label="Enlarge image" title="Enlarge image"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+      </div>
+      <div id="mode" hidden><button id="product" aria-pressed="true">Product</button><button id="ad" aria-pressed="false">In ad</button></div>
+    </div>
+    <aside>
+      <div id="details" aria-live="polite">
+        <div id="category"></div><h2 id="label">Image review</h2>
+        <p id="info"></p>
+        <div id="credit"></div>
+      </div>
+      <div class="actions">
+        <div class="votes">
+          <button id="reject" aria-label="Reject image" disabled><svg viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg><span>Reject</span><kbd>←</kbd></button>
+          <button id="keep" aria-label="Keep image" disabled><svg viewBox="0 0 24 24"><path d="m3 12 6 6L21 5"/></svg><span>Keep</span><kbd>→</kbd></button>
+        </div>
+        <div class="more"><button id="undo" disabled>↶ &nbsp;Undo</button><span id="tally"></span><button id="skip" disabled>Skip &nbsp;→</button></div>
+        <button id="next" hidden>Review the whole library</button>
+      </div>
+      <p class="note" id="note">Votes stay in this browser. Export your picks to share them. Live ads stay unchanged.</p>
+    </aside>
+  </section>
+  <nav id="strip" aria-label="Nearby images"></nav>
+  <p id="error" role="alert"></p>
+  <noscript>Turn on JavaScript to review images.</noscript>
+</main>
+<dialog id="dialog"><button id="close" aria-label="Close enlarged image">×</button><div id="large"></div></dialog>
+</body>
+</html>

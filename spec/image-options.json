@@ -1,0 +1,240 @@
+{
+  "photo-strip-contour-next-vial": {
+    "line": "strips",
+    "label": "Contour Next · closed vial",
+    "w": 2000,
+    "h": 1500
+  },
+  "photo-strip-libre-reader": {
+    "line": "strips",
+    "label": "FreeStyle Libre · reader and sensor",
+    "w": 2000,
+    "h": 1406
+  },
+  "photo-strip-dexcom-g7": {
+    "line": "strips",
+    "label": "Dexcom G7 · applicator",
+    "w": 1280,
+    "h": 1707,
+    "reference": {
+      "artist": "MolBioByte",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Dexcom_G7_Applicator.jpg",
+      "title": "Dexcom G7 Applicator.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+      "note": "WebP preview for image review only."
+    }
+  },
+  "photo-strip-testing-kit": {
+    "line": "strips",
+    "label": "Meter, strips and companion app",
+    "w": 1024,
+    "h": 576,
+    "reference": {
+      "artist": "originaldaniel",
+      "license": "CC BY-SA 2.0",
+      "page": "https://www.flickr.com/photos/184613180@N08/48767634781",
+      "title": "Contour glucose meter, test strips, and app",
+      "terms": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "note": "WebP preview for image review only."
+    }
+  },
+  "photo-poke-tabletop": {
+    "line": "pokemon",
+    "label": "Pokémon · loose card collection",
+    "w": 640,
+    "h": 425,
+    "reference": {
+      "artist": "Jarek Tuszyński",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Pokemon_collection.jpg",
+      "title": "Pokemon collection.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+      "note": "WebP preview for image review only."
+    }
+  },
+  "photo-poke-display": {
+    "line": "pokemon",
+    "label": "Pokémon · boxed sets and boosters",
+    "w": 1280,
+    "h": 724,
+    "reference": {
+      "artist": "Fernando Martello",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Pokemon_cards_and_sets.jpg",
+      "title": "Pokemon cards and sets.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+      "note": "WebP preview for image review only."
+    }
+  },
+  "photo-poke-packs": {
+    "line": "pokemon",
+    "label": "Pokémon · packs on display",
+    "w": 1024,
+    "h": 768,
+    "reference": {
+      "artist": "Kichigai Mentat",
+      "license": "CC BY-SA 2.0",
+      "page": "https://www.flickr.com/photos/35236669@N00/2562060664",
+      "title": "Pokèmon Trading cards",
+      "terms": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "note": "WebP preview for image review only."
+    }
+  },
+  "photo-sports-cobb": {
+    "line": "sports",
+    "label": "Ty Cobb · T206",
+    "w": 780,
+    "h": 1395
+  },
+  "photo-sports-baker": {
+    "line": "sports",
+    "label": "Frank Baker · T206",
+    "w": 1124,
+    "h": 2000
+  },
+  "photo-sports-bender": {
+    "line": "sports",
+    "label": "Chief Bender · T206",
+    "w": 1109,
+    "h": 2000
+  },
+  "photo-sports-donruss": {
+    "line": "sports",
+    "label": "Donruss · wax packs in display box",
+    "w": 1126,
+    "h": 2000,
+    "reference": {
+      "artist": "Davidellias",
+      "license": "CC0",
+      "page": "https://commons.wikimedia.org/wiki/File:1980sDonruss.jpg",
+      "title": "1980sDonruss.jpg",
+      "terms": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "note": "WebP preview for image review only."
+    }
+  },
+  "photo-vr-quest-2": {
+    "line": "vr",
+    "label": "Meta Quest 2 · front",
+    "w": 1280,
+    "h": 907
+  },
+  "photo-speaker-flip-teal": {
+    "line": "speaker",
+    "label": "JBL Flip 3 · teal",
+    "w": 1280,
+    "h": 673
+  },
+  "photo-speaker-flip-sand": {
+    "line": "speaker",
+    "label": "JBL Flip 4 · sand",
+    "w": 1280,
+    "h": 960
+  },
+  "photo-meta-case": {
+    "line": "metaglasses",
+    "label": "Ray-Ban Meta · sunglasses and case",
+    "w": 1280,
+    "h": 960
+  },
+  "photo-pixel-tablet-front": {
+    "line": "tablet",
+    "label": "Google Pixel Tablet · front",
+    "w": 1280,
+    "h": 958
+  },
+  "photo-camera-dji-folded": {
+    "line": "drone",
+    "label": "DJI Mini 4 Pro · folded",
+    "w": 1280,
+    "h": 844
+  },
+  "photo-watch-galaxy-classic": {
+    "line": "smartwatch",
+    "label": "Galaxy Watch6 Classic · 43 mm",
+    "w": 960,
+    "h": 1355
+  },
+  "photo-gaming-headset-white": {
+    "line": "headset",
+    "label": "Wired gaming headset",
+    "w": 2000,
+    "h": 1500,
+    "reference": {
+      "artist": "RuinDig/Yuki Uchida",
+      "license": "CC BY 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:ELECOM---HS-ARMA100WH_01.jpg",
+      "title": "ELECOM---HS-ARMA100WH 01.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "note": "WebP preview for image review only."
+    }
+  },
+  "photo-monitor-workspace": {
+    "line": "monitor",
+    "label": "Dell · desktop monitor",
+    "w": 960,
+    "h": 640,
+    "reference": {
+      "artist": "Simbe90",
+      "license": "CC BY 2.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Dell_3008WFP.jpg",
+      "title": "Dell 3008WFP.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "note": "WebP preview for image review only."
+    }
+  },
+  "photo-pc-rgb-display": {
+    "line": "gamingpc",
+    "label": "Gaming desktops · show floor",
+    "w": 1280,
+    "h": 853,
+    "reference": {
+      "artist": "Notdjey",
+      "license": "CC BY 2.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Gaming_computers_(1).jpg",
+      "title": "Gaming computers (1).jpg",
+      "terms": "https://creativecommons.org/licenses/by/2.0",
+      "note": "WebP preview for image review only."
+    }
+  },
+  "photo-controller-phantom": {
+    "line": "controller",
+    "label": "Xbox One · Phantom White",
+    "w": 1280,
+    "h": 888,
+    "reference": {
+      "artist": "Luzankia",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Xbox_One_Controller,_Phantom_White.jpg",
+      "title": "Xbox One Controller, Phantom White.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+      "note": "WebP preview for image review only."
+    }
+  },
+  "photo-earbuds-bose-case": {
+    "line": "earbuds",
+    "label": "Bose Ultra Open · charging case",
+    "w": 1280,
+    "h": 788,
+    "reference": {
+      "artist": "Kyu3a",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Bose_Ultra_Open_Earbuds_-_1.jpg",
+      "title": "Bose Ultra Open Earbuds - 1.jpg",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+      "note": "WebP preview for image review only."
+    }
+  },
+  "photo-audio-sony-xm3": {
+    "line": "headphones",
+    "label": "Sony WH-1000XM3",
+    "w": 1280,
+    "h": 960
+  },
+  "photo-laptop-windows-studio": {
+    "line": "laptop",
+    "label": "Surface Laptop Studio",
+    "w": 1280,
+    "h": 1280
+  }
+}

@@ -5145,7 +5145,7 @@
    },
    "pictures": [
     {
-     "file": "pix-tablet-back",
+     "file": "photo-pixel-tablet-front",
      "k": 1
     }
    ],
@@ -5248,7 +5248,7 @@
    },
    "pictures": [
     {
-     "file": "pix-tablet-back",
+     "file": "photo-pixel-tablet-front",
      "k": 1
     }
    ],
@@ -5299,7 +5299,7 @@
    },
    "pictures": [
     {
-     "file": "pix-tablet-back",
+     "file": "photo-pixel-tablet-front",
      "k": 1
     }
    ],
@@ -5402,7 +5402,7 @@
    },
    "pictures": [
     {
-     "file": "pix-tablet-back",
+     "file": "photo-pixel-tablet-front",
      "k": 1
     }
    ],
@@ -7239,7 +7239,7 @@
    },
    "pictures": [
     {
-     "file": "photo-vr-quest-3",
+     "file": "photo-vr-quest-2",
      "k": 1
     }
    ],
@@ -7344,7 +7344,7 @@
    },
    "pictures": [
     {
-     "file": "photo-vr-quest-3",
+     "file": "photo-vr-quest-2",
      "k": 1
     }
    ],
@@ -7396,7 +7396,7 @@
    },
    "pictures": [
     {
-     "file": "photo-vr-quest-3",
+     "file": "photo-vr-quest-2",
      "k": 1
     }
    ],
@@ -7500,7 +7500,7 @@
    },
    "pictures": [
     {
-     "file": "photo-vr-quest-3",
+     "file": "photo-vr-quest-2",
      "k": 1
     }
    ],
@@ -8302,7 +8302,7 @@
    },
    "pictures": [
     {
-     "file": "photo-gaming-steam-deck-dark",
+     "file": "photo-gaming-steam-deck",
      "k": 1
     }
    ],
@@ -8354,7 +8354,7 @@
    },
    "pictures": [
     {
-     "file": "photo-gaming-steam-deck-dark",
+     "file": "photo-gaming-steam-deck",
      "k": 1
     }
    ],
@@ -8406,7 +8406,7 @@
    },
    "pictures": [
     {
-     "file": "photo-gaming-steam-deck-dark",
+     "file": "photo-gaming-steam-deck",
      "k": 1
     }
    ],
@@ -8457,7 +8457,7 @@
    },
    "pictures": [
     {
-     "file": "photo-gaming-steam-deck-dark",
+     "file": "photo-gaming-steam-deck",
      "k": 1
     }
    ],
@@ -8506,7 +8506,7 @@
    },
    "pictures": [
     {
-     "file": "photo-gaming-steam-deck-dark",
+     "file": "photo-gaming-steam-deck",
      "k": 1
     }
    ],
@@ -8559,7 +8559,7 @@
    },
    "pictures": [
     {
-     "file": "photo-gaming-steam-deck-dark",
+     "file": "photo-gaming-steam-deck",
      "k": 1
     }
    ],
@@ -8607,7 +8607,7 @@
    },
    "pictures": [
     {
-     "file": "photo-gaming-steam-deck-dark",
+     "file": "photo-gaming-steam-deck",
      "k": 1
     }
    ],
@@ -9026,7 +9026,12 @@
     "tag": "BOSE, SONY, SENNHEISER, BEATS AND AIRPODS MAX",
     "label": "CALL OR TEXT"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-audio-sony-xm3",
+     "k": 1
+    }
+   ],
    "ground_photo": {
     "src": "assets/showcase/bg/abs_velvet_ck01_3.webp",
     "focus": [
@@ -9122,7 +9127,12 @@
     "tag": "BOSE, SONY, SENNHEISER, BEATS AND AIRPODS MAX",
     "label": "CALL OR TEXT"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-audio-sony-xm3",
+     "k": 1
+    }
+   ],
    "ground_photo": {
     "src": "assets/bg-web/rooms-desk-setup-1.jpg",
     "focus": [
@@ -9216,7 +9226,12 @@
     "tag": "BOSE, SONY, SENNHEISER, BEATS AND AIRPODS MAX",
     "label": "CALL OR TEXT"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-audio-sony-xm3",
+     "k": 1
+    }
+   ],
    "ground_photo": {
     "src": "assets/showcase/bg/abs_shadowcast_io08_3.webp",
     "focus": [
@@ -9310,7 +9325,12 @@
     "tag": "BOSE, SONY, SENNHEISER, BEATS AND AIRPODS MAX",
     "label": "CALL OR TEXT"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-audio-sony-xm3",
+     "k": 1
+    }
+   ],
    "ground_photo": {
     "src": "assets/bg-offer/rooms-desk-setup-1.jpg",
     "focus": [
@@ -9810,7 +9830,12 @@
     "tag": "PORTABLE BLUETOOTH SPEAKERS",
     "label": "CALL OR TEXT"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-speaker-flip-teal",
+     "k": 1
+    }
+   ],
    "ground_photo": {
     "src": "assets/showcase/bg/abs_velvet_ck01_3.webp",
     "focus": [
@@ -9905,7 +9930,12 @@
     "tag": "PORTABLE BLUETOOTH SPEAKERS",
     "label": "CALL OR TEXT"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-speaker-flip-teal",
+     "k": 1
+    }
+   ],
    "ground_photo": {
     "src": "assets/showcase/bg/abs_paperTex_du06_3.webp",
     "focus": [
@@ -9952,7 +9982,12 @@
     "tag": "PORTABLE BLUETOOTH SPEAKERS",
     "label": "CALL OR TEXT"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-speaker-flip-teal",
+     "k": 1
+    }
+   ],
    "ground_photo": {
     "src": "assets/bg-web/rooms-desk-setup-1.jpg",
     "focus": [
@@ -10047,7 +10082,12 @@
     "tag": "PORTABLE BLUETOOTH SPEAKERS",
     "label": "CALL OR TEXT"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-speaker-flip-sand",
+     "k": 1
+    }
+   ],
    "ground_photo": {
     "src": "assets/showcase/bg/abs_shadowcast_io08_3.webp",
     "focus": [
@@ -10473,7 +10513,12 @@
     "tag": "WINDOWS LAPTOPS, RECENT MODELS",
     "label": "CALL OR TEXT"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-laptop-windows-studio",
+     "k": 1
+    }
+   ],
    "ground_photo": {
     "src": "assets/bg-offer/rooms-home-desk-setup-1.jpg",
     "focus": [
@@ -10568,7 +10613,12 @@
     "tag": "WINDOWS LAPTOPS, RECENT MODELS",
     "label": "CALL OR TEXT"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-laptop-windows-studio",
+     "k": 1
+    }
+   ],
    "ground_photo": {
     "src": "assets/bg-offer/rooms-desk-setup-1.jpg",
     "focus": [
@@ -10615,7 +10665,12 @@
     "tag": "WINDOWS LAPTOPS, RECENT MODELS",
     "label": "CALL OR TEXT"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-laptop-windows-studio",
+     "k": 1
+    }
+   ],
    "ground_photo": {
     "src": "assets/bg-offer/rooms-home-desk-setup-1.jpg",
     "focus": [
@@ -10709,7 +10764,12 @@
     "tag": "WINDOWS LAPTOPS, RECENT MODELS",
     "label": "CALL OR TEXT"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-laptop-windows-studio",
+     "k": 1
+    }
+   ],
    "ground_photo": {
     "src": "assets/bg-offer/rooms-home-desk-setup-1.jpg",
     "focus": [
@@ -12325,7 +12385,12 @@
     "tag": "GALAXY WATCH, PIXEL WATCH AND MORE",
     "label": "CALL OR TEXT"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-watch-galaxy-classic",
+     "k": 1
+    }
+   ],
    "ground_photo": {
     "src": "assets/scenes/scene-studio-teal-watch.jpg",
     "focus": [
@@ -12424,7 +12489,12 @@
     "tag": "GALAXY WATCH, PIXEL WATCH AND MORE",
     "label": "CALL OR TEXT"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-watch-galaxy-classic",
+     "k": 1
+    }
+   ],
    "ground_photo": {
     "src": "assets/scenes/scene-studio-teal-watch.jpg",
     "focus": [
@@ -12473,7 +12543,12 @@
     "tag": "GALAXY WATCH, PIXEL WATCH AND MORE",
     "label": "CALL OR TEXT"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-watch-galaxy-classic",
+     "k": 1
+    }
+   ],
    "ground_photo": {
     "src": "assets/scenes/scene-studio-teal-watch.jpg",
     "focus": [
@@ -12572,7 +12647,12 @@
     "tag": "GALAXY WATCH, PIXEL WATCH AND MORE",
     "label": "CALL OR TEXT"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-watch-galaxy-classic",
+     "k": 1
+    }
+   ],
    "ground_photo": {
     "src": "assets/scenes/scene-studio-teal-watch.jpg",
     "focus": [
@@ -12669,7 +12749,12 @@
     "tag": "RAY-BAN META AND OAKLEY META GLASSES",
     "label": "CALL OR TEXT"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-meta-case",
+     "k": 1
+    }
+   ],
    "ground_photo": {
     "src": "assets/showcase/bg/abs_shadowcast_io08_3.webp",
     "focus": [
@@ -12683,8 +12768,7 @@
    "pair": "black_white_orange",
    "type_pair": "tech",
    "notes": [
-    "ground swapped for a scene: it is credited (CC BY-SA 4.0)",
-    "its picture (photo-wear-ray-ban-meta) left to the line's pool"
+    "ground swapped for a scene: it is credited (CC BY-SA 4.0)"
    ]
   },
   {
@@ -12765,7 +12849,12 @@
     "tag": "RAY-BAN META AND OAKLEY META GLASSES",
     "label": "CALL OR TEXT"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-meta-case",
+     "k": 1
+    }
+   ],
    "ground_photo": {
     "src": "assets/showcase/bg/abs_paperTex_du06_3.webp",
     "focus": [
@@ -12779,8 +12868,7 @@
    "pair": "teal_orange",
    "type_pair": "",
    "notes": [
-    "ground swapped for a scene: it is a scene for computers, gaming, audio, pokemon",
-    "its picture (photo-wear-ray-ban-meta) left to the line's pool"
+    "ground swapped for a scene: it is a scene for computers, gaming, audio, pokemon"
    ]
   },
   {
@@ -12812,7 +12900,12 @@
     "tag": "RAY-BAN META AND OAKLEY META GLASSES",
     "label": "CALL OR TEXT"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-meta-case",
+     "k": 1
+    }
+   ],
    "ground_photo": {
     "src": "assets/showcase/bg/abs_shadowcast_io08_3.webp",
     "focus": [
@@ -12826,8 +12919,7 @@
    "pair": "black_white_orange",
    "type_pair": "tech",
    "notes": [
-    "ground swapped for a scene: it is credited (CC BY-SA 4.0)",
-    "its picture (photo-wear-ray-ban-meta) left to the line's pool"
+    "ground swapped for a scene: it is credited (CC BY-SA 4.0)"
    ]
   },
   {
@@ -12907,7 +12999,12 @@
     "tag": "RAY-BAN META AND OAKLEY META GLASSES",
     "label": "CALL OR TEXT"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-meta-case",
+     "k": 1
+    }
+   ],
    "ground_photo": {
     "src": "assets/showcase/bg/abs_shadowcast_io08_3.webp",
     "focus": [
@@ -12921,8 +13018,7 @@
    "pair": "black_white_red",
    "type_pair": "tech",
    "notes": [
-    "ground swapped for a scene: it is credited (CC BY-SA 4.0)",
-    "its picture (photo-wear-ray-ban-meta) left to the line's pool"
+    "ground swapped for a scene: it is credited (CC BY-SA 4.0)"
    ]
   },
   {
@@ -13286,7 +13382,12 @@
     "headline": "WE BUY GOLD JEWELRY",
     "points": "NO FEES, DISCREET, PRIVATE"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-gold-bracelet-filigree",
+     "k": 1
+    }
+   ],
    "ground_photo": {
     "src": "assets/bg-web/gold-gold-bracelet-2.jpg",
     "focus": [
@@ -13343,7 +13444,12 @@
     "points": "NO FEES, DISCREET, PRIVATE",
     "label": "GET A FREE QUOTE"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-gold-bangle-beaded",
+     "k": 1
+    }
+   ],
    "ground_photo": {
     "src": "assets/bg/dl_gold_priceAnchor_gold.jpg",
     "focus": [
@@ -13792,7 +13898,12 @@
     "tag": "10K • 14K • 18K • SCRAP & DENTAL • CUBAN LINKS",
     "label": "GET A FREE QUOTE"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-gold-ring-diamonds-garnets",
+     "k": 1
+    }
+   ],
    "ground_photo": null,
    "pair": "black_gold",
    "type_pair": "warp",
@@ -14006,7 +14117,12 @@
     "tag": "10K • 14K • 18K • SCRAP & DENTAL",
     "claim": "FAIR OFFERS"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-gold-bracelet-filigree",
+     "k": 1
+    }
+   ],
    "ground_photo": {
     "src": "assets/showcase/bg/abs_velvet_ck01_3.webp",
     "focus": [
@@ -14117,7 +14233,12 @@
     "points": "NO FEES, DISCREET, PRIVATE",
     "label": "GET A FREE QUOTE"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-gold-ring-diamonds-garnets",
+     "k": 1
+    }
+   ],
    "ground_photo": {
     "src": "assets/bg-free/gold-7.jpg",
     "focus": [
@@ -14179,7 +14300,12 @@
     "headline": "WE BUY GOLD JEWELRY",
     "tag": "10K • 14K • 18K • SCRAP & DENTAL"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-gold-bracelet-filigree",
+     "k": 1
+    }
+   ],
    "ground_photo": null,
    "pair": "black_gold",
    "type_pair": "warp",
@@ -14943,7 +15069,12 @@
     "claim": "FAIR OFFERS",
     "points": "FREE QUOTE, TEXT A PIC, NO FEES"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-gold-ring-diamonds-garnets",
+     "k": 1
+    }
+   ],
    "ground_photo": {
     "src": "assets/bg/dl_gold_arcCrown_gold.jpg",
     "focus": [
@@ -15121,7 +15252,12 @@
     "points": "NO FEES, DISCREET, PRIVATE",
     "label": "GET A FREE QUOTE"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-gold-bracelet-filigree",
+     "k": 1
+    }
+   ],
    "ground_photo": {
     "src": "assets/bg/dl_gold_arcCrown_gold.jpg",
     "focus": [
@@ -16618,7 +16754,12 @@
     "headline": "CASH IN YOUR SILVER COINS & BARS",
     "burst": "SAME DAY"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-silver-peace-dollar-pair",
+     "k": 1
+    }
+   ],
    "ground_photo": null,
    "pair": "black_green",
    "type_pair": "stadium",
@@ -18073,7 +18214,12 @@
     "claim": "NO FEES",
     "points": "CASH, TEXT A PIC, FREE QUOTE"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-silver-peace-dollar-pair",
+     "k": 1
+    }
+   ],
    "ground_photo": {
     "src": "assets/showcase/bg/dg_tile_ik07_silver_2.webp",
     "focus": [
@@ -18088,8 +18234,7 @@
    "pair": "navy_orange",
    "type_pair": "stadium",
    "notes": [
-    "ground swapped: it is credited (CC BY-SA 3.0)",
-    "its picture (silver-flatware-set) left to the line's pool"
+    "ground swapped: it is credited (CC BY-SA 3.0)"
    ]
   },
   {
@@ -21005,7 +21150,12 @@
     "points": "NO FEES, DISCREET, SAME DAY",
     "label": "REQUEST AN APPRAISAL"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-coin-buffalo-nickel-stack",
+     "k": 1
+    }
+   ],
    "ground_photo": {
     "src": "assets/bg-web/coins-american-gold-eagle-coin-3.jpg",
     "focus": [
@@ -25293,7 +25443,7 @@
    },
    "pictures": [
     {
-     "file": "car-chevy-silverado-zr2-red",
+     "file": "car-toyota-tacoma-trd-offroad-black",
      "k": 1
     }
    ],
@@ -25309,10 +25459,10 @@
    },
    "pair": "black_gold",
    "type_pair": "",
-   "make": "chevy",
+   "make": "toyota",
    "notes": [
     "left out 1 unidentified car picture",
-    "a chevy silverado picture in place of car-suv-side",
+    "a toyota tacoma picture in place of car-suv-side",
     "ground swapped for a scene: it is credited (CC BY-SA 4.0)"
    ]
   },
@@ -27814,7 +27964,7 @@
    "type_pair": "sport",
    "make": "bmw",
    "notes": [
-    "a bmw x3/x5/5-series/m3 picture in place of car-bmw-ix3-2026-white",
+    "a bmw x3/x5/m3 picture in place of car-bmw-ix3-2026-white",
     "ground swapped for a scene: it showed a car of no stated make"
    ]
   },
@@ -29575,7 +29725,12 @@
     "headline": "SKIP MAIL-IN OFFERS",
     "tag": "ONETOUCH • FREESTYLE • CONTOUR"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-strip-contour-next-vial",
+     "k": 1
+    }
+   ],
    "ground_photo": {
     "src": "assets/bg/dl_strips_gradientWave_emerald.jpg",
     "focus": [
@@ -30354,7 +30509,16 @@
     "claim": "DISCREET FAST FAIR",
     "label": "GET YOUR OFFER"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-strip-contour-next-vial",
+     "k": 1
+    },
+    {
+     "file": "photo-strip-libre-reader",
+     "k": 0.9
+    }
+   ],
    "ground_photo": {
     "src": "assets/bg-web/strips-freestyle-libre-3.jpg",
     "focus": [
@@ -30518,7 +30682,16 @@
     "tag": "ONETOUCH • FREESTYLE • CONTOUR",
     "claim": "NO FEES"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-strip-contour-next-vial",
+     "k": 1
+    },
+    {
+     "file": "photo-strip-libre-reader",
+     "k": 0.9
+    }
+   ],
    "ground_photo": {
     "src": "assets/bg-offer/strips-blood-glucose-test-strips-2.jpg",
     "focus": [
@@ -30533,8 +30706,7 @@
    "pair": "navy_orange",
    "type_pair": "",
    "notes": [
-    "ground swapped: it is credited (CC BY-SA 4.0)",
-    "its picture (strip-boxes) left to the line's pool"
+    "ground swapped: it is credited (CC BY-SA 4.0)"
    ]
   },
   {
@@ -30574,7 +30746,12 @@
     "tag": "ONETOUCH • FREESTYLE • CONTOUR",
     "claim": "STRIP BUYER"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-strip-contour-next-vial",
+     "k": 1
+    }
+   ],
    "ground_photo": {
     "src": "assets/bg-web/strips-freestyle-libre-3.jpg",
     "focus": [
@@ -30808,7 +30985,16 @@
     "tag": "ONETOUCH • FREESTYLE • CONTOUR",
     "label": "REQUEST AN APPRAISAL"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-strip-contour-next-vial",
+     "k": 1
+    },
+    {
+     "file": "photo-strip-libre-reader",
+     "k": 0.9
+    }
+   ],
    "ground_photo": {
     "src": "assets/bg-web/strips-blood-glucose-test-strips-2.jpg",
     "focus": [
@@ -31175,7 +31361,12 @@
     "claim": "A FAIR OFFER, PAID SAME DAY",
     "label": "GET YOUR OFFER"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-strip-contour-next-vial",
+     "k": 1
+    }
+   ],
    "ground_photo": {
     "src": "assets/bg/dl_strips_gradientWave_emerald.jpg",
     "focus": [
@@ -31292,7 +31483,12 @@
     "claim": "DISCREET",
     "points": "TEXT A PIC, FREE QUOTE, SAME DAY"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-strip-contour-next-vial",
+     "k": 1
+    }
+   ],
    "ground_photo": {
     "src": "assets/bg-web/strips-blood-glucose-test-strips-2.jpg",
     "focus": [
@@ -31350,7 +31546,16 @@
     "claim": "NO FEES",
     "points": "CASH NOW, TEXT A PIC, FREE QUOTE"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-strip-contour-next-vial",
+     "k": 1
+    },
+    {
+     "file": "photo-strip-libre-reader",
+     "k": 0.9
+    }
+   ],
    "ground_photo": {
     "src": "assets/bg-web/strips-blood-glucose-test-strips-2.jpg",
     "focus": [
@@ -35075,7 +35280,16 @@
     "headline": "WE BUY CARDS",
     "points": "CASH, NO FEES, LOCAL"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-sports-cobb",
+     "k": 1
+    },
+    {
+     "file": "photo-sports-bender",
+     "k": 0.9
+    }
+   ],
    "ground_photo": null,
    "pair": "silver_blue",
    "type_pair": "",
@@ -35124,7 +35338,16 @@
     "headline": "WE BUY SPORTS CARDS",
     "points": "CASH, LOCAL"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-sports-bender",
+     "k": 1
+    },
+    {
+     "file": "photo-sports-baker",
+     "k": 0.9
+    }
+   ],
    "ground_photo": null,
    "pair": "green_gold",
    "type_pair": "",
@@ -35180,7 +35403,16 @@
     "burst": "SAME DAY",
     "label": "TEXT NOW FOR A QUOTE"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-sports-bender",
+     "k": 1
+    },
+    {
+     "file": "photo-sports-baker",
+     "k": 0.9
+    }
+   ],
    "ground_photo": null,
    "pair": "silver_blue",
    "type_pair": "",
@@ -35278,7 +35510,16 @@
     "headline": "WE BUY CARDS",
     "claim": "CASH NO FEES LOCAL"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-sports-bender",
+     "k": 1
+    },
+    {
+     "file": "photo-sports-baker",
+     "k": 0.9
+    }
+   ],
    "ground_photo": null,
    "pair": "black_green",
    "type_pair": "",
@@ -35325,7 +35566,16 @@
     "headline": "WE BUY CARDS",
     "claim": "CASH NO FEES LOCAL"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-sports-cobb",
+     "k": 1
+    },
+    {
+     "file": "photo-sports-bender",
+     "k": 0.9
+    }
+   ],
    "ground_photo": null,
    "pair": "black_gold",
    "type_pair": "",
@@ -35372,7 +35622,16 @@
     "headline": "WE BUY SPORTS CARDS",
     "claim": "CASH NO FEES LOCAL"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-sports-bender",
+     "k": 1
+    },
+    {
+     "file": "photo-sports-baker",
+     "k": 0.9
+    }
+   ],
    "ground_photo": null,
    "pair": "navy_gold",
    "type_pair": "",
@@ -35421,7 +35680,16 @@
     "headline": "WE BUY CARDS",
     "claim": "CARD BUYER"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-sports-bender",
+     "k": 1
+    },
+    {
+     "file": "photo-sports-baker",
+     "k": 0.9
+    }
+   ],
    "ground_photo": null,
    "pair": "silver_blue",
    "type_pair": "",
@@ -35471,7 +35739,16 @@
    "words": {
     "headline": "WE BUY SPORTS CARDS"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-sports-cobb",
+     "k": 1
+    },
+    {
+     "file": "photo-sports-bender",
+     "k": 0.9
+    }
+   ],
    "ground_photo": null,
    "pair": "purple_gold",
    "type_pair": "",
@@ -35521,7 +35798,16 @@
     "headline": "WE BUY CARDS",
     "claim": "CASH NO FEES LOCAL"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-sports-bender",
+     "k": 1
+    },
+    {
+     "file": "photo-sports-baker",
+     "k": 0.9
+    }
+   ],
    "ground_photo": null,
    "pair": "silver_blue",
    "type_pair": "",
@@ -35569,7 +35855,16 @@
     "headline": "WE BUY SPORTS CARDS",
     "claim": "CASH NO FEES LOCAL"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-sports-baker",
+     "k": 1
+    },
+    {
+     "file": "photo-sports-cobb",
+     "k": 0.9
+    }
+   ],
    "ground_photo": null,
    "pair": "purple_gold",
    "type_pair": "",
@@ -35617,7 +35912,16 @@
     "headline": "WE BUY SPORTS CARDS",
     "claim": "CASH NO FEES LOCAL"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-sports-baker",
+     "k": 1
+    },
+    {
+     "file": "photo-sports-cobb",
+     "k": 0.9
+    }
+   ],
    "ground_photo": null,
    "pair": "navy_orange",
    "type_pair": "",
@@ -35666,7 +35970,16 @@
     "claim": "CASH NO FEES LOCAL",
     "label": "TEXT US NOW"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-sports-cobb",
+     "k": 1
+    },
+    {
+     "file": "photo-sports-bender",
+     "k": 0.9
+    }
+   ],
    "ground_photo": null,
    "pair": "red_yellow",
    "type_pair": "",
@@ -35714,7 +36027,16 @@
    "words": {
     "headline": "WE BUY SPORTS CARDS"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-sports-baker",
+     "k": 1
+    },
+    {
+     "file": "photo-sports-cobb",
+     "k": 0.9
+    }
+   ],
    "ground_photo": null,
    "pair": "black_green",
    "type_pair": "",
@@ -35724,8 +36046,7 @@
     "call to action: \"REQUEST AN APPRAISAL\" (GRAILS / APPRAISAL)"
    ],
    "notes": [
-    "ground left out: a card ad stands on a painted ground (rule 177)",
-    "its picture (ph-sports-box) left to the line's pool"
+    "ground left out: a card ad stands on a painted ground (rule 177)"
    ]
   },
   {
@@ -35765,7 +36086,16 @@
    "words": {
     "headline": "WE BUY SPORTS CARDS"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-sports-bender",
+     "k": 1
+    },
+    {
+     "file": "photo-sports-baker",
+     "k": 0.9
+    }
+   ],
    "ground_photo": null,
    "pair": "black_gold",
    "type_pair": "",
@@ -35862,7 +36192,16 @@
    "words": {
     "headline": "WE BUY CARDS"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-sports-baker",
+     "k": 1
+    },
+    {
+     "file": "photo-sports-cobb",
+     "k": 0.9
+    }
+   ],
    "ground_photo": null,
    "pair": "silver_blue",
    "type_pair": "",
@@ -36001,7 +36340,16 @@
    "words": {
     "headline": "WE BUY CARDS"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-sports-baker",
+     "k": 1
+    },
+    {
+     "file": "photo-sports-cobb",
+     "k": 0.9
+    }
+   ],
    "ground_photo": null,
    "pair": "navy_orange",
    "type_pair": "",
@@ -36054,7 +36402,16 @@
     "claim": "✓ CASH • NO FEES • ✓ LOCAL",
     "points": "CASH, NO FEES, LOCAL"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-sports-baker",
+     "k": 1
+    },
+    {
+     "file": "photo-sports-cobb",
+     "k": 0.9
+    }
+   ],
    "ground_photo": null,
    "pair": "green_gold",
    "type_pair": "",
@@ -36106,7 +36463,16 @@
     "claim": "✓ CASH • ✓ NO FEES • ✓ LOCAL",
     "points": "CASH, NO FEES, LOCAL"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-sports-baker",
+     "k": 1
+    },
+    {
+     "file": "photo-sports-cobb",
+     "k": 0.9
+    }
+   ],
    "ground_photo": null,
    "pair": "silver_blue",
    "type_pair": "",
@@ -36216,7 +36582,16 @@
    "words": {
     "headline": "WE BUY CARDS"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-sports-cobb",
+     "k": 1
+    },
+    {
+     "file": "photo-sports-bender",
+     "k": 0.9
+    }
+   ],
    "ground_photo": null,
    "pair": "black_green",
    "type_pair": "warp",
@@ -36271,7 +36646,16 @@
    "words": {
     "headline": "WE BUY CARDS"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-sports-baker",
+     "k": 1
+    },
+    {
+     "file": "photo-sports-cobb",
+     "k": 0.9
+    }
+   ],
    "ground_photo": null,
    "pair": "silver_blue",
    "type_pair": "warp",
@@ -36280,8 +36664,7 @@
     "call to action: \"REQUEST AN APPRAISAL\" (GRAILS / APPRAISAL)"
    ],
    "notes": [
-    "ground left out: a card ad stands on a painted ground (rule 177)",
-    "its picture (ph-sports-slabs-fan) left to the line's pool"
+    "ground left out: a card ad stands on a painted ground (rule 177)"
    ]
   },
   {
@@ -36412,13 +36795,21 @@
     "headline": "CASH IN 3 STEPS",
     "claim": "CARD BUYER"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-sports-cobb",
+     "k": 1
+    },
+    {
+     "file": "photo-sports-bender",
+     "k": 0.9
+    }
+   ],
    "ground_photo": null,
    "pair": "black_green",
    "type_pair": "",
    "notes": [
-    "ground left out: a card ad stands on a painted ground (rule 177)",
-    "its picture (ph-sports-box) left to the line's pool"
+    "ground left out: a card ad stands on a painted ground (rule 177)"
    ]
   },
   {
@@ -36534,7 +36925,16 @@
    "words": {
     "headline": "CASH IN 3 STEPS"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-sports-cobb",
+     "k": 1
+    },
+    {
+     "file": "photo-sports-bender",
+     "k": 0.9
+    }
+   ],
    "ground_photo": null,
    "pair": "red_yellow",
    "type_pair": "warp",
@@ -36542,8 +36942,7 @@
     "claim: \"FAST CASH\" (FAST CASH)"
    ],
    "notes": [
-    "ground left out: a card ad stands on a painted ground (rule 177)",
-    "its picture (ph-sports-slabs-fan) left to the line's pool"
+    "ground left out: a card ad stands on a painted ground (rule 177)"
    ]
   },
   {
@@ -36585,7 +36984,16 @@
     "tag": "LONG BEACH · LAKEWOOD · DOWNEY · CARSON · TORRANCE",
     "points": "TEXT A PIC, FREE QUOTE, NO FEES"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-sports-baker",
+     "k": 1
+    },
+    {
+     "file": "photo-sports-cobb",
+     "k": 0.9
+    }
+   ],
    "ground_photo": null,
    "pair": "purple_gold",
    "type_pair": "",
@@ -36685,7 +37093,16 @@
     "headline": "YOUR LOCAL CARDS BUYER",
     "points": "TEXT A PIC, FREE QUOTE, NO FEES"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-sports-cobb",
+     "k": 1
+    },
+    {
+     "file": "photo-sports-bender",
+     "k": 0.9
+    }
+   ],
    "ground_photo": null,
    "pair": "navy_gold",
    "type_pair": "",
@@ -36694,8 +37111,7 @@
     "claim: \"GRAILS WANTED\" (GRAILS / APPRAISAL)"
    ],
    "notes": [
-    "ground left out: a card ad stands on a painted ground (rule 177)",
-    "its picture (ph-sports-slabs-fan) left to the line's pool"
+    "ground left out: a card ad stands on a painted ground (rule 177)"
    ]
   },
   {
@@ -36738,7 +37154,16 @@
     "tag": "TEXT A PIC · GET A PRICE",
     "points": "TEXT A PIC, FREE QUOTE, NO FEES"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-sports-bender",
+     "k": 1
+    },
+    {
+     "file": "photo-sports-baker",
+     "k": 0.9
+    }
+   ],
    "ground_photo": null,
    "pair": "navy_orange",
    "type_pair": "stadium",
@@ -36787,7 +37212,16 @@
     "headline": "WE BUY CARDS",
     "points": "CASH, NO FEES, LOCAL"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-sports-baker",
+     "k": 1
+    },
+    {
+     "file": "photo-sports-cobb",
+     "k": 0.9
+    }
+   ],
    "ground_photo": null,
    "pair": "midnight_cyan",
    "type_pair": "",
@@ -36796,8 +37230,7 @@
     "call to action: \"REQUEST AN APPRAISAL\" (GRAILS / APPRAISAL)"
    ],
    "notes": [
-    "ground left out: a card ad stands on a painted ground (rule 177)",
-    "its picture (ph-sports-box) left to the line's pool"
+    "ground left out: a card ad stands on a painted ground (rule 177)"
    ]
   },
   {
@@ -36986,7 +37419,16 @@
     "points": "LOCAL, NO PRESSURE, ANY ERA",
     "label": "GET AN OFFER"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-sports-bender",
+     "k": 1
+    },
+    {
+     "file": "photo-sports-baker",
+     "k": 0.9
+    }
+   ],
    "ground_photo": null,
    "pair": "yellow_on_black",
    "type_pair": "",
@@ -37033,7 +37475,16 @@
     "claim": "LOCAL NO PRESSURE ANY ERA",
     "label": "GET AN OFFER"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-sports-cobb",
+     "k": 1
+    },
+    {
+     "file": "photo-sports-bender",
+     "k": 0.9
+    }
+   ],
    "ground_photo": null,
    "pair": "white_on_black",
    "type_pair": "",
@@ -37068,13 +37519,21 @@
     "headline": "WE BUY SPORTS CARDS",
     "claim": "PAID WHEN WE AGREE"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-sports-cobb",
+     "k": 1
+    },
+    {
+     "file": "photo-sports-bender",
+     "k": 0.9
+    }
+   ],
    "ground_photo": null,
    "pair": "yellow_on_black",
    "type_pair": "",
    "notes": [
-    "ground left out: a card ad stands on a painted ground (rule 177)",
-    "its picture (ph-sports-slabs-fan) left to the line's pool"
+    "ground left out: a card ad stands on a painted ground (rule 177)"
    ]
   },
   {
@@ -37308,7 +37767,16 @@
     "headline": "CASH",
     "claim": "WE BUY SPORTS CARDS"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-sports-cobb",
+     "k": 1
+    },
+    {
+     "file": "photo-sports-bender",
+     "k": 0.9
+    }
+   ],
    "ground_photo": null,
    "pair": "white_on_black",
    "type_pair": "",
@@ -37464,7 +37932,16 @@
     "points": "LOCAL, NO PRESSURE, ANY ERA",
     "label": "GET AN OFFER"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-sports-bender",
+     "k": 1
+    },
+    {
+     "file": "photo-sports-baker",
+     "k": 0.9
+    }
+   ],
    "ground_photo": null,
    "pair": "black_cyan",
    "type_pair": "",
@@ -37549,13 +38026,21 @@
     "tag": "BASEBALL, FOOTBALL, BASKETBALL, HOCKEY AND MORE",
     "label": "CALL OR TEXT"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-sports-baker",
+     "k": 1
+    },
+    {
+     "file": "photo-sports-cobb",
+     "k": 0.9
+    }
+   ],
    "ground_photo": null,
    "pair": "black_white_yellow",
    "type_pair": "",
    "notes": [
-    "ground left out: a card ad stands on a painted ground (rule 177)",
-    "its picture (ph-sports-box) left to the line's pool"
+    "ground left out: a card ad stands on a painted ground (rule 177)"
    ]
   },
   {
@@ -37587,13 +38072,21 @@
     "tag": "BASEBALL, FOOTBALL, BASKETBALL, HOCKEY AND MORE",
     "label": "CALL OR TEXT"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-sports-bender",
+     "k": 1
+    },
+    {
+     "file": "photo-sports-baker",
+     "k": 0.9
+    }
+   ],
    "ground_photo": null,
    "pair": "black_white_yellow",
    "type_pair": "sport",
    "notes": [
-    "ground left out: a card ad stands on a painted ground (rule 177)",
-    "its picture (ph-sports-slabs-fan) left to the line's pool"
+    "ground left out: a card ad stands on a painted ground (rule 177)"
    ]
   },
   {
@@ -37626,13 +38119,21 @@
     "tag": "BASEBALL, FOOTBALL, BASKETBALL, HOCKEY AND MORE",
     "label": "CALL OR TEXT"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-sports-bender",
+     "k": 1
+    },
+    {
+     "file": "photo-sports-baker",
+     "k": 0.9
+    }
+   ],
    "ground_photo": null,
    "pair": "black_white_yellow",
    "type_pair": "",
    "notes": [
-    "ground left out: a card ad stands on a painted ground (rule 177)",
-    "its picture (ph-sports-cards-fan) left to the line's pool"
+    "ground left out: a card ad stands on a painted ground (rule 177)"
    ]
   },
   {
@@ -37663,13 +38164,21 @@
     "tag": "BASEBALL, FOOTBALL, BASKETBALL, HOCKEY AND MORE",
     "label": "CALL OR TEXT"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-sports-bender",
+     "k": 1
+    },
+    {
+     "file": "photo-sports-baker",
+     "k": 0.9
+    }
+   ],
    "ground_photo": null,
    "pair": "black_gold",
    "type_pair": "tech",
    "notes": [
-    "ground left out: a card ad stands on a painted ground (rule 177)",
-    "its picture (ph-sports-slab) left to the line's pool"
+    "ground left out: a card ad stands on a painted ground (rule 177)"
    ]
   },
   {
@@ -37701,13 +38210,21 @@
     "tag": "BASEBALL, FOOTBALL, BASKETBALL, HOCKEY AND MORE",
     "label": "CALL OR TEXT"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-sports-bender",
+     "k": 1
+    },
+    {
+     "file": "photo-sports-baker",
+     "k": 0.9
+    }
+   ],
    "ground_photo": null,
    "pair": "black_white_yellow",
    "type_pair": "tech",
    "notes": [
-    "ground left out: a card ad stands on a painted ground (rule 177)",
-    "its picture (ph-sports-cards-fan) left to the line's pool"
+    "ground left out: a card ad stands on a painted ground (rule 177)"
    ]
   },
   {
@@ -37739,13 +38256,21 @@
     "tag": "BASEBALL, FOOTBALL, BASKETBALL, HOCKEY AND MORE",
     "label": "CALL OR TEXT"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-sports-baker",
+     "k": 1
+    },
+    {
+     "file": "photo-sports-cobb",
+     "k": 0.9
+    }
+   ],
    "ground_photo": null,
    "pair": "black_gold",
    "type_pair": "",
    "notes": [
-    "ground left out: a card ad stands on a painted ground (rule 177)",
-    "its picture (ph-sports-slabs-fan) left to the line's pool"
+    "ground left out: a card ad stands on a painted ground (rule 177)"
    ]
   },
   {
@@ -37775,13 +38300,21 @@
     "tag": "BASEBALL, FOOTBALL, BASKETBALL, HOCKEY AND MORE",
     "label": "CALL OR TEXT"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-sports-bender",
+     "k": 1
+    },
+    {
+     "file": "photo-sports-baker",
+     "k": 0.9
+    }
+   ],
    "ground_photo": null,
    "pair": "black_gold",
    "type_pair": "",
    "notes": [
-    "ground left out: a card ad stands on a painted ground (rule 177)",
-    "its picture (ph-sports-box) left to the line's pool"
+    "ground left out: a card ad stands on a painted ground (rule 177)"
    ]
   },
   {
@@ -38056,7 +38589,12 @@
     "tag": "MIRRORLESS AND DSLR BODIES AND LENSES",
     "label": "CALL OR TEXT"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-camera-sony-a7r5",
+     "k": 1
+    }
+   ],
    "ground_photo": {
     "src": "assets/bg-offer/cameras-fujifilm-x-t5-2.jpg",
     "focus": [
@@ -38149,7 +38687,12 @@
     "tag": "DJI MINI, AIR AND MAVIC",
     "label": "CALL OR TEXT"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-camera-dji-folded",
+     "k": 1
+    }
+   ],
    "ground_photo": {
     "src": "assets/showcase/bg/abs_shadowcast_io08_3.webp",
     "focus": [
@@ -38244,7 +38787,12 @@
     "tag": "DJI MINI, AIR AND MAVIC",
     "label": "CALL OR TEXT"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-camera-dji-folded",
+     "k": 1
+    }
+   ],
    "ground_photo": {
     "src": "assets/showcase/bg/abs_shadowcast_io08_3.webp",
     "focus": [
@@ -38290,7 +38838,12 @@
     "tag": "DJI MINI, AIR AND MAVIC",
     "label": "CALL OR TEXT"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-camera-dji-folded",
+     "k": 1
+    }
+   ],
    "ground_photo": {
     "src": "assets/showcase/bg/abs_halftone_jw07_3.webp",
     "focus": [
@@ -38383,7 +38936,12 @@
     "tag": "DJI MINI, AIR AND MAVIC",
     "label": "CALL OR TEXT"
    },
-   "pictures": [],
+   "pictures": [
+    {
+     "file": "photo-camera-dji-folded",
+     "k": 1
+    }
+   ],
    "ground_photo": {
     "src": "assets/showcase/bg/abs_halftone_jw07_3.webp",
     "focus": [

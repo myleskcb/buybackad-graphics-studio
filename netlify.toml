@@ -9,6 +9,12 @@
 [build.environment]
   SECRETS_SCAN_OMIT_KEYS = "SITE_URL,STRIPE_PUBLISHABLE_KEY"
 
+# Printed next to product credits on exported ads.
+[[redirects]]
+  from = "/credits"
+  to = "/credits.html"
+  status = 200
+
 # Internal engineering notes and audit tooling. These are part of the REPO but
 # not part of the PRODUCT — docs/ is the study program and DESIGN-LAW.md is the
 # house rulebook, neither of which should be fetchable from the marketing site.
@@ -363,6 +369,16 @@
 # Owner tools that stay reachable by link but should never be in search:
 # the good/bad picker, the asset library and the old single-file build.
 # Mirrors _headers.
+[[headers]]
+  for = "/image-picks.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/image-picks"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
 [[headers]]
   for = "/pick.html"
   [headers.values]
