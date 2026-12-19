@@ -198,6 +198,11 @@ function judge(r, wantShort){
 if (ONLY !== 'studio'){
   const page = await openPage('motion/index.html');
   await page.waitForFunction(() => document.getElementById('loading').hidden, { timeout: 120000 });
+  await page.$eval('#f-number', input => {
+    input.value = '(562) 555-0137';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await new Promise(resolve => setTimeout(resolve, 800));
   for (const aspect of ['1:1', '4:5', '9:16', '16:9']){
     const before = listing();
     const r = { where: 'motion ' + aspect, bad: [] };
@@ -205,6 +210,7 @@ if (ONLY !== 'studio'){
     await page.click(`#aspects [data-aspect="${aspect}"]`);
     await new Promise(res => setTimeout(res, 1500));
     if (await page.$eval(`#aspects [data-aspect="${aspect}"]`, el => el.getAttribute('aria-checked')) !== 'true') r.bad.push('the size did not change to ' + aspect);
+    await page.click('#dl-toggle');
     await page.click('#download');
     await page.waitForFunction(() => /Saved|could not|cannot/.test(document.getElementById('export-note').textContent), { timeout: 300000 }).catch(e => r.bad.push('no note: ' + e.message));
     r.files = await landed(before, 2);

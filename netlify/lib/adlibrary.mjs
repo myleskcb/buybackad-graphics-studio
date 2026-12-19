@@ -196,11 +196,45 @@ function links(origin, feed) {
   const api = origin + '/api/ads/feed/' + feed;
   return { page: origin + '/master-library.html?feed=' + feed, json: api, rss: api + '.rss' };
 }
+/* Asset review is independent of headline/font votes. Don't recommend an
+ * ambiguous product match. User saves and existing approvals stay intact. */
+const phoneProduct = p => /^(?:(?:qs|photo)-)?(?:set-|family-)?(?:iphone|ip-|gen-?\d\d|android|sam-|samsung|pix-|pixel|galaxy)|^\d{2}-/.test(p);
+export function imageReview(item) {
+  const title = item.title || '';
+  const ids = (item.products || []).join(' ');
+  if (!ids) return 'Check the product photo';
+  if (/iphone/i.test(title) && /ipad/i.test(title) &&
+      (!item.products.some(phoneProduct) || !/ipad/.test(ids))) return 'Check for both a phone and a tablet';
+  if ((/jewelry/i.test(title) && /photo-gold-(bars|eagle|double-eagle|buffalo|krugerrand)/.test(ids)) ||
+      (/coins.*bars/i.test(title) && /silver-flatware/.test(ids)) ||
+      (/bose.*sony.*beats/i.test(title) && /airpods-max/.test(ids)) ||
+      (/a50 x.*stealth/i.test(title) && /headset-avell/.test(ids)) ||
+      (/tacoma/i.test(title) && /silverado/.test(ids)) ||
+      (/camera/i.test(title) && /camera-canon-100mm/.test(ids)) ||
+      /\bstrip-boxes\b/.test(ids)) return 'Check the product against the offer';
+  return '';
+}
+
+export function bestPhone(items, now) {
+  return items.filter(x => x.category === 'phones' && x.created <= now && slotOf(x, now) &&
+    !imageReview(x) && Math.min(x.w, x.h) >= 720 &&
+    x.products.some(phoneProduct))
+    .sort((a, b) => b.created - a.created || Math.min(b.w, b.h) - Math.min(a.w, a.h))[0] || null;
+}
+
+export async function phonePick(store, owner, now) {
+  const lib = await readLib(store, owner);
+  const pick = bestPhone(lib?.items || [], now);
+  // No feed key, media URLs, title, or account identifiers cross this boundary.
+  return pick ? { created: iso(pick.created), video: !!pick.video } : null;
+}
+
 function itemOut(item, origin, feed, now) {
   const s = slotOf(item, now);
   return {
     id: item.id,
     title: item.title,
+    image_review: imageReview(item),
     category: item.category || null,
     caption: item.caption || '',
     texts: item.texts || [],
@@ -406,7 +440,7 @@ export async function adLibraryRoute(req, url, p, env, deps) {
 
   if (route === 'mine' && req.method === 'GET') {
     const lib = await ensureLib(store, owner);
-    return reply(Object.assign(libOut(lib, origin, now), { limit: limitFor(acct, env) }));
+    return reply(Object.assign(libOut(lib, origin, now), { limit: limitFor(acct, env), phone_pick: bestPhone(lib.items, now)?.id || null }));
   }
   if (req.method !== 'POST') return reply({ error: 'Not found' }, 404);
 

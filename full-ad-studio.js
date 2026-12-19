@@ -564,7 +564,7 @@ function install() {
     const { ad, st, S } = await build(px), frame = fullStill(ad);
     let pre = null; try { pre = fullPreflight(ad, frame); } catch (e) { console.warn("full ad pre-flight:", e); }
     const R = recipeNow();
-    return { frame, W: ad.W, H: ad.H, line: S.key, cat: currentCat, recipe: R ? R.id : "", ref: ref(),
+    return { frame, products: FULL.renderedProducts(ad), W: ad.W, H: ad.H, line: S.key, cat: currentCat, recipe: R ? R.id : "", ref: ref(),
       fixes: pre && !pre.ok ? pre.findings.filter(f => f.level === "fix").map(f => f.say) : [],
       words: { headline: st.headline || "", tag: st.tag || "", points: Array.isArray(st.points) ? st.points.join(", ") : (st.points || ""), label: st.number_label || "" },
       site: st.site || "" };

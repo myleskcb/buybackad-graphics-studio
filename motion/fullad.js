@@ -719,6 +719,20 @@ export function creditLine(groundCredit, phones = []) {
 }
 export { photoCredit };
 
+/** Actual objects on the canvas, never the larger pool of candidate cutouts.
+ * Scale suffixes and local upload IDs aren't products. Native phone renders
+ * carry a finish, e.g. 17-pro-max-silver, without the iPhone family prefix. */
+export function renderedProducts(ad) {
+  const products = new Set();
+  for (const p of ad.phones || []) {
+    const id = String(p?.meta?.id || "");
+    if (!id || id === "none" || id.startsWith("upload-")) continue;
+    const slug = id.startsWith("sub-") ? id.slice(4).split("@")[0] : /^\d{2}(?:-|$)/.test(id) ? "iphone-" + id : id;
+    if (/^[a-z0-9][a-z0-9-]{0,79}$/i.test(slug)) products.add(slug.toLowerCase());
+  }
+  return [...products].slice(0, 24);
+}
+
 /** A fine screen laid over a graded photograph in the words' ink, thinned behind the product. */
 function photoPattern(ox, W, H, p, kind, seed) {
   const U = Math.min(W, H), D = Math.hypot(W, H), c = canvas(W, H), m = c.getContext("2d"), r = rng((seed ^ 0x27d4eb2f) >>> 0);

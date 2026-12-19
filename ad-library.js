@@ -240,7 +240,7 @@
     state.loading = false;
     /* what the dialog shows of a library: the version strings the server
        stamps are not compared (a save added here leaves them behind) */
-    const key = l => l && JSON.stringify([l.name, l.links, l.limit, l.count, l.items.map(i => [i.id, i.updated, i.hold, i.image && i.image.url, i.video && i.video.url])]);
+    const key = l => l && JSON.stringify([l.name, l.links, l.limit, l.count, l.phone_pick, l.items.map(i => [i.id, i.updated, i.hold, i.image && i.image.url, i.video && i.video.url])]);
     const changed = !!fresh && key(fresh) !== key(state.lib);
     if (fresh) state.lib = fresh;
     if (!had || changed || state.error) draw();
@@ -555,7 +555,7 @@
     const texts = Object.entries(made.words).filter(([, t]) => tidy(t)).map(([role, t]) => ({ role, text: tidy(t).slice(0, 200) }));
     const title = tidy(made.words.headline) || 'Full ad';
     const name = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-full-ad-' + (ez.format && ez.format !== 'square' ? ez.format + '-' : '') + gate.px + '.png';
-    const meta = { title: title.slice(0, 80), category: made.cat || '', template: made.ref, texts, products: [],
+    const meta = { title: title.slice(0, 80), category: made.cat || '', template: made.ref, texts, products: made.products || [],
       hold: gate.watermark ? 'the watermark' : tidy(made.site) ? 'a website' : '', source: 'studio' };
     const item = await save({ name, data: url, proj: null, meta }, true);
     if (item) app.toast(item.hold ? 'Saved to your library. ' + heldLine(item.hold) : 'Saved to your library ⭐' + (app.admin() ? '' : ' (1 download used)'), 'success');
@@ -972,7 +972,13 @@ html:not(.adl-on) #mo-star,html:not(.adl-on) .adl-hist,html:not(.adl-on) .adl-as
     if (!lib.items.length) m.appendChild(el('div', 'adl-empty', 'Nothing saved yet. Press the ★ on any ad, ⭐ Save to library under your preview, ⬆ Upload a photo or video, or save one of your recent downloads below.'));
     else {
       const grid = el('div', 'adl-grid');
-      lib.items.forEach(it => grid.appendChild(card(it, lib)));
+      const best = lib.items.find(it => it.id === lib.phone_pick && it.post && Date.parse(it.fresh_until) > Date.now());
+      if (best) {
+        const tile = card(best, lib);
+        tile.prepend(el('b', 'adl-sent', 'Recommended phone ad'));
+        grid.appendChild(tile);
+      }
+      lib.items.forEach(it => { if (it !== best) grid.appendChild(card(it, lib)); });
       m.appendChild(grid);
     }
 
@@ -1012,6 +1018,7 @@ html:not(.adl-on) #mo-star,html:not(.adl-on) .adl-hist,html:not(.adl-on) .adl-as
     c.appendChild(el('b', '', it.title));
     c.appendChild(el('span', 'adl-meta', [it.category, it.image.width + ' × ' + it.image.height, it.video ? (it.video.seconds ? it.video.seconds + ' s ' : '') + it.video.format.toUpperCase() : '', 'saved ' + when(it.created)].filter(Boolean).join(' · ')));
     const days = lib.fresh_days || 7;
+    if (it.image_review) c.appendChild(el('span', 'adl-meta', it.image_review));
     if (!shop()) { /* a customer's card: what it is and when it was saved */ }
     else if (it.hold) c.appendChild(el('span', 'adl-hold', heldLine(it.hold)));
     else if (it.fresh === false) c.appendChild(el('span', 'adl-hold', 'Past its ' + days + ' days, so no longer offered. Make a new one to keep it fresh.'));
@@ -1187,6 +1194,9 @@ html:not(.adl-on) #mo-star,html:not(.adl-on) .adl-hist,html:not(.adl-on) .adl-as
   setTimeout(() => { app.ensure().then(() => { buttons(); if (!ready()) load(); else paint(); }); }, app.here() ? 1500 : 200);
   if (acct()) acct().onChange(() => { state.lib = null; app.ensure().then(() => { buttons(); if (!ready()) load(); else { draw(); paint(); } }); });
 
+  if (app.here() && new URLSearchParams(location.search).get('library') === 'phones') {
+    app.ensure().then(open);
+  }
   window.adLibrary = {
     open, close, load, paint, isSaved,
     save: rec => save(rec), upload: files => uploadFiles(files), saveVideo, saveVideoAd, saveDesign, saveEasy, saveEditor, saveVideoNow, keepStudioVideo,

@@ -64,7 +64,7 @@
  */
 import { getStore } from '@netlify/blobs';
 import { libraryRoute } from '../lib/library.mjs';
-import { adLibraryRoute, ownerKey } from '../lib/adlibrary.mjs';
+import { adLibraryRoute, ownerKey, phonePick } from '../lib/adlibrary.mjs';
 import { placePhotosRoute } from '../lib/places.mjs';
 import { PLANS, PACKS, KITS, KIT_UPGRADE, KIT_ADDON_OFF, kitIncluded, PAID, planId, planOf, includedPlan, RANK, videoOk, cardsOk, logosOk, logoAdsOk, creditState, backgroundCredits, creditsFor, spendCredits, refundCredits } from '../lib/plans.mjs';
 import { logoFiles, brandKitFiles, cleanKitSpec } from '../lib/logos.mjs';
@@ -76,7 +76,7 @@ import {
 } from '../lib/billing.mjs';
 import { bggenRoute, generateImage, loadRecipe, dataUrlOf } from '../lib/bggen.mjs';
 import { verifyAppleIdToken } from '../lib/appleid.mjs';
-import { rsusOn, readLinkToken, grantFrom, recheckDue, askPlan, applyAnswer, includedView } from '../lib/rsus.mjs';
+import { dashboardShop, rsusOn, readLinkToken, grantFrom, recheckDue, askPlan, applyAnswer, includedView } from '../lib/rsus.mjs';
 import { verifyGoogleToken, googleProfileName } from '../lib/googleid.mjs';
 import { mailOn, sendMail, resetMail, confirmMail, newToken, tokenShape, sha256, siteOf, windowLimit, LIMITS, RESET_MINUTES, CONFIRM_DAYS } from '../lib/mail.mjs';
 
@@ -566,6 +566,22 @@ export default async (req, context) => {
     /* The plan a Reselling.US plan includes, switched on for the signed-in account (rsus.mjs,
        DESIGN-LAW 187). POST { t }: the token from /included.html's address. Spent once; the shop's
        plan moves to this account from any other; the account it is on is the one signed in here. */
+    if (p === '/rsus/usage' && req.method === 'POST') {
+      const shop = await dashboardShop(req, env);
+      if (!shop) return json({ error: 'Partner request required' }, 401);
+      const em = await users().get('rsus:shop:' + shop);
+      const user = em && await getUser(em);
+      if (!user || user.rsus?.shop !== shop || !includedView(user, Date.now())?.active) return json({ linked: false });
+      const unlimited = roleFor(em, env) === 'admin';
+      const credits = creditState(user);
+      const res = json({ linked: true, unlimited, credits: unlimited ? null : credits.left,
+        photos: unlimited ? null : exportMeter(user).remaining,
+        videos: unlimited ? null : videoMeter(user).remaining,
+        pick: await phonePick(adStore(), await ownerKey(em), Date.now()) });
+      res.headers.set('Cache-Control', 'private, no-store');
+      return res;
+    }
+
     if (p === '/rsus/claim' && req.method === 'POST') {
       if (!rsusOn(env)) return json({ error: "Reselling.US isn't connected to WeBuy.AD yet. Write to support@webuy.ad and we'll switch your plan on." }, 503);
       const em = await readToken(req, env);

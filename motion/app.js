@@ -3,7 +3,7 @@
 import { suggestionSeed } from "./look-suggestions.js";
 import { OPTIONS, LABELS, GROUPS, HEADLINES, COPY, FONTS, PALETTES, DEFAULT_STYLE, CLASSIC, VIBES, THEME_FAMILIES, GROUND_CANDIDATES, SOUND_ALIASES, SOUND_NAMES, countLooks, TYPE_VOICES, DEFAULT_PHONES } from "./catalog.js";
 import { Ad, ASPECTS, rng, randomize, harmonise, settleIdleClashes, loadPhones, loadFonts, fontsFor, phoneFromFile, heightOf, pal, applyVibe, applyCopy, applyAudience, applyVoice, areaOf, linkedLook, pointsOf, strikeOf, lotInto, musicCredit } from "./engine.js";
-import { FullAd, fullStyle, fullPreflight, fullStill, fullWords, loadSubjectSet, COLOURWAYS, COLOUR_OF, fullVoiceOk, fullGroundReady, poolEntryFor, FULL_LAYOUT, paintedLine } from "./fullad.js";
+import { renderedProducts, FullAd, fullStyle, fullPreflight, fullStill, fullWords, loadSubjectSet, COLOURWAYS, COLOUR_OF, fullVoiceOk, fullGroundReady, poolEntryFor, FULL_LAYOUT, paintedLine } from "./fullad.js";
 import { lookPreflight, LOOK_CODES } from "./look-preflight.js";
 import { areaFrom } from "./geo.js";
 import { FULL_VOICES } from "./full-voices.js";
@@ -1737,7 +1737,7 @@ async function downloadJpg(opts = {}) {
     await readyToDraw(st);
     if (!await preflightGate(st)) { note("Not saved: the ad is waiting for its fix."); return; }
     const [W0, H0] = ASPECTS[st.aspect] || ASPECTS["1:1"];
-    const photo = await makePhoto(st, `${fileStem(st)}-${st.aspect.replace(":", "x")}-${st.seed}.jpg`, Math.min(W0, H0), prog, gate);
+    const photo = await makePhoto(st, `${fileStem(st)}-${st.aspect.replace(":", "x")}-${st.seed}.jpg`, Math.min(W0, H0), prog, gate, false);
     if (!await gate.count()) { note("Not saved: this plan's downloads are used up."); return; }
     saveVideo(photo.blob, photo.name);
     note(`Saved ${photo.name} (${photo.w}×${photo.h}, ${(photo.blob.size / 1e6).toFixed(1)} MB, the moment at ${photo.t.toFixed(1)} s)` +
@@ -1759,14 +1759,15 @@ async function downloadJpg(opts = {}) {
    account's ad library (../ad-library.js) instead of the Downloads folder.
    Signed out, the account dialog comes first (Create account, on a device
    that never signed in) and the save follows the sign-in. */
-function lookMeta(st) {
+function lookMeta(st, ad) {
   const texts = [];
   const push = (role, t) => { if (typeof t === "string" && t.trim()) texts.push({ role, text: t.trim().slice(0, 200) }); };
   push("hook", st.hook_text); push("headline", st.headline); push("sub", st.full ? st.feed_line : st.tag); push("label", st.number_label); push("cta", st.cta);
   if (st.full) { push("claim", st.feed_claim); push("points", st.points); push("where", st.feed_where); push("site", st.feed_site); }
   const S = st.full ? subjectOf(st) : null;
   const meta = { title: String(st.headline || "WE BUY PHONES").slice(0, 80), category: S ? S.cat : "phones", template: "motion-" + st.seed, texts,
-    products: S ? [] : (st.phones || []).map(String).filter(id => /^[a-z0-9][a-z0-9-]{0,79}$/.test(id)), source: "motion", hold: "" };
+    products: renderedProducts(ad), source: "motion",
+    hold: st.full && String(st.feed_site || st.site || "").trim() ? "a website" : "" };
   // the music's credit (CC BY) rides with the ad to the listings site, which posts the caption
   if (musicCredit(st)) { const head = texts.find(x => x.role === "headline") || texts[0]; meta.caption = ((head ? head.text : meta.title) + "\n" + musicCredit(st)).slice(0, 500); }
   // the listing Quick ad wrote for this ad, as its boxes say it (hand edits and the price included), for the
@@ -1804,7 +1805,7 @@ async function saveLook(stRaw, btn) {
     const photo = await makePhoto(st, name, Math.min(made.ad.W, made.ad.H), prog, gate);
     if (!await gate.count()) { note("Not saved: this plan's downloads are used up."); return null; }
     prog(0, "Saving to your library");
-    const meta = lookMeta(st);
+    const meta = lookMeta(st, made.ad);
     if (gate.watermark) meta.hold = "the watermark";   // held from auto-post, as the studio holds a Free save
     item = await lib.saveVideoAd({
       blob: made.out.blob, name, photo: { blob: photo.blob, name: photo.name, w: photo.w, h: photo.h },
@@ -1845,7 +1846,7 @@ function saveVideo(blob, name) {
    that spin once landed (phone_idle) are taken only where they face as they
    landed (Ad.photoWindows), never edge on. Low on memory, it is made at the
    video's size. */
-async function makePhoto(st, videoName, videoShort, prog = () => {}, gate = {}) {
+async function makePhoto(st, videoName, videoShort, prog = () => {}, gate = {}, companion = true) {
   const VS = window.VideoStill;
   if (!VS) throw new Error("The photo maker did not load.");
   const [W0, H0] = ASPECTS[st.aspect] || ASPECTS["1:1"];
@@ -1865,13 +1866,21 @@ async function makePhoto(st, videoName, videoShort, prog = () => {}, gate = {}) 
   let last = null;
   for (const s of sizes) {
     try {
-      const { w, h } = VS.size(W0, H0, s), ad = marked(adFor(st, w, h), gate.watermark);
-      const c = document.createElement("canvas"); c.width = ad.W; c.height = ad.H;
+      const { w, h } = VS.size(W0, H0, s);
+      // Keep full-ad layout in the video's coordinates. Fitting it independently
+      // at 1440 can rewrap the headline, move badges and even change the artwork.
+      // Paint the same scene into the larger target, without decoding a video.
+      const layout = companion && st.full && videoShort ? VS.size(W0, H0, videoShort) : { w, h };
+      const ad = marked(adFor(st, layout.w, layout.h), gate.watermark);
+      const c = document.createElement("canvas"); c.width = w; c.height = h;
+      const ctx = c.getContext("2d");
+      ctx.imageSmoothingQuality = "high";
+      ctx.scale(w / ad.W, h / ad.H);
       // a moving ground (rule 175): its clip at the photo's own moment, as the video has it there
       if (ad.prepareExport) { await ad.prepareExport(); await ad.prepareFrame(pick.t); }
-      try { ad.still = null; ad.frame(c.getContext("2d"), pick.t, { subsFly: 8, subsMove: 4 }, 1 / 30); }   // the export's own quality
+      try { ad.still = null; ad.frame(ctx, pick.t, { subsFly: 8, subsMove: 4 }, 1 / 30); }   // the export's own quality
       finally { if (ad.endExport) ad.endExport(); }
-      return { blob: await VS.toBlob(c), name: VS.name(videoName, ad.W, ad.H), w: ad.W, h: ad.H, t: pick.t, short: s, wanted: want, pick };
+      return { blob: await VS.toBlob(c), name: VS.name(videoName, w, h), w, h, t: pick.t, short: s, wanted: want, pick };
     } catch (e) { last = e; if (!VH().isMemory(e)) throw e; }
   }
   throw last;

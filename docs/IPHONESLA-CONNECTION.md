@@ -16,7 +16,7 @@ When anything below changes on either side, update this file in the same change.
 | 2 | studio → iPLA | `GET /api/buy-ads/studio/brief` | `Bearer gfx_…` | iPLA |
 | 3 | studio → iPLA | `POST /api/buy-ads/studio/images` (every export) | `Bearer gfx_…` | iPLA |
 | 4 | studio → iPLA | `POST /api/buy-ads/studio/library` (the ad library's public link) | `Bearer gfx_…` | iPLA |
-| 5 | iPLA → studio | `GET <site>/api/ads/feed/fd_…` and each `image.url` | the link is the key | WeBuy.AD |
+| 5 | iPLA → studio | `GET <site>/api/ads/feed/fd_…?due=1` and each `image.url` | the link is the key | WeBuy.AD |
 | 6 | studio → iPLA page | "Back to the Ad Generator" link | the person's own session | both |
 | 7 | not used by iPLA | `GET /api/library/v1/…` (the Designer Library) | `bbl_` key, `LIBRARY_KEYS` | WeBuy.AD |
 
@@ -62,7 +62,7 @@ finished-copy and `studio.scans.ad` on netlify.app hosts) with the exact shape
 `buybackad_feed_link`). The studio reads a 404 or 405 as "not there yet".
 
 **5. The feed.** iPLA turns the link into `<origin>/api/ads/feed/fd_…` and reads
-it every 10 minutes, at most 4 MB (`FEED_MAX_BYTES`) and 20 seconds, 5 due ads a
+only due slots (?due=1) every 10 minutes, at most 4 MB (`FEED_MAX_BYTES`) and 20 seconds, 5 due ads a
 read (`app/notifications/runner.py`). This repo serves it in
 `netlify/lib/adlibrary.mjs` (`adLibraryRoute`, `itemOut`). iPLA reads `id,
 title, caption, texts, products, category, image.url, post.slot_id, hold`,
@@ -180,46 +180,28 @@ Owed by the owner:
    `docs/auto-post-configurator.md`). Decide which rule wins for pictures sent to
    iPLA.
 
-Owed on iPLA (paste the prompt below into a session on that repo):
-3. `listing` (title, description, price), added to the feed on 2026-11-09, is
-   ignored: `read_ad` never reads it, and the `/ads` panel writes its own words
-   and price. Also ignored: `video`, `template`, `kind`, `fresh_until`,
-   `autopost`, though this repo's library README says the video reaches posting.
-4. The feed can pass iPLA's 4 MB cap: an item with a full listing is about
-   4.3 KB, so roughly 950 such ads fail the whole read. Ask with `?due=1`, which
-   this repo already serves.
-5. Cutouts iPLA cannot name: no slug rule for `qs-macbook-*` (32 files),
-   `qs-watch-*` (28), `qs-imac-*` (14), `photo-iphone-*`, `photo-ipad-*`,
-   `photo-macbook-*`, `qs-airpods-*`.
-6. iPLA's own links still say `/repost#configurator`
-   (`app/routers/buy_ad_studio.py:211,244`, `app/routers/buy_ads.py:872`).
-7. Field placement: `repost_days` is top-level in the feed but read inside
-   `post`; iPLA looks for `created_at` where the feed says `created`. Neither
-   drives behaviour today.
-8. iPLA's feed tests use a made-up shape (`{"ads":[{"picture":…}]}`), not the
-   real `items[].image.url`, so nothing fails if the two drift. A real feed
-   answer run through iPLA's `parse_feed` reads correctly today (checked by
-   hand on 2026-11-10).
-9. Likely duplicates (not verified): a design both exported (3) and saved to
-   the library (5) arrives twice with different bytes, so iPLA's SHA-256 check
-   would not catch it.
+### Partner update, December 19
 
-Unchanged and fine: all four studio paths exist on iPLA with the same method
-and shape.
+Full ads and saved videos report the cutouts drawn on the canvas. The feed
+adds an image_review note for missing tags and known copy mismatches.
+iPhones.LA reads the creation date, images, clips, eligibility and repost
+interval. Untried slots remain ahead of retries. Among otherwise equal slots,
+clear product matches come first, then the newest save. Adding a video to
+an older design does not reset its age. Each draft still needs approval.
+The shop writes its own listing copy and price. Return links from a new
+Studio connection land on /listings#webuy, which shows the measured OfferUp
+phone balance, scheduled posts and the paced share. Owner access depends on
+the existing WeBuy.ad admin account. It does not lift marketplace quotas.
 
-### Prompt for a session on myleskcb/iphoneslainv-1
+Reselling.US calls POST /api/rsus/usage for linked owners. The signed request
+includes the shop, timestamp and purpose studio-usage. The answer contains
+monthly balances and the date and format of a recent eligible phone ad.
+The owner opens /?library=phones and signs into WeBuy.ad to view or download
+the design. The response contains no library capability or personal details.
+A manual posting calendar on Reselling.US is independent of this feed.
 
-> WeBuy.AD's `docs/IPHONESLA-CONNECTION.md` (myleskcb/buybackad-graphics-studio)
-> lists what iPhones.LA owes the studio connection. Do items 3 to 8: in
-> `app/buyback_ad_feed.py`, read the feed with `?due=1`, read `repost_days` and
-> `created` where the feed puts them, and decide with the owner whether the
-> studio's `listing` (title, description, price) prefills the `/ads` draft
-> (keeping iPLA's own checks); teach `app/buy_ad_graphic.py` the cutout slugs
-> listed in item 5; point the three `/repost#configurator` links at
-> `/ads#studio`; and replace the made-up feed shape in
-> `tests/test_buyback_ad_feed.py` with a fixture of the real feed
-> (`items[].image.url`, `post.slot_id`, `listing`). Follow iPLA's CLAUDE.md
-> (batch the push; run both suites the CI way first).
+Open items include using a Studio listing as an optional draft and checking
+for duplicates when a picture is both directly exported and saved.
 
 ## How to test the link end to end
 

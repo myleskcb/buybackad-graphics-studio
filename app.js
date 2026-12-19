@@ -13036,7 +13036,11 @@ async function scRegister(id){
   return tid;
 }
 function buildLandingV2(){
-  Promise.all([scLoadShelf().then(c => scLoadMore().then(() => c)), scLoadPicks()]).then(([cards]) => {
+  // The hero uses the approved shelf alone. Start decoding it without
+  // waiting for all the alternate looks and product-line filters.
+  const shelf = scLoadShelf();
+  const more = shelf.then(() => scLoadMore());
+  Promise.all([shelf, scLoadPicks()]).then(async ([cards]) => {
     if (!cards.length){ warmTemplateAssets(); buildLandingV1(); return; }
     if (SHOWCASE.built){
       /* refreshPhotoThumb() re-calls buildLanding() as each old backdrop
@@ -13044,9 +13048,11 @@ function buildLandingV2(){
       if (SHOWCASE.filter.cat === 'classics') scRenderGrid(true);
       return;
     }
+    if (!SHOWCASE.wallStarted) { SHOWCASE.wallStarted = true; scBuildWall(cards); }
+    await more;
+    if (SHOWCASE.built) return;
     SHOWCASE.built = true;
     const lib = scLib();   // the wall keeps to the designs; the library, its chips, colours and count take every look
-    scBuildWall(cards);
     scBuildFamilies(lib.filter(c => !c.video));   // a video look wears no colour pair
     scBuildChips(lib);
     scSyncFilters();

@@ -123,3 +123,18 @@ export const includedView = (u, now) => {
   if (!g) return null;
   return { plan: g.plan, name: g.name, via: g.via, until: g.until, active: g.until > now && INCLUDED_PLANS.includes(g.plan) };
 };
+
+/** Only a signed partner request can read a linked shop's counters.
+ * A distinct purpose keeps plan queries and grant tokens out of this route. */
+export async function dashboardShop(req, env, now = Date.now()) {
+  if (!rsusOn(env)) return null;
+  try {
+    const raw = await req.text();
+    if (raw.length > 512) return null;
+    const sig = unb64u(req.headers.get(SIGNATURE_HEADER) || '');
+    if (!await crypto.subtle.verify('HMAC', await hmacKey(env, 'verify'), sig, enc.encode(raw))) return null;
+    const { shop, ts, purpose } = JSON.parse(raw);
+    return purpose === 'studio-usage' && Number.isSafeInteger(shop) && shop > 0 &&
+      Number.isFinite(ts) && Math.abs(now - ts) <= 300000 ? shop : null;
+  } catch { return null; }
+}

@@ -155,6 +155,31 @@ const setUser = (u) => users().set('u:' + u.email, JSON.stringify(u));
   ok((await hit('POST', '/rsus/claim', { t: t1 }, a)).status === 409, 'the same token again is 409');
   ok((await hit('POST', '/rsus/claim', { t: token({ exp: Date.now() - 1 }) }, a)).status === 400, 'an expired token is 400');
   ok(users().get('rsus:shop:7') === 'alex@shop.example', 'the shop index names the account');
+  const usage = async (fields) => {
+    const body = JSON.stringify({ shop: 7, purpose: 'studio-usage', ts: Date.now(), ...fields });
+    return api(new Request('https://studio.example/api/rsus/usage', {
+      method: 'POST', body, headers: { [rsus.SIGNATURE_HEADER]: await rsus.signText(body, env) },
+    }));
+  };
+  ok((await hit('POST', '/rsus/usage', { shop: 7 })).status === 401, 'usage is partner-only');
+  ok((await usage({ ts: 1 })).status === 401 && (await usage({ purpose: 'plan' })).status === 401,
+    'the usage request must be current and for this purpose');
+  ok(!(await (await usage({ shop: 8 })).json()).linked, 'no cross-shop balance');
+  const { ownerKey, bestPhone, imageReview } = await import(pathToFileURL(join(T, 'netlify/lib/adlibrary.mjs')).href);
+  const owner = await ownerKey('alex@shop.example'), now = Date.now();
+  const pic = { id: 'ad_123456', category: 'phones', products: ['iphone-16-pink'], w: 1080, h: 1080, created: now - 3000 };
+  ok(bestPhone([{ ...pic, products: ['photo-iphone-17-pro-silver'] }], now) &&
+    !bestPhone([{ ...pic, title: 'Sell your iPhone and iPad' }], now), 'a phone photo counts, a missing tablet is flagged');
+  const choices = [{ ...pic, hold: 'a website', created: now }, { ...pic, products: [], created: now },
+    { ...pic, created: now - 864000000, updated: now }, { ...pic, category: 'coins' }, pic, { ...pic, created: now - 6000 }];
+  ok(bestPhone(choices, now) === pic && !bestPhone(choices.slice(0, 4), now), 'newest matching fresh phone design only');
+  ok(imageReview({ title: 'WE BUY GOLD JEWELRY', products: ['photo-gold-bars-pamp'] }) &&
+    !imageReview({ title: 'WE BUY GOLD JEWELRY', products: ['gold-ring'] }), 'asset and headline matching');
+  await blobs.getStore('pgfx-ad-library').set('o:' + owner, JSON.stringify({ feed: 'private', items: choices }));
+  const summary = await usage({}), u = await summary.json();
+  ok(u.linked && u.photos === 99 && u.videos === 0 && u.credits === 50 && u.pick && !u.pick.video &&
+    !/private|alex|iphone|ad_123456/.test(JSON.stringify(u)) && summary.headers.get('Cache-Control').includes('no-store'),
+    'current plan balances and a recommendation without personal or library data');
   env.STRIPE_SECRET = 'sk_test_rsus_check';   // billing on: the refusal must come before any Stripe call
   let stripeCalled = false;
   const before = globalThis.fetch;
