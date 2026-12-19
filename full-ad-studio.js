@@ -43,6 +43,7 @@
    Business, or the same ad without the logo.
 
    Check: node scripts/full_ad_studio_check.mjs */
+import { NEW_YEAR } from "./motion/season.js";
 import { loadPhones, loadFonts, fontsFor } from "./motion/engine.js";
 import { suggestionSeed } from "./motion/look-suggestions.js";
 import { DEFAULT_STYLE, DEFAULT_PHONES, TYPE_VOICES, FONTS } from "./motion/catalog.js";
@@ -76,7 +77,8 @@ const FA = Object.assign({ on: false, line: {}, set: {}, seed: 1, pair: "", voic
 if (!FA.recipe || typeof FA.recipe !== "object") FA.recipe = {};
 const live = { holding: false, n: 0, ad: null, subjects: [], thumbs: {}, timer: 0, ready: null, loaded: {}, recipes: null, byId: {} };
 const assets = { phones: {}, index: [], accents: {} };
-const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ on: FA.on, line: FA.line, set: FA.set, seed: FA.seed, pair: FA.pair, voice: FA.voice, words: FA.words, biz: FA.biz, recipe: FA.recipe, logo: FA.logo })); } catch (e) { /* private mode */ } };
+const seasonChoice = () => FA.festive?.startsWith("ny") ? {season:"new_year",festive:FA.festive} : {season:FA.festive || "none",festive:""};
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ on: FA.on, festive: FA.festive, line: FA.line, set: FA.set, seed: FA.seed, pair: FA.pair, voice: FA.voice, words: FA.words, biz: FA.biz, recipe: FA.recipe, logo: FA.logo })); } catch (e) { /* private mode */ } };
 
 /* ---------- the customer's logo on the badge (logo/onad.js, DESIGN-LAW 176 and 193) ---------- */
 /** the logo picked in the logo maker, or null */
@@ -199,7 +201,7 @@ function styleNow(S, ids, set, size, R = recipeNow()) {
   const up = v => String(v || "").trim().toUpperCase();
   // words that follow the product the seed drew (a MacBook Neo is named as one: motion/subjects.json variants)
   const V = !own && !R ? (S.variants || []).find(v => ids.some(id => new RegExp(v.match).test(id))) : null;
-  const base = { ...DEFAULT_STYLE, lang: "en",
+  const base = { ...DEFAULT_STYLE, ...seasonChoice(), lang: "en",
     headline: up(w.headline) || up(rw.headline) || (V ? V.heads[0] : S.heads[0]).toUpperCase(),
     tag: up(w.tag) || up(rw.tag) || (iph ? "" : (V ? V.models : S.models).toUpperCase()),
     points: up(w.points) || up(rw.points) || (iph ? null : S.points),
@@ -321,7 +323,7 @@ function placeholder(c) {
   return "data:image/svg+xml," + encodeURIComponent(svg);
 }
 async function thumb(img, S) {
-  const k = S.key + "|" + (FA.pair || "") + "|" + (FA.voice || "") + "|" + (FA.seed | 0) + "|" + (FA.recipe[currentCat] || "") + "|" + (logoOn() ? JSON.stringify([kitNow(), ONAD.readOpts()]) : "");
+  const k = S.key + "|" + (FA.festive || "") + "|" + (FA.pair || "") + "|" + (FA.voice || "") + "|" + (FA.seed | 0) + "|" + (FA.recipe[currentCat] || "") + "|" + (logoOn() ? JSON.stringify([kitNow(), ONAD.readOpts()]) : "");
   if (live.thumbs[k]) { img.src = live.thumbs[k]; return; }
   if (!img.getAttribute("src")) img.src = placeholder(COLOUR_OF[FA.pair] || COLOUR_OF[COLOURWAYS[0]]);
   try {
@@ -384,6 +386,7 @@ function buildForm() {
   f.innerHTML =
     (ls.length > 1 ? `<div class="ez-field"><label for="fa-line">What you buy <span class="fa-opt">its pictures and its models line come with it</span></label><select id="fa-line" class="cat-select">${ls.map(s => `<option value="${s.key}"${s === S ? " selected" : ""}>${esc(s.label)}</option>`).join("")}</select></div>` : "")
     + libraryField()
+    + `<div class="ez-field"><label for="fa-season">Seasonal design and music</label><select id="fa-season"><option value="">From the ad</option><option value="off">Off</option><option value="christmas">Christmas snowfall</option><optgroup label="New Year’s">${NEW_YEAR.map(v=>'<option value="'+v.id+'">'+esc(v.name)+(v.winter?' + snow':'')+'</option>').join("")}</optgroup></select></div>`
     + `<div class="ez-field"><label for="fa-biz">Your business name <span class="fa-opt">optional: it takes the badge at the top</span></label><div class="ez-fieldrow"><input id="fa-biz" type="text" maxlength="28" value="${esc(FA.biz || "")}" placeholder="Long Beach Phone Buyers"></div></div>`
     + `<div class="ez-field" id="fa-logo-field"></div>`
     + WORD_FIELDS.map(field).join("")
@@ -402,6 +405,8 @@ function buildForm() {
 
   const words = () => (FA.words[S.key] = FA.words[S.key] || {});
   f.querySelectorAll("input[data-word]").forEach(i => i.addEventListener("input", () => { words()[i.dataset.word] = i.value; keep(); later(); }));
+  el("fa-season").value=FA.festive || "";
+  el("fa-season").onchange=e=>{FA.festive=e.target.value;keep();tile();later(0);};
   el("fa-biz").addEventListener("input", e => { FA.biz = e.target.value; keep(); later(); });
   const sel = el("fa-line"); if (sel) sel.addEventListener("change", () => { FA.line[currentCat] = sel.value; delete FA.recipe[currentCat]; keep(); buildForm(); tile(); later(0); });
   const rs = el("fa-recipe"); if (rs) rs.addEventListener("change", () => {
@@ -483,7 +488,7 @@ function toVideo() {
   const S = lineNow(); if (!S) return;
   const R = recipeNow(), rw = (R && R.words) || {};
   const w = FA.words[S.key] || {}, up = v => String(v || "").trim().toUpperCase(), F = FORMATS[ez.format] || FORMATS.square, ar = F.w / F.h;
-  const hand = { subject: S.key, subject_set: S.sets.length ? (FA.set[S.key] | 0) % S.sets.length : 0, seed: FA.seed | 0 || 1, full_palette: FA.pair || "", full_type: FA.voice === "house" ? "house" : fullVoiceOk(FA.voice) ? FA.voice : "",
+  const hand = { ...seasonChoice(), subject: S.key, subject_set: S.sets.length ? (FA.set[S.key] | 0) % S.sets.length : 0, seed: FA.seed | 0 || 1, full_palette: FA.pair || "", full_type: FA.voice === "house" ? "house" : fullVoiceOk(FA.voice) ? FA.voice : "",
     recipe: R ? R.id : "",
     headline: up(w.headline) || up(rw.headline) || S.heads[0].toUpperCase(), tag: up(w.tag) || up(rw.tag) || (S.key === "iphone" ? "" : S.models.toUpperCase()), points: up(w.points) || up(rw.points) || (S.key === "iphone" ? null : S.points),
     feed_claim: up(w.claim) || (String(FA.biz || "").trim() ? "" : up(rw.claim)), feed_burst: up(w.burst) || up(rw.burst), number_label: up(w.label) || up(rw.label), biz: String(FA.biz || "").trim(),

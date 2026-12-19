@@ -24,7 +24,7 @@
    usage:  python3 -m http.server 8931 --bind 127.0.0.1   (repo root), then
            node tools/feed-stills/generate.mjs [--count 24] [--batch 2026-11-07] [--no-video]
    Writes tools/feed-stills/batches/<batch>/: cards.json, <id>.jpg, report.json, sheet.jpg and
-   video/<id>.mp4 (videos kept out of git), and appends the ledger. */
+   video/<pair-id>.mp4 with video/<pair-id>.jpg (both kept out of git), and appends the ledger. */
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 

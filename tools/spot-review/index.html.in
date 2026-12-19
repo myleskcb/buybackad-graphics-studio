@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Commercial selects · iPhones LA</title>
+<link rel="stylesheet" href="review.css">
+<header><strong>WE BUY<span>.</span>AD</strong><span>iPhones LA &nbsp; / &nbsp; Creative review</span>
+<div id="actions"><button id="copy">Copy ratings</button><button id="save">Export ratings ↓</button></div></header>
+<main>
+<div class="intro"><div><div class="kicker">HOLIDAY 2026 &nbsp; / &nbsp; WINTER 2027</div>
+<h1>Commercial selects<span>.</span></h1>
+<p>Watch with sound. Rate each idea and note which details you’d keep or change.</p></div>
+<div class="meter"><strong id="score"></strong><progress value="0" max="32"></progress><div id="counts"></div></div></div>
+<div id="tools"><nav aria-label="Style families"></nav><div class="controls"><button id="play" type="button">▶ Play selection</button><button id="next" type="button" hidden>Next →</button><label>Show <select id="status"><option>All ratings</option><option>Unrated</option><option>Good</option><option>Neutral</option><option>Bad</option></select></label></div></div>
+<div id="grid"></div>
+<p id="empty" hidden>No matches. Choose a different rating or style family.</p>
+<p class="footer">Ratings stay in this browser. Copy or export them to share. OfferUp approval stays in the shop dashboard.</p>
+<div role="status" id="toast" hidden></div>
+</main>
+<script src="spots.js"></script><script src="review.js"></script>
+</html>

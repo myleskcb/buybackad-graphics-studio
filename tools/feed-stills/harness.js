@@ -186,7 +186,9 @@ Object.assign(window.FS, {
     let res;
     try { res = await exportMp4(ad, () => {}); } catch (e) { res = await exportMp4(ad, () => {}, { audioBuf: null }); }
     const url = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(res.blob); });
-    return { url, audio: res.audio, bytes: res.blob.size, seconds: st.duration };
+    const pair = await VideoStill.pair(res.blob, {ad});
+    const jpg = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(pair.photo.blob); });
+    return { url, jpg, name:pair.pair_id, audio: res.audio, bytes: res.blob.size, seconds: st.duration };
   },
   /** A contact sheet: rows of [label, dataURL]. */
   async sheet(items, cols = 8, cell = 270) {

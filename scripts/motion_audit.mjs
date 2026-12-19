@@ -63,7 +63,7 @@ async function freshPage(){
     loadAccount = async () => account;
     account = { email: 'audit@local', role: 'admin', plan: 'pro' };
     const cards = await scLoadIndex();
-    return { showcase: cards.filter(c => !c.defect).map(c => c.id), classics: TEMPLATES.filter(t => !/^sc-/.test(t.id)).map(t => t.id) };
+    return { showcase: cards.filter(c => !c.defect).map(c => c.id), classics: TEMPLATES.filter(t => !t.gated && !/^sc-/.test(t.id)).map(t => t.id) };
   });
 }
 const lists = await freshPage();

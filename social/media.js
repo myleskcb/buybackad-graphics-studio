@@ -253,6 +253,7 @@ export async function createRenderer() {
       const base = await catalogueAssets();
       const nextAssets = { phones: { ...base.phones, ...(photo ? { [PHOTO_ID]: photo } : {}) } };
       const raw = campaignStyle(draft, !!photo);
+      if (draft.preset === "holiday") raw.season = "christmas";
       // The engine caches layout by style and asset count. Two replacement
       // photos can have different proportions despite keeping one asset slot.
       raw.social_photo_version = `${rendererId}:${photoVersion}`;
@@ -321,7 +322,7 @@ export async function createRenderer() {
         if (recorderMime() === null) throw new Error("This browser cannot record video. Open this tool in Chrome or Safari.");
         result = await recordRealtime(ad, onProgress, { audioBuf });
       }
-      return { ...result, soundLost: soundLost || !!result.soundLost, w: width, h: height, width, height, seconds: duration };
+      return { ...result, ad, soundLost: soundLost || !!result.soundLost, w: width, h: height, width, height, seconds: duration };
     },
     dimensions,
     dispose() {

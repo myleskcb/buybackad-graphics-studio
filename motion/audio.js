@@ -36,6 +36,7 @@
 // in on the headline hit, through the same bus (ducked under the hits and the voice,
 // levelled with the rest). One that will not load leaves the ad its music made here.
 
+import { treatment, bursts } from "./season.js";
 import { rng, clamp } from "./engine.js";
 import { SOUND_ALIASES } from "./catalog.js";
 import { TRACKS } from "./tracks.js";
@@ -225,11 +226,15 @@ function compose(ad, ctx, voDur, rec) {
     lp(g, duck); lp(v, room);
     return { in: g, verb: v, duck };
   };
-  const sfx = bus(1, false);
+  // Keep the effects in proportion to the picture. Sends follow the dry fader.
+  const fxLevel = clamp(st.sfx_volume ?? (treatment(st) ? .53 : st.direction === "Soft focus" ? .65 : .9), 0, 1.5);
+  const sfx = bus(fxLevel, false);
+  sfx.verb.gain.value = fxLevel;
   // the music's own character (the look's mix tone), on the music alone, before the levelling
   const tone = toneChain(ctx, st.tone, T);
   tone.output.connect(master);
   const musicLevel = (st.music_volume ?? .5) * 1.3, music = bus(musicLevel, true, tone.input);
+  music.verb.gain.value = musicLevel;
 
   // ---- the key and the chords, drawn from the seed (bedHarmony)
   const { tonic, b, bar, start, A, chordAt, minor, sure } = bedHarmony(st, kit, hit, r, recording);
@@ -248,12 +253,12 @@ function compose(ad, ctx, voDur, rec) {
   const boom = (t, g) => { if (t < -.02) return; S.boom(Math.max(0, t), g); booms.push(Math.max(0, t)); }, boom0 = boom;
 
   // ---- the phones arrive: a soft swish each and a muted landing
-  const nP = Math.max(1, ad.phones.length), each = 1 / Math.sqrt(Math.max(1, nP / 3));
+  const nP = Math.max(1, ad.phones.length), each = 1 / Math.sqrt(Math.max(1, nP / 1.5));
   let lastThump = -1;
-  for (const p of ad.phones) {
+  for (const p of (ad.spot ? [] : ad.phones)) {
     const pan = clamp((p.home[0] / ad.W) * 2 - 1, -1, 1) * .6, fl = p.tLand - p.tIn;
     if (p.tLand > .06 && fl > .05) S.swish(p.tIn, fl + .04, ["zoom", "pop"].includes(st.entry), pan, .15 * each);
-    if (p.tLand > .02 && p.tLand - lastThump > .12) { S.thump(p.tLand - .005, .2 * each, pan); lastThump = p.tLand; }
+    if (p.tLand > .02 && p.tLand - lastThump > .22) { S.thump(p.tLand - .005, .2 * each, pan); lastThump = p.tLand; }
     if (p.reveal && p.tReveal > 0) { S.swish(p.tReveal, .4, true, pan, .07); S.tock(p.tReveal + .46, .06, pan); }
   }
 
@@ -284,7 +289,7 @@ function compose(ad, ctx, voDur, rec) {
   // An opening sound over the hook's hit (music.js). Under a voiceover it is gone by the
   // first word, as the hit is: the take starts once the opening has decayed (DESIGN-LAW 97).
   const clear = voDur ? VO_START : Infinity;
-  switch (st.accent) {
+  if (!ad.spot) switch (st.accent) {
     case "air_horn": S.airhorn(0, .42, clear); break;
     case "siren": S.hit(0, "siren", .5, 0, 1, 0, clear); break;
     case "whistle": S.hit(0, "whistle", .5, 0, 1, 0, clear); break;
@@ -297,7 +302,9 @@ function compose(ad, ctx, voDur, rec) {
   }
 
   // ---- the headline hit
-  switch (hitKind) {
+  // In a product opening the offer is still behind the moving edge.
+  // Leave its type, badge and number silent until the actual reveal.
+  if (!ad.spot) switch (hitKind) {
     case "riser": S.swell(hit - .9, hit, .2); boom(hit, .85); break;
     case "cymbal": S.reverseCymbal(hit - 1, hit, .09); boom(hit, .85); break;
     case "bass_drop": S.swish(tl.text - .45, .5, true, -.3, .1); S.subDrop(hit, .9); booms.push(hit); break;
@@ -317,11 +324,11 @@ function compose(ad, ctx, voDur, rec) {
       boom(hit, .4); break;
     }
     // a trailer's braam (2026-11-19, DESIGN-LAW 174): a swell into a low brass blast over the low hit
-    case "braam": S.swell(hit - 1.1, hit, .16); S.braam(hit, .5, 36 + A.keyPc); boom(hit, .7); break;
+    case "braam": S.swell(hit - 1.1, hit, .16); S.braam(hit, .56, 36 + A.keyPc); boom(hit, .7); break;
     default: S.swish(tl.text - .45, .5, true, -.3, .11); boom(hit, .9);
   }
-  if (ad.lines.length > 1) S.thump(tl.lines[1] + .3, .12, 0);
-  if (["slide_letters", "drop_letters", "typewriter", "scramble", "spin_letters"].includes(st.text_in))
+  if (!ad.spot && ad.lines.length > 1) S.thump(tl.lines[1] + .3, .12, 0);
+  if (!ad.spot && ["slide_letters", "drop_letters", "typewriter", "scramble", "spin_letters"].includes(st.text_in))
     ad.lines.forEach((L, i) => S.swish(tl.lines[i], .35, true, 0, .05));
 
   // ---- chimes in the bed's key (2026-11-19: "make more tunes, songs, or chimes we can use";
@@ -335,13 +342,13 @@ function compose(ad, ctx, voDur, rec) {
       case "chime_piano": [root - 12, root - 5, root + 2, root + third].forEach((m, i) => S.note(t + i * .012, "piano", m, 1.6, .3)); boom(t, .18); break;
       case "chime_logo": [[7, .5, .38, -.1], [14, .5, .36, .15], [12, 1.3, .42, 0]].forEach(([iv, d, g, pan], i) => S.note(t + i * .16, "epiano", root + iv, d, g, pan)); boom(t + .32, .16); break;
       case "chime_strings": [root - 12, root - 5, root + third, root + 7].forEach(m => S.note(t - .45, "strings", m, 1.7, .32)); boom(t, .22); break;
-      case "chime_brass": [root - 12, root - 5, root, root + 7].forEach(m => S.note(t, "synth_brass", m, .5, .34)); boom(t, .24); break;
+      case "chime_brass": [root - 12, root - 5, root, root + 7].forEach(m => S.note(t, "synth_brass", m, .5, own ? .28 : .34)); boom(t, .24); break;
     }
   };
 
   // ---- the number
   const n = ad.num.text.replace(/\s/g, "").length;
-  switch (st.number_in === "type" && numKind !== "confetti" ? "ticks" : numKind) {
+  if (!ad.spot) switch (st.number_in === "type" && numKind !== "confetti" ? "ticks" : numKind) {
     case "ticks": { const k = Math.min(n, 12), step = Math.min(.06, .7 / k);
       for (let i = 0; i < k; i++) S.key(tl.number + i * step, .09 * (.8 + .4 * r()));
       S.thump(tl.number + k * step + .02, .3, 0); break; }        // it ended on a cork pop until 2026-11-19
@@ -385,20 +392,47 @@ function compose(ad, ctx, voDur, rec) {
   // pop just after the headline hit), and the end card comes in on a soft whoosh (it was two
   // bells rising a fifth)
   const cues = ad.cues || {};
-  if (cues.board != null) { S.tock(cues.board, .1, 0); S.thump(cues.board + .04, .12, 0); }
-  if (cues.burst != null) S.thump(cues.burst, .1, 0);
-  if (cues.stamp != null) { S.thump(cues.stamp + .2, .32, 0); S.tock(cues.stamp + .2, .08, 0); }
-  if (cues.tape != null) S.swish(cues.tape, .38, false, .3, .08);
+  const visible = t => t != null && (!ad.spot || t >= ad.spot.end);
+  if (visible(cues.board)) { S.tock(cues.board, .1, 0); S.thump(cues.board + .04, .12, 0); }
+  if (visible(cues.burst)) S.thump(cues.burst, .1, 0);
+  if (visible(cues.stamp)) { S.thump(cues.stamp + .2, .32, 0); S.tock(cues.stamp + .2, .08, 0); }
+  if (visible(cues.tape)) S.swish(cues.tape, .38, false, .3, .08);
   // the end chime: on the button's beat where the music stops there, sharing its low hit; else just after the end card
   if (ad.tOutro != null) { S.swish(ad.tOutro - .35, .4, true, 0, .08); if (sting) chime(sting, endAt ?? ad.tOutro + .05, endAt == null); }
   // a moving scene's beats (DESIGN-LAW 179, FullAd._sceneBeats): the scene's own sound into the moment the clip and the
   // light share, the sticker stamping again just after, the push to the call to action, and in a long ad a soft whoosh
   // under the second light. The moment's low hit .4 to .48 against the headline's .85 to .9 (its loudest tenth of a
   // second under the headline's, as rule 174's chimes sit), the push's .32, so the bed steps back under each
-  if (cues.scene) sceneSfx(S, boom, cues.scene.kind, cues.scene.t);
-  if (cues.restamp != null) { S.thump(cues.restamp, .2, 0); S.tock(cues.restamp + .01, .08, 0); }
-  if (cues.pulse != null) { S.swish(cues.pulse - .32, .36, true, .2, .13); boom(cues.pulse, .32); }
-  if (cues.glint != null) S.swish(cues.glint - .2, .45, true, -.2, .1);
+  if (cues.cut != null) {
+    const cut = cues.cut, shot = ad.spot.shot;
+    switch (shot) {
+      case 0: S.key(.18, .07); S.tock(.35 * cut, .085, .27); break;
+      case 1: S.thump(.28*cut, .14, -.43); S.thump(.39*cut, .14, .43); break;
+      case 2: S.swish(.06, .39*cut, true, .24, .082); break;
+      case 3: for (let i=0;i<3;i++) S.tock(i*(cut-.36)/3, .16, (i-1)*.28); break;
+      case 4: S.reverseCymbal(0, .48*cut, .055); break;
+      case 5: S.swish(.25*cut, .36*cut, true, .3, .105); break;
+      case 6: S.thump(.36*cut,.15,-.15); S.thump(.51*cut,.17,.15); break;
+      case 7: S.tock(.2*cut, .09, -.4); S.tock(.32*cut, .09, .4); S.thump(.50*cut, .2, 0); break;
+    }
+    if (shot !== 5 && shot !== 2) S.swish(cut - .36, .36, false, shot%3 === 1 ? .23 : -.13, .073);
+    boom(cut, st.direction === "Soft focus" ? .39 : .6);
+    for (const [i,t] of (cues.points || []).entries()) S.thump(t,.093,i%2 ? -.2 : .2);
+  }
+  const fireworks = bursts(ad);
+  for (const e of fireworks) {
+    S.swish(e.t - .45, .45, true, e.pan, .078);
+    // The low bloom arrives with the light. Let the tail open into
+    // the stereo field before the next musical phrase comes through.
+    boom(e.t, e.kind === "fountain" ? .18 : .36);
+    S.firework(e.t, e.pan, e.kind);
+  }
+  // One foreground action per beat. A firework replaces a coincident scene hit.
+  const clearBeat = t => (!ad.spot || t > ad.spot.end + .44) && fireworks.every(e => Math.abs(e.t - t) > .32);
+  if (cues.scene && clearBeat(cues.scene.t)) sceneSfx(S, boom, cues.scene.kind, cues.scene.t);
+  if (cues.restamp != null && clearBeat(cues.restamp)) { S.thump(cues.restamp, .2, 0); S.tock(cues.restamp + .01, .08, 0); }
+  if (cues.pulse != null && clearBeat(cues.pulse)) { S.swish(cues.pulse - .32, .36, true, .2, .13); boom(cues.pulse, .32); }
+  if (cues.glint != null && clearBeat(cues.glint)) S.swish(cues.glint - .2, .45, true, -.2, .1);
 
   // ---- the bed: a real recording in place of the music made here, or a scored kit or a
   // groove of its own (music.js) with a tune over either. Music that cannot be laid out
@@ -429,20 +463,22 @@ function compose(ad, ctx, voDur, rec) {
   };
   if (withMusic && !recorded) try {
     const until = endAt != null ? endAt - .002 : T;    // nothing struck on the end card itself but the button
-    if (KITS[kit]) groove(M, kit, A, start, until);
+    const winter = treatment(st);
+    if (winter && A.tune && st.mix !== "custom") winterScore(M, A, winter, until);
+    else if (KITS[kit]) groove(M, kit, A, start, until);
     else score(M, kit, chordAt, tonic, start, until, b, hit, A.tune ? .5 : 1);
     playTune(M, A, st, until);
     // a Christmas ad: sleigh bells on the off-beats, from the hit on
-    if (st.season === "christmas") for (let t = hit + b / 2; t < Math.min(until, T - .3); t += b) M.hit(t, "sleigh", .28, .3);
+    if (winter?.winter) for (let t = hit + b / 2; t < Math.min(until, T - .3); t += b) M.hit(t, "sleigh", .11, .3);
     if (endAt != null) button(endAt);
   } catch (e) { console.warn("Music skipped:", e); }
   // the bed steps back under every hit and comes back over a quarter second
   if (music.duck) for (const t of [...new Set(booms)].sort((x, y) => x - y)) {
     if (t < openAt - .01) continue;
-    music.duck.gain.setTargetAtTime(.5, t, .012); music.duck.gain.setTargetAtTime(1, t + .1, .22);
+    music.duck.gain.setTargetAtTime(1 - .47 * Math.min(fxLevel, 1), t, .012); music.duck.gain.setTargetAtTime(1, t + .1, .22);
   }
   // under a voiceover the music steps back, and then the whole bed
-  if (voDur) duckUnder(VO_START, VO_START + voDur, [music.in.gain, musicLevel, MUSIC_UNDER], [music.verb.gain, 1, MUSIC_UNDER], [bedOut.gain, 1, BED_UNDER]);
+  if (voDur) duckUnder(VO_START, VO_START + voDur, [music.in.gain, musicLevel, MUSIC_UNDER], [music.verb.gain, musicLevel, MUSIC_UNDER], [bedOut.gain, 1, BED_UNDER]);
   // the bed stops on the end card, over 30 ms from whatever level it is at (notes struck before it would ring on into
   // the button); a voice can run past the end card, so its return from the ducking is cancelled, not left to reopen it
   if (endAt != null) for (const p of [music.in.gain, music.verb.gain]) {
@@ -464,7 +500,7 @@ function sceneSfx(S, boom, kind, t) {
     case "flare": S.reverseCymbal(t - 1, t, .16); boom(t, .42); break;
     case "air": S.swell(t - 1, t, .22); boom(t, .42); break;
     case "wind": S.swish(t - 1.1, 1.3, true, 0, .2); boom(t, .45); break;
-    case "sweep": S.reverseCymbal(t - .7, t, .13); S.swish(t - .15, .45, false, .3, .14); boom(t, .4); break;
+    case "sweep": S.reverseCymbal(t - .7, t, .14); S.swish(t - .15, .45, false, .3, .15); boom(t, .43); break;
   }
 }
 
@@ -662,6 +698,23 @@ function synth(ctx, noise, r, bus, rec) {
   const recIn = () => { if (!recNode) { recNode = ctx.createGain(); out(recNode, 0, .2); } return recNode; };
   const S = {
     // ---------------------------------------------------------------- effects
+    firework(t, pan, kind) {
+      const fountain = kind === "fountain", rain = kind === "willow";
+      const spark = (at, freq, width, peak, x) => {
+        const g = ctx.createGain();
+        env(g, at, .002, peak, width);
+        noiseSrc(at, width).connect(filt("bandpass", freq, .76)).connect(g);
+        out(g, x, .38);
+      };
+      S.thump(t, fountain ? .12 : .32, pan);
+      spark(t, 310, .96, fountain ? .27 : .65, pan);
+      spark(t + .02, 1350, .26, .28, pan);
+      const length = rain || fountain ? 1.12 : .65;
+      for (let i = 0; i < (rain || fountain ? 24 : 12); i++) {
+        const u = r();
+        spark(t + .06 + length*u, 1700 + r()*3400, .022 + .08*r(), .14*(1-u*.8), pan + (r()-.5)*.72);
+      }
+    },
     swish(t, dur, up, pan, gain) {
       if (t + dur <= .02) return;
       if (t < 0) { dur += t; t = 0; }
@@ -1069,10 +1122,45 @@ export function recordingKey(buf, secs = 20) {
 }
 
 function playRecording(ctx, buf, dest, hit, T) {
-  const t0 = Math.max(0, hit - .02), s = ctx.createBufferSource(), g = ctx.createGain(), level = recordingGain(buf);
-  s.buffer = buf;
-  g.gain.setValueAtTime(0, 0); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(level, t0 + .02);
-  s.connect(g).connect(dest); s.start(t0); s.stop(T + .05);
+  const level = recordingGain(buf), seam = Math.min(.18, buf.duration / 6);
+  // Keep the recorded downbeat on the headline and crossfade short uploads.
+  for (let t = Math.max(0, hit - .02), i = 0; t < T; t += buf.duration - seam, i++) {
+    const s = ctx.createBufferSource(), g = ctx.createGain();
+    s.buffer = buf;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(level, t + (i ? seam : .02));
+    g.gain.setValueAtTime(level, t + buf.duration - seam);
+    g.gain.linearRampToValueAtTime(0, t + buf.duration);
+    s.connect(g).connect(dest); s.start(t); s.stop(T + .05);
+  }
+}
+
+// Four rhythm sections for the same tune. Follow its changes, including pickups,
+// and leave the last half-beat clear for the end card. Pitches use the lead's key.
+function winterScore(M, A, look, until) {
+  const { hit, keyPc, b } = A;
+  const soul = look.music === "soul", disco = look.music === "disco", strings = look.music === "orchestra";
+  const comp = soul ? [0,3,6] : disco ? [1,3,6] : strings ? [0,4] : [1,3,5,7];
+  const kicks = soul ? [0,5] : strings ? [0] : [0,2,4,6];
+  for (let n = -Math.floor(hit*2/b); hit + n*b/2 < until - .04; n++) {
+    const i = (n+80)%8, t = hit + n*b/2 + (soul && i%2 ? b*.052 : 0);
+    const [root,q] = A.chordAt(t+.001), bass = 36 + (keyPc + root + 12)%12;
+    const tones = voicing(bass, q, 54), live = n >= 0 && t < until - b*.46;
+    const change = A.chordAt(t-.04).join() !== [root,q].join();
+    if (change || (n < 0 ? i%4 === 0 : comp.includes(i))) {
+      const d = Math.min(until-t, b*(strings ? 1.88 : soul ? .95 : .39));
+      if (d > .06) tones.forEach((m,j) => M.note(t+.009*j, strings ? "strings" : soul ? "harp" : "piano", m, d, strings ? .23 : .28, -.24+j*.14));
+    }
+    if (!live) continue;
+    if (i === 0 || change || (disco ? [3,4,7] : soul ? [5] : [4]).includes(i))
+      M.bass(t, hz(bass + (disco && i%2 ? 12 : 0)), b*(strings ? 1.7 : disco ? .42 : 1.22), .23);
+    if (kicks.includes(i)) M.kick(t, strings ? .22 : .34);
+    if (i%4 === 2 && !strings) {
+      if (soul) M.rim(t, .13); else M.clap(t, .17, -.08);
+    }
+    if (i%2 && !strings) M.hat(t, i===7 ? .079 : .053, i===7 && !soul, .19);
+    if (strings && n%4 === 0) M.note(t, "harp", tones.at(-1)+12, b*1.6, .21, .28);
+  }
 }
 
 // The recorded drums against the synthesised ones they replace in synth() above, at the same

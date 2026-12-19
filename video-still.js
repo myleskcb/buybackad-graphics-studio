@@ -174,6 +174,7 @@
     let next = 0, k = 0;
     for await (const f of sink.canvases(0, dur)){
       if (f.timestamp < next - 1e-3) continue;           // one frame a tenth of a second
+      if (o.windows && !o.windows.some(([a,b]) => f.timestamp >= a && f.timestamp <= b)) continue;
       next = f.timestamp + step;
       const g = luma(f.canvas);
       rows.push({ t: +f.timestamp.toFixed(4), f: g, B: blockMeans(g), detail: detail(g) });
@@ -204,12 +205,39 @@
     for await (const f of sink.canvases(0, dur)){
       const r = want.get(+f.timestamp.toFixed(4));
       if (!r) continue;
-      out.push({ t: r.t, blob: await toBlob(f.canvas), w: f.canvas.width, h: f.canvas.height, score: +r.held.toFixed(3) });
+      let c = f.canvas;
+      if (o.short && Math.min(c.width,c.height) !== o.short){
+        const {w,h} = size(c.width,c.height,o.short);
+        c = document.createElement('canvas'); c.width = w; c.height = h;
+        const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(f.canvas,0,0,w,h);
+      }
+      out.push({ t: r.t, blob: await toBlob(c), w: c.width, h: c.height, score: +r.held.toFixed(3) });
       if (out.length === want.size) break;
     }
     if (o.onProgress) o.onProgress(1);
     return out.sort((a, b) => b.score - a.score || a.t - b.t);
   }
 
-  window.VideoStill = { SHORT, QUALITY, size, best, toBlob, name, frames, frameName };
+  // The final encoded frames include the actual Hailuo moment, watermark,
+  // colour grade and all copy. A new layout at the print size could differ.
+  async function pair(video, { ad, windows, maxPx, onProgress } = {}){
+    if (!windows && ad) {
+      const end = (ad.tOutro ?? ad.st.duration) - .1, perks = ad.perks;
+      const landed = Math.max((Number.isFinite(ad.tl.number) ? ad.tl.number : 0) + 1.1,
+        (ad.tLanded || 0) + .35, (ad.tl.tag || 0) + .5, (ad.spot?.end || 0) + .75,
+        perks ? perks.t0 + (perks.sp?.rows?.length || 1) * (perks.step || .1) + .42 : 0);
+      if (!(end > landed)) throw Error('No complete offer before the end card. Lengthen the video.');
+      windows = ad.photoWindows ? ad.photoWindows(landed,end) : [[landed,end]];
+    }
+    const short = Math.min(SHORT, maxPx || SHORT);
+    const [photo] = await frames(video,{max:1, windows, short, onProgress});
+    if (!photo) throw Error('Could not read a complete offer from this video.');
+    const digest = async blob => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer())),
+      v => v.toString(16).padStart(2,'0')).join('');
+    const [img,mp4] = await Promise.all([digest(photo.blob),digest(video)]);
+    const id = 'webuy-' + img.slice(0,12) + '-' + mp4.slice(0,12);
+    Object.assign(photo, {name:id+'.jpg', short, wanted:short, digest:img});
+    return {name:id+(/webm/i.test(video.type)?'.webm':'.mp4'), photo, pair_id:id, digest:mp4};
+  }
+  window.VideoStill = { pair, SHORT, QUALITY, size, best, toBlob, name, frames, frameName };
 })();

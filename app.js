@@ -14083,78 +14083,34 @@ function motionDraw(x, b, t){
   if (b.credit) stampCredit(x, W, H, b.credit);     // over every frame, still as the drift moves (PICTURE CREDITS)
 }
 
-/* ── SOUND ──────────────────────────────────────────────────────────────────
-   Designed to the same beats, rendered offline so it is identical on every
-   export: a soft pulse and shaker at 120 BPM (four bars = the eight seconds),
-   a two-chord pad, a whoosh into the money word, a wood tick on the selling
-   points and a two-note chime when the phone number lands. Every feed starts
-   it muted; it exists for the viewer who taps to hear. Seeded noise, so two
-   renders are sample-identical. */
-function motionSound(rate){
-  const sr = rate || 48000, T = MOTION.dur;
-  const ac = new OfflineAudioContext(2, Math.ceil(T * sr), sr);
-  const comp = ac.createDynamicsCompressor();
-  comp.threshold.value = -20; comp.knee.value = 12; comp.ratio.value = 3; comp.attack.value = 0.005; comp.release.value = 0.2;
-  const master = ac.createGain(); master.gain.value = 1.3;
-  master.connect(comp); comp.connect(ac.destination);
-  // edge fades: the loop point must not click
-  master.gain.setValueAtTime(0, 0); master.gain.linearRampToValueAtTime(1.3, 0.012);
-  master.gain.setValueAtTime(1.3, T - 0.03); master.gain.linearRampToValueAtTime(0, T);
-
-  let seed = 20260926;
-  const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648) * 2 - 1;
-  const noise = ac.createBuffer(1, sr, sr);
-  const nd = noise.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = rnd();
-  const env = (g, t0, a, peak, d) => {
-    g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(peak, t0 + a);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + a + d);
+/* The classic studio and the motion maker share one mix. The classic
+   canvas has no recording credit area, so these scores use the sample bank. */
+const classicSeason = new WeakMap();
+async function prepareClassic(sc, name){
+  const [{ scoreStyle }, { holidayGround }] = await Promise.all([import('./motion/direction.js'), import('./motion/season.js')]);
+  const words = [name], read = obj => {
+    if (obj.text) words.push(obj.text);
+    if (obj.getObjects) obj.getObjects().forEach(read);
   };
-  const noiseHit = (t0, type, f, q, a, peak, d) => {
-    const s = ac.createBufferSource(); s.buffer = noise;
-    const f1 = ac.createBiquadFilter(); f1.type = type; f1.frequency.value = f; f1.Q.value = q;
-    const g = ac.createGain(); env(g, t0, a, peak, d);
-    s.connect(f1); f1.connect(g); g.connect(master); s.start(t0, (t0 * 0.37) % 0.5); s.stop(t0 + a + d + 0.05);
-  };
-  const tone = (t0, type, f0, f1, a, peak, d) => {
-    const o = ac.createOscillator(); o.type = type;
-    o.frequency.setValueAtTime(f0, t0); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t0 + Math.min(0.15, d));
-    const g = ac.createGain(); env(g, t0, a, peak, d);
-    o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + a + d + 0.05);
-  };
-  /* Pulse on every half-bar, shaker on the off-beats. Tuned for a PHONE
-     SPEAKER, which is where this is heard: the first mix put 91% of its energy
-     under 500Hz, which a phone barely reproduces. So the pulse carries a click
-     in the band a phone does play, and the shaker is loud enough to be heard. */
-  for (let t = 0; t < T - 0.01; t += 1.0){ tone(t, 'sine', 150, 55, 0.004, 0.2, 0.3); noiseHit(t, 'bandpass', 2600, 1.4, 0.002, 0.10, 0.025); }
-  for (let t = 0.25; t < T - 0.05; t += 0.5) noiseHit(t, 'highpass', 5200, 0.7, 0.002, (t % 1 === 0.25) ? 0.10 : 0.07, 0.06);
-  // pad: Am(add9) for two bars, Fmaj(add9) for two, spread voicings, soft attack
-  const pad = (t0, t1, freqs) => freqs.forEach(f => [-4, 4].forEach(cents => {
-    const o = ac.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o.detune.value = cents;
-    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200; lp.Q.value = 0.5;
-    const g = ac.createGain();
-    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.024, t0 + 0.06);
-    g.gain.setValueAtTime(0.024, t1 - 0.12); g.gain.linearRampToValueAtTime(0, t1);
-    o.connect(lp); lp.connect(g); g.connect(master); o.start(t0); o.stop(t1 + 0.02);
-  }));
-  pad(0, 4.06, [110.00, 164.81, 261.63, 392.00, 493.88]);
-  pad(3.94, T, [87.31, 130.81, 220.00, 329.63, 392.00]);
-  // whoosh into the money word, then a soft low hit on its peak
-  {
-    const s = ac.createBufferSource(); s.buffer = noise; s.loop = true;
-    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.2;
-    bp.frequency.setValueAtTime(350, 0.55); bp.frequency.exponentialRampToValueAtTime(2800, 0.98);
-    const g = ac.createGain(); g.gain.setValueAtTime(0.0001, 0.55); g.gain.linearRampToValueAtTime(0.22, 0.97); g.gain.linearRampToValueAtTime(0.0001, 1.0);
-    s.connect(bp); bp.connect(g); g.connect(master); s.start(0.55); s.stop(1.02);
-  }
-  tone(1.0, 'sine', 84, 40, 0.004, 0.55, 0.5);
-  noiseHit(1.0, 'lowpass', 1200, 0.7, 0.002, 0.12, 0.12);
-  // selling points: a dry wood tick
-  tone(3.0, 'sine', 920, 920, 0.002, 0.22, 0.07); tone(3.0, 'sine', 1380, 1380, 0.002, 0.12, 0.05);
-  // phone number lands: two bell notes, inharmonic partials for a struck-metal read
-  const bell = (t0, f, peak) => [[1, 1, 1.5], [2.0, 0.35, 0.9], [2.76, 0.22, 0.6], [5.4, 0.1, 0.3]]
-    .forEach(([m, gm, d]) => tone(t0, 'sine', f * m, f * m, 0.003, peak * gm, d));
-  bell(5.0, 880.00, 0.17); bell(5.09, 1318.51, 0.15);
-  return ac.startRendering();
+  if (sc) read(sc);
+  const headline = words.join(' ');
+  const seed = [...headline].reduce((s,c) => (Math.imul(s,31) + c.charCodeAt(0)) >>> 0, 2027);
+  const st = scoreStyle({headline, seed, duration:MOTION.dur, track:'none', voice:'off',
+    sound_kit:['nu_disco','rnb','deep_house','pop'][seed%4], bpm:[116,96,124,112][seed%4],
+    tone:'studio', melody:'none', accent:'none', sting:'none', hook:'none', phone_idle:['breathe','float','pulse','none'][seed%4]});
+  const ad = {st, tl:{hit:1,text:.68,lines:[],number:5}, num:{text:'0000000000'}, lines:[], phones:[],
+    cues:{board:3,pulse:MOTION.cta.at,stamp:MOTION.cta.stamp[0]+.1}, tOutro:MOTION.cta.stamp[0]+.3, p:{accent:'#ffda80'}};
+  if (sc) classicSeason.set(sc,{ad, holidayGround});
+  return ad;
+}
+async function motionSound(rate, o={}){
+  const {renderSoundtrack} = await import('./motion/audio.js');
+  const ad = classicSeason.get(o.sc)?.ad || await prepareClassic(o.sc,o.name);
+  const buf = await renderSoundtrack(ad);
+  if (!rate || rate === buf.sampleRate) return buf;
+  const ctx = new OfflineAudioContext(2,Math.ceil(rate*MOTION.dur),rate);
+  const source=ctx.createBufferSource(); source.buffer=buf; source.connect(ctx.destination); source.start(0);
+  return ctx.startRendering();
 }
 
 /* The WeBuy.AD mark, shared by the PNG watermark, every video frame and
@@ -14313,10 +14269,11 @@ async function runVideoExport(o){
   let kept = false;                                        // the preview keeps the scene, for the photo
   if (btn) btn.disabled = true;
   try {
+    await prepareClassic(o.sc,o.name);
     let sound = null, soundErr = null, fellBack = null, soundDropped = null;
     if (o.actx && motionSoundOn() && !silent){
       setBtn('Preparing sound…');
-      try { sound = await (VH ? VH.retry(() => motionSound(o.actx.sampleRate), { tries: 2 }) : motionSound(o.actx.sampleRate)); }
+      try { sound = await (VH ? VH.retry(() => motionSound(o.actx.sampleRate,o), { tries: 2 }) : motionSound(o.actx.sampleRate,o)); }
       catch (e){ soundErr = e; console.warn('GraphicsStudio motion: sound render failed, exporting silent.', e); }
     }
     const even = v => Math.max(2, Math.round(v / 2) * 2);
@@ -14340,13 +14297,11 @@ async function runVideoExport(o){
     const name = (o.name || 'ad').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-video-' + w + 'x' + h + '.' + ext;
     const v = { blob: r.blob, name, ext, w, h, fellBack, soundErr, soundDropped };
     if (o.preview && VH){ kept = true; previewVideo(o, v); return; }
-    // the photo that goes with it: OfferUp takes a video only with one (motionPhoto)
-    setBtn('Choosing the photo…');
-    let photo = null, photoErr = null;
-    try { photo = await motionPhoto(o, name, Math.min(w, h)); }
-    catch (e){ photoErr = e; console.warn('GraphicsStudio motion: the photo could not be made, the video goes alone.', e); }
+    setBtn('Matching the photo…');
+    const pair = await classicPair(v, motionPhotoCap());
+    const photo = pair.photo;
     setBtn('Saving…');
-    await giveVideo(o, v, photo, photoErr);
+    await giveVideo(o, v, photo);
   } catch (e){
     console.error('GraphicsStudio motion: export failed', e);
     videoTrouble(o, e);
@@ -14360,7 +14315,12 @@ async function runVideoExport(o){
 /* The video and its photo out of the door: counted and downloaded
    (deliverVideo), then whatever did not go as asked is said, or a toast.
    Resolves false when the count did not go through. */
-async function giveVideo(o, v, photo, photoErr){
+async function classicPair(v, maxPx){
+  const pair = await VideoStill.pair(v.blob, {windows:[[.35, MOTION.cta.at - .12]], maxPx});
+  v.name = pair.name;
+  return pair;
+}
+async function giveVideo(o, v, photo){
   const VH = window.VideoHelp, btn = o.btn;
   const { name, ext, w, h, fellBack, soundErr, soundDropped } = v;
   if (photo) Object.assign(photo, { after: o.photoAfter || btn, label: o.photoLabel, cls: o.photoClass });
@@ -14379,8 +14339,7 @@ async function giveVideo(o, v, photo, photoErr){
   if (fellBack) catches.push('The frame-by-frame encoder failed, so it was recorded in real time instead.');
   if (soundErr) catches.push('The soundtrack could not be made, so the video has no sound.');
   else if (soundDropped) catches.push('The sound would not go into the video, so it was saved without it.');
-  if (photoErr) catches.push('The photo that goes with it could not be made (' + String(photoErr.message || photoErr) + '), so only the video was saved. OfferUp takes a video only with a photo: download this ad as an image for it.');
-  else if (photo && photo.short < photo.wanted) catches.push('Its photo was made at ' + photo.w + '×' + photo.h + ' instead of ' + photo.wanted + ' on the short side, because this device ran low on memory.');
+  if (photo && photo.short < photo.wanted) catches.push('Its photo was made at ' + photo.w + '×' + photo.h + ' instead of ' + photo.wanted + ' on the short side, because this device ran low on memory.');
   if (VH && VH.inApp) catches.push("You are in an app's built-in browser, which often does not keep downloads. If the video does not show up, use Share or open this page in your phone's browser.");
   if (catches.length && VH){
     const report = await VH.check({ w, h, fps: MOTION.fps, sound: !!o.actx }).catch(() => null);
@@ -14389,7 +14348,7 @@ async function giveVideo(o, v, photo, photoErr){
     actions.push({ label: 'Save again', run: () => VH.save(v.blob, name) });
     if (photo) actions.push({ label: 'Save the photo again', run: () => VH.save(photo.blob, photo.name) });
     if (photo && VH.photos) actions.push({ label: 'Other photo', run: () => VH.photos(photo) });
-    VH.show({ tone: 'info', title: 'Video saved, with a catch', message: catches.join(' '), error: String((photoErr || soundErr || soundDropped || fellBack || {}).message || ''), report, actions });
+    VH.show({ tone: 'info', title: 'Video saved, with a catch', message: catches.join(' '), error: String((soundErr || soundDropped || fellBack || {}).message || ''), report, actions });
   } else {
     const said = ext === 'mp4' ? 'Video downloaded, ready for Reels and Stories' : 'Video downloaded as WebM. For Instagram, export from Chrome or Safari to get MP4';
     /* a second download can be held by the browser ("download multiple
@@ -14448,7 +14407,7 @@ function previewVideo(o, v, then){
   };
   const photoFor = (watermark, cap) => {
     const k = watermark + '|' + cap;
-    if (!v.photos.has(k)) v.photos.set(k, motionPhoto(Object.assign({}, o, { watermark, photoCap: cap }), v.name, Math.min(v.w, v.h)).catch(e => { v.photos.delete(k); throw e; }));
+    if (!v.photos.has(k)) v.photos.set(k, (watermark === !!o.watermark ? classicPair(v,cap).then(p=>p.photo) : motionPhoto(Object.assign({}, o, { watermark, photoCap: cap }), v.name, Math.min(v.w, v.h))).catch(e => { v.photos.delete(k); throw e; }));
     return v.photos.get(k);
   };
   const actions = {
@@ -14463,11 +14422,9 @@ function previewVideo(o, v, then){
       if (o.watermark){ VH.close(); lastVideo = null; return runVideoExport(Object.assign({}, o, { preview: false, watermark: false, actx })); }
       if (actx) try { actx.close(); } catch (e){}
       b.textContent = 'Choosing the photo…';
-      let photo = null, photoErr = null;
-      try { photo = await photoFor(false, motionPhotoCap()); }
-      catch (e){ photoErr = e; console.warn('GraphicsStudio motion: the photo could not be made, the video goes alone.', e); }
+      const photo = await photoFor(false, motionPhotoCap());
       b.textContent = 'Saving…';
-      if (await giveVideo(o, v, photo, photoErr)) say('Downloaded ' + v.name + (photo ? ' and its photo, ' + photo.name : '') + '.');
+      if (await giveVideo(o, v, photo)) say('Downloaded ' + v.name + (photo ? ' and its photo, ' + photo.name : '') + '.');
     },
     jpg: async b => {
       const g = await gate('Sign in to download your ad as a photo. Free accounts get 3 downloads a week.', 'jpg'); if (!g) return;
@@ -14485,6 +14442,7 @@ function previewVideo(o, v, then){
       if (!g.video){ VH.close(); openPlans(VIDEO_UPSELL); return; }
       b.textContent = 'Choosing the photo…';
       const photo = await photoFor(!!g.watermark, motionPhotoCap());
+      if (!!g.watermark !== !!o.watermark){ say('Reopen the preview with your current plan before saving the pair.'); return; }
       const item = await L.keepStudioVideo(o.kind, v.blob, v.name, photo, b);
       say(item ? 'Saved to your library ⭐' + (item.hold ? ', held from posting: ' + item.hold : '') + '.' : 'Not saved to your library. Try again.');
     },
@@ -15262,6 +15220,7 @@ let _ctaDrawStill = null;
   _ctaDrawStill = _motionDraw;
   motionBake = function(sc, docW, docH, outW, outH){
     const b = _motionBake.apply(this, arguments);
+    b.season = classicSeason.get(sc);
     b.cta = null;
     try {
       const c = ctaBake(sc, b, docW, docH, outW, outH);
@@ -15271,8 +15230,15 @@ let _ctaDrawStill = null;
     return b;
   };
   motionDraw = function(x, b, t){
-    if (!b.cta || t < MOTION.cta.at) return _motionDraw(x, b, t);
-    return ctaDraw(x, b, t);
+    if (!b.cta || t < MOTION.cta.at) _motionDraw(x,b,t);
+    else ctaDraw(x,b,t);
+    if (b.season && t>0) {
+      const {ad,holidayGround} = b.season;
+      x.save(); x.beginPath();
+      x.rect(0,0,b.W,b.H); x.rect(.1*b.W,.08*b.H,.8*b.W,.84*b.H); x.clip('evenodd');
+      holidayGround(x,{...ad,W:b.W,H:b.H},t);
+      x.restore();
+    }
   };
 }
 /* Measure the call to action before it can ship, on its own pixels:
@@ -15422,7 +15388,7 @@ function motionFlashMessage(f){
 /* Frame 0 against the scene itself, rendered directly at the export size. The
    bake composites separately rendered layers, so a single level of rounding
    on an anti-aliased edge is expected; anything more is a different picture. */
-function motionFrameZero(sc, bake, x){
+function motionFrameZero(sc, bake, x, retry = true){
   sc.renderAll();
   const W = bake.W, H = bake.H;
   const ref = document.createElement('canvas'); ref.width = W; ref.height = H;
@@ -15446,7 +15412,17 @@ function motionFrameZero(sc, bake, x){
   }
   let block = 0;
   for (let k = 0; k < bsum.length; k++) block = Math.max(block, bsum[k] / (BS * BS));
-  return { off, most, block: +block.toFixed(2), share: off / (W * H), ok: block <= 8 && off / (W * H) < 0.005 };
+  const ok = block <= 8 && off / (W * H) < 0.005;
+  // The first CTA render can change how Fabric resamples a downsized
+  // cutout. Rebuild once with the settled canvas, then apply the same
+  // pixel test. Only the verified layer stack goes to the encoder.
+  if (!ok && retry && bake.layers.some(layer => layer.kind === 'cut')){
+    const fresh = motionBake(sc, W / bake.z, H / bake.z, W, H);
+    const check = motionFrameZero(sc, fresh, x, false);
+    if (check.ok) Object.assign(bake, fresh);
+    return check;
+  }
+  return { off, most, block: +block.toFixed(2), share: off / (W * H), ok };
 }
 async function motionPlan(w, h, sound){
   if (typeof VideoEncoder !== 'function') return null;
@@ -15530,34 +15506,7 @@ async function motionPlan(w, h, sound){
     return { blob: new Blob([output.target.buffer], { type: mime }), mime, fps: MOTION.fps, exact: true, flash: f, frameZero: z0, cta: !!bake.cta };
   }
 }
-/* Sound for the shift, laid over the living still's own score (which now runs
-   the full ten seconds): a soft whoosh as the ad hands over, and the same
-   two-note bell as the number's beat when the plate lands. */
-{
-  const _motionSound = motionSound;
-  motionSound = async function(rate){
-    const base = await _motionSound(rate);
-    const sr = base.sampleRate, C = MOTION.cta;
-    const ac = new OfflineAudioContext(base.numberOfChannels, base.length, sr);
-    const src = ac.createBufferSource(); src.buffer = base; src.connect(ac.destination); src.start(0);
-    const out = ac.createGain(); out.gain.value = 1; out.connect(ac.destination);
-    let seed = 20260927;
-    const nb = ac.createBuffer(1, sr, sr), nd = nb.getChannelData(0);
-    for (let i = 0; i < nd.length; i++) nd[i] = ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648) * 2 - 1;
-    const w = ac.createBufferSource(); w.buffer = nb;
-    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.1;
-    bp.frequency.setValueAtTime(420, C.at - 0.1); bp.frequency.exponentialRampToValueAtTime(2400, C.at + 0.35);
-    const wg = ac.createGain(); wg.gain.setValueAtTime(0.0001, C.at - 0.1); wg.gain.linearRampToValueAtTime(0.16, C.at + 0.25); wg.gain.linearRampToValueAtTime(0.0001, C.at + 0.5);
-    w.connect(bp); bp.connect(wg); wg.connect(out); w.start(C.at - 0.1); w.stop(C.at + 0.55);
-    const tone = (t0, f, peak, d) => { const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = f;
-      const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(peak, t0 + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
-      o.connect(g); g.connect(out); o.start(t0); o.stop(t0 + d + 0.05); };
-    const bell = (t0, f, peak) => [[1, 1, 1.5], [2.0, 0.35, 0.9], [2.76, 0.22, 0.6], [5.4, 0.1, 0.3]].forEach(([m, gm, d]) => tone(t0, f * m, peak * gm, d));
-    const land = (C.stamp[0] + C.stamp[1]) / 2;
-    bell(land, 880.00, 0.15); bell(land + 0.09, 1318.51, 0.13);
-    return ac.startRendering();
-  };
-}
+
 
 /* ═══ PLATE AIR (DESIGN-LAW rule 64) ═══════════════════════════════════════
    Owner, 2026-09-27, on the Street price badge: "why can't we seem to catch

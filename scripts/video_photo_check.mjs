@@ -34,7 +34,7 @@ import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'nod
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const BASE = process.env.GFX_BASE || 'http://localhost:8899/';
 const argv = process.argv.slice(2), ONLY = argv.includes('--only') ? argv[argv.indexOf('--only') + 1] : null;
-const CARD = argv.filter((a, i) => !a.startsWith('--') && argv[i - 1] !== '--only')[0] || 'glassCard-cd06-15';
+const CARD = argv.filter((a, i) => !a.startsWith('--') && argv[i - 1] !== '--only')[0] || '';
 const OUT = new URL('../.render/video-photo/', import.meta.url).pathname;
 rmSync(OUT, { recursive: true, force: true }); mkdirSync(OUT, { recursive: true });
 const csp = (readFileSync(new URL('../_headers', import.meta.url), 'utf8').match(/Content-Security-Policy:\s*(.+)/) || [])[1];
@@ -189,6 +189,7 @@ function judge(r, wantShort){
   r.video = vid ? vid.slice(OUT.length) : null; r.photo = png[0] ? png[0].slice(OUT.length) : null;
   r.photoSize = png[0] ? jpgSize(png[0]) : null;
   if (!vid) r.bad.push('no video');
+  if (vid && png[0] && vid.replace(/\.(mp4|webm)$/,'.jpg') !== png[0]) r.bad.push('the two names do not match');
   if (png.length !== 1 || r.files.some(f => /\.png$/.test(f))) r.bad.push(png.length + ' JPG photos' + (r.files.some(f => /\.png$/.test(f)) ? ' and a PNG' : ''));
   if (r.photoSize && Math.min(...r.photoSize) !== wantShort) r.bad.push('photo short side ' + Math.min(...r.photoSize) + ', not ' + wantShort);
   delete r.files;
@@ -232,6 +233,7 @@ if (ONLY !== 'studio'){
 
 if (ONLY !== 'motion'){
   const page = await openPage('index.html');
+  await page.waitForFunction(()=>typeof scLoadIndex==='function',{timeout:45000});
   await new Promise(res => setTimeout(res, 6000));
   await page.evaluate(() => { loadAccount = async () => account; recordExport = async () => true;   // no backend on a static server
     /* gateExport asks the server for a download's size and marks (2026-11-17); a static server has none, so the stub account's answer is given here, as api.mjs gives it */
@@ -240,25 +242,32 @@ if (ONLY !== 'motion'){
   const runs = [
     { where: 'easy square operator', fmt: 'square', acct: { role: 'admin', plan: 'pro' }, short: 1440 },
     { where: 'easy story pro', fmt: 'story', acct: { plan: 'pro' }, short: 1440 },
-    { where: 'easy square free', fmt: 'square', acct: { plan: 'free', exports: { count: 0 } }, short: 1080, watermark: true },
     { where: 'editor square operator', fmt: 'square', acct: { role: 'admin', plan: 'pro' }, short: 1440, editor: true },
   ];
+  // Free gets a marked preview and no paired video download.
+  const free = await page.evaluate(async()=>{account={plan:'free',email:'audit@local'};return gateExport(1080,'video');});
+  if (free?.video) errs.push('Free allowed a video download');
   for (const run of runs){
     const before = listing();
     const r = { where: 'studio ' + run.where, bad: [] };
     const out = await page.evaluate(async ({ card, run }) => {
       const acct = Object.assign({ email: 'audit@local' }, run.acct);
       account = acct;
-      await scLoadIndex();
-      await openShowcase(card);
-      // a Free account opens a premium card as the first free one (rule 67): any card will do for its size and watermark
-      if (ez.tpl !== 'sc-' + card && run.acct.plan !== 'free') throw new Error('opened ' + ez.tpl + ', not ' + card);
+      if (card) {
+        await scLoadIndex();
+        if (!SHOWCASE.byId[card]) throw new Error("Unavailable showcase card "+card);
+        await openShowcase(card);
+        if (ez.tpl !== 'sc-'+card) throw new Error('opened '+ez.tpl+', not '+card);
+      } else {
+        const tpl=TEMPLATES.find(t=>t.cat==='phones' && !t.gated && !tplLocked(t));
+        showEasy(tpl.id);
+      }
       ez.format = run.fmt;                              // Easy Mode's size chips (buildEzSizes)
       $('ez-phone').value = '(562) 999-4994';
       await new Promise(res => setTimeout(res, 800));
       account = acct;
       const seen = [];
-      const S = VideoStill.best; VideoStill.best = async o => { const p = await S(o); seen.push(p.t); return p; };
+      const S = VideoStill.pair; VideoStill.pair = async (...o) => { const p = await S(...o); seen.push(p.photo.t); return p; };
       try {
         if (!run.editor) await ezDownloadVideo();
         else {
@@ -269,7 +278,7 @@ if (ONLY !== 'motion'){
           account = acct;
           await editorDownloadVideo();
         }
-      } finally { VideoStill.best = S; }
+      } finally { VideoStill.pair = S; }
       return { t: seen[0], fmt: run.editor ? docFormat : ez.format, card: ez.tpl };
     }, { card: CARD, run }).catch(e => ({ err: String(e) }));
     if (out.err) r.bad.push(out.err);

@@ -223,3 +223,35 @@ for duplicates when a picture is both directly exported and saved.
    slot posts.
 7. `curl -s 'https://buybackad-graphics-studio.netlify.app/api/ads/feed/fd_…?due=1'`
    shows the feed iPLA reads.
+
+## WeBuy.AD paired releases, December 2026
+
+A studio video now travels with one JPEG read from the finished file. Both downloads have the same unique name before the extension. The selected frame holds the full offer, including the actual background, hero, colors, positions and selling points. Keep that picture with that clip even if the same model appears in another ad.
+
+- The feed declares `pair_version: 1`. A completed video includes `pair_id`, a filename and the full SHA-256 digest on both `image` and `video`. The shared stem includes the first 12 hex digits of each digest. A changed asset invalidates its old versioned URL.
+- A pending clip has no slot. A photo-only ad remains a normal library item. Importing a video from a photo card creates a separate pair using the video's own frame. Old library videos without pair metadata need a fresh export or import before the current shop reader can use them.
+- iPhones LA checks the bytes before import, keeps the source pair id through JPEG normalization, and checks the ad, date and media again before handing off a placement. The office uploader checks both delivered file hashes and shares the filename stem. If either half is wrong, the placement waits or skips. The shop never substitutes a similar phone.
+- Use the signed-in studio connection and the shop's existing WE BUY lane. Ongoing library imports need a link. All releases need approved drafts, lane capacity and the office poster. No feed token belongs in a document, a public URL example or an asset name.
+
+### Los Angeles release calendar
+
+For a linked library the iPhones LA reader requests `?due=1&campaign=ipla-ny27` on its linked studio feed from December 23, 2026 through January 3, 2027. The two-day preview window prepares drafts for review. The first two days retain ordinary slots. December 25 through January 3 offer only the dated campaign to this reader. January 4 resumes the ordinary feed. The shop checks the local day again when assigning the post. An older approved slot cannot run late. Unrelated libraries, the manual scheduler and other posting lanes keep their own settings.
+
+| Eligible day | Release IDs | Direction |
+| --- | --- | --- |
+| Dec 25 | NY13 | Evergreen lights |
+| Dec 26 | NY14 | Gift at midnight |
+| Dec 27 | NY15 | Frosted silver |
+| Dec 28 | NY16, NY11 | Snowfall at twelve and Copper sparks |
+| Dec 29 | NY12 | Gold cascade |
+| Dec 30 | NY01, NY02 | Midnight dial and Silver orbit |
+| Dec 31 | NY03, NY04 | Champagne toast and Violet skyline |
+| Jan 1 | NY05, NY06 | Blue hour and Deco premiere |
+| Jan 2 | NY07, NY08 | Rose confetti and Emerald countdown |
+| Jan 3 | NY09, NY10 | Sapphire rain and Neon rush |
+
+When no private library is connected, the enabled shop reads the same dated entries from its packaged `app/offerup_ny27.json`. Only those 16 published media pairs are available to this path. It downloads the files from WeBuy.AD and checks their digests. It does not connect any account or grant access to a private library. If a link arrives, the linked reader uses the same slot and pair ids so there is no second post. The standalone campaign stops on January 4. The shop's ordinary day plan continues under the shop's existing settings.
+
+These 16 releases use in-app messaging in place of a number. Both the photo and the video carry the same call to action. The draft review is still required. Creative ratings have no posting effect.
+
+The two repositories share this contract through `netlify/lib/seasonal-feed.mjs`, `netlify/lib/ny27.mjs`, `app/buyback_ad_feed.py` and `app/studio_pairs.py`. Run `node scripts/season_release_check.mjs` before release. Add `--live` after the studio deployment to compare the published bytes. The shop tests in `tests/test_buyback_ad_feed.py` cover approval, the dates, bad downloads and late claims.

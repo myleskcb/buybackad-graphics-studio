@@ -75,6 +75,7 @@
  * The router answers null for any path outside /ads.
  */
 
+import { holidayQueue } from './seasonal-feed.mjs';
 import { PLANS, planId, videoOk } from './plans.mjs';
 
 const FEED_RE = /^fd_[A-Za-z0-9_-]{24}$/;
@@ -169,7 +170,7 @@ export const freshUntil = (item) => item.created + FRESH_DAYS * DAY;
 /** the slot an ad is in now (one a day in its seven days); null for a held ad or one past them */
 export function slotOf(item, now) {
   const end = freshUntil(item);
-  if (item.hold || now >= end) return null;
+  if (item.hold || (item.paired_video && item.video?.sha256 !== item.paired_video) || now >= end) return null;
   const base = item.post_from || item.created;
   const round = now > base ? Math.floor((now - base) / DAY) : 0;
   const due = base + round * DAY;
@@ -229,11 +230,16 @@ export async function phonePick(store, owner, now) {
   return pick ? { created: iso(pick.created), video: !!pick.video } : null;
 }
 
+function pairId(item) {
+  return item.paired_video && item.video?.sha256 === item.paired_video
+    ? 'webuy-' + item.sha256.slice(0,12) + '-' + item.paired_video.slice(0,12) : null;
+}
 function itemOut(item, origin, feed, now) {
-  const s = slotOf(item, now);
+  const s = slotOf(item, now), pair = pairId(item);
   return {
     id: item.id,
     title: item.title,
+    ...(pair ? {pair_id:pair} : item.paired_video ? {pending_video:true} : {}),
     image_review: imageReview(item),
     category: item.category || null,
     caption: item.caption || '',
@@ -242,12 +248,14 @@ function itemOut(item, origin, feed, now) {
     listing: item.listing || null,
     template: item.template || null,
     image: {
+      ...(pair ? {digest:item.sha256, filename:pair+'.jpg'} : {}),
       url: origin + '/api/ads/feed/' + feed + '/img/' + item.id + '.jpg?v=' + item.sha256.slice(0, 12),
       width: item.w, height: item.h, bytes: item.bytes, format: 'jpg',
     },
     /* a video ad carries its clip beside the photo (OfferUp takes a video
        only with a photo); the photo stays the picture every poster reads */
     video: item.video ? {
+      ...(pair ? {digest:item.video.sha256, filename:pair+'.'+item.video.format} : {}),
       url: origin + '/api/ads/feed/' + feed + '/video/' + item.id + '.' + item.video.format + '?v=' + item.video.sha256.slice(0, 12),
       width: item.video.w, height: item.video.h, bytes: item.video.bytes, format: item.video.format, seconds: item.video.seconds || null,
     } : null,
@@ -267,7 +275,7 @@ function itemOut(item, origin, feed, now) {
 }
 function libOut(lib, origin, now) {
   return {
-    name: lib.name, version: 'adlib-' + lib.items.length + '-' + Math.max(0, ...lib.items.map((x) => x.updated || x.created)).toString(36),
+    pair_version: 1, name: lib.name, version: 'adlib-' + lib.items.length + '-' + Math.max(0, ...lib.items.map((x) => x.updated || x.created)).toString(36),
     updated: lib.items.length ? iso(Math.max(...lib.items.map((x) => x.updated || x.created))) : null,
     count: lib.items.length,
     fresh_days: FRESH_DAYS,
@@ -377,6 +385,8 @@ export async function adLibraryRoute(req, url, p, env, deps) {
       }
       const out = libOut(lib, origin, now);
       let items = out.items;
+      if (url.searchParams.get('due') === '1' && url.searchParams.get('campaign') === 'ipla-ny27')
+        items = holidayQueue(items,origin,now);
       const cats = String(url.searchParams.get('category') || '').toLowerCase().split(',').map((s) => s.trim()).filter(Boolean);
       if (cats.length) items = items.filter((x) => cats.includes(String(x.category || '')));
       if (url.searchParams.get('due') === '1') items = items.filter((x) => x.post);
@@ -391,12 +401,13 @@ export async function adLibraryRoute(req, url, p, env, deps) {
       const bytes = await store.get('i:' + ownerId + ':' + id, { type: 'arrayBuffer' });
       if (!bytes) return reply({ error: 'This ad\'s picture is missing' }, 404, PUBLIC);
       const pinned = url.searchParams.get('v') === item.sha256.slice(0, 12);
+      if (!pinned && url.searchParams.has('v')) return reply({error:'This media version is no longer available'},409,PUBLIC);
       return new Response(req.method === 'HEAD' ? null : bytes, {
         headers: Object.assign({
           'Content-Type': 'image/jpeg',
           'Content-Length': String(item.bytes),
           'Cache-Control': pinned ? 'public, max-age=86400' : 'public, max-age=300',
-          'Content-Disposition': 'inline; filename="' + (text(item.title, 60).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'ad') + '.jpg"',
+          'Content-Disposition': 'inline; filename="' + (pairId(item) || text(item.title, 60).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'ad') + '.jpg"',
           'X-Content-Type-Options': 'nosniff',
         }, PUBLIC),
       });
@@ -409,11 +420,12 @@ export async function adLibraryRoute(req, url, p, env, deps) {
       if (!bytes) return reply({ error: 'This ad\'s video is missing' }, 404, PUBLIC);
       const total = bytes.byteLength;
       const pinned = url.searchParams.get('v') === item.video.sha256.slice(0, 12);
+      if (!pinned && url.searchParams.has('v')) return reply({error:'This media version is no longer available'},409,PUBLIC);
       const headers = Object.assign({
         'Content-Type': VIDEO_TYPES[mm[2]],
         'Accept-Ranges': 'bytes',
         'Cache-Control': pinned ? 'public, max-age=86400' : 'public, max-age=300',
-        'Content-Disposition': 'inline; filename="' + (text(item.title, 60).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'ad') + '.' + mm[2] + '"',
+        'Content-Disposition': 'inline; filename="' + (pairId(item) || text(item.title, 60).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'ad') + '.' + mm[2] + '"',
         'X-Content-Type-Options': 'nosniff',
       }, PUBLIC);
       /* a player asks for pieces of a video (one range at a time) */
@@ -475,7 +487,10 @@ export async function adLibraryRoute(req, url, p, env, deps) {
     if (Math.min(size.w, size.h) < MIN_SIDE || Math.max(size.w, size.h) > MAX_SIDE) return reply({ error: 'The picture must be ' + MIN_SIDE + ' to ' + MAX_SIDE + ' pixels a side' }, 400);
     const sha256 = hex(await crypto.subtle.digest('SHA-256', bytes));
     const lib = await ensureLib(store, owner);
-    const same = lib.items.find((x) => x.sha256 === sha256);
+    const paired = body.paired_video || null;
+    if (paired && !SHA_RE.test(paired)) return reply({error:'Invalid paired clip digest'},400);
+    if (paired && acct.role !== 'admin' && !videoOk(acct.plan)) return reply({error:'Video ads come with Pro and Business',needs:'video'},403);
+    const same = lib.items.find(x => x.sha256 === sha256 && (x.paired_video || null) === paired);
     if (same) return reply({ duplicate: true, item: itemOut(same, origin, lib.feed, now), count: lib.items.length });
     const limit = limitFor(acct, env);
     if (lib.items.length >= limit) return reply({ error: 'Your ad library is full (' + limit + ' ads). Remove some to save more.' }, 507);
@@ -484,7 +499,7 @@ export async function adLibraryRoute(req, url, p, env, deps) {
     const title = text(body.title, 80) || defaultCaption(texts, '') || 'Ad';
     const hold = text(body.hold, 60);
     const item = {
-      id: newId(), title,
+      id: newId(), title, ...(paired ? {paired_video:paired} : {}),
       category: CAT_RE.test(String(body.category || '')) ? String(body.category) : '',
       template: text(body.template, 120),
       source: text(body.source, 20),
@@ -542,6 +557,7 @@ export async function adLibraryRoute(req, url, p, env, deps) {
     const seconds = secs > 0 && secs <= VIDEO_SECONDS_MAX ? Math.round(secs * 10) / 10 : null;
     const sha256 = String(body.sha256 || '').toLowerCase();
     if (!SHA_RE.test(sha256)) return reply({ error: 'Send the video\'s SHA-256 (64 hex characters)' }, 400);
+    if (item.paired_video && sha256 !== item.paired_video) return reply({error:'That clip belongs to another poster'},409);
     await dropVideo(store, owner, item.id, false);       // an upload left half-way starts over
     const count = Math.ceil(bytes / PART_BYTES);
     await store.set(uploadKey(owner, item.id), JSON.stringify({ format, bytes, w, h, seconds, sha256, count, have: [], started: now }));
@@ -566,6 +582,7 @@ export async function adLibraryRoute(req, url, p, env, deps) {
     if (at !== up.bytes) { await dropVideo(store, owner, item.id, false); return reply({ error: 'The parts do not add up to the video. Upload it again.' }, 409); }
     const sha256 = hex(await crypto.subtle.digest('SHA-256', out));
     if (sha256 !== up.sha256) { await dropVideo(store, owner, item.id, false); return reply({ error: 'The video arrived damaged (its hash differs). Upload it again.' }, 400); }
+    if (item.paired_video && item.paired_video !== sha256) return reply({error:'The poster changed during upload'},409);
     const opens = videoHeader(out);
     if (opens !== up.format) { await dropVideo(store, owner, item.id, false); return reply({ error: 'The bytes are not ' + (up.format === 'mp4' ? 'an MP4' : 'a WebM') }, 400); }
     await store.set(videoKey(owner, item.id), out.buffer);
@@ -580,7 +597,7 @@ export async function adLibraryRoute(req, url, p, env, deps) {
     const item = ID_RE.test(String(body.id || '')) && lib.items.find((x) => x.id === body.id);
     if (!item) return reply({ error: 'No such ad in your library' }, 404);
     if (!item.video) return reply({ error: 'This ad has no video' }, 404);
-    delete item.video;
+    delete item.video; delete item.paired_video;
     item.updated = now;
     await writeLib(store, owner, lib);
     await dropVideo(store, owner, item.id, true);

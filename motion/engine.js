@@ -1,3 +1,5 @@
+import { seasonOf, holidayGround, heroTrim, treatment } from "./season.js";
+import { scoreStyle } from "./direction.js";
 // Phone Ad Maker engine: draws one frame of an ad at any time t.
 // Ported from iphoneslainv scripts/phone-ad/adengine (the Mac engine).
 
@@ -130,6 +132,9 @@ export function randomize(st, seed, locked = new Set(), phonesPool = [], content
   for (const k of LATE_OPTIONS) if (!locked.has(k)) out[k] = r2.weighted(OPTIONS[k], lateWeights(k, out.season));
   for (const [k, p] of Object.entries(FLAGS)) if (!locked.has(k)) out[k] = r() < p;
   if (!locked.has("bpm")) out.bpm = r.int(96, 124);      // the tempo a commercial bed sits at
+  // Holiday copy is opt-in. Keep the old seed stream for every other look.
+  if (!locked.has("audience") && out.audience === "holiday") out.audience = "none";
+  if (!locked.has("vibe") && out.vibe === "holiday_gift") out.vibe = "none";
   audienceInto(out, r, locked);
   vibeInto(out, r, locked);
   backsFirst(out, locked);
@@ -521,7 +526,7 @@ export function harmonise(st, locked = new Set(), phoneIndex = {}) {
   if (!OPTIONS.lead.includes(st.lead)) st.lead = "piano";
   if (!OPTIONS.accent.includes(st.accent)) st.accent = "none";
   if (!OPTIONS.sting.includes(st.sting)) st.sting = "none";
-  if (!OPTIONS.season.includes(st.season)) st.season = "none";
+  st.season = seasonOf(st);
   if (!OPTIONS.tone.includes(st.tone)) st.tone = "studio";
   if (!OPTIONS.phone_idle.includes(st.phone_idle)) st.phone_idle = "spin";
   settleIdleClashes(st, new Set(locked));         // the caller's own set is the panel's to change
@@ -557,7 +562,7 @@ export function harmonise(st, locked = new Set(), phoneIndex = {}) {
     st.lead = ["piano", "synth", "epiano"][st.seed % 3];   // no mallets (DESIGN-LAW 174), nothing before the 80s (196)
   // a take that no longer fits (a shorter ad, another language, a bank that arrived late) is picked again, the same way every time
   if (!voiceFits(st)) pickVoice(st, rng(st.seed * 53 + 7), locked);
-  return st;
+  return scoreStyle(st, locked);
 }
 
 /** The colours of type set ON a sign board: the board's, not the scene's. */
@@ -3202,7 +3207,7 @@ export class Ad {
     // still wait 0.74 s or more after the number is in)
     this.tl.idle = idle ? Math.max(this.tl.still, numberAt + IDLE.hold) : null;
     for (const p of this.phones) { p.tIdle = this.tl.idle; p.beat0 = this.tl.hit; }
-    this.livePhones = this.phones.length > 0 && (st.pose === "turntable" || idle);
+    this.livePhones = !!treatment(st) || (this.phones.length > 0 && (st.pose === "turntable" || idle));
     // an ending only where the number has had its time on screen first. It falls on the beat nearest 1.1 s from the end,
     // so the music can stop on it (DESIGN-LAW 196), and never leaves the end card under 0.9 s (its wash takes 0.4)
     const beat = 60 / (st.bpm || 112);
@@ -3727,7 +3732,7 @@ export class Ad {
     const P = this.perks; if (!P) return;
     const { c, rows } = P.sp;
     rows.forEach((R, i) => {
-      const q = prog(t, P.t0 + i * .1, .42); if (q <= 0) return;
+      const q = prog(t, P.t0 + i * (P.step || .1), .42); if (q <= 0) return;
       const dx = P.dir * (1 - outBack(q, 1.4)) * this.W * .06, dy = P.dir ? 0 : (1 - outCubic(q)) * this.size * .3;
       ctx.save(); ctx.globalAlpha = clamp(q * 2.5);
       ctx.drawImage(c, R.x, R.y, R.w, R.h, P.x + R.x + dx, P.y + R.y + dy, R.w, R.h);
@@ -4078,6 +4083,7 @@ export class Ad {
       target.globalAlpha = 1; target.drawImage(this.bg, 0, 0);
       this._drawRays(target, ts);
       if (this.liveGround) this._drawLiveGround(target, ts);
+      holidayGround(target, this, ts);
       const refl = this.st.depth === "reflection";
       for (const i of this.drawOrder) {
         const p = this.phones[i], stt = phoneState(p, ts, this.st, this.restPhones);
@@ -4089,7 +4095,9 @@ export class Ad {
         if (p.finish === "photo") p.glassSub = subs > 1 ? (s % 2 ? 0 : subs / Math.ceil(subs / 2)) : 1;
         const soft = this.dofBlur && p.size < this.dofSize * .93 && "filter" in target;
         if (soft) target.filter = `blur(${this.dofBlur}px)`;
+        heroTrim(target, this.st, p, stt, ts, false, this.p.accent);
         drawPhone(target, p, ...stt, this.W, undefined, false, stt.rise || 0);
+        heroTrim(target, this.st, p, stt, ts, true, this.p.accent);
         if (soft) target.filter = "none";
       }
       if (s > 0) { ax.globalAlpha = 1 / (s + 1); ax.drawImage(this.tmp, 0, 0); ax.globalAlpha = 1; }

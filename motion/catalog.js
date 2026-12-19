@@ -571,7 +571,7 @@ export const OPTIONS = {
   melody: ["none", "mountain_king", "fur_elise", "beethoven5", "ode_to_joy", "saints", "ballgame", "cucaracha", "toccata",
     "turkish_march", "eine_kleine", "greensleeves", "morning_mood", "bumblebee", "carol_bells", "entertainer", "canon",
     "prelude_c", "minuet_g", "mozart40", "spring", "moonlight", "gymnopedie", "oh_susanna",
-    "jingle_bells", "joy_to_world", "we_wish", "dies_irae", "funeral_march",
+    "jingle_bells", "joy_to_world", "we_wish", "dies_irae", "funeral_march", "auld_lang_syne",
     // original hooks (2026-11-19, music.js HOOKS), last so every earlier look draws as it did
     "lift", "skyline", "golden", "bright_pluck", "night_drive", "rise", "street", "pulse_hook"],
   lead: ["piano", "epiano", "vibes", "marimba", "xylophone", "glock", "organ", "harpsichord", "sax", "harp", "kalimba", "synth",
@@ -586,7 +586,7 @@ export const OPTIONS = {
   // a chime on the end card, in the bed's key (2026-11-19: "make more tunes, songs, or chimes we can use")
   sting: ["none", "chime_piano", "chime_logo", "chime_strings", "chime_brass"],
   // a holiday ad: its tunes and sounds play only here (never set by a shuffle; picked by hand)
-  season: ["none", "christmas", "halloween"],
+  season: ["none", "christmas", "new_year", "halloween", "off"],
   glare: [0.5, 1, 1, 1.5],
   hook: ["hook_line", "hook_line", "word_beat", "word_beat", "crash_zoom", "flash_cut", "punch_in", "cold_open", "strike_out"],
   overlay: ["none", "none", "confetti", "light_leak", "vignette_pulse", "lens_flare", "glitch", "grain_live", "sparkle_field",
@@ -728,7 +728,7 @@ export const WEIGHTS = {
   // a holiday tune never in an ordinary ad (the two older ones, Carol of the Bells and the
   // Toccata, keep their weight so the draw is unchanged, and harmonise plays a classic instead)
   melody: { none: 5, prelude_c: 0, minuet_g: 0, mozart40: 0, spring: 0, moonlight: 0, gymnopedie: 0, oh_susanna: 0,
-    jingle_bells: 0, joy_to_world: 0, we_wish: 0, dies_irae: 0, funeral_march: 0,
+    jingle_bells: 0, joy_to_world: 0, we_wish: 0, dies_irae: 0, funeral_march: 0, auld_lang_syne: 0,
     lift: 0, skyline: 0, golden: 0, bright_pluck: 0, night_drive: 0, rise: 0, street: 0, pulse_hook: 0 },
   lead: { supersaw: 0, synth_pluck: 0, synth_brass: 0, fm_bell: 0, gfunk_lead: 0,
     guitar: 0, upright: 0, clav: 0, harmonica: 0, strumstick: 0, balafon: 0, organ_b3: 0, strings: 0, acid: 0 },
@@ -756,7 +756,7 @@ export const KEPT_OPTIONS = ["season", "phone_finish", "type_pair"];   // a type
 // Holiday music (owner, 2026-10-02: "holiday tunes only in holiday ads"): a holiday's tunes,
 // recordings and opening sound play only in an ad set to that holiday, and an ad set to a
 // holiday with music always plays one of its tunes (or one of its recordings).
-export const SEASON_TUNES = { christmas: ["carol_bells", "jingle_bells", "joy_to_world", "we_wish"],
+export const SEASON_TUNES = { new_year: ["auld_lang_syne"], christmas: ["carol_bells", "jingle_bells", "joy_to_world", "we_wish"],
   halloween: ["toccata", "dies_irae", "funeral_march"] };
 export const SEASON_ACCENTS = { christmas: ["sleigh_bells"], halloween: ["gong", "windchimes"] };
 export const SEASON_TRACKS = { christmas: TRACKS.filter(t => t.kind === "christmas").map(t => t.id),
@@ -906,7 +906,7 @@ export const SOUND_NAMES = {
     carol_bells: "Carol of the Bells (Christmas)", entertainer: "The Entertainer (Joplin)", canon: "Canon in D (Pachelbel)",
     prelude_c: "Prelude in C (Bach)", minuet_g: "Minuet in G (Petzold)", mozart40: "Symphony No. 40 (Mozart)", spring: "Spring, Four Seasons (Vivaldi)",
     moonlight: "Moonlight Sonata (Beethoven)", gymnopedie: "Gymnopédie No. 1 (Satie)", oh_susanna: "Oh! Susanna (Foster)",
-    jingle_bells: "Jingle Bells (Christmas)", joy_to_world: "Joy to the World (Christmas)", we_wish: "We Wish You a Merry Christmas",
+    auld_lang_syne: "Auld Lang Syne (New Year)", jingle_bells: "Jingle Bells (Christmas)", joy_to_world: "Joy to the World (Christmas)", we_wish: "We Wish You a Merry Christmas",
     dies_irae: "Dies Irae (Halloween)", funeral_march: "Funeral March, Chopin (Halloween)",
     lift: "Original: Lift (bright pop)", skyline: "Original: Skyline (anthem)", golden: "Original: Golden (smooth R&B)", bright_pluck: "Original: Bright (house)",
     night_drive: "Original: Night drive (synthwave)", rise: "Original: Rise (cinematic)", street: "Original: Street (hip-hop)", pulse_hook: "Original: Pulse (club)" },
@@ -916,7 +916,7 @@ export const SOUND_NAMES = {
     strings: "String section", acid: "Acid bass synth" },
   tone: { studio: "Studio", warm: "Warm", tape: "Tape", vinyl: "Vinyl", bright: "Bright", club: "Club" },
   accent: { none: "None", air_horn: "Air horn", whistle: "Referee whistle", windchimes: "Wind chimes", bell_tree: "Bell tree", sleigh_bells: "Sleigh bells (Christmas)", gong: "Gong", braam: "Braam (trailer brass)" },
-  season: { none: "None", christmas: "Christmas", halloween: "Halloween" },
+  season: { none: "Auto from ad", christmas: "Christmas", new_year: "New Year", halloween: "Halloween", off: "Off" },
   track: { none: "None: music made for the ad", upload: "My own music (uploaded)", ...Object.fromEntries(TRACKS.map(t => [t.id, t.title])) },
 };
 
@@ -964,7 +964,7 @@ export const LABELS = {
   number_in: "Number entrance", arrangement: "Phone layout", pose: "Phone angle", phone_finish: "Phone finish",
   accents: "Accents", accent_set: "Accent topic", accent_kind: "Accents drawn as", accent_in: "Accents enter by", accent_idle: "Accents move", accent_out: "Accents leave by", entry: "Phones enter by", end_face: "Phones end on", phone_idle: "Phones once landed",
   front_glimpse: "Screens shown", background: "Background", palette: "Palette", camera: "Camera", shake: "Impact shake",
-  sound_kit: "Music", melody: "Famous tune (public domain)", lead: "Tune played on", accent: "Opening sound", season: "Holiday music", tone: "Mix tone",
+  sound_kit: "Music", melody: "Famous tune (public domain)", lead: "Tune played on", accent: "Opening sound", season: "Holiday design and music", tone: "Mix tone",
   track: "Real recording (free to use)", sting: "End chime", hit: "Headline hit sound", number_sfx: "Number sound", glare: "Screen glare", overlay: "Overlay effect", hook: "Opening hook (first second)",
   vibe: "Vibe", board: "Sign board", urgency: "Urgency",
   audience: "Made for", voice: "Voiceover", voice_mood: "Voice mood", voice_cast: "Voice",
@@ -980,7 +980,7 @@ export const GROUPS = [
   ["Phones", ["arrangement", "pose", "phone_finish", "entry", "end_face", "phone_idle", "front_glimpse", "glare", "depth"]],
   ["Accents", ["accents", "accent_set", "accent_kind", "accent_in", "accent_idle", "accent_out"]],
   ["Scene", ["background", "palette", "shake", "overlay", "grade", "outro"]],
-  ["Sound", ["track", "sound_kit", "season", "melody", "lead", "tone", "accent", "hit", "number_sfx", "sting"]],
+  ["Sound", ["season", "track", "sound_kit", "melody", "lead", "tone", "accent", "hit", "number_sfx", "sting"]],
 ];
 
 export function countLooks() {

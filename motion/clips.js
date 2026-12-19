@@ -69,7 +69,7 @@ export const CLIP_IDS = Object.keys(CLIPS);
 /** How often a seed draws a clip where one fits (its line, its place, light words, and a pair of the clip's family:
  *  rule 139), on a stream of its own. Few seeds fit: at .12, 1.7% of iPhone ads in Long Beach stood on a clip, which
  *  New look would almost never show; at .3, 6.0% (clip_grounds_check part 1, 2026-11-24). */
-export const CLIP_SHARE = .3;
+export const CLIP_SHARE = .6;
 
 /** The ground_photo src of a clip: its first frame, from the site's root (as the photographs' are). */
 export const clipStill = id => "motion/clips/" + id + ".webp";

@@ -313,7 +313,7 @@
   /* rec: { name, data (a data URL), proj?, meta?: { title, category, template, texts, products, hold, source }, id? } */
   async function save(rec, quiet){
     if (!await signedIn(() => save(rec, quiet), 'Create a free account to save ads to your library, or sign in.')) return null;
-    const image = await jpeg(rec.data);
+    const image = rec.meta?.paired_video && rec.data.startsWith('data:image/jpeg;base64,') ? rec.data : await jpeg(rec.data);
     if (!image){ app.toast('This picture could not be saved: it is too large or could not be read', 'error'); return null; }
     const d = Object.assign(describe(rec.name, rec.proj), rec.meta || {});
     try {
@@ -328,6 +328,7 @@
       }
       return r.item;
     } catch (e){
+      if (rec.throwOnFailure) throw e;
       app.toast('Not saved to your ad library: ' + (e.message || 'try again'), 'error');
       return null;
     }
@@ -359,7 +360,8 @@
     if (!await signedIn(() => saveVideoAd(rec, quiet))) return null;
     let data;
     try { data = await blobToDataUrl(rec.photo.blob); } catch (e){ app.toast(e.message, 'error'); return null; }
-    const item = await save({ name: rec.photo.name || rec.name, data, proj: rec.proj || null, meta: rec.meta || null }, true);
+    const paired_video = hex(await crypto.subtle.digest('SHA-256', await rec.blob.arrayBuffer()));
+    const item = await save({ name: rec.photo.name || rec.name, data, proj: rec.proj || null, meta: { ...rec.meta, paired_video } }, true);
     if (!item) return null;
     try {
       const v = await saveVideo(item.id, rec.blob, rec.video || null, rec.onProgress);
@@ -367,7 +369,7 @@
       return v;
     } catch (e){
       app.toast('The photo was saved to your library, but the video was not: ' + (e.message || 'try again'), 'error');
-      return item;
+      return null;
     }
   }
   /* ⬆ an ad made anywhere, from this device, as it is (owner, 2026-10-06:
@@ -390,11 +392,11 @@
       return save({ name: file.name, data: await blobToDataUrl(file), meta: uploadMeta(file.name) });
     }
     const VS = window.VideoStill;
-    if (!VS || !VS.frames) throw new Error('this page cannot read a video\'s frames. Upload its photo, then press Add video on it');
+    if (!VS || !VS.frames) throw new Error('this page cannot read a video\'s frames. Reload the studio to try again');
     say('Choosing the photo for ' + file.name + '…');
     const fs = await VS.frames(file, { max: 1, onProgress: p => say('Choosing the photo… ' + Math.round(p * 100) + '%') });
     if (!fs.length) throw new Error('no frame of it could be read');
-    const item = await save({ name: file.name, data: await blobToDataUrl(fs[0].blob), meta: uploadMeta(file.name) }, true);
+    const item = await save({ throwOnFailure:true, name: file.name, data: await blobToDataUrl(fs[0].blob), meta: { ...uploadMeta(file.name), paired_video:hex(await crypto.subtle.digest('SHA-256',await file.arrayBuffer())) } }, true);
     if (!item) return null;
     say('Sending ' + file.name + '…');
     try {
@@ -1024,10 +1026,10 @@ html:not(.adl-on) #mo-star,html:not(.adl-on) .adl-hist,html:not(.adl-on) .adl-as
     else if (it.fresh === false) c.appendChild(el('span', 'adl-hold', 'Past its ' + days + ' days, so no longer offered. Make a new one to keep it fresh.'));
     else c.appendChild(el('span', 'adl-meta adl-sent', '✓ Offered to iPhones LA daily' + (it.post ? ', day ' + it.post.round + ' of ' + days : '')));
     const row = el('div', 'adl-row');
-    const dl = el('a', 'adl-x', it.video ? 'Photo' : 'Download'); dl.href = it.image.url; dl.download = slug(it.title) + '.jpg';
+    const dl = el('a', 'adl-x', it.video ? 'Photo' : 'Download'); dl.href = it.image.url; dl.download = it.image.filename || slug(it.title) + '.jpg';
     row.appendChild(dl);
     if (it.video){
-      const dv = el('a', 'adl-x', 'Video'); dv.href = it.video.url; dv.download = slug(it.title) + '.' + it.video.format;
+      const dv = el('a', 'adl-x', 'Video'); dv.href = it.video.url; dv.download = it.video.filename || slug(it.title) + '.' + it.video.format;
       row.appendChild(dv);
       const rv = el('button', 'adl-x', 'Remove video'); rv.type = 'button'; rv.title = 'The clip goes, the photo stays';
       rv.onclick = async () => {
@@ -1037,12 +1039,12 @@ html:not(.adl-on) #mo-star,html:not(.adl-on) .adl-hist,html:not(.adl-on) .adl-as
       };
       row.appendChild(rv);
     } else {
-      /* a clip from this device onto this photo: a video ad made elsewhere */
-      const add = el('button', 'adl-x', 'Add video'); add.type = 'button'; add.title = 'Put a video (MP4 or WebM) from this device onto this ad';
+      /* A clip is a new pair. Never put it on an unrelated library still. */
+      const add = el('button', 'adl-x', 'Import video pair'); add.type = 'button'; add.title = 'Add a separate video and its own matching frame';
       const addIn = picker(VIDEO_TYPES, false, async files => {
         add.disabled = true; add.textContent = 'Sending…';
-        try { await saveVideo(it.id, files[0], {}, p => { add.textContent = 'Sending… ' + Math.round(p * 100) + '%'; }); app.toast('Video added to "' + it.title + '" 🎬', 'success'); }
-        catch (e){ app.toast('Not added: ' + (e.message || 'try again'), 'error'); add.disabled = false; add.textContent = 'Add video'; }
+        try { await uploadFile(files[0], text=>{ add.textContent=text; }); }
+        catch (e){ app.toast('Not added: ' + (e.message || 'try again'), 'error'); add.disabled = false; add.textContent = 'Import video pair'; }
       });
       addIn.className = 'adl-addvideo';
       add.onclick = () => addIn.click();

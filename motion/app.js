@@ -1,5 +1,8 @@
 // Phone video ad maker: the page. Engine in engine.js, sound in audio.js, export in export.js.
 
+import { mixes } from "./direction.js";
+import { NEW_YEAR } from "./season.js";
+import { shots } from "./spot.js";
 import { suggestionSeed } from "./look-suggestions.js";
 import { OPTIONS, LABELS, GROUPS, HEADLINES, COPY, FONTS, PALETTES, DEFAULT_STYLE, CLASSIC, VIBES, THEME_FAMILIES, GROUND_CANDIDATES, SOUND_ALIASES, SOUND_NAMES, countLooks, TYPE_VOICES, DEFAULT_PHONES } from "./catalog.js";
 import { Ad, ASPECTS, rng, randomize, harmonise, settleIdleClashes, loadPhones, loadFonts, fontsFor, phoneFromFile, heightOf, pal, applyVibe, applyCopy, applyAudience, applyVoice, areaOf, linkedLook, pointsOf, strikeOf, lotInto, musicCredit } from "./engine.js";
@@ -97,6 +100,9 @@ async function ensureSubject(st) {
   Object.assign(state.assets.phones, got.assets); subjects.loaded[k] = got.ids;
 }
 const fullOf = st => {
+  // Preserve an explicit direct opening. Let new ads choose a product shot
+  // appropriate to their cast once the final set of cutouts is known.
+  st = { ...st, spot: st.spot ?? true };
   // what was picked by hand for the full ad: its colours, and its type pair (one of the owner's pairs the
   // full ad holds in, motion/full-voices.js; none picked is the house face)
   const S = state.full ? subjectOf(st) : null, pick = { ...(st.full_palette && COLOURWAYS.includes(st.full_palette) ? { palette: st.full_palette } : {}), ...(fullVoiceOk(st.full_type) || st.full_type === "house" ? { type_pair: st.full_type } : {}),
@@ -243,6 +249,7 @@ function restore() {
         s.headline = String(h.headline || s.headline); s.tag = String(h.tag || ""); s.points = h.points == null ? null : String(h.points);
         for (const k of ["feed_claim", "feed_burst", "feed_where", "biz", "site", "number_label"]) { if (h[k]) s[k] = String(h[k]); else delete s[k]; }
         if (h.number) s.number = String(h.number);
+        s.season = h.season || "none"; s.festive = h.festive || "";
         if (h.seed) s.seed = h.seed | 0;
         if (h.full_palette && COLOURWAYS.includes(h.full_palette)) s.full_palette = h.full_palette; else delete s.full_palette;
         if (fullVoiceOk(h.full_type) || h.full_type === "house") s.full_type = h.full_type; else delete s.full_type;
@@ -453,7 +460,7 @@ async function startAudio(from) {
     if (!state.audioCtx) state.audioCtx = new AudioContext();
     stopAudio();
     if (!state.audio || state.audio.ad !== state.ad) { const ad = state.ad, buf = await renderSoundtrack(ad); if (ad === state.ad) state.audio = { ad, buf }; }
-    if (call !== state.audioCall || !state.audio || state.audio.ad !== state.ad) return;
+    if (!state.sound || !state.playing || call !== state.audioCall || !state.audio || state.audio.ad !== state.ad) return;
     const src = state.audioCtx.createBufferSource(); src.buffer = state.audio.buf; src.connect(state.audioCtx.destination);
     src.start(0, Math.max(0, state.playing ? curT() : from)); state.audioSrc = src;
   } catch (e) { console.warn("sound", e); }
@@ -745,6 +752,12 @@ function buildPanel() {
     const raw = e.target.value, sample = (OPTIONS[k] || [""])[0];
     pushHistory();
     state.style[k] = typeof sample === "number" ? Number(raw) : raw;
+    if (["track","sound_kit","melody","lead","tone"].includes(k)) {
+      state.style.mix = "custom";
+      if (k === "sound_kit" || k === "melody") {
+        state.style.track = "none"; state.locked.add("track");
+      }
+    }
     state.locked.add(k);                            // what you choose by hand stays put
     // a moving scene picked stands the ad on it; Any lets the look choose again (rule 175)
     if (k === "full_clip") { if (raw) { state.style.full_ground = "moving"; state.locked.add("full_ground"); } else state.locked.delete("full_clip"); }
@@ -922,12 +935,43 @@ function buildPanel() {
   });
   // the user's own music: decoded here and kept in this page's memory, never sent anywhere;
   // after a reload, without it, the ad plays its other music
+  const fill = (id,list) => { for (const [key,title] of list) $(id).add(new Option(title,key)); };
+  fill("mix-mode", [["auto","Match the design"],...mixes,["custom","My settings"]]);
+  fill("mix-season", OPTIONS.season.map(k=>[k,SOUND_NAMES.season[k]]));
+  fill("mix-look", [["","Follow the design"], ...NEW_YEAR.map(v=>[v.id,v.name + (v.winter ? " + snow" : "")])]);
+  fill("mix-shot", [["","Straight to offer"], ...shots.map((s,i)=>[String(i),s])]);
+  function chooseMix(next) {
+    pushHistory();
+    const st = state.style;
+    st.mix = $("mix-mode").value; st.take = next ? (st.take || 0)+1 : 0;
+    if (st.mix !== "custom") {
+      for (const k of ["sound_kit","track","lead","melody","tone","bpm"]) state.locked.delete(k);
+      if (next || st.track === "upload") st.track = "km_inspired";
+    }
+    save(); rebuild();
+  }
+  $("mix-mode").onchange = () => chooseMix(false);
+  $("mix-next").onclick = () => chooseMix(true);
+  for (const [id,k] of [["mix-music","music_volume"],["mix-sfx","sfx_volume"],["mix-season","season"],["mix-look","festive"],["mix-shot","shot"]]) {
+    $(id).onchange = e => {
+      pushHistory();
+      const value=e.target.value, st=state.style;
+      if (k==="shot") { st.spot = value!==""; st.shot=Number(value); }
+      else if (k==="season" || k==="festive") {
+        st[k]=value;
+        if (k==="festive" && value) st.season="new_year";
+        if (k==="season" && value!=="new_year") delete st.festive;
+        state.locked.add("season");
+      } else st[k]=Number(value)/100;
+      save(); rebuild();
+    };
+  }
   $("music-upload").addEventListener("change", async e => {
     const f = e.target.files && e.target.files[0]; if (!f) return;
     try {
       const ac = new (window.AudioContext || window.webkitAudioContext)();
       try { state.assets.userTrack = await ac.decodeAudioData(await f.arrayBuffer()); } finally { if (ac.close) ac.close(); }
-      pushHistory(); state.style.track = "upload"; state.locked.add("track"); save(); rebuild();
+      pushHistory(); state.style.mix = "custom"; state.style.track = "upload"; state.locked.add("track"); save(); rebuild();
       $("music-upload-name").textContent = `${f.name}: plays from the headline in this ad, until the page is reloaded.`;
     } catch (err) { console.warn(err); $("music-upload-name").textContent = "That file could not be read as music. Try an MP3, WAV or M4A."; }
     e.target.value = "";
@@ -1020,6 +1064,15 @@ function syncWords() {
 }
 
 function syncPanel(st) {
+  $("mix-mode").value=st.mix || "auto";
+  $("mix-next").disabled=st.mix==="custom" || !["none","off"].includes(st.season);
+  $("mix-season").value=state.style.season || "none";
+  $("mix-look").value=st.festive || "";
+  $("mix-shot").value=st.spot ? String(st.shot ?? st.seed % shots.length) : "";
+  $("mix-music").value=Math.round(100*(st.music_volume ?? .5));
+  $("mix-sfx").value=Math.round(100*(st.sfx_volume ?? (["christmas","new_year"].includes(st.season) ? .53 : st.direction === "Soft focus" ? .65 : .9)));
+  const song = st.track && st.track!=="none" ? SOUND_NAMES.track[st.track] : st.melody && st.melody!=="none" ? labelFor("melody",st.melody) : labelFor("sound_kit",st.sound_kit);
+  $("mix-info").textContent=[st.direction,song,Math.round(st.bpm)+" BPM"].filter(Boolean).join(" · ");
   document.querySelectorAll("#design select").forEach(s => { const k = s.dataset.key; s.value = String(st[k]); });
   { // a card ad stands on a painted ground (rule 177): a photograph and its treatment are not offered
     const cards = paintedLine(st.subject), o = document.querySelector('#design select[data-key="full_ground"] option[value="photo"]'), t = document.querySelector('#design select[data-key="full_treat"]');
@@ -1660,14 +1713,10 @@ async function download(opts = {}) {
     const made = await makeVideo(st, { how, withSound, prog, note, tried, watermark: gate.watermark });
     ad = made.ad;
     const { out, soundErr, soundDropped, scale, mp4Failed, W0, H0 } = made;
+    const {name,photo} = await VideoStill.pair(out.blob, {ad,maxPx:gate.maxPx,onProgress:p=>prog(p,"Choosing the matching frame")});
     if (!await gate.count()) { note("Not saved: this plan's downloads are used up."); return; }
-
-    const name = `${fileStem(st)}-${st.aspect.replace(":", "x")}-${st.seed}${noMusic ? "-no-music" : ""}.${out.ext}`;
-    saveVideo(out.blob, name);
-    // the photo that goes with it: OfferUp takes a video only with one (makePhoto)
-    let photo = null, photoErr = null;
-    try { photo = await makePhoto(st, name, Math.min(ad.W, ad.H), prog, gate); saveVideo(photo.blob, photo.name); }
-    catch (e) { photoErr = e; console.warn("The photo could not be made, the video goes alone:", e); }
+    saveVideo(out.blob,name);
+    saveVideo(photo.blob,photo.name);
     // and the other moment, the alternative to it, read back out of the file (VideoStill.frames, rule 110), settled either way
     if (photo && window.VideoStill && VideoStill.frames)
       photo.frames = VideoStill.frames(out.blob, { around: photo.t }).then(fs => ({ frames: fs.map(f => Object.assign(f, { name: VideoStill.frameName(name, f.t, f.w, f.h) })) }),
@@ -1685,7 +1734,6 @@ async function download(opts = {}) {
     if (scale < 1) catches.push(`It was made at ${ad.W}×${ad.H} instead of ${W0}×${H0}, because this device ran low on memory at full size.`);
     if (out.via === "live" && mp4Failed) catches.push("The MP4 encoder failed, so it was recorded in real time instead, which can be less smooth.");
     if (silent) catches.push(soundErr ? "The soundtrack could not be made, so the video has no sound." : soundDropped ? "The sound would not go into the video, so it was saved without it." : "This browser could not add the sound, so the video has no sound.");
-    if (photoErr) catches.push("The photo that goes with it could not be made, so only the video was saved. OfferUp takes a video only with a photo.");
     else if (photo.short < photo.wanted) catches.push(`Its photo was made at ${photo.w}×${photo.h} instead of ${photo.wanted} on the short side, because this device ran low on memory.`);
     if (H.inApp) catches.push("You are in an app's built-in browser, which often does not keep downloads. If the video does not show up, use Share or open this page in your phone's browser.");
     if (catches.length) {
@@ -1693,8 +1741,7 @@ async function download(opts = {}) {
       const actions = [];
       if (H.canShareFiles()) actions.push({ label: "Share or save to Photos", primary: true, run: () => H.share(out.blob, name, photo ? [photo] : []) });
       if (silent || scale < 1 || out.via === "live") actions.push({ label: "Try again", run: () => download(opts) });
-      if (photoErr) actions.push({ label: "Try the photo again", run: async () => { const p = await makePhoto(st, name, Math.min(ad.W, ad.H), () => {}, gate); saveVideo(p.blob, p.name); offerAgain(out.blob, name, p); } });
-      H.show({ tone: "info", title: "Video saved, with a catch", message: catches.join(" "), error: photoErr ? String(photoErr.message || photoErr) : tried.join("\n"), report, actions });
+      H.show({ tone: "info", title: "Video saved, with a catch", message: catches.join(" "), error: tried.join("\n"), report, actions });
     }
   } catch (e) {
     console.error(e);
@@ -1801,8 +1848,7 @@ async function saveLook(stRaw, btn) {
       { logo: logoWanted(st), without: () => saveLook({ ...stRaw, no_logo: true }, btn) });
     if (!gate) return null;
     const made = await makeVideo(st, { prog, note, watermark: gate.watermark });
-    const name = `${fileStem(st)}-${st.aspect.replace(":", "x")}-${st.seed}.${made.out.ext}`;
-    const photo = await makePhoto(st, name, Math.min(made.ad.W, made.ad.H), prog, gate);
+    const {name,photo} = await VideoStill.pair(made.out.blob, {ad:made.ad,maxPx:gate.maxPx,onProgress:p=>prog(p,"Choosing the matching frame")});
     if (!await gate.count()) { note("Not saved: this plan's downloads are used up."); return null; }
     prog(0, "Saving to your library");
     const meta = lookMeta(st, made.ad);

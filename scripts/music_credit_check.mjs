@@ -7,8 +7,8 @@
    1. Every credited track names him, incompetech and CC BY 4.0 (no web address: the marketplaces
       refuse one in a listing and take down a picture with one), passes the listing checks, is offered by hand, has
       weight 0 of its own (no other look's draw moves), and its file is there.
-   2. A shuffle plays one in a share of looks (a stand-in for the retired jazz), never more than
-      one look in four, and every look that plays one has a credit; a look with no recording or
+   2. A shuffle plays one in at least seven looks in ten (DESIGN-LAW 196),
+      and every look that plays one has a credit; a look with no recording or
       a public-domain one has none.
    3. The video carries the credit: on a plain look and on a full ad, the last 3 s differ along
       the foot from the same look with no recording, and nothing differs before then; a still
@@ -83,7 +83,7 @@ const res = await p.evaluate(async () => {
 });
 await browser.close();
 console.log(`  shuffles playing a credited piece: ${res.share} of 1000`);
-expect(res.share >= 40 && res.share <= 250, `${res.share} of 1000 shuffles play a credited piece`);
+expect(res.share >= 700 && res.share <= 900, `${res.share} of 1000 shuffles play a credited piece`);
 expect(!res.bad.length, `wrong credits: ${res.bad.slice(0, 4).join('; ')}`);
 for (const c of res.cases) {
   console.log(`  ${c.name}: foot ${(c.late * 100).toFixed(1)}% changed at 9.5 s, above it ${(c.lateTop * 100).toFixed(2)}%, at 3 s ${(c.early * 100).toFixed(2)}%, still ${(c.still * 100).toFixed(2)}%, music off ${(c.off * 100).toFixed(2)}%`);

@@ -108,7 +108,11 @@ const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new'
   const p = await browser.newPage(), errors = [];
   p.on('pageerror', e => errors.push(String(e).slice(0, 300)));
   p.on('console', m => { if (m.type() === 'error') errors.push(m.text().slice(0, 200)); });
-  await p.goto(BASE + 'motion/index.html', { waitUntil: 'load', timeout: 120000 });
+  // This check operates the audience picker in Any look. A Full ad
+  // subsequently draws its own art direction. Omit unrelated analytics.
+  await p.setRequestInterception(true);
+  p.on('request', q => q.url().includes('static.cloudflareinsights.com/') ? q.respond({status:200,headers:{'Access-Control-Allow-Origin':'*'},contentType:'application/javascript',body:''}) : q.continue());
+  await p.goto(BASE + 'motion/index.html?full=0', { waitUntil: 'load', timeout: 120000 });
   await p.waitForFunction(() => document.querySelector('#loading') && document.querySelector('#loading').hidden, { timeout: 120000 });
   const groups = await p.$$eval('#design summary', s => s.map(x => x.textContent));
   expect(groups[0] === 'Audience and voice', `the first panel group is "${groups[0]}", not Audience and voice`);

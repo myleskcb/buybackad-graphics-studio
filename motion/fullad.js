@@ -1,3 +1,6 @@
+import { planSpot, opening } from "./spot.js";
+import { seasonOf, treatment, holidayGround, heroTrim } from "./season.js";
+import { scoreStyle } from "./direction.js";
 // THE FULL AD: every element of a buying ad on one picture, in one house style.
 //
 // It began as the iPhones LA feed stills (tools/feed-stills, 2026-11-03): the owner, looking at
@@ -415,7 +418,7 @@ export const HOUSE_FACE = .25;
 export const fullVoiceOk = (k, any = false) => !!k && !!TYPE_VOICES[k] && !FINE_FACES.has(TYPE_VOICES[k].display) && (any || !FULL_VOICES.length || FULL_VOICES.includes(k));
 export const QUIET = { decor: [], urgency: "none", overlay: "none", accents: 0, board: "none", number_pos: "bottom-center", number_format: "parens",
   camera: "still", shake: 0, sparkles: false, text_in: "slide", pose: "flat", end_face: "back", phone_idle: "breathe", grade: "none", depth: "none",
-  text_scale: 1, number_scale: 1, tracking: 0, skew: 0, hook: "none", season: "none", phone_finish: "standard", transition: "none", ...HOUSE };
+  text_scale: 1, number_scale: 1, tracking: 0, skew: 0, hook: "none", phone_finish: "standard", transition: "none", ...HOUSE };
 /* The full ad's colours are the photo ads' colour themes, every group (DESIGN-LAW 123, 146: one colour
    vocabulary), by the same names and the same colours as Easy Mode's themes: house-colours.js is
    made from app.js COLOR_THEMES by scripts/build_house_colours.mjs. (It first drew from sixteen of
@@ -1061,7 +1064,7 @@ export class FullAd extends Ad {
     // and a video look's shade round its words is laid into its ground once too: it is the ground's shading, as a
     // photograph's is, not something drawn on it (over a sunset's bright stripes the pre-flight read it as a mark at the edge)
     if (this.st.full_look && this.scrimC && !this.liveGround) { this.bg.getContext("2d").drawImage(this.scrimC, 0, 0, this.W, this.H); this.scrimC = null; }
-    this._photoGround(); this._sceneBeats();
+    this._photoGround(); this._sceneBeats(); planSpot(this);
     // a drawn scene that moves (aurora, drift) paints over the ground every frame: what must stay readable
     // over it (the shade behind the words, the pool behind a screen) is kept in layers drawn after it
     if (!this.groundImg && this.liveGround && !GROUNDS.includes(this.st.background)) { this.groundEven = {}; this.productOver = canvas(this.W, this.H); }
@@ -1957,6 +1960,7 @@ export class FullAd extends Ad {
     ctx.globalAlpha = 1; ctx.drawImage(this.bg, 0, 0);
     this._drawRays(ctx, t);
     if (this.liveGround) this._drawLiveGround(ctx, t);
+    holidayGround(ctx, this, t);
     this.drawOrder.forEach((i, n) => {
       const q = this.phones[i], p = prog(t, .12 + n * .14, .6); if (p <= 0) return;
       const w = q.w * q.size, h = q.h * q.size, rise = (1 - (1 - (1 - p) ** 3)) * H * .05;
@@ -1966,7 +1970,10 @@ export class FullAd extends Ad {
       const sh = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); sh.addColorStop(0, "rgba(0,0,0,.42)"); sh.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = sh; ctx.fillRect(-1, -1, 2, 2); ctx.restore();
       ctx.translate(q.home[0], q.home[1] + rise); ctx.scale(s, s);
+      const pose = [0, 0, q.size, 0, 0, 0, 1];
+      heroTrim(ctx, this.st, q, pose, t, false, this.p.accent);
       ctx.drawImage(q.img, -w / 2, -h / 2, w, h);
+      heroTrim(ctx, this.st, q, pose, t, true, this.p.accent);
       ctx.restore();
     });
     return this.acc;
@@ -2021,7 +2028,7 @@ export class FullAd extends Ad {
        (in the pill's own size: chevrons 2.9, an arrow 2.7, the curved one 2.8, an icon 2.2) and is drawn
        where it keeps .7 of its size; none is drawn only beside a sticker (an ad keeps one thing that
        catches the eye), else one arrow. A mark that does not fit gives way to the chevrons, then to none. */
-    let mark = st.cta_mark || "chevrons";
+    let mark = st.marketplace === "offerup" && /phone/.test(st.cta_mark) ? "message" : st.cta_mark || "chevrons";
     if (leftCard) mark = { chevrons: "arrow", arrows: "arrow", phone_text: "phone" }[mark] || mark;   // the two-sided marks, one-sided
     if (mark === "none" && !F.burst) mark = "arrow";
     const need = { chevrons: 2.9, arrow: 2.7, arrows: 2.7, curved: 2.8, phone: 2.2, message: 2.2, phone_text: 2.2 };
@@ -2035,11 +2042,14 @@ export class FullAd extends Ad {
   frame(ctx, t, quality, dt) {
     super.frame(ctx, t, quality, dt);
     const C = this.claim, U = this.full.U;
+    // A moving number used to land on a badge left at mid-frame. Carry
+    // the badge and location to their own rows as the end card opens.
+    const end = this.st.outro === "end_card" && this.tOutro != null ? 1-(1-prog(t,this.tOutro,.4))**3 : 0;
     if (C) {
       // pops in with the headline, then its glow breathes (a 1.6 s pulse) for the rest of the ad
       const q = prog(t, Math.max(.1, (this.tl.text ?? .25) - .15), .45);
       if (q > 0) {
-        const s = .7 + .3 * outBack(q), cx = C.x + C.c.width / 2, cy = C.y + C.c.height / 2, glow = .5 + .5 * Math.sin(t * Math.PI * 2 / 1.6);
+        const s = .7 + .3 * outBack(q), cx = (1-end)*(C.x + C.c.width / 2)+end*this.W*.5, cy = (1-end)*(C.y + C.c.height / 2)+end*this.H*.18, glow = .5 + .5 * Math.sin(t * Math.PI * 2 / 1.6);
         ctx.save(); ctx.globalAlpha = Math.min(1, q * 2); ctx.translate(cx, cy); ctx.scale(s, s);
         if (C.glow !== false) { ctx.shadowColor = C.fill; ctx.shadowBlur = Math.max(0, Math.min(U * (.012 + .018 * glow), C.y - U * .022)); }
         ctx.drawImage(C.c, -C.c.width / 2, -C.c.height / 2); ctx.restore();
@@ -2047,9 +2057,10 @@ export class FullAd extends Ad {
     }
     if (this.site && this.pos.site) {
       const q = prog(t, this.tl.number + .15, .35);
-      if (q > 0) { ctx.save(); ctx.globalAlpha = q; ctx.drawImage(this.site, this.pos.site[0], this.pos.site[1] + (1 - q) * U * .02); ctx.restore(); }
+      if (q > 0) { ctx.save(); ctx.globalAlpha = q; ctx.drawImage(this.site, (1-end)*this.pos.site[0]+end*(this.W-this.site.width)/2, (1-end)*this.pos.site[1]+end*(this.H*.81-this.site.height/2) + (1 - q) * U * .02); ctx.restore(); }
     }
-    this._ctaMark(ctx, t);
+    if (this.st.outro !== "end_card" || this.tOutro == null || t < this.tOutro) this._ctaMark(ctx, t);
+    opening(ctx, this, t);
     // the credits the pictures' licences ask for, over everything, on every frame: a credit must be seen wherever its
     // picture is (2026-12-14, the owner: "credit if we have to. otherwise the bare minimum is best")
     const credit = creditLine(this.groundCredit, this.phones);
@@ -2458,6 +2469,9 @@ export function videoLookFor(st, seed, mode) {
 export function fullStyle(st, seed, phoneIndex = [], pick = {}, keep = [], opts = {}) {
   const r = rng((seed >>> 0) * 7 + 11), one = a => a[Math.floor(r() * a.length) % a.length];
   const es = st.lang === "es";
+  st = { ...st, season: seasonOf(st) };
+  const holiday = treatment(st);
+  if (holiday && !pick.palette) pick = { ...pick, palette: holiday.palette };
   // the colours: one of the pairs by the seed, the look first (drawPair) (of those that suit the line and any colour its
   // headline names: pairsFor), or the one picked; carried as the palette's own colours (the
   // engine's pal() lays st.colors over the palette named), so the catalogue is not touched
@@ -2683,6 +2697,15 @@ export function fullStyle(st, seed, phoneIndex = [], pick = {}, keep = [], opts 
   const bgk = look.background, moving = clipOf(look.ground_photo), drawnGround = { full_clip: moving || "", full_ground: bgk === "photo" ? (moving ? "moving" : "photo") : /^pat_/.test(bgk) ? "pattern" : /^pair_/.test(bgk) ? "gradient" : GROUND_SCENES.includes(bgk) ? "scene" : GROUNDS.includes(bgk) ? "house" : FAMILY_OF[bgk] || "look",
     full_treat: (look.ground_photo && look.ground_photo.treat) || "grade" };
   const done = { ...out, ...QUIET, ...look, ...words, ...quiet, ...drawnGround, full: true, phones: subject ? have : (out.phones || []).slice(0, most) };
+  // The scene kit above controls motion. Resolve the music last, after the
+  // scene, to keep a seasonal arrangement even on a moving background.
+  if (holiday) Object.assign(done, { season: st.season, festive: st.festive, overlay: "none",
+    flash: false, rgb_hit: false, speed_lines: false, sparkles: false, shake: 0 });
+  if (done.spot && done.shot == null) {
+    const choices = done.phones.length > 1 ? [1, 2, 5, 6, 7, 0, 4, ...(st.season === "new_year" ? [3, 3] : [])] : [0, 2, 4];
+    done.shot = choices[(seed >>> 0) % choices.length];
+  }
+  scoreStyle(done, locked);
   if (cardGround) delete done.ground_photo;   // nor carries one it was handed (rule 177)
   return done;
 }
@@ -2812,7 +2835,9 @@ export function fullWords(st) {
   if (site && !/[a-z0-9-]+\.[a-z]{2,}/i.test(site)) say("address", "note", "The website does not look like an address. Write it as it is typed, like www.yourshop.com.");
   if (!site && !String(st.biz || "").trim()) say("identity", "note", "Nothing on the ad says who is buying. Add your business name: a named buyer is the one people trust.");
   const digits = String(st.number || "").replace(/\D/g, "");
-  if (!digits) say("address", "fix", "There is no phone number on the ad.");
+  if (st.marketplace === "offerup") {
+    if (st.number !== "MESSAGE US" || site) say("address", "fix", "Use in-app messaging for the OfferUp ad.");
+  } else if (!digits) say("address", "fix", "There is no phone number on the ad.");
   else if (!(digits.length === 10 || (digits.length === 11 && digits[0] === "1") || (String(st.number).trim()[0] === "+" && digits.length >= 8))) say("address", "note", `The phone number has ${digits.length} digits. A US number has 10.`);
   const pts = String(st.points || "").split(",").map(s => s.trim()).filter(Boolean);
   if (pts.some(p => p.length > 18)) say("once", "note", "A selling point is long. Three or four short words read best in a chip.");

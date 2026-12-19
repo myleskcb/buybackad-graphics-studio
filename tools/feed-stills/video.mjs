@@ -6,7 +6,7 @@
 
    usage:  python3 -m http.server 8931 --bind 127.0.0.1   (repo root), then
            node tools/feed-stills/video.mjs [--ids a,b]
-   Writes tools/feed-stills/out/video/<id>.mp4 (kept out of git: several MB each). */
+   Writes a matching JPG and MP4 under one content id in out/video/. */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
@@ -26,7 +26,8 @@ await page.goto(BASE + '/tools/feed-stills/index.html');
 await page.waitForFunction(() => window.FS && window.VideoStill && window.Mp4Muxer, null, { timeout: 60000 });
 for (const row of rows) {
   const r = await page.evaluate(style => FS.video(style), row.style);
-  writeFileSync(OUT + row.id + '.mp4', Buffer.from(r.url.split(',')[1], 'base64'));
-  console.log(row.id, Math.round(r.bytes / 1024) + ' KB', r.seconds + ' s', r.audio ? 'with music' : 'silent');
+  writeFileSync(OUT + r.name + '.jpg', Buffer.from(r.jpg.split(',')[1], 'base64'));
+  writeFileSync(OUT + r.name + '.mp4', Buffer.from(r.url.split(',')[1], 'base64'));
+  console.log(row.id, r.name, Math.round(r.bytes / 1024) + ' KB', r.seconds + ' s', r.audio ? 'with music' : 'silent');
 }
 await browser.close();

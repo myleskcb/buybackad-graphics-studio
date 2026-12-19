@@ -316,7 +316,7 @@ const V2 = mp4(4321);
 r = await begin({ id: A.id, format: 'mp4', bytes: V2.length, w: 1080, h: 1350, seconds: 6, sha256: sha256(V2) });
 ok(r.status === 201 && r.body.count === 1, 'video: a short clip is one part');
 r = await sendAll(A.id, V2);
-ok(r.status === 201 && r.body.item.video.bytes === V2.length && r.body.item.video.height === 1350 && (await call('GET', pathOf(r.body.item.video.url))).status === 200 && (await call('GET', pathOf(AV.video.url))).status === 200 && Buffer.compare((await call('GET', pathOf(AV.video.url))).raw, V2) === 0, 'video: the new clip replaces the old one');
+ok(r.status === 201 && r.body.item.video.bytes === V2.length && r.body.item.video.height === 1350 && (await call('GET', pathOf(r.body.item.video.url))).status === 200 && (await call('GET', pathOf(AV.video.url))).status === 409 && Buffer.compare((await call('GET', pathOf(r.body.item.video.url))).raw, V2) === 0, 'video: the new clip leaves the old pinned URL invalid');
 /* remove the video, the ad stays a photo */
 r = await call('POST', '/ads/video/remove', { as: 'free@x.example', body: { id: A.id } });
 ok(r.status === 200 && r.body.item.kind === 'photo' && r.body.item.video === null && (await call('GET', pathOf(AV.video.url))).status === 404 && ![...store.m.keys()].some((k) => k.startsWith('v:')), 'video: removed, the ad is a photo ad again and the bytes are gone');
@@ -701,10 +701,13 @@ async function browserPart() {
       await page.evaluate(() => { document.getElementById('auth-overlay').classList.remove('show'); openAuth('Sign in to download'); });
       const tab = await page.evaluate(() => ({ up: document.getElementById('auth-tab-up').classList.contains('active'), go: document.getElementById('auth-go').textContent }));
       ok(tab.up && tab.go === 'Create account', 'account: a device that never signed in opens on Create account (' + JSON.stringify(tab) + ')');
+      await page.waitForFunction(() => document.activeElement === document.getElementById('auth-email'));
       await page.fill('#auth-email', 'star@studio.example'); await page.fill('#auth-pass', 'a-long-password');
       await page.click('#auth-go');
-      await page.waitForFunction(() => document.getElementById('auth-type').style.display !== 'none', null, { timeout: 15000 }).catch(() => {});
-      await page.click('#at-free').catch(() => {});
+      await page.waitForFunction(() => document.getElementById('auth-type').style.display !== 'none' || document.getElementById('auth-err').textContent, null, { timeout: 45000 });
+      const signupError = await page.textContent('#auth-err');
+      if (signupError) throw new Error('Signup failed in the local fixture. ' + signupError);
+      await page.click('#at-free');
       await page.waitForFunction(() => { try { return !!account; } catch (e) { return false; } }, null, { timeout: 15000 }).catch(() => {});
       const made = await page.evaluate(() => { try { return { email: account && account.email, seen: localStorage.getItem('pgfx_seen_account') }; } catch (e) { return null; } });
       ok(made && made.email === 'star@studio.example' && made.seen === 'true', 'account: created from the landing page, before Easy Mode opened (' + JSON.stringify(made) + ')');
@@ -842,8 +845,8 @@ async function browserPart() {
       await shot(page, 'stars-dialog');
       /* ⬆ Upload (owner, 2026-10-06: "upload to library properly"; ported from
          claude/laughing-bardeen-uyh2xt ab9e1fc5): a photo from this device, then
-         a video (its photo read out of the file), then a clip put onto a photo ad
-         with Add video, and Remove video takes it off. This page is an operator's. */
+         a video (its photo read out of the file), then a duplicate clip imported from a different card
+         retains its own photo, and Remove video takes it off. This page is an operator's. */
       const n0 = await page.evaluate(() => adLibrary.state().lib.count);
       await page.setInputFiles('#adl-upload', { name: 'we-buy-gold.jpg', mimeType: 'image/jpeg', buffer: J[3] });
       await page.waitForFunction((n) => adLibrary.state().lib.count === n + 1, n0, { timeout: 30000 }).catch(() => {});
@@ -862,14 +865,14 @@ async function browserPart() {
         const v0 = await page.evaluate(() => adLibrary.state().lib.items.filter((x) => x.video).length);
         await page.waitForSelector('#adlib-overlay .adl-card input.adl-addvideo', { state: 'attached', timeout: 10000 });   // a hidden file input is never 'visible'
         await page.setInputFiles('#adlib-overlay .adl-card input.adl-addvideo >> nth=0', fixture('gold'));
-        await page.waitForFunction((v) => adLibrary.state().lib.items.filter((x) => x.video).length === v + 1, v0, { timeout: 120000 }).catch(() => {});
+        await page.waitForFunction(() => !document.querySelector('#adlib-overlay .adl-card input.adl-addvideo')?.previousElementSibling?.disabled, null, {timeout:120000});
         const added = await page.evaluate(() => { const l = adLibrary.state().lib; return { videos: l.items.filter((x) => x.video).length, count: l.count }; });
-        ok(added.videos === v0 + 1 && added.count === n0 + 2, 'upload: Add video puts a clip onto a photo ad, the count unchanged (' + JSON.stringify(added) + ', had ' + v0 + ')');
+        ok(added.videos === v0 && added.count === n0 + 2 && await page.evaluate(()=>adLibrary.state().lib.items.some(it=>it.title==='we buy gold' && !it.video)), 'upload: the same clip imported from a different photo keeps its own pair, gold unchanged (' + JSON.stringify(added) + ', had ' + v0 + ')');
         page.once('dialog', (d) => d.accept());
         await page.click('#adlib-overlay .adl-card button.adl-x:text-is("Remove video")');
-        await page.waitForFunction((v) => adLibrary.state().lib.items.filter((x) => x.video).length === v, v0, { timeout: 30000 }).catch(() => {});
+        await page.waitForFunction((v) => adLibrary.state().lib.items.filter((x) => x.video).length === v, v0-1, { timeout: 30000 }).catch(() => {});
         const removed = await page.evaluate(() => { const l = adLibrary.state().lib; return { videos: l.items.filter((x) => x.video).length, count: l.count }; });
-        ok(removed.videos === v0 && removed.count === n0 + 2, 'upload: Remove video takes the clip off, the photo stays (' + JSON.stringify(removed) + ')');
+        ok(removed.videos === v0-1 && removed.count === n0 + 2, 'upload: Remove video takes the clip off, the photo stays (' + JSON.stringify(removed) + ')');
         /* a free account: video ads come with Pro and Business, so the clip is
            refused and the photo saved for it comes off again */
         await page.evaluate(async () => { const r = await fetch('/api/auth/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'upload-free@studio.example', password: 'a-long-password' }) }); localStorage.setItem('pgfx_token', JSON.stringify((await r.json()).token)); });

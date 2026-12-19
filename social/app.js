@@ -171,8 +171,9 @@ async function exportMedia(kind) {
     if (!window.IPLA_SOCIAL_PREVIEW) await window.pgfxAccount.api("/export/check", { kind });
     revokeDownloads();
     const progress = (value, label) => note(`${label || "Preparing download"}${Number.isFinite(value) ? ` · ${Math.round(value * 100)}%` : ""}`);
-    const photo = await state.renderer.jpg(progress);
     const clip = kind === "video" ? await state.renderer.video(progress) : null;
+    const pair = clip && await VideoStill.pair(clip.blob, {ad:clip.ad, onProgress:p=>progress(p,"Matching the photo")});
+    const photo = pair ? pair.photo : await state.renderer.jpg(progress);
     if (revision !== state.revision) throw new Error("The draft changed during the download. Review the new preview and try again.");
     if (!window.IPLA_SOCIAL_PREVIEW) {
       if (!await access()) throw new Error("The admin session ended. Sign in again to download.");
@@ -181,9 +182,9 @@ async function exportMedia(kind) {
     if (!state.allowed) throw new Error("The admin session ended. Sign in again to download.");
     if (revision !== state.revision) throw new Error("The draft changed. Download it again from the current preview.");
     if (clip) {
-      const a = download(clip.blob, filename(clip.ext, draft), `Download ${clip.ext.toUpperCase()} again`);
-      download(photo.blob, filename("jpg", draft), "Download matching JPG");
-      a.click();
+      const a = download(clip.blob, pair.name, `Download ${clip.ext.toUpperCase()} again`);
+      const jpg = download(photo.blob, photo.name, "Download matching JPG");
+      a.click(); jpg.click();
       note(`Video ready. The matching image is available below.${clip.ext !== "mp4" ? " This browser produced WebM; use Chrome or Safari with H.264 support for MP4." : ""}${clip.soundLost ? " The browser could not include sound." : ""}`);
     } else {
       download(photo.blob, filename("jpg", draft), "Download JPG again").click();

@@ -144,8 +144,8 @@
     else if (it.post) c.appendChild(el('span', 'ml-post', 'Offered daily, day ' + it.post.round + ' of 7' + (it.post.next_at ? ', next ' + when(it.post.next_at) : ', its last')));
     else c.appendChild(el('span', 'ml-meta', 'For iPhones LA'));
     const acts = el('div', 'ml-acts');
-    acts.appendChild(link(it.image.url, it.video ? 'Photo' : 'Download', { download: slug(it.title) + '.jpg' }));
-    if (it.video) acts.appendChild(link(it.video.url, 'Video', { download: slug(it.title) + '.' + it.video.format }));
+    acts.appendChild(link(it.image.url, it.video ? 'Photo' : 'Download', { download: it.image.filename || slug(it.title) + '.jpg' }));
+    if (it.video) acts.appendChild(link(it.video.url, 'Video', { download: it.video.filename || slug(it.title) + '.' + it.video.format }));
     c.appendChild(acts);
     return c;
   }
