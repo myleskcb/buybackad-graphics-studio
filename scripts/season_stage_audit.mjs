@@ -48,6 +48,11 @@ for (let i = 1; i <= (campaign ? queue.length : 12); i++) {
   assert.equal(s.check.clean, true);
   const regions = ["headline", "line", "claim", "footer", "call to action", "number", "selling points"];
   const roi = regions.map((r) => {
+    // Desktop OfferUp displays a 1080 square at 652 × 728 with object-fit: cover.
+    // Require breathing room on both sides even after the gallery crops it.
+    const [l, , right] = s.rects[r];
+    const crop = (1080 * (1 - 652 / 728)) / 2;
+    assert(Math.min(l, 1080 - right) >= crop + 38, id + " cropped " + r);
     const [x, y, X, Y] = s.rects[r].map((n) => Math.round(n / 4)),
       sorted = [];
     for (let b = y; b < Y; b++) for (let j = x; j < X; j++) sorted.push(b * w + j);

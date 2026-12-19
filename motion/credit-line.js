@@ -22,16 +22,19 @@ export function creditLine(groundCredit, files = []) {
 
 /* Small, up the ad's right edge, inside the margin the layouts keep clear of words and products,
    light with a soft dark edge so it reads on any picture without drawing the eye. */
-export function photoCredit(ctx, W, H, text) {
+export function photoCredit(ctx, W, H, text, bottom = false) {
   const S = Math.min(W, H), px = Math.max(9, Math.round(S * .0115));
   ctx.save();
   // Keep the whole credit inside the 1.6% pre-flight margin, including the shadow.
-  ctx.translate(W - S * .02, H - S * .025);
-  ctx.rotate(-Math.PI / 2);
+  if (bottom) ctx.translate(W * .5, H - S * .021);
+  else {
+    ctx.translate(W - S * .02, H - S * .025);
+    ctx.rotate(-Math.PI / 2);
+  }
   ctx.font = `500 ${px}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
-  ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+  ctx.textAlign = bottom ? "center" : "left"; ctx.textBaseline = "bottom";
   ctx.shadowColor = "rgba(0,0,0,.6)"; ctx.shadowBlur = Math.max(2, px * .35);
   ctx.fillStyle = "rgba(255,255,255,.85)";
-  ctx.fillText(String(text), 0, 0, H * .92);   // up the right edge; several credits may take most of its height
+  ctx.fillText(String(text), 0, 0, bottom ? W * .82 : H * .92);
   ctx.restore();
 }

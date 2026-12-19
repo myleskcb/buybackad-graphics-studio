@@ -399,6 +399,11 @@ export function planStage(ad, { numberPill, pin }) {
     px[key] = item.px * k;
   };
   const img = !st.no_logo && st.claim_logo;
+  // OfferUp fills a 652 × 728 gallery with the centre of our square.
+  // Reserve the cropped sides plus breathing room. Art can still bleed.
+  const offer = st.marketplace === "offerup";
+  const inset = offer ? 90 : 41, right = offer ? 1000 - inset : 956;
+  const fitWidth = (width) => offer ? Math.min(width, 1000 - 2 * inset) : width;
   const logo = !!(img?.width && img.height);
   const w = logo ? Math.min(215, (98 * img.width) / img.height) : 0;
   const claim = logo
@@ -408,21 +413,21 @@ export function planStage(ad, { numberPill, pin }) {
   c.shadowColor = "#00000099";
   c.shadowBlur = 9 * k;
   c.shadowOffsetY = 2 * k;
-  if (logo || claim.text) set("claim", claim, 41 + claim.w / 2, logo ? 37 + claim.h / 2 : 63);
+  if (logo || claim.text) set("claim", claim, inset + claim.w / 2, logo ? 37 + claim.h / 2 : 63);
   const site = st.site || st.feed_site || "",
     place = st.feed_where || "";
   if (place || site) {
     const loc = type(place || site, label, ink, place ? 190 : 241, place ? 26 : 32, 0.045);
     const web = place && site ? type(site, label, ink, 241, 31, 0.01) : null;
-    const x = 956 - loc.w / 2;
+    const x = right - loc.w / 2;
     set("footer", loc, x, 62);
     if (place) {
-      pin(c, 956 - loc.w - 21, 62, 33, hot, dark);
+      pin(c, right - loc.w - 21, 62, 33, hot, dark);
       R.footer[0] -= 34 * k;
     }
     if (web) {
-      put(c, web, 956 - web.w / 2, 107);
-      R.footer[0] = Math.min(R.footer[0], (956 - web.w) * k);
+      put(c, web, right - web.w / 2, 107);
+      R.footer[0] = Math.min(R.footer[0], (right - web.w) * k);
       R.footer[3] = (107 + web.h / 2) * k;
       px.footer = Math.min(px.footer, web.px * k);
     }
@@ -431,20 +436,20 @@ export function planStage(ad, { numberPill, pin }) {
   // Keep the studio's two-colour buying headline as a single measured run.
   const prefix = s.house && /^(WE BUY |CASH FOR |SELL YOUR )/i.exec(st.headline);
   const colors = prefix ? st.headline.split("").map((_, i) => (i < prefix[0].length ? ink : hot)) : [];
-  const title = type(st.headline, s.face, ink, 905, 105, s.face === "shrikhand" ? 0.04 : s.house ? 0.016 : 0, colors);
+  const title = type(st.headline, s.face, ink, fitWidth(905), 105, s.face === "shrikhand" ? 0.04 : s.house ? 0.016 : 0, colors);
   c.save();
   c.shadowColor = "#00000087";
   c.shadowOffsetY = 4 * k;
   c.shadowBlur = 12 * k;
   set("headline", title, 500, 593);
   c.restore();
-  if (st.feed_line) set("line", type(st.feed_line, label, hot, 888, 43, 0.034), 500, 688);
+  if (st.feed_line) set("line", type(st.feed_line, label, hot, fitWidth(888), 43, 0.034), 500, 688);
 
   const points = pointsOf(st);
   if (!points.length) return standard("Add selling points to use this stage.");
   const shape = s.house ? "tab" : "bare";
   const chips = perksSprite(points, 46, hot, "c", true, label, false, { shape, ink, ground: dark });
-  const scale = Math.min(920 / chips.w, 1),
+  const scale = Math.min(fitWidth(920) / chips.w, 1),
     cx = (1000 - chips.w * scale) / 2,
     cy = 762 - (chips.h * scale) / 2;
   c.drawImage(chips.c, cx - chips.pad * scale, cy - chips.pad * scale, chips.c.width * scale, chips.c.height * scale);
@@ -453,7 +458,6 @@ export function planStage(ad, { numberPill, pin }) {
 
   const text = formatNumber(st.number, st.number_format) || "YOUR NUMBER";
   const num = numberPill(text, 108, s.house ? s.face : label, p, s.house ? "box" : "pill", true);
-  const nk = Math.min(114 / num.h, (st.number_label ? 651 : 894) / num.w);
   const words = String(st.number_label || "")
       .trim()
       .split(/\s+/),
@@ -463,6 +467,8 @@ export function planStage(ad, { numberPill, pin }) {
     .map((l) => type(l, label, ink, 207, 35, 0.035));
   const cw = Math.max(0, ...call.map((a) => a.w)),
     gap = call.length ? 37 : 0;
+  const nk = Math.min(114 / num.h, (st.number_label ? 651 : 894) / num.w,
+    offer ? (fitWidth(894) - cw - gap) / num.w : Infinity);
   const mx = 500 - (cw + gap) / 2,
     ax = 500 + (num.w * nk + gap) / 2,
     my = 897;

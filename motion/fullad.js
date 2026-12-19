@@ -2049,7 +2049,7 @@ export class FullAd extends Ad {
     if (this.stage) {
       paintStage(ctx, this, t);
       const credit = creditLine(this.groundCredit, this.phones);
-      if (credit) photoCredit(ctx, this.W, this.H, credit);
+      if (credit) photoCredit(ctx, this.W, this.H, credit, this.st.marketplace === "offerup");
       return;
     }
     super.frame(ctx, t, quality, dt);
