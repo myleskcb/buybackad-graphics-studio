@@ -1,12 +1,14 @@
 // Start the studio locally on port 8899 (or set GFX_BASE).
 // Default generates three moments for inspection. --encode exports exact pairs.
+import { queue } from "./season_queue.mjs";
+const campaign = process.argv.includes("--queue");
 import assert from "node:assert/strict";
 import puppeteer from "puppeteer-core";
 import fs from "node:fs";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 const base = process.env.GFX_BASE || "http://127.0.0.1:8899",
-  root = ".render/stages";
+  root = campaign ? ".render/queue" : ".render/stages";
 fs.mkdirSync(root, { recursive: true });
 const shots = [
   [
@@ -25,7 +27,14 @@ const shots = [
     "tree_guitar",
     "A silver phone turns inside a snow globe over an alpine village.",
   ],
-  ["pine", "Christmas cash", "WE BUY iPHONES", "4", "tree_soul", "Warm lights swing over a gold phone, framed by pine and ornaments."],
+  [
+    "pine",
+    "Christmas cash",
+    "WE BUY iPHONES",
+    "4",
+    "tree_soul",
+    "Warm lights swing over a gold phone, framed by pine and ornaments.",
+  ],
   ["mint", "Sweet deal", "CASH FOR YOUR iPHONE", "13", "king_swing", "Two finishes fan apart over a rotating peppermint spiral."],
   ["box", "Unwrap cash", "WE BUY iPHONES", "40", "halls_answer", "A pair of phones lifts out of a ribboned gift box."],
   [
@@ -50,6 +59,12 @@ const ids = [
   "16-pro-max-white",
   "16-pro-max-desert",
   "16-pro-max-black",
+  "15-pro-max-natural",
+  "14-pro-max-silver",
+  "13-pro-max-gold",
+  "18-pro-max-glacier",
+  "18-pro-glacier",
+  "17-pro-silver",
 ];
 const chrome = await puppeteer.launch({
   executablePath: process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
@@ -74,21 +89,27 @@ try {
     },
     "data:image/png;base64," + fs.readFileSync("scripts/brands/iphones-la.png").toString("base64"),
   );
-  for (let i = 0; i < shots.length; i++) {
+  for (let i = 0; i < (campaign ? queue : shots).length; i++) {
     const n = i + 1;
     if (process.env.ONLY && !process.env.ONLY.split(",").includes(String(n))) continue;
-    const [key, headline, line, hand, track, idea] = shots[i];
-    const id = "h" + String(n).padStart(2, "0"),
+    const [key, headline, line, hand, track, idea] = shots[i] || [];
+    const id = campaign ? queue[i].id : "h" + String(n).padStart(2, "0"),
       file = root + "/" + id;
-    const d = { n, key, idea, headline, line, track, id };
+    const d = campaign ? { n, ...queue[i] } : { n, key, idea, headline, line, track, id };
+    if (encode && process.argv.includes("--resume") && fs.existsSync(file + ".json")) continue;
     const result = await page.evaluate(
       async ({ d, hand, ids, encode }) => {
         const { E, F, K, A, X, S, D, phones, index, mark } = window,
           size = 1080;
         const { n, key, headline, line, track } = d,
           seed = 252060 + (n - 1) * 131;
+        const products = d.file
+          ? await F.loadSubjectSet({ key: d.subject, sets: [[{ file: d.file }]] }, 0, "/assets/cutouts/")
+          : null;
         const base = {
           ...K.DEFAULT_STYLE,
+          ...(d.season ? { season: d.season, festive: d.festive, stage_type: d.house ? "house" : "" } : {}),
+          ...(products ? { subject: d.subject, subject_set: 1, subject_cat: "phones" } : {}),
           mix: "auto",
           lang: "en",
           aspect: "1:1",
@@ -104,8 +125,10 @@ try {
           feed_burst: "",
           feed_line: line,
           headline,
-          points: ["Used, Broken, Sealed", "Cracked, Used, New", "New, Used, Damaged", "Sealed, Open Box, Used"][(n - 1) % 4],
-          phones: [...hand].map((j) => ids[j]),
+          points:
+            d.points ||
+            ["Used, Broken, Sealed", "Cracked, Used, New", "New, Used, Damaged", "Sealed, Open Box, Used"][(n - 1) % 4],
+          phones: products?.ids || [...hand].map((j) => ids[parseInt(j, 16)]),
           snow: n % 2 ? "build" : "settled",
           music_volume: 0.81,
           sfx_volume: 0.37,
@@ -115,11 +138,22 @@ try {
         const st = F.fullStyle(base, seed, index, {}, ["duration", "lang", "voice", "season", "track"], { moving: true });
         await F.fullGroundReady(st);
         await E.loadFonts(E.fontsFor(st));
-        const ad = new F.FullAd({ ...st, claim_logo: mark }, { phones }, size, size);
-        if (!ad.stage?.logo || ad.phones.length !== hand.length || st.track !== track)
-          throw Error(JSON.stringify([key, st.track, st.season_stage, st.aspect, ad.phones.length, !!ad.stage, !!ad.stage?.logo]));
+        const ad = new F.FullAd({ ...st, claim_logo: mark }, { phones: products?.assets || phones }, size, size);
+        if (!ad.stage?.logo || ad.phones.length !== base.phones.length || st.track !== track)
+          throw Error(
+            JSON.stringify([
+              key,
+              st.track,
+              st.season_stage,
+              st.aspect,
+              ad.phones.length,
+              !!ad.stage,
+              !!ad.stage?.logo,
+              ad.stageNote,
+            ]),
+          );
         if (ad.stage.s.clip && ad.groundClip !== ad.stage.s.clip) throw Error("Missing clip " + key);
-        if (!encode) {
+        if (!encode && !d.season) {
           const alt = {
             ...st,
             biz: "My Shop",
@@ -154,7 +188,21 @@ try {
         const fire = S.bursts(ad),
           frame = fire.length ? Math.min(216, Math.round((fire.at(-1).t + 0.37) * 30)) : 166;
         const info = {
-          name: ad.stage.s.name,
+          name:
+            ad.stage.s.name +
+            (d.season
+              ? " · " +
+                (products
+                  ? d.file.includes("macbook")
+                    ? "MacBook"
+                    : d.subject === "ipad"
+                      ? "iPad"
+                      : d.file.includes("imac")
+                        ? "iMac"
+                        : "Mac Studio"
+                  : "iPhone")
+              : ""),
+          logo: ad.stage.logo,
           seed: st.seed,
           products: F.renderedProducts(ad),
           texts: [st.headline, st.feed_line, st.points, st.number_label, st.number, st.feed_claim, st.feed_where, st.feed_burst],
@@ -168,7 +216,7 @@ try {
         if (!encode) {
           const issues = new Set(),
             ctx = E.canvas(size, size).getContext("2d");
-          for (let j = 0; j < 240; j++) {
+          for (let j = 0; j < 240; j += d.season ? 8 : 1) {
             ad.frame(ctx, j / 30, { subsMove: 1, subsFly: 1 });
             F.fullBlockers(ad).forEach((msg) => issues.add(msg));
           }
@@ -198,7 +246,7 @@ try {
           }),
         };
       },
-      { d, hand, ids, encode },
+      { d, hand: d.hand || hand, ids, encode },
     );
     const { data, ...meta } = result;
     fs.writeFileSync(file + (encode ? ".raw.mp4" : ".jpg"), Buffer.from(data.split(",")[1], "base64"));
@@ -246,7 +294,7 @@ try {
     });
     const image = asset(file + ".poster.jpg"),
       video = asset(file + ".mp4");
-    const pair_id = "webuy-" + image.digest.slice(0, 12) + "-" + video.digest.slice(0, 12);
+    const pair_id = "webuy-" + (d.date ? "ny" + d.date + "-" : "") + image.digest.slice(0, 12) + "-" + video.digest.slice(0, 12);
     image.filename = pair_id + ".jpg";
     video.filename = pair_id + ".mp4";
     fs.writeFileSync(file + ".json", JSON.stringify({ ...d, pair_id, image, video, ...meta }, null, 2));

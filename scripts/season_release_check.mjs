@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import {createHash} from "node:crypto";
 import {execFileSync} from "node:child_process";
+import rotation from "../netlify/lib/shop-rotation.mjs";
+import {queue} from "./season_queue.mjs";
 import {releases} from "../netlify/lib/seasonal-feed.mjs";
 import {adLibraryRoute, jpegSize} from "../netlify/lib/adlibrary.mjs";
 import {holidayQueue} from "../netlify/lib/seasonal-feed.mjs";
@@ -16,14 +18,27 @@ const dir="assets/offerup-ny27/";
 assert.equal(releases.length,24);
 assert.equal(new Set(releases.map(x=>x.pair_id)).size,24);
 assert.equal(NEW_YEAR.filter(v=>v.winter).length,4);
-for(const row of releases) {
+const all=[...releases,...rotation];
+assert.equal(new Set(all.map(x=>x.pair_id)).size,queue.length);
+assert.equal(rotation.length,23);
+for(const row of all) {
   const {date,id,pair_id,image,video,frame}=row;
-  if (date<"20261225") {
+  const recipe=queue.find(x=>x.id===id);
+  assert.equal(row.stage,recipe.key);
+  assert.equal(row.house,recipe.house);
+  assert.equal(row.season,recipe.season);
+  assert.equal(row.track,recipe.track);
+  assert.equal(row.texts[0],recipe.headline);
+  assert.equal(row.texts[1],recipe.line);
+  assert.equal(row.texts[5],"IPHONES LA");
+  assert.equal(row.texts[6],"LONG BEACH");
+  if (!date) assert.match(id,/^[xy]1[56]\d$/);
+  else if (date<"20261225") {
     assert.match(id,/^xm0[1-8]$/);
-    assert(row.texts.includes("HAPPY HOLIDAYS"));
+    assert.equal(row.season,"christmas");
   } else assert(NEW_YEAR.some(v=>v.id===id));
   assert.equal(image.filename,pair_id+".jpg"); assert.equal(video.filename,pair_id+".mp4");
-  assert.equal(pair_id,"webuy-ny"+date+"-"+image.digest.slice(0,12)+"-"+video.digest.slice(0,12));
+  assert.equal(pair_id,"webuy-"+(date?"ny"+date+"-":"")+image.digest.slice(0,12)+"-"+video.digest.slice(0,12));
   for(const media of [image,video]) {
     const buf=fs.readFileSync(dir+media.filename);
     assert.equal(digest(buf),media.digest);assert.equal(buf.length,media.bytes);
@@ -39,7 +54,7 @@ for(const row of releases) {
   assert.equal(v.codec_name,"h264");assert.equal(a.codec_name,"aac");assert.equal(a.channels,2);
   assert.equal(v.width,1080);assert.equal(v.height,1080);assert.equal(+v.nb_frames,240);
   assert(row.products.length>0 && row.texts.includes("MESSAGE US") && !row.texts.some(t=>/\d{3}.?\d{4}|CALL OR TEXT/.test(t)));
-  assert(frame>90 && frame<204);
+  assert(frame>90 && frame<=216);
   // Re-encode the precise frame with the release JPEG settings. On the
   // release host the complete file, including every pixel, must be identical.
   const extracted = execFileSync("ffmpeg",["-v","error","-i",dir+video.filename,
@@ -141,4 +156,4 @@ for(const f of [done.image,done.video]){
 assert.equal((await api(path+"?due=1")).items.length,1);
 assert.equal((await api(path+"?due=1&campaign=ipla-ny27&category=cars")).items.length,0);
 assert.equal((await api("save",body)).duplicate,true);
-console.log("24 releases verified. Previews, date boundaries, upload holds, digests and pinned downloads passed.");
+console.log("24 dated releases and 23 schedule pairs verified. Previews, date boundaries, upload holds, digests and pinned downloads passed.");

@@ -1,4 +1,4 @@
-import {STAGES,stageFor} from "./season-stage.js";
+import {STAGES,stageFor,stageSubjects} from "./season-stage.js";
 // Phone video ad maker: the page. Engine in engine.js, sound in audio.js, export in export.js.
 
 import { mixes } from "./direction.js";
@@ -124,6 +124,17 @@ const fullOf = st => {
   // its claim, unless a claim or a business name was typed: a named buyer takes the badge
   if (R && R.words && R.words.claim && !st.feed_claim && !String(st.biz || "").trim()) extra.feed_claim = R.words.claim;
   if (!S) return fullStyle({ ...st, ...extra, subject: "", ...(rids.length ? { phones: rids } : {}) }, st.seed, state.index, pick, state.locked, opts);
+  // A subject menu supplies a long, generic model list. Use the compact
+  // seasonal line only for that default. Always measure a customer's own copy.
+  const stage = stageFor(st);
+  if (stage && !R && st.feed_line == null) {
+    const L = lineWords(S, st.lang);
+    if (st.tag === L.models.toUpperCase()) {
+      const ny = stage.season === "new_year";
+      extra.feed_line = st.lang === "es" ? (ny ? "FELIZ AÑO NUEVO" : "FELICES FIESTAS") : (ny ? "HAPPY NEW YEAR" : "HAPPY HOLIDAYS");
+      if (st.headline === L.heads[0].toUpperCase()) extra.headline = L.heads[0];
+    }
+  }
   // a recipe whose words name goods its line has no picture of stands on its words alone (words_only)
   const bare = !!(R && R.words_only && !rids.length), ids = rids.length ? rids : bare ? [] : S.sets.length ? subjects.loaded[subjectKey(S, st).k] || [] : [];
   return fullStyle({ ...st, ...extra, phones: ids.length ? ids : ["none"], ...(rids.length || bare ? { subject_set: 1 } : {}) }, st.seed, state.index, pick, state.locked, opts);
@@ -940,6 +951,9 @@ function buildPanel() {
   const fill = (id,list) => { for (const [key,title] of list) $(id).add(new Option(title,key)); };
   fill("mix-mode", [["auto","Match the design"],...mixes,["custom","My settings"]]);
   fill("mix-stage",[["","Standard layout"],...STAGES.map(s=>[s.key,s.name])]);
+  $("mix-stage-type").onchange=e=>{
+    landTyping();pushHistory();state.style.stage_type=e.target.value;save();rebuild();
+  };
   $("mix-stage").onchange=e=>{
     landTyping();pushHistory();
     const s=state.style;
@@ -1112,7 +1126,9 @@ function syncPanel(st) {
   $("mix-season").value=state.style.season || "none";
   $("mix-look").value=st.festive || "";
   $("mix-stage").value=stageFor(st)?.key||"";
-  $("mix-stage").disabled=st.aspect!=="1:1" || !!st.subject && st.subject!=="iphone";
+  $("mix-stage").disabled=st.aspect!=="1:1" || !!st.subject && !stageSubjects.includes(st.subject);
+  $("mix-stage-type").value=st.stage_type || "";
+  $("mix-stage-type").disabled=!stageFor(st);
   const stageNote=state.ad?.stageNote;
   $("stage-note").hidden=!stageNote;
   $("stage-note").textContent=stageNote?"Using Standard layout. "+stageNote:"";

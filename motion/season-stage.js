@@ -30,9 +30,11 @@ export const STAGES = [
   season: festive ? "new_year" : "christmas",
   clip: ["ruby", "polar", "spiral"].includes(ground) ? "" : "clip_" + ground,
 }));
+export const stageSubjects = ["iphone", "ipad", "mac", "macdesk"];
 export function stageFor(st) {
-  if (!st?.season_stage || st.aspect !== "1:1" || (st.subject && st.subject !== "iphone")) return;
-  const s = STAGES.find((v) => v.key === st.season_stage);
+  if (!st?.season_stage || st.aspect !== "1:1" || (st.subject && !stageSubjects.includes(st.subject))) return;
+  const scene = STAGES.find((v) => v.key === st.season_stage);
+  const s = scene && st.stage_type === "house" ? { ...scene, face: "barlow-cond", house: true } : scene;
   // Dated campaigns can pair a set with any of the sixteen New Year scores.
   if (s && st.season === "new_year" && NEW_YEAR.some((v) => v.id === st.festive))
     return { ...s, season: "new_year", festive: st.festive };
@@ -65,12 +67,14 @@ export async function stageReady(st) {
     art("trims"),
     ...(!s.clip && s.ground !== "spiral" ? [art(s.ground)] : []),
     loadFonts(faces),
-    turn3dReady(st.phones),
+    !st.subject || st.subject === "iphone" ? turn3dReady(st.phones) : null,
   ]);
   for (const id of faces) {
     const [fam, wt] = FONTS[id];
     if (
-      ![...document.fonts].some((f) => f.family.replace(/"/g, "") === fam && f.status === "loaded" && String(f.weight) === String(wt))
+      ![...document.fonts].some(
+        (f) => f.family.replace(/"/g, "") === fam && f.status === "loaded" && String(f.weight) === String(wt),
+      )
     )
       throw Error("Stage font unavailable: " + id);
   }
@@ -340,10 +344,10 @@ function band(c, t, front) {
 
 // The same measured lettering as every FullAd. Trim AFTER inkSprite has opened
 // tight pairs. Fit by one scale for both axes. Never condense a line to fit.
-function type(text, face, color, w, h, tracking = 0) {
+function type(text, face, color, w, h, tracking = 0, colors = []) {
   const size = 144,
     p = { ink: color, accent: color, ground: "#101014" };
-  const sp = inkSprite(text, [], face, size, tracking, "flat", p);
+  const sp = inkSprite(text, colors, face, size, tracking, "flat", p);
   const c = trim(sp.c),
     k = Math.min(w / c.width, h / c.height);
   return { c, w: c.width * k, h: c.height * k, px: size * k, face, text };
@@ -373,9 +377,11 @@ export function planStage(ad, { numberPill, pin }) {
     ad.stageNote = message;
     return null;
   };
-  if (W !== H || !phones.length || phones.length > 2 || phones.some((p) => p.meta?.flat))
-    return standard("Choose one or two phones in a square ad to use this stage.");
-  if (!ready.has(s.key) || (s.clip && !ad.groundImg)) return standard("Stage artwork or fonts could not load. Try the stage again.");
+  const tabletop = !!st.subject && st.subject !== "iphone";
+  if (W !== H || !phones.length || phones.length > 2 || phones.some((p) => !!p.meta?.flat !== tabletop))
+    return standard("Choose one or two matching products in a square ad to use this stage.");
+  if (!ready.has(s.key) || (s.clip && !ad.groundImg))
+    return standard("Stage artwork or fonts could not load. Try the stage again.");
   if (st.feed_burst) return standard("Clear the text sticker to use the stage artwork.");
   const [dark, hot] = colours[s.palette],
     ink = s.key === "mint" ? "#fff3da" : "#ffffff",
@@ -422,7 +428,10 @@ export function planStage(ad, { numberPill, pin }) {
     }
   }
   c.restore();
-  const title = type(st.headline, s.face, ink, 905, 105, s.face === "shrikhand" ? 0.04 : 0);
+  // Keep the studio's two-colour buying headline as a single measured run.
+  const prefix = s.house && /^(WE BUY |CASH FOR |SELL YOUR )/i.exec(st.headline);
+  const colors = prefix ? st.headline.split("").map((_, i) => (i < prefix[0].length ? ink : hot)) : [];
+  const title = type(st.headline, s.face, ink, 905, 105, s.face === "shrikhand" ? 0.04 : s.house ? 0.016 : 0, colors);
   c.save();
   c.shadowColor = "#00000087";
   c.shadowOffsetY = 4 * k;
@@ -433,7 +442,8 @@ export function planStage(ad, { numberPill, pin }) {
 
   const points = pointsOf(st);
   if (!points.length) return standard("Add selling points to use this stage.");
-  const chips = perksSprite(points, 46, hot, "c", true, label, false, { shape: "bare", ink, ground: dark });
+  const shape = s.house ? "tab" : "bare";
+  const chips = perksSprite(points, 46, hot, "c", true, label, false, { shape, ink, ground: dark });
   const scale = Math.min(920 / chips.w, 1),
     cx = (1000 - chips.w * scale) / 2,
     cy = 762 - (chips.h * scale) / 2;
@@ -442,7 +452,7 @@ export function planStage(ad, { numberPill, pin }) {
   px.chips = 46 * k * scale;
 
   const text = formatNumber(st.number, st.number_format) || "YOUR NUMBER";
-  const num = numberPill(text, 108, label, p, "pill", true);
+  const num = numberPill(text, 108, s.house ? s.face : label, p, s.house ? "box" : "pill", true);
   const nk = Math.min(114 / num.h, (st.number_label ? 651 : 894) / num.w);
   const words = String(st.number_label || "")
       .trim()
@@ -490,6 +500,7 @@ export function planStage(ad, { numberPill, pin }) {
     dark,
     ink,
     logo,
+    tabletop,
     points,
     rows: chips.rows.map((r) => cx + (r.x + r.w / 2 - chips.pad) * scale),
     digits: s.key === "clock" ? ["3", "2", "1"].map((a) => type(a, label, hot, 186, 208)) : [],
@@ -501,7 +512,7 @@ export function planStage(ad, { numberPill, pin }) {
     px,
     left,
     group,
-    layout: { align: "center", chips: "bare" },
+    layout: { align: "center", chips: shape },
     order: "stage",
     ink,
     lineInk: hot,
@@ -609,6 +620,8 @@ function ground(ad, t) {
   if (s.key === "parcel" || s.key === "lights") halo(c, 567, 270, 308, "#1a0015bf");
   if (s.key === "globe") flurry(c, t, 67);
   for (const e of bursts(ad)) fireworks(c, { ...e, x: e.pan < 0 ? 0.164 : 0.836, y: 0.38 + e.y * 0.37 }, t, 1000, 562, 900, hot);
+  // Rim light around dark notebook displays without changing the actual screen.
+  if (ad.st.subject === "mac") halo(c, 500, 287, 409, hot + "8c", 0.7);
   // Protect the wordmark and location from the changing light at the corners.
   const top = grad(c, 0, 0, 0, 202, [dark + "fa", dark + "d1", dark + "00"]);
   c.fillStyle = top;
@@ -683,101 +696,175 @@ export function paintStage(c, ad, t) {
     }
   };
   c.save();
-  switch (s.key) {
-    case "parcel":
-      duet(500, 277, 425, 83, 6, "red", 493);
-      break;
-    case "globe": {
-      glass(c, 500, 266, 238, false);
+  // The studio has cutouts, not phone turntables, for desktops, tablets
+  // and notebooks. Dolly the set and rack the two products in depth.
+  // Wide screens stay upright. Keep every screen inside the safe area.
+  if (stage.tabletop) {
+    const globe = s.key === "globe";
+    if (globe) glass(c, 500, 278, 234, false);
+    if (s.key === "orbit") band(c, t, false);
+    const festive = ["pine", "snow", "mint", "box", "parcel", "frost"].includes(s.key);
+    if (s.key === "pine" || s.key === "snow") prop(c, "tree", 165, 358, 166, 0, 9);
+    const base = globe ? 413 : s.key === "mint" ? 457 : 476;
+    const ceiling = Math.max(39, ...["claim", "footer"].map((key) => (ad.full.rects[key]?.[3] || 0) / k + 21));
+    for (let i = 0; i < phones.length; i++) {
+      const p = phones[i],
+        side = pair ? (i ? 1 : -1) : 0;
+      const slide = 1 - quad((t - i * beat * 0.24) / spot.end);
+      const maxW = globe ? (pair ? 196 : 357) : pair ? 356 : festive ? 540 : 610;
+      const maxH = Math.min(globe ? 277 : pair ? 328 : 356, (base - ceiling) / 1.08);
+      const size = Math.min(maxW / p.w, maxH / p.h) * (1 - 0.15 * slide - (pair && !i ? 0.075 : 0) + 0.045 * arc + 0.032 * push);
+      const w = p.w * size,
+        h = p.h * size;
+      const x =
+        500 + side * (maxW * (0.42 + 0.086 * slide + 0.045 * arc)) + (globe ? 0 : (i ? -1 : 1) * (7 * swing - 32 * slide));
+      const y = Math.max(ceiling + h / 2, base - h / 2 - slide * 49 - (pair && !i ? 23 : 0) - 6 * (1 + lift) - 13 * arc);
+      halo(c, x, base, w * 0.57, "#06050ccc", 0.075);
       c.save();
-      c.beginPath();
-      c.arc(500, 266, 235, 0, tau);
-      c.clip();
-      if (pair) duet(500, 266, 309, 68, 6);
-      else phone(0, 500, 267 + 7 * lift, 363, -7 + 10 * q + 3 * swing, -1.04 * (1 - q) + 0.86 * arc + 0.11 * swing);
-      flurry(c, t * 1.35, 89);
+      c.shadowColor = "#01031191";
+      c.shadowOffsetY = 13 * k;
+      c.shadowBlur = 18 * k;
+      c.drawImage(p.img, x - w / 2, y - h / 2, w, h);
       c.restore();
-      glass(c, 500, 266, 238, true);
-      prop(c, "pine", 435, 476, 218, 0.013, 8);
-      prop(c, "ice", 587, 470, 91, -0.15, 6);
-      lens(c, 662, 108, 13 + 8 * Math.cos(t * 3), "#fffefa");
-      break;
+      const r = rect(x, y, w, h, k);
+      bounds = bounds ? r.map((v, j) => (j < 2 ? Math.min(bounds[j], v) : Math.max(bounds[j], v))) : r;
+      p.home = [x * k, y * k];
+      p.size = size * k;
     }
-    case "pine":
-      prop(c, "tree", pair ? 205 : 260, 341, 207, 0, 11);
-      if (pair) duet(507, 287, 399, 85, 4, "foil", 495);
-      else phone(0, 538, 274 - 9 * arc, 434, 2.5 * lift, 0.63 * (1 - q) - 0.72 * arc + 0.07 * swing, "foil", 494);
-      prop(c, "pine", pair ? 795 : 729, 470, 223, -0.18, 8);
-      break;
-    case "mint":
-      duet(500, 271, 391, 88, 9, "", 476);
-      prop(c, "cane", pair ? 269 : 332, 396 + lift * 3, 203, -0.14 + 0.05 * swing, 12);
-      break;
-    case "box": {
-      const f = 1 - quad(t / spot.end);
-      c.save();
-      c.beginPath();
-      c.rect(0, 0, 1000, 381);
-      c.clip();
-      duet(500, 261 + 58 * f, 369, 88, 9);
-      c.restore();
-      box(c, 500, 357, 467, 138);
-      prop(c, "red", 500, 398, 151, 0.07 + 0.035 * swing, 8);
-      break;
+    if (globe) glass(c, 500, 278, 234, true);
+    if (s.key === "orbit") band(c, t, true);
+    const trim = {
+      pine: "pine",
+      mint: "cane",
+      snow: "snowman",
+      parcel: "red",
+      box: "foil",
+      frost: "ice",
+      globe: "pine",
+      lights: "star",
+      deco: "star",
+    }[s.key];
+    if (trim)
+      prop(
+        c,
+        trim,
+        globe ? 506 : pair ? 846 : 788,
+        globe ? 473 : trim === "snowman" ? 390 : 427,
+        trim === "pine" ? 181 : 134,
+        0.09 * swing,
+        10,
+      );
+  } else
+    switch (s.key) {
+      case "parcel":
+        duet(500, 277, 425, 83, 6, "red", 493);
+        break;
+      case "globe": {
+        glass(c, 500, 266, 238, false);
+        c.save();
+        c.beginPath();
+        c.arc(500, 266, 235, 0, tau);
+        c.clip();
+        if (pair) duet(500, 266, 309, 68, 6);
+        else phone(0, 500, 267 + 7 * lift, 363, -7 + 10 * q + 3 * swing, -1.04 * (1 - q) + 0.86 * arc + 0.11 * swing);
+        flurry(c, t * 1.35, 89);
+        c.restore();
+        glass(c, 500, 266, 238, true);
+        prop(c, "pine", 435, 476, 218, 0.013, 8);
+        prop(c, "ice", 587, 470, 91, -0.15, 6);
+        lens(c, 662, 108, 13 + 8 * Math.cos(t * 3), "#fffefa");
+        break;
+      }
+      case "pine":
+        prop(c, "tree", pair ? 205 : 260, 341, 207, 0, 11);
+        if (pair) duet(507, 287, 399, 85, 4, "foil", 495);
+        else phone(0, 538, 274 - 9 * arc, 434, 2.5 * lift, 0.63 * (1 - q) - 0.72 * arc + 0.07 * swing, "foil", 494);
+        prop(c, "pine", pair ? 795 : 729, 470, 223, -0.18, 8);
+        break;
+      case "mint":
+        duet(500, 271, 391, 88, 9, "", 476);
+        prop(c, "cane", pair ? 269 : 332, 396 + lift * 3, 203, -0.14 + 0.05 * swing, 12);
+        break;
+      case "box": {
+        const f = 1 - quad(t / spot.end);
+        c.save();
+        c.beginPath();
+        c.rect(0, 0, 1000, 381);
+        c.clip();
+        duet(500, 261 + 58 * f, 369, 88, 9);
+        c.restore();
+        box(c, 500, 357, 467, 138);
+        prop(c, "red", 500, 398, 151, 0.07 + 0.035 * swing, 8);
+        break;
+      }
+      case "snow":
+        prop(c, "tree", pair ? 191 : 245, 340, 190, 0, 7);
+        if (pair) duet(481, 281, 384, 80, 5);
+        else phone(0, 466, 279 - 9 * arc, 423, -6 + 5 * q + 1.5 * lift, -0.89 * (1 - q) + 0.97 * arc, "", 494);
+        prop(
+          c,
+          "snowman",
+          pair ? 803 : 712,
+          365 - 15 * Math.exp(-t * 1.2) * Math.abs(Math.sin(t * 6)),
+          188,
+          -0.1 + 0.052 * lift,
+          10,
+        );
+        prop(c, "ice", 239, 477, 94, -0.12, 7);
+        break;
+      case "deco":
+        duet(500, 270, 415, 88, 6, "", 488);
+        prop(c, "star", 221, 306 + 11 * lift, 125, -0.19 + 0.3 * swing, 9);
+        prop(c, "star", 751, 190 + 13 * swing, 86, 0.11 - 0.21 * lift, 7);
+        break;
+      case "orbit":
+        c.save();
+        c.translate(95, -46);
+        c.scale(0.81, 0.81);
+        band(c, t, false);
+        c.restore();
+        if (pair) duet(500, 276, 406, 86, 9);
+        else phone(0, 500, 282 + 13 * lift, 408, -17 + 22 * q + 9 * swing, -0.93 * (1 - q) + 1.25 * arc + 0.15 * swing);
+        c.save();
+        c.translate(95, -46);
+        c.scale(0.81, 0.81);
+        band(c, t, true);
+        c.restore();
+        prop(c, "ice", 751, 249 + 13 * swing, 130, 0.22 * lift, 9);
+        break;
+      case "clock": {
+        const step = (spot.end - 0.36) / 3;
+        if (pair) {
+          const i = Math.min(3, Math.floor(t / step));
+          if (i < 3) put(c, stage.digits[i], 500, 267);
+          else prop(c, "star", 500, 268, 165 + 9 * lift, 0.18 * swing, 10);
+          for (const j of [0, 1]) {
+            const u = j ? 1 : -1;
+            phone(
+              j,
+              500 + u * (185 + 47 * q + 9 * arc),
+              321,
+              321,
+              -u * (9 - 6 * q + 2 * swing),
+              u * (0.52 * (1 - q) + 0.62 * arc),
+            );
+          }
+        } else duet(500, 283, 407, 0, 8);
+        break;
+      }
+      case "lights":
+        duet(500, 280, 381, 91, 11);
+        prop(c, "star", 704, 432 + 13 * lift, 137, 0.11 + 0.16 * swing, 10);
+        break;
+      case "toast":
+        duet(500, 282, 402, 78, 7, "foil");
+        break;
+      case "frost":
+        duet(500, 290, 384, 88, 6, "", 488);
+        prop(c, "pine", 565, 472, 260, -0.06, 8);
+        prop(c, "red", 484, 463, 133, 0.06, 8);
+        break;
     }
-    case "snow":
-      prop(c, "tree", pair ? 191 : 245, 340, 190, 0, 7);
-      if (pair) duet(481, 281, 384, 80, 5);
-      else phone(0, 466, 279 - 9 * arc, 423, -6 + 5 * q + 1.5 * lift, -0.89 * (1 - q) + 0.97 * arc, "", 494);
-      prop(c, "snowman", pair ? 803 : 712, 365 - 15 * Math.exp(-t * 1.2) * Math.abs(Math.sin(t * 6)), 188, -0.1 + 0.052 * lift, 10);
-      prop(c, "ice", 239, 477, 94, -0.12, 7);
-      break;
-    case "deco":
-      duet(500, 270, 415, 88, 6, "", 488);
-      prop(c, "star", 221, 306 + 11 * lift, 125, -0.19 + 0.3 * swing, 9);
-      prop(c, "star", 751, 190 + 13 * swing, 86, 0.11 - 0.21 * lift, 7);
-      break;
-    case "orbit":
-      c.save();
-      c.translate(95, -46);
-      c.scale(0.81, 0.81);
-      band(c, t, false);
-      c.restore();
-      if (pair) duet(500, 276, 406, 86, 9);
-      else phone(0, 500, 282 + 13 * lift, 408, -17 + 22 * q + 9 * swing, -0.93 * (1 - q) + 1.25 * arc + 0.15 * swing);
-      c.save();
-      c.translate(95, -46);
-      c.scale(0.81, 0.81);
-      band(c, t, true);
-      c.restore();
-      prop(c, "ice", 751, 249 + 13 * swing, 130, 0.22 * lift, 9);
-      break;
-    case "clock": {
-      const step = (spot.end - 0.36) / 3;
-      if (pair) {
-        const i = Math.min(3, Math.floor(t / step));
-        if (i < 3) put(c, stage.digits[i], 500, 267);
-        else prop(c, "star", 500, 268, 165 + 9 * lift, 0.18 * swing, 10);
-        for (const j of [0, 1]) {
-          const u = j ? 1 : -1;
-          phone(j, 500 + u * (185 + 47 * q + 9 * arc), 321, 321, -u * (9 - 6 * q + 2 * swing), u * (0.52 * (1 - q) + 0.62 * arc));
-        }
-      } else duet(500, 283, 407, 0, 8);
-      break;
-    }
-    case "lights":
-      duet(500, 280, 381, 91, 11);
-      prop(c, "star", 704, 432 + 13 * lift, 137, 0.11 + 0.16 * swing, 10);
-      break;
-    case "toast":
-      duet(500, 282, 402, 78, 7, "foil");
-      break;
-    case "frost":
-      duet(500, 290, 384, 88, 6, "", 488);
-      prop(c, "pine", 565, 472, 260, -0.06, 8);
-      prop(c, "red", 484, 463, 133, 0.06, 8);
-      break;
-  }
   c.restore();
   ad.full.rects.product = ad.full.group = bounds;
   // A highlight runs across the checkmarks in score order. The words stay lit.

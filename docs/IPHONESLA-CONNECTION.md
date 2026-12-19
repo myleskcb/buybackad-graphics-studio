@@ -239,25 +239,27 @@ For a linked library the iPhones LA reader requests `?due=1&campaign=ipla-ny27` 
 
 | Eligible day | Release IDs | Direction |
 | --- | --- | --- |
-| Dec 19 | XM01, XM02 | Parcel red and Pine window |
-| Dec 20 | XM03 | Winter glass |
-| Dec 21 | XM04 | Candlelight |
-| Dec 22 | XM05 | City lights |
-| Dec 23 | XM06 | Frosted lens |
-| Dec 24 | XM07, XM08 | Silver bells and Gift exchange |
-| Dec 25 | NY13 | Evergreen lights |
-| Dec 26 | NY14 | Gift at midnight |
-| Dec 27 | NY15 | Frosted silver |
-| Dec 28 | NY16, NY11 | Snowfall at twelve and Copper sparks |
-| Dec 29 | NY12 | Gold cascade |
-| Dec 30 | NY01, NY02 | Midnight dial and Silver orbit |
-| Dec 31 | NY03, NY04 | Champagne toast and Violet skyline |
-| Jan 1 | NY05, NY06 | Blue hour and Deco premiere |
-| Jan 2 | NY07, NY08 | Rose confetti and Emerald countdown |
-| Jan 3 | NY09, NY10 | Sapphire rain and Neon rush |
+| Dec 19 | XM01, XM02 | Satin parcel · iPhone and Evergreen · iPhone |
+| Dec 20 | XM03 | First snow · iPhone |
+| Dec 21 | XM04 | Peppermint · iPhone |
+| Dec 22 | XM05 | Snow day · iPad |
+| Dec 23 | XM06 | Evergreen · MacBook |
+| Dec 24 | XM07, XM08 | Boxing day · iPhone and Satin parcel · iMac |
+| Dec 25 | NY13 | Evergreen · iPhone |
+| Dec 26 | NY14 | Satin parcel · iPad |
+| Dec 27 | NY15 | Polar orbit · iPhone |
+| Dec 28 | NY11, NY16 | Champagne · Mac Studio and Winter finale · iPhone |
+| Dec 29 | NY12 | Golden hour · MacBook |
+| Dec 30 | NY01, NY02 | Midnight in LA · iPhone and Polar orbit · iPad |
+| Dec 31 | NY03, NY04 | Champagne · iPhone and Starlight · iPhone |
+| Jan 1 | NY05, NY06 | Starlight · MacBook and Golden hour · iPhone |
+| Jan 2 | NY07, NY08 | Starlight · iMac and Midnight in LA · iPhone |
+| Jan 3 | NY09, NY10 | Golden hour · iPad and Polar orbit · iPhone |
 
-When no private library is connected, the enabled shop reads the same dated entries from its packaged `app/offerup_ny27.json`. Only those 24 published media pairs are available to this path. It downloads the files from WeBuy.AD and checks their digests. It does not connect any account or grant access to a private library. If a link arrives, the linked reader uses the same slot and pair ids so there is no second post. The standalone campaign stops on January 4. The shop's ordinary day plan continues under the shop's existing settings.
+When no private library is connected, the enabled shop reads the same dated entries from its packaged `app/offerup_ny27.json`. Only those 24 published media pairs are available to this path. It reads the bundled copies of the WeBuy.AD files and checks both full digests. It does not connect any account or grant access to a private library. If a link arrives, the linked reader uses the same slot and pair ids so there is no second post. The standalone campaign stops on January 4. The shop's ordinary day plan continues under the shop's existing settings.
 
 These 24 releases use in-app messaging in place of a number. Both the photo and the video carry the same call to action. On the shop’s Ads page, an admin selects **Approve for auto-post** on each dated draft. The feed can place that ad on its eligible day at the next ten-minute check with capacity. Do not create an additional recurring schedule for the same creative. Creative ratings have no posting effect.
 
 The two repositories share this contract through `netlify/lib/seasonal-feed.mjs`, `netlify/lib/christmas26.mjs`, `netlify/lib/ny27.mjs`, `app/buyback_ad_feed.py` and `app/studio_pairs.py`. Run `node scripts/season_release_check.mjs` before release. Add `--live` after the studio deployment to compare the published bytes. The shop tests in `tests/test_buyback_ad_feed.py` cover approval, the dates, bad downloads and late claims.
+
+The shop’s existing schedules use a separate set of media from `netlify/lib/shop-rotation.mjs`. The 14 Christmas pairs and nine New Year pairs map to existing approved offers in the shop’s `app/offerup_rotation.json`. They create no studio slots. Keep the original schedule, family and media identifiers on the shop side. On the first refresh, preserve the previous pair ID of each dated draft for an in-place update. Keep previous files available for already issued links.

@@ -1,0 +1,95 @@
+// Portable preview and ratings board for the published shop queue.
+import fs from "node:fs";
+import { TRACKS } from "../motion/tracks.js";
+import { queue } from "./season_queue.mjs";
+import rotation from "../netlify/lib/shop-rotation.mjs";
+import { releases } from "../netlify/lib/seasonal-feed.mjs";
+const root = ".render/holiday-queue",
+  lib = "tools/spot-review/";
+const read = (file) => fs.readFileSync(lib + file, "utf8");
+fs.mkdirSync(root + "/media", { recursive: true });
+const ideas = {
+  pine: "The tree and hanging ornaments frame the product in green and gold.",
+  mint: "A turning peppermint pinwheel draws the eye to the product.",
+  box: "The phones lift from a ribboned box, then turn together.",
+  globe: "A glass globe catches reflections over the snowy village.",
+  snow: "A snowman and pine tree frame the product as snow settles on the button.",
+  parcel: "The product arrives between stacks of gifts on a scarlet stage.",
+  deco: "Gold arches and drifting stars frame the offer.",
+  clock: "Two phones part for the countdown and settle against a midnight clock.",
+  lights: "Violet searchlights sweep behind the product as fireworks open overhead.",
+  orbit: "Blue arcs sweep around the product as fireworks break on the beat.",
+  toast: "Gold bubbles rise from a clock face in warm light.",
+  frost: "Evergreens and a gift bow frame a wintry fireworks display.",
+};
+const ordered = [...releases, ...rotation].sort((a, b) => {
+  const order = (r) =>
+    ({ x161: 0, x151: 1, xm01: 2, xm02: 3 })[r.id] ?? (r.date ? Number(r.date) : r.season === "christmas" ? 20261222 : 20261227);
+  return order(a) - order(b);
+});
+const spots = ordered.map((r) => {
+  const m = JSON.parse(fs.readFileSync(".render/queue/" + r.id + ".json"));
+  const q = queue.find((x) => x.id === r.id);
+  const product = { macdesk: "Mac desktops", mac: "MacBook", ipad: "iPad" }[q.subject] || "iPhone";
+  const family =
+    r.season === "christmas" ? "Christmas" : ["ny13", "ny14", "ny15", "ny16", "y165"].includes(r.id) ? "Hybrid" : "New Year";
+  const day = r.date
+    ? (r.date.startsWith("2026") ? "Dec " : "Jan ") + Number(r.date.slice(-2)) + " · Draft slot"
+    : "Shop schedule";
+  const track = TRACKS.find((t) => t.id === r.track).title;
+  const [video, poster] = [r.video, r.image].map((a) => {
+    fs.copyFileSync("assets/offerup-ny27/" + a.filename, root + "/media/" + a.filename);
+    return "media/" + a.filename;
+  });
+  const style = r.house ? "Studio block" : "Theme lettering";
+  return {
+    id: r.id,
+    name: r.name,
+    product,
+    style,
+    family,
+    day,
+    idea: ideas[r.stage] + " " + style + ".",
+    track,
+    tempo: m.tempo,
+    video,
+    poster,
+  };
+});
+fs.writeFileSync(root + "/spots.js", "const spots=" + JSON.stringify(spots, null, 2) + ";\n");
+fs.writeFileSync(
+  root + "/index.html",
+  read("index.html.in")
+    .replaceAll("Commercial selects", "OfferUp collection")
+    .replace('max="32"', 'max="' + spots.length + '"')
+    .replace(
+      "Watch with sound. Rate each idea and note which details you’d keep or change.",
+      "24 dated offers and 23 seasonal versions for existing schedules. Play with sound, rate the design or download the matching pair.",
+    )
+    .replace(
+      '<div id="grid">',
+      '<div class="pickers"><label>Product <select id="product"></select></label><label>Lettering <select id="style"></select></label></div><div id="grid">',
+    ),
+);
+fs.writeFileSync(
+  root + "/review.js",
+  read("review.js")
+    .replace("ipla-commercial-review-ny27-v1", "ipla-seasonal-queue-v1")
+    .replace(',"Everyday"', "")
+    .replace(
+      "const grades=",
+      `const fields=["product","style"];
+  for (const field of fields) {
+    $(field).add(new Option("All",""));
+    for(const v of new Set(spots.map(r=>r[field]))) $(field).add(new Option(v,v));
+    $(field).onchange=filter;
+  }
+const grades=`,
+    )
+    .replace("match=(family", "match=fields.every(k=>!$(k).value||$(k).value===s[k]) && (family"),
+);
+fs.writeFileSync(
+  root + "/review.css",
+  read("review.css") +
+    "\n.pickers{display:flex;gap:20px;flex-wrap:wrap;margin:20px 0}.pickers label{display:flex;gap:10px;align-items:center} .title h2{font-size:clamp(17px,1.6vw,24px)}\n",
+);

@@ -4,11 +4,13 @@ import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import assert from "node:assert/strict";
+import {queue} from "./season_queue.mjs";
+const campaign = process.argv.includes("--queue");
 const seenIds = new Set();
 const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
-for (let i = 1; i <= 12; i++) {
-  const id = "h" + String(i).padStart(2, "0"),
-    dir = ".render/stages/" + id;
+for (let i = 1; i <= (campaign ? queue.length : 12); i++) {
+  const id = campaign ? queue[i-1].id : "h" + String(i).padStart(2, "0"),
+    dir = (campaign ? ".render/queue/" : ".render/stages/") + id;
   const s = JSON.parse(fs.readFileSync(dir + ".json"));
   assert(!seenIds.has(s.pair_id));
   seenIds.add(s.pair_id);
@@ -133,7 +135,7 @@ function checkLetters(m, src) {
         if (y1 - y0 > (b - t) * 0.36) components.push({ x0, x1, rows });
       }
     components.sort((a, b) => a.x0 - b.x0);
-    let letters = row.replace(/[ ,•.]/g, ""),
+    let letters = row.replace(/[ ,.]/g, ""),
       gaps = [];
     for (let i = 1; i < components.length; i++) {
       const A = components[i - 1].rows,
