@@ -22,3 +22,10 @@ incoming/
 
 # feed stills as videos, several MB each, made by tools/feed-stills/video.mjs
 tools/feed-stills/**/video/
+
+# throwaway test harnesses and screenshots: keep them out of the repo.
+# tools/gfx writes its screenshots to .shot/; a one-off experiment goes in a
+# scratch_*/ or .scratch-*/ folder and is never committed.
+.shot/
+scratch_*/
+.scratch-*/
