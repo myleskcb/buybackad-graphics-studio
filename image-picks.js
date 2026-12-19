@@ -207,6 +207,26 @@ document.addEventListener('keydown', e => {
   const action = {ArrowLeft:'reject', x:'reject', ArrowRight:'keep', k:'keep', z:'undo', s:'skip'}[e.key];
   if (action) { e.preventDefault(); if (!e.repeat) $(action).click(); }
 });
+// A category link opens the short queue even when the last session was in a different collection.
+function openLink() {
+  const group = location.hash.slice(1);
+  if (!items.length || (group !== 'new' && !Object.hasOwn(names, group))) return false;
+  $('scope').value = group === 'new' || items.some(row => isNew(row) && row.groups.includes(group)) ? 'new' : 'all';
+  window.history.replaceState(null, '', location.pathname + location.search);
+  populate(group === 'new' ? '' : group);
+  return true;
+}
+window.addEventListener('hashchange', openLink);
+window.addEventListener('storage', event => {
+  if (event.key !== key || !event.newValue || !items.length) return;
+  const saved = JSON.parse(event.newValue);
+  if (JSON.stringify(saved.votes) === JSON.stringify(votes)) return;
+  votes = saved.votes;
+  history.length = 0;
+  history.push(...saved.undo);
+  count();
+  neighbors(current);
+});
 async function start() {
   const data = await fetch('/assets/image-picks.json', {cache:'no-cache'});
   if (!data.ok) throw Error('Catalog unavailable');
@@ -215,6 +235,7 @@ async function start() {
   try { state = JSON.parse(localStorage.getItem(key)); } catch {}
   votes = state?.votes || {};
   history.push(...(state?.undo || []).filter(h => items.some(i => i.id===h.at && rating(i))));
+  if (openLink()) return;
   $('scope').value = state?.scope || 'new';
   populate(state?.group,state?.at);
 }

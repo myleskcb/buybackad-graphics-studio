@@ -14,7 +14,16 @@ try {
     const page = await browser.newPage({viewport:{width,height}});
     const errors = [];
     page.on('pageerror', err => errors.push(err.message));
-    page.on('console', msg => { if (msg.type()==='error') errors.push(msg.text().slice(0,150)); });
+    // Netlify appends a separate badge iframe. Record its known CSP warning
+    // separately and keep failing on every application error or other frame.
+    let badgeWarnings = 0;
+    page.on('console', msg => {
+      if (msg.type() !== 'error') return;
+      if (remote && msg.location().url === 'about:srcdoc' &&
+        msg.text().startsWith('Executing inline script violates') &&
+        msg.text().includes('sha256-BkKP2XO6WOEc3kXOiLr2ZoY83hamalKjPY9xBcbXVuw=')) badgeWarnings++;
+      else errors.push(msg.text().slice(0,150));
+    });
     await page.addInitScript(() => localStorage.setItem('design-votes-sentinel', 'unchanged'));
     const response = await page.goto(new URL('image-picks.html',base).href);
     assert(response.ok(), response.statusText());
@@ -95,8 +104,20 @@ try {
       assert.equal(results,remote ? additions.length : items.length);
       console.log('Decoded and framed',results,'files.');
     }
+    for (const category of ['sports', 'strips', 'pokemon']) {
+      await page.goto(new URL('image-picks.html#' + category,base).href);
+      await page.waitForFunction(id => document.querySelector('#group').value === id, category);
+      assert.equal(await page.inputValue('#scope'),'new');
+      assert.match(await page.textContent('#count'), new RegExp('of ' + additions.filter(r=>r.groups.includes(category)).length + ' reviewed'));
+    }
     await page.goto(new URL(remote ? 'credits' : 'credits.html',base).href);
     assert.equal(await page.locator('article').count(),additions.length);
+    if (badgeWarnings) {
+      const frames = page.locator('iframe[srcdoc]');
+      assert.equal(await frames.count(), 1);
+      assert.equal(await frames.getAttribute('id'), 'nl-badge-frame');
+      console.warn('Netlify badge iframe had', badgeWarnings, 'blocked inline scripts. No site policy change.');
+    }
     assert.deepEqual(errors,[]);
     await page.close();
     console.log(width,'px passed for preview, keyboard, undo, storage, completion, filtering, CSV and credits.');
