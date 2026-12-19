@@ -1,3 +1,4 @@
+import { ledge, ornament } from "./seasonal-art.js";
 import { seasonOf, holidayGround, heroTrim, treatment } from "./season.js";
 import { scoreStyle } from "./direction.js";
 // Phone Ad Maker engine: draws one frame of an ad at any time t.
@@ -2368,6 +2369,7 @@ export function perksSprite(items, fs, hot, align, row = false, face = "oswald",
       const y0 = i ? ry - gap / 2 : 0, y1 = i < n - 1 ? ry + h + gap / 2 : c.height;
       rows.push({ x: Math.max(0, rx - pad), y: y0, w: Math.min(c.width, rx + w + pad) - Math.max(0, rx - pad), h: y1 - y0 });
     }
+    if (!bare) rows[i].plate = { x: rx, y: ry, w, h };
   });
   return { c, rows, pad, w: bw, h: bh, row };
 }
@@ -3736,6 +3738,12 @@ export class Ad {
       const dx = P.dir * (1 - outBack(q, 1.4)) * this.W * .06, dy = P.dir ? 0 : (1 - outCubic(q)) * this.size * .3;
       ctx.save(); ctx.globalAlpha = clamp(q * 2.5);
       ctx.drawImage(c, R.x, R.y, R.w, R.h, P.x + R.x + dx, P.y + R.y + dy, R.w, R.h);
+      const b=R.plate;
+      if (b && (i===0 || P.sp.row || i===2)) {
+        const lip=Math.min(b.w*.2,b.h*.4);
+        ledge(ctx,this.st,P.x+b.x+dx+lip,P.y+b.y+dy,b.w-2*lip,b.h,
+          t-Math.max(this.spot?.end || 0,P.t0),i+1,Math.min(b.h*(i===2 ? .17 : .28),this.W*.014));
+      }
       ctx.restore();
     });
   }
@@ -4613,7 +4621,10 @@ export class Ad {
     const st = this.st, tl = this.tl;
     // the sticker's shape and fill (spec/full-styles.json: the full ad draws one of seven; a look that names
     // none keeps the starburst, as Any look always has)
-    if (this.burst) drawSticker(ctx, st.sticker_shape || "starburst", this.burst.x, this.burst.y, this.burst.R, applyCase(this.burst.text, "upper"), this.burst.fill, this.burst.ink, t, this.burst.t0, this.burst.font, st.sticker_fill || !!st.sticker_grad);
+    if (this.burst?.ornament) {
+      const { x,y,R,t0,ornament:kind } = this.burst;
+      ornament(ctx,kind,x,y,R*outBack(prog(t,t0,.38),1.2),t);
+    } else if (this.burst) drawSticker(ctx, st.sticker_shape || "starburst", this.burst.x, this.burst.y, this.burst.R, applyCase(this.burst.text, "upper"), this.burst.fill, this.burst.ink, t, this.burst.t0, this.burst.font, st.sticker_fill || !!st.sticker_grad);
     if (this.arrow) drawNeonArrow(ctx, this.arrow.from, this.arrow.to, this.arrow.color, t, this.arrow.t0, this.size);
     if (st.urgency === "arrows" && this.arrowsMode) drawChevrons(ctx, this.numBox, this.size, this.hot, t, tl.number + .3, this.W, this.arrowsMode);
     if (this.stamp) drawStamp(ctx, this.stamp.S, this.stamp.x, this.stamp.y, t, this.stamp.t0);

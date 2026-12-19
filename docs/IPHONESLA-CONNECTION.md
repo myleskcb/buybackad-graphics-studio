@@ -235,10 +235,16 @@ A studio video now travels with one JPEG read from the finished file. Both downl
 
 ### Los Angeles release calendar
 
-For a linked library the iPhones LA reader requests `?due=1&campaign=ipla-ny27` on its linked studio feed from December 23, 2026 through January 3, 2027. The two-day preview window prepares drafts for review. The first two days retain ordinary slots. December 25 through January 3 offer only the dated campaign to this reader. January 4 resumes the ordinary feed. The shop checks the local day again when assigning the post. An older approved slot cannot run late. Unrelated libraries, the manual scheduler and other posting lanes keep their own settings.
+For a linked library the iPhones LA reader requests `?due=1&campaign=ipla-ny27` on its linked studio feed from December 19, 2026 through January 3, 2027. The two-day preview window prepares drafts for review. Through December 24, Christmas pairs appear first alongside ordinary slots. December 25 through January 3 offer only the dated campaign to this reader. January 4 resumes the ordinary feed. The shop checks the local day again when assigning the post. An older approved slot cannot run late. Unrelated libraries, the manual scheduler and other posting lanes keep their own settings.
 
 | Eligible day | Release IDs | Direction |
 | --- | --- | --- |
+| Dec 19 | XM01, XM02 | Parcel red and Pine window |
+| Dec 20 | XM03 | Winter glass |
+| Dec 21 | XM04 | Candlelight |
+| Dec 22 | XM05 | City lights |
+| Dec 23 | XM06 | Frosted lens |
+| Dec 24 | XM07, XM08 | Silver bells and Gift exchange |
 | Dec 25 | NY13 | Evergreen lights |
 | Dec 26 | NY14 | Gift at midnight |
 | Dec 27 | NY15 | Frosted silver |
@@ -250,8 +256,8 @@ For a linked library the iPhones LA reader requests `?due=1&campaign=ipla-ny27` 
 | Jan 2 | NY07, NY08 | Rose confetti and Emerald countdown |
 | Jan 3 | NY09, NY10 | Sapphire rain and Neon rush |
 
-When no private library is connected, the enabled shop reads the same dated entries from its packaged `app/offerup_ny27.json`. Only those 16 published media pairs are available to this path. It downloads the files from WeBuy.AD and checks their digests. It does not connect any account or grant access to a private library. If a link arrives, the linked reader uses the same slot and pair ids so there is no second post. The standalone campaign stops on January 4. The shop's ordinary day plan continues under the shop's existing settings.
+When no private library is connected, the enabled shop reads the same dated entries from its packaged `app/offerup_ny27.json`. Only those 24 published media pairs are available to this path. It downloads the files from WeBuy.AD and checks their digests. It does not connect any account or grant access to a private library. If a link arrives, the linked reader uses the same slot and pair ids so there is no second post. The standalone campaign stops on January 4. The shop's ordinary day plan continues under the shop's existing settings.
 
-These 16 releases use in-app messaging in place of a number. Both the photo and the video carry the same call to action. The draft review is still required. Creative ratings have no posting effect.
+These 24 releases use in-app messaging in place of a number. Both the photo and the video carry the same call to action. On the shop’s Ads page, an admin selects **Approve for auto-post** on each dated draft. The feed can place that ad on its eligible day at the next ten-minute check with capacity. Do not create an additional recurring schedule for the same creative. Creative ratings have no posting effect.
 
-The two repositories share this contract through `netlify/lib/seasonal-feed.mjs`, `netlify/lib/ny27.mjs`, `app/buyback_ad_feed.py` and `app/studio_pairs.py`. Run `node scripts/season_release_check.mjs` before release. Add `--live` after the studio deployment to compare the published bytes. The shop tests in `tests/test_buyback_ad_feed.py` cover approval, the dates, bad downloads and late claims.
+The two repositories share this contract through `netlify/lib/seasonal-feed.mjs`, `netlify/lib/christmas26.mjs`, `netlify/lib/ny27.mjs`, `app/buyback_ad_feed.py` and `app/studio_pairs.py`. Run `node scripts/season_release_check.mjs` before release. Add `--live` after the studio deployment to compare the published bytes. The shop tests in `tests/test_buyback_ad_feed.py` cover approval, the dates, bad downloads and late claims.

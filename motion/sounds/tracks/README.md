@@ -40,3 +40,7 @@ allows them to ship inside this app, go in the same way:
 
 Keep the signed licence with the business records; the note in `LOCAL` is what ends up
 in `index.json`.
+
+## Seasonal recordings
+
+Run `python3 scripts/build_motion_tracks.py ffmpeg --add-season` to rebuild the eight Christmas and four New Year edits. The source list fixes the recordings and cue points. Keep the source links and credits with each edit in `index.json`. The motion maker selects an edit by season and direction and preserves a track chosen by the editor.

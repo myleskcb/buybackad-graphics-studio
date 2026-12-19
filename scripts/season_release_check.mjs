@@ -4,19 +4,24 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import {createHash} from "node:crypto";
 import {execFileSync} from "node:child_process";
-import releases from "../netlify/lib/ny27.mjs";
+import {releases} from "../netlify/lib/seasonal-feed.mjs";
 import {adLibraryRoute, jpegSize} from "../netlify/lib/adlibrary.mjs";
 import {holidayQueue} from "../netlify/lib/seasonal-feed.mjs";
 import {NEW_YEAR,bursts,seasonOf} from "../motion/season.js";
+import {calendarLook,winter,ledge} from "../motion/seasonal-art.js";
+import {TRACKS} from "../motion/tracks.js";
 import {scoreStyle} from "../motion/direction.js";
 const origin="https://webuy.ad", digest=b=>createHash("sha256").update(b).digest("hex");
 const dir="assets/offerup-ny27/";
-assert.equal(releases.length,16);
-assert.equal(new Set(releases.map(x=>x.pair_id)).size,16);
+assert.equal(releases.length,24);
+assert.equal(new Set(releases.map(x=>x.pair_id)).size,24);
 assert.equal(NEW_YEAR.filter(v=>v.winter).length,4);
 for(const row of releases) {
   const {date,id,pair_id,image,video,frame}=row;
-  assert(NEW_YEAR.some(v=>v.id===id));
+  if (date<"20261225") {
+    assert.match(id,/^xm0[1-8]$/);
+    assert(row.texts.includes("HAPPY HOLIDAYS"));
+  } else assert(NEW_YEAR.some(v=>v.id===id));
   assert.equal(image.filename,pair_id+".jpg"); assert.equal(video.filename,pair_id+".mp4");
   assert.equal(pair_id,"webuy-ny"+date+"-"+image.digest.slice(0,12)+"-"+video.digest.slice(0,12));
   for(const media of [image,video]) {
@@ -46,24 +51,60 @@ for(const x of ["Holiday sale","Happy holidays","Feliz Navidad","Christmas cash"
 assert.equal(seasonOf({headline:"Christmas",season:"off"}),"off");
 for(const v of NEW_YEAR){
   const st=scoreStyle({season:"new_year",festive:v.id,seed:2027,track:"km_werq",duration:8});
-  assert.equal(st.track,"none");assert.equal(st.melody,"auld_lang_syne");
+  assert.match(st.track,/^nye_/);assert.equal(st.melody,"auld_lang_syne");
   for(const e of bursts({st,tl:{hit:1}})) assert(Math.abs((e.t-1)*st.bpm/240-Math.round((e.t-1)*st.bpm/240))<1e-6);
 }
+// Fixed LA midnight, actual Thanksgiving per year, and everyday hooks.
+const idea = iso=>calendarLook(Date.parse(iso),0);
+assert.equal(idea("2027-07-01T18:00Z").line,"EXTRA SUMMER CASH");
+assert.equal(idea("2027-03-12T18:00Z").icon,"bloom");
+assert.equal(idea("2027-09-19T18:00Z").icon,"leaf");
+assert.equal(idea("2026-11-26T23:00Z").line,"THANKSGIVING WEEK");
+assert.equal(idea("2026-11-27T08:00Z").season,"christmas");
+assert.equal(idea("2026-12-25T07:59Z").season,"christmas");
+assert(winter(idea("2026-12-25T08:00Z")));
+assert.equal(idea("2027-01-04T08:00Z").season,"off");
+for (const season of ["christmas","new_year"]) {
+  const library=TRACKS.filter(t=>t.kind===season);
+  const picks=library.map((_,take)=>scoreStyle({season,take,seed:903,track:"none"}).track);
+  assert.equal(library.length,season==="christmas"?8:4);
+  assert.deepEqual(picks.sort(),library.map(t=>t.id).sort());
+  for(const id of picks)assert(fs.statSync("motion/sounds/tracks/"+id+".mp3").size>150000);
+  assert.equal(scoreStyle({season,track:"upload"},new Set(["track"])).track,"upload");
+  assert.equal(scoreStyle({season,no_music:true}).track,"none");
+}
+// Seek backward after an export. The cap must be deterministic, grow from
+// empty or start fully packed, and stay within the measured top padding.
+function cap(snow,t,season="christmas"){
+  const path=[],noop=()=>{};
+  const c={save:noop,restore:noop,translate:noop,beginPath:noop,moveTo:noop,arc:noop,
+    fill:noop,closePath:noop,lineTo:(x,y)=>path.push(y),quadraticCurveTo:(x,y)=>path.push(y),
+    createLinearGradient:()=>({addColorStop:noop})};
+  ledge(c,{season,snow,seed:77},0,0,260,70,t,1,14);
+  return path;
+}
+assert.deepEqual(cap("fall",6),[]);
+assert.deepEqual(cap("build",6,"off"),[]);
+assert.equal(Math.abs(Math.min(...cap("build",0))),0);
+assert(Math.min(...cap("build",5)) < -10);
+assert.deepEqual(cap("build",5),cap("settled",0));
+assert(Math.max(...cap("settled",0))<4);
+assert.deepEqual(cap("build",1),cap("build",1));
 const t=Date.parse("2026-12-25T08:00:00Z"),day=86400000;
 const posted=new Set();
-for(let i=-3;i<=10;i++){
+for(let i=-7;i<=10;i++){
   const now=t+i*day, regular={id:"normal"}, result=holidayQueue([regular],origin,now);
   assert.equal(result.includes(regular),i<0||i>9);
   const due=result.filter(x=>x.pair_id && Date.parse(x.post.due_at)===now);
-  if(i>=0&&i<=9) assert(due.length>=1&&due.length<=2);
+  if(i>=-6&&i<=9) assert(due.length>=1&&due.length<=2);
   for(const r of due){
     assert(!posted.has(r.post.slot_id));
     posted.add(r.post.slot_id);
-    assert(holidayQueue([],origin,now-2*day).some(x=>x.pair_id===r.pair_id));
+    assert(holidayQueue([],origin,Math.max(t-6*day,now-2*day)).some(x=>x.pair_id===r.pair_id));
     assert(!holidayQueue([],origin,now+day).some(x=>x.pair_id===r.pair_id));
   }
 }
-assert.equal(posted.size,16);
+assert.equal(posted.size,24);
 const data=new Map();
 const deps={store:{async set(k,v){data.set(k,v)},async delete(k){data.delete(k)},async get(k,opt){
   const value=data.get(k); if(value==null)return null;
@@ -100,4 +141,4 @@ for(const f of [done.image,done.video]){
 assert.equal((await api(path+"?due=1")).items.length,1);
 assert.equal((await api(path+"?due=1&campaign=ipla-ny27&category=cars")).items.length,0);
 assert.equal((await api("save",body)).duplicate,true);
-console.log("16 releases verified. Previews, date boundaries, upload holds, digests and pinned downloads passed.");
+console.log("24 releases verified. Previews, date boundaries, upload holds, digests and pinned downloads passed.");

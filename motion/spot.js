@@ -1,6 +1,7 @@
 // A short product shot before the complete offer. The same models, ink, grade
 // and moving plate run through the cut. No image swaps, type drawn over lenses,
 // or changes to a saved ad's buying terms.
+import { ornament } from "./seasonal-art.js";
 import { drawPhone, fontCss, clamp, contrastOf } from "./engine.js";
 import { holidayGround, heroTrim } from "./season.js";
 
@@ -100,6 +101,12 @@ export function opening(ctx, ad, t) {
     ctx.save(); const grad=ctx.createLinearGradient(0,0,W*.57,0);
     grad.addColorStop(0,p.ground);grad.addColorStop(.74,p.ground);grad.addColorStop(1,"transparent");
     ctx.fillStyle=grad;ctx.fillRect(0,0,W*.57,H);ctx.restore();
+  }
+  if (side && st.season_icon && !st.feed_burst && W/H>=.9 && W/H<1.3) {
+    // Keep the art above the type and clear of the moving product.
+    const r=u*.102, x=W*.155, y=H*.199;
+    ornament(ctx,st.season_icon,x,y,r,t);
+
   }
   labels();
   if (k<1) {

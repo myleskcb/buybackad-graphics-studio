@@ -266,5 +266,89 @@ export const TRACKS = [
   "bpm": 171.5,
   "beat": 0.48,
   "credit": "Music: \"Exhilarate\" by Kevin MacLeod (incompetech), CC BY 4.0"
+ },
+ {
+  "id": "halls_brass",
+  "title": "Deck the Halls · Concert Band",
+  "kind": "christmas",
+  "bpm": 109.1,
+  "beat": 0.3
+ },
+ {
+  "id": "tree_guitar",
+  "title": "O Christmas Tree · guitar",
+  "kind": "christmas",
+  "bpm": 150.1,
+  "beat": 0.62
+ },
+ {
+  "id": "king_swing",
+  "title": "Good King Wenceslas · swing",
+  "kind": "christmas",
+  "bpm": 141.2,
+  "beat": 0.72
+ },
+ {
+  "id": "kings_horns",
+  "title": "We Three Kings · horns",
+  "kind": "christmas",
+  "bpm": 133.4,
+  "beat": 0.19
+ },
+ {
+  "id": "tree_soul",
+  "title": "O Christmas Tree · saxophone",
+  "kind": "christmas",
+  "bpm": 75.0,
+  "beat": 0.54
+ },
+ {
+  "id": "king_walk",
+  "title": "Good King Wenceslas · walking bass",
+  "kind": "christmas",
+  "bpm": 141.2,
+  "beat": 0.5
+ },
+ {
+  "id": "kings_lift",
+  "title": "We Three Kings · lift",
+  "kind": "christmas",
+  "bpm": 126.4,
+  "beat": 0.19
+ },
+ {
+  "id": "halls_answer",
+  "title": "Deck the Halls · brass answer",
+  "kind": "christmas",
+  "bpm": 104.4,
+  "beat": 0.49
+ },
+ {
+  "id": "nye_piano",
+  "title": "Auld Lang Cha Cha Cha · piano",
+  "kind": "new_year",
+  "bpm": 114.3,
+  "beat": 0.56
+ },
+ {
+  "id": "nye_sax",
+  "title": "Auld Lang Cha Cha Cha · saxophones",
+  "kind": "new_year",
+  "bpm": 114.3,
+  "beat": 0.55
+ },
+ {
+  "id": "nye_flute",
+  "title": "Auld Lang Cha Cha Cha · flute",
+  "kind": "new_year",
+  "bpm": 114.3,
+  "beat": 0.56
+ },
+ {
+  "id": "nye_finale",
+  "title": "Auld Lang Cha Cha Cha · finale",
+  "kind": "new_year",
+  "bpm": 114.3,
+  "beat": 0.52
  }
 ];

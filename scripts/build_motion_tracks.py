@@ -164,6 +164,7 @@ def analyse(x):
     return rms, flux, hop / SR
 
 def section(x, how):
+    if how[0] == "cue": return how[1]
     rms, flux, dt = analyse(x); total = len(x) / SR
     if how[0] == "start":
         t0 = max(0.0, np.argmax(rms > rms.max() - 35) * dt - .02)
@@ -252,7 +253,7 @@ def cut(tid, path, how):
         n = len(seg); fi, fo = int(.015 * SR), int(1.2 * SR)
         seg[:fi] *= np.linspace(0, 1, fi)[:, None]; seg[-fo:] *= (np.linspace(1, 0, fo) ** 1.5)[:, None]
         dest = os.path.join(OUT, tid + ".mp3")
-        subprocess.run([FF, "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "pipe:0", "-c:a", "libmp3lame", "-b:a", "112k", dest],
+        subprocess.run([FF, "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "pipe:0", "-c:a", "libmp3lame", "-b:a", "192k" if how[0]=="cue" else "112k", dest],
                        input=seg.astype(np.float32).tobytes(), check=True)
         return t0, bpm, beat_conf, os.path.getsize(dest)
 
@@ -285,4 +286,61 @@ def add_ccby():
         print(f"{tid:24s} {kind:8s} from {t0:6.1f}s  {bpm:6.1f} bpm (beat {beat_conf:.2f})  {size // 1024} KB")
     write(manifest)
 
-add_ccby() if "--add-ccby" in sys.argv else main()
+# A holiday take is an edit into a specific passage, not a loudness search.
+# The originals have a public-domain United States Air Force recording tag on
+# their Commons file page. Keep the source fixed so the cue points cannot drift.
+HOLIDAY_FILES = {
+    0: ("https://upload.wikimedia.org/wikipedia/commons/5/53/Deck_the_Halls_(USAFB_Concert_Band).ogg",
+        "9476dd5917b2bae3c932acd444a4bb6648648b7fce9b0136abad93d3c52bbb2f"),
+    4: ("https://upload.wikimedia.org/wikipedia/commons/4/4b/Auld_Lang_Cha_Cha_Cha.ogg",
+        "2ee56b8c07c463aff3b5cdbc890edfc497e927e8679c3917c207e080270797f7"),
+    5: ("https://upload.wikimedia.org/wikipedia/commons/5/5c/O_Christmas_Tree_-_Airmen_of_Note_-_United_States_Air_Force_Band.mp3",
+        "d6cf1534cec5573481c38ad52de3c5e50954a06f3f1055bf37a7d0f22bd08e92"),
+    6: ("https://upload.wikimedia.org/wikipedia/commons/a/a8/Good_King_Wenceslas_and_His_Merry_Band_-_Airmen_of_Note_-_United_States_Air_Force_Band.mp3",
+        "9ba51ebf4d3e547f0656834a138df2c74dc176827835183d82ee16e4509ff9bb"),
+    7: ("https://upload.wikimedia.org/wikipedia/commons/9/90/We_Three_Kings_-_Airmen_of_Note_-_United_States_Air_Force_Band.mp3",
+        "04bfc1e8eb8e4f5fddf23528725093c4a891734afb465fdb361c2974b1d9c946"),
+}
+HOLIDAY_CUTS = [
+    ("halls_brass", "Deck the Halls · Concert Band", 0, 1.32),
+    ("tree_guitar", "O Christmas Tree · guitar", 5, .45),
+    ("king_swing", "Good King Wenceslas · swing", 6, 8.79),
+    ("kings_horns", "We Three Kings · horns", 7, 7.84),
+    ("tree_soul", "O Christmas Tree · saxophone", 5, 20.88),
+    ("king_walk", "Good King Wenceslas · walking bass", 6, 2.92),
+    ("kings_lift", "We Three Kings · lift", 7, 22.87),
+    ("halls_answer", "Deck the Halls · brass answer", 0, 9.97),
+    ("nye_piano", "Auld Lang Cha Cha Cha · piano", 4, 13.48),
+    ("nye_sax", "Auld Lang Cha Cha Cha · saxophones", 4, 33.78),
+    ("nye_flute", "Auld Lang Cha Cha Cha · flute", 4, 147.93),
+    ("nye_finale", "Auld Lang Cha Cha Cha · finale", 4, 196.89),
+]
+
+def add_season():
+    """python3 scripts/build_motion_tracks.py ffmpeg --add-season"""
+    import hashlib
+    os.makedirs(CACHE, exist_ok=True)
+    with open(os.path.join(OUT,"index.json")) as f:
+        keep={r[0] for r in HOLIDAY_CUTS}
+        manifest=[r for r in json.load(f)["tracks"] if r["id"] not in keep]
+    for key,title,i,t in HOLIDAY_CUTS:
+        url,digest=HOLIDAY_FILES[i]
+        path=os.path.join(CACHE,"track"+str(i)+os.path.splitext(url)[1])
+        if not os.path.isfile(path):
+            with urllib.request.urlopen(urllib.request.Request(url,headers=UA),timeout=90) as r, open(path,"wb") as f:
+                f.write(r.read())
+        with open(path,"rb") as f:
+            if hashlib.sha256(f.read()).hexdigest()!=digest: raise ValueError("Recording changed: "+title)
+        start,bpm,beat,size=cut(key,path,("cue",t))
+        name="File:"+urllib.parse.unquote(url.split("/")[-1]).replace("_"," ")
+        manifest.append(dict(id=key,title=title,kind="new_year" if i==4 else "christmas",
+                             bpm=bpm,beat=beat,source=name,url=url,license="Public domain",
+                             basis="Traditional tune, US Air Force performance (PD-USGov-Military-Air Force)",
+                             **{"from":start}))
+        print(key,start,bpm,beat,size)
+    write(manifest)
+
+if __name__=="__main__":
+    if "--add-season" in sys.argv: add_season()
+    elif "--add-ccby" in sys.argv: add_ccby()
+    else: main()

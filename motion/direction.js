@@ -36,12 +36,19 @@ export function scoreStyle(st, locks = new Set()) {
     const tunes = nye ? ["auld_lang_syne"] : spooky ? ["toccata", "dies_irae", "funeral_march"] : ["jingle_bells","we_wish","joy_to_world","carol_bells"];
     st.direction = nye ? "New Year" : spooky ? "Halloween" : "Christmas";
     if (!tunes.includes(st.melody)) st.melody = tunes[i % tunes.length];
-    // A saved recording or a scene's default must never win over a holiday.
-    st.track = "none";
+    // Keep a playable tune for offline fallback. A live performance replaces
+    // the whole generated bed, even on a scene with a default recording.
+    const cuts=TRACKS.filter(t=>t.kind===st.season);
+    const own=st.track==="upload" || cuts.some(t=>t.id===st.track);
+    const pin=locks.has("track") && own;
+    const chosen=cuts.length ? cuts[((i>>>2)+(st.take||0))%cuts.length] : null;
+    st.track=pin ? st.track : !manual && chosen ? chosen.id : "none";
     if (!manual || !locks.has("sound_kit")) st.sound_kit = spooky ? "trailer" : ({ club: "deep_house", disco: "nu_disco", orchestra: "pop", soul: "rnb" })[look.music];
     if (st.sound_kit === "none") st.melody = st.track = "none";
     st.tone = "studio";
     st.bpm = spooky ? 120 : ({ club: 124, disco: 116, orchestra: 108, soul: 96 })[look.music];
+    const performance=cuts.find(t=>t.id===st.track);
+    if(performance?.beat>=.5 && !locks.has("bpm")) st.bpm=performance.bpm;
     set("lead", spooky ? "piano" : ({soul:"epiano", disco:"vibes", club:"piano", orchestra:"upright"})[look.music]);
     st.accent = "none"; st.sting = "none"; st.hit = "cymbal"; st.number_sfx = "whoosh_boom";
     return st;

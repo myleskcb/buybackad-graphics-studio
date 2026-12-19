@@ -742,7 +742,7 @@ export const WEIGHTS = {
   // 2026-11-19 the jazz is a stand-in's (STAND_INS): a trailer's bed, or the look's own music.
   track: { none: 10, upload: 0, ...Object.fromEntries(TRACKS.map(t => [t.id,
     // a credited (CC BY) piece is drawn through the jazz's stand-in below, so no other draw moves
-    ["gladiators", "can_can", "william_tell", "mountain_king"].includes(t.id) || ["christmas", "halloween"].includes(t.kind) || t.credit ? 0
+    ["gladiators", "can_can", "william_tell", "mountain_king"].includes(t.id) || ["christmas", "new_year", "halloween"].includes(t.kind) || t.credit ? 0
       : t.kind === "jazz" ? 2.5 : t.id === "fur_elise" ? .4 : 1])) },
 };
 
@@ -759,7 +759,8 @@ export const KEPT_OPTIONS = ["season", "phone_finish", "type_pair"];   // a type
 export const SEASON_TUNES = { new_year: ["auld_lang_syne"], christmas: ["carol_bells", "jingle_bells", "joy_to_world", "we_wish"],
   halloween: ["toccata", "dies_irae", "funeral_march"] };
 export const SEASON_ACCENTS = { christmas: ["sleigh_bells"], halloween: ["gong", "windchimes"] };
-export const SEASON_TRACKS = { christmas: TRACKS.filter(t => t.kind === "christmas").map(t => t.id),
+export const SEASON_TRACKS = { new_year: TRACKS.filter(t => t.kind === "new_year").map(t => t.id),
+  christmas: TRACKS.filter(t => t.kind === "christmas").map(t => t.id),
   halloween: TRACKS.filter(t => t.kind === "halloween").map(t => t.id) };
 // The classics a drum-free classical accompaniment plays when no tune is picked, and what an
 // ordinary ad plays in place of a holiday tune.

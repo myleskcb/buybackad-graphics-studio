@@ -206,7 +206,8 @@ function compose(ad, ctx, voDur, rec) {
 
   // a real recording or the user's own track, where the look has one that loaded
   const hit = tl.hit, withMusic = hasMusic(kit), recording = (rec && rec.track) || null;
-  const openAt = hit > .35 ? hit : 0;
+  const liveSeason=recording && ["christmas","new_year"].includes(st.season) && st.track!=="upload";
+  const openAt = hit > .35 && !liveSeason ? hit : 0;
   const bus = (level, filtered, dest = master) => {
     const g = ctx.createGain(); g.gain.value = level;
     const v = ctx.createGain(); v.gain.value = 1;
@@ -440,8 +441,14 @@ function compose(ad, ctx, voDur, rec) {
   // leaves it the music made here.
   let recorded = false;
   if (recording) {
+    // The first sound in a short spot should be the band. The accented
+    // pickup and reveal share one short sleigh-bell sample with the picture.
+    if (liveSeason && st.season==="christmas") {
+      M.hit(.02,"sleigh_shake",.105,-.19);
+      if (ad.spot) M.hit(Math.max(.01,ad.spot.end-.13),"sleigh",.14,.22);
+    }
     if (rec.probe) recorded = true;                  // composed to learn the samples: a recording needs none
-    else try { playRecording(ctx, recording, music.in, hit, T); recorded = true; } catch (e) { console.warn("Recording skipped:", e); }
+    else try { playRecording(ctx, recording, music.in, liveSeason ? 0 : hit, T); recorded = true; } catch (e) { console.warn("Recording skipped:", e); }
   }
   // A button ending (DESIGN-LAW 196): on the end card, which falls on a beat (engine.js _timeline), the music made here
   // stops on its home chord, as a commercial signs off. The groove, the chords and the tune end there and the room rings

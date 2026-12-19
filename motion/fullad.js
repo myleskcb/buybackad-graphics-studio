@@ -1,3 +1,4 @@
+import { ledge } from "./seasonal-art.js";
 import { planSpot, opening } from "./spot.js";
 import { seasonOf, treatment, holidayGround, heroTrim } from "./season.js";
 import { scoreStyle } from "./direction.js";
@@ -1722,7 +1723,7 @@ export class FullAd extends Ad {
     };
     /* the product in a box bw x bh, with the sticker beside it (worth at most a sixth of the
        product's size) and the icon under the sticker where the box is tall enough for both */
-    const wantBurst = st.feed_burst !== "", wantIcon = st.feed_icon !== "";
+    const wantBurst = st.feed_burst !== "" || !!st.season_icon, wantIcon = st.feed_icon !== "";
     const subject = (bw, bh, sticker = wantBurst) => {
       if (!hasPhones || bw < U * .1 || bh < U * .08) return { k: 0, rb: 0, ri: 0, w: 0, h: 0, colH: 0 };
       const kMax = Math.min(bw / gw, bh / gh, phoneCap / gh);
@@ -1999,13 +2000,14 @@ export class FullAd extends Ad {
     if (F.burst) {
       const ph = this.pHead, fill = ph.ink, inkc = contrastOf(fill, this.p.ground) >= 3 ? this.p.ground : (lum(fill) > .5 ? "#111111" : "#ffffff");
       this.burst = { ...F.burst, fill, ink: inkc, text: st.feed_burst || (st.lang === "es" ? "PAGO HOY" : "CASH!"), t0: this.tl.hit + .12, font: burstFontFor(st) };
+      if (st.season_icon && !st.feed_burst) this.burst.ornament=st.season_icon;
       this.cues.burst = this.burst.t0;
       // the size its words come out at (decor.js drawStarburst: two rows for two words, shrunk until the widest fits)
       const text = applyCase(this.burst.text, "upper"), ws = text.split(" "), rows = ws.length > 1 && text.length > 6 ? [ws.slice(0, Math.ceil(ws.length / 2)).join(" "), ws.slice(Math.ceil(ws.length / 2)).join(" ")] : [text];
       const m = canvas(4, 4).getContext("2d"); let fs = F.burst.R * (rows.length > 1 ? .42 : .5);
       m.font = fontCss(this.burst.font, fs);
       while (Math.max(...rows.map(l => m.measureText(l).width)) > F.burst.R * 1.3 && fs > 6) { fs *= .92; m.font = fontCss(this.burst.font, fs); }
-      F.px.sticker = Math.round(fs);
+      if (!this.burst.ornament) F.px.sticker = Math.round(fs);
     }
     // one 3D icon in its slot (the engine resolves the artwork; the slot is this layout's)
     this.accents = [];
@@ -2052,7 +2054,13 @@ export class FullAd extends Ad {
         const s = .7 + .3 * outBack(q), cx = (1-end)*(C.x + C.c.width / 2)+end*this.W*.5, cy = (1-end)*(C.y + C.c.height / 2)+end*this.H*.18, glow = .5 + .5 * Math.sin(t * Math.PI * 2 / 1.6);
         ctx.save(); ctx.globalAlpha = Math.min(1, q * 2); ctx.translate(cx, cy); ctx.scale(s, s);
         if (C.glow !== false) { ctx.shadowColor = C.fill; ctx.shadowBlur = Math.max(0, Math.min(U * (.012 + .018 * glow), C.y - U * .022)); }
-        ctx.drawImage(C.c, -C.c.width / 2, -C.c.height / 2); ctx.restore();
+        ctx.drawImage(C.c, -C.c.width / 2, -C.c.height / 2);
+        if(!C.logo) {
+          const lip=Math.min(C.c.height*.43,C.c.width*.2);
+          ledge(ctx,this.st,-C.c.width/2+lip,-C.c.height/2,C.c.width-2*lip,C.c.height,
+            t-(this.spot?.end || 0),0,Math.min(C.y-U*.022,U*.016));
+        }
+        ctx.restore();
       }
     }
     if (this.site && this.pos.site) {
@@ -2678,7 +2686,11 @@ export function fullStyle(st, seed, phoneIndex = [], pick = {}, keep = [], opts 
   const biz = String(st.biz || "").trim();
   const cards = kindOf(st.subject) === "cards", W_ = k => FULL_WORDS[k + (cards ? "_cards" : "") + (es ? "_es" : "")] || FULL_WORDS[k + (es ? "_es" : "")];
   const claim = st.feed_claim ?? (biz ? biz.toUpperCase() : fresh(W_("claim"), [st.headline, line, points], !cards));
-  const burst = st.feed_burst ?? fresh(W_("burst"), [st.headline, line, points, claim, label], !cards);
+  // Never displace a buyer's own sticker or change the location of other blocks.
+  if (st.season==="christmas" && st.season_icon==null && st.feed_burst==null)
+    st.season_icon=["tree","snowman","cane"][(seed>>>0)%3];
+  if (st.season_icon==="off") delete st.season_icon;
+  const burst = st.season_icon && !st.feed_burst ? "" : st.feed_burst ?? fresh(W_("burst"), [st.headline, line, points, claim, label], !cards);
   const words = {
     feed_claim: claim, feed_line: line, points, points_drawn: !typedPoints, number_label: label,   // drawn points may be fewer where they do not fit; typed ones never quietly
     feed_where: st.feed_where ?? (area ? area.toUpperCase() : ""),

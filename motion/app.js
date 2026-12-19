@@ -1,6 +1,7 @@
 // Phone video ad maker: the page. Engine in engine.js, sound in audio.js, export in export.js.
 
 import { mixes } from "./direction.js";
+import { calendarLook, winter } from "./seasonal-art.js";
 import { NEW_YEAR } from "./season.js";
 import { shots } from "./spot.js";
 import { suggestionSeed } from "./look-suggestions.js";
@@ -938,6 +939,32 @@ function buildPanel() {
   const fill = (id,list) => { for (const [key,title] of list) $(id).add(new Option(title,key)); };
   fill("mix-mode", [["auto","Match the design"],...mixes,["custom","My settings"]]);
   fill("mix-season", OPTIONS.season.map(k=>[k,SOUND_NAMES.season[k]]));
+  const ideas = [
+    ["today",calendarLook(new Date(),state.style.seed)],
+    ...[[1,15],[3,22],[7,1],[9,30],[10,25],[12,10],[12,30]].map(([m,d])=>[String(m),calendarLook(Date.UTC(2026,m-1,d,18),0)])
+  ];
+  fill("mix-date",ideas.map(([k,v])=>[k,(k==="today"?"Now · ":"")+v.line]));
+  fill("mix-snow",[["","Follow the design"],["build","Pile up as it falls"],["settled","Snow from the start"],["fall","Falling snow only"]]);
+  fill("mix-icon",[["","Follow the design"],["tree","Lit tree"],["snowman","Snowman"],["cane","Candy cane"],["sun","Summer sun"],["bloom","Spring flower"],["leaf","Autumn leaf"],["off","Keep text sticker"]]);
+  $("mix-apply").onclick=()=>{
+    landTyping(); pushHistory();
+    const s=state.style, v=ideas.find(([k])=>k===$("mix-date").value)[1];
+    s.tag=v.line; delete s.feed_line; s.season=v.season; s.festive=v.festive||"";
+    s.season_icon=v.icon; s.take=0;
+    state.locked.add("season"); state.locked.add("tag");
+    save(); syncWords(); rebuild();
+  };
+  for(const [id,key] of [["mix-icon","season_icon"],["mix-snow","snow"]]) {
+    $(id).onchange=e=>{
+      pushHistory();
+      const s=state.style,v=e.target.value;
+      if (v) s[key]=v; else delete s[key];
+      if (key==="season_icon" && ["tree","cane","snowman"].includes(v) && !winter(s)) {
+        s.season="christmas"; delete s.festive; state.locked.add("season");
+      }
+      save(); rebuild();
+    };
+  }
   fill("mix-look", [["","Follow the design"], ...NEW_YEAR.map(v=>[v.id,v.name + (v.winter ? " + snow" : "")])]);
   fill("mix-shot", [["","Straight to offer"], ...shots.map((s,i)=>[String(i),s])]);
   function chooseMix(next) {
@@ -958,7 +985,7 @@ function buildPanel() {
       const value=e.target.value, st=state.style;
       if (k==="shot") { st.spot = value!==""; st.shot=Number(value); }
       else if (k==="season" || k==="festive") {
-        st[k]=value;
+        st[k]=value; delete st.season_icon; st.take=0;
         if (k==="festive" && value) st.season="new_year";
         if (k==="season" && value!=="new_year") delete st.festive;
         state.locked.add("season");
@@ -1065,7 +1092,10 @@ function syncWords() {
 
 function syncPanel(st) {
   $("mix-mode").value=st.mix || "auto";
-  $("mix-next").disabled=st.mix==="custom" || !["none","off"].includes(st.season);
+  $("mix-next").disabled=st.mix==="custom" || st.season==="halloween";
+  $("mix-icon").value=state.style.season_icon || "";
+  $("mix-snow").value=state.style.snow || "";
+  $("mix-snow").disabled=!winter(st);
   $("mix-season").value=state.style.season || "none";
   $("mix-look").value=st.festive || "";
   $("mix-shot").value=st.spot ? String(st.shot ?? st.seed % shots.length) : "";

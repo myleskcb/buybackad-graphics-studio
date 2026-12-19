@@ -1,11 +1,16 @@
 // Run against a local studio. Inspect the contact sheet, then use --encode.
-// Only NY01..16 are dated for OfferUp. The rest are isolated review examples.
+// Use --christmas to export the early OfferUp run separately from the review files.
 import puppeteer from "puppeteer-core";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import { NEW_YEAR } from "../motion/season.js";
-const root=".render/season", publish="assets/offerup-ny27";
+const christmas=process.argv.includes("--christmas");
+const year=process.argv.includes("--new-year");
+if(process.argv.includes("--publish") && (christmas===year || !process.argv.includes("--encode"))) {
+  throw Error("Use --encode and exactly one of --christmas or --new-year before --publish");
+}
+const root=christmas?".render/christmas":year?".render/ny-live":".render/season", publish="assets/offerup-ny27";
 fs.mkdirSync(root,{recursive:true});
 const day=[30,30,31,31,101,101,102,102,103,103,28,29,25,26,27,28];
 const looks = [...NEW_YEAR, ...[
@@ -50,6 +55,18 @@ const concepts=[
 ];
 const clips=["city_aerial","phone_light","city_gold","neon_street","city_gold","phone_light","neon_street","circuit","city_aerial","neon_street","circuit","city_gold","city_gold","phone_light","circuit","city_aerial"];
 const ids=["17-pro-max-silver","17-pro-max-deep-blue","17-pro-max-cosmic-orange","16-pro-max-white","16-pro-max-desert","15-pro-max-blue"];
+// Reuse the reviewed cuts with OfferUp copy and the Christmas music library.
+const holidayDays=[19,19,20,21,22,23,24,24];
+if(year)looks.splice(16);
+if(christmas) {
+  looks.splice(24);
+  const rest=[["City lights","green_gold","HOLIDAY|CASH"],["Frosted lens","midnight_cyan","WINTER|UPGRADE?"],["Silver bells","navy_gold","HAPPY|HOLIDAYS"],["Gift exchange","red_yellow","NEW PHONE?|SELL THE OLD."]];
+  rest.forEach(([name,palette,hook],i)=>{
+    Object.assign(looks[i+20],{name,palette});
+    concepts[i+20][1]=hook;
+  });
+  holidayDays.forEach((_,j)=>{looks[j+16].id="xm0"+(j+1);});
+}
 const browser=await puppeteer.launch({executablePath:process.env.CHROME||"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",headless:true,protocolTimeout:0,args:["--autoplay-policy=no-user-gesture-required","--disable-background-timer-throttling"]});
 try {
  const page=await browser.newPage();
@@ -60,36 +77,42 @@ try {
    const [E,F,K,A,X,S]=await Promise.all(["engine","fullad","catalog","audio","export","season"].map(m=>import("/motion/"+m+".js")));
    Object.assign(window,{E,F,K,A,X,S,...await E.loadPhones("/motion/phones/")});
  });
- for(let i=0;i<looks.length;i++){
+ for(let i=christmas?16:0;i<looks.length;i++){
   if (process.env.ONLY && !process.env.ONLY.split(",").includes(String(i+1))) continue;
   const look=looks[i], [shot,copy,idea]=concepts[i], encode=process.argv.includes("--encode"), file=root+"/"+look.id;
-  const date=day[i] ? String(day[i]<100?20261200+day[i]:20270000+day[i]) : null;
+  const date=christmas?String(20261200+holidayDays[i-16]):day[i] ? String(day[i]<100?20261200+day[i]:20270000+day[i]) : null;
   if(encode&&fs.existsSync(file+".json")&&!process.env.ONLY&&!process.argv.includes("--rebuild")) continue;
-  const size=i<16?1080:720;
-  const result=await page.evaluate(async({look,shot,copy,i,ids,clip,size,encode})=>{
+  const size=date?1080:720;
+  const result=await page.evaluate(async({look,shot,copy,i,ids,clip,size,encode,christmas})=>{
     const {E,F,K,A,X,S,phones,index}=window;
-    const ny=i<16, winter=i>=16&&i<20, duet=[1,3,5,6,7].includes(shot);
+    const ny=i<16, winter=christmas||(i>=16&&i<20), duet=[1,3,5,6,7].includes(shot);
     const season=ny?"new_year":winter?"christmas":"off";
-    const mix=i<20 ? "auto" : ["kinetic","bright","auto","rhythm","auto","editorial","kinetic","bright","auto","editorial","auto","cinema"][i-20];
-    const base={...K.DEFAULT_STYLE,mix,take:i===20?2:0,lang:"en",aspect:"1:1",duration:8,marketplace:ny?"offerup":"",number:ny?"MESSAGE US":"(562) 999-4994",headline:i%3===1?"CASH FOR iPHONES":"WE BUY iPHONES",
-      area:"Long Beach, CA",biz:"iPhones LA",feed_where:"LONG BEACH",number_label:ny?"GET AN OFFER":"CALL OR TEXT",
-      feed_line:ny?(look.winter?"HOLIDAY CASH • NEW YEAR":"HAPPY NEW YEAR"):winter?"HAPPY HOLIDAYS":"LOCAL BUYERS",feed_burst:ny?"2027":winter?"CASH!":"TODAY",
+    const mix=christmas||i<20 ? "auto" : ["kinetic","bright","auto","rhythm","auto","editorial","kinetic","bright","auto","editorial","auto","cinema"][i-20];
+    const selection=christmas ? ["halls_brass","tree_soul","king_swing","kings_horns","king_walk","tree_guitar","kings_lift","halls_answer"][i-16]
+      : ny ? ["nye_finale","nye_piano","nye_flute","nye_sax","nye_piano","nye_finale","nye_flute","nye_sax","nye_piano","nye_sax","nye_finale","nye_flute","nye_sax","nye_piano","nye_flute","nye_finale"][i] : null;
+    const trim=christmas ? {season_icon:["cane","tree","snowman","tree","cane","snowman","tree","cane"][i-16],
+      snow:i%2?"settled":"build",sfx_volume:.34,music_volume:.78} : ny ? {sfx_volume:.43,music_volume:.78}: {};
+    if(selection)trim.track=selection;
+    const base={...K.DEFAULT_STYLE,...trim,mix,take:i===20?2:0,lang:"en",aspect:"1:1",duration:8,marketplace:ny||christmas?"offerup":"",number:ny||christmas?"MESSAGE US":"(562) 999-4994",headline:i%3===1?"CASH FOR iPHONES":"WE BUY iPHONES",
+      area:"Long Beach, CA",biz:"iPhones LA",feed_where:"LONG BEACH",number_label:ny||christmas?"GET AN OFFER":"CALL OR TEXT",
+      feed_line:ny?(look.winter?"HOLIDAY CASH • NEW YEAR":"HAPPY NEW YEAR"):winter?"HAPPY HOLIDAYS":"LOCAL BUYERS",feed_burst:christmas?"":ny?"2027":winter?"CASH!":"TODAY",
       points:["Used, Broken, Sealed","Cracked, Used, New","New, Used, Damaged","Sealed, Open Box, Used"][i%4],
-      phones:[ids[i%ids.length],...(duet?[ids[(i+3+(i%2))%ids.length]]:[])],season,festive:look.id,melody:winter?["jingle_bells","we_wish","joy_to_world","carol_bells"][i-16]:"none",voice:"off",spot:true,shot,spot_copy:copy};
+      phones:[ids[i%ids.length],...(duet?[ids[(i+3+(i%2))%ids.length]]:[])],season,festive:look.id,melody:winter?["jingle_bells","we_wish","joy_to_world","carol_bells"][(i-16)%4]:"none",voice:"off",spot:true,shot,spot_copy:copy};
     let ad,st,check;
     for(let a=0;a<40;a++){
       const seed=251210+i*53+a+(winter ? (i-16+3-(251210+i*53)%3)%3 : 0);
-      st=F.fullStyle({...base,seed},seed,index,{palette:look.palette,type_pair:["block","tech","grotesk","speed","house","stadium","pop","street"][i%8],photo_treat:"grade",ground_kind:"moving",ground_clip:"clip_"+clip,feed_icon:"",outro:i%2?"settle":"end_card",end_face:"back"},["duration","lang","voice","season",...(winter?["melody"]:[])],{moving:true});
+      st=F.fullStyle({...base,seed},seed,index,{palette:look.palette,type_pair:["block","tech","grotesk","speed","house","stadium","pop","street"][i%8],...(christmas?{full_chips:i%2?"tab":"pill"}:{}),photo_treat:"grade",ground_kind:"moving",ground_clip:"clip_"+clip,feed_icon:"",outro:i%2?"settle":"end_card",end_face:"back"},["duration","lang","voice","season",...(selection?["track"]:[]),...(winter?["melody"]:[])],{moving:true});
       await F.fullGroundReady(st); await E.loadFonts(E.fontsFor(st));
       ad=new F.FullAd(st,{phones},size,size);
       check=F.fullPreflight(ad,F.fullStill(ad));
       if (!a && !check.ok) console.warn(look.id,JSON.stringify(check.findings));
-      if (check.ok && ad.spot && ad.groundClip && ad.phones.length===base.phones.length) break;
+      if (check.ok && ad.spot && ad.groundClip && ad.phones.length===base.phones.length && (!christmas || ad.burst?.ornament)) break;
     }
-    if (!check.ok || !ad.spot || !ad.groundClip) throw Error([look.id,!!ad.spot,ad.groundClip,JSON.stringify(check.findings)].join(" "));
+    if (!check.ok || !ad.spot || !ad.groundClip || (christmas&&!ad.burst?.ornament)) throw Error([look.id,!!ad.spot,ad.groundClip,JSON.stringify(check.findings)].join(" "));
+    if(selection && (st.track!==selection || !await (await import("/motion/music.js")).sampleBuffer("tracks/"+selection))) throw Error("Recording unavailable: "+selection+" saw "+st.track);
     const fire=S.bursts(ad), t=fire.filter(e=>e.t+.39<(ad.tOutro??8)-.15&&e.t>ad.spot.end+.83).at(-1)?.t ?? 4.7;
     const frame=Math.round((t+.39)*30);
-    const info={seed:st.seed,products:F.renderedProducts(ad),texts:[st.headline,st.feed_line,st.points,st.number_label,st.number,st.feed_claim,st.feed_where,st.feed_burst],clip:ad.groundClip,cut:ad.spot.end,fire:fire.map(e=>e.t),frame,track:st.track,lead:st.lead,melody:st.melody,kit:st.sound_kit,outro:ad.tOutro,direction:st.direction,tempo:st.bpm};
+    const info={icon:ad.burst?.ornament,snow:st.snow,seed:st.seed,products:F.renderedProducts(ad),texts:[st.headline,st.feed_line,st.points,st.number_label,st.number,st.feed_claim,st.feed_where,st.feed_burst],clip:ad.groundClip,cut:ad.spot.end,fire:fire.map(e=>e.t),frame,track:st.track,lead:st.lead,melody:st.melody,kit:st.sound_kit,outro:ad.tOutro,direction:st.direction,tempo:st.bpm};
     if (!encode) {
       const c=E.canvas(900,300),cx=c.getContext("2d"),src=E.canvas(size,size);
       for (const [j,time] of [.85,frame/30,7.86].entries()){
@@ -101,7 +124,7 @@ try {
     const out=await X.exportMp4(ad,()=>{},{fps:30,audioBuf});
     if(!out.audio)throw Error("Missing audio");
     return {...info,level:A.loudness(audioBuf),motion:out.motion,data:await new Promise(res=>{let r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(out.blob)})};
-  },{look,shot,copy,ids,i,clip:i<16?clips[i]:["phone_light","city_gold","city_aerial","neon_street","neon_street","city_gold","circuit","phone_light","city_aerial","phone_light","circuit","city_gold","city_aerial","neon_street","circuit","city_gold"][i-16],size,encode});
+  },{look,shot,copy,ids,i,clip:i<16?clips[i]:["phone_light","city_gold","city_aerial","neon_street","neon_street","city_gold","circuit","phone_light","city_aerial","phone_light","circuit","city_gold","city_aerial","neon_street","circuit","city_gold"][i-16],size,encode,christmas});
   const {data,...meta}=result;
   fs.writeFileSync(file+(encode?".raw.mp4":".jpg"),Buffer.from(data.split(",")[1],"base64"));
   console.log(look.id,meta.seed,meta.melody,meta.clip,meta.level||"proof");
@@ -117,12 +140,17 @@ try {
  }
  if(process.argv.includes("--publish")){
   fs.mkdirSync(publish,{recursive:true});
-  const manifest=looks.slice(0,16).map(({id})=>{
+  const manifest=(christmas?looks.slice(16):looks.slice(0,16)).map(({id})=>{
     const {image,video,pair_id,date,products,texts,name,frame}=JSON.parse(fs.readFileSync(root+"/"+id+".json"));
+    if(christmas || year) {
+      const m=JSON.parse(fs.readFileSync(root+"/"+id+".json"));
+      if(!m.motion.ok || !m.track || m.track==="none" || Math.abs(m.level+16)>.5 || !texts.includes("MESSAGE US")) throw Error(id);
+      if(christmas && (m.direction!=="Christmas" || !m.icon || date!==String(20261200+holidayDays[+id.slice(2)-1]))) throw Error(id);
+    }
     fs.copyFileSync(root+"/"+id+".mp4",publish+"/"+video.filename);
     fs.copyFileSync(root+"/"+id+".poster.jpg",publish+"/"+image.filename);
     return {id,name,date,products,texts,pair_id,image,video,frame};
   });
-  fs.writeFileSync("netlify/lib/ny27.mjs","// Generated by scripts/season_spots.mjs --encode --publish\nexport default "+JSON.stringify(manifest,null,2)+";\n");
+  fs.writeFileSync(christmas?"netlify/lib/christmas26.mjs":"netlify/lib/ny27.mjs","// Generated by scripts/season_spots.mjs "+(christmas?"--christmas ":year?"--new-year ":"")+"--encode --publish\nexport default "+JSON.stringify(manifest,null,2)+";\n");
  }
 } finally {await browser.close();}

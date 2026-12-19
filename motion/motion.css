@@ -100,6 +100,9 @@ a.mo-btn{display:inline-flex;align-items:center;text-decoration:none}
 .mo-seg button[aria-checked=true]{border-color:var(--btn);color:var(--text);background:color-mix(in srgb,var(--btn) 16%,var(--bg))}
 
 .mo-set{display:grid;grid-template-columns:minmax(0,1fr) 36px;gap:6px;align-items:end;margin:8px 0}
+.mo-set:has(#mix-mode),.mo-set:has(#mix-date){grid-template-columns:minmax(0,1fr) auto}
+.mo-set:has(#mix-mode) button,.mo-set:has(#mix-date) button{min-height:40px}
+.mo-set:has(#mix-mode) label,.mo-set:has(#mix-date) label{min-width:0}
 .mo-set label,.mo-pal-lab{font-size:12.5px;font-weight:700;color:var(--text-2)}
 .mo-lock{width:36px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--muted);cursor:pointer;font-size:15px}
 .mo-lock[aria-pressed=true]{border-color:var(--btn);color:var(--btn);background:color-mix(in srgb,var(--btn) 16%,var(--bg))}

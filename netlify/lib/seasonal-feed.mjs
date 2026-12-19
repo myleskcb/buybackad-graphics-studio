@@ -1,4 +1,6 @@
-import releases from './ny27.mjs';
+import newYear from './ny27.mjs';
+import christmas from './christmas26.mjs';
+export const releases = [...christmas, ...newYear];
 
 const shop = new Intl.DateTimeFormat('en-CA', { timeZone:'America/Los_Angeles', year:'numeric', month:'2-digit', day:'2-digit' });
 function day(ms) {
@@ -10,7 +12,7 @@ function day(ms) {
 // days ahead for review. The shop checks the date again at claim time.
 export function holidayQueue(regular, origin, now) {
   const today = day(now);
-  if (today < '20261223' || today > '20270103') return regular;
+  if (today < '20261219' || today > '20270103') return regular;
   const last = day(now + 2 * 86400000);
   const asset = x => ({ ...x, url:origin + '/assets/offerup-ny27/' + x.filename });
   const rows = releases.filter(r => r.date >= today && r.date <= last).sort((a,b)=>a.date.localeCompare(b.date)).map(r => {
