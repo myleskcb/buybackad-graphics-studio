@@ -3,7 +3,8 @@
    On a page that draws full ads (the studio's full-ad-studio.js, the video maker's motion/app.js): once the
    account is known, the photographs it approved for its area are handed to the engine (fullad.js
    setOwnPlaces), and again whenever they change (the gallery's "pgfx:places" event) or the account does
-   (a sign-in, a sign-out). Nothing for a device that is not signed in, or in demo mode. onReady(fn) runs fn
+   (a sign-in, a sign-out), or the brand's area moves: the set kept for the new area comes back (one per area,
+   netlify/lib/places.mjs). Nothing for a device that is not signed in, or in demo mode. onReady(fn) runs fn
    after each change, so a page can draw its preview again. */
 import { setOwnPlaces } from "./fullad.js";
 
@@ -19,7 +20,9 @@ const drawn = (list) => { const base = (window.pgfxAccount && window.pgfxAccount
 async function load() {
   const A = window.pgfxAccount;
   let list = [];
-  try { if (A && !A.demo && A.signedIn()) { const j = (await A.api("/place-photos/mine")) || {}; list = j.photos || []; keptFor = j.area || null; } }
+  // the set kept for the brand's area (the account keeps one per area: places.mjs), or the latest with none
+  const at = brandArea(), q = at ? "?lat=" + at.lat.toFixed(4) + "&lon=" + at.lon.toFixed(4) : "";
+  try { if (A && !A.demo && A.signedIn()) { const j = (await A.api("/place-photos/mine" + q)) || {}; list = j.photos || []; keptFor = j.area || null; } }
   catch (e) { return; }   // the server not answering leaves the ones there were
   if (!here(keptFor)) list = [];
   const key = list.map((x) => x.id).join(",");

@@ -8,14 +8,13 @@
 
    Opened by app.js when a signed-in account has an area and has not seen this gallery for it (right after
    sign-up, or after the area is set or changed), and from the area dialog's "City photos" any time.
-   The server finds the area's photographs on Wikimedia Commons (netlify/lib/places.mjs: the landmarks the
-   metro is known for first, then the town's own, then the surroundings; public domain and CC0 only) once per
-   town, and keeps them as the town's library: the next shop there is offered the same ones at once, the ones
-   other shops kept first and ticked (the owner, 2026-12-05: "someone from the same area would get the same
-   selections as the last person and they can pick which ones they like"). Where no shop has kept any yet,
-   the best twelve come ticked. "Show more photos" searches the area deeper once (every landmark of the metro,
-   the towns on the area's line, a wider look round) and adds what it finds for every shop after. The
-   customer unticks what they do not want, or ticks more, and keeps them. Each
+   The server finds the area's photographs on Wikimedia Commons (netlify/lib/places.mjs: the town's own
+   landmarks first, then its neighbours' nearest first, the metro's, and further out where a town has few;
+   public domain and CC0 only), a step at a time, and each step's are shown as they come. They are kept as the
+   town's library: the next shop there is offered the same ones at once, the ones other shops kept first and
+   ticked (the owner, 2026-12-05: "someone from the same area would get the same selections as the last person
+   and they can pick which ones they like"), and "Show more, further out" adds to it for every shop after.
+   Where no shop has kept any yet, the nearest twenty-five recommended come ticked; the customer unticks what they do not want, or ticks more, and keeps them. Each
    one kept is measured here from its thumbnail (brightness and colour, as scripts/build_full_grounds.mjs
    --measure does for the library's), and one too dark for an ad's words is shown but cannot be ticked.
 
@@ -23,7 +22,15 @@
    After a save: window event "pgfx:places" { photos } (motion/own-places.js hands them to the full ad).
    ═══════════════════════════════════════════════════════ */
 (() => {
-  const PRESELECT = 12, MAX = 60;
+  /* the owner, 2026-12-06: "if I signed up now I'd need like 25-100 images". The search comes a step at a time,
+     nearest first (places.mjs step), until WANT are found or it has gone as far as it goes; the nearest
+     PRESELECT come ticked */
+  const PRESELECT = 25, MAX = 100, WANT = 100, STEPS = 12;
+  /* the search shows AUTO by itself, nearest first; "Show more, further out" goes on, MORE_STEPS at a time */
+  const AUTO = 40, MORE_STEPS = 3, MORE_EACH = 20;
+  /* a photograph the gallery does not recommend (placephotos.mjs adviseOf, or the photo check: placevision.mjs)
+     stands under "Not recommended", unticked; reasons the photo check may overturn are the words' own */
+  const WORDS_ONLY = ['not a landmark', 'a weak match', 'mostly sea or sky'];
   const DARK = { L: .14, dark: .35 };   // the library's limits (spec/full-grounds.json limits)
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const titleCase = (s) => String(s || '').replace(/\b[a-z]/g, (c) => c.toUpperCase()).replace(/\bOf\b/g, 'of').replace(/\bThe\b(?!^)/g, 'the');
@@ -69,8 +76,7 @@
       <div class="modal-sub" id="places-sub"></div>
       <div class="places-status" id="places-status" role="status" aria-live="polite"></div>
       <div class="places-grid" id="places-grid" role="group" aria-labelledby="places-title"></div>
-      <div class="places-more-row"><button class="btn btn-outline places-more" id="places-more" type="button" hidden>Show more photos</button></div>
-      <div class="places-note">Public domain and CC0 photographs from Wikimedia Commons: free to use in your ads, no credit needed. We keep a copy for your account.</div>
+      <div class="places-note">Free to use in your ads, no credit needed: public domain and CC0 photographs from Wikimedia Commons<span id="places-via"></span>. Each photo's title names its photographer. We keep a copy for your account.</div>
       <div class="modal-actions">
         <span class="places-count" id="places-count"></span>
         <button class="btn btn-ghost" id="places-skip" type="button">Not now</button>
@@ -80,7 +86,6 @@
     document.body.appendChild(ov);
     ov.querySelector('#places-skip').onclick = () => close(null);
     ov.querySelector('#places-save').onclick = save;
-    ov.querySelector('#places-more').onclick = more;
     ov.addEventListener('click', (e) => { if (e.target === ov) close(null); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && ov.classList.contains('show')) close(null); });
     return ov;
@@ -101,10 +106,11 @@
   function tile(x, i) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'places-tile'; b.dataset.id = x.id;
-    const label = titleCase(x.landmark) || x.title.replace(/\s*\(.*$/, '').slice(0, 60) || x.town;
+    const label = (titleCase(x.landmark) || x.title.replace(/\s*\(.*$/, '').slice(0, 60) || x.town) + (typeof x.miles === 'number' ? ' · ' + (x.miles < 1 ? 'here' : x.miles + ' mi') : '') + (x.time ? ' · ' + x.time : '');
     b.setAttribute('aria-pressed', String(state.picked.has(x.id)));
-    b.title = x.title + (x.artist ? ' · ' + x.artist : '') + ' · ' + x.license;
-    b.innerHTML = `<span class="places-img"><img alt="" decoding="async" loading="${i < 9 ? 'eager' : 'lazy'}"></span><span class="places-check" aria-hidden="true"></span><span class="places-label">${esc(label)}</span>`;
+    b.title = x.title + (x.artist ? ' · ' + x.artist : '') + ' · ' + x.license + (x.source && x.source !== 'commons' ? ' · ' + x.source : '');
+    b.innerHTML = `<span class="places-img"><img alt="" decoding="async" loading="${i < 9 ? 'eager' : 'lazy'}"></span><span class="places-check" aria-hidden="true"></span><span class="places-label">${esc(label)}</span><span class="places-why" hidden></span>`;
+    setWhy(b, weakOf(x));
     const img = b.querySelector('img');
     // the preview from the site itself (places.mjs copies it from Commons once), so the canvas may read it
     const at = ((window.pgfxAccount && window.pgfxAccount.API) || '/api') + '/' + x.preview;
@@ -123,6 +129,7 @@
     img.src = at;
     b.onclick = () => {
       if (b.disabled) return;
+      state.touched.add(x.id);
       if (state.picked.has(x.id)) state.picked.delete(x.id);
       else if (state.picked.size < MAX) state.picked.add(x.id);
       b.setAttribute('aria-pressed', String(state.picked.has(x.id)));
@@ -130,39 +137,67 @@
     };
     return b;
   }
+  /* recommended first; then "Not recommended", each with its reason */
+  const weakOf = (x) => (state.verdict.has(x.id) ? state.verdict.get(x.id) : x.advice && x.advice.ok === false ? x.advice.reason : '');
+  function setWhy(b, why) {
+    const w = b.querySelector('.places-why');
+    b.classList.toggle('weak', !!why); w.hidden = !why; w.textContent = why ? 'Not recommended · ' + why : '';
+  }
+  function head() {
+    const g = $('places-grid');
+    let h = g.querySelector('.places-weak-head');
+    if (!h) { h = document.createElement('div'); h.className = 'places-weak-head'; h.innerHTML = 'Not recommended <span>· not ticked, but yours to take</span>'; g.appendChild(h); }
+    return h;
+  }
+  function place(b, why) {
+    const g = $('places-grid'), h = head(), more = g.querySelector('.places-more');
+    if (why) g.insertBefore(b, more || null); else g.insertBefore(b, h);
+    h.hidden = !g.querySelector('.places-tile.weak');
+  }
+  /* the note names only the sources whose photographs are shown (Pexels asks for its line only where its own are:
+     its API is closed to new keys, 2026-12-08, so a gallery with none of its photographs never names it) */
+  function via() {
+    const s = new Set((state ? state.list : []).map((x) => x.source || 'commons'));
+    const names = [s.has('openverse') && 'Openverse', s.has('flickr') && 'Flickr'].filter(Boolean);
+    $('places-via').innerHTML = (names.length ? ', ' + names.join(' and ') : '') +
+      (s.has('pexels') ? ', and <a href="https://www.pexels.com" target="_blank" rel="noopener">photos provided by Pexels</a>' : '');
+  }
   function render(list) {
     const g = $('places-grid'); g.innerHTML = '';
-    list.forEach((x, i) => g.appendChild(tile(x, i)));
+    list.forEach((x, i) => place(tile(x, i), weakOf(x)));
+    count(); via();
+  }
+  function append(list, from) {
+    list.forEach((x, i) => place(tile(x, from + i), weakOf(x)));
+    count(); via();
+  }
+  /* the photo check's verdict on one: turned down, it goes below, unticked unless the customer ticked it or kept
+     it before; passed, one turned down only on its words comes up */
+  function verdict(id, v) {
+    if (!state) return;
+    const x = state.list.find((y) => y.id === id), b = $('places-grid').querySelector('.places-tile[data-id="' + id + '"]');
+    if (!x || !b || !v) return;
+    const before = weakOf(x);
+    // far away: the words stand; from the air: only the photo check's "unmistakable from above" lifts it
+    if (v.ok && before && !WORDS_ONLY.includes(before) && !(before === 'from the air' && v.aerial)) return;
+    state.verdict.set(id, v.ok ? '' : (v.reason || 'not recognizable'));
+    const why = weakOf(x);
+    setWhy(b, why); place(b, why);
+    if (why && state.picked.has(id) && !state.had.has(id) && !state.touched.has(id)) { state.picked.delete(id); b.setAttribute('aria-pressed', 'false'); }
+    if (!why && !state.picked.has(id) && !state.touched.has(id) && !state.kept && state.picked.size < PRESELECT && !b.disabled) { state.picked.add(id); b.setAttribute('aria-pressed', 'true'); }
     count();
   }
-  /* the area's photographs a page at a time is not needed: they come at once; "Show more" asks the server to
-     search the area deeper (once for the town, for every shop after) and adds what is new, unticked */
-  const townOf = (a) => String(a.home || '').split(',')[0].trim();
-  const stOf = (a) => String(a.st || String(a.home || '').split(',')[1] || '').trim();
-  const query = (a, deep) => '/place-photos?lat=' + a.lat.toFixed(4) + '&lon=' + a.lon.toFixed(4) + '&city=' + encodeURIComponent(townOf(a)) + '&state=' + encodeURIComponent(stOf(a)) +
-    (deep ? '&more=1&towns=' + encodeURIComponent((a.cover || []).map((t) => String(t).split(',')[0].trim()).filter((t) => t && t !== townOf(a)).slice(0, 6).join('|')) : '');
-  function moreButton(deep) { const b = $('places-more'); b.hidden = !!deep; b.disabled = false; b.textContent = 'Show more photos'; }
-  async function more() {
-    const A = window.pgfxAccount, me = state; if (!A || !me || me.loadingMore) return;
-    me.loadingMore = true;
-    const b = $('places-more'); b.disabled = true; b.textContent = 'Looking further…';
-    $('places-status').textContent = 'Looking further round ' + (townOf(me.area) || 'your area') + '…';
-    try {
-      const j = await A.api(query(me.area, true));
-      if (state !== me) return;
-      const seen = new Set(me.list.map((x) => x.id)), fresh = (j.photos || []).filter((x) => !seen.has(x.id));
-      const g = $('places-grid');
-      fresh.forEach((x, i) => { me.list.push(x); g.appendChild(tile(x, 99 + i)); });
-      const towns = (me.area.cover || []).map((t) => String(t).split(',')[0].trim()).filter(Boolean);
-      $('places-status').textContent = fresh.length
-        ? fresh.length + ' more photo' + (fresh.length === 1 ? '' : 's') + ' of ' + (towns.length > 1 ? towns.slice(0, -1).join(', ') + ' and ' + towns[towns.length - 1] : townOf(me.area) || 'your area') + ', added at the end.'
-        : 'That is every free photo we found of ' + (townOf(me.area) || 'your area') + ' and the towns round it.';
-      moreButton(j.deep || !fresh.length);
-    } catch (e) {
-      if (state !== me) return;
-      $('places-status').textContent = (e && e.message) || 'The photo search did not answer. Try again in a minute.';
-      moreButton(false);
-    } finally { if (state === me) me.loadingMore = false; }
+  /* each step's photographs are looked at (places.mjs judge), sixteen at a time, after the previews are asked for */
+  async function judge(fresh, me, town) {
+    const A = window.pgfxAccount;
+    const ids = fresh.filter((x) => !me.had.has(x.id)).map((x) => x.id);
+    for (let i = 0; i < ids.length; i += 16) {
+      let j;
+      try { j = await A.api('/place-photos/judge', { ids: ids.slice(i, i + 16), town }); } catch (e) { return; }
+      if (state !== me || !j || j.off) return;
+      for (const [id, v] of Object.entries(j.verdicts || {})) verdict(id, v);
+      if (j.busy) return;
+    }
   }
   async function save() {
     if (!state || state.saving) return;
@@ -191,9 +226,9 @@
     if (!area || typeof area.lat !== 'number' || !A || A.demo || !A.signedIn()) return Promise.resolve(null);
     build();
     if (state && state.resolve) state.resolve(null);
-    const town = townOf(area);
+    const town = String(area.home || '').split(',')[0].trim(), st = String(area.st || String(area.home || '').split(',')[1] || '').trim();
     return new Promise((resolve) => {
-      state = { area, list: [], picked: new Set(), had: new Set(), measure: new Map(), resolve, saving: false };
+      state = { area, list: [], picked: new Set(), had: new Set(), touched: new Set(), verdict: new Map(), measure: new Map(), resolve, saving: false };
       const me = state;
       $('places-title').textContent = 'Photos of ' + (town || 'your city') + ' for your ads';
       $('places-sub').textContent = 'Landmarks your customers know, to stand behind your ads. Tap a photo to take it off or put it on.';
@@ -201,31 +236,66 @@
       $('places-grid').innerHTML = '<div class="places-wait" aria-hidden="true">' + '<i></i>'.repeat(8) + '</div>';
       $('places-count').textContent = '';
       $('places-save').disabled = true;
-      $('places-more').hidden = true;
       ov.classList.add('show');
-      A.api(query(area, false)).then((j) => {
-        if (state !== me) return;
-        const mine = j.mine && j.mine.photos && sameArea(j.mine.area, area) ? j.mine.photos : [];
-        // the ones already kept first, then the new ones; nothing twice
-        const seen = new Set(), list = [];
-        for (const x of [...mine, ...(j.photos || [])]) if (!seen.has(x.id)) { seen.add(x.id); list.push(x); }
-        me.list = list;
-        mine.forEach((x) => { me.picked.add(x.id); me.had.add(x.id); if (typeof x.L === 'number') me.measure.set(x.id, { L: x.L, dark: x.dark, hue: x.hue, C: x.C, share: x.share }); });
-        // ticked: the ones this shop kept; else the ones other shops here kept (most kept first); else the best twelve
-        const others = (j.picked || []).filter((id) => seen.has(id)).slice(0, MAX);
-        if (!mine.length) (others.length ? others : list.slice(0, PRESELECT).map((x) => x.id)).forEach((id) => me.picked.add(id));
-        const metro = j.metro && j.metro.name && !town.toLowerCase().startsWith(j.metro.name.toLowerCase().split(/[–-]/)[0]) ? j.metro.name : '';
-        $('places-status').textContent = list.length
-          ? list.length + ' photos of ' + (town || 'your area') + (metro ? ' and the ' + metro + ' area' : '') +
-            (mine.length ? '. The ones you kept are ticked.' : others.length ? '. The ones shops near you picked are ticked.' : '. The best are ticked.')
-          : 'We did not find free photographs of ' + (town || 'your area') + ' yet. Your ads keep the library’s backgrounds.';
-        render(list);
-        moreButton(j.deep);
-      }).catch((e) => {
-        if (state !== me) return;
-        $('places-grid').innerHTML = '';
-        $('places-status').textContent = (e && e.message) || 'The photo search did not answer. Try again in a minute.';
-      });
+      // the towns on the area's line (Carson and Torrance beside Long Beach) are searched with the town
+      const towns = (area.cover || []).map((t) => String(t).split(',')[0].trim()).filter((t) => t && t !== town).slice(0, 6);
+      const q = '/place-photos?lat=' + area.lat.toFixed(4) + '&lon=' + area.lon.toFixed(4) + '&city=' + encodeURIComponent(town) + '&state=' + encodeURIComponent(st) + (towns.length ? '&towns=' + encodeURIComponent(towns.join('|')) : '');
+      const say = (more) => {
+        const n = me.list.length, far = me.list.reduce((m, x) => (typeof x.miles === 'number' ? Math.max(m, x.miles) : m), 0);
+        $('places-status').textContent = n
+          ? n + ' photos of ' + (town || 'your area') + (far > 3 ? ' and around it, up to ' + far + ' miles out' : '') +
+            (me.kept ? '. The ones you kept are ticked.' : me.others && me.others.length ? '. The ones shops near you picked are ticked.' : '. The nearest are ticked.') + (more ? ' Looking further…' : '')
+          : more ? 'Finding landmarks near ' + (town || 'you') + '…' : 'We did not find free photographs of ' + (town || 'your area') + ' yet. Your ads keep the library’s backgrounds.';
+      };
+      const seen = new Set();
+      // step 0 brings the town and what the account kept here; each next step goes further out
+      const go = async (first) => {
+        for (let step = first; step < STEPS; step++) {
+          if (first && step >= first + (me.stepsLeft || MORE_STEPS)) break;
+          let j;
+          if (step && typeof me.next === 'number' && me.next > step) step = me.next;   // the town's library is searched that far already
+          if (step >= STEPS) break;
+          try { j = await A.api(q + '&step=' + step); }
+          catch (e) {
+            if (state !== me) return;
+            if (!me.list.length) { $('places-grid').innerHTML = ''; $('places-status').textContent = (e && e.message) || 'The photo search did not answer. Try again in a minute.'; }
+            else say(false);
+            return;
+          }
+          if (state !== me) return;
+          const fresh = [];
+          if (!step) {
+            const mine = j.mine && j.mine.photos && sameArea(j.mine.area, area) ? j.mine.photos : [];
+            me.kept = mine.length;
+            mine.forEach((x) => { me.picked.add(x.id); me.had.add(x.id); if (typeof x.L === 'number') me.measure.set(x.id, { L: x.L, dark: x.dark, hue: x.hue, C: x.C, share: x.share }); });
+            for (const x of mine) if (!seen.has(x.id)) { seen.add(x.id); fresh.push(x); }
+          }
+          for (const x of j.photos || []) if (!seen.has(x.id)) { seen.add(x.id); fresh.push(x); }
+          // ticked: the ones this shop kept; else the ones other shops here kept (most kept first); else the nearest recommended
+          if (!step && !me.kept) { me.others = (j.picked || []).filter((id) => seen.has(id)).slice(0, MAX); me.others.forEach((id) => me.picked.add(id)); }
+          if (!me.kept && !(me.others && me.others.length)) for (const x of fresh) if (me.picked.size < PRESELECT && !weakOf(x)) me.picked.add(x.id);
+          const from = me.list.length; me.list.push(...fresh);
+          // the placeholder stays until there is something to show
+          if (me.list.length && (!from || $('places-grid').querySelector('.places-wait'))) render(me.list); else if (fresh.length) append(fresh, from);
+          setTimeout(() => judge(fresh, me, town), 1200);   // after the previews have been asked for (the server copies them once)
+          me.step = step + 1; me.next = typeof j.next === 'number' ? j.next : me.step; me.more = !!j.more;
+          const more = me.more && me.list.length < (me.until || AUTO);
+          say(more);
+          if (!more) break;
+          if (me.list.length >= WANT) break;
+        }
+        // further out, when the customer asks
+        const g = $('places-grid');
+        let btn = g.querySelector('.places-more');
+        if (me.more && me.list.length < WANT && Math.max(me.step, me.next || 0) < STEPS) {
+          if (!btn) { btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn btn-outline places-more'; g.appendChild(btn); }
+          btn.textContent = 'Show more, further out'; btn.disabled = false;
+          btn.onclick = () => { btn.disabled = true; btn.textContent = 'Looking further…'; me.until = me.list.length + MORE_EACH; me.stepsLeft = MORE_STEPS; go(Math.max(me.step, me.next || 0)); };
+        } else if (btn) btn.remove();
+        if (!me.list.length) g.innerHTML = '';
+        say(false);
+      };
+      go(0);
     });
   };
 })();

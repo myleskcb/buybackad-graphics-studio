@@ -7946,6 +7946,54 @@ to say *this shop is yours, here*; one the viewer cannot name says nothing.
   wreckage, disaster or damage. A picture of only water or sky counts −4, so South Beach is not the sea.
   People who are not named in the title still get through; the contact sheet and the customer's own untick
   are what catch them.
+- **A set per area** (2026-12-06). The photographs a customer keeps are kept for the area they chose them in,
+  one set per area, the last five areas (`places.mjs PLACE_AREAS`): moved from Long Beach to Seattle and back,
+  Long Beach's come back without asking again; in an area with none kept, the library's stand. A save
+  replaces only the set within 60 miles of it.
+- **Refused by what Commons files it under**, not only its title: a category of people ("People at Papago
+  Park", "Surfers in San Diego", "Crowds in …"), or one naming a building whose look is a registered mark (the
+  Space Needle, Capitol Records, the Disney Concert Hall, the Chrysler, Flatiron and Transamerica buildings).
+  People named in the description count −3. Those landmarks, Times Square's billboards and Hollywood
+  Boulevard's stars are no longer searched for.
+- **The classic templates may stand on them too** (2026-12-06). The editor's "Your backgrounds" shows the
+  city photographs kept for the brand's area, marked City, beside the uploads (`app.js bgCityPhotos`); one
+  picked is used as an upload is, shaded until the copy reads. A seed never puts one behind a classic card on
+  its own: those stand on their goods (rule 161).
+- **The moving aerial** (`clip_city_aerial`) is picked by hand only; a seed no longer draws it.
+- **Nearest first, and further when a place has few** (2026-12-06; the owner: "would the shots be only proper
+  recognizable landmarks in our city / locality?", "orange county / beach cities.. piers?", "if rural or no
+  imagery distance goes further", "I'd need like 25-100 images"). Landmarks carry where they stand
+  (`landmarks.mjs LOCAL_LANDMARKS`, Southern California first: Long Beach, the South Bay, Orange County's piers
+  and beach towns, Los Angeles). The search goes out in rings: the town and what is within 10 miles, then 25,
+  then the metro's own list, then 15 miles out and the nearest metros within 120. It answers a step at a time
+  (a function answers in seconds); the gallery shows each as it comes, forty by itself, more with "Show more,
+  further out", up to a hundred, each with its distance and its time of day. A local landmark's photograph
+  that says nowhere where it was taken must name its state (Newport Harbor is also in Rhode Island).
+- **More sources** (the owner: "we need more sources for images too"). Commons, Openverse and Flickr (public
+  domain and CC0; Flickr by its own geotags, near the town) and Pexels (its licence: free for commercial use, no
+  credit, changes allowed; "Photos provided by Pexels" in the gallery, the photographer in each title). Each
+  is held to the same never-list (`placephotos.mjs scoreParts`); a person tagged or described is refused.
+  Unsplash is not used: its API asks that photographs be shown from its own servers.
+- **Sunrise, sunset and night count no less than day** (the owner: "and other times of day?"): whether a
+  photograph is light enough for an ad's words is measured from the picture, as before.
+- **Not recommended, and why** (the owner: "show not recommended?", "these aren't recognizable"). A photograph's
+  words say what it was filed under, not what it shows: a Marine's back filed under a bridge, a stall of pottery
+  under a street. Claude looks at each preview (`placevision.mjs`, once per photograph, for every account) and
+  says whether someone who lives there would know the place at a glance; one turned down, or one the words
+  already mark (from the air, people in it, far away, not a landmark), stands under "Not recommended" with its
+  reason, unticked, still the customer's to take.
+- **Views from the air, only when unmistakable** (2026-12-07; the owner: "minimize aerial shots if possible
+  unless extremely recognizable"). A search refuses a view from the air that is not a known landmark's own
+  photograph, offers two at most in an answer, and the gallery puts those under Not recommended ("from the
+  air") unless the photo check says the landmark is unmistakable from above and fills the view. The photo
+  check also names the views from the air the words did not. The library keeps two: the Griffith Observatory
+  and the Lincoln Memorial from above. Out: the Santa Monica Pier from the air (the pier small in it), two looks
+  down from Reunion Tower, Atlanta's stadium district, the Mall from the Monument, Boston's roofs, Riverside's
+  grid from Mount Rubidoux, a hilltop sprawl of San Francisco, Seattle's streets from above.
+- **The owner's own read of the nine** (2026-12-07, "ok nvm to 3 4 5 7 8"): back in the library, the Santa
+  Monica Pier from the air, Atlanta's stadium district (the Georgia Dome, since pulled down, no marks on it),
+  the Mall from the Monument and Seattle from above; out stay the San Francisco hilltop, the two from Reunion
+  Tower, Boston's roofs and Riverside's grid. A view from above people know stays; a grid nobody can name goes.
 
 ## 189, continued (2026-12-05): a town's photographs are the town's library, shared by every shop in it
 
@@ -8200,6 +8248,16 @@ spiral's flat disc at its middle; and doc lines that said more than the code. Co
 modules, about 28 KB with brotli (some 6% of the engine), loaded with the engine before any look is approved.
 Read by eye as well: the pearl iridescent ad's thin chrome lettering passed the pre-flight and washed out
 on the foil, so the look wears the iridescent lettering in a heavier face.
+- **Towns round Long Beach and in Orange County** (2026-12-10; the owner: "any other locations surrounding that we
+  can integrate well?", "OC cities surrounding or other cities near long beach?"). Shot lists for eighteen towns
+  (`spec/shot-lists.json`), searched on Commons (`fetch_shots.mjs`), read with the owner: three more towns of
+  their own, in natural colour as main's are: San Pedro (the Korean Bell of Friendship, kept by the owner on
+  seeing it drawn: "sick all good"), Laguna Beach (Heisler Park), Dana Point (the Pilgrim in its
+  harbour), San Clemente (the pier). Out by the owner's word: the Wayfarers Chapel, any sign, and anything that
+  is only an obvious background ("like water?": Avalon's harbour half open water); Avalon's busy harbour measured
+  too dark. No free
+  photograph at all of Seal Beach, Redondo, Hermosa, Huntington's Main Street, Old Towne Orange or Santa Ana's
+  courthouse: those wait on the owner's word on credited photographs (OPEN-ITEMS CW.2's credit line).
 
 ## 193, continued (2026-12-09): the logo is the account's, on every device
 
@@ -8560,3 +8618,6 @@ Checked: the motion page under the production CSP exports a three-phone look wit
 itself (no violation, no failed request, the export's motion audit clean); the motion audit on five turning looks
 the same with the slab and the 3D turn (a wide-spin look fails on its number's entrance either way, a fault of its
 own); `number_reel_check` 102 of 102 and `motion_smooth_check` 27 of 27.
+- **The city at golden hour is by hand only too** (2026-12-16): the moving clip is a grid of roofs seen from
+  above, as the aerial is, so a seed no longer draws it behind a Los Angeles video ad; the neon street and the
+  circuit board stay. Both stay in the maker's Background panel for a shop that wants one.

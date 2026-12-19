@@ -1,0 +1,9 @@
+{
+ "id": "sky_sunset_sea_tall",
+ "time": "sunset",
+ "shape": "tall",
+ "still": "a vivid sunset over a calm ocean horizon, orange, coral and magenta clouds, the sun touching the sea",
+ "move": "the sun sinks slowly, the clouds glow and drift, gentle waves",
+ "image_model": "fal-ai/bytedance/seedream/v4/text-to-image",
+ "video_model": "fal-ai/minimax/hailuo-02/standard/image-to-video"
+}

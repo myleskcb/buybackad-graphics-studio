@@ -4078,6 +4078,312 @@
       "hue": null,
       "C": 0,
       "share": 0
+    },
+    "assets/bg-free/geo-new-york-18.jpg": {
+      "w": 1920,
+      "h": 1440,
+      "L": 0.281,
+      "dark": 0.073,
+      "hue": null,
+      "C": 0,
+      "share": 0.03
+    },
+    "assets/bg-free/geo-new-york-19.jpg": {
+      "w": 1920,
+      "h": 1440,
+      "L": 0.368,
+      "dark": 0.045,
+      "hue": null,
+      "C": 0,
+      "share": 0
+    },
+    "assets/bg-free/geo-miami-16.jpg": {
+      "w": 1920,
+      "h": 1290,
+      "L": 0.276,
+      "dark": 0.031,
+      "hue": 256,
+      "C": 0.13,
+      "share": 0.55
+    },
+    "assets/bg-free/geo-miami-17.jpg": {
+      "w": 1920,
+      "h": 1440,
+      "L": 0.168,
+      "dark": 0.187,
+      "hue": 255,
+      "C": 0.108,
+      "share": 0.33
+    },
+    "assets/bg-free/geo-miami-18.jpg": {
+      "w": 1920,
+      "h": 1280,
+      "L": 0.313,
+      "dark": 0.011,
+      "hue": 261,
+      "C": 0.149,
+      "share": 0.42
+    },
+    "assets/bg-free/geo-miami-20.jpg": {
+      "w": 1920,
+      "h": 1440,
+      "L": 0.239,
+      "dark": 0.242,
+      "hue": null,
+      "C": 0,
+      "share": 0.04
+    },
+    "assets/bg-free/geo-phoenix-16.jpg": {
+      "w": 1920,
+      "h": 1086,
+      "L": 0.254,
+      "dark": 0,
+      "hue": 256,
+      "C": 0.143,
+      "share": 0.63
+    },
+    "assets/bg-free/geo-seattle-19.jpg": {
+      "w": 1920,
+      "h": 1083,
+      "L": 0.22,
+      "dark": 0.118,
+      "hue": 249,
+      "C": 0.11,
+      "share": 0.18
+    },
+    "assets/bg-free/geo-orlando-18.jpg": {
+      "w": 1920,
+      "h": 1440,
+      "L": 0.259,
+      "dark": 0.207,
+      "hue": null,
+      "C": 0,
+      "share": 0.02
+    },
+    "assets/bg-free/geo-orlando-21.jpg": {
+      "w": 1920,
+      "h": 1278,
+      "L": 0.189,
+      "dark": 0.127,
+      "hue": null,
+      "C": 0,
+      "share": 0.01
+    },
+    "assets/bg-free/geo-new-york-21.jpg": {
+      "w": 1920,
+      "h": 1340,
+      "L": 0.14,
+      "dark": 0.295,
+      "hue": 266,
+      "C": 0.106,
+      "share": 0.34
+    },
+    "assets/bg-free/geo-new-york-23.jpg": {
+      "w": 1920,
+      "h": 1272,
+      "L": 0.547,
+      "dark": 0,
+      "hue": null,
+      "C": 0,
+      "share": 0
+    },
+    "assets/bg-free/geo-chicago-19.jpg": {
+      "w": 1920,
+      "h": 1338,
+      "L": 0.261,
+      "dark": 0.323,
+      "hue": null,
+      "C": 0,
+      "share": 0.09
+    },
+    "assets/bg-free/geo-houston-17.jpg": {
+      "w": 1440,
+      "h": 1920,
+      "L": 0.357,
+      "dark": 0.077,
+      "hue": null,
+      "C": 0,
+      "share": 0.04
+    },
+    "assets/bg-free/geo-atlanta-19.jpg": {
+      "w": 1920,
+      "h": 1440,
+      "L": 0.38,
+      "dark": 0.001,
+      "hue": null,
+      "C": 0,
+      "share": 0
+    },
+    "assets/bg-free/geo-washington-19.jpg": {
+      "w": 1920,
+      "h": 1441,
+      "L": 0.335,
+      "dark": 0.014,
+      "hue": null,
+      "C": 0,
+      "share": 0.07
+    },
+    "assets/bg-free/geo-philadelphia-22.jpg": {
+      "w": 1920,
+      "h": 1440,
+      "L": 0.166,
+      "dark": 0.126,
+      "hue": null,
+      "C": 0,
+      "share": 0.04
+    },
+    "assets/bg-free/geo-phoenix-21.jpg": {
+      "w": 1920,
+      "h": 1386,
+      "L": 0.278,
+      "dark": 0.247,
+      "hue": null,
+      "C": 0,
+      "share": 0.12
+    },
+    "assets/bg-free/geo-inland-empire-15.jpg": {
+      "w": 1435,
+      "h": 1920,
+      "L": 0.229,
+      "dark": 0.191,
+      "hue": null,
+      "C": 0,
+      "share": 0.01
+    },
+    "assets/bg-free/geo-inland-empire-19.jpg": {
+      "w": 1920,
+      "h": 1078,
+      "L": 0.23,
+      "dark": 0.064,
+      "hue": 259,
+      "C": 0.105,
+      "share": 0.38
+    },
+    "assets/bg-free/geo-san-francisco-21.jpg": {
+      "w": 1920,
+      "h": 1281,
+      "L": 0.492,
+      "dark": 0.01,
+      "hue": null,
+      "C": 0,
+      "share": 0
+    },
+    "assets/bg-free/geo-san-diego-11.jpg": {
+      "w": 1920,
+      "h": 1281,
+      "L": 0.209,
+      "dark": 0.115,
+      "hue": null,
+      "C": 0,
+      "share": 0.12
+    },
+    "assets/bg-free/geo-long-beach-1.jpg": {
+      "w": 1920,
+      "h": 1280,
+      "L": 0.175,
+      "dark": 0.139,
+      "hue": 253,
+      "C": 0.099,
+      "share": 0.28
+    },
+    "assets/bg-free/geo-long-beach-2.jpg": {
+      "w": 1920,
+      "h": 1290,
+      "L": 0.155,
+      "dark": 0.158,
+      "hue": 254,
+      "C": 0.096,
+      "share": 0.49
+    },
+    "assets/bg-free/geo-long-beach-3.jpg": {
+      "w": 1920,
+      "h": 1281,
+      "L": 0.101,
+      "dark": 0.16,
+      "hue": null,
+      "C": 0,
+      "share": 0
+    },
+    "assets/bg-free/geo-long-beach-4.jpg": {
+      "w": 1920,
+      "h": 1281,
+      "L": 0.125,
+      "dark": 0.051,
+      "hue": null,
+      "C": 0,
+      "share": 0
+    },
+    "assets/bg-free/geo-long-beach-5.jpg": {
+      "w": 1920,
+      "h": 1440,
+      "L": 0.135,
+      "dark": 0.065,
+      "hue": 258,
+      "C": 0.096,
+      "share": 0.26
+    },
+    "assets/bg-free/geo-orange-county-3.jpg": {
+      "w": 1920,
+      "h": 1280,
+      "L": 0.182,
+      "dark": 0.04,
+      "hue": 262,
+      "C": 0.104,
+      "share": 0.37
+    },
+    "assets/bg-free/geo-orange-county-4.jpg": {
+      "w": 1920,
+      "h": 1281,
+      "L": 0.15,
+      "dark": 0.212,
+      "hue": null,
+      "C": 0,
+      "share": 0.02
+    },
+    "assets/bg-free/geo-orange-county-6.jpg": {
+      "w": 1920,
+      "h": 1280,
+      "L": 0.271,
+      "dark": 0.15,
+      "hue": null,
+      "C": 0,
+      "share": 0.1
+    },
+    "assets/bg-free/geo-laguna-beach-1.jpg": {
+      "w": 1920,
+      "h": 1440,
+      "L": 0.325,
+      "dark": 0.032,
+      "hue": 228,
+      "C": 0.107,
+      "share": 0.49
+    },
+    "assets/bg-free/geo-dana-point-2.jpg": {
+      "w": 1440,
+      "h": 1920,
+      "L": 0.191,
+      "dark": 0.231,
+      "hue": null,
+      "C": 0,
+      "share": 0.03
+    },
+    "assets/bg-free/geo-san-clemente-1.jpg": {
+      "w": 1920,
+      "h": 1440,
+      "L": 0.333,
+      "dark": 0.107,
+      "hue": null,
+      "C": 0,
+      "share": 0.02
+    },
+    "assets/bg-free/geo-san-pedro-3.jpg": {
+      "w": 1920,
+      "h": 1448,
+      "L": 0.237,
+      "dark": 0.106,
+      "hue": null,
+      "C": 0,
+      "share": 0.1
     }
   },
   "gradients": [
@@ -4116,35 +4422,36 @@
       "assets/bg-free/geo-los-angeles-19.jpg"
     ],
     "new-york": [
-      "assets/bg-free/geo-new-york-5.jpg",
       "assets/bg-free/geo-new-york-7.jpg",
       "assets/bg-free/geo-new-york-10.jpg",
       "assets/bg-free/geo-new-york-11.jpg",
       "assets/bg-free/geo-new-york-12.jpg",
-      "assets/bg-free/geo-new-york-13.jpg"
+      "assets/bg-free/geo-new-york-13.jpg",
+      "assets/bg-free/geo-new-york-18.jpg",
+      "assets/bg-free/geo-new-york-19.jpg",
+      "assets/bg-free/geo-new-york-21.jpg",
+      "assets/bg-free/geo-new-york-23.jpg"
     ],
     "chicago": [
       "assets/bg-free/geo-chicago-1.jpg",
       "assets/bg-free/geo-chicago-8.jpg",
       "assets/bg-free/geo-chicago-12.jpg",
       "assets/bg-free/geo-chicago-13.jpg",
-      "assets/bg-free/geo-chicago-15.jpg"
+      "assets/bg-free/geo-chicago-15.jpg",
+      "assets/bg-free/geo-chicago-19.jpg"
     ],
     "dallas": [
-      "assets/bg-free/geo-dallas-5.jpg",
       "assets/bg-free/geo-dallas-6.jpg",
-      "assets/bg-free/geo-dallas-8.jpg",
       "assets/bg-free/geo-dallas-11.jpg",
       "assets/bg-free/geo-dallas-14.jpg"
     ],
     "houston": [
-      "assets/bg-free/geo-houston-2.jpg",
       "assets/bg-free/geo-houston-3.jpg",
       "assets/bg-free/geo-houston-4.jpg",
       "assets/bg-free/geo-houston-5.jpg",
-      "assets/bg-free/geo-houston-6.jpg",
       "assets/bg-free/geo-houston-7.jpg",
-      "assets/bg-free/geo-houston-9.jpg"
+      "assets/bg-free/geo-houston-9.jpg",
+      "assets/bg-free/geo-houston-17.jpg"
     ],
     "atlanta": [
       "assets/bg-free/geo-atlanta-2.jpg",
@@ -4152,7 +4459,8 @@
       "assets/bg-free/geo-atlanta-10.jpg",
       "assets/bg-free/geo-atlanta-12.jpg",
       "assets/bg-free/geo-atlanta-15.jpg",
-      "assets/bg-free/geo-atlanta-16.jpg"
+      "assets/bg-free/geo-atlanta-16.jpg",
+      "assets/bg-free/geo-atlanta-19.jpg"
     ],
     "washington": [
       "assets/bg-free/geo-washington-2.jpg",
@@ -4163,7 +4471,8 @@
       "assets/bg-free/geo-washington-8.jpg",
       "assets/bg-free/geo-washington-10.jpg",
       "assets/bg-free/geo-washington-15.jpg",
-      "assets/bg-free/geo-washington-18.jpg"
+      "assets/bg-free/geo-washington-18.jpg",
+      "assets/bg-free/geo-washington-19.jpg"
     ],
     "philadelphia": [
       "assets/bg-free/geo-philadelphia-2.jpg",
@@ -4173,7 +4482,8 @@
       "assets/bg-free/geo-philadelphia-12.jpg",
       "assets/bg-free/geo-philadelphia-14.jpg",
       "assets/bg-free/geo-philadelphia-17.jpg",
-      "assets/bg-free/geo-philadelphia-18.jpg"
+      "assets/bg-free/geo-philadelphia-18.jpg",
+      "assets/bg-free/geo-philadelphia-22.jpg"
     ],
     "miami": [
       "assets/bg-free/geo-miami-1.jpg",
@@ -4182,13 +4492,16 @@
       "assets/bg-free/geo-miami-5.jpg",
       "assets/bg-free/geo-miami-7.jpg",
       "assets/bg-free/geo-miami-8.jpg",
-      "assets/bg-free/geo-miami-10.jpg"
+      "assets/bg-free/geo-miami-16.jpg",
+      "assets/bg-free/geo-miami-17.jpg",
+      "assets/bg-free/geo-miami-18.jpg",
+      "assets/bg-free/geo-miami-20.jpg"
     ],
     "phoenix": [
       "assets/bg-free/geo-phoenix-1.jpg",
-      "assets/bg-free/geo-phoenix-9.jpg",
       "assets/bg-free/geo-phoenix-10.jpg",
-      "assets/bg-free/geo-phoenix-12.jpg"
+      "assets/bg-free/geo-phoenix-12.jpg",
+      "assets/bg-free/geo-phoenix-21.jpg"
     ],
     "boston": [
       "assets/bg-free/geo-boston-1.jpg",
@@ -4199,28 +4512,25 @@
       "assets/bg-free/geo-boston-9.jpg",
       "assets/bg-free/geo-boston-10.jpg",
       "assets/bg-free/geo-boston-12.jpg",
-      "assets/bg-free/geo-boston-13.jpg",
       "assets/bg-free/geo-boston-14.jpg"
     ],
     "inland-empire": [
-      "assets/bg-free/geo-inland-empire-3.jpg",
-      "assets/bg-free/geo-inland-empire-4.jpg",
-      "assets/bg-free/geo-inland-empire-5.jpg",
-      "assets/bg-free/geo-inland-empire-6.jpg",
       "assets/bg-free/geo-inland-empire-8.jpg",
       "assets/bg-free/geo-inland-empire-9.jpg",
       "assets/bg-free/geo-inland-empire-11.jpg",
-      "assets/bg-free/geo-inland-empire-14.jpg"
+      "assets/bg-free/geo-inland-empire-14.jpg",
+      "assets/bg-free/geo-inland-empire-15.jpg",
+      "assets/bg-free/geo-inland-empire-19.jpg"
     ],
     "san-francisco": [
       "assets/bg-free/geo-san-francisco-1.jpg",
-      "assets/bg-free/geo-san-francisco-2.jpg",
       "assets/bg-free/geo-san-francisco-4.jpg",
       "assets/bg-free/geo-san-francisco-8.jpg",
       "assets/bg-free/geo-san-francisco-10.jpg",
       "assets/bg-free/geo-san-francisco-11.jpg",
       "assets/bg-free/geo-san-francisco-13.jpg",
-      "assets/bg-free/geo-san-francisco-18.jpg"
+      "assets/bg-free/geo-san-francisco-18.jpg",
+      "assets/bg-free/geo-san-francisco-21.jpg"
     ],
     "detroit": [
       "assets/bg-free/geo-detroit-1.jpg",
@@ -4236,14 +4546,12 @@
     "seattle": [
       "assets/bg-free/geo-seattle-1.jpg",
       "assets/bg-free/geo-seattle-2.jpg",
-      "assets/bg-free/geo-seattle-11.jpg",
       "assets/bg-free/geo-seattle-12.jpg",
-      "assets/bg-free/geo-seattle-13.jpg",
-      "assets/bg-free/geo-seattle-18.jpg"
+      "assets/bg-free/geo-seattle-18.jpg",
+      "assets/bg-free/geo-seattle-19.jpg"
     ],
     "tampa": [
       "assets/bg-free/geo-tampa-1.jpg",
-      "assets/bg-free/geo-tampa-2.jpg",
       "assets/bg-free/geo-tampa-6.jpg",
       "assets/bg-free/geo-tampa-7.jpg",
       "assets/bg-free/geo-tampa-8.jpg",
@@ -4257,15 +4565,14 @@
       "assets/bg-free/geo-san-diego-5.jpg",
       "assets/bg-free/geo-san-diego-7.jpg",
       "assets/bg-free/geo-san-diego-8.jpg",
-      "assets/bg-free/geo-san-diego-10.jpg"
+      "assets/bg-free/geo-san-diego-10.jpg",
+      "assets/bg-free/geo-san-diego-11.jpg"
     ],
     "denver": [
       "assets/bg-free/geo-denver-1.jpg",
       "assets/bg-free/geo-denver-2.jpg",
       "assets/bg-free/geo-denver-7.jpg",
       "assets/bg-free/geo-denver-8.jpg",
-      "assets/bg-free/geo-denver-9.jpg",
-      "assets/bg-free/geo-denver-10.jpg",
       "assets/bg-free/geo-denver-11.jpg",
       "assets/bg-free/geo-denver-17.jpg"
     ],
@@ -4275,7 +4582,9 @@
       "assets/bg-free/geo-orlando-4.jpg",
       "assets/bg-free/geo-orlando-6.jpg",
       "assets/bg-free/geo-orlando-7.jpg",
-      "assets/bg-free/geo-orlando-15.jpg"
+      "assets/bg-free/geo-orlando-15.jpg",
+      "assets/bg-free/geo-orlando-18.jpg",
+      "assets/bg-free/geo-orlando-21.jpg"
     ],
     "minneapolis": [
       "assets/bg-free/geo-minneapolis-4.jpg",
@@ -4346,7 +4655,8 @@
       "assets/landmarks/long-beach--lions-lighthouse.jpg",
       "assets/landmarks/long-beach--queen-mary-1.jpg",
       "assets/landmarks/long-beach--queen-mary-2.jpg",
-      "assets/landmarks/long-beach--rainbow-harbor.jpg"
+      "assets/landmarks/long-beach--rainbow-harbor.jpg",
+      "assets/bg-free/geo-long-beach-1.jpg"
     ],
     "los-angeles": [
       "assets/landmarks/los-angeles--venice-beach.jpg"
@@ -4356,7 +4666,9 @@
     ],
     "newport-beach": [
       "assets/landmarks/newport-beach--pier-sunset-1.jpg",
-      "assets/landmarks/newport-beach--pier-sunset-2.jpg"
+      "assets/landmarks/newport-beach--pier-sunset-2.jpg",
+      "assets/bg-free/geo-orange-county-4.jpg",
+      "assets/bg-free/geo-orange-county-6.jpg"
     ],
     "oceanside": [
       "assets/landmarks/oceanside--pier-sunset.jpg"
@@ -4377,6 +4689,21 @@
     ],
     "torrance": [
       "assets/landmarks/torrance--torrance-beach.jpg"
+    ],
+    "huntington-beach": [
+      "assets/bg-free/geo-orange-county-3.jpg"
+    ],
+    "laguna-beach": [
+      "assets/bg-free/geo-laguna-beach-1.jpg"
+    ],
+    "dana-point": [
+      "assets/bg-free/geo-dana-point-2.jpg"
+    ],
+    "san-clemente": [
+      "assets/bg-free/geo-san-clemente-1.jpg"
+    ],
+    "san-pedro": [
+      "assets/bg-free/geo-san-pedro-3.jpg"
     ]
   }
 }

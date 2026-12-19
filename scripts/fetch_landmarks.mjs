@@ -67,7 +67,7 @@ for (const M of LANDMARK_METROS.filter((m) => held.has(m.key) && (!only.length |
   if (have >= WANT) { console.log(`== ${M.key}: ${have} already`); continue; }
   const centre = { lat: M.lat, lon: M.lon, city: M.name.split(/[–-]/)[0].trim(), state: '' };
   let found;
-  try { found = await findPlacePhotos(centre, { fetchJson: getJSON, concurrency: 1, limit: 24, landmarks: 16, sleep: (ms) => sleep(Math.max(ms, 1200)) }); }
+  try { found = await findPlacePhotos(centre, { fetchJson: getJSON, concurrency: 1, limit: 40, landmarks: 40, sleep: (ms) => sleep(Math.max(ms, 1200)) }); }
   catch (e) { console.warn(M.key, 'search failed:', e.message); continue; }
   const sheet = [];
   for (const s of found.photos) {
