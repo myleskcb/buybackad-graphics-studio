@@ -21,6 +21,7 @@ import { drawChevrons, fillGradient, fillTexture, okHex } from "./decor.js";
 import { FULL_STYLES, pickFullStyles } from "./full-styles.js";
 import { placeAccents, timeAccents } from "./accents.js";
 import { HOUSE_COLOURS, LINES, PAIR_LOOKS } from "./house-colours.js";
+import { suggestLook, suggestedEffect } from "./look-suggestions.js";
 import { productFrame } from "./product-frames.js";
 import { FULL_VOICES } from "./full-voices.js";
 import { creditLine as joinCredits, photoCredit } from "./credit-line.js";
@@ -2478,6 +2479,8 @@ export function fullStyle(st, seed, phoneIndex = [], pick = {}, keep = [], opts 
   let first = drawPair(pairs, r(), st.subject);
   // its colourway: a pair of its tone and hue (or a neutral ground), of those that suit the line and its words
   if (lean && (H.tone || H.hue != null || H.neutral)) first = lean.pick(pairs, pairs.filter(k => pairAnswers(COLOUR_OF[k], H)), "colour") || first;
+  const suggestion = suggestLook(seed, st.subject, pairs, COLOUR_OF, rng(seed ^ 0x7d31453));
+  if (suggestion?.palette) first = suggestion.palette;
   /* a moving ground picked (rule 175): a pair with light words, as the clips are night streets, glows and lit cities
      (under dark words the grade washed the neon street milky, 2026-11-24), that keeps the card to two families with
      the clip picked (rule 139): the seed's pair where it does, else the first of the line's pairs that does */
@@ -2502,6 +2505,9 @@ export function fullStyle(st, seed, phoneIndex = [], pick = {}, keep = [], opts 
   }
   // a rebuilt recipe leans to its card's face, then to its family's faces (never over a face picked by hand)
   if (lean && !fullVoiceOk(pick.type_pair, pick.type_any) && pick.type_pair !== "house") vk = lean.pick(FULL_VOICES.filter(k => fullVoiceOk(k)), H.face, "face") || vk;
+  if (suggestion?.face && !pick.type_pair && (suggestion.face === "house" || fullVoiceOk(suggestion.face))) {
+    vk = suggestion.face === "house" ? "" : suggestion.face;
+  }
   const voice = vk ? TYPE_VOICES[vk] : null;
   const type = voice ? { type_pair: vk, font: voice.display, number_font: voice.numberRead ? voice.label : "same", full_pair: true } : { full_pair: false };
   // how the phones stand: back, turned, front with a lock screen, side on, or fronts and backs mixed
@@ -2536,12 +2542,21 @@ export function fullStyle(st, seed, phoneIndex = [], pick = {}, keep = [], opts 
   const own2 = COLOUR_OF[key].colors, painted = [...GROUNDS, ...GROUND_GRADIENTS, ...GROUND_PATTERNS, ...FAMILY_GROUNDS.shape, ...FAMILY_GROUNDS.type].includes(look.background);
   const styles = pickFullStyles(rng(((seed >>> 0) ^ 0x51ed27f3) * 13 + lineTurn(st.subject, 99991) + 5),
     { dark: lum(own2.ink) > lum(own2.ground), busy: !painted, lean });
+  if (suggestion && !("text_fx" in picked) && !held("text_fx")) {
+    const fx = suggestedEffect(suggestion, key, vk || "house", styles.text_fx, FULL_STYLES.headline,
+      lum(own2.ink) > lum(own2.ground), !painted);
+    if (fx) {
+      styles.text_fx = fx.key;
+      if (fx.scrim == null) delete styles.scrim;
+      else styles.scrim = fx.scrim;
+    }
+  }
   if ("text_fx" in picked || held("text_fx")) delete styles.scrim;
   for (const [k, v] of Object.entries(styles)) if (!(k in picked)) look[k] = held(k) ? st[k] : v;
   // a video look (videoLookFor): its own art direction over the house's draw; the full ad's sticker, its fills and
   // the number's mark stay the seed's
   // (not under a moving scene picked: a video look's own palette may have dark words, which wash a clip milky)
-  const vid = opts.look && !wantsClip ? videoLookFor(st, seed, opts.look) : null;
+  const vid = opts.look && !wantsClip && !(suggestion && (pick.palette || (opts.look === "mix" && suggestion.mode !== "open"))) ? videoLookFor(st, seed, opts.look) : null;
   // a movement look's own art direction for the parts the house otherwise draws by seed (rule 194: the chips' and
   // the sticker's fill and shape, the claim's and the chips' layout); only a movement look carries one
   const art = vid && VIBES[vid.vibe] && VIBES[vid.vibe].full || null;

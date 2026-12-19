@@ -1,5 +1,6 @@
 // Phone video ad maker: the page. Engine in engine.js, sound in audio.js, export in export.js.
 
+import { suggestionSeed } from "./look-suggestions.js";
 import { OPTIONS, LABELS, GROUPS, HEADLINES, COPY, FONTS, PALETTES, DEFAULT_STYLE, CLASSIC, VIBES, THEME_FAMILIES, GROUND_CANDIDATES, SOUND_ALIASES, SOUND_NAMES, countLooks, TYPE_VOICES, DEFAULT_PHONES } from "./catalog.js";
 import { Ad, ASPECTS, rng, randomize, harmonise, settleIdleClashes, loadPhones, loadFonts, fontsFor, phoneFromFile, heightOf, pal, applyVibe, applyCopy, applyAudience, applyVoice, areaOf, linkedLook, pointsOf, strikeOf, lotInto, musicCredit } from "./engine.js";
 import { FullAd, fullStyle, fullPreflight, fullStill, fullWords, loadSubjectSet, COLOURWAYS, COLOUR_OF, fullVoiceOk, fullGroundReady, poolEntryFor, FULL_LAYOUT, paintedLine } from "./fullad.js";
@@ -388,7 +389,7 @@ async function strongSeed(base, locked, pool, content, post = st => st) {
     return (c.fixes = rep.findings.filter(f => f.level === "fix" && (words ? !words.has(f.say) : LOOK_CODES.has(f.code))));
   };
   for (let k = 0; k < 8; k++) {
-    const seed = (Math.random() * 1e9) | 0;
+    const seed = state.full && !content ? suggestionSeed() : (Math.random() * 1e9) | 0;
     // the full ad's look comes from its number alone: a new look is a new number, the style underneath kept
     const st = state.full && !content ? { ...base, seed } : post(randomize(base, seed, locked, pool, content));
     if (state.full) await ensureSubject(st);           // the picture this seed draws, before it is judged
@@ -982,10 +983,9 @@ async function shuffle(all) {
   if (pool.length) locked.delete("phones"); else locked.add("phones");
   const btns = [$("shuffle-look"), $("shuffle-all")]; btns.forEach(b => b.disabled = true);
   try {
-    // the full ad's look is its number: New look gives it another, and lets the colours change with it
-    // (colours picked by hand are picked again); the customer's own look underneath is left as it was
-    const base = state.full && !all ? (({ full_palette, full_look, ...rest }) => rest)(state.style) : state.style;   // the seed decides: a video look or the house's (rule 158)
-    const plain = () => state.full && !all ? { ...base, seed: (Math.random() * 1e9) | 0 } : randomize(state.style, (Math.random() * 1e9) | 0, locked, pool, all);
+    // Change the look while preserving a manually selected palette or face.
+    const base = state.full && !all ? (({ full_look, ...rest }) => rest)(state.style) : state.style;   // the seed decides: a video look or the house's (rule 158)
+    const plain = () => state.full && !all ? { ...base, seed: suggestionSeed() } : randomize(state.style, (Math.random() * 1e9) | 0, locked, pool, all);
     let found;
     try { found = $("strong-only").checked ? await strongSeed(base, locked, pool, all) : { st: plain(), fixes: [] }; }
     catch (e) {                                     // the search could not run: a look without it, and the customer told so

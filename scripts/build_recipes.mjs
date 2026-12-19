@@ -38,7 +38,7 @@
    rules ? things like the heros all look so simialr"). Every recipe was drawn on seed 1, so all the
    cards of a line drew one sticker, one treatment, one number and one arrangement, in their card's
    pair (one of twelve dark ones), on their card's photograph, with their card's picture. Now:
-     seed          a seed of its own (its id, hashed): its look is the seed's draw
+     seed          the reviewed replacement seed, or its hashed id for unchanged designs
      look          what it takes after: its family (the card's idea: glassCard, ticketStub, an offer
                    card's layout: band, split ...) and its colourway (sun, blush, cobalt ...)
      hint          that, as a lean (spec/recipe-looks.json): the faces, grounds, treatments,
@@ -68,6 +68,7 @@ const { FULL_VOICES } = await import(new URL('../motion/full-voices.js', import.
 const { FULL_STYLES } = await import(new URL('../motion/full-styles.js', import.meta.url).href);
 const GROUNDS_M = await import(new URL('../motion/full-grounds.js', import.meta.url).href);
 const LOOKS = JSON.parse(read('spec/recipe-looks.json'));
+const refresh = JSON.parse(read('spec/recipe-refresh.json'));
 const SUBJECTS = JSON.parse(read('motion/subjects.json')).subjects;
 const SUB = Object.fromEntries(SUBJECTS.map(s => [s.key, s]));
 const flags = JSON.parse(read('assets/cutout-flags.json'));
@@ -509,6 +510,19 @@ for (const ad of all) {
     else if (fits.length) { const n = (KIND_TURN[subject + '|' + kind] = (KIND_TURN[subject + '|' + kind] || 0) + 1) - 1, e = fits[n % fits.length]; pictures.splice(0, pictures.length, ...e.set.map(x => ({ file: x.file, k: x.k || 1 }))); keep = true; notes.push(`a ${kind} from the line's pool: its words name one`); }
     else { pictures.length = 0; words_only = true; notes.push(`no ${kind} picture on the line: its words alone`); }
   }
+  // A headline promising both products must keep both cut-outs across shuffles.
+  if (subject === 'ipad' && /iphone/i.test(words.headline) && /ipad/i.test(words.headline)) {
+    const tablet = ['qs-ipad-pro-13-m5--silver', 'qs-ipad-pro-13-m5--space-black'][hash(ad.id) % 2];
+    const phone = ['iphone-17-pro-back-silver', 'iphone-17-pro-back-black', 'iphone-15-pro-back-blue'][hash(ad.id) % 3];
+    if (!usable(tablet) || !usable(phone)) throw Error('Missing mixed-device photo for ' + ad.id);
+    pictures.splice(0, pictures.length, { file: tablet, k: 1 }, { file: phone, k: .78 });
+    keep = true;
+  }
+  if (subject === 'silver' && /silverware/i.test(words.headline)) {
+    if (!usable('silver-flatware-set')) throw Error('Missing silverware photograph');
+    pictures.splice(0, pictures.length, { file: 'silver-flatware-set', k: 1 });
+    keep = true;
+  }
   // the product (the owner: "the heros all look so simialr"): the card's own only where its words name
   // it (a make, a model, a van, a kind of goods) or its line has no pool; else the seed draws from the line's pool
   if (pictures.length && !keep && (subject === 'iphone' || (S.pool || []).length)) {
@@ -517,7 +531,7 @@ for (const ad of all) {
   }
   const { family, colourway } = lineageOf(ad), type_pair = voiceOf(display);
   recipes.push({ id: 'r-' + ad.id, from: ad.id, gen: ad.gen, cat: S.cat, subject, label: `${ad.name} (${GEN[ad.gen]})`,
-    seed: 2 + hash('recipe:' + ad.id) % 99991, look: { family, ...(colourway ? { colourway } : {}) }, hint: hintOf(ad.gen, family, colourway, type_pair),
+    seed: refresh['r-' + ad.id] ?? (2 + hash('recipe:' + ad.id) % 99991), look: { family, ...(colourway ? { colourway } : {}) }, hint: hintOf(ad.gen, family, colourway, type_pair),
     words, pictures, ...(words_only ? { words_only } : {}), ground_photo, pair, type_pair, ...(make ? { make } : {}), ...(dropped.length ? { dropped } : {}), ...(notes.length ? { notes } : {}) });
 }
 {
