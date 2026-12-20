@@ -1,14 +1,18 @@
 // Start the studio locally on port 8899 (or set GFX_BASE).
 // Default generates three moments for inspection. --encode exports exact pairs.
+// For a new design review run --variety on the whole collection first, then
+// --variety --encode. Keep the scheduled --queue recipes and files separate.
 import { queue } from "./season_queue.mjs";
-const campaign = process.argv.includes("--queue");
+const variety = process.argv.includes("--variety");
+const campaign = variety || process.argv.includes("--queue");
+const history = [];
 import assert from "node:assert/strict";
 import puppeteer from "puppeteer-core";
 import fs from "node:fs";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 const base = process.env.GFX_BASE || "http://127.0.0.1:8899",
-  root = campaign ? ".render/queue" : ".render/stages";
+  root = variety ? ".render/variety" : campaign ? ".render/queue" : ".render/stages";
 fs.mkdirSync(root, { recursive: true });
 const shots = [
   [
@@ -96,7 +100,14 @@ try {
     const id = campaign ? queue[i].id : "h" + String(n).padStart(2, "0"),
       file = root + "/" + id;
     const d = campaign ? { n, ...queue[i] } : { n, key, idea, headline, line, track, id };
-    if (encode && process.argv.includes("--resume") && fs.existsSync(file + ".json")) continue;
+    if (variety) {
+      d.recent = history;
+      if (encode) d.layout = JSON.parse(fs.readFileSync(file + ".plan.json")).entry.id;
+    }
+    if (encode && process.argv.includes("--resume") && fs.existsSync(file + ".json")) {
+      const saved = JSON.parse(fs.readFileSync(file + ".json"));
+      if (!variety || (saved.layout === d.layout && Object.entries(queue[i]).every(([k, v]) => saved[k] === v))) continue;
+    }
     const result = await page.evaluate(
       async ({ d, hand, ids, encode }) => {
         const { E, F, K, A, X, S, D, phones, index, mark } = window,
@@ -126,8 +137,7 @@ try {
           feed_line: line,
           headline,
           points:
-            d.points ||
-            ["Used, Broken, Sealed", "Cracked, Used, New", "New, Used, Damaged", "Sealed, Open Box, Used"][(n - 1) % 4],
+            d.points || ["Used, Broken, Sealed", "Cracked, Used, New", "New, Used, Damaged", "Sealed, Open Box, Used"][(n - 1) % 4],
           phones: products?.ids || [...hand].map((j) => ids[parseInt(j, 16)]),
           snow: n % 2 ? "build" : "settled",
           music_volume: 0.81,
@@ -138,7 +148,16 @@ try {
         const st = F.fullStyle(base, seed, index, {}, ["duration", "lang", "voice", "season", "track"], { moving: true });
         await F.fullGroundReady(st);
         await E.loadFonts(E.fontsFor(st));
-        const ad = new F.FullAd({ ...st, claim_logo: mark }, { phones: products?.assets || phones }, size, size);
+        const make = (style) => new F.FullAd({ ...style, claim_logo: mark }, { phones: products?.assets || phones }, size, size);
+        const selection =
+          d.recent &&
+          (await import("/motion/stage-check.js")).selectLayout(st, make, d.recent, {
+            only: d.layout,
+            samples: encode ? 239 : 30,
+            fresh: true,
+          });
+        if (selection && !selection.ad) return { failed: selection.rejected };
+        const ad = selection?.ad || make(st);
         if (!ad.stage?.logo || ad.phones.length !== base.phones.length || st.track !== track)
           throw Error(
             JSON.stringify([
@@ -202,6 +221,7 @@ try {
                         : "Mac Studio"
                   : "iPhone")
               : ""),
+          ...(selection ? { entry: selection.entry, headlineRows: ad.stage.headlineRows, foil: !!ad.stage.layout.foil } : {}),
           logo: ad.stage.logo,
           seed: st.seed,
           products: F.renderedProducts(ad),
@@ -248,16 +268,26 @@ try {
       },
       { d, hand: d.hand || hand, ids, encode },
     );
+    delete d.recent;
+    if (result.failed) {
+      console.error("FAILED", id, result.failed);
+      process.exitCode = 1;
+      continue;
+    }
     const { data, ...meta } = result;
     fs.writeFileSync(file + (encode ? ".raw.mp4" : ".jpg"), Buffer.from(data.split(",")[1], "base64"));
     console.log(
       id,
-      meta.clip || "stage",
+      meta.entry?.id || meta.clip || "stage",
       meta.check.checks.filter((a) => !a.ok).map((a) => a.value),
       meta.level || "proof",
     );
     assert(meta.check.clean, JSON.stringify(meta.check.findings));
     assert(!meta.issues?.length, JSON.stringify(meta.issues));
+    if (variety && !encode) {
+      history.push(meta.entry);
+      fs.writeFileSync(file + ".plan.json", JSON.stringify(meta, null, 2));
+    }
     if (!encode) continue;
     assert(meta.motion.ok && meta.motion.frames === 240);
     assert(Math.abs(meta.level + 16) < 0.25);

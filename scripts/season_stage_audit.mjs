@@ -4,14 +4,43 @@ import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import assert from "node:assert/strict";
-import {queue} from "./season_queue.mjs";
-const campaign = process.argv.includes("--queue");
+import { queue } from "./season_queue.mjs";
+import { composition, distinct, STAGE_LAYOUTS } from "../motion/stage-layout.js";
+const variety = process.argv.includes("--variety");
+const campaign = variety || process.argv.includes("--queue");
+const history = [],
+  counts = new Map(),
+  perProduct = new Map();
+function reversed(s, r) {
+  return r === "number" || (r === "line" && s.foil) || (r === "headline" && s.entry?.id === "crest");
+}
 const seenIds = new Set();
 const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
 for (let i = 1; i <= (campaign ? queue.length : 12); i++) {
-  const id = campaign ? queue[i-1].id : "h" + String(i).padStart(2, "0"),
-    dir = (campaign ? ".render/queue/" : ".render/stages/") + id;
+  const id = campaign ? queue[i - 1].id : "h" + String(i).padStart(2, "0"),
+    dir = (variety ? ".render/variety/" : campaign ? ".render/queue/" : ".render/stages/") + id;
   const s = JSON.parse(fs.readFileSync(dir + ".json"));
+  if (variety) {
+    for (const [key, value] of Object.entries(queue[i - 1])) assert.equal(s[key], value, id + " stale " + key);
+    const plan = JSON.parse(fs.readFileSync(dir + ".plan.json"));
+    assert.deepEqual(s.entry, plan.entry, id + " changed after selection");
+    const { id: layout } = s.entry;
+    assert.equal(layout, s.layout);
+    assert.deepEqual(s.texts, plan.texts);
+    assert.deepEqual(s.products, plan.products);
+    assert(Object.hasOwn(STAGE_LAYOUTS, layout));
+    assert.equal(s.headlineRows.map((r) => r.text).join(" "), s.texts[0]);
+    assert(s.logo && s.texts[4] === "MESSAGE US" && s.texts[5] === "IPHONES LA");
+    const positions = composition(s.rects, s.image.width);
+    for (const prev of history.slice(-3)) {
+      assert(prev.layout !== layout && distinct(prev.positions, positions), id + " repeats " + prev.id);
+    }
+    history.push({ id, layout, positions });
+    counts.set(layout, (counts.get(layout) || 0) + 1);
+    const product = s.subject || "iphone";
+    if (!perProduct.has(product)) perProduct.set(product, new Set());
+    perProduct.get(product).add(layout);
+  }
   assert(!seenIds.has(s.pair_id));
   seenIds.add(s.pair_id);
   assert.equal(s.image.filename, s.pair_id + ".jpg");
@@ -56,7 +85,7 @@ for (let i = 1; i <= (campaign ? queue.length : 12); i++) {
     const [x, y, X, Y] = s.rects[r].map((n) => Math.round(n / 4)),
       sorted = [];
     for (let b = y; b < Y; b++) for (let j = x; j < X; j++) sorted.push(b * w + j);
-    const mark = r === "number" ? sorted.filter((n) => a[n] < 70) : sorted.filter((n) => a[n] > 182);
+    const mark = reversed(s, r) ? sorted.filter((n) => a[n] < 70) : sorted.filter((n) => a[n] > 182);
     assert(mark.length > 12, r);
     return [mark, r];
   });
@@ -66,7 +95,7 @@ for (let i = 1; i <= (campaign ? queue.length : 12); i++) {
   for (let f = 0; f < 240; f++) {
     const p = area * f;
     for (const [mark, r] of roi) {
-      const mismatch = mark.filter((n) => (r === "number" ? a[n + p] > 132 : a[n + p] < 126)).length / mark.length;
+      const mismatch = mark.filter((n) => (reversed(s, r) ? a[n + p] > 132 : a[n + p] < 126)).length / mark.length;
       errors[r] = Math.max(errors[r] || 0, mismatch);
       assert(mismatch < 0.08, [id, r, f, mismatch].join(" "));
     }
@@ -78,9 +107,20 @@ for (let i = 1; i <= (campaign ? queue.length : 12); i++) {
     }
   }
   assert(maxFrameChange < 17);
-  console.log(id, (100 * Math.max(...Object.values(errors))).toFixed(2) + "%", maxFrameChange.toFixed(1), movement.toFixed(1));
+  console.log(
+    id,
+    (100 * Math.max(...Object.values(errors))).toFixed(2) + "%",
+    maxFrameChange.toFixed(1),
+    movement.toFixed(1),
+  );
   assert(movement > 1);
   checkLetters(s, dir);
+}
+if (variety) {
+  assert(counts.size >= 7 && Math.max(...counts.values()) <= Math.ceil(history.length / 5));
+  assert.equal(perProduct.size, 4);
+  for (const [product, set] of perProduct) assert(set.size >= 3, product + " needs more variety");
+  console.log(Object.fromEntries(counts), Object.fromEntries(perProduct));
 }
 
 // Measure connected ink on the finished 1080px JPEGs. Detect a joined
@@ -91,16 +131,16 @@ function checkLetters(m, src) {
     maxBuffer: 2000000,
   });
   const w = 1080;
-  for (let [part, row] of [
-    ["headline", m.texts[0]],
+  for (let [part, row, box] of [
+    ...(m.headlineRows || [{ text: m.texts[0] }]).map((r) => ["headline", r.text, r.rect]),
     ["line", m.texts[1]],
     ["number", m.texts[4]],
   ]) {
-    let [l, t, r, b] = m.rects[part].map(Math.round);
-    const inverted = part === "number",
+    let [l, t, r, b] = (box || m.rects[part]).map(Math.round);
+    const inverted = reversed(m, part),
       seen = new Set(),
       components = [];
-    if (inverted) {
+    if (part === "number") {
       l += 37;
       r -= 37;
       t += 7;

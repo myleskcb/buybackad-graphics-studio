@@ -7282,3 +7282,37 @@ Found:
   - Two-size model files hold the Pro beside the Pro Max: drop the Pro's node. The 17 Pro's file has one finish.
 
 RESUME HERE: OPEN-ITEMS §DE 2 (the renderer lands from its own branch), then §DE 3 (more phones).
+
+## 2026-12-20 · Repetition across seasonal FullAds
+
+The 47 approved square OfferUp videos shared one centred stack. A legibility
+check on one still could not tell that the next ad followed the same path.
+FullAd now keeps the original podium for saved styles and offers seven other
+placements under Media → Music, effects & seasonal looks → Stage layout.
+Next layout looks at the last three compositions in the session. At least
+two measured centres must move by 9% of the square relative to each of those
+ads. A new font or a different phone alone doesn't qualify. Choosing a layout
+by name pins it, and Next layout returns to rotation. The saved style carries
+the actual choice. The product bounds, badge, perks and glint follow the same
+camera as the artwork. Narrow windows have their own product clearance check.
+
+With the local range server on 8899, run node scripts/stage_layout_check.mjs
+for the maker. For a separate review set run node scripts/season_stage_check.mjs
+--variety, then the same with --encode, then node scripts/season_stage_audit.mjs
+--variety and node scripts/season_queue_review.mjs --variety. The audit checks
+both lines of a split headline and dark lettering on foil. The review set
+produced 45 stage/layout combinations across 47 videos, 6–8 per layout. The
+decoded checks covered 11,280 frames. All JPEGs matched their selected frames
+and the smallest measured headline gap was two pixels at 1080. The original
+24 dated and 23 schedule pairs separately passed season_release_check.mjs.
+
+Full ad, quick ad, buying list, full colour, clip grounds, original stages,
+maker and motion page light/dark accessibility checks passed. The global
+cvd_audit.py still reports the same three deutan failures as main at 9b3d396e8
+(White on Pink, Yellow on Red, Lime on Magenta). All six stage palettes passed
+the same simulation with white, cream and reversed accent lettering.
+
+RESUME HERE: Compare ratings by product and composition in the separate layout
+review. Wide MacBook and desktop pictures qualified for three arrangements each.
+Look at the available room for wide screens before adding more side layouts.
+The published schedule and pair IDs were left in place.

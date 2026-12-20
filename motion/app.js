@@ -1,4 +1,6 @@
 import {STAGES,stageFor,stageSubjects} from "./season-stage.js";
+import {STAGE_LAYOUTS, composition} from "./stage-layout.js";
+import {motionIssues, selectLayout} from "./stage-check.js";
 // Phone video ad maker: the page. Engine in engine.js, sound in audio.js, export in export.js.
 
 import { mixes } from "./direction.js";
@@ -300,7 +302,18 @@ function restore() {
 
 // ------------------------------------------------------------ building the ad
 
-async function rebuild() {
+// Only remember placements, never the customer's text or artwork. Save the
+// chosen recipe on the style so preview, undo and export use the same shot.
+const stageHistory = [];
+function rememberLayout(ad) {
+  if (!ad.stage) return;
+  const id = ad.stage.layoutId, stage = ad.stage.s.key, last = stageHistory.at(-1);
+  if (last?.id === id && last.stage === stage) return;
+  fullStill(ad);
+  stageHistory.push({ id, stage, positions: composition(ad.full.rects, ad.W) });
+  if (stageHistory.length > 16) stageHistory.shift();
+}
+async function rebuild({ rotate = false, requested = "" } = {}) {
   const id = ++state.buildId;
   // a look from anywhere (a link, the Look Book, an older save) plays at the maker's lengths
   if (!LENGTHS.includes(state.style.duration)) state.style.duration = VIDEO_LEN;
@@ -310,10 +323,22 @@ async function rebuild() {
     // the phones' 3D turns (rule 201) a moment at most: the preview turns them as the video will once in
     await Promise.all([readyToDraw(st), Promise.race([turn3dReady(st.phones), new Promise(r => setTimeout(r, 1500))])]);
     if (id !== state.buildId) return;
+    if (st.full && stageFor(st) && (requested || rotate)) {
+      const result = selectLayout(st, s => adFor(s,1080,1080), stageHistory, { only: requested });
+      if (result.entry) {
+        state.style.stage_layout = st.stage_layout = result.entry.id;
+        state.style.stage_pinned = !!requested;
+        save();
+      } else {
+        VH().toast(requested ? "That layout didn’t pass the checks for this ad. Try Next layout." :
+          "No fresh layout passed for this combination. Try another stage or a shorter line.");
+      }
+    }
     const [W, H] = ASPECTS[st.aspect] || ASPECTS["1:1"];
     const k = Math.min(1, PREVIEW_MAX / Math.max(W, H));
     const ad = adFor(st, Math.round(W * k), Math.round(H * k));
     if (id !== state.buildId) return;
+    rememberLayout(ad);
     state.ad = ad; attachClip(ad);
     if (state.full && state.style.points == null && document.activeElement !== $("f-points") && ![...waiting.values()].some(v=>v.box===$("f-points"))) $("f-points").value = st.points || "";
     const c = $("preview"); c.width = ad.W; c.height = ad.H;
@@ -414,7 +439,8 @@ async function strongSeed(base, locked, pool, content, post = st => st) {
     const st = state.full && !content ? { ...base, seed } : post(randomize(base, seed, locked, pool, content));
     if (state.full) await ensureSubject(st);           // the picture this seed draws, before it is judged
     const h = settle({ ...st }, locked);
-    await loadFonts(fontsFor(h));
+    if (h.full && stageFor(h)) await readyToDraw(h);
+    else await loadFonts(fontsFor(h));
     const rep = await auditLook(h, state.assets, { size: 120, secs: 3.4, sound: false, AdClass: AdOf(h) });
     const ok = id => rep.checks.find(c => c.id === id)?.ok;
     const c = { st, h, score: rep.score };
@@ -612,7 +638,16 @@ async function deliveredPreflight(st) {
   await readyToDraw(st);
   if (!st.full) return lookPreflight(lookAdFor(st, LOOK_PRE));
   const [W0, H0] = ASPECTS[st.aspect] || ASPECTS["1:1"], k = 1080 / Math.min(W0, H0), ad = adFor(st, Math.round(W0 * k), Math.round(H0 * k));
-  return fullPreflight(ad, fullStill(ad));
+  const still = fullStill(ad), report = fullPreflight(ad, still);
+  if (ad.stage && ad.stage.layoutId !== "classic") {
+    const issues = motionIssues(ad, still);
+    report.checks.push({id:"stage-motion",ok:!issues.length,value:issues[0] || "clear throughout the turn"});
+    if (issues.length) {
+      report.ok = report.clean = false;
+      report.findings.push({code:"stage-motion",level:"fix",say:"The product or text gets too close to a frame or another element during playback. Try Next layout in Media."});
+    }
+  }
+  return report;
 }
 
 /* THE PRE-FLIGHT FOR A LOOK (look-preflight.js, 2026-11-18: the ad census found the full ad checked
@@ -951,6 +986,11 @@ function buildPanel() {
   const fill = (id,list) => { for (const [key,title] of list) $(id).add(new Option(title,key)); };
   fill("mix-mode", [["auto","Match the design"],...mixes,["custom","My settings"]]);
   fill("mix-stage",[["","Standard layout"],...STAGES.map(s=>[s.key,s.name])]);
+  fill("mix-stage-layout",Object.entries(STAGE_LAYOUTS).map(([id,l])=>[id,l.name]));
+  $("mix-stage-layout").onchange=e=>{
+    pushHistory(); rebuild({requested:e.target.value});
+  };
+  $("stage-next").onclick=()=>{ pushHistory(); rebuild({rotate:true}); };
   $("mix-stage-type").onchange=e=>{
     landTyping();pushHistory();state.style.stage_type=e.target.value;save();rebuild();
   };
@@ -963,7 +1003,7 @@ function buildPanel() {
       s.season=stage.season;s.festive=stage.festive;s.take=0;
       state.locked.add("season");
     }
-    save();rebuild();
+    save();rebuild({rotate:!s.stage_pinned});
   };
   fill("mix-season", OPTIONS.season.map(k=>[k,SOUND_NAMES.season[k]]));
   const ideas = [
@@ -1097,7 +1137,7 @@ async function shuffle(all) {
   } finally { btns.forEach(b => b.disabled = false); }
   state.style.number = state.style.number;              // the number is never shuffled
   delete state.style.pin_phones;                        // New look draws its own phones again (a quick ad pins them)
-  save(); syncWords(); drawPhonePicker(); rebuild();
+  save(); syncWords(); drawPhonePicker(); rebuild({rotate:!state.style.stage_pinned});
 }
 
 function syncWords() {
@@ -1129,6 +1169,8 @@ function syncPanel(st) {
   $("mix-stage").disabled=st.aspect!=="1:1" || !!st.subject && !stageSubjects.includes(st.subject);
   $("mix-stage-type").value=st.stage_type || "";
   $("mix-stage-type").disabled=!stageFor(st);
+  $("mix-stage-layout").value=state.ad?.stage?.layoutId || "classic";
+  $("mix-stage-layout").disabled=$("stage-next").disabled=!stageFor(st);
   const stageNote=state.ad?.stageNote;
   $("stage-note").hidden=!stageNote;
   $("stage-note").textContent=stageNote?"Using Standard layout. "+stageNote:"";

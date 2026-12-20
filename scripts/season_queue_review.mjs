@@ -2,9 +2,11 @@
 import fs from "node:fs";
 import { TRACKS } from "../motion/tracks.js";
 import { queue } from "./season_queue.mjs";
+import { STAGE_LAYOUTS } from "../motion/stage-layout.js";
 import rotation from "../netlify/lib/shop-rotation.mjs";
 import { releases } from "../netlify/lib/seasonal-feed.mjs";
-const root = ".render/holiday-queue",
+const variety = process.argv.includes("--variety");
+const root = variety ? ".render/layout-review" : ".render/holiday-queue",
   lib = "tools/spot-review/";
 const read = (file) => fs.readFileSync(lib + file, "utf8");
 fs.mkdirSync(root + "/media", { recursive: true });
@@ -22,13 +24,17 @@ const ideas = {
   toast: "Gold bubbles rise from a clock face in warm light.",
   frost: "Evergreens and a gift bow frame a wintry fireworks display.",
 };
-const ordered = [...releases, ...rotation].sort((a, b) => {
-  const order = (r) =>
-    ({ x161: 0, x151: 1, xm01: 2, xm02: 3 })[r.id] ?? (r.date ? Number(r.date) : r.season === "christmas" ? 20261222 : 20261227);
-  return order(a) - order(b);
-});
+const ordered = variety
+  ? queue
+  : [...releases, ...rotation].sort((a, b) => {
+      const order = (r) =>
+        ({ x161: 0, x151: 1, xm01: 2, xm02: 3 })[r.id] ??
+        (r.date ? Number(r.date) : r.season === "christmas" ? 20261222 : 20261227);
+      return order(a) - order(b);
+    });
 const spots = ordered.map((r) => {
-  const m = JSON.parse(fs.readFileSync(".render/queue/" + r.id + ".json"));
+  const source = (variety ? ".render/variety/" : ".render/queue/") + r.id;
+  const m = JSON.parse(fs.readFileSync(source + ".json"));
   const q = queue.find((x) => x.id === r.id);
   const product = { macdesk: "Mac desktops", mac: "MacBook", ipad: "iPad" }[q.subject] || "iPhone";
   const family =
@@ -37,19 +43,22 @@ const spots = ordered.map((r) => {
     ? (r.date.startsWith("2026") ? "Dec " : "Jan ") + Number(r.date.slice(-2)) + " · Draft slot"
     : "Shop schedule";
   const track = TRACKS.find((t) => t.id === r.track).title;
-  const [video, poster] = [r.video, r.image].map((a) => {
-    fs.copyFileSync("assets/offerup-ny27/" + a.filename, root + "/media/" + a.filename);
+  const pair = variety ? m : r;
+  const [video, poster] = [pair.video, pair.image].map((a, i) => {
+    const file = variety ? source + (i ? ".poster.jpg" : ".mp4") : "assets/offerup-ny27/" + a.filename;
+    fs.copyFileSync(file, root + "/media/" + a.filename);
     return "media/" + a.filename;
   });
   const style = r.house ? "Studio block" : "Theme lettering";
   return {
     id: r.id,
-    name: r.name,
+    name: variety ? STAGE_LAYOUTS[m.layout].name + " · " + m.name.split(" · ").at(-1) : r.name,
+    layout: variety ? STAGE_LAYOUTS[m.layout].name : undefined,
     product,
     style,
     family,
-    day,
-    idea: ideas[r.stage] + " " + style + ".",
+    day: variety ? "Review only" : day,
+    idea: ideas[variety ? r.key : r.stage] + " " + style + ".",
     track,
     tempo: m.tempo,
     video,
@@ -60,25 +69,29 @@ fs.writeFileSync(root + "/spots.js", "const spots=" + JSON.stringify(spots, null
 fs.writeFileSync(
   root + "/index.html",
   read("index.html.in")
-    .replaceAll("Commercial selects", "OfferUp collection")
+    .replaceAll("Commercial selects", variety ? "Layout studies" : "OfferUp collection")
     .replace('max="32"', 'max="' + spots.length + '"')
     .replace(
       "Watch with sound. Rate each idea and note which details you’d keep or change.",
-      "24 dated offers and 23 seasonal versions for existing schedules. Play with sound, rate the design or download the matching pair.",
+      variety
+        ? "Compare seven layouts across 47 ads. Play with sound, rate each design or download the matching video and photo. Your live schedule is unchanged."
+        : "24 dated offers and 23 seasonal versions for existing schedules. Play with sound, rate the design or download the matching pair.",
     )
     .replace(
       '<div id="grid">',
-      '<div class="pickers"><label>Product <select id="product"></select></label><label>Lettering <select id="style"></select></label></div><div id="grid">',
+      '<div class="pickers">' +
+        (variety ? '<label>Layout <select id="layout"></select></label>' : "") +
+        '<label>Product <select id="product"></select></label><label>Lettering <select id="style"></select></label></div><div id="grid">',
     ),
 );
 fs.writeFileSync(
   root + "/review.js",
   read("review.js")
-    .replace("ipla-commercial-review-ny27-v1", "ipla-seasonal-queue-v1")
+    .replace("ipla-commercial-review-ny27-v1", variety ? "ipla-layout-review-v1" : "ipla-seasonal-queue-v1")
     .replace(',"Everyday"', "")
     .replace(
       "const grades=",
-      `const fields=["product","style"];
+      `const fields=${JSON.stringify(variety ? ["layout", "product", "style"] : ["product", "style"])};
   for (const field of fields) {
     $(field).add(new Option("All",""));
     for(const v of new Set(spots.map(r=>r[field]))) $(field).add(new Option(v,v));
