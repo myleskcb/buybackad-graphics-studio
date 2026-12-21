@@ -12,7 +12,11 @@ const products = {
   mini: ["ipad", "qs-ipad-mini-7-a17-pro--purple", "iPADS"],
 };
 const days = [30, 30, 31, 31, 101, 101, 102, 102, 103, 103, 28, 29, 25, 26, 27, 28];
-const dates = [19, 19, 20, 21, 22, 23, 24, 24];
+// The owner, 2026-12-21: every holiday ad carries (562) 999-4994, and the ones that went up
+// saying "MESSAGE US" are remade and posted again. XM01 to XM04 were dated Dec 19 to 21, so their
+// remade pairs move to Dec 22 and 23 (MOVED keeps the day each was first released on).
+const dates = [22, 23, 22, 23, 22, 23, 24, 24];
+export const MOVED = { xm01: "20261219", xm02: "20261219", xm03: "20261220", xm04: "20261221" };
 const grade = ["Used, Broken, Sealed", "Cracked, Used, New", "New, Used, Damaged", "Sealed, Open Box, Used"];
 export const queue = [
   // The four drafts already in review keep their models and condition lines.

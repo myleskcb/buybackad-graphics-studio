@@ -30,7 +30,7 @@ for (let i = 1; i <= (campaign ? queue.length : 12); i++) {
     assert.deepEqual(s.products, plan.products);
     assert(Object.hasOwn(STAGE_LAYOUTS, layout));
     assert.equal(s.headlineRows.map((r) => r.text).join(" "), s.texts[0]);
-    assert(s.logo && s.texts[4] === "MESSAGE US" && s.texts[5] === "IPHONES LA");
+    assert(s.logo && s.texts[4] === "(562) 999-4994" && s.texts[5] === "IPHONES LA");
     const positions = composition(s.rects, s.image.width);
     for (const prev of history.slice(-3)) {
       assert(prev.layout !== layout && distinct(prev.positions, positions), id + " repeats " + prev.id);
@@ -180,7 +180,8 @@ function checkLetters(m, src) {
         if (y1 - y0 > (b - t) * 0.36) components.push({ x0, x1, rows });
       }
     components.sort((a, b) => a.x0 - b.x0);
-    let letters = row.replace(/[ ,.]/g, ""),
+    // a phone number's hyphen is shorter than the letter test, so it is never counted (DESIGN-LAW 202)
+    let letters = row.replace(part === "number" ? /[ ,.-]/g : /[ ,.]/g, ""),
       gaps = [];
     for (let i = 1; i < components.length; i++) {
       const A = components[i - 1].rows,

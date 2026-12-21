@@ -239,11 +239,8 @@ For a linked library the iPhones LA reader requests `?due=1&campaign=ipla-ny27` 
 
 | Eligible day | Release IDs | Direction |
 | --- | --- | --- |
-| Dec 19 | XM01, XM02 | Satin parcel · iPhone and Evergreen · iPhone |
-| Dec 20 | XM03 | First snow · iPhone |
-| Dec 21 | XM04 | Peppermint · iPhone |
-| Dec 22 | XM05 | Snow day · iPad |
-| Dec 23 | XM06 | Evergreen · MacBook |
+| Dec 22 | XM01, XM03, XM05 | Satin parcel · iPhone, First snow · iPhone and Snow day · iPad |
+| Dec 23 | XM02, XM04, XM06 | Evergreen · iPhone, Peppermint · iPhone and Evergreen · MacBook |
 | Dec 24 | XM07, XM08 | Boxing day · iPhone and Satin parcel · iMac |
 | Dec 25 | NY13 | Evergreen · iPhone |
 | Dec 26 | NY14 | Satin parcel · iPad |
@@ -258,7 +255,7 @@ For a linked library the iPhones LA reader requests `?due=1&campaign=ipla-ny27` 
 
 When no private library is connected, the enabled shop reads the same dated entries from its packaged `app/offerup_ny27.json`. Only those 24 published media pairs are available to this path. It reads the bundled copies of the WeBuy.AD files and checks both full digests. It does not connect any account or grant access to a private library. If a link arrives, the linked reader uses the same slot and pair ids so there is no second post. The standalone campaign stops on January 4. The shop's ordinary day plan continues under the shop's existing settings.
 
-These 24 releases use in-app messaging in place of a number. Both the photo and the video carry the same call to action. On the shop’s Ads page, an admin selects **Approve for auto-post** on each dated draft. The feed can place that ad on its eligible day at the next ten-minute check with capacity. Do not create an additional recurring schedule for the same creative. Creative ratings have no posting effect.
+Since 2026-12-21 every release carries the shop's number, (562) 999-4994, beside TEXT US (DESIGN-LAW 202); until then they said "MESSAGE US", which the owner called a critical flaw. XM01 to XM04 first went out Dec 19 to 21 saying "MESSAGE US" and were remade and moved to Dec 22 and 23 (`MOVED` in `scripts/season_queue.mjs`). Both the photo and the video carry the same call to action. The shop takes a remade set with `scripts/sync_holiday_ads.py`. On the shop’s Ads page, an admin selects **Approve for auto-post** on each dated draft. The feed can place that ad on its eligible day at the next ten-minute check with capacity. Do not create an additional recurring schedule for the same creative. Creative ratings have no posting effect.
 
 The two repositories share this contract through `netlify/lib/seasonal-feed.mjs`, `netlify/lib/christmas26.mjs`, `netlify/lib/ny27.mjs`, `app/buyback_ad_feed.py` and `app/studio_pairs.py`. Run `node scripts/season_release_check.mjs` before release. Add `--live` after the studio deployment to compare the published bytes. The shop tests in `tests/test_buyback_ad_feed.py` cover approval, the dates, bad downloads and late claims.
 

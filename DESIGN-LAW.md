@@ -8560,3 +8560,25 @@ Checked: the motion page under the production CSP exports a three-phone look wit
 itself (no violation, no failed request, the export's motion audit clean); the motion audit on five turning looks
 the same with the slab and the 3D turn (a wide-spin look fails on its number's entrance either way, a fault of its
 own); `number_reel_check` 102 of 102 and `motion_smooth_check` 27 of 27.
+
+## 202. Every ad of ours names our phone number in its call to action, OfferUp's included
+
+The owner, 2026-12-21, over the Christmas and New Year OfferUp ads: "All of the recent Christmas ads have said
+message us, and that is a critical flaw", "CTA needs to have our phone number", and of every future one, "make
+sure all of the future holiday new year and ads fix that reschedule remake".
+
+1. **The call to action is a phone number.** An ad made with `marketplace: "offerup"` (the dated holiday
+   releases, the shop's seasonal rotation) carries (562) 999-4994 like every other ad. `fullWords` (fullad.js)
+   now refuses "MESSAGE US" in the number's place, and still refuses a website on an OfferUp ad. The scripts that
+   make and publish them (`season_stage_check`, `season_spots`, `season_stage_audit`, `season_publish`,
+   `season_release_check`, `stage_layout_check`) refuse a release without the number.
+2. **Beside it the call says TEXT US.** Inside OfferUp's gallery crop (90 px kept clear each side) "CALL OR
+   TEXT" set as two lines leaves the number under the stage's 70 px floor; "TEXT US" leaves it at its full size,
+   and the shop's line takes texts. The rest of the CTA's marks follow the look, a phone mark included.
+3. **A release that went up saying "MESSAGE US" is remade and posted again.** `season_queue.mjs` `MOVED` names
+   the day each moved release first went out; `season_publish` refuses a date change that `MOVED` does not
+   explain. The shop's `scripts/sync_holiday_ads.py` keeps every earlier pair in `previous`, so a draft, an
+   approved ad not yet posted or a running schedule takes the remade pair, and a moved release already posted
+   comes back as a new draft.
+
+OfferUp may take down a listing photo that shows a phone number; the owner chose the number anyway.

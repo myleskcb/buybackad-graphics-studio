@@ -30,8 +30,8 @@ try {
           style: {
             aspect: "1:1",
             duration: 8,
-            number: "MESSAGE US",
-            number_label: "FOR AN OFFER",
+            number: "(562) 999-4994",
+            number_label: "TEXT US",
             feed_where: "LONG BEACH",
             area: "Long Beach, CA",
             marketplace: "offerup",
@@ -78,7 +78,7 @@ try {
     () => document.querySelector("#loading").hidden && document.querySelector("#mix-stage-layout").value === "marquee",
   );
   const st = await saved();
-  assert.equal(st.number, "MESSAGE US");
+  assert.equal(st.number, "(562) 999-4994");
   assert.equal(st.feed_line, "HAPPY HOLIDAYS");
   assert.equal(st.stage_layout, "marquee");
   assert.deepEqual(errors, []);

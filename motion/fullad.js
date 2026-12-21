@@ -2034,7 +2034,7 @@ export class FullAd extends Ad {
        (in the pill's own size: chevrons 2.9, an arrow 2.7, the curved one 2.8, an icon 2.2) and is drawn
        where it keeps .7 of its size; none is drawn only beside a sticker (an ad keeps one thing that
        catches the eye), else one arrow. A mark that does not fit gives way to the chevrons, then to none. */
-    let mark = st.marketplace === "offerup" && /phone/.test(st.cta_mark) ? "message" : st.cta_mark || "chevrons";
+    let mark = st.cta_mark || "chevrons";
     if (leftCard) mark = { chevrons: "arrow", arrows: "arrow", phone_text: "phone" }[mark] || mark;   // the two-sided marks, one-sided
     if (mark === "none" && !F.burst) mark = "arrow";
     const need = { chevrons: 2.9, arrow: 2.7, arrows: 2.7, curved: 2.8, phone: 2.2, message: 2.2, phone_text: 2.2 };
@@ -2872,9 +2872,10 @@ export function fullWords(st) {
   if (site && !/[a-z0-9-]+\.[a-z]{2,}/i.test(site)) say("address", "note", "The website does not look like an address. Write it as it is typed, like www.yourshop.com.");
   if (!site && !String(st.biz || "").trim()) say("identity", "note", "Nothing on the ad says who is buying. Add your business name: a named buyer is the one people trust.");
   const digits = String(st.number || "").replace(/\D/g, "");
-  if (st.marketplace === "offerup") {
-    if (st.number !== "MESSAGE US" || site) say("address", "fix", "Use in-app messaging for the OfferUp ad.");
-  } else if (!digits) say("address", "fix", "There is no phone number on the ad.");
+  // The owner, 2026-12-21: "CTA needs to have our phone number". The OfferUp ad carries the number
+  // like every other ad ("MESSAGE US" in its place was a critical flaw); it still names no website.
+  if (st.marketplace === "offerup" && (/MESSAGE US/i.test(String(st.number || "")) || site)) say("address", "fix", "The OfferUp ad needs the phone number in the call to action and no website.");
+  if (!digits) say("address", "fix", "There is no phone number on the ad.");
   else if (!(digits.length === 10 || (digits.length === 11 && digits[0] === "1") || (String(st.number).trim()[0] === "+" && digits.length >= 8))) say("address", "note", `The phone number has ${digits.length} digits. A US number has 10.`);
   const pts = String(st.points || "").split(",").map(s => s.trim()).filter(Boolean);
   if (pts.some(p => p.length > 18)) say("once", "note", "A selling point is long. Three or four short words read best in a chip.");

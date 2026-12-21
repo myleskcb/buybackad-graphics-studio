@@ -74,7 +74,7 @@ const chrome = await puppeteer.launch({
   executablePath: process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
   headless: true,
   protocolTimeout: 0,
-  args: ["--autoplay-policy=no-user-gesture-required", "--disable-background-timer-throttling"],
+  args: ["--autoplay-policy=no-user-gesture-required", "--disable-background-timer-throttling", ...(process.platform === "linux" ? ["--font-render-hinting=none"] : []), ...(process.getuid?.() === 0 ? ["--no-sandbox"] : [])],
 });
 const encode = process.argv.includes("--encode");
 try {
@@ -126,8 +126,9 @@ try {
           aspect: "1:1",
           duration: 8,
           marketplace: "offerup",
-          number: "MESSAGE US",
-          number_label: "FOR AN OFFER",
+          number: "(562) 999-4994",
+          // "CALL OR TEXT" leaves the number too small inside OfferUp's gallery crop; the shop's line takes texts
+          number_label: "TEXT US",
           area: "Long Beach, CA",
           biz: "iPhones LA",
           feed_where: "LONG BEACH",

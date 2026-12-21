@@ -10,7 +10,7 @@ These are working recommendations. The review board starts blank for the owner.
 | --- | --- | --- |
 | Good | High-contrast buying headline, real product finishes, compact selling points | Keep the existing hierarchy and color pairs. Give the product the first beat. |
 | Good | A real change in the picture | Pull out from the lens, show two finishes crossing, rotate into a profile, count down, lift a pair, change focus, sweep between models or light one in a spotlight. Score that specific movement. |
-| Good | One readable final action | Reveal the complete ad, then bring the contact action forward. The scheduled OfferUp ads say “Message us.” |
+| Good | One readable final action | Reveal the complete ad, then bring the contact action forward. The scheduled OfferUp ads name (562) 999-4994 beside “Text us” (DESIGN-LAW 202; “Message us” was a critical flaw). |
 | Neutral | Bright effects, large stickers, arrows and full-screen end cards | Reserve the biggest accent for a single action. Compare NY01’s end card with NY02’s held layout. |
 | Neutral | Moving backgrounds | Use Hailuo clips compatible with the subject and location. Grade the background so the words hold up through its brightest moment. |
 | Bad | Repeated transition sounds under hidden copy or multiple competing hits | Suppress hidden cues. A launch, burst and tail follow one visible event. Keep the music audible through it. |

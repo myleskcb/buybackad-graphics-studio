@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
-import { queue } from "./season_queue.mjs";
+import { queue, MOVED } from "./season_queue.mjs";
 import { releases } from "../netlify/lib/seasonal-feed.mjs";
 const from = ".render/queue/",
   to = "assets/offerup-ny27/";
@@ -14,13 +14,14 @@ const rows = queue.map((recipe) => {
   for (const [k, v] of Object.entries(recipe)) assert.deepEqual(m[k], v, id + " " + k);
   const { image, video, pair_id, frame, name, products, texts } = m;
   assert(m.check.clean && m.motion.ok && m.motion.frames === 240 && m.logo && Math.abs(m.level + 16) < 0.25);
-  assert.equal(texts[4], "MESSAGE US");
+  assert.equal(texts[4], "(562) 999-4994"); // the owner, 2026-12-21: the CTA carries our number
+  assert.equal(texts[3], "TEXT US");
   assert.equal(texts[5], "IPHONES LA");
   assert(products.length && products.length === (recipe.file ? 1 : recipe.hand.length));
   if (recipe.file) assert.equal(products[0], recipe.file);
   if (season === "new_year") assert(m.fire.length > 0 && track.startsWith("nye_"));
   const old = releases.find((x) => x.id === id);
-  if (date) assert.equal(old.date, date);
+  if (date) assert(old.date === date || MOVED[id] === old.date, id + " moved without a reason in MOVED");
   for (const [asset, suffix] of [
     [image, ".poster.jpg"],
     [video, ".mp4"],

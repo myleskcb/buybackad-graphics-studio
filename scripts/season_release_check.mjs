@@ -5,7 +5,7 @@ import fs from "node:fs";
 import {createHash} from "node:crypto";
 import {execFileSync} from "node:child_process";
 import rotation from "../netlify/lib/shop-rotation.mjs";
-import {queue} from "./season_queue.mjs";
+import {queue, MOVED} from "./season_queue.mjs";
 import {releases} from "../netlify/lib/seasonal-feed.mjs";
 import {adLibraryRoute, jpegSize} from "../netlify/lib/adlibrary.mjs";
 import {holidayQueue} from "../netlify/lib/seasonal-feed.mjs";
@@ -53,7 +53,7 @@ for(const row of all) {
   const v=streams.find(s=>s.codec_type==="video"), a=streams.find(s=>s.codec_type==="audio");
   assert.equal(v.codec_name,"h264");assert.equal(a.codec_name,"aac");assert.equal(a.channels,2);
   assert.equal(v.width,1080);assert.equal(v.height,1080);assert.equal(+v.nb_frames,240);
-  assert(row.products.length>0 && row.texts.includes("MESSAGE US") && !row.texts.some(t=>/\d{3}.?\d{4}|CALL OR TEXT/.test(t)));
+  assert(row.products.length>0 && row.texts.includes("(562) 999-4994") && !row.texts.some(t=>/MESSAGE US/i.test(t)));
   assert(frame>90 && frame<=216);
   // Re-encode the precise frame with the release JPEG settings. On the
   // release host the complete file, including every pixel, must be identical.
@@ -111,7 +111,9 @@ for(let i=-7;i<=10;i++){
   const now=t+i*day, regular={id:"normal"}, result=holidayQueue([regular],origin,now);
   assert.equal(result.includes(regular),i<0||i>9);
   const due=result.filter(x=>x.pair_id && Date.parse(x.post.due_at)===now);
-  if(i>=-6&&i<=9) assert(due.length>=1&&due.length<=2);
+  // Dec 19 to 21 went out saying "MESSAGE US"; their remade releases moved to Dec 22 and 23 (MOVED, DESIGN-LAW 202).
+  const emptied=Object.values(MOVED).includes(new Date(now).toISOString().slice(0,10).replace(/-/g,""));
+  if(i>=-6&&i<=9) assert(emptied?due.length===0:due.length>=1&&due.length<=3);
   for(const r of due){
     assert(!posted.has(r.post.slot_id));
     posted.add(r.post.slot_id);
