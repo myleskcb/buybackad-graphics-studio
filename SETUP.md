@@ -74,8 +74,8 @@ Notes:
 - Live site: https://webuy.ad (the `buybackad-finished-copy` project, also
   at https://buybackad-finished-copy.netlify.app; OPEN-ITEMS §BL). The older project,
   https://buybackad-graphics-studio.netlify.app (team KCB, the id above), has no
-  custom domain since 2026-11-23 and still serves iPhones LA's studio link;
-  docs/OPERATIONS.md has the order for retiring it.
+  custom domain since 2026-11-23 and has not been iPhones LA's studio since
+  2026-12-09; docs/OPERATIONS.md has the order for retiring it.
 
 ## 4. ORCHARD photo engine (local tool)
 
