@@ -36,7 +36,9 @@ export const CLIPS = {
     scene: { moment: .96, light: "#7fe8ff", sfx: "pass", kit: { text_in: ["slam", "elastic"], phone_idle: ["pulse", "float"], sound_kit: ["synthwave", "future_bass"], hit: ["bass_drop", "riser"], number_sfx: ["whoosh_boom"], sting: ["chime_brass"] } } },
   clip_circuit: { label: "Glowing circuit board", L: .091, hue: 252, C: .117, w: 768, shows: "scene", lines: ["phones", "gaming", "audio", "computers", "wearables", "cameras"],
     scene: { moment: 1.33, light: "#8fdcff", sfx: "data", kit: { text_in: ["mask_words", "rise_mask"], phone_idle: ["pulse", "breathe"], sound_kit: ["deep_house", "synthwave", "future_bass"], hit: ["bass_drop", "impact"], number_sfx: ["ticks", "tick_boom"], sting: ["chime_logo"] } } },
-  clip_city_gold: { label: "City at golden hour", L: .306, hue: 62, C: .105, w: 768, shows: "scene", where: "los-angeles",   // drawn, no landmark, but palm-lined: it reads as Los Angeles
+  // drawn, no landmark, but palm-lined: it reads as Los Angeles. By hand only since 2026-12-16: a grid of roofs seen from
+  // above, as the aerial is (DESIGN-LAW 189; the owner: "minimize aerial shots if possible unless extremely recognizable")
+  clip_city_gold: { label: "City at golden hour", L: .306, hue: 62, C: .105, w: 768, shows: "scene", where: "los-angeles", byHand: true,
     scene: { moment: null, light: "#ffd9a0", sfx: "air", kit: { text_in: ["rise_mask", "slide"], phone_idle: ["float", "breathe"], sound_kit: ["future_bass", "pop", "rnb"], hit: ["swell", "cymbal"], number_sfx: ["chime_strings"], sting: ["chime_strings"] } } },
   // assets/bg-free/geo-los-angeles-6.jpg, on Pro. By hand only since 2026-12-06 (DESIGN-LAW 189: a grid of roofs from a
   // plane tells nobody which city it is; that photograph left the places, and a seed no longer draws its clip)
