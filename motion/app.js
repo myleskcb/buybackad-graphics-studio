@@ -24,6 +24,7 @@ import { lum, turn3dReady } from "./engine.js";
 import { auditLook, drawCurve } from "./audit.js";
 import { loadAccents, IOS_EMOJI } from "./accents.js";
 import { listingFor, lint, priceOf, businessOf, BUSINESS, TONES, ANGLES, ANGLE_AUDIENCE, ANGLE_ALIASES, TITLE_MAX, TITLE_FEED, BODY_MAX, readAd } from "./listing.js";
+import { contactError, fixedOffer } from "./shop-offer.js";
 import { drawBuyList, buyListModels, parseModels, MAX_ROWS } from "./buylist.js";
 import * as ONAD from "../logo/onad.js";
 
@@ -616,6 +617,8 @@ function syncFull(ad) {
   if (!ad || !ad.full) { note.textContent = ""; box.hidden = true; return; }
   document.querySelectorAll("#full-colours [data-colour]").forEach(b => b.setAttribute("aria-checked", String(b.dataset.colour === (state.style.full_palette || "") || (!state.style.full_palette && b.dataset.colour === ""))));
   { const on = fullVoiceOk(state.style.full_type) || state.style.full_type === "house" ? state.style.full_type : ""; document.querySelectorAll("#full-voices [data-voice]").forEach(b => b.setAttribute("aria-checked", String(b.dataset.voice === on))); }
+  // Never leave the previous design's warnings beside the new preview.
+  note.textContent = ""; note.classList.remove("mo-full-fix"); $("full-checks-list").replaceChildren();
   box.hidden = false; $("full-checks-sum").textContent = "checking…"; $("full-checks-sum").className = "mo-score";
   const id = ++preId;
   preTimer = setTimeout(() => {
@@ -2206,7 +2209,12 @@ async function syncBuyList(st, refill = false) {
 
 async function downloadBuyList() {
   landTyping();                                     // the number typed a moment ago counts
-  // no number is allowed (the card says "message us"); a number that cannot be dialled is not
+  const error = contactError(state.style);
+  if (error || ((fixedOffer(state.style) || state.style.marketplace === "offerup") && !String(state.style.number || "").trim())) {
+    $("bl-check").textContent = error || "Enter a phone number for OfferUp.";
+    return;
+  }
+  // Other buying lists can omit the number.
   if (String(state.style.number || "").trim() && !numberReady()) return;
   const btn = $("bl-download"); if (btn.disabled) return; btn.disabled = true;
   const note = t => { $("bl-check").textContent = t; };

@@ -1,3 +1,4 @@
+import { SHOP_OFFER, shopCopy } from "../motion/shop-offer.js";
 // Local, unlisted review. No publishing, scheduling or changes to saved ads.
 // Build after season_stage_check.mjs --commercials --encode and the media audit.
 import fs from "node:fs";
@@ -5,10 +6,12 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { collection } from "./commercial_set.mjs";
 import { FILMS } from "../motion/commercial.js";
+import { HOUSE_COLOURS } from "../motion/house-colours.js";
+import { FONTS } from "../motion/catalog.js";
 import { TRACKS } from "../motion/tracks.js";
 import { STAGE_LAYOUTS } from "../motion/stage-layout.js";
 
-const root = ".render/commercial-review";
+const root = ".render/house-review";
 const read = (f) => fs.readFileSync("tools/spot-review/" + f, "utf8");
 const ideas = [
   "A gold phone turns out of profile. A soft rush of air gives way to a camera click as the light travels across the finish.",
@@ -23,9 +26,9 @@ const ideas = [
   "An iMac rides across the display window. A soft lift leads into a click as it takes its place.",
   "A silver phone makes two turns inside a circular window. A light tick marks the change in direction.",
   "Gold rails pass behind a MacBook as it glides from one side of the podium to the other.",
-  "An earbud case swings around a turning phone and snaps into place inside a cyan orbit.",
-  "Keyboard, mouse and chargers slide into position around a purple iMac. A key click punctuates the move.",
-  "An iPad crosses the orbit while the case circles out to the right. The drum roll ends on a docking sound.",
+  "Earbuds swing around a turning phone and snaps into place inside a cyan orbit.",
+  "Headphones and a watch slide into position around a purple iMac. A key click punctuates the move.",
+  "An iPad crosses the orbit while the earbuds circle out to the right. The drum roll ends on a docking sound.",
   "A light switch clicks and two beams cross behind a copper phone as it turns toward the viewer.",
   "The Mac Studio moves into a warm pool of light. A soft sweep builds to the switch click.",
   "A circular iris opens around the phone. The camera pulls back before the final sparkle.",
@@ -37,10 +40,10 @@ const ideas = [
   "An iPad glides over the frozen lake. A bell flourish catches the last flash of light on the ice.",
   "Two phones part for the last three ticks. At zero, the first firework opens above the city.",
   "A gold clock counts down beside the iMac. Three wooden taps give way to saxophone and fireworks.",
-  "Blue and copper phones drift apart above a night drive. A burst of light replaces the countdown.",
-  "A copper finish turns inside a gold frame as a warm street scene passes behind it.",
-  "The MacBook glides above an aerial shot. A rising sweep follows the horizon.",
-  "A pair of phones follows passing lights down a violet street, with stereo swishes tracing the traffic.",
+  "Blue and copper phones drift apart over the skyline. A burst of light replaces the countdown.",
+  "A copper finish turns inside a gold frame as a gold skyline passes behind it.",
+  "The MacBook glides past two layers of city lights. A rising sweep follows the horizon.",
+  "A pair of phones follows passing lights against violet towers, with stereo swishes tracing the traffic.",
   "A monochrome crop moves across the phone like a proof sheet. Two shutter clicks mark the poses.",
   "The MacBook crosses a moving band of light. A paper brush and stamp finish the page.",
   "A red field, shifting crop marks and an iPad moving into cover position, timed to a camera click.",
@@ -50,12 +53,13 @@ const ideas = [
 ];
 assert.equal(ideas.length, collection.length);
 fs.mkdirSync(root + "/media", { recursive: true });
-const audit = fs.readFileSync(".render/commercials/audit.csv", "utf8");
+const audit = fs.readFileSync(".render/house-commercials/audit.csv", "utf8");
 const spots = collection.map(({ id }, i) => {
-  const src = ".render/commercials/" + id;
+  const src = ".render/house-commercials/" + id;
   const m = JSON.parse(fs.readFileSync(src + ".json"));
   const s = FILMS[i],
     track = TRACKS.find((t) => t.id === m.track);
+  assert(m.profile === SHOP_OFFER.offer_profile && shopCopy(m.texts) && !m.clip);
   assert(s.key === m.key && s.track === m.track && m.check.clean && m.motion.ok && m.effectsLevel === collection[i].effectsLevel);
   assert(audit.includes(m.video.filename) && audit.includes(m.image.filename), id + " needs a new audit");
   const [video, poster] = [m.video, m.image].map((a, j) => {
@@ -74,6 +78,8 @@ const spots = collection.map(({ id }, i) => {
     direction: s.direction,
     family: s.season === "christmas" ? "Christmas" : s.season === "new_year" ? "New Year" : "Everyday",
     layout: STAGE_LAYOUTS[m.layout].name,
+    palette: HOUSE_COLOURS.find((c) => c.key === m.palette).name,
+    face: FONTS[m.face][0],
     idea: ideas[i],
     track: track.title,
     credit: track.credit || "",
@@ -89,7 +95,8 @@ write("spots.js", "const spots=" + JSON.stringify(spots, null, 2) + ";\n");
 write(
   "index.html",
   read("index.html.in")
-    .replace("HOLIDAY 2026 &nbsp; / &nbsp; WINTER 2027", "12 DIRECTIONS &nbsp; / &nbsp; 36 FILMS")
+    .replace("HOLIDAY 2026 &nbsp; / &nbsp; WINTER 2027", "WEBUY.AD &nbsp; / &nbsp; 36 HOUSE FILMS")
+    .replaceAll("Commercial selects", "House commercials")
     .replace('max="32"', 'max="36"')
     .replace(
       "Watch with sound. Rate each idea and note which details you’d keep or change.",
@@ -106,7 +113,7 @@ write(
 write(
   "review.js",
   read("review.js")
-    .replace("ipla-commercial-review-ny27-v1", "ipla-36-directions-v1")
+    .replace("ipla-commercial-review-ny27-v1", "ipla-36-house-v1")
     .replace('["All","New Year","Hybrid","Christmas","Everyday"]', '["All","Everyday","Christmas","New Year"]')
     .replace(
       "const grades=",
@@ -121,8 +128,8 @@ const grades=`,
     .replace("match=(family", "match=fields.every(k=>!$(k).value||$(k).value===s[k]) && (family")
     .replace('$("empty").hidden=', '$("matches").textContent=cards().length+" of "+spots.length; $("empty").hidden=')
     .replace("s.family.toUpperCase()", "s.direction.toUpperCase()")
-    .replace('s.track+"  ·  "+Math.round(s.tempo)+" BPM"', '"♫  "+s.track+"\\nFX   "+s.sound')
-    .replace("s.name,votes[s.id].rating", "s.direction,s.name,s.product,votes[s.id].rating"),
+    .replace('s.track+"  ·  "+Math.round(s.tempo)+" BPM"', 's.layout+" · "+s.palette+" · "+s.face+"\\n♫  "+s.track+"\\nFX   "+s.sound')
+    .replace("s.name,votes[s.id].rating", "s.direction,s.name,s.product,s.layout,s.palette,s.face,s.track,votes[s.id].rating"),
 );
 write(
   "review.css",

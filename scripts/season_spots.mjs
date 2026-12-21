@@ -101,12 +101,12 @@ try {
       snow:i%2?"settled":"build",sfx_volume:.34,music_volume:.78} : ny ? {sfx_volume:.43,music_volume:.78}: {};
     if(selection)trim.track=selection;
     const base={...K.DEFAULT_STYLE,...trim,mix,take:i===20?2:0,lang:"en",aspect:"1:1",duration:8,marketplace:ny||christmas?"offerup":"",number:"(562) 999-4994",headline:i%3===1?"CASH FOR iPHONES":"WE BUY iPHONES",
-      area:"Long Beach, CA",biz:"iPhones LA",feed_where:"LONG BEACH",number_label:"CALL OR TEXT",
+      area:"Long Beach, CA",biz:"iPhones LA",feed_where:"LONG BEACH",number_label:ny||christmas?"TEXT US":"CALL OR TEXT",
       feed_line:ny?(look.winter?"HOLIDAY CASH • NEW YEAR":"HAPPY NEW YEAR"):winter?"HAPPY HOLIDAYS":"LOCAL BUYERS",feed_burst:christmas?"":ny?"2027":winter?"CASH!":"TODAY",
       points:["Used, Broken, Sealed","Cracked, Used, New","New, Used, Damaged","Sealed, Open Box, Used"][i%4],
       phones:[ids[i%ids.length],...(duet?[ids[(i+3+(i%2))%ids.length]]:[])],season,festive:look.id,melody:winter?["jingle_bells","we_wish","joy_to_world","carol_bells"][(i-16)%4]:"none",voice:"off",spot:true,shot,spot_copy:copy};
     if(stage)Object.assign(base,{
-      season_stage:stage,feed_burst:"",number_label:"CALL OR TEXT",
+      season_stage:stage,feed_burst:"",number_label:ny||christmas?"TEXT US":"CALL OR TEXT",
       headline:i%3===1?"Cash for iPhones":"We buy iPhones"
     });
     let ad,st,check;

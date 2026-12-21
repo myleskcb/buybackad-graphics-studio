@@ -1,5 +1,9 @@
 # iPhones LA commercial review
 
+The current iPhones LA board is `.render/house-review/index.html`. Use the
+[36-film rebuild instructions](#comparing-commercial-directions) below.
+The 36 takes have their own ratings. They do not change the published queue.
+
 The original review set has 32 eight-second cuts. Each has a name, a one-line idea, an opening shot, an audio direction, a complete ad and a final action. Start with NY01, NY04, NY14, S19, S21 and S26 for a quick comparison. Use Play selection for a continuous pass, then mark Good, Neutral or Bad on individual cuts. Add notes such as “keep this opening with the quieter music from S26.” Ratings stay in the browser. Export ratings to save a copy. These ratings have no effect on marketplace approvals.
 
 ## First creative pass
@@ -12,7 +16,7 @@ These are working recommendations. The review board starts blank for the owner.
 | Good | A real change in the picture | Pull out from the lens, show two finishes crossing, rotate into a profile, count down, lift a pair, change focus, sweep between models or light one in a spotlight. Score that specific movement. |
 | Good | One readable final action | Reveal the complete ad, then bring the contact action forward. The scheduled OfferUp ads name (562) 999-4994 beside “Text us” (DESIGN-LAW 202; “Message us” was a critical flaw). |
 | Neutral | Bright effects, large stickers, arrows and full-screen end cards | Reserve the biggest accent for a single action. Compare NY01’s end card with NY02’s held layout. |
-| Neutral | Moving backgrounds | Use Hailuo clips compatible with the subject and location. Grade the background so the words hold up through its brightest moment. |
+| Neutral | Moving backgrounds | For this shop, animate the stage with lights, silhouettes and foreground elements. The separate general maker can still use clips. |
 | Bad | Repeated transition sounds under hidden copy or multiple competing hits | Suppress hidden cues. A launch, burst and tail follow one visible event. Keep the music audible through it. |
 | Bad | An independently composed thumbnail | Pick a frame after the selling points have settled, before the outro. Keep the JPEG and clip together through review. |
 
@@ -24,14 +28,14 @@ NY01–NY12 explore midnight clocks, orbit rings, bubbles, skyline sparks, blue 
 
 The current iPhones LA board contains 24 dated ads and 23 versions for the shop’s recurring schedules. Use the product and lettering filters to compare the studio’s block type with the stage lettering. In both treatments the offer, mark, location and CTA stay in place through the whole shot. The iPhone turns use the engine’s 3D assets. iPads, MacBooks, iMacs and Mac Studio use the approved product photography, a moving camera, shadows and foreground props. The shop’s Mac mini and Studio offer shows Mac Studio and names both.
 
-The eight Christmas arrangements use recorded performances. The New Year cuts use four phrases of a big-band arrangement of Auld Lang Syne. A locked track takes priority. The generated score remains available as a fallback.
+The eight Christmas arrangements use recorded performances. The New Year cuts use four phrases of a big-band arrangement of Auld Lang Syne. A locked track takes priority. For the shop, a missing recording stops export. The general maker retains its fallback.
 
 Aim for one clear action with a corresponding sound, enough quiet time to read the offer, and a stable ending. A title should still make sense with the sound off. Listen again on a small speaker before choosing the winners. Favor a repeatable idea over one lucky combination of colors and copy. After ratings, group the Good cuts by opening, type, palette and track. Try one change at a time on Neutral cuts. Keep Bad combinations out of the next round.
 
 ## Verification and rebuilding
 
 - The classic audit checks first-frame fidelity, flash and the legibility of the final action across the 77 available square templates. The Hailuo test checks 78 layouts at 24 moments each.
-- The commercial set uses five existing Hailuo backgrounds, eight openings and 20 different soundtrack choices. All clips are stereo AAC and H.264, 30 fps. The pre-encode music mix targets −16 LUFS. The dated releases are 1080 square. Review-only examples are 720 square.
+- The original 32-cut set uses five existing Hailuo backgrounds, eight openings and 20 different soundtrack choices. All clips are stereo AAC and H.264, 30 fps. The pre-encode music mix targets −16 LUFS. The dated releases are 1080 square. Review-only examples are 720 square.
 - Run the local studio on port 8899. With Chrome and ffmpeg installed, use `node scripts/season_spots.mjs --encode --rebuild` and `node scripts/spot_review.mjs`. Open `.render/season/review/index.html`. The gallery is portable with its whole review folder.
 - For the shop queue, edit the product, lettering, score and stage selections in `scripts/season_queue.mjs`. Run `node scripts/season_stage_check.mjs --queue` and inspect the three-moment previews in `.render/queue/`. Then run `node scripts/season_stage_check.mjs --queue --encode`, `node scripts/season_stage_audit.mjs --queue` and `node scripts/season_publish.mjs`. The last step updates the local media and manifests. Keep the shop’s packaged copies in sync and preserve all existing slot IDs.
 - Build the offline collection with `node scripts/season_queue_review.mjs` and open `.render/holiday-queue/index.html`. A rating never schedules a post.
@@ -51,20 +55,36 @@ subject and artwork still belong to the caller. The review casts and layouts
 are in `scripts/commercial_set.mjs`. Offering these looks to the general
 shuffle or adding a design to a shop schedule is a separate decision.
 
-With the local studio on port 8899, run these in order.
+The shop renderer selects `ipla-house-v1` explicitly for `--commercials` and
+`--queue`. Each recipe supplies its cast, copy, layout and recording. FullAd
+uses the stage's registered type, the photo editor's house colours, the
+studio's product assets and the iPhones LA logo. The effect clock and snow
+use the stable offer ID. Changing a shuffle seed or the order of a batch
+cannot select a new look. The shop process blocks external assets, API calls,
+Hailuo clips and the illustrated stage sheets. The previous board and
+already published pairs remain separate.
+
+Run the local studio on port 8899 and use these commands in order.
 
 ```sh
+node scripts/shop_offer_check.mjs
 node scripts/season_stage_check.mjs --commercials
+node scripts/season_stage_check.mjs --commercials --verify
 node scripts/season_stage_check.mjs --commercials --encode
 node scripts/season_stage_audit.mjs --commercials
 node scripts/commercial_review.mjs
 ```
 
-Inspect the three-moment sheets in `.render/commercials/` before encoding.
+Inspect the three-moment sheets in `.render/house-commercials/` before encoding.
+On the same host and browser, `--verify` compares a fresh render of the
+opening, middle and close with the saved JPEG without replacing it.
+For a single take use the one-based position, for example
+`ONLY=13 node scripts/season_stage_check.mjs --commercials --verify`.
+The same check works on the shop's `--queue` proofs.
 The audit reads the final videos and pairs, checks the CTA and lettering,
 and writes the cue times and selected frames to `audit.csv`. Each cut has
 four effects. The countdowns add fireworks on the same frames used by
 the mixer. Each poster comes from the encoded video, so a new encode needs
 a new pair and audit. Use `--resume` only for an interrupted run of unchanged
-code and assets. Open `.render/commercial-review/index.html` with its media
+code and assets. Open `.render/house-review/index.html` with its media
 directory alongside it. Use Export ratings to share the decisions.

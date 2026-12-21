@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import {createHash} from "node:crypto";
 import {execFileSync} from "node:child_process";
+import {checkProducts} from "./shop_recipe.mjs";
+import {shopCopy} from "../motion/shop-offer.js";
 import rotation from "../netlify/lib/shop-rotation.mjs";
 import {queue, MOVED} from "./season_queue.mjs";
 import {releases} from "../netlify/lib/seasonal-feed.mjs";
@@ -24,6 +26,7 @@ assert.equal(rotation.length,23);
 for(const row of all) {
   const {date,id,pair_id,image,video,frame}=row;
   const recipe=queue.find(x=>x.id===id);
+  checkProducts(row,recipe);
   assert.equal(row.stage,recipe.key);
   assert.equal(row.house,recipe.house);
   assert.equal(row.season,recipe.season);
@@ -53,7 +56,7 @@ for(const row of all) {
   const v=streams.find(s=>s.codec_type==="video"), a=streams.find(s=>s.codec_type==="audio");
   assert.equal(v.codec_name,"h264");assert.equal(a.codec_name,"aac");assert.equal(a.channels,2);
   assert.equal(v.width,1080);assert.equal(v.height,1080);assert.equal(+v.nb_frames,240);
-  assert(row.products.length>0 && row.texts.includes("(562) 999-4994") && !row.texts.some(t=>/MESSAGE US/i.test(t)));
+  assert(row.products.length>0 && shopCopy(row.texts),id+" shop contact or offer");
   assert(frame>90 && frame<=216);
   // Re-encode the precise frame with the release JPEG settings. On the
   // release host the complete file, including every pixel, must be identical.

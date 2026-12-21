@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
+import { checkRecipe } from "./shop_recipe.mjs";
 import { queue, MOVED } from "./season_queue.mjs";
 import { releases } from "../netlify/lib/seasonal-feed.mjs";
 const from = ".render/queue/",
@@ -11,14 +12,9 @@ const files = [];
 const rows = queue.map((recipe) => {
   const { id, date, season, house, track, key } = recipe;
   const m = JSON.parse(fs.readFileSync(from + id + ".json"));
-  for (const [k, v] of Object.entries(recipe)) assert.deepEqual(m[k], v, id + " " + k);
+  checkRecipe(m, recipe);
   const { image, video, pair_id, frame, name, products, texts } = m;
-  assert(m.check.clean && m.motion.ok && m.motion.frames === 240 && m.logo && Math.abs(m.level + 16) < 0.25);
-  assert.equal(texts[4], "(562) 999-4994"); // the owner, 2026-12-21: the CTA carries our number
-  assert.equal(texts[3], "TEXT US");
-  assert.equal(texts[5], "IPHONES LA");
-  assert(products.length && products.length === (recipe.file ? 1 : recipe.hand.length));
-  if (recipe.file) assert.equal(products[0], recipe.file);
+  assert(Math.abs(m.level + 16) < 0.25);
   if (season === "new_year") assert(m.fire.length > 0 && track.startsWith("nye_"));
   const old = releases.find((x) => x.id === id);
   if (date) assert(old.date === date || MOVED[id] === old.date, id + " moved without a reason in MOVED");

@@ -1,21 +1,28 @@
+import { checkPictures, checkRecipe, phoneIds } from "./shop_recipe.mjs";
+import { SHOP_OFFER, shopCopy } from "../motion/shop-offer.js";
 // Start the studio locally on port 8899 (or set GFX_BASE).
 // Default generates three moments for inspection. --encode exports exact pairs.
 // For a new design review run --variety on the whole collection first, then
 // --variety --encode. Keep the scheduled --queue recipes and files separate.
+import assert from "node:assert/strict";
+import puppeteer from "puppeteer-core";
+import fs from "node:fs";
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { collection } from "./commercial_set.mjs";
 import { queue as scheduled } from "./season_queue.mjs";
 const variety = process.argv.includes("--variety");
 const films = process.argv.includes("--commercials");
 const queue = films ? collection : scheduled;
 const campaign = films || variety || process.argv.includes("--queue");
+const fixed = films || process.argv.includes("--queue");
+if ([variety, films, process.argv.includes("--queue")].filter(Boolean).length > 1) throw Error("Choose a single campaign");
+const verify = process.argv.includes("--verify");
+if (verify && (!fixed || process.argv.includes("--encode"))) throw Error("Verify against existing shop proofs without encoding");
+if (fixed) queue.forEach(checkPictures);
 const history = [];
-import assert from "node:assert/strict";
-import puppeteer from "puppeteer-core";
-import fs from "node:fs";
-import { execFileSync } from "node:child_process";
-import { createHash } from "node:crypto";
 const base = process.env.GFX_BASE || "http://127.0.0.1:8899",
-  root = films ? ".render/commercials" : variety ? ".render/variety" : campaign ? ".render/queue" : ".render/stages";
+  root = films ? ".render/house-commercials" : variety ? ".render/variety" : campaign ? ".render/queue" : ".render/stages";
 fs.mkdirSync(root, { recursive: true });
 const shots = [
   [
@@ -59,20 +66,6 @@ const shots = [
   ["toast", "Cheers to 2027", "WE BUY iPHONES", "5", "nye_piano", "A gold bow catches the light in a shower of rising bubbles."],
   ["frost", "Holiday cash", "WE BUY iPHONES", "25", "nye_finale", "Sparks over a frozen stage with a ribbon and evergreen."],
 ];
-const ids = [
-  "17-pro-max-silver",
-  "17-pro-max-deep-blue",
-  "17-pro-max-cosmic-orange",
-  "16-pro-max-white",
-  "16-pro-max-desert",
-  "16-pro-max-black",
-  "15-pro-max-natural",
-  "14-pro-max-silver",
-  "13-pro-max-gold",
-  "18-pro-max-glacier",
-  "18-pro-glacier",
-  "17-pro-silver",
-];
 const chrome = await puppeteer.launch({
   executablePath: process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
   headless: true,
@@ -91,25 +84,41 @@ try {
     console.error(e.message);
     process.exitCode = 1;
   });
-  if (films)
+  if (fixed) {
+    const studio = new URL(base).origin;
+    await page.setRequestInterception(true);
+    page.on("request", (request) => {
+      const { origin, pathname } = new URL(request.url());
+      if ((origin !== "null" && origin !== studio) || /^\/(api|motion\/(stage-art|clips))\//.test(pathname)) {
+        console.error("Unexpected remote asset, API call or background", pathname);
+        process.exitCode = 1;
+        return request.abort();
+      }
+      return request.continue();
+    });
     page.on("console", (msg) => {
       if (/Recording skipped|Music skipped|Sound cue|^recording /i.test(msg.text())) {
         console.error(msg.text());
         process.exitCode = 1;
       }
     });
+  }
   await page.goto(base + "/tools/feed-stills/");
   await page.evaluate(
-    async (logo) => {
+    async (logo, fixed) => {
       const [E, F, K, A, X, S, D] = await Promise.all(
         ["engine", "fullad", "catalog", "audio", "export", "season", "season-stage"].map((n) => import("/motion/" + n + ".js")),
       );
-      const mark = new Image();
-      mark.src = logo;
-      await mark.decode();
+      const source = new Image();
+      source.src = logo;
+      await source.decode();
+      // Decode the large master once. Chrome may change its subsampling
+      // after the first few uses of a downsized HTMLImageElement.
+      const mark = fixed ? await createImageBitmap(source, { resizeWidth: 464, resizeQuality: "high" }) : source;
       Object.assign(window, { E, F, K, A, X, S, D, mark, ...(await E.loadPhones("/motion/phones/")) });
     },
     "data:image/png;base64," + fs.readFileSync("scripts/brands/iphones-la.png").toString("base64"),
+    fixed,
   );
   for (let i = 0; i < (campaign ? queue : shots).length; i++) {
     const n = i + 1;
@@ -118,6 +127,7 @@ try {
     const id = campaign ? queue[i].id : "h" + String(n).padStart(2, "0"),
       file = root + "/" + id;
     const d = campaign ? { n, ...queue[i] } : { n, key, idea, headline, line, track, id };
+    if (fixed) d.layout ??= "classic";
     if (films) d.recent = [];
     if (variety) {
       d.recent = history;
@@ -125,11 +135,31 @@ try {
     }
     if (encode && process.argv.includes("--resume") && fs.existsSync(file + ".json")) {
       const saved = JSON.parse(fs.readFileSync(file + ".json"));
-      if ((!variety && !films) || (saved.layout === d.layout && Object.entries(queue[i]).every(([k, v]) => saved[k] === v)))
+      let current = true;
+      if (fixed) {
+        try {
+          checkRecipe(saved, queue[i]);
+        } catch {
+          current = false;
+        }
+      }
+      if (
+        current &&
+        campaign &&
+        saved.layout === d.layout &&
+        Object.entries(queue[i]).every(([k, v]) => saved[k] === v) &&
+        [".mp4", ".poster.jpg"].every(
+          (ext, i) =>
+            fs.existsSync(file + ext) &&
+            createHash("sha256")
+              .update(fs.readFileSync(file + ext))
+              .digest("hex") === (i ? saved.image : saved.video)?.digest,
+        )
+      )
         continue;
     }
     const result = await page.evaluate(
-      async ({ d, hand, ids, encode }) => {
+      async ({ d, models, encode, shop, fixed }) => {
         const { E, F, K, A, X, S, D, phones, index, mark } = window,
           size = 1080;
         const { n, key, headline, line, track } = d,
@@ -149,14 +179,10 @@ try {
           lang: "en",
           aspect: "1:1",
           duration: 8,
-          marketplace: "offerup",
-          ...(d.layout ? { stage_layout: d.layout, number_format: "parens" } : {}),
-          number: "(562) 999-4994",
-          // "CALL OR TEXT" leaves the number too small inside OfferUp's gallery crop; the shop's line takes texts
-          number_label: "TEXT US",
-          area: "Long Beach, CA",
-          biz: "iPhones LA",
-          feed_where: "LONG BEACH",
+          ...shop,
+          offer_profile: fixed ? shop.offer_profile : undefined,
+          offer_id: d.id,
+          stage_layout: d.layout,
           voice: "off",
           season_stage: key,
           feed_burst: "",
@@ -164,14 +190,16 @@ try {
           headline,
           points:
             d.points || ["Used, Broken, Sealed", "Cracked, Used, New", "New, Used, Damaged", "Sealed, Open Box, Used"][(n - 1) % 4],
-          phones: products?.ids || [...hand].map((j) => (d.layout && j === "a" ? "18-pro-max-silver" : ids[parseInt(j, 16)])),
-          snow: n % 2 ? "build" : "settled",
+          phones: products?.ids || models,
+          snow: (fixed ? parseInt(d.id, 36) : n) % 2 ? "build" : "settled",
           music_volume: 0.81,
           sfx_volume: d.effectsLevel ?? 0.37,
           track,
           seed,
         };
         const st = F.fullStyle(base, seed, index, {}, ["duration", "lang", "voice", "season", "track"], { moving: true });
+        if (fixed && JSON.stringify(st) !== JSON.stringify(F.fullStyle({ ...base, seed: 1 }, 1, index)))
+          throw Error("Seed changed recipe " + d.id);
         await F.fullGroundReady(st);
         await E.loadFonts(E.fontsFor(st));
         const make = (style) => new F.FullAd({ ...style, claim_logo: mark }, { phones: products?.assets || phones }, size, size);
@@ -204,7 +232,15 @@ try {
               ad.stageNote,
             ]),
           );
-        if (film && (K.SOUND_ALIASES.track[track] || ad.num.text !== "(562) 999-4994" || st.number_label !== "TEXT US"))
+        if (fixed && (!ad.stage.s.native || ad.groundClip || ad.groundImg || ad.stage.layoutId !== d.layout))
+          throw Error("Unexpected stage for " + d.id);
+        if (
+          !ad.full.rects["call to action"] ||
+          !ad.full.rects.number ||
+          K.SOUND_ALIASES.track[track] ||
+          ad.num.text !== shop.number ||
+          st.number_label !== shop.number_label
+        )
           throw Error("Retired track or wrong contact for " + key);
         if (ad.stage.s.clip && ad.groundClip !== ad.stage.s.clip) throw Error("Missing clip " + key);
         if (!encode && !d.season) {
@@ -242,6 +278,11 @@ try {
         const fire = S.bursts(ad),
           frame = fire.length ? Math.min(216, Math.round((fire.at(-1).t + 0.37) * 30)) : 166;
         const info = {
+          profile: st.offer_profile,
+          face: ad.stage.s.face,
+          palette: ad.stage.s.palette,
+          number: ad.num.text,
+          colours: [ad.stage.dark, ad.stage.hot, ad.stage.ink],
           name:
             ad.stage.s.name +
             (d.season
@@ -260,9 +301,7 @@ try {
           ...(film
             ? {
                 cues: ad.cues,
-                number: ad.num.text,
                 credit: E.musicCredit(st),
-                colours: [ad.stage.dark, ad.stage.hot, ad.stage.ink],
               }
             : {}),
           logo: ad.stage.logo,
@@ -335,7 +374,7 @@ try {
           }),
         };
       },
-      { d, hand: d.hand || hand, ids, encode },
+      { d, models: d.file ? [] : phoneIds(d.hand || hand, d.key), encode, shop: SHOP_OFFER, fixed },
     );
     delete d.recent;
     if (result.failed) {
@@ -345,15 +384,19 @@ try {
       continue;
     }
     const { data, ...meta } = result;
-    fs.writeFileSync(file + (encode ? ".raw.mp4" : ".jpg"), Buffer.from(data.split(",")[1], "base64"));
+    assert(shopCopy(meta.texts), id + " missing offer copy");
+    const output = Buffer.from(data.split(",")[1], "base64");
+    if (verify) assert(fs.readFileSync(file + ".jpg").equals(output), id + " changed at the opening, middle or closing frame");
+    else fs.writeFileSync(file + (encode ? ".raw.mp4" : ".jpg"), output);
     console.log(
       id,
       meta.entry?.id || meta.clip || "stage",
       meta.check.checks.filter((a) => !a.ok).map((a) => a.value),
-      meta.level || "proof",
+      meta.level || (verify ? "identical proof" : "proof"),
     );
     assert(meta.check.clean, JSON.stringify(meta.check.findings));
     assert(!meta.issues?.length, JSON.stringify(meta.issues));
+    if (verify) continue;
     if ((films || variety) && !encode) {
       history.push(meta.entry);
       fs.writeFileSync(file + ".plan.json", JSON.stringify(meta, null, 2));
@@ -366,6 +409,7 @@ try {
     }
     assert(meta.motion.ok && meta.motion.frames === 240);
     assert(Math.abs(meta.level + 16) < 0.25);
+    if (fixed) checkRecipe({ ...d, ...meta }, queue[i]);
     const run = (...args) => execFileSync("ffmpeg", ["-loglevel", "error", "-y", ...args]);
     run(
       "-i",
@@ -397,6 +441,7 @@ try {
       width: 1080,
       height: 1080,
     });
+    fs.unlinkSync(file + ".raw.mp4");
     const image = asset(file + ".poster.jpg"),
       video = asset(file + ".mp4");
     const pair_id = "webuy-" + (d.date ? "ny" + d.date + "-" : "") + image.digest.slice(0, 12) + "-" + video.digest.slice(0, 12);

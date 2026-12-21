@@ -7343,3 +7343,34 @@ exact-byte comparisons passed on this host.
 RESUME HERE: Review the exported Good, Neutral and Bad notes with the
 commercial ID, product and layout. See docs/COMMERCIAL-REVIEW.md to rebuild
 the review set. The 36 take IDs remain outside automatic shop rotation.
+
+## 2026-12-21 · Repeatable iPhones LA OfferUp recipes
+
+The shop's 36 commercial studies and 47 queue recipes now opt into the
+same FullAd profile. It uses the named product, house colour row, stage
+face, logo, action, recording and layout. It bypasses look and score
+selection. Snow, skyline, glass and ornaments are drawn in the stage.
+The shop renderer refuses calls to external hosts, APIs, moving clip
+files and the old stage sheets. The separate general maker keeps its
+customer options. Some previously released files still use those sheets
+or clips. Their dates, approvals, media and identifiers did not change.
+
+The previous check could pass MESSAGE US as a label beside a valid number.
+Both label and number now count at preflight and release. The manual
+editor also clears the previous ad's findings during a new check. The
+shop renders check the picture list, including accessories. A watch and
+catalogue headphone photos replaced three flagged accessories. Resizing
+the 2400-pixel shop logo once removed a small raster difference when
+rendering a take alone. All 83 three-moment proofs repeated byte for byte
+in the same Chrome build. All 324 deliberately altered commercial records
+were rejected, as were pre-profile caches.
+
+The older 47 published pairs matched the shop manifests and live digests.
+This Mac still does not reproduce the older JPEG encoder's bytes. The
+stored frame was the closest of 240 in every case. Keep the strict release
+check on the original encoder. New pairs must pass their own exact check.
+
+RESUME HERE: Use the house board in docs/COMMERCIAL-REVIEW.md and its
+exported ratings. Keep the original votes separate. Only promote selected
+takes through the shop's normal approval flow. A rotation entry and a dated
+slot have different jobs and must keep their own identifiers.

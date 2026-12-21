@@ -1,3 +1,4 @@
+import { checkRecipe } from "./shop_recipe.mjs";
 // The final media files, after H.264 and JPEG compression. Run after
 // node scripts/season_stage_check.mjs --encode. Checks all eight seconds.
 import { createHash } from "node:crypto";
@@ -41,7 +42,7 @@ function soundAndVideo(s, src, idx) {
     file = src + ".mp4";
   assert.equal(scene.key, s.key);
   assert(s.number === s.texts[4] && s.texts[3] === "TEXT US" && s.texts[6] === "LONG BEACH", id);
-  assert.equal(s.clip || "", scene.clip);
+  assert(!s.clip);
   assert.deepEqual(
     s.cues.marks.map((m) => m.sound),
     scene.sounds,
@@ -94,8 +95,10 @@ function soundAndVideo(s, src, idx) {
 const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
 for (let i = 1; i <= (campaign ? queue.length : 12); i++) {
   const id = campaign ? queue[i - 1].id : "h" + String(i).padStart(2, "0"),
-    dir = (films ? ".render/commercials/" : variety ? ".render/variety/" : campaign ? ".render/queue/" : ".render/stages/") + id;
+    dir =
+      (films ? ".render/house-commercials/" : variety ? ".render/variety/" : campaign ? ".render/queue/" : ".render/stages/") + id;
   const s = JSON.parse(fs.readFileSync(dir + ".json"));
+  if (films || process.argv.includes("--queue")) checkRecipe(s, queue[i - 1]);
   if (films || variety) {
     for (const [key, value] of Object.entries(queue[i - 1])) assert.equal(s[key], value, id + " stale " + key);
     const plan = JSON.parse(fs.readFileSync(dir + ".plan.json"));
@@ -210,6 +213,9 @@ for (let i = 1; i <= (campaign ? queue.length : 12); i++) {
       Direction: FILMS[i - 1].direction,
       Title: s.name,
       Layout: STAGE_LAYOUTS[s.layout].name,
+      Palette: s.palette,
+      Typeface: s.face,
+      Profile: s.profile,
       Headline: s.headline,
       Action: s.texts[3] + " " + s.number,
       Logo: s.texts[5],
@@ -233,7 +239,7 @@ if (films) {
   assert.equal(perProduct.size, 4);
   const rows = [Object.keys(report[0]), ...report.map((row) => Object.values(row))];
   const csv = rows.map((row) => row.map((cell) => '"' + String(cell).replaceAll('"', '""') + '"').join(",")).join("\r\n");
-  fs.writeFileSync(".render/commercials/audit.csv", csv + "\r\n");
+  fs.writeFileSync(".render/house-commercials/audit.csv", csv + "\r\n");
   console.log("36 commercials", Object.fromEntries(counts), Object.fromEntries([...signatures].map(([k, v]) => [k, v.size])));
 }
 if (variety) {

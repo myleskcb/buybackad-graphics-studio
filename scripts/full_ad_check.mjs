@@ -338,6 +338,8 @@ if (PARTS.has('page')) {
      is its own area's, so the words of a shop in Long Beach are checked on Long Beach's grounds */
   if (await shown('f-area')) await page.fill('#f-area', 'Long Beach');
   await page.waitForTimeout(1500);
+  // On a busy machine the previous ad's note may still be on its way out.
+  await page.waitForFunction(() => /^\d+ of \d+$/.test(document.getElementById('full-checks-sum').textContent.trim()));
   ok((await page.textContent('#full-note')).trim() === '', 'ordinary words fit: the page has nothing to say (' + JSON.stringify((await page.textContent('#full-note')).trim()) + ')');
   // the photo: the full ad at 1440, by the button a customer presses
   const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 90000 }), page.click('#download-jpg')]);

@@ -39,6 +39,7 @@
 import { playMarks } from "./commercial.js";
 import { treatment, bursts } from "./season.js";
 import { rng, clamp } from "./engine.js";
+import { fixedOffer } from "./shop-offer.js";
 import { SOUND_ALIASES } from "./catalog.js";
 import { TRACKS } from "./tracks.js";
 import { clipById, VO_START, voWindow } from "./voices.js";
@@ -117,6 +118,7 @@ export async function renderSoundtrack(ad, { solo = "" } = {}) {
  *  instead. null where neither the sound library nor a recording can load. */
 async function recordingsFor(ad) {
   const [man, track] = await Promise.all([soundManifest(), trackFor(ad)]);
+  if (fixedOffer(ad.st) && !track) throw Error("Missing shop recording: " + ad.st.track);
   if (!man && !track) return null;
   const bufs = new Map(), need = new Set();
   if (man) {
@@ -451,7 +453,7 @@ function compose(ad, ctx, voDur, rec) {
       if (ad.spot) M.hit(Math.max(.01,ad.spot.end-.13),"sleigh",.14,.22);
     }
     if (rec.probe) recorded = true;                  // composed to learn the samples: a recording needs none
-    else try { playRecording(ctx, recording, music.in, liveSeason || cues.marks ? 0 : hit, T); recorded = true; } catch (e) { console.warn("Recording skipped:", e); }
+    else try { playRecording(ctx, recording, music.in, liveSeason || cues.marks ? 0 : hit, T); recorded = true; } catch (e) { if (fixedOffer(st)) throw e; console.warn("Recording skipped:", e); }
   }
   // A button ending (DESIGN-LAW 196): on the end card, which falls on a beat (engine.js _timeline), the music made here
   // stops on its home chord, as a commercial signs off. The groove, the chords and the tune end there and the room rings

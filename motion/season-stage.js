@@ -1,9 +1,10 @@
 // FullAd's continuous square layout. A stage selects lighting and choreography.
 // All words, product IDs, marks and contact data belong to the calling style.
-import { canvas, drawPhone, formatNumber, inkSprite, loadFonts, perksSprite, pointsOf, trim, turn3dReady } from "./engine.js";
+import { canvas, drawPhone, formatNumber, inkSprite, loadFonts, lum, perksSprite, pointsOf, trim, turn3dReady } from "./engine.js";
 import { FONTS } from "./catalog.js";
 import { NEW_YEAR, bursts, fireworks } from "./season.js";
-import { ledge } from "./seasonal-art.js";
+import { fixedOffer } from "./shop-offer.js";
+import { ledge, ornament } from "./seasonal-art.js";
 import { STAGE_LAYOUTS } from "./stage-layout.js";
 import { FILMS, accents, directCues } from "./commercial.js";
 import { movement, blocking, environment, animateWords, wordBoxes } from "./commercial-motion.js";
@@ -39,7 +40,8 @@ export const stageSubjects = ["iphone", "ipad", "mac", "macdesk"];
 export function stageFor(st) {
   if (!st?.season_stage || st.aspect !== "1:1" || (st.subject && !stageSubjects.includes(st.subject))) return;
   const scene = STAGES.find((v) => v.key === st.season_stage) || FILMS.find((v) => v.key === st.season_stage);
-  const s = scene && st.stage_type === "house" ? { ...scene, face: "barlow-cond", house: true } : scene;
+  let s = scene && st.stage_type === "house" ? { ...scene, face: "barlow-cond", house: true } : scene;
+  if (s && fixedOffer(st)) s = { ...s, native: true, clip: "" };
   // Dated campaigns can pair a set with any of the sixteen New Year scores.
   if (s && st.season === "new_year" && NEW_YEAR.some((v) => v.id === st.festive))
     return { ...s, season: "new_year", festive: st.festive };
@@ -54,7 +56,7 @@ async function prepareFilm(s, st) {
   if (!s.kind) return;
   if (s.accessory) {
     const directory = "../assets/cutouts/";
-    await Promise.all([art(s.accessory, directory), art("chargers-adapters", directory)]);
+    await Promise.all([art(s.accessory, directory), art(s.companion, directory)]);
   }
   if (st.track === s.track && !attacks.has(s.track)) {
     const audio = await sampleBuffer("tracks/" + s.track);
@@ -81,8 +83,8 @@ export async function stageReady(st) {
   if (!s) return;
   const faces = [s.face, label];
   await Promise.all([
-    art("trims"),
-    ...(["ruby", "polar"].includes(s.ground) ? [art(s.ground)] : []),
+    !s.native && art("trims"),
+    ...(!s.native && ["ruby", "polar"].includes(s.ground) ? [art(s.ground)] : []),
     prepareFilm(s, st),
     loadFonts(faces),
     !st.subject || st.subject === "iphone" ? turn3dReady(st.phones) : null,
@@ -96,7 +98,7 @@ export async function stageReady(st) {
     )
       throw Error("Stage font unavailable: " + id);
   }
-  ready.add(s.key);
+  ready.add(s.native ? "native:" + s.key : s.key);
 }
 const tau = 2 * Math.PI,
   clamp = (x) => Math.max(0, Math.min(1, x)),
@@ -120,7 +122,7 @@ const crops = {
   ice: [426, 844, 396, 407],
   star: [832, 847, 415, 395],
 };
-function prop(c, kind, x, y, w, ang = 0, shadow = 0) {
+function bitmapTrim(c, kind, x, y, w, ang = 0, shadow = 0) {
   const src = crops[kind];
   if (!src || w <= 0) return;
   const h = (w * src[3]) / src[2];
@@ -173,7 +175,124 @@ function lens(c, x, y, r, f) {
 }
 // A band follows the physical width of the back. The upper 59% is protected.
 // Partners never have a second bow. The tie faces the key light.
-function sash(c, p, pose, t, kind) {
+// Shop stages use the studio's vector ornaments. Their geometry follows the
+// product pose, just like the optional artwork on the general-purpose stage.
+function drawTrim(c, kind, x, y, w, ang = 0, shadow = 0, t) {
+  if (w <= 0) return;
+  c.save();
+  c.translate(x, y);
+  c.rotate(ang);
+  c.scale(w / 100, w / 100);
+  c.shadowColor = "#0c02114a";
+  c.shadowBlur = shadow;
+  c.shadowOffsetY = shadow * 0.6;
+  const path = (d, color) => {
+    c.fillStyle = color;
+    c.fill(new Path2D(d));
+  };
+  if (["cane", "tree", "snowman"].includes(kind)) {
+    ornament(c, kind, 0, 0, kind === "tree" ? 68 : 57, t);
+  } else if (kind === "ball") {
+    c.fillStyle = grad(c, -8, 0, 8, 0, brass);
+    c.fillRect(-8, -51, 16, 16);
+    const g = c.createRadialGradient(-17, -22, 2, 0, 3, 44);
+    ["#fff9dd", "#fe4055", "#b4001e", "#670019", "#ed2447"].forEach((v, i) => g.addColorStop([0, 0.12, 0.5, 0.87, 1][i], v));
+    oval(c, 0, 3, 44, 44, g);
+    oval(c, -15, -19, 5, 3, "#ffffffca");
+  } else if (kind === "star") {
+    const point = (i) => [Math.sin((i * tau) / 10) * (i % 2 ? 24 : 50), -Math.cos((i * tau) / 10) * (i % 2 ? 24 : 50)];
+    for (let i = 0; i < 10; i++)
+      path("M0 0L" + point(i) + " " + point(i + 1) + "Z", grad(c, 0, 0, ...point(i), i % 2 ? brass.slice(0, 3) : brass.slice(2)));
+  } else if (kind === "ice") {
+    c.lineCap = "round";
+    c.lineWidth = 4.2;
+    c.strokeStyle = grad(c, 0, -50, 0, 50, ["#97e9ff", "#ffffff", "#85bded"]);
+    for (let i = 0; i < 6; i++) {
+      c.rotate(tau / 6);
+      c.stroke(new Path2D("M0 0V-46M-11 -37L0 -26L11 -37M-8 -21L0 -13L8 -21"));
+    }
+  } else if (kind === "pine") {
+    for (const side of [-1, 1]) {
+      c.save();
+      c.scale(side, 1);
+      path("M0 9Q13 3 15 -17Q26 -9 50 -17Q42 -5 45 7Q25 6 23 20Q14 11 0 9", grad(c, 0, -10, 0, 23, ["#2ba770", "#03492d"]));
+      c.restore();
+    }
+    for (const [X, Y] of [
+      [-9, 5],
+      [9, 5],
+      [0, -8],
+    ])
+      oval(c, X, Y, 9, 9, grad(c, 0, Y - 9, 0, Y + 9, velvet));
+  } else {
+    const shades = kind === "foil" ? brass : velvet;
+    for (const side of [-1, 1]) {
+      c.save();
+      c.scale(side, 1);
+      path("M0 -3Q17 11 38 32L23 29L20 43L0 7Z", grad(c, 6, 4, 32, 35, shades));
+      path("M0 -2C35 -47 51 -39 49 -5C48 20 16 12 0 4Z", grad(c, 14, -26, 38, 12, shades));
+      path("M7 0Q45 -22 46 -3Q43 12 7 0", grad(c, 8, -7, 8, 9, [shades[0], shades[4], shades[2]]));
+      c.restore();
+    }
+    path("M-10 -10Q0 -16 10 -10L9 9Q0 13 -9 9Z", grad(c, -11, 0, 11, 0, shades));
+  }
+  c.restore();
+}
+function trimFor(s, t) {
+  return s.native ? (c, kind, x, y, w, angle, shadow) => drawTrim(c, kind, x, y, w, angle, shadow, t) : bitmapTrim;
+}
+
+// Two scrolling planes with fixed building profiles. Keep lights above
+// the offer, and move the near plane faster than the horizon.
+function skyline(c, t, dark, hot, ink) {
+  const towers = [145, 188, 118, 203, 261, 173, 207, 130, 168, 240, 202, 146, 219, 137, 192, 166];
+  halo(c, 497, 390, 590, hot + "74", 0.42);
+  for (const plane of [0, 1]) {
+    const shift = t * (plane ? 22 : 8);
+    for (let j = 0; j < 20; j++) {
+      const x = 76 * j - shift,
+        h = towers[(j + plane * 7) % towers.length] * (plane ? 0.61 : 1),
+        y = 460 - h;
+      c.fillStyle = plane ? dark : dark + "b8";
+      c.fillRect(x, y, 72, h);
+      if (j % 5 === 4) c.fillRect(x + 7, y - 19, 45, 22);
+      c.fillStyle = hot + (plane ? "be" : "70");
+      c.fillRect(x, y, 72, 2);
+      for (let row = 1; row < h / 18; row++)
+        for (let col = 0; col < 4; col++) {
+          if ((col + row * 3 + j * 5) % 9 > 3) continue;
+          c.fillStyle = (col % 2 ? ink : hot) + (plane ? "a8" : "69");
+          c.fillRect(x + col * 16 + 6, y + row * 17, 10, 4);
+        }
+    }
+  }
+  c.fillStyle = grad(c, 0, 400, 0, 472, [dark + "00", dark]);
+  c.fillRect(0, 400, 1000, 80);
+}
+function winterSet(c, t, ice, dark, hot) {
+  halo(c, 500, 260, 570, ice ? "#46bfffce" : "#ed163ccb", 0.78);
+  if (ice) {
+    for (let i = 0; i < 2; i++) {
+      c.save();
+      c.translate(-t * (i ? 6 : 3), i * 47);
+      c.fillStyle = grad(c, 0, 220, 0, 460, [i ? "#c8efff" : "#75bbe6", dark]);
+      c.fill(
+        new Path2D(
+          i
+            ? "M0 316L120 250L290 384L604 320L899 233L1100 345V470H0Z"
+            : "M0 332L175 205L305 307L399 240L614 322L800 182L1100 349V470H0Z",
+        ),
+      );
+      c.restore();
+    }
+    c.fillStyle = grad(c, 0, 425, 0, 545, ["#efffff", "#8fd3ee", dark]);
+    c.fill(new Path2D("M0 435 Q247 395 508 443 T1000 425V545 H0Z"));
+  } else {
+    for (const x of [85, 182, 818, 915]) halo(c, x, 198, 54, hot + "49", 6);
+    pedestal(c, 500, 481, 456, velvet);
+  }
+}
+function sash(c, p, pose, t, kind, prop) {
   const [x, y, scale, angle, flip, , alpha] = pose,
     co = -Math.cos(flip);
   if (co < 0.3 || !kind) return;
@@ -225,7 +344,7 @@ function garland(c, t, color, n = 40) {
     c.restore();
   }
 }
-function hang(c, t, kind, x, y, w, i) {
+function hanging(prop, c, t, kind, x, y, w, i) {
   const a = 0.092 * Math.cos(t * 2.92 + i) * Math.exp(-t * 0.49);
   c.save();
   c.translate(x, -16);
@@ -398,12 +517,12 @@ export function planStage(ad, { numberPill, pin }) {
   const tabletop = !!st.subject && st.subject !== "iphone";
   if (W !== H || !phones.length || phones.length > 2 || phones.some((p) => !!p.meta?.flat !== tabletop))
     return standard("Choose one or two matching products in a square ad to use this stage.");
-  if (!ready.has(s.key) || (s.clip && !ad.groundImg))
+  if (!ready.has(s.native ? "native:" + s.key : s.key) || (s.clip && !ad.groundImg))
     return standard("Stage artwork or fonts could not load. Try the stage again.");
   if (st.feed_burst) return standard("Clear the text sticker to use the stage artwork.");
   const houseColors = HOUSE_COLOURS.find((row) => row.key === s.palette)?.colors;
-  const [dark, hot] = colours[s.palette] || [houseColors.ground, houseColors.accent],
-    ink = s.key === "mint" ? "#fff3da" : "#ffffff",
+  const [dark, hot] = (!s.native && colours[s.palette]) || [houseColors.ground, houseColors.accent],
+    ink = s.native ? houseColors.ink : s.key === "mint" ? "#fff3da" : "#ffffff",
     k = W / 1000;
   const p = { ...ad.p, ground: dark, ink, accent: hot, plate: hot, plate_ink: dark };
   const plate = canvas(W, H),
@@ -807,7 +926,8 @@ function ground(ad, t) {
   c.scale(k, k);
   if (s.ground === "polar" || s.ground === "ruby") {
     const ice = s.ground === "polar";
-    c.drawImage(images[s.ground], 0, ice ? -65 : -176, 1000, 1000);
+    if (s.native) winterSet(c, t, ice, dark, hot);
+    else c.drawImage(images[s.ground], 0, ice ? -65 : -176, 1000, 1000);
     flurry(c, t, ice ? 136 : 46);
     if (!ice) garland(c, t, "#ffcb6e", 33);
   } else if (s.ground === "spiral") {
@@ -818,6 +938,8 @@ function ground(ad, t) {
     const light = { pine: "#00a86b", orbit: "#0888ff", clock: "#1869d1", lights: "#bf40ff" }[s.key] || "#df9025";
     halo(c, 500, 255, 500, s.kind ? hot + "55" : light + "82", 0.75);
   }
+  const hang = hanging.bind(null, trimFor(s, t));
+  if (s.native && (["city", "midnight"].includes(s.kind) || s.key === "clock")) skyline(c, t, dark, hot, ad.stage.ink);
   if (s.kind) environment(c, ad, movement(ad, t), { halo, oval, grad, lens, pedestal, garland, hang, dial });
   switch (s.key) {
     case "pine":
@@ -872,6 +994,19 @@ function ground(ad, t) {
       break;
   }
   if (s.key === "parcel" || s.key === "lights") halo(c, 567, 270, 308, "#1a0015bf");
+  if (s.native && (s.key === "globe" || s.kind === "winter") && !ad.stage.tabletop) halo(c, 500, 271, 378, dark + "d6", 0.82);
+  if (s.native && s.key === "frost" && !ad.stage.tabletop) {
+    // Separate light and dark finishes against the same moving ridge.
+    ad.phones.forEach((phone, i) => {
+      const x = ad.phones.length === 1 ? 500 : i ? 624 : 376;
+      halo(c, x, 270, 249, lum(phone.meta.metal) < 0.46 ? "#97dcffc2" : dark + "c4", 0.88);
+    });
+  }
+  if (s.native && s.key === "deco" && !ad.stage.tabletop) {
+    ad.phones.forEach((phone, i) => {
+      if (lum(phone.meta.metal) < 0.46) halo(c, ad.phones.length === 1 ? 500 : i ? 605 : 395, 265, 211, hot + "9a", 1.34);
+    });
+  }
   if (s.key === "globe") flurry(c, t, 67);
   for (const e of bursts(ad)) fireworks(c, { ...e, x: e.pan < 0 ? 0.164 : 0.836, y: 0.38 + e.y * 0.37 }, t, 1000, 562, 900, hot);
   // Rim light around dark notebook displays without changing the actual screen.
@@ -900,6 +1035,7 @@ export function paintStage(c, ad, t) {
   const { stage, phones, W, spot, st } = ad,
     { s, hot } = stage,
     k = W / 1000;
+  const prop = trimFor(s, t);
   ground(ad, t);
   if (stage.bg !== stage.scene) frameSet(ad, t);
   c.drawImage(stage.bg, 0, 0);
@@ -944,7 +1080,7 @@ export function paintStage(c, ad, t) {
     const pose = [x, y, size, roll, Math.PI + yaw, z, 1];
     if (floor) halo(c, x, floor, h * 0.33, "#130816c7", 0.093);
     drawPhone(c, p, ...pose, 1000);
-    if (tie) sash(c, p, pose, t, tie);
+    if (tie) sash(c, p, pose, t, tie, prop);
     const r = rect(x, y, bw, bh, k);
     bounds = bounds ? r.map((v, i) => (i < 2 ? Math.min(bounds[i], v) : Math.max(bounds[i], v))) : r;
     p.home = [x * k, y * k];
@@ -1231,6 +1367,7 @@ function commercialProps(c, ad, m, front) {
   const { stage, phones, cues } = ad,
     { s, hot, ink, dark } = stage;
   const { kind, p, q, r, z, t, v, drift, a, b, d, kick } = m;
+  const prop = trimFor(s, t);
   const L = stage.layout.column ? 210 : 345;
   if (kind === "midnight") {
     if (front) return;
@@ -1307,7 +1444,7 @@ function commercialProps(c, ad, m, front) {
     const x = v === 1 ? 796 - 62 * (1 - p) : 500 + (175 + 118 * Math.cos(orbit)) * (v ? 1 : -1);
     const y = v === 1 ? 362 - 73 * (1 - q) : 290 - 76 * Math.sin(orbit) - 26 * (1 - q);
     if (!front) {
-      const img2 = images["chargers-adapters"],
+      const img2 = images[s.companion],
         size = 142 + 27 * q;
       const x2 = 500 + (v === 0 ? 1 : -1) * (295 + 51 * (1 - r));
       c.save();

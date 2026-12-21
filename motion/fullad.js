@@ -1,3 +1,6 @@
+import { STAGE_LAYOUTS } from "./stage-layout.js";
+import { fixedOffer, contactError } from "./shop-offer.js";
+import { TRACKS } from "./tracks.js";
 import {stageFor, stageReady, planStage, paintStage} from "./season-stage.js";
 import { ledge } from "./seasonal-art.js";
 import { planSpot, opening } from "./spot.js";
@@ -2484,10 +2487,29 @@ export function videoLookFor(st, seed, mode) {
   return null;
 }
 
+// A reviewed shop recipe supplies every choice. Skip the maker's look,
+// product, copy and score draws, even when a different seed is supplied.
+function shopStyle(st, stage) {
+  const palette = COLOUR_OF[stage?.palette], recording = TRACKS.find(t => t.id === st.track);
+  if (!stage || !palette || !recording || (stage.track && stage.track !== st.track) ||
+      (stage.season !== "off" && recording.kind !== stage.season) ||
+      !st.phones?.length || st.phones.length > 2 || !st.phones.every(Boolean) ||
+      !st.offer_id || !/^[a-z0-9]+$/.test(st.offer_id) || !Object.hasOwn(STAGE_LAYOUTS, st.stage_layout) || !st.headline || !st.feed_line || !st.points || contactError(st))
+    throw Error("Incomplete iPhones LA OfferUp recipe: " + st.offer_id);
+  const seed = parseInt(st.offer_id, 36);
+  if (!Number.isSafeInteger(seed)) throw Error("Invalid offer ID");
+  return { ...DEFAULT_STYLE, ...st, ...QUIET, seed, full:true, spot:false, outro:"settle",
+    phones:st.phones.slice(), points_drawn:false, font:stage.face, season:stage.season, festive:stage.festive,
+    palette:stage.palette, full_colour:stage.palette, colors:{...palette.colors}, background:"radial",
+    full_ground:"gradient", full_clip:"", ground_photo:null, number_style:stage.house?"box":"pill", plate_fill:"gradient",
+    mix:"custom", tone:"studio", voice:"off", vo_clip:"", vo_text:"", no_music:false, sound_kit:"pop",
+    melody:"none", sting:"none", accent:"none", bpm:recording.bpm > 160 ? recording.bpm/2 : recording.bpm };
+}
 export function fullStyle(st, seed, phoneIndex = [], pick = {}, keep = [], opts = {}) {
+  const stage = stageFor(st);
+  if (fixedOffer(st)) return shopStyle(st, stage);
   const r = rng((seed >>> 0) * 7 + 11), one = a => a[Math.floor(r() * a.length) % a.length];
   const es = st.lang === "es";
-  const stage = stageFor(st);
   if (stage) {
     st = { ...st, season:stage.season, festive:stage.festive, spot:false, feed_burst:st.feed_burst??"" };
     pick = { ...pick, palette:stage.palette, ground_kind:stage.clip?"moving":"gradient",
@@ -2882,7 +2904,8 @@ export function fullWords(st) {
   const digits = String(st.number || "").replace(/\D/g, "");
   // The owner, 2026-12-21: "CTA needs to have our phone number". The OfferUp ad carries the number
   // like every other ad ("MESSAGE US" in its place was a critical flaw); it still names no website.
-  if (st.marketplace === "offerup" && (/MESSAGE US/i.test(String(st.number || "")) || site)) say("address", "fix", "The OfferUp ad needs the phone number in the call to action and no website.");
+  const error = contactError(st);
+  if (error) say("address", "fix", error);
   if (!digits) say("address", "fix", "There is no phone number on the ad.");
   else if (!(digits.length === 10 || (digits.length === 11 && digits[0] === "1") || (String(st.number).trim()[0] === "+" && digits.length >= 8))) say("address", "note", `The phone number has ${digits.length} digits. A US number has 10.`);
   const pts = String(st.points || "").split(",").map(s => s.trim()).filter(Boolean);
@@ -3019,7 +3042,10 @@ export function fullPreflight(ad, frame) {
 
   // the layout's own findings, and the words
   const lay = fullBlockers(ad), soft = /^(product \d+% of the height|headline set at)/;
-  checks.push({ id: "layout", ok: !lay.some(w => !soft.test(w)), value: lay.length ? lay[0] : "every block in its place" });
+  const missingOffer = fixedOffer(st) && (!ad.stage?.s.native || !ad.stage.logo || ad.groundImg || ad.groundClip ||
+    ad.stage.layoutId !== st.stage_layout || !R["call to action"] || !R.number || ad.num?.text !== formatNumber(st.number, "parens"));
+  if (missingOffer) say("layout", "fix", "Restore the shop layout, logo and phone number before export.");
+  checks.push({ id: "layout", ok: !missingOffer && !lay.some(w => !soft.test(w)), value: missingOffer ? "incomplete shop offer" : lay.length ? lay[0] : "every block in its place" });
   for (const w of lay) {
     if (/^headline set at/.test(w)) continue;                                     // said by the feed check
     if (/^product \d+%/.test(w)) say("layout", "note", "The product is small on this size. A shorter headline, or the Feed 4:5 size, gives it more room.");
