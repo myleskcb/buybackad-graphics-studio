@@ -205,6 +205,10 @@
         </label>
       <details open class="mo-sec mo-full-only" id="commercial-panel">
         <summary>Commercial style</summary>
+        <button type="button" class="mo-btn bt-launch" id="bt-launch" aria-haspopup="dialog">
+          <span>Black tie <small>Blender Cycles</small></span>
+          <span>Gold iPhone 14 Pro Max · Square or story</span>
+        </button>
         <label class="mo-field">Scene<select id="mix-stage" aria-describedby="scene-info"></select></label>
         <p class="mo-note" id="scene-info" aria-live="polite"></p>
         <details id="scene-gallery">
@@ -385,5 +389,39 @@
 </footer>
 <!-- Cloudflare Web Analytics (privacy.html, "The services we use"): page visits and load times, no cookies -->
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "2315e63735b243f28ef4c80f1dd52673"}'></script>
+<dialog id="bt-studio" aria-labelledby="bt-title">
+  <div class="bt-header"><h2 id="bt-title">Black tie</h2><button type="button" class="mo-link" id="bt-close">Close</button></div>
+  <div class="bt-content">
+    <div class="bt-monitor">
+      <div class="bt-frame"><canvas id="bt-canvas" width="720" height="720" aria-label="Ad preview with a gold iPhone 14 Pro Max"></canvas></div>
+      <input type="range" id="bt-time" aria-label="Video time in seconds" min="0" max="7.96" step=".01" value="0">
+      <div class="bt-shots">
+        <button type="button" class="mo-link" data-time="0">Lenses</button>
+        <button type="button" class="mo-link" data-time="2">Buttons</button>
+        <button type="button" class="mo-link" data-time="3.34">Turn</button>
+        <button type="button" class="mo-link" data-time="6.25">Offer</button>
+      </div>
+    </div>
+    <fieldset id="bt-options">
+      <legend>Gold iPhone 14 Pro Max · 8 seconds</legend>
+      <div class="mo-row">
+        <button type="button" class="mo-btn" id="bt-play" disabled>Play</button>
+        <label class="mo-check"><input id="bt-sound" type="checkbox" checked> After Hours</label>
+      </div>
+      <label>Shop<input id="bt-shop" maxlength="20" placeholder="Your shop" autocomplete="organization"></label>
+      <label>City<input id="bt-city" maxlength="20" placeholder="Your city" autocomplete="address-level2"></label>
+      <label>Text number<input id="bt-number" type="tel" maxlength="22" placeholder="Your number" autocomplete="tel"></label>
+      <div class="bt-pair">
+        <label>Format<select id="bt-aspect"><option value="square">Square</option><option value="story">Story 9:16</option></select></label>
+        <label>Size<select id="bt-size"><option value="master">2K master</option><option value="standard">Standard</option></select></label>
+      </div>
+      <label id="bt-guides-row" class="mo-check" hidden><input id="bt-guides" type="checkbox"> Show story text margins</label>
+      <button type="button" class="mo-btn primary" id="bt-make" disabled>Download campaign ZIP</button>
+      <p class="mo-note">One video download includes the MP4, matching photo, caption and posting notes. Edits here stay separate from your main ad.</p>
+    </fieldset>
+  </div>
+  <p id="bt-status" role="status"></p>
+  <button type="button" class="mo-link" id="bt-again" hidden>Save last ZIP again</button>
+</dialog>
 </body>
 </html>

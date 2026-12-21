@@ -737,12 +737,13 @@ function syncLook(ad, st) {
 
 /** Before an ad is made into a file: measured once more as it is delivered. Clear, it goes out. With
  *  something to fix, the customer is told what, and chooses to go back or to download it as it is. */
-async function preflightGate(st, size) {
+async function preflightGate(st, size, read = deliveredPreflight) {
   let rep;
-  try { rep = await deliveredPreflight(st, size); }
+  try { rep = await read(st, size); }
   catch (e) { if (size) throw e; console.warn("pre-flight", e); return true; }
   const fixes = rep.findings.filter(f => f.level === "fix");
   if (!fixes.length) return true;
+  if (rep.block) throw Error(fixes[0].say);
   return new Promise(resolve => {
     let said = false; const done = v => { if (!said) { said = true; resolve(v); } };
     VH().show({ tone: "info", title: "Check this ad before it goes out", message: fixes.map(f => f.say).join(" "),
@@ -1034,6 +1035,23 @@ function buildPanel() {
     for (const [key, title] of rows) g.append(new Option(title, key));
     $(id).append(g);
   }
+  $("bt-launch").onclick = async () => {
+    landTyping();
+    if (state.playing) togglePlay();
+    try {
+      const {openCinema} = await import("./cinema/studio.js");
+      const st = state.style;
+      await openCinema({
+        words:{shop:st.biz,city:st.feed_where || st.area?.split(",")[0],number:st.number},
+        story:st.aspect==="9:16",
+        marks:()=>state.marks, drawMarks, save:saveVideo, preflightGate,
+        gate:retry=>{
+          if (!window.pgfxAccount) throw Error("Reload to check your account.");
+          return planGate(retry,"Sign in to download your Black tie campaign.","video");
+        },
+      });
+    } catch { VH().toast("Couldn’t open Black tie. Reload and try again."); }
+  };
   updateGallery = sceneGallery({
     async make(key, width) {
       const st = settle({...state.style,season_stage:key});
@@ -1313,6 +1331,7 @@ function syncPanel(st) {
   $("mix-look").value=st.festive || "";
   $("mix-stage").value=stageFor(st)?.key||"";
   $("mix-stage").disabled=st.aspect!=="1:1" || !!st.subject && !stageSubjects.includes(st.subject);
+  $("bt-launch").hidden = fixedOffer(st) || !!st.subject && st.subject !== "iphone" || st.lang === "es";
   updateGallery?.(state.buildId, $("mix-stage").disabled || fixedOffer(st));
   $("scene-info").textContent = $("mix-stage").disabled ? "Scenes are available for square iPhone, iPad and Mac ads."
     : scene?.idea || (scene ? "Next layout checks another arrangement with your words and product." : "Choose a scene for coordinated movement, lighting and sound.");
