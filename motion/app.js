@@ -2,6 +2,8 @@ import {STAGES,stageFor,stageSubjects} from "./season-stage.js";
 import { DIRECTIONS, FILMS } from "./commercial.js";
 import { TRACKS as RECORDINGS } from "./tracks.js";
 import { ORIGINAL } from "./cinema/music.js";
+import { sceneGallery } from "./cinema/gallery.js";
+import { campaign } from "./cinema/campaign.js";
 const TRACKS = [ORIGINAL, ...RECORDINGS];
 import { latestStart, strongBeat } from "./song-cut.js";
 import {STAGE_LAYOUTS, composition} from "./stage-layout.js";
@@ -336,6 +338,7 @@ function restore() {
 // Only remember placements, never the customer's text or artwork. Save the
 // chosen recipe on the style so preview, undo and export use the same shot.
 const stageHistory = [];
+let updateGallery;
 function rememberLayout(ad) {
   if (!ad.stage) return;
   const id = ad.stage.layoutId, stage = ad.stage.s.key, last = stageHistory.at(-1);
@@ -1031,6 +1034,22 @@ function buildPanel() {
     for (const [key, title] of rows) g.append(new Option(title, key));
     $(id).append(g);
   }
+  updateGallery = sceneGallery({
+    async make(key, width) {
+      const st = settle({...state.style,season_stage:key});
+      await readyToDraw(st);
+      if (!st.stage_pinned) {
+        const result = selectLayout(st, s => adFor(s,1080,1080), stageHistory);
+        if (result.entry) st.stage_layout = result.entry.id;
+      }
+      return adFor(st,width,width);
+    },
+    apply(key) {
+      $("mix-stage").value = key;
+      $("mix-stage").dispatchEvent(new Event("change"));
+    },
+    marks(ctx,w) { if (state.marks) drawMarks(ctx,w,w); },
+  });
   fill("mix-stage", [["","Standard layout"]]);
   for (const [kind, title] of DIRECTIONS)
     group("mix-stage", title, FILMS.filter(s => s.kind === kind).map(s => [s.key, s.name]));
@@ -1294,6 +1313,7 @@ function syncPanel(st) {
   $("mix-look").value=st.festive || "";
   $("mix-stage").value=stageFor(st)?.key||"";
   $("mix-stage").disabled=st.aspect!=="1:1" || !!st.subject && !stageSubjects.includes(st.subject);
+  updateGallery?.(state.buildId, $("mix-stage").disabled || fixedOffer(st));
   $("scene-info").textContent = $("mix-stage").disabled ? "Scenes are available for square iPhone, iPad and Mac ads."
     : scene?.idea || (scene ? "Next layout checks another arrangement with your words and product." : "Choose a scene for coordinated movement, lighting and sound.");
   $("stage-next").parentElement.hidden = $("stage-type-field").hidden = !scene;
@@ -1979,7 +1999,7 @@ async function download(opts = {}) {
       // every video is measured as it is made (motion/export.js, DESIGN-LAW 197): a look that jitters says where
       (out.motion && !out.motion.ok && out.motion.says.length ? `Motion check: ${out.motion.says[0]}. A new look may run smoother.` : "") +
       (noMusic ? " No music in it: when you post it on Instagram Reels or TikTok, add a trending sound there (Reels: Add audio; TikTok: Add sound). On a business account, pick from the app's sounds cleared for business. Marketplace and OfferUp can't add music, so post the regular video there." : "");
-    offerAgain(out.blob, name, photo);
+    offerAgain(out.blob, name, photo, campaignCopy(st, ad, out.audio));
     // saved, but not everything that was asked for: say what happened and how to get the rest
     const catches = [];
     if (out.ext !== "mp4") catches.push("It was saved as WebM, because this browser cannot write MP4. Instagram and TikTok may refuse WebM.");
@@ -2189,7 +2209,21 @@ async function makePhoto(st, videoName, videoShort, prog = () => {}, gate = {}, 
    blocked pop-up, a phone that saved it somewhere unexpected): keep a way to
    save it again, and on a phone the share sheet, until the next video. The
    photo keeps one too: a browser can hold a second download back. */
-function offerAgain(blob, name, photo) {
+function campaignCopy(st, ad, audio) {
+  const meta = lookMeta(st,ad);
+  const same = quick.st && ["number","biz","feed_where","feed_line","points","track"].every(k =>
+    (quick.st[k] || "") === (st[k] || ""));
+  const listing = same && meta.listing ? listingText()
+    : [meta.title, st.full ? st.feed_line : st.tag, st.full && st.points,
+       [st.number_label,st.number].filter(Boolean).join(" "), st.biz, st.feed_where].filter(Boolean).join("\n");
+  const credit = audio && musicCredit(st);
+  const track = TRACKS.find(t=>t.id===st.track);
+  const music = !audio ? "Silent video." : st.no_music ? "No music. Voice or effects may be present."
+    : st.track === "upload" ? "Check the rights to your uploaded music."
+    : track ? "Soundtrack · "+track.title : "Studio audio mix.";
+  return {listing:credit && !listing.includes(credit) ? listing+"\n\n"+credit : listing, music};
+}
+function offerAgain(blob, name, photo, copy) {
   const n = $("export-note");
   n.querySelectorAll(".mo-link").forEach(b => b.remove());
   const again = document.createElement("button"); again.className = "mo-link"; again.type = "button"; again.textContent = "Save again";
@@ -2199,6 +2233,23 @@ function offerAgain(blob, name, photo) {
     const ph = document.createElement("button"); ph.className = "mo-link"; ph.type = "button"; ph.textContent = "Save photo";
     ph.addEventListener("click", () => saveVideo(photo.blob, photo.name));
     n.appendChild(ph);
+    if (copy) {
+      const pack = document.createElement("button");
+      pack.type = "button";
+      pack.className = "mo-link";
+      pack.textContent = "Campaign ZIP";
+      pack.title = "Save this video, matching photo, caption and posting notes";
+      pack.onclick = async () => {
+        pack.disabled = true;
+        try {
+          const file = await campaign({blob,name,photo,...copy});
+          saveVideo(file,name.slice(0, name.lastIndexOf(".")) + ".zip");
+        } catch {
+          VH().toast("Couldn’t build the ZIP. Your video and photo are still available.");
+        } finally { pack.disabled = false; }
+      };
+      n.appendChild(pack);
+    }
     if (VH().photos) {
       const more = document.createElement("button"); more.className = "mo-link"; more.type = "button"; more.textContent = "Other photo";
       more.title = "The photo picked for you, and one other moment from the video, exactly as it shows it";

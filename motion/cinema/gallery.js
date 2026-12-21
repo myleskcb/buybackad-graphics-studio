@@ -1,0 +1,86 @@
+import { FILMS, DIRECTIONS } from "../commercial.js";
+
+// A row at a time. No audio, writes to the project or off-screen frame loop.
+export function sceneGallery({ make, apply, marks }) {
+  const box = document.getElementById("scene-gallery");
+  const grid = document.getElementById("scene-cards");
+  const picker = document.getElementById("scene-direction");
+  const play = document.getElementById("scene-play");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  for (const [id, name] of DIRECTIONS) picker.add(new Option(name, id));
+  let run = 0, raf, active = false, moving = !reduce.matches, buildId;
+  const button = () => { play.textContent = moving ? "Pause previews" : "Play previews"; };
+  function stop() {
+    run++;
+    cancelAnimationFrame(raf);
+    grid.replaceChildren();
+  }
+  async function render() {
+    stop();
+    if (!box.open || box.hidden || !active || document.hidden) return;
+    const current = run;
+    const cards = [];
+    button();
+    for (const f of FILMS.filter(f=>f.kind === picker.value)) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.disabled = true;
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 270;
+      b.append(canvas, document.createTextNode(f.name));
+      b.setAttribute("aria-label","Use " + f.name);
+      grid.append(b);
+      try {
+        const ad = await make(f.key,canvas.width);
+        if (current !== run) return;
+        if (ad.stage?.s.key !== f.key) throw Error("Layout unavailable");
+        const ctx = canvas.getContext("2d");
+        ad.stillAt(ctx);
+        marks(ctx,canvas.width);
+        b.disabled = false;
+        b.onclick = () => { box.open = false; apply(f.key); };
+        cards.push({ad,ctx});
+      } catch {
+        if (current !== run) return;
+        b.append(document.createTextNode(" · unavailable"));
+      }
+    }
+    if (!moving) return;
+    const start = performance.now();
+    let last = -100;
+    function animate(now) {
+      if (run !== current) return;
+      if (now-last >= 100) {
+        last = now;
+        for (const {ad,ctx} of cards) {
+          ad.still = null;
+          ad.frame(ctx, ((now-start)/1000)%ad.st.duration, {subsFly:1,subsMove:1});
+          marks(ctx,ctx.canvas.width);
+        }
+      }
+      raf = requestAnimationFrame(animate);
+    }
+    raf = requestAnimationFrame(animate);
+  }
+  new IntersectionObserver(([entry])=>{
+    active = entry.isIntersecting;
+    render();
+  }).observe(box);
+  play.onclick = () => {
+    moving = !moving;
+    button();
+    if (moving) render();
+    else cancelAnimationFrame(raf);
+  };
+  picker.onchange = render;
+  box.ontoggle = render;
+  document.addEventListener("visibilitychange",render);
+  return (id, disabled) => {
+    box.hidden = disabled;
+    if (disabled) box.open = false;
+    if (id !== buildId) {
+      buildId = id;
+      render();
+    }
+  };
+}

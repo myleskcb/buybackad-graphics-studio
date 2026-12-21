@@ -207,6 +207,14 @@
         <summary>Commercial style</summary>
         <label class="mo-field">Scene<select id="mix-stage" aria-describedby="scene-info"></select></label>
         <p class="mo-note" id="scene-info" aria-live="polite"></p>
+        <details id="scene-gallery">
+          <summary>Preview commercial styles</summary>
+          <div class="mo-row">
+            <select id="scene-direction" aria-label="Commercial direction"></select>
+            <button type="button" class="mo-link" id="scene-play">Play previews</button>
+          </div>
+          <div id="scene-cards"></div>
+        </details>
         <div class="mo-set mo-arrange"><label>Stage layout<select id="mix-stage-layout"></select></label>
           <button type="button" class="mo-link" id="stage-next">Next layout</button></div>
         <label class="mo-field" id="stage-type-field">Stage lettering<select id="mix-stage-type"><option value="">Theme lettering</option><option value="house">Studio block and tabs</option></select></label>

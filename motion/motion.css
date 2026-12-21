@@ -373,3 +373,14 @@ a.mo-btn{display:inline-flex;align-items:center;text-decoration:none}
 #full-logo-field .lg-sets button i { display: block; width: 18px; height: 22px; border-radius: 5px; box-shadow: inset 0 0 0 1px rgba(127, 127, 127, .35); }
 #full-logo-field .lg-sets button[aria-checked="true"] { outline: 3px solid #1d4ed8; outline-offset: 2px; }
 #full-logo-field .lg-note { font-size: 12px; opacity: .75; }
+
+/* Film previews share the editor's colours and keyboard focus treatment. */
+#scene-gallery {margin:.75rem 0}
+#scene-gallery summary {cursor:pointer;font-weight:700}
+#scene-gallery .mo-row {margin:10px 0;flex-wrap:wrap;gap:8px}
+#scene-direction {flex:1;min-width:8rem}
+#scene-cards {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#scene-cards button {background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:0 0 6px;cursor:pointer;font:700 13px/1.25 system-ui;overflow-wrap:anywhere}
+#scene-cards button:hover {border-color:var(--accent)}
+#scene-cards canvas {display:block;width:100%;border-radius:9px 9px 0 0;margin-bottom:6px}
+#scene-gallery :focus-visible {outline:3px solid var(--accent);outline-offset:2px}

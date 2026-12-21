@@ -42,6 +42,15 @@ try {
   const badges = await page.locator(".mo-model").evaluateAll(list => list.map(b=>b.parentElement.dataset.phone));
   assert.deepEqual(badges.sort(), Object.keys(models).sort());
   await page.locator("#step-media .mo-phone-only summary").first().click();
+  await page.click("#scene-gallery summary");
+  await page.waitForSelector("#scene-cards button:enabled");
+  const card = page.locator("#scene-cards button").first();
+  const firstFrame = await card.locator("canvas").evaluate(c=>c.toDataURL());
+  await page.click("#scene-play");
+  await page.waitForFunction(uri=>document.querySelector("#scene-cards canvas").toDataURL()!==uri, firstFrame);
+  await card.click();
+  assert.equal((await saved()).season_stage, FILMS[0].key);
+  assert.equal((await saved()).number,"(562) 999-4994");
   const choose = async f => {
     await page.selectOption("#mix-stage",f.key);
     await page.waitForFunction(title => document.querySelector("#mix-info").textContent.includes(title),TRACKS.find(t=>t.id===f.track).title);
@@ -113,6 +122,13 @@ try {
     await Promise.all(files.map(f=>f.wait));
     const [jpg,mp4]=files.map(f=>f.path).sort();
     assert.equal(files.length,2);
+    const [pack] = await Promise.all([page.waitForEvent("download"),page.getByText("Campaign ZIP",{exact:true}).click()]);
+    const archive = out+"/"+pack.suggestedFilename();
+    await pack.saveAs(archive);
+    assert(archive.endsWith(".zip"));
+    const inside = name => execFileSync("unzip",["-p",archive,name],{maxBuffer:100*1024*1024});
+    assert(inside("Caption.txt").toString().includes("Kevin MacLeod"));
+    for (const file of [jpg,mp4]) assert(inside(file.split("/").at(-1)).equals(readFileSync(file)));
     assert.equal(jpg.replace(/\.jpg$/,".mp4"),mp4);
     const streams = p => JSON.parse(execFileSync("ffprobe",["-v","error","-show_streams","-of","json",p])).streams;
     const v = streams(mp4), pic=streams(jpg)[0], track=v.find(t=>t.codec_type==="video");
