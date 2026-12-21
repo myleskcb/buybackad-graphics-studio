@@ -43,6 +43,7 @@ import { rng, clamp } from "./engine.js";
 import { fixedOffer } from "./shop-offer.js";
 import { SOUND_ALIASES } from "./catalog.js";
 import { TRACKS } from "./tracks.js";
+import { ORIGINAL, originalKey } from "./cinema/music.js";
 import { clipById, VO_START, voWindow } from "./voices.js";
 import { soundManifest, sampleBuffer, sampler, arrange, playTune, groove, KITS, SHAVE, LEADS, SYNTHS, STRINGS, QUAL as MQUAL, roman } from "./music.js";
 
@@ -136,6 +137,7 @@ async function trackFor(ad) {
   const id = alias("track", ad.st.track);
   try {
     const buf = id === "upload" ? excerpt(ad.assets?.userTrack, ad.st)
+      : id === ORIGINAL.id ? await sampleBuffer(originalKey(ad.st.duration))
       : TRACKS.some(t => t.id === id) ? await sampleBuffer("tracks/" + id) : null;
     return buf && typeof buf.getChannelData === "function" && buf.duration > .5 ? buf : null;
   } catch (e) { console.warn("recording", id, e); return null; }
@@ -454,7 +456,7 @@ function compose(ad, ctx, voDur, rec) {
       if (ad.spot) M.hit(Math.max(.01,ad.spot.end-.13),"sleigh",.14,.22);
     }
     if (rec.probe) recorded = true;                  // composed to learn the samples: a recording needs none
-    else try { playRecording(ctx, recording, music.in, liveSeason || cues.marks ? 0 : hit, T); recorded = true; } catch (e) { if (fixedOffer(st)) throw e; console.warn("Recording skipped:", e); }
+    else try { playRecording(ctx, recording, music.in, liveSeason || cues.marks ? 0 : hit, T, st.track === ORIGINAL.id); recorded = true; } catch (e) { if (fixedOffer(st)) throw e; console.warn("Recording skipped:", e); }
   }
   // A button ending (DESIGN-LAW 196): on the end card, which falls on a beat (engine.js _timeline), the music made here
   // stops on its home chord, as a commercial signs off. The groove, the chords and the tune end there and the room rings
@@ -1134,7 +1136,15 @@ export function recordingKey(buf, secs = 20) {
   return out;
 }
 
-function playRecording(ctx, buf, dest, hit, T) {
+function playRecording(ctx, buf, dest, hit, T, timed) {
+  if (timed) {
+    const source = ctx.createBufferSource(), gain = ctx.createGain();
+    source.buffer = buf;
+    gain.gain.value = recordingGain(buf);
+    source.connect(gain).connect(dest);
+    source.start(0);
+    return;
+  }
   const level = recordingGain(buf), seam = Math.min(.18, buf.duration / 6);
   // Keep the recorded downbeat on the headline and crossfade short uploads.
   for (let t = Math.max(0, hit - .02), i = 0; t < T; t += buf.duration - seam, i++) {

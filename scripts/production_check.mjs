@@ -36,7 +36,7 @@ try {
   await page.click("#start-continue");
   await page.click("#tab-media");
   assert.equal(await page.locator("#mix-stage option[value^='film-']").count(), FILMS.length);
-  assert.equal(await page.locator("#recording option").count(), TRACKS.length + 1);
+  assert.equal(await page.locator("#recording option").count(), TRACKS.length + 2); // Automatic, the original score and licensed tracks
   await page.locator("#step-media .mo-phone-only summary").first().click();
   await page.check("#model-phones");
   const badges = await page.locator(".mo-model").evaluateAll(list => list.map(b=>b.parentElement.dataset.phone));
@@ -52,6 +52,8 @@ try {
   await choose(FILMS.find(f => f.key === "film-retail-2"));
   await page.screenshot({path:out+"/scene.png"});
   await page.getByText("Music, effects & seasonal looks").click();
+  await page.selectOption("#recording", "after-hours");
+  await page.waitForFunction(()=>document.querySelector("#mix-info").textContent.includes("After Hours"));
   await page.selectOption("#recording", "km_werq");
   await page.waitForFunction(()=>document.querySelector("#mix-info").textContent.includes("Werq"));
   assert.equal((await saved()).season_stage, "film-retail-2");

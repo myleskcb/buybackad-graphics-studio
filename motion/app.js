@@ -1,6 +1,8 @@
 import {STAGES,stageFor,stageSubjects} from "./season-stage.js";
 import { DIRECTIONS, FILMS } from "./commercial.js";
-import { TRACKS } from "./tracks.js";
+import { TRACKS as RECORDINGS } from "./tracks.js";
+import { ORIGINAL } from "./cinema/music.js";
+const TRACKS = [ORIGINAL, ...RECORDINGS];
 import { latestStart, strongBeat } from "./song-cut.js";
 import {STAGE_LAYOUTS, composition} from "./stage-layout.js";
 import {motionIssues, selectLayout} from "./stage-check.js";
@@ -1307,7 +1309,7 @@ function syncPanel(st) {
   $("mix-shot").value=st.spot ? String(st.shot ?? st.seed % shots.length) : "";
   $("mix-music").value=Math.round(100*(st.music_volume ?? .5));
   $("mix-sfx").value=Math.round(100*(st.sfx_volume ?? (["christmas","new_year"].includes(st.season) ? .53 : st.direction === "Soft focus" ? .65 : .9)));
-  const song = st.track && st.track!=="none" ? SOUND_NAMES.track[st.track] : st.melody && st.melody!=="none" ? labelFor("melody",st.melody) : labelFor("sound_kit",st.sound_kit);
+  const song = st.track && st.track!=="none" ? (st.track === ORIGINAL.id ? ORIGINAL.title : SOUND_NAMES.track[st.track]) : st.melody && st.melody!=="none" ? labelFor("melody",st.melody) : labelFor("sound_kit",st.sound_kit);
   $("mix-info").textContent = st.track === "upload" ? "Your song" + (state.assets.userTrack?.duration < st.duration ? " · Short clips loop." : "")
     : [scene?.direction || (!state.style.recording && st.direction),song].filter(Boolean).join(" · ");
   document.querySelectorAll("#design select").forEach(s => { const k = s.dataset.key; s.value = String(st[k]); });
