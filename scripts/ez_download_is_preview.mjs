@@ -119,7 +119,14 @@ for (let i = 0; i < plan.ids.length; i += 12) {
         /* the real Download */
         window.__dl.length = 0;
         const fmt = ez.format; ez.format = 'square';
-        await ezDownload();
+        // A failed preflight asks for a decision. Report that card and go
+        // back, so one waiting dialog cannot stall the rest of the audit.
+        const prompt = setInterval(() => {
+          if (!$('gate-overlay')?.classList.contains('show')) return;
+          row.fails.push('preflight: ' + $('gate-list').textContent);
+          $('gate-back').click();
+        }, 100);
+        try { await ezDownload(); } finally { clearInterval(prompt); }
         ez.format = fmt;
         const up = [...document.querySelectorAll('.modal-overlay.show')].map(m => m.id);
         up.forEach(m => document.getElementById(m).classList.remove('show'));

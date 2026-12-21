@@ -9719,7 +9719,7 @@ function refreshCountCopy(){
    empty rectangle is found, and the product is fitted inside it with a margin.
    Below 300px of clear space there is no cutout at all. */
 const CAT_CUTOUTS = {
-  phones:  ['iphone-15-pro-back-white','iphone-cracked-corner','iphone-15-pro-front-on','iphone-17-pro-back-silver','macbook-open-angle','apple-watch-stack-three'],
+  phones:  ['iphone-15-pro-back-white','iphone-cracked-corner','iphone-15-pro-front-on','iphone-17-pro-back-silver','qs-macbook-air-15--starlight','apple-watch-stack-three'],
   gold:    ['gold-coins-pile','gold-jewelry-mixed','gold-scrap-mixed'],
   silver:  ['silver-coins-spill','silver-flatware-set'],
   coins:   ['coin-loose-pile','coin-graded-fan-three'],
