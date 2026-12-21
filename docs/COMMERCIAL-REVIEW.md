@@ -4,6 +4,10 @@ The current iPhones LA board is `.render/house-review/index.html`. Use the
 [36-film rebuild instructions](#comparing-commercial-directions) below.
 The 36 takes have their own ratings. They do not change the published queue.
 
+See the [studio review and next edit for each take](STUDIO-PRODUCTION.md#edit-notes-for-every-house-commercial).
+To try a direction with your own offer, open a square iPhone, iPad or Mac Full ad in
+the video maker and choose **Media → Commercial style**.
+
 The original review set has 32 eight-second cuts. Each has a name, a one-line idea, an opening shot, an audio direction, a complete ad and a final action. Start with NY01, NY04, NY14, S19, S21 and S26 for a quick comparison. Use Play selection for a continuous pass, then mark Good, Neutral or Bad on individual cuts. Add notes such as “keep this opening with the quieter music from S26.” Ratings stay in the browser. Export ratings to save a copy. These ratings have no effect on marketplace approvals.
 
 ## First creative pass

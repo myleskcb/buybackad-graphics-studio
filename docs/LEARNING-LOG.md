@@ -7374,3 +7374,15 @@ RESUME HERE: Use the house board in docs/COMMERCIAL-REVIEW.md and its
 exported ratings. Keep the original votes separate. Only promote selected
 takes through the shop's normal approval flow. A rotation entry and a dated
 slot have different jobs and must keep their own identifiers.
+
+## 2026-12-21 — Commercial controls and product finish review
+
+**Studied** the 36 house takes, source turns, playback and mix, account and partner flows, the private board, then the photo ad downloads. See [the studio review](STUDIO-PRODUCTION.md) for the next edit to try on each take.
+
+**Measured** 16 finishes and 1,920 WebP frames. The maker test selected 36 scenes with a fixed offer, 45 recording options, a local song excerpt and a denied 2K attempt. Chrome produced five eight-second square sample MP4s with 240 H.264 frames, AAC and matching JPEGs. The three featured mixes measured −16.0 to −15.9 LUFS after encoding. The three other aspect ratios each encoded 210 frames in seven seconds. The local comparison played at desktop and mobile widths. Service tests used local fixtures.
+
+**Changed** the review tools (31de769ca), USDZ rendering and eight new phone finishes (9e0947918), shop validation test fixtures (5e04c5666), gallery and partner renders (6c1068b02), brand thumbnail isolation (d1c18108d), commercial and recording choices and export controls (4140c67ca), and 13 designer layouts (4584cac51). One obsolete caption prevented the number block loading. The photo audit now reports the preflight warning and returns to the editor instead of hanging. All 77 offered photos passed the actual file comparison, worst 1.93 of 255. The 13 adjusted designs also passed with website copy.
+
+**Rejected** the first backwards-facing render and the dark-on-dark sample pair as defaults for the comparison. The 14 and 15 source models require a half-turn. Kept the approved hero pins, existing offer calendar and the current set of 77 offered designs. The full 543-classic check flagged 45 outside that set. Replacing the whole hold list with that run would have reintroduced 11 designs beyond the reviewed set. Kept the existing hold list. The older three deutan findings reproduce on 3ed1a9f65. Live health already reported mail disabled before this change.
+
+**RESUME HERE** Compare Black tie, Turntable and Snap track on a physical phone, then compare two recordings on the same winning picture. Keep owner ratings separate from publishing. Address the three shared theme failures against references and check the production mail configuration before relying on account emails.
