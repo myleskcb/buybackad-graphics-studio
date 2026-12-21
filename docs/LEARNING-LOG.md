@@ -7386,3 +7386,15 @@ slot have different jobs and must keep their own identifiers.
 **Rejected** the first backwards-facing render and the dark-on-dark sample pair as defaults for the comparison. The 14 and 15 source models require a half-turn. Kept the approved hero pins, existing offer calendar and the current set of 77 offered designs. The full 543-classic check flagged 45 outside that set. Replacing the whole hold list with that run would have reintroduced 11 designs beyond the reviewed set. Kept the existing hold list. The older three deutan findings reproduce on 3ed1a9f65. Live health already reported mail disabled before this change.
 
 **RESUME HERE** Compare Black tie, Turntable and Snap track on a physical phone, then compare two recordings on the same winning picture. Keep owner ratings separate from publishing. Address the three shared theme failures against references and check the production mail configuration before relying on account emails.
+
+### 2026-12-21 · Black tie, model study and sound
+
+**Studied** the actual phone meshes, starting with the gold iPhone 14 Pro Max. See [Black tie](BLACK-TIE.md) for rebuild steps and the 18 profiles. Follow the orientation of each file and select the right body in multi-device sources.
+
+**Measured** 192 distinct Cycles frames at 2048 × 2048. FFprobe found 24 fps, eight seconds and stereo audio in both campaign films. FFmpeg measured −15.9 LUFS after AAC. Chrome encoded separate 2K square and story ZIPs with one simulated download each. The regular maker tested 36 takes and matched the exact video and photo bytes inside its ZIP. The billing, credit, fixed-offer and turn checks passed. Physical phones remain untested.
+
+**Changed** After Hours and its four timed edits in 2ce195e40, the animated gallery and ZIP export in 73a6716ef and the Cycles maker, camera profiles and offline review in 80cb7c68f. The regular scene and fixed shop recipes retain their original settings. Private campaign outputs stay outside the shipped site.
+
+**Rejected** the initial overlit gold back and the pass that covered the small rear sensor faces. The window and lens stack are reconstructed for the close-up. The first vertical crop put condition text over the bright plinth. The final layout gives those words a darker background.
+
+**RESUME HERE** Play both files on an iPhone and Android with platform controls visible. Compare this cut with regular Black tie for offer recognition and legibility, then isolate the effect of the score using the same pictures. For the next product, use the measured 15 Pro Max positions and inspect the rail finish and upper button before rendering.
