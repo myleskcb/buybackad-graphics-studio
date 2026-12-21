@@ -289,6 +289,9 @@ def add_ccby():
 # A holiday take is an edit into a specific passage, not a loudness search.
 # The originals have a public-domain United States Air Force recording tag on
 # their Commons file page. Keep the source fixed so the cue points cannot drift.
+# HOLIDAY_BASIS is what each file page says about the tune, the arrangement and the
+# recording (read 2026-12-21). An arrangement is public domain here only because an
+# Air Force musician wrote it on duty, so each basis names the arranger where the page does.
 HOLIDAY_FILES = {
     0: ("https://upload.wikimedia.org/wikipedia/commons/5/53/Deck_the_Halls_(USAFB_Concert_Band).ogg",
         "9476dd5917b2bae3c932acd444a4bb6648648b7fce9b0136abad93d3c52bbb2f"),
@@ -300,6 +303,14 @@ HOLIDAY_FILES = {
         "9ba51ebf4d3e547f0656834a138df2c74dc176827835183d82ee16e4509ff9bb"),
     7: ("https://upload.wikimedia.org/wikipedia/commons/9/90/We_Three_Kings_-_Airmen_of_Note_-_United_States_Air_Force_Band.mp3",
         "04bfc1e8eb8e4f5fddf23528725093c4a891734afb465fdb361c2974b1d9c946"),
+}
+HOLIDAY_BASIS = {
+    0: "Traditional carol; US Air Force Band and Singing Sergeants performance and recording (PD-USGov-Military-Air Force). "
+       "The arranger is not verified: the file page names none for this track (its author line carries the album's title track credits)",
+    4: "Auld Lang Syne, traditional; arranged by SMSgt Joe Jackson; Airmen of Note performance and recording, 2009 (PD-USGov-Military-Air Force)",
+    5: "O Tannenbaum, traditional; arranged by MSgt Rich Sigler; Airmen of Note performance and recording, A Holiday Note From Home, 2005 (PD-USGov-Military-Air Force)",
+    6: "Good King Wenceslas, traditional; arranged by SMSgt Mike Crotty; Airmen of Note performance and recording, Christmas Time is Here, 1998 (PD-USGov-Military-Air Force)",
+    7: "We Three Kings, John Henry Hopkins (1857, public domain); arranged by MSgt Jeff Martin; Airmen of Note performance and recording, A Holiday Note From Home, 2005 (PD-USGov-Military-Air Force)",
 }
 HOLIDAY_CUTS = [
     ("halls_brass", "Deck the Halls · Concert Band", 0, 1.32),
@@ -335,7 +346,7 @@ def add_season():
         name="File:"+urllib.parse.unquote(url.split("/")[-1]).replace("_"," ")
         manifest.append(dict(id=key,title=title,kind="new_year" if i==4 else "christmas",
                              bpm=bpm,beat=beat,source=name,url=url,license="Public domain",
-                             basis="Traditional tune, US Air Force performance (PD-USGov-Military-Air Force)",
+                             basis=HOLIDAY_BASIS[i],
                              **{"from":start}))
         print(key,start,bpm,beat,size)
     write(manifest)
