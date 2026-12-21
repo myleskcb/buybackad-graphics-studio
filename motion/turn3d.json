@@ -139,6 +139,150 @@
    "photo": "#c8c8c8",
    "swing": 0,
    "bytes": 2677952
+  },
+  "15-pro-max-blue": {
+   "n": 120,
+   "hDev": 904,
+   "w": 450,
+   "h": 938,
+   "rev": "5beea44080",
+   "gains": [
+    1.0159,
+    0.9583,
+    0.908
+   ],
+   "model": "iphone_15_pro_max_blue_titanium_5G.usdz",
+   "yaw": 180,
+   "render": "#3f4857",
+   "photo": "#40454f",
+   "swing": 0,
+   "bytes": 4544966
+  },
+  "14-pro-max-purple": {
+   "n": 120,
+   "hDev": 834,
+   "w": 424,
+   "h": 866,
+   "rev": "f14109d096",
+   "gains": [
+    0.7879,
+    0.764,
+    0.7909
+   ],
+   "model": "iphone_14_pro_max_deep_purple_5G.usdz",
+   "yaw": 180,
+   "render": "#63596e",
+   "photo": "#4e4457",
+   "swing": 0.5,
+   "bytes": 1533002
+  },
+  "15-pro-max-natural": {
+   "n": 120,
+   "hDev": 904,
+   "w": 446,
+   "h": 938,
+   "rev": "58074f240e",
+   "gains": [
+    1.0903,
+    1.0933,
+    1.1
+   ],
+   "model": "iphone_15_pro_max_natural_titanium_5G.usdz",
+   "yaw": 180,
+   "render": "#9b968c",
+   "photo": "#a9a49a",
+   "swing": 0,
+   "bytes": 5271590
+  },
+  "14-pro-max-silver": {
+   "n": 120,
+   "hDev": 845,
+   "w": 424,
+   "h": 878,
+   "rev": "aea213f7d4",
+   "gains": [
+    0.8314,
+    0.8314,
+    0.8235
+   ],
+   "model": "iphone_14_pro_max_silver_5G.usdz",
+   "yaw": 180,
+   "render": "#ffffff",
+   "photo": "#d4d4d2",
+   "swing": 0.5,
+   "bytes": 1662548
+  },
+  "15-pro-max-white": {
+   "n": 120,
+   "hDev": 904,
+   "w": 446,
+   "h": 938,
+   "rev": "ef66a226fe",
+   "gains": [
+    0.8196,
+    0.8157,
+    0.8
+   ],
+   "model": "iphone_15_pro_max_white_titanium_5G.usdz",
+   "yaw": 180,
+   "render": "#ffffff",
+   "photo": "#d1d0cc",
+   "swing": 0,
+   "bytes": 5152944
+  },
+  "14-pro-max-gold": {
+   "n": 120,
+   "hDev": 845,
+   "w": 424,
+   "h": 878,
+   "rev": "16a1eb1576",
+   "gains": [
+    0.8588,
+    0.8118,
+    0.8027
+   ],
+   "model": "iphone_14_pro_max_gold_5G.usdz",
+   "yaw": 180,
+   "render": "#ffffdf",
+   "photo": "#dbcfb3",
+   "swing": 0.5,
+   "bytes": 1854040
+  },
+  "15-pro-max-black": {
+   "n": 120,
+   "hDev": 904,
+   "w": 450,
+   "h": 938,
+   "rev": "60e85c07c7",
+   "gains": [
+    0.9153,
+    0.9153,
+    0.918
+   ],
+   "model": "iphone_15_pro_max_black_titanium_5G.usdz",
+   "yaw": 180,
+   "render": "#3b3b3d",
+   "photo": "#363638",
+   "swing": 0.5,
+   "bytes": 3702756
+  },
+  "14-pro-max-black": {
+   "n": 120,
+   "hDev": 845,
+   "w": 424,
+   "h": 878,
+   "rev": "6c2d4331ce",
+   "gains": [
+    0.5747,
+    0.6024,
+    0.6582
+   ],
+   "model": "iphone_14_pro_max_space_black_5G.usdz",
+   "yaw": 180,
+   "render": "#57534f",
+   "photo": "#323234",
+   "swing": 0.5,
+   "bytes": 1284734
   }
  }
 }

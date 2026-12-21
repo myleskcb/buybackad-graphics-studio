@@ -47,7 +47,17 @@ const STEP = 3, RENDER = 2120, SIZE = 1060, ENV = 1.6, ROOM = 0.2;
    the 18 Pro Max comes up), in every finish a model exists in. The 17 Pro's file is Cosmic Orange only (no
    finishes in it), so its Deep Blue and Silver stay the slab. Two-size files hold the Pro beside the Pro
    Max: `drop` leaves the Pro out. */
+// 2022 and 2023 files open on the cameras. Turn them round before
+// sampling the glass or the screen gets treated as the back.
 const PHONES = {
+  '14-pro-max-black': { yaw: 180, method: 4, model: 'iphone-14-pro/2022/iphone_14_pro_max_space_black_5G.usdz' },
+  '14-pro-max-gold': { yaw: 180, method: 4, model: 'iphone-14-pro/2022/iphone_14_pro_max_gold_5G.usdz' },
+  '14-pro-max-purple': { yaw: 180, method: 4, model: 'iphone-14-pro/2022/iphone_14_pro_max_deep_purple_5G.usdz' },
+  '14-pro-max-silver': { yaw: 180, method: 4, model: 'iphone-14-pro/2022/iphone_14_pro_max_silver_5G.usdz' },
+  '15-pro-max-black': { yaw: 180, method: 4, model: 'iphone-15-pro/2023/iphone_15_pro_max_black_titanium_5G.usdz' },
+  '15-pro-max-blue': { yaw: 180, method: 4, model: 'iphone-15-pro/2023/iphone_15_pro_max_blue_titanium_5G.usdz' },
+  '15-pro-max-natural': { yaw: 180, method: 4, model: 'iphone-15-pro/2023/iphone_15_pro_max_natural_titanium_5G.usdz' },
+  '15-pro-max-white': { yaw: 180, method: 4, model: 'iphone-15-pro/2023/iphone_15_pro_max_white_titanium_5G.usdz' },
   '16-pro-max-black': { model: 'iphone-16-pro/2024/iphone-16-pro-max-no-sim-black-titanium.usdz' },
   '16-pro-max-desert': { model: 'iphone-16-pro/2024/iphone-16-pro-max-no-sim-desert-titanium.usdz' },
   '16-pro-max-natural': { model: 'iphone-16-pro/2024/iphone-16-pro-max-no-sim-natural-titanium.usdz' },
@@ -64,7 +74,7 @@ const ff = args => run('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ..
 function renderer() {
   if (process.env.RENDER_USDZ) return process.env.RENDER_USDZ;
   const src = join(ROOT, 'scripts/render_usdz.swift');
-  if (!existsSync(src)) throw new Error('No renderer: set RENDER_USDZ, or bring scripts/render_usdz.swift in (it is built on the asset-access-scope branch)');
+  if (!existsSync(src)) throw new Error('No renderer: set RENDER_USDZ or restore scripts/render_usdz.swift');
   const bin = join(tmpdir(), 'render_usdz-turn3d');
   run('swiftc', ['-O', src, '-o', bin]);
   return bin;
@@ -105,7 +115,7 @@ for (const id of want) {
   if (!spec) { console.log(`${id}: not one of PHONES`); continue; }
   const t0 = Date.now(), tmp = mkdtempSync(join(tmpdir(), 'turn3d-' + id + '-'));
   const n = Math.round(360 / STEP), yaws = Array.from({ length: n }, (_, i) => i * STEP);
-  run(bin, [join(MODELS, spec.model), join(tmp, 'f'), String(RENDER), ...yaws.map(y => `y${String(y).padStart(3, '0')}:${y}:0:0`),
+  run(bin, [join(MODELS, spec.model), join(tmp, 'f'), String(RENDER), ...yaws.map(y => `y${String(y).padStart(3, '0')}:${(y + (spec.yaw || 0)) % 360}:0:0`),
     `--env=${ENV}`, `--room=${ROOM}`, ...(spec.drop ? [`--drop=${spec.drop}`] : []), ...(spec.finish ? [`--finish=${spec.finish}`] : [])]);
   // the back, taken down, against the photograph: the gains that bring its glass to the photograph's colour
   const back = join(tmp, 'back.png');
@@ -128,11 +138,11 @@ for (const id of want) {
   const dir = join(OUT, id); mkdirSync(dir, { recursive: true });
   const pack = promisify(execFile), names = Array.from({ length: n }, (_, i) => String(i).padStart(3, '0'));
   for (let k = 0; k < n; k += 8) await Promise.all(names.slice(k, k + 8).map(name =>
-    pack('cwebp', ['-quiet', '-q', '90', '-alpha_q', '100', '-m', '6', '-crop', ...crop.map(String), join(tmp, 'g', name + '.png'), '-o', join(dir, name + '.webp')])));
+    pack('cwebp', ['-quiet', '-q', '90', '-alpha_q', '100', '-m', String(spec.method ?? 6), '-crop', ...crop.map(String), join(tmp, 'g', name + '.png'), '-o', join(dir, name + '.webp')])));
   let bytes = 0; const sum = createHash('sha1');
   for (const name of names) { const b = readFileSync(join(dir, name + '.webp')); bytes += b.length; sum.update(b); }
   const rev = sum.digest('hex').slice(0, 10);
-  manifest.phones[id] = { n, hDev: bb[3] - bb[2] + 1, w: crop[2], h: crop[3], rev, gains: gains.map(g => +g.toFixed(4)), model: spec.model.split('/').pop(), ...(spec.finish ? { finish: spec.finish } : {}),
+  manifest.phones[id] = { n, hDev: bb[3] - bb[2] + 1, w: crop[2], h: crop[3], rev, gains: gains.map(g => +g.toFixed(4)), model: spec.model.split('/').pop(), ...(spec.finish ? { finish: spec.finish } : {}), ...(spec.yaw ? { yaw: spec.yaw } : {}),
     render: hex(r), photo: hex(p), swing: +swing.toFixed(1), bytes };
   writeFileSync(manifestFile, JSON.stringify(manifest, null, 1) + '\n');
   if (CHECK) {
