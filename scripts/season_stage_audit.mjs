@@ -4,23 +4,99 @@ import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import assert from "node:assert/strict";
-import { queue } from "./season_queue.mjs";
+import { queue as scheduled } from "./season_queue.mjs";
 import { composition, distinct, STAGE_LAYOUTS } from "../motion/stage-layout.js";
+import { collection } from "./commercial_set.mjs";
+import { FILMS } from "../motion/commercial.js";
+const films = process.argv.includes("--commercials");
+const queue = films ? collection : scheduled;
 const variety = process.argv.includes("--variety");
-const campaign = variety || process.argv.includes("--queue");
+const campaign = films || variety || process.argv.includes("--queue");
 const history = [],
   counts = new Map(),
   perProduct = new Map();
 function reversed(s, r) {
   return r === "number" || (r === "line" && s.foil) || (r === "headline" && s.entry?.id === "crest");
 }
+const report = [];
 const seenIds = new Set();
+const signatures = new Map();
+function unique(field, value, id) {
+  if (!signatures.has(field)) signatures.set(field, new Set());
+  const seen = signatures.get(field),
+    key = JSON.stringify(value);
+  assert(!seen.has(key), id + " repeats " + field);
+  seen.add(key);
+}
+// The studio uses saturated oranges and cyans as foregrounds too.
+// Use the actual ink/ground midpoint for coverage and component tests.
+function midpoint(s) {
+  const gray = (hex) => [0.299, 0.587, 0.114].reduce((sum, c, i) => sum + c * parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16), 0);
+  const [ground, accent] = s.colours.map(gray);
+  return (ground + accent) / 2;
+}
+function soundAndVideo(s, src, idx) {
+  const { id } = s,
+    scene = FILMS[idx],
+    file = src + ".mp4";
+  assert.equal(scene.key, s.key);
+  assert(s.number === s.texts[4] && s.texts[3] === "TEXT US" && s.texts[6] === "LONG BEACH", id);
+  assert.equal(s.clip || "", scene.clip);
+  assert.deepEqual(
+    s.cues.marks.map((m) => m.sound),
+    scene.sounds,
+  );
+  assert.deepEqual(
+    s.cues.marks.map((m) => m.t),
+    s.cues.times,
+  );
+  if (scene.kind === "midnight") {
+    assert(s.fire.length >= 3 && s.fire[0] === s.cues.zero);
+    assert.deepEqual(s.fire, s.cues.fire);
+  }
+  for (const t of [...s.cues.times, ...s.fire]) assert(Math.abs(t * 30 - Math.round(t * 30)) < 1e-6);
+  assert(
+    s.effects.length === 4 + s.fire.length && s.effects.every((x) => Number.isFinite(x) && x > -47),
+    id + " quiet effect " + s.effects,
+  );
+  unique("track", s.track, id);
+  unique("timing", s.cues.times, id);
+  unique("effects", scene.sounds, id);
+  const { streams } = JSON.parse(execFileSync("ffprobe", ["-v", "error", "-show_streams", "-of", "json", file]));
+  const [v, a] = streams;
+  assert(
+    v.codec_name === "h264" && v.width === 1080 && v.height === 1080 && v.r_frame_rate === "30/1" && Number(v.nb_frames) === 240,
+  );
+  assert(a.codec_name === "aac" && a.channels === 2 && Math.abs(+a.duration - 8) < 0.03);
+  const bytes = execFileSync("ffmpeg", [
+    "-v",
+    "error",
+    "-i",
+    file,
+    "-map",
+    "0:a:0",
+    "-ar",
+    "12000",
+    "-ac",
+    "1",
+    "-f",
+    "f32le",
+    "-",
+  ]);
+  unique("decoded audio", digest(bytes), id);
+  const signal = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.length / 4);
+  for (let i = 0; i < 8; i++) {
+    const energy = signal.subarray(i * 12000, (i + 1) * 12000).reduce((a, x) => a + x * x, 0);
+    assert(energy / 12000 > 1e-5, id + " quiet second " + i);
+  }
+}
+
 const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
 for (let i = 1; i <= (campaign ? queue.length : 12); i++) {
   const id = campaign ? queue[i - 1].id : "h" + String(i).padStart(2, "0"),
-    dir = (variety ? ".render/variety/" : campaign ? ".render/queue/" : ".render/stages/") + id;
+    dir = (films ? ".render/commercials/" : variety ? ".render/variety/" : campaign ? ".render/queue/" : ".render/stages/") + id;
   const s = JSON.parse(fs.readFileSync(dir + ".json"));
-  if (variety) {
+  if (films || variety) {
     for (const [key, value] of Object.entries(queue[i - 1])) assert.equal(s[key], value, id + " stale " + key);
     const plan = JSON.parse(fs.readFileSync(dir + ".plan.json"));
     assert.deepEqual(s.entry, plan.entry, id + " changed after selection");
@@ -32,7 +108,11 @@ for (let i = 1; i <= (campaign ? queue.length : 12); i++) {
     assert.equal(s.headlineRows.map((r) => r.text).join(" "), s.texts[0]);
     assert(s.logo && s.texts[4] === "(562) 999-4994" && s.texts[5] === "IPHONES LA");
     const positions = composition(s.rects, s.image.width);
-    for (const prev of history.slice(-3)) {
+    if (films) {
+      soundAndVideo(s, dir, i - 1);
+      assert.deepEqual(s.cues, plan.cues);
+    }
+    for (const prev of films ? history.slice(history.length - ((i - 1) % 3)) : history.slice(-3)) {
       assert(prev.layout !== layout && distinct(prev.positions, positions), id + " repeats " + prev.id);
     }
     history.push({ id, layout, positions });
@@ -85,17 +165,29 @@ for (let i = 1; i <= (campaign ? queue.length : 12); i++) {
     const [x, y, X, Y] = s.rects[r].map((n) => Math.round(n / 4)),
       sorted = [];
     for (let b = y; b < Y; b++) for (let j = x; j < X; j++) sorted.push(b * w + j);
-    const mark = reversed(s, r) ? sorted.filter((n) => a[n] < 70) : sorted.filter((n) => a[n] > 182);
+    const kinetic = films && r === "headline" && s.key.startsWith("film-kinetic");
+    const low = films ? Math.max(70, midpoint(s) - 26) : 70,
+      high = films ? Math.min(182, midpoint(s) + 45) : 182;
+    const mark = reversed(s, r) ? sorted.filter((n) => a[n] < low) : sorted.filter((n) => a[n] > high);
     assert(mark.length > 12, r);
-    return [mark, r];
+    return [mark, r, kinetic && sorted];
   });
+  const motionTrace = [];
   let maxFrameChange = 0,
     movement = 0,
     errors = {};
   for (let f = 0; f < 240; f++) {
     const p = area * f;
-    for (const [mark, r] of roi) {
-      const mismatch = mark.filter((n) => (reversed(s, r) ? a[n + p] > 132 : a[n + p] < 126)).length / mark.length;
+    for (const [mark, r, moving] of roi) {
+      if (moving) {
+        // Kinetic words travel inside their measured headline. Compare ink
+        // area against their settled frame, not the original pixel locations.
+        const mass = (off) => moving.reduce((n, j) => n + Number(reversed(s, r) ? a[off + j] < 110 : a[off + j] > 150), 0);
+        assert(mass(p) > 0.54 * mass(239 * area), id + " moving headline " + f);
+        continue;
+      }
+      const floor = films ? Math.min(126, midpoint(s)) : 126;
+      const mismatch = mark.filter((n) => (reversed(s, r) ? a[n + p] > 132 : a[n + p] < floor)).length / mark.length;
       errors[r] = Math.max(errors[r] || 0, mismatch);
       assert(mismatch < 0.08, [id, r, f, mismatch].join(" "));
     }
@@ -104,17 +196,45 @@ for (let i = 1; i <= (campaign ? queue.length : 12); i++) {
       for (let j = 0; j < area; j++) d += Math.abs(a[p + j] - a[p - area + j]);
       maxFrameChange = Math.max(maxFrameChange, d / area);
       movement += d / area;
+      if (films) motionTrace.push(Math.round((d / area) * 10));
     }
   }
-  assert(maxFrameChange < 17);
-  console.log(
-    id,
-    (100 * Math.max(...Object.values(errors))).toFixed(2) + "%",
-    maxFrameChange.toFixed(1),
-    movement.toFixed(1),
-  );
+  if (films) unique("motion trace", motionTrace, id);
+  assert(maxFrameChange < 17, id + " cut " + maxFrameChange);
+  console.log(id, (100 * Math.max(...Object.values(errors))).toFixed(2) + "%", maxFrameChange.toFixed(1), movement.toFixed(1));
   assert(movement > 1);
-  checkLetters(s, dir);
+  const gaps = checkLetters(s, dir);
+  if (films)
+    report.push({
+      ID: id.toUpperCase(),
+      Direction: FILMS[i - 1].direction,
+      Title: s.name,
+      Layout: STAGE_LAYOUTS[s.layout].name,
+      Headline: s.headline,
+      Action: s.texts[3] + " " + s.number,
+      Logo: s.texts[5],
+      Frames: s.motion.frames,
+      "Smallest headline gap (px)": gaps.headline,
+      "Smallest number gap (px)": gaps.number,
+      "Minimum text contrast": s.check.checks.find((row) => row.id === "reads").value,
+      "Music ID": s.track,
+      "Sound effects (seconds)": s.cues.marks.map((m) => m.t.toFixed(2) + " " + m.sound).join(" / "),
+      "Fireworks (seconds)": s.fire.map((t) => t.toFixed(2)).join(" / "),
+      "Mix before AAC (LUFS)": s.level.toFixed(2),
+      "Photo frame (zero based)": s.frame,
+      "Exact JPEG match": "Yes",
+      Video: s.video.filename,
+      Photo: s.image.filename,
+    });
+}
+if (films) {
+  assert.equal(seenIds.size, 36);
+  assert.equal(counts.size, 7);
+  assert.equal(perProduct.size, 4);
+  const rows = [Object.keys(report[0]), ...report.map((row) => Object.values(row))];
+  const csv = rows.map((row) => row.map((cell) => '"' + String(cell).replaceAll('"', '""') + '"').join(",")).join("\r\n");
+  fs.writeFileSync(".render/commercials/audit.csv", csv + "\r\n");
+  console.log("36 commercials", Object.fromEntries(counts), Object.fromEntries([...signatures].map(([k, v]) => [k, v.size])));
 }
 if (variety) {
   assert(counts.size >= 7 && Math.max(...counts.values()) <= Math.ceil(history.length / 5));
@@ -126,7 +246,8 @@ if (variety) {
 // Measure connected ink on the finished 1080px JPEGs. Detect a joined
 // pair as one component. Ignore dots by taking the main bodies only.
 function checkLetters(m, src) {
-  const id = m.id;
+  const id = m.id,
+    minimum = {};
   const a = execFileSync("ffmpeg", ["-v", "error", "-i", src + ".poster.jpg", "-vf", "format=gray", "-f", "rawvideo", "-"], {
     maxBuffer: 2000000,
   });
@@ -146,7 +267,8 @@ function checkLetters(m, src) {
       t += 7;
       b -= 7;
     }
-    const ink = (j) => (inverted ? a[j] < 110 : a[j] > 166);
+    const cut = films ? midpoint(m) : inverted ? 110 : 166;
+    const ink = (j) => (inverted ? a[j] < cut : a[j] > cut);
     for (let y = t; y < b; y++)
       for (let x = l; x < r; x++) {
         let j = w * y + x;
@@ -181,7 +303,7 @@ function checkLetters(m, src) {
       }
     components.sort((a, b) => a.x0 - b.x0);
     // a phone number's hyphen is shorter than the letter test, so it is never counted (DESIGN-LAW 202)
-    let letters = row.replace(part === "number" ? /[ ,.-]/g : /[ ,.]/g, ""),
+    let letters = row.replace(part === "number" || films ? /[ ,.-]/g : /[ ,.]/g, ""),
       gaps = [];
     for (let i = 1; i < components.length; i++) {
       const A = components[i - 1].rows,
@@ -195,6 +317,8 @@ function checkLetters(m, src) {
     }
     assert.equal(components.length, letters.length, id + " " + part);
     assert(Math.min(...gaps) >= 1, id + " " + part + " letters touch");
+    minimum[part] = Math.min(minimum[part] ?? Infinity, ...gaps);
     console.log(id, part, letters, gaps.join(" "));
   }
+  return minimum;
 }

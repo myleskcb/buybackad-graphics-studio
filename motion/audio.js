@@ -36,6 +36,7 @@
 // in on the headline hit, through the same bus (ducked under the hits and the voice,
 // levelled with the rest). One that will not load leaves the ad its music made here.
 
+import { playMarks } from "./commercial.js";
 import { treatment, bursts } from "./season.js";
 import { rng, clamp } from "./engine.js";
 import { SOUND_ALIASES } from "./catalog.js";
@@ -207,7 +208,7 @@ function compose(ad, ctx, voDur, rec) {
   // a real recording or the user's own track, where the look has one that loaded
   const hit = tl.hit, withMusic = hasMusic(kit), recording = (rec && rec.track) || null;
   const liveSeason=recording && ["christmas","new_year"].includes(st.season) && st.track!=="upload";
-  const openAt = hit > .35 && !liveSeason ? hit : 0;
+  const openAt = hit > .35 && !liveSeason && !ad.cues?.marks ? hit : 0;
   const bus = (level, filtered, dest = master) => {
     const g = ctx.createGain(); g.gain.value = level;
     const v = ctx.createGain(); v.gain.value = 1;
@@ -264,7 +265,8 @@ function compose(ad, ctx, voDur, rec) {
   }
 
   // ---- the first frame always lands on a hit (the attention audit checks it)
-  switch (st.hook) {
+  if (ad.cues?.marks) S.thump(0, .12);
+  else switch (st.hook) {
     case "hook_line":
       boom(0, .8); if (ad.hookEnd > .6) S.swish(ad.hookEnd - .4, .45, true, 0, .1); break;
     case "strike_out":                               // the hit, the marker's swipe as the line crosses it out, the hand-over
@@ -404,6 +406,7 @@ function compose(ad, ctx, voDur, rec) {
   // light share, the sticker stamping again just after, the push to the call to action, and in a long ad a soft whoosh
   // under the second light. The moment's low hit .4 to .48 against the headline's .85 to .9 (its loudest tenth of a
   // second under the headline's, as rule 174's chimes sit), the push's .32, so the bed steps back under each
+  if (cues.marks) playMarks(cues.marks, S, boom);
   if (cues.cut != null) {
     const cut = cues.cut, shot = ad.spot.shot;
     switch (shot) {
@@ -432,7 +435,7 @@ function compose(ad, ctx, voDur, rec) {
   const clearBeat = t => (!ad.spot || t > ad.spot.end + .44) && fireworks.every(e => Math.abs(e.t - t) > .32);
   if (cues.scene && clearBeat(cues.scene.t)) sceneSfx(S, boom, cues.scene.kind, cues.scene.t);
   if (cues.restamp != null && clearBeat(cues.restamp)) { S.thump(cues.restamp, .2, 0); S.tock(cues.restamp + .01, .08, 0); }
-  if (cues.pulse != null && clearBeat(cues.pulse)) { S.swish(cues.pulse - .32, .36, true, .2, .13); boom(cues.pulse, .32); }
+  if (!cues.marks && cues.pulse != null && clearBeat(cues.pulse)) { S.swish(cues.pulse - .32, .36, true, .2, .13); boom(cues.pulse, .32); }
   if (cues.glint != null && clearBeat(cues.glint)) S.swish(cues.glint - .2, .45, true, -.2, .1);
 
   // ---- the bed: a real recording in place of the music made here, or a scored kit or a
@@ -443,12 +446,12 @@ function compose(ad, ctx, voDur, rec) {
   if (recording) {
     // The first sound in a short spot should be the band. The accented
     // pickup and reveal share one short sleigh-bell sample with the picture.
-    if (liveSeason && st.season==="christmas") {
+    if (liveSeason && !cues.marks && st.season==="christmas") {
       M.hit(.02,"sleigh_shake",.105,-.19);
       if (ad.spot) M.hit(Math.max(.01,ad.spot.end-.13),"sleigh",.14,.22);
     }
     if (rec.probe) recorded = true;                  // composed to learn the samples: a recording needs none
-    else try { playRecording(ctx, recording, music.in, liveSeason ? 0 : hit, T); recorded = true; } catch (e) { console.warn("Recording skipped:", e); }
+    else try { playRecording(ctx, recording, music.in, liveSeason || cues.marks ? 0 : hit, T); recorded = true; } catch (e) { console.warn("Recording skipped:", e); }
   }
   // A button ending (DESIGN-LAW 196): on the end card, which falls on a beat (engine.js _timeline), the music made here
   // stops on its home chord, as a commercial signs off. The groove, the chords and the tune end there and the room rings

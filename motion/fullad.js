@@ -2742,6 +2742,14 @@ export function fullStyle(st, seed, phoneIndex = [], pick = {}, keep = [], opts 
     done.shot = choices[(seed >>> 0) % choices.length];
   }
   if(stage) Object.assign(done, {season_stage:stage.key, font:stage.face, spot:false, end_face:"back", outro:"settle"});
+  if (stage?.kind) {
+    done.track = stage.track;
+    done.number_style = stage.house ? "box" : "pill";
+    done.plate_fill = "gradient";
+    done.tone = "studio";
+    done.sting = done.accent = "none";
+    locked.add("track");
+  }
   scoreStyle(done, locked);
   if (cardGround) delete done.ground_photo;   // nor carries one it was handed (rule 177)
   return done;

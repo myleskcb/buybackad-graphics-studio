@@ -7316,3 +7316,30 @@ RESUME HERE: Compare ratings by product and composition in the separate layout
 review. Wide MacBook and desktop pictures qualified for three arrangements each.
 Look at the available room for wide screens before adding more side layouts.
 The published schedule and pair IDs were left in place.
+
+## 2026-12-21 · Three takes per commercial direction
+
+FullAd can play 36 named styles through the same stage, product, lettering
+and audio paths. The review cast includes 18 phone, 13 Mac and five iPad
+ads. Nine take their backgrounds from the existing Hailuo library. The
+shop schedule and its published media are unchanged.
+
+The button shine used to lighten the dark digits just as the camera settled.
+The new styles light the plate rim instead. The export also checks for
+retired recording aliases and compares each mixed cue with a render with
+the effects fader closed. A track ID alone missed duplicate performances.
+
+The final audit covered 8,640 decoded frames, 36 different recordings,
+156 timed effects including 12 fireworks, and 36 exact JPEG extractions.
+The smallest measured main-letter gaps on those JPEGs were two pixels in
+headlines and three in numbers at 1080. All 36 palettes passed normal and
+simulated colour-vision checks. The reference encoder for the 47 older
+release pairs differs from this Mac's encoder. Their original asset hashes
+passed, but re-encoding their JPEGs here changes the bytes. Keep the original
+release files. Comparing each stored JPEG against all 240 decoded frames at
+240 pixels wide picked the specified frame in 47 of 47. The new review's
+exact-byte comparisons passed on this host.
+
+RESUME HERE: Review the exported Good, Neutral and Bad notes with the
+commercial ID, product and layout. See docs/COMMERCIAL-REVIEW.md to rebuild
+the review set. The 36 take IDs remain outside automatic shop rotation.

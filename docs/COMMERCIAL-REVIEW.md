@@ -36,3 +36,35 @@ Aim for one clear action with a corresponding sound, enough quiet time to read t
 - For the shop queue, edit the product, lettering, score and stage selections in `scripts/season_queue.mjs`. Run `node scripts/season_stage_check.mjs --queue` and inspect the three-moment previews in `.render/queue/`. Then run `node scripts/season_stage_check.mjs --queue --encode`, `node scripts/season_stage_audit.mjs --queue` and `node scripts/season_publish.mjs`. The last step updates the local media and manifests. Keep the shop’s packaged copies in sync and preserve all existing slot IDs.
 - Build the offline collection with `node scripts/season_queue_review.mjs` and open `.render/holiday-queue/index.html`. A rating never schedules a post.
 - Run `node scripts/season_release_check.mjs` and the shop feed tests. The release check decodes the selected MP4 frame and compares the entire resulting JPEG against its published partner. It also checks timing boundaries, media hashes and upload holds. See [the shop handoff](IPHONESLA-CONNECTION.md) for the calendar.
+
+## Comparing commercial directions
+
+Each row on the 36-film review board uses one direction with three different
+takes. Read the rating together with the product, layout, music and motion.
+A good rating on a MacBook ad is evidence about that whole combination.
+Record what to reuse in the note. The board stores ratings locally and has
+no connection to publishing.
+
+The direction is an opt-in FullAd style. Set `season_stage` to a key from
+`motion/commercial.js`. The shop fields, names, prices, phone number, logo,
+subject and artwork still belong to the caller. The review casts and layouts
+are in `scripts/commercial_set.mjs`. Offering these looks to the general
+shuffle or adding a design to a shop schedule is a separate decision.
+
+With the local studio on port 8899, run these in order.
+
+```sh
+node scripts/season_stage_check.mjs --commercials
+node scripts/season_stage_check.mjs --commercials --encode
+node scripts/season_stage_audit.mjs --commercials
+node scripts/commercial_review.mjs
+```
+
+Inspect the three-moment sheets in `.render/commercials/` before encoding.
+The audit reads the final videos and pairs, checks the CTA and lettering,
+and writes the cue times and selected frames to `audit.csv`. Each cut has
+four effects. The countdowns add fireworks on the same frames used by
+the mixer. Each poster comes from the encoded video, so a new encode needs
+a new pair and audit. Use `--resume` only for an interrupted run of unchanged
+code and assets. Open `.render/commercial-review/index.html` with its media
+directory alongside it. Use Export ratings to share the decisions.

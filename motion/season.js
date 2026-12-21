@@ -44,6 +44,9 @@ export function treatment(st) {
 export function bursts(ad) {
   const { st, tl } = ad, look = treatment(st);
   if (!look?.burst) return [];
+  if (ad.cues?.fire) return ad.cues.fire.map((t, i) => ({
+    t, pan: i % 2 ? .58 : -.58, x: i % 2 ? .87 : .13, y: [.17, .3, .19, .24][i], kind: look.burst
+  }));
   const b = 60 / st.bpm, end = ad.tOutro ?? st.duration, events = [];
   for (let i = 0, t = tl.hit + 4 * b; t < end - .65; i++, t += 4 * b) {
     const left = (i + (st.seed >>> 0)) % 2 === 0;

@@ -1,20 +1,14 @@
 // FullAd's continuous square layout. A stage selects lighting and choreography.
 // All words, product IDs, marks and contact data belong to the calling style.
-import {
-  canvas,
-  drawPhone,
-  formatNumber,
-  inkSprite,
-  loadFonts,
-  perksSprite,
-  pointsOf,
-  trim,
-  turn3dReady,
-} from "./engine.js";
+import { canvas, drawPhone, formatNumber, inkSprite, loadFonts, perksSprite, pointsOf, trim, turn3dReady } from "./engine.js";
 import { FONTS } from "./catalog.js";
 import { NEW_YEAR, bursts, fireworks } from "./season.js";
 import { ledge } from "./seasonal-art.js";
 import { STAGE_LAYOUTS } from "./stage-layout.js";
+import { FILMS, accents, directCues } from "./commercial.js";
+import { movement, blocking, environment, animateWords, wordBoxes } from "./commercial-motion.js";
+import { HOUSE_COLOURS } from "./house-colours.js";
+import { sampleBuffer } from "./music.js";
 
 export const STAGES = [
   // key, name, display face, colourway, ground or clip, treatment, opening cue
@@ -44,7 +38,7 @@ export const STAGES = [
 export const stageSubjects = ["iphone", "ipad", "mac", "macdesk"];
 export function stageFor(st) {
   if (!st?.season_stage || st.aspect !== "1:1" || (st.subject && !stageSubjects.includes(st.subject))) return;
-  const scene = STAGES.find((v) => v.key === st.season_stage);
+  const scene = STAGES.find((v) => v.key === st.season_stage) || FILMS.find((v) => v.key === st.season_stage);
   const s = scene && st.stage_type === "house" ? { ...scene, face: "barlow-cond", house: true } : scene;
   // Dated campaigns can pair a set with any of the sixteen New Year scores.
   if (s && st.season === "new_year" && NEW_YEAR.some((v) => v.id === st.festive))
@@ -54,13 +48,25 @@ export function stageFor(st) {
 const label = "schibsted",
   images = {},
   pending = {},
-  ready = new Set();
-async function art(key) {
+  ready = new Set(),
+  attacks = new Map();
+async function prepareFilm(s, st) {
+  if (!s.kind) return;
+  if (s.accessory) {
+    const directory = "../assets/cutouts/";
+    await Promise.all([art(s.accessory, directory), art("chargers-adapters", directory)]);
+  }
+  if (st.track === s.track && !attacks.has(s.track)) {
+    const audio = await sampleBuffer("tracks/" + s.track);
+    if (audio) attacks.set(s.track, accents(audio));
+  }
+}
+async function art(key, directory = "./stage-art/") {
   if (images[key]) return;
   if (!pending[key])
     pending[key] = (async () => {
       const img = new Image();
-      img.src = new URL("./stage-art/" + key + ".webp", import.meta.url).href;
+      img.src = new URL(directory + key + ".webp", import.meta.url).href;
       try {
         await img.decode();
         images[key] = img;
@@ -76,7 +82,8 @@ export async function stageReady(st) {
   const faces = [s.face, label];
   await Promise.all([
     art("trims"),
-    ...(!s.clip && s.ground !== "spiral" ? [art(s.ground)] : []),
+    ...(["ruby", "polar"].includes(s.ground) ? [art(s.ground)] : []),
+    prepareFilm(s, st),
     loadFonts(faces),
     !st.subject || st.subject === "iphone" ? turn3dReady(st.phones) : null,
   ]);
@@ -394,7 +401,8 @@ export function planStage(ad, { numberPill, pin }) {
   if (!ready.has(s.key) || (s.clip && !ad.groundImg))
     return standard("Stage artwork or fonts could not load. Try the stage again.");
   if (st.feed_burst) return standard("Clear the text sticker to use the stage artwork.");
-  const [dark, hot] = colours[s.palette],
+  const houseColors = HOUSE_COLOURS.find((row) => row.key === s.palette)?.colors;
+  const [dark, hot] = colours[s.palette] || [houseColors.ground, houseColors.accent],
     ink = s.key === "mint" ? "#fff3da" : "#ffffff",
     k = W / 1000;
   const p = { ...ad.p, ground: dark, ink, accent: hot, plate: hot, plate_ink: dark };
@@ -473,7 +481,8 @@ export function planStage(ad, { numberPill, pin }) {
     );
   });
   const total = titles.reduce((h, item) => h + item.h, 0) + 14 * (titles.length - 1);
-  const headlineRows = [];
+  const headlineRows = [],
+    movingWords = [];
   c.save();
   c.shadowColor = layout.paper ? "transparent" : "#00000087";
   c.shadowOffsetY = 4 * k;
@@ -481,7 +490,8 @@ export function planStage(ad, { numberPill, pin }) {
   let y = ty - total / 2;
   for (const item of titles) {
     const x = layout.split ? tx - tw / 2 + item.w / 2 : tx;
-    put(c, item, x, y + item.h / 2);
+    if (s.kind === "kinetic") movingWords.push(...wordBoxes(item, x, y));
+    else put(c, item, x, y + item.h / 2);
     headlineRows.push({ text: item.text, rect: rect(x, y + item.h / 2, item.w, item.h, k) });
     y += item.h + 14;
   }
@@ -510,14 +520,7 @@ export function planStage(ad, { numberPill, pin }) {
   px.chips = 46 * k * scale;
 
   const text = formatNumber(st.number, st.number_format) || "YOUR NUMBER";
-  const num = numberPill(
-    text,
-    108,
-    s.house ? s.face : label,
-    p,
-    layoutId === "ticket" ? "ticket" : s.house ? "box" : "pill",
-    true,
-  );
+  const num = numberPill(text, 108, s.house ? s.face : label, p, layoutId === "ticket" ? "ticket" : s.house ? "box" : "pill", true);
   const words = String(st.number_label || "")
       .trim()
       .split(/\s+/),
@@ -579,7 +582,11 @@ export function planStage(ad, { numberPill, pin }) {
     tabletop,
     points,
     rows: chips.rows.map((r) => [cx + (r.x + r.w / 2 - chips.pad) * scale, cy + (r.y + r.h / 2 - chips.pad) * scale]),
-    digits: s.key === "clock" ? ["3", "2", "1"].map((a) => type(a, label, hot, 186, 208)) : [],
+    movingWords,
+    digits:
+      s.key === "clock" || s.kind === "midnight"
+        ? ["3", "2", "1"].map((a) => type(a, label, hot, s.kind ? 159 : 186, s.kind ? 193 : 208))
+        : [],
     title: titles[0],
   };
   ad.full = {
@@ -608,6 +615,11 @@ export function planStage(ad, { numberPill, pin }) {
   const end = Math.min(st.duration * 0.39, beat * 4);
   ad.spot = { end, shot: s.shot, b: beat };
   ad.cues = { cut: end, points: points.map((_, i) => end + (1 + i) * beat * 0.5), pulse: st.duration - 1.1 };
+  if (s.kind) {
+    ad.cues = directCues(s, st, attacks.get(st.track) || []);
+    ad.spot.end = ad.cues.times[1];
+    ad.stage.wordTimes = ad.cues.times;
+  }
   ad.tOutro = null;
   if (!s.clip) {
     ad.groundClip = null;
@@ -801,11 +813,12 @@ function ground(ad, t) {
   } else if (s.ground === "spiral") {
     peppermint(c, t);
   } else {
-    c.fillStyle = dark + (s.key === "pine" ? "ed" : "bb");
+    c.fillStyle = dark + (s.kind === "city" ? "76" : s.key === "pine" ? "ed" : "bb");
     c.fillRect(0, 0, 1000, 1000);
     const light = { pine: "#00a86b", orbit: "#0888ff", clock: "#1869d1", lights: "#bf40ff" }[s.key] || "#df9025";
-    halo(c, 500, 255, 500, light + "82", 0.75);
+    halo(c, 500, 255, 500, s.kind ? hot + "55" : light + "82", 0.75);
   }
+  if (s.kind) environment(c, ad, movement(ad, t), { halo, oval, grad, lens, pedestal, garland, hang, dial });
   switch (s.key) {
     case "pine":
       garland(c, t, "#ffe09a", 64);
@@ -860,11 +873,18 @@ function ground(ad, t) {
   }
   if (s.key === "parcel" || s.key === "lights") halo(c, 567, 270, 308, "#1a0015bf");
   if (s.key === "globe") flurry(c, t, 67);
-  for (const e of bursts(ad))
-    fireworks(c, { ...e, x: e.pan < 0 ? 0.164 : 0.836, y: 0.38 + e.y * 0.37 }, t, 1000, 562, 900, hot);
+  for (const e of bursts(ad)) fireworks(c, { ...e, x: e.pan < 0 ? 0.164 : 0.836, y: 0.38 + e.y * 0.37 }, t, 1000, 562, 900, hot);
   // Rim light around dark notebook displays without changing the actual screen.
   if (ad.st.subject === "mac")
-    halo(c, 500, 287, 409, hot + (s.key === "pine" && ad.stage.layoutId !== "classic" ? "46" : "8c"), 0.7);
+    halo(
+      c,
+      500,
+      287,
+      409,
+      hot + (s.kind === "cascade" ? "26" : s.key === "pine" && ad.stage.layoutId !== "classic" ? "46" : "8c"),
+      0.7,
+    );
+  if (s.kind === "spotlight" && ad.st.subject === "macdesk") halo(c, 500, 305, 275, dark + "cf");
   // Protect the wordmark and location from the changing light at the corners.
   const top = grad(c, 0, 0, 0, 202, [dark + "fa", dark + "d1", dark + "00"]);
   c.fillStyle = top;
@@ -909,10 +929,17 @@ export function paintStage(c, ad, t) {
     const bh = h * Math.abs(Math.cos(ang)) + w * Math.abs(Math.sin(ang));
     const { claim, footer } = ad.full.rects;
     // The actual glyph and logo dimensions bound each turn, including at entry.
-    if (claim && (s.key !== "clock" || phones.length === 1)) x = Math.max(x, claim[2] / k + 18 + bw / 2);
-    if (footer && (s.key !== "clock" || phones.length === 1)) x = Math.min(x, footer[0] / k - 18 - bw / 2);
+    if (!s.kind && claim && (s.key !== "clock" || phones.length === 1)) x = Math.max(x, claim[2] / k + 18 + bw / 2);
+    if (!s.kind && footer && (s.key !== "clock" || phones.length === 1)) x = Math.min(x, footer[0] / k - 18 - bw / 2);
     const belowBadge = stage.layout.paper && s.key === "clock" && phones.length === 2;
-    const topLimit = belowBadge ? (Math.max(0, claim?.[3] || 0, footer?.[3] || 0) / k + 18 - top) / zoom : 39;
+    const topLimit =
+      s.kind && phones.length === 2 && (stage.layout.paper || !top)
+        ? stage.layout.paper
+          ? 175
+          : 148
+        : belowBadge
+          ? (Math.max(0, claim?.[3] || 0, footer?.[3] || 0) / k + 18 - top) / zoom
+          : 39;
     y = Math.max(topLimit + bh / 2, Math.min(y, 520 - bh / 2));
     const pose = [x, y, size, roll, Math.PI + yaw, z, 1];
     if (floor) halo(c, x, floor, h * 0.33, "#130816c7", 0.093);
@@ -974,6 +1001,8 @@ export function paintStage(c, ad, t) {
     }
     prop(ctx, kind, x, y, w, angle, shadow);
   };
+  const m = s.kind && movement(ad, t);
+  if (m) commercialProps(c, ad, m, false);
   if (stage.tabletop) {
     const globe = s.key === "globe";
     if (globe) glass(c, 500, 278, 234, false);
@@ -981,20 +1010,34 @@ export function paintStage(c, ad, t) {
     const festive = ["pine", "snow", "mint", "box", "parcel", "frost"].includes(s.key);
     if (!sideSet && (s.key === "pine" || s.key === "snow")) dress(c, "tree", 165, 358, 166, 0, 9);
     const base = globe ? 413 : s.key === "mint" ? 457 : 476;
-    const ceiling = top ? 75 : Math.max(39, ...["claim", "footer"].map((key) => (ad.full.rects[key]?.[3] || 0) / k + 21));
+    const ceiling = top
+      ? m && stage.layout.paper
+        ? 182
+        : 75
+      : Math.max(39, ...["claim", "footer"].map((key) => (ad.full.rects[key]?.[3] || 0) / k + 21));
     for (let i = 0; i < phones.length; i++) {
       const p = phones[i],
         side = pair ? (i ? 1 : -1) : 0;
       const slide = 1 - quad((t - i * beat * 0.24) / spot.end);
       const maxW = globe ? (pair ? 196 : 357) : sideSet ? (pair ? 184 : 400) : pair ? 356 : festive ? 540 : 610;
       const maxH = Math.min(globe ? 277 : pair ? 328 : 356, (base - ceiling) / 1.08);
+      const pos = m && blocking(m, i, pair);
       const size =
-        Math.min(maxW / p.w, maxH / p.h) * (1 - 0.15 * slide - (pair && !i ? 0.075 : 0) + 0.045 * arc + 0.032 * push);
+        Math.min(maxW / p.w, maxH / p.h) *
+        (pos
+          ? pos.scale * (s.kind === "assembly" ? 0.81 : 1)
+          : 1 - 0.15 * slide - (pair && !i ? 0.075 : 0) + 0.045 * arc + 0.032 * push);
       const w = p.w * size,
         h = p.h * size;
-      const x =
-        500 + side * (maxW * (0.42 + 0.086 * slide + 0.045 * arc)) + (globe ? 0 : (i ? -1 : 1) * (7 * swing - 32 * slide));
-      const y = Math.max(ceiling + h / 2, base - h / 2 - slide * 49 - (pair && !i ? 23 : 0) - 6 * (1 + lift) - 13 * arc);
+      const x = pos
+        ? 500 + (sideSet ? pos.x * 0.38 : pos.x) + side * (pair ? 149 + pos.spread * 0.49 : 0)
+        : 500 + side * (maxW * (0.42 + 0.086 * slide + 0.045 * arc)) + (globe ? 0 : (i ? -1 : 1) * (7 * swing - 32 * slide));
+      const y = Math.max(
+        ceiling + h / 2,
+        pos
+          ? Math.min(505 - h / 2, base - h / 2 + pos.y - 10 - (s.kind === "assembly" ? 30 : 0))
+          : base - h / 2 - slide * 49 - (pair && !i ? 23 : 0) - 6 * (1 + lift) - 13 * arc,
+      );
       halo(c, x, base, w * 0.57, "#06050ccc", 0.075);
       c.save();
       c.shadowColor = "#01031191";
@@ -1030,6 +1073,14 @@ export function paintStage(c, ad, t) {
         0.09 * swing,
         10,
       );
+  } else if (m) {
+    for (let i = 0; i < phones.length; i++) {
+      const pos = blocking(m, i, pair);
+      const h = (stage.layoutId === "medallion" ? 353 : pair ? (stage.layout.paper || !top ? 316 : 369) : 414) * pos.scale;
+      const x = 500 + pos.x + (pair ? (i ? 1 : -1) * pos.spread : 0);
+      const y = 282 + pos.y;
+      phone(i, x, y, h, pos.angle, pos.yaw, "", y + h / 2 + 9);
+    }
   } else
     switch (s.key) {
       case "parcel":
@@ -1116,14 +1167,7 @@ export function paintStage(c, ad, t) {
           else dress(c, "star", 500, 268, 165 + 9 * lift, 0.18 * swing, 10);
           for (const j of [0, 1]) {
             const u = j ? 1 : -1;
-            phone(
-              j,
-              500 + u * (185 + 47 * q + 9 * arc),
-              321,
-              321,
-              -u * (9 - 6 * q + 2 * swing),
-              u * (0.52 * (1 - q) + 0.62 * arc),
-            );
+            phone(j, 500 + u * (185 + 47 * q + 9 * arc), 321, 321, -u * (9 - 6 * q + 2 * swing), u * (0.52 * (1 - q) + 0.62 * arc));
           }
         } else duet(500, 283, 407, 0, 8);
         break;
@@ -1141,16 +1185,16 @@ export function paintStage(c, ad, t) {
         dress(c, "red", 484, 463, 133, 0.06, 8);
         break;
     }
+  if (m) commercialProps(c, ad, m, true);
   c.restore();
   for (const p of phones) {
     p.home = [center * k + (p.home[0] - 500 * k) * zoom, top * k + p.home[1] * zoom];
     p.size *= zoom;
   }
-  ad.full.rects.product = ad.full.group = bounds.map((v, i) =>
-    i % 2 ? top * k + v * zoom : center * k + (v - 500 * k) * zoom,
-  );
+  ad.full.rects.product = ad.full.group = bounds.map((v, i) => (i % 2 ? top * k + v * zoom : center * k + (v - 500 * k) * zoom));
   // A highlight runs across the checkmarks in score order. The words stay lit.
   c.drawImage(stage.plate, 0, 0, 1000, 1000);
+  if (stage.movingWords.length) animateWords(c, stage, m);
   stage.rows.forEach(([x, y], i) => {
     const strength = 1 - clamp(Math.abs(t - ad.cues.points[i]) / 0.23);
     if (strength) {
@@ -1169,9 +1213,124 @@ export function paintStage(c, ad, t) {
     c.clip();
     const mid = x - 80 + (X - x + 160) * a;
     c.fillStyle = grad(c, mid - 67, y, mid + 67, Y, ["#ffffff00", "#ffffff33", "#ffffff00"]);
-    c.fillRect(x, y, X - x, Y - y);
+    if (s.kind) {
+      // Shine on the plate rim only. Passing white over dark digits reduces contrast.
+      c.fillRect(x, y, X - x, (Y - y) * 0.1);
+      c.fillRect(x, Y - (Y - y) * 0.1, X - x, (Y - y) * 0.1);
+    } else c.fillRect(x, y, X - x, Y - y);
     c.restore();
   }
-  if (["globe", "snow", "frost", "orbit"].includes(s.key)) ledge(c, st, x + 70, y, X - x - 140, Y - y, t, 1, 14);
+  if (s.kind === "winter" || ["globe", "snow", "frost", "orbit"].includes(s.key))
+    ledge(c, st, x + 70, y, X - x - 140, Y - y, t, 1, 14);
   c.restore();
+}
+
+// Props share the camera transform and timeline with their product. Draw the
+// rear and front passes on opposite sides of the existing product painter.
+function commercialProps(c, ad, m, front) {
+  const { stage, phones, cues } = ad,
+    { s, hot, ink, dark } = stage;
+  const { kind, p, q, r, z, t, v, drift, a, b, d, kick } = m;
+  const L = stage.layout.column ? 210 : 345;
+  if (kind === "midnight") {
+    if (front) return;
+    const pair = phones.length === 2;
+    const i = t < cues.times[1] ? 0 : t < cues.times[2] ? 1 : 2;
+    const x = pair ? 500 : 149,
+      y = pair ? 265 : 303;
+    if (t < cues.zero) {
+      const grow = 1 + 0.13 * kick(cues.times[i], 0.15);
+      c.save();
+      c.translate(x, y);
+      c.scale(grow, grow);
+      put(c, stage.digits[i], 0, 0);
+      c.restore();
+    } else {
+      // Let the star dissolve before the two phones close the gap.
+      const f = smooth((t - cues.zero) / 0.52);
+      c.save();
+      if (pair) c.globalAlpha *= 1 - smooth((t - cues.zero - 0.75) / 0.57);
+      prop(c, "star", x, y, 132 * f, 0.22 * drift + 0.8 * (1 - f), 9);
+      lens(c, x + 30, y - 27, 9 + 18 * kick(cues.zero + 0.55), ink);
+      c.restore();
+    }
+  }
+  if (kind === "gift") {
+    const open = smooth((t - b + 0.78) / 0.78),
+      rise = smooth((t - d + 1) / 1);
+    const w = stage.tabletop ? 688 : phones.length === 2 ? 508 : 406;
+    if (!front) {
+      if (v === 1) prop(c, "tree", 171, 346, 208, 0, 9);
+      if (v === 2) prop(c, "cane", 289, 365, 216, 0.1 * drift, 7);
+      return;
+    }
+    c.save();
+    c.globalAlpha = 1 - rise;
+    box(c, 500, 390 + rise * 67, w, 109);
+    c.restore();
+    // The lid and bow move as one rigid piece on a curved trajectory.
+    const side = v === 1 ? 1 : -1;
+    c.save();
+    c.translate(500 + side * 245 * open, 375 - 167 * open - 76 * Math.sin(Math.PI * open));
+    c.rotate(side * open * 1.03);
+    c.scale(1 - 0.54 * open, 1 - 0.54 * open);
+    c.globalAlpha = 1 - smooth((open - 0.55) / 0.45);
+    const belt = grad(c, -w / 2, 0, w / 2, 0, velvet);
+    c.fillStyle = belt;
+    c.fillRect(-w * 0.52, -14, w * 1.04, 42);
+    c.fillStyle = hot;
+    c.fillRect(-w * 0.52, -14, w * 1.04, 5);
+    prop(c, v === 1 ? "foil" : "red", 0, -10, 145 + 27 * kick(a), 0.05 * drift, 8);
+    c.restore();
+    if (1 - rise > 0) lens(c, 500, 367, 36 * kick(b, 0.38), ink);
+    if (rise > 0 && v !== 2) prop(c, v === 1 ? "foil" : "red", 500 + side * 237, 449, 127 * rise, 0.25 * side, 7);
+  }
+  if (kind === "winter") {
+    if (!v) glass(c, 500, 274, 239, front);
+    if (!front) {
+      if (v) prop(c, "tree", 169, 362, 181, 0.03 * drift, 9);
+    } else {
+      c.save();
+      c.beginPath();
+      c.rect(67, 133, 866, 373);
+      c.clip();
+      flurry(c, t * (1 + v * 0.25), 73, true);
+      c.restore();
+      if (v === 1) prop(c, "snowman", 818, 369 - 17 * kick(d, 0.45), 181, 0.06 * drift, 9);
+      else prop(c, v ? "pine" : "ice", 500 + L * 0.45, 457, 132, -0.15 * drift, 7);
+      lens(c, 500 + L * 0.67, 157, 10 + 24 * kick(b), ink);
+    }
+  }
+  if (kind === "assembly") {
+    const img = images[s.accessory];
+    const orbit = v === 1 ? 0 : (1 - r) * Math.PI * 1.57;
+    const x = v === 1 ? 796 - 62 * (1 - p) : 500 + (175 + 118 * Math.cos(orbit)) * (v ? 1 : -1);
+    const y = v === 1 ? 362 - 73 * (1 - q) : 290 - 76 * Math.sin(orbit) - 26 * (1 - q);
+    if (!front) {
+      const img2 = images["chargers-adapters"],
+        size = 142 + 27 * q;
+      const x2 = 500 + (v === 0 ? 1 : -1) * (295 + 51 * (1 - r));
+      c.save();
+      c.translate(x2, 258 + 67 * Math.cos(t * 0.92));
+      c.rotate(0.29 * (1 - r));
+      c.drawImage(img2, -size / 2, (-size * img2.height) / img2.width / 2, size, (size * img2.height) / img2.width);
+      c.restore();
+    } else {
+      const w = Math.min(168, (193 * img.width) / img.height) * (0.73 + 0.27 * q + 0.06 * kick(d)),
+        h = (w * img.height) / img.width;
+      c.save();
+      c.translate(x, y);
+      c.rotate((1 - r) * (0.54 * drift + 0.14));
+      c.shadowBlur = 11;
+      c.shadowColor = "#0000009a";
+      c.drawImage(img, -w / 2, -h / 2, w, h);
+      c.restore();
+      lens(c, x + w * 0.33, y - h * 0.32, 19 * kick(d), ink);
+    }
+  }
+  if (front && ["luxury", "retail", "spotlight", "editorial"].includes(kind)) {
+    const w = stage.tabletop ? 195 : 86;
+    const x = 500 + (v === 1 ? -1 : 1) * w;
+    lens(c, x + 24 * drift, 144 + 80 * q, 26 * kick(b, 0.35) + 18 * kick(d, 0.31), ink);
+  }
 }
