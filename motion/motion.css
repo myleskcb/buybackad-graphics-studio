@@ -104,6 +104,21 @@ a.mo-btn{display:inline-flex;align-items:center;text-decoration:none}
 .mo-set:has(#mix-mode) button,.mo-set:has(#mix-date) button{min-height:40px}
 .mo-set:has(#mix-mode) label,.mo-set:has(#mix-date) label{min-width:0}
 .mo-set label,.mo-pal-lab{font-size:12.5px;font-weight:700;color:var(--text-2)}
+.mo-set.mo-arrange,.mo-set:has(#mix-look),.mo-set:has(#mix-snow),.mo-set:has(#mix-icon),.mo-set:has(#mix-season){grid-template-columns:minmax(0,1fr) auto}
+.mo-arrange label{min-width:0}
+.mo-arrange button,#music-beat{min-height:40px}
+#step-media [hidden]{display:none!important}
+#step-media select,.mo-upload input{max-width:100%}
+#step-media .mo-note{line-height:1.45;overflow-wrap:anywhere}
+#music-cut{margin:12px 0;padding:4px 12px;background:var(--bg);border:1px solid var(--line);border-radius:12px}
+#music-time{float:right;font-variant-numeric:tabular-nums;color:var(--text)}
+#music-offset{accent-color:var(--btn);padding:0;margin:0;display:block}
+#mix-listen{width:100%;margin:6px 0 12px}
+#step-media label:has(#mix-music),#step-media label:has(#mix-sfx){display:grid;grid-template-columns:100px minmax(0,1fr);align-items:center;min-height:38px;font-size:14px;font-weight:600}
+#step-media input[type=range]{accent-color:var(--btn);width:100%;min-width:0;min-height:30px}
+#step-media .mo-set:has(#mix-mode:disabled){display:none}
+.mo-phone .mo-model{display:inline-block;background:var(--btn);color:var(--accent-ink);font-size:12px;font-weight:800;padding:2px 5px;border-radius:5px;margin:4px 0 0}
+#step-media .mo-sec>summary{min-height:34px}
 .mo-lock{width:36px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--muted);cursor:pointer;font-size:15px}
 .mo-lock[aria-pressed=true]{border-color:var(--btn);color:var(--btn);background:color-mix(in srgb,var(--btn) 16%,var(--bg))}
 .mo-swatches{display:flex;gap:4px;margin:2px 0 8px}
@@ -245,6 +260,9 @@ a.mo-btn{display:inline-flex;align-items:center;text-decoration:none}
   background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 40px -16px rgba(0,0,0,.6)}
 .mo-dl-menu[hidden]{display:none}
 .mo-dl-menu .mo-btn{width:100%;text-align:left}
+.mo-dl-menu .mo-quality{margin:3px 4px 0;min-width:min(230px,70vw)}
+.mo-dl-menu #size-note{margin:0 4px 6px;max-width:235px;line-height:1.4;white-space:normal}
+.mo-dl-menu{max-height:65vh;overflow-y:auto}
 /* the workspace: the steps, the step's panel, the ad */
 .mo-tool .mo-grid{display:grid;grid-template-columns:78px minmax(290px,370px) minmax(0,1fr);gap:14px;align-items:start}
 .mo-steps{position:sticky;top:84px;display:flex;flex-direction:column;gap:4px}

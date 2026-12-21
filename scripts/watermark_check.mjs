@@ -279,7 +279,8 @@ console.log('the studio with a backend (a stand-in answering as api.mjs)');
 /* ---------- the video maker's player ---------- */
 console.log("the video maker's player");
 const player = async (opts, want) => {
-  const { ctx, page, errors } = await open({ ...opts, path: 'motion/' });
+  // Compare one repeatable full ad, including on a fresh visit.
+  const { ctx, page, errors } = await open({ ...opts, path: 'motion/?full=1&look=252060' });
   const got = await page.waitForFunction(m => { const c = document.getElementById('preview'); return !!c && c.dataset.marked === String(m) && c.width > 0; }, want, { timeout: 60000 }).then(() => true, () => false);
   await page.waitForTimeout(2500);
   /* paused on the last frame, so two pages draw the same picture */

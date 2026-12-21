@@ -10,6 +10,8 @@ import { FILMS, accents, directCues } from "./commercial.js";
 import { movement, blocking, environment, animateWords, wordBoxes } from "./commercial-motion.js";
 import { HOUSE_COLOURS } from "./house-colours.js";
 import { sampleBuffer } from "./music.js";
+import { excerpt } from "./song-cut.js";
+import { TRACKS } from "./tracks.js";
 
 export const STAGES = [
   // key, name, display face, colourway, ground or clip, treatment, opening cue
@@ -43,7 +45,7 @@ export function stageFor(st) {
   let s = scene && st.stage_type === "house" ? { ...scene, face: "barlow-cond", house: true } : scene;
   if (s && fixedOffer(st)) s = { ...s, native: true, clip: "" };
   // Dated campaigns can pair a set with any of the sixteen New Year scores.
-  if (s && st.season === "new_year" && NEW_YEAR.some((v) => v.id === st.festive))
+  if (s && !s.kind && st.season === "new_year" && NEW_YEAR.some((v) => v.id === st.festive))
     return { ...s, season: "new_year", festive: st.festive };
   return s;
 }
@@ -58,9 +60,10 @@ async function prepareFilm(s, st) {
     const directory = "../assets/cutouts/";
     await Promise.all([art(s.accessory, directory), art(s.companion, directory)]);
   }
-  if (st.track === s.track && !attacks.has(s.track)) {
-    const audio = await sampleBuffer("tracks/" + s.track);
-    if (audio) attacks.set(s.track, accents(audio));
+  const track = st.cue_track || st.track;
+  if (!attacks.has(track) && TRACKS.some(t => t.id === track)) {
+    const audio = await sampleBuffer("tracks/" + track);
+    if (audio) attacks.set(track, accents(audio));
   }
 }
 async function art(key, directory = "./stage-art/") {
@@ -735,7 +738,9 @@ export function planStage(ad, { numberPill, pin }) {
   ad.spot = { end, shot: s.shot, b: beat };
   ad.cues = { cut: end, points: points.map((_, i) => end + (1 + i) * beat * 0.5), pulse: st.duration - 1.1 };
   if (s.kind) {
-    ad.cues = directCues(s, st, attacks.get(st.track) || []);
+    const track = st.cue_track || st.track;
+    const own = track === "upload" && excerpt(ad.assets?.userTrack, st);
+    ad.cues = directCues(s, st, own ? accents(own) : attacks.get(track) || []);
     ad.spot.end = ad.cues.times[1];
     ad.stage.wordTimes = ad.cues.times;
   }

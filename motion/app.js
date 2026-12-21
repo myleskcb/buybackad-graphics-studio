@@ -1,4 +1,7 @@
 import {STAGES,stageFor,stageSubjects} from "./season-stage.js";
+import { DIRECTIONS, FILMS } from "./commercial.js";
+import { TRACKS } from "./tracks.js";
+import { latestStart, strongBeat } from "./song-cut.js";
 import {STAGE_LAYOUTS, composition} from "./stage-layout.js";
 import {motionIssues, selectLayout} from "./stage-check.js";
 // Phone video ad maker: the page. Engine in engine.js, sound in audio.js, export in export.js.
@@ -20,7 +23,7 @@ import { CASTS, loadVoiceBank, clipById, voiceBank } from "./voices.js";
 import { renderSoundtrack } from "./audio.js";
 import { exportMp4, recordRealtime, canEncode, recorderMime } from "./export.js";
 import { CLIPS, ClipPlayer } from "./clips.js";
-import { lum, turn3dReady } from "./engine.js";
+import { lum, turn3dReady, turn3dModels } from "./engine.js";
 import { auditLook, drawCurve } from "./audit.js";
 import { loadAccents, IOS_EMOJI } from "./accents.js";
 import { listingFor, lint, priceOf, businessOf, BUSINESS, TONES, ANGLES, ANGLE_AUDIENCE, ANGLE_ALIASES, TITLE_MAX, TITLE_FEED, BODY_MAX, readAd } from "./listing.js";
@@ -36,6 +39,14 @@ const VH = () => window.VideoHelp || { retry: async fn => fn(0), waitVisible: as
   show: () => {}, check: async () => null, share: null, save: null, canShareFiles: () => false, safetyNet: () => {}, inApp: false };
 VH().safetyNet();
 const PREVIEW_MAX = 720;
+// Keep both sides even for H.264 and the exact source ratio. At 4:5 the
+// largest exact pair under 2048 is 1632 × 2040. The posting file stays HD.
+const MASTER_SIZE = { "1:1":[2048,2048], "4:5":[1632,2040], "9:16":[1152,2048], "16:9":[2048,1152] };
+function showSizeHint() {
+  $("size-note").textContent = $("video-size").value === "master"
+    ? "Larger file for editing. Takes longer to render. Includes a matching photo."
+    : "For posting. Includes a matching photo.";
+}
 
 // The video's length: 7 to 12 seconds, 10 unless picked (owner, 2026-12-10: "configurable by preference 7s to 12s";
 // DESIGN-LAW 200). The catalog's own default stays 6 s for the pictures drawn from it (the landing's, the social
@@ -130,7 +141,7 @@ const fullOf = st => {
   // A subject menu supplies a long, generic model list. Use the compact
   // seasonal line only for that default. Always measure a customer's own copy.
   const stage = stageFor(st);
-  if (stage && !R && st.feed_line == null) {
+  if (stage && stage.season !== "off" && !R && st.feed_line == null) {
     const L = lineWords(S, st.lang);
     if (st.tag === L.models.toUpperCase()) {
       const ny = stage.season === "new_year";
@@ -168,7 +179,19 @@ const logoGoesOut = noLogo => !noLogo && state.full && ONAD.readOpts().on && !!O
 /* fonts, and a full ad's photo ground: a still made before the photo arrives draws the house
    gradient in its place (fullad.js fullGroundReady); and its logo's badge */
 const readyToDraw = st => Promise.all([loadFonts(fontsFor(st)), st && st.full ? fullGroundReady(st).catch(() => null) : null, logoReady(st).catch(() => null)]);
-const settle = (st, locked = state.locked) => state.full ? fullOf(st) : harmonise(st, locked, indexById());
+// The maker's explicit recording is a final choice, including on a scored
+// commercial. Keep the prepared score intact when returning to Automatic.
+function settle(st, locked = state.locked) {
+  const result = state.full ? fullOf(st) : harmonise(st, locked, indexById());
+  const song = TRACKS.find(t => t.id === st.recording);
+  if (!fixedOffer(result) && !result.no_music && (song || (st.recording === "upload" && state.assets.userTrack))) {
+    result.track = st.recording;
+    result.tone = "studio";
+    result.sting = result.accent = "none";
+    if (song?.beat >= .5 && !locked.has("bpm")) result.bpm = song.bpm > 160 ? song.bpm / 2 : song.bpm;
+  }
+  return result;
+}
 const AdOf = st => st && st.full ? FullAd : Ad;
 const adFor = (st, w, h) => new (AdOf(st))(withLogo(st), state.assets, w, h);
 /* A MOVING GROUND IN THE PREVIEW (rule 175, motion/clips.js): one player a clip for the page, playing only
@@ -233,6 +256,8 @@ function restore() {
     for (const [k, map] of Object.entries(SOUND_ALIASES)) if (map[state.style[k]]) state.style[k] = map[state.style[k]];   // a retired sound shows as its stand-in
     // the user's own music lives in the page's memory only: after a reload the ad plays its other music
     if (state.style.track === "upload") { state.style.track = "none"; state.locked.delete("track"); }
+    if (state.style.recording === "upload") delete state.style.recording;
+    delete state.style.song_start;
     if (s && (s.galleryCat === "all" || SHELVES.some(x => x.id === s.galleryCat))) state.galleryCat = s.galleryCat;
     if (s && typeof s.galleryPlay === "boolean") state.galleryPlay = s.galleryPlay;
     if (s && typeof s.allPhones === "boolean") state.allPhones = s.allPhones;
@@ -260,6 +285,9 @@ function restore() {
       const h = JSON.parse(localStorage.getItem("pgfx_full_handoff") || "null"); localStorage.removeItem("pgfx_full_handoff");
       if (h && Date.now() - (h.at || 0) < 600000) {
         const s = state.style;
+        // An explicit commercial belongs to the previous video. A new
+        // studio handoff needs the layout and words shown in Easy Mode.
+        for (const k of ["season_stage", "stage_layout", "stage_pinned", "stage_type", "recording", "song_start"]) delete s[k];
         if (h.subject && h.subject !== "iphone") { s.subject = h.subject; s.subject_set = h.subject_set | 0; } else { delete s.subject; delete s.subject_set; }
         if (h.recipe) s.recipe = String(h.recipe); else delete s.recipe;   // a library design from the studio: the same recipe
         s.headline = String(h.headline || s.headline); s.tag = String(h.tag || ""); s.points = h.points == null ? null : String(h.points);
@@ -637,10 +665,10 @@ function syncFull(ad) {
  *  (fullPreflight), and a plain look at 540 (lookPreflight, below), each after its fonts and photo ground are
  *  in (readyToDraw). What the gate reads before a download and what the search for a new look (strongSeed)
  *  reads, so that a look the search picks is never one the gate then stops. */
-async function deliveredPreflight(st) {
+async function deliveredPreflight(st, size) {
   await readyToDraw(st);
-  if (!st.full) return lookPreflight(lookAdFor(st, LOOK_PRE));
-  const [W0, H0] = ASPECTS[st.aspect] || ASPECTS["1:1"], k = 1080 / Math.min(W0, H0), ad = adFor(st, Math.round(W0 * k), Math.round(H0 * k));
+  if (!st.full) return lookPreflight(size ? adFor(st, ...size) : lookAdFor(st, LOOK_PRE));
+  const ad = size ? adFor(st, ...size) : lookAdFor(st, 1080);
   const still = fullStill(ad), report = fullPreflight(ad, still);
   if (ad.stage && ad.stage.layoutId !== "classic") {
     const issues = motionIssues(ad, still);
@@ -704,10 +732,10 @@ function syncLook(ad, st) {
 
 /** Before an ad is made into a file: measured once more as it is delivered. Clear, it goes out. With
  *  something to fix, the customer is told what, and chooses to go back or to download it as it is. */
-async function preflightGate(st) {
+async function preflightGate(st, size) {
   let rep;
-  try { rep = await deliveredPreflight(st); }
-  catch (e) { console.warn("pre-flight", e); return true; }      // a check that cannot run never stands between a customer and their ad
+  try { rep = await deliveredPreflight(st, size); }
+  catch (e) { if (size) throw e; console.warn("pre-flight", e); return true; }
   const fixes = rep.findings.filter(f => f.level === "fix");
   if (!fixes.length) return true;
   return new Promise(resolve => {
@@ -804,6 +832,7 @@ function buildPanel() {
     pushHistory();
     state.style[k] = typeof sample === "number" ? Number(raw) : raw;
     if (["track","sound_kit","melody","lead","tone"].includes(k)) {
+      delete state.style.recording;
       state.style.mix = "custom";
       if (k === "sound_kit" || k === "melody") {
         state.style.track = "none"; state.locked.add("track");
@@ -974,6 +1003,12 @@ function buildPanel() {
     save(); drawPhonePicker(true); rebuild();
   });
   $("all-phones").addEventListener("change", e => { state.allPhones = e.target.checked; save(); drawPhonePicker(); });
+  $("model-phones").onchange = () => drawPhonePicker();
+  turn3dModels().then(models => {
+    modelIds = new Set(Object.keys(models));
+    $("turn-filter").hidden = !modelIds.size;
+    drawPhonePicker();
+  });
   $("upload").addEventListener("change", async e => {
     const f = e.target.files && e.target.files[0]; if (!f) return;
     try {
@@ -988,7 +1023,21 @@ function buildPanel() {
   // after a reload, without it, the ad plays its other music
   const fill = (id,list) => { for (const [key,title] of list) $(id).add(new Option(title,key)); };
   fill("mix-mode", [["auto","Match the design"],...mixes,["custom","My settings"]]);
-  fill("mix-stage",[["","Standard layout"],...STAGES.map(s=>[s.key,s.name])]);
+  function group(id, label, rows) {
+    const g = document.createElement("optgroup");
+    g.label = label;
+    for (const [key, title] of rows) g.append(new Option(title, key));
+    $(id).append(g);
+  }
+  fill("mix-stage", [["","Standard layout"]]);
+  for (const [kind, title] of DIRECTIONS)
+    group("mix-stage", title, FILMS.filter(s => s.kind === kind).map(s => [s.key, s.name]));
+  group("mix-stage", "Holiday stages", STAGES.map(s => [s.key, s.name]));
+  fill("recording", [["", "Follow the design"]]);
+  for (const kind of new Set(TRACKS.map(t => t.kind))) {
+    const label = { edm:"EDM", hiphop:"Hip-hop", rnb:"R&B", new_year:"New Year" }[kind] || kind[0].toUpperCase() + kind.slice(1);
+    group("recording", label, TRACKS.filter(t => t.kind === kind).map(t => [t.id, t.title]));
+  }
   fill("mix-stage-layout",Object.entries(STAGE_LAYOUTS).map(([id,l])=>[id,l.name]));
   $("mix-stage-layout").onchange=e=>{
     pushHistory(); rebuild({requested:e.target.value});
@@ -1001,7 +1050,7 @@ function buildPanel() {
     landTyping();pushHistory();
     const s=state.style;
     s.season_stage=e.target.value;
-    if(s.season_stage){
+    if(s.season_stage && !s.season_stage.startsWith("film-")){
       const stage=STAGES.find(v=>v.key===s.season_stage);
       s.season=stage.season;s.festive=stage.festive;s.take=0;
       state.locked.add("season");
@@ -1040,6 +1089,7 @@ function buildPanel() {
   function chooseMix(next) {
     pushHistory();
     const st = state.style;
+    delete st.recording;
     st.mix = $("mix-mode").value; st.take = next ? (st.take || 0)+1 : 0;
     if (st.mix !== "custom") {
       for (const k of ["sound_kit","track","lead","melody","tone","bpm"]) state.locked.delete(k);
@@ -1063,15 +1113,66 @@ function buildPanel() {
       save(); rebuild();
     };
   }
+  $("recording").onchange = e => {
+    pushHistory();
+    state.style.recording = e.target.value;
+    save(); rebuild();
+  };
+  $("music-offset").oninput = showOffset;
+  $("music-offset").onchange = () => {
+    pushHistory();
+    state.style.song_start = Number($("music-offset").value);
+    save(); rebuild();
+  };
+  $("music-beat").onclick = () => {
+    $("music-offset").value = strongBeat(state.assets.userTrack, state.style.duration);
+    $("music-offset").onchange();
+  };
+  $("mix-listen").onclick = async () => {
+    const ad = state.ad;
+    if (!ad) return;
+    if (state.playing) togglePlay();
+    state.tPaused = 0;
+    const button = $("mix-listen");
+    button.disabled = true;
+    button.textContent = "Preparing sound…";
+    try {
+      state.audioCtx ||= new AudioContext();
+      await state.audioCtx.resume();
+      if (state.audio?.ad !== ad) {
+        const buf = await renderSoundtrack(ad);
+        if (state.ad !== ad) return;
+        state.audio = { ad, buf };
+      }
+      if (!state.sound) $("sound").click();
+      if (!state.playing) togglePlay();
+    } catch (error) {
+      VH().toast("Couldn’t play this track. Try another recording.");
+    } finally {
+      button.disabled = false;
+      button.textContent = "Replay with sound";
+    }
+  };
   $("music-upload").addEventListener("change", async e => {
     const f = e.target.files && e.target.files[0]; if (!f) return;
+    e.target.disabled = true;
+    $("music-upload-name").textContent = "Reading your song…";
     try {
       const ac = new (window.AudioContext || window.webkitAudioContext)();
-      try { state.assets.userTrack = await ac.decodeAudioData(await f.arrayBuffer()); } finally { if (ac.close) ac.close(); }
-      pushHistory(); state.style.mix = "custom"; state.style.track = "upload"; state.locked.add("track"); save(); rebuild();
-      $("music-upload-name").textContent = `${f.name}: plays from the headline in this ad, until the page is reloaded.`;
+      let song;
+      try { song = await ac.decodeAudioData(await f.arrayBuffer()); } finally { if (ac.close) ac.close(); }
+      if (song.duration <= .5) throw Error("Track too short");
+      pushHistory();
+      state.assets.userTrack = song;
+      state.style.recording = "upload";
+      state.style.song_start = 0;
+      let option = $("recording").querySelector('option[value="upload"]');
+      if (!option) { option = new Option("", "upload"); $("recording").add(option, 1); }
+      option.textContent = f.name;
+      $("music-upload-name").textContent = "Your original stays in this tab. Reloading removes it.";
+      save(); rebuild();
     } catch (err) { console.warn(err); $("music-upload-name").textContent = "That file could not be read as music. Try an MP3, WAV or M4A."; }
-    e.target.value = "";
+    e.target.value = ""; e.target.disabled = false;
   });
 
   // actions
@@ -1094,8 +1195,9 @@ function buildPanel() {
     state.sound = !state.sound; $("sound").setAttribute("aria-pressed", String(state.sound)); $("sound").innerHTML = state.sound ? "&#128266;" : "&#128263;";
     if (state.sound && state.playing) startAudio(curT()); else stopAudio();
   });
-  $("download").addEventListener("click", () => download());
-  $("download-nomusic").addEventListener("click", () => download({ music: false }));
+  $("video-size").onchange = showSizeHint;
+  $("download").addEventListener("click", () => download({ master: $("video-size").value === "master" }));
+  $("download-nomusic").addEventListener("click", () => download({ master: $("video-size").value === "master", music: false }));
   $("download-jpg").addEventListener("click", () => downloadJpg());
   $("mo-star").addEventListener("click", () => saveLook(state.style));
   document.addEventListener("keydown", e => { if (e.target.matches("input,select,textarea")) return; if (e.key === " ") { e.preventDefault(); togglePlay(); } if (e.key === "n") shuffle(false); });
@@ -1160,16 +1262,40 @@ function syncWords() {
   document.querySelectorAll("#langs [data-lang]").forEach(b => b.setAttribute("aria-checked", String(b.dataset.lang === (state.style.lang_mode || "mix"))));
 }
 
+function showOffset() {
+  const t = Number($("music-offset").value);
+  $("music-time").textContent = Math.floor(t / 60) + ":" + (t % 60).toFixed(2).padStart(5, "0");
+  $("music-offset").setAttribute("aria-valuetext", t.toFixed(2) + " seconds");
+}
+
 function syncPanel(st) {
+  const aspect = MASTER_SIZE[st.aspect] ? st.aspect : "1:1";
+  $("video-size").options[0].textContent = "Standard · " + ASPECTS[aspect].join(" × ");
+  $("video-size").options[1].textContent = "2K master · " + MASTER_SIZE[aspect].join(" × ");
   $("mix-mode").value=st.mix || "auto";
-  $("mix-next").disabled=st.mix==="custom" || st.season==="halloween";
+  const scene = stageFor(st);
+  $("mix-mode").disabled = !!scene?.kind;
+  $("mix-next").disabled=!!scene?.kind || st.mix==="custom" || st.season==="halloween";
+  $("recording").value = state.style.recording || "";
+  $("music-cut").hidden = st.track !== "upload" || !state.assets.userTrack;
+  if (!$("music-cut").hidden) {
+    const max = latestStart(state.assets.userTrack, st.duration);
+    $("music-offset").max = max;
+    $("music-offset").value = Math.min(max, st.song_start || 0);
+    $("music-offset").disabled = $("music-beat").disabled = !max;
+    showOffset();
+  }
   $("mix-icon").value=state.style.season_icon || "";
   $("mix-snow").value=state.style.snow || "";
   $("mix-snow").disabled=!winter(st);
-  $("mix-season").value=state.style.season || "none";
+  $("mix-season").value=scene?.season || state.style.season || "none";
   $("mix-look").value=st.festive || "";
   $("mix-stage").value=stageFor(st)?.key||"";
   $("mix-stage").disabled=st.aspect!=="1:1" || !!st.subject && !stageSubjects.includes(st.subject);
+  $("scene-info").textContent = $("mix-stage").disabled ? "Scenes are available for square iPhone, iPad and Mac ads."
+    : scene?.idea || (scene ? "Next layout checks another arrangement with your words and product." : "Choose a scene for coordinated movement, lighting and sound.");
+  $("stage-next").parentElement.hidden = $("stage-type-field").hidden = !scene;
+  $("shot-field").hidden = !!scene;
   $("mix-stage-type").value=st.stage_type || "";
   $("mix-stage-type").disabled=!stageFor(st);
   $("mix-stage-layout").value=state.ad?.stage?.layoutId || "classic";
@@ -1182,7 +1308,8 @@ function syncPanel(st) {
   $("mix-music").value=Math.round(100*(st.music_volume ?? .5));
   $("mix-sfx").value=Math.round(100*(st.sfx_volume ?? (["christmas","new_year"].includes(st.season) ? .53 : st.direction === "Soft focus" ? .65 : .9)));
   const song = st.track && st.track!=="none" ? SOUND_NAMES.track[st.track] : st.melody && st.melody!=="none" ? labelFor("melody",st.melody) : labelFor("sound_kit",st.sound_kit);
-  $("mix-info").textContent=[st.direction,song,Math.round(st.bpm)+" BPM"].filter(Boolean).join(" · ");
+  $("mix-info").textContent = st.track === "upload" ? "Your song" + (state.assets.userTrack?.duration < st.duration ? " · Short clips loop." : "")
+    : [scene?.direction || (!state.style.recording && st.direction),song].filter(Boolean).join(" · ");
   document.querySelectorAll("#design select").forEach(s => { const k = s.dataset.key; s.value = String(st[k]); });
   { // a card ad stands on a painted ground (rule 177): a photograph and its treatment are not offered
     const cards = paintedLine(st.subject), o = document.querySelector('#design select[data-key="full_ground"] option[value="photo"]'), t = document.querySelector('#design select[data-key="full_treat"]');
@@ -1303,13 +1430,15 @@ function syncLocks() {
    colours at once (owner, 2026-10-13). A picked phone always shows, and un-picking one
    (keep) leaves it where it is, so the grid does not move under the pointer. Each stands at its own height against the tallest, feet level, as in the video. */
 const minorModel = m => / (Pro|Plus|mini)$/.test(m.model || "");
-let pickerShown = new Set();
+let pickerShown = new Set(), modelIds = new Set();
 function drawPhonePicker(keep = false) {
   const sel = state.style.phones, top = Math.max(1, ...state.index.map(m => heightOf(m.model)));
-  const shown = state.index.filter(m => state.allPhones || !minorModel(m) || m.upload || sel.includes(m.id) || (keep && pickerShown.has(m.id)));
+  const shown = state.index.filter(m => $("model-phones").checked ? modelIds.has(m.id) || sel.includes(m.id)
+    : state.allPhones || !minorModel(m) || m.upload || sel.includes(m.id) || (keep && pickerShown.has(m.id)));
+  $("all-phones").disabled = $("model-phones").checked;
   pickerShown = new Set(shown.map(m => m.id));
   $("phones").innerHTML = shown.map(m => `<button class="mo-phone" data-phone="${m.id}" aria-pressed="${sel.includes(m.id)}" title="${m.model} ${m.finish}${m.repaint ? " (painted)" : ""}">
-    <img src="${m.upload ? state.assets.phones[m.id].img.src : "phones/" + m.id + ".webp"}" alt="${m.model} ${m.finish}" loading="lazy" style="--ph:${(heightOf(m.model) / top || 1).toFixed(3)}"><small><b>${m.model.replace("iPhone ", "")}</b>${m.finish.replace(/ Titanium$/, "").replace(")", ")<wbr>")}</small></button>`).join("");
+    <img src="${m.upload ? state.assets.phones[m.id].img.src : "phones/" + m.id + ".webp"}" alt="${m.model} ${m.finish}" loading="lazy" style="--ph:${(heightOf(m.model) / top || 1).toFixed(3)}"><small><b>${m.model.replace("iPhone ", "")}</b>${m.finish.replace(/ Titanium$/, "").replace(")", ")<wbr>")}</small>${modelIds.has(m.id) ? '<span class="mo-model">3D</span>' : ""}</button>`).join("");
   $("phone-count").textContent = `${sel.length} picked`;
   const more = state.index.filter(minorModel).length;
   $("all-phones").checked = state.allPhones;
@@ -1739,15 +1868,15 @@ function marked(ad, on) {
    W0, H0 }; when every way has failed it throws, with what was tried in
    `tried` and the last ad built on the error (e.ad), for the pop-up.
    download() saves what this makes; saveLook() sends it to the library. */
-async function makeVideo(st, { how = "auto", withSound = true, prog = () => {}, note = () => {}, tried = [], watermark = false } = {}) {
+async function makeVideo(st, { how = "auto", withSound = true, prog = () => {}, note = () => {}, tried = [], watermark = false, size } = {}) {
   const H = VH();
   let ad = null;
   try {
     await readyToDraw(st);
-    const [W0, H0] = ASPECTS[st.aspect] || ASPECTS["1:1"];
+    const [W0, H0] = size || ASPECTS[st.aspect] || ASPECTS["1:1"];
     let scale = 1;
     const even = v => Math.max(2, Math.round(v / 2) * 2);   // H.264 wants even sides
-    const build = () => marked(scale === 1 ? adFor(st) : adFor(st, even(W0 * scale), even(H0 * scale)), watermark);
+    const build = () => marked(adFor(st, even(W0 * scale), even(H0 * scale)), watermark);
     ad = build();
     // the sound is made once, up front; if it will not come, the video is made silent
     let buf = null, soundErr = null, soundDropped = null;
@@ -1762,7 +1891,7 @@ async function makeVideo(st, { how = "auto", withSound = true, prog = () => {}, 
       steps.push({ id: "mp4-sw", label: "the MP4 encoder in software", say: "Trying the MP4 encoder again in software…",
         skip: e => e && e.code === "no-h264", run: a => exportMp4(a, prog, { audioBuf: buf, software: true }) });
     }
-    if (recorderMime() !== null) steps.push({ id: "live", label: "real-time recording", run: a => recordUntilDone(a, buf, prog, note) });
+    if (!size && recorderMime() !== null) steps.push({ id: "live", label: "real-time recording", run: a => recordUntilDone(a, buf, prog, note) });
     let out = null, last = null, mp4Failed = false;
     for (let i = 0; i < steps.length && !out; i++) {
       const step = steps[i];
@@ -1772,6 +1901,7 @@ async function makeVideo(st, { how = "auto", withSound = true, prog = () => {}, 
       catch (e) {
         last = e; tried.push(step.label + ": " + String(e.message || e)); console.warn(step.label + " failed:", e);
         if (step.id !== "live" && e.code !== "no-h264") mp4Failed = true;
+        if (size) continue; // retry software, never charge for a lower resolution
         if (H.isMemory(e) && scale > .5) { scale = scale === 1 ? .67 : .5; ad = build(); note("Low on memory: making it smaller…"); i--; continue; }
         if (buf && (e.code === "audio" || step.id === "live")) { buf = null; soundDropped = e; note("Trying again without the sound…"); i--; continue; }
       }
@@ -1818,11 +1948,21 @@ async function download(opts = {}) {
     // No music (owner, 2026-12-10, of where the music should come from: "Trending sound in-app"; DESIGN-LAW 200): the
     // effects and the voice stay, the music and a recording's credit go, so the poster adds a trending sound in Reels or
     // TikTok. Set after the look is settled, so nothing the picture draws moves.
-    if (noMusic) Object.assign(st, { sound_kit: "none", track: "none", melody: "none", no_music: true });
-    await readyToDraw(st); if (!await preflightGate(st)) { note("Not saved: the ad is waiting for its fix."); return; }   // every look, full or not, is checked before it goes out
-    const made = await makeVideo(st, { how, withSound, prog, note, tried, watermark: gate.watermark });
+    if (noMusic) Object.assign(st, { cue_track: st.track, sound_kit: "none", track: "none", melody: "none", no_music: true });
+    const size = opts.master ? MASTER_SIZE[st.aspect] || MASTER_SIZE["1:1"] : null;
+    if (size && ((gate.maxPx && Math.max(...size) > gate.maxPx) || !await canEncode(...size))) {
+      const message = "2K isn’t available for this account or browser. Choose Standard to download this ad.";
+      note(message);
+      H.show({ tone:"info", title:"Choose a smaller video", message, actions:[
+        {label:"Download Standard", primary:true, run:() => download({ ...opts, master:false })},
+      ] });
+      return;
+    }
+    await readyToDraw(st); if (!await preflightGate(st, size)) { note("Not saved: the ad is waiting for its fix."); return; }
+    const made = await makeVideo(st, { how, withSound, prog, note, tried, watermark: gate.watermark, size });
     ad = made.ad;
     const { out, soundErr, soundDropped, scale, mp4Failed, W0, H0 } = made;
+    if (size && withSound && !out.audio) throw new Error("The 2K file could not include sound. Try Standard or download without sound.");
     const {name,photo} = await VideoStill.pair(out.blob, {ad,maxPx:gate.maxPx,onProgress:p=>prog(p,"Choosing the matching frame")});
     if (!await gate.count()) { note("Not saved: this plan's downloads are used up."); return; }
     saveVideo(out.blob,name);
@@ -1865,6 +2005,7 @@ async function download(opts = {}) {
       H.show({ title: "This browser cannot make videos", message: "It has no way to encode or record a video on this page. Open this page in " + (/iPhone|iPad/.test(navigator.userAgent) ? "Safari 17 or newer" : "Chrome, Edge or Safari 17+") + " to download it.", report, actions: [] });
     } else {
       const actions = [{ label: "Try again", primary: true, run: () => download(opts) }];
+      if (opts.master) actions.push({ label: "Download Standard", run: () => download({ ...opts, master: false }) });
       if (withSound && (!report || report.soundless)) actions.push({ label: "Download without sound", run: () => download({ ...opts, sound: false }) });
       if (e.code === "frames") actions.unshift({ label: "New look", primary: true, run: () => shuffle(false) });
       H.show({ title, message, error: tried.length ? "Tried " + tried.join("\n") : String(e.message || e), report, actions });

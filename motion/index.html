@@ -72,6 +72,13 @@
       <span class="mo-dl" id="dl-wrap">
         <button class="mo-btn download" id="dl-toggle" type="button" aria-haspopup="true" aria-expanded="false">&#11015; Download &#9662;</button>
         <span class="mo-dl-menu" id="dl-menu" hidden>
+          <label class="mo-field mo-quality">Video size
+            <select id="video-size" aria-describedby="size-note">
+              <option value="standard">Standard</option>
+              <option value="master">2K master</option>
+            </select>
+          </label>
+          <span id="size-note" class="mo-note">For posting. Includes a matching photo.</span>
           <button class="mo-btn download" id="download" title="The video, with its photo for OfferUp">Video (MP4)</button>
           <button class="mo-btn download" id="download-nomusic" title="The video with its sound effects and voice but no music: add a trending sound when you post it on Instagram Reels or TikTok">Video, no music (MP4)</button>
           <button class="mo-btn download" id="download-jpg" title="The ad as a photo, at its best moment">Photo (JPG)</button>
@@ -192,13 +199,24 @@
         </div>
 
         <div class="mo-step" id="step-media" data-step="media" role="tabpanel" aria-labelledby="tab-media" hidden>
-          <p class="mo-note mo-step-sub">What the ad shows and plays: your product and its pictures, your own phone photo, the background and your music.</p>
+          <p class="mo-note mo-step-sub">Choose a product, a commercial style and a soundtrack. Preview the result with sound on.</p>
         <label class="mo-field mo-full-only">What you buy <span class="mo-opt">its pictures and its models line come with it</span>
           <span class="mo-row"><select id="f-subject" aria-label="What you buy"><option value="iphone">iPhones</option></select><button class="mo-mini" id="new-picture" type="button" title="Another picture of it" aria-label="Another picture of it" hidden>&#10227;</button></span>
         </label>
-      <details open class="mo-sec mo-phone-only">
+      <details open class="mo-sec mo-full-only" id="commercial-panel">
+        <summary>Commercial style</summary>
+        <label class="mo-field">Scene<select id="mix-stage" aria-describedby="scene-info"></select></label>
+        <p class="mo-note" id="scene-info" aria-live="polite"></p>
+        <div class="mo-set mo-arrange"><label>Stage layout<select id="mix-stage-layout"></select></label>
+          <button type="button" class="mo-link" id="stage-next">Next layout</button></div>
+        <label class="mo-field" id="stage-type-field">Stage lettering<select id="mix-stage-type"><option value="">Theme lettering</option><option value="house">Studio block and tabs</option></select></label>
+        <p id="stage-note" class="mo-note" role="status" hidden></p>
+        <label class="mo-field" id="shot-field">Opening shot<select id="mix-shot"></select></label>
+      </details>
+      <details class="mo-sec mo-phone-only">
         <summary>Phones <span class="mo-opt" id="phone-count"></span></summary>
-        <p class="mo-note">Pick 2 to 5. Every phone lands on its back, where the cameras make the model easy to recognise.</p>
+        <p class="mo-note">Pick your phones. A 3D badge means a studio-lit model is available for turns.</p>
+        <label class="mo-check" hidden id="turn-filter"><input type="checkbox" id="model-phones"> <span>Show 3D models and my picks</span></label>
         <label class="mo-check mo-strong"><input type="checkbox" id="all-phones"> <span id="all-phones-label">Show Pro, Plus and mini models too</span></label>
         <div class="mo-phones" id="phones"></div>
         <label class="mo-upload">&#8682; Add your own phone back (PNG or photo on a plain background)
@@ -206,12 +224,21 @@
         </label>
         <label class="mo-check"><input type="checkbox" id="shuffle-phones"> Surprise me picks phones too</label>
       </details>
-          <div id="media-ground"></div>
       <details class="mo-sec">
         <summary>Music, effects &amp; seasonal looks</summary>
         <div class="mo-set"><label>Music direction<select id="mix-mode"></select></label>
           <button id="mix-next" type="button" class="mo-link">Next track</button></div>
+        <label class="mo-field">Recording<select id="recording"></select></label>
         <p class="mo-note" id="mix-info" aria-live="polite"></p>
+        <label class="mo-upload">Use a song you have rights to use in ads
+          <input type="file" id="music-upload" accept="audio/*"></label>
+        <p class="mo-note" id="music-upload-name" role="status">MP3, WAV or M4A. The original stays in this tab.</p>
+        <div id="music-cut" hidden>
+          <label class="mo-field">Start in song <output for="music-offset" id="music-time"></output>
+            <input id="music-offset" type="range" min="0" max="0" step="0.01" value="0"></label>
+          <button class="mo-link" id="music-beat" type="button">Find a strong beat</button>
+        </div>
+        <button id="mix-listen" type="button" class="mo-btn">Replay with sound</button>
         <label>Music level <input id="mix-music" type="range" min="0" max="100" step="5"></label>
         <label>Effects level <input id="mix-sfx" type="range" min="0" max="100" step="5"></label>
         <div class="mo-set"><label>Season<select id="mix-season"></select></label></div>
@@ -220,18 +247,9 @@
         <div class="mo-set mo-full-only"><label>Seasonal artwork<select id="mix-icon"></select></label></div>
         <div class="mo-set"><label>Snow on boxes<select id="mix-snow"></select></label></div>
         <div class="mo-set"><label>New Year’s look<select id="mix-look"></select></label></div>
-        <div class="mo-set mo-full-only"><label>Holiday stage<select id="mix-stage"></select></label>
-          <label>Stage lettering<select id="mix-stage-type"><option value="">Theme lettering</option><option value="house">Studio block and tabs</option></select></label></div>
-        <div class="mo-set mo-full-only"><label>Stage layout<select id="mix-stage-layout"></select></label>
-          <button type="button" class="mo-link" id="stage-next">Next layout</button></div>
-        <p id="stage-note" class="mo-note mo-full-only" role="status" hidden></p>
-        <p class="mo-note mo-full-only">For square iPhone, iPad and Mac ads. Next layout checks your copy and product in a new arrangement. Choose Standard layout to use an opening shot.</p>
-        <div class="mo-set mo-full-only"><label>Opening shot<select id="mix-shot"></select></label></div>
-        <p class="mo-note">Play with sound to compare tracks on the same design. Apply sets the short line and artwork for the season. A typed sticker keeps its place. Snow settles on winter looks. Opening shots need at least six seconds.</p>
-        <label class="mo-upload">&#9835; Use a song you have the rights to use in ads (MP3, WAV or M4A)
-          <input type="file" id="music-upload" accept="audio/*"></label>
-        <p class="mo-note" id="music-upload-name">It stays in your browser and plays from the headline. Without one, the ad plays a real public-domain recording or music made for it.</p>
+        <p class="mo-note">Apply sets the short line and artwork for the season. A typed sticker keeps its place.</p>
       </details>
+          <div id="media-ground"></div>
           <p class="mo-note"><a class="mo-link" href="../master-library.html">Your saved ads &rarr;</a></p>
         </div>
 

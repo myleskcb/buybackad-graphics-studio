@@ -1120,12 +1120,18 @@ export const TURN3D = {};
 const TURN3D_BASE = new URL("./", import.meta.url).href;
 let turn3dIndex = null;
 const turn3dLoads = {};
+async function turnIndex() {
+  turn3dIndex ||= fetch(TURN3D_BASE + "turn3d.json").then(r => r.ok ? r.json() : null).catch(() => null);
+  return turn3dIndex;
+}
+export async function turn3dModels() {
+  return (await turnIndex())?.phones || {};
+}
 /** The 3D turn of each phone of `ids` that has one, loaded once a page; never throws (a phone whose
  *  pictures will not load stays the slab). */
 export async function turn3dReady(ids) {
   try {
-    turn3dIndex ||= fetch(TURN3D_BASE + "turn3d.json").then(r => r.ok ? r.json() : null).catch(() => null);
-    const idx = await turn3dIndex;
+    const idx = await turnIndex();
     if (!idx || !idx.phones) return;
     await Promise.all([...new Set(ids || [])].filter(id => idx.phones[id]).map(id =>
       turn3dLoads[id] ||= loadTurn3d(id, idx.step, idx.phones[id]).catch(() => { delete turn3dLoads[id]; })));

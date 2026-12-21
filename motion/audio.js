@@ -1,5 +1,6 @@
-// Phone Ad Maker sound: every cue is synthesised here or played from a CC0 recording
-// (music.js), so nothing is licensed. Rendered offline with the Web Audio graph, then
+import { excerpt } from "./song-cut.js";
+// Phone Ad Maker sound: recordings, uploaded songs and the built-in score.
+// Rendered offline with the Web Audio graph, then
 // played with the preview or encoded into the video.
 //
 // Scored like a commercial, not a game (owner, 2026-09-30: "less annoying, slightly
@@ -134,7 +135,7 @@ async function recordingsFor(ad) {
 async function trackFor(ad) {
   const id = alias("track", ad.st.track);
   try {
-    const buf = id === "upload" ? (ad.assets && ad.assets.userTrack) || null
+    const buf = id === "upload" ? excerpt(ad.assets?.userTrack, ad.st)
       : TRACKS.some(t => t.id === id) ? await sampleBuffer("tracks/" + id) : null;
     return buf && typeof buf.getChannelData === "function" && buf.duration > .5 ? buf : null;
   } catch (e) { console.warn("recording", id, e); return null; }

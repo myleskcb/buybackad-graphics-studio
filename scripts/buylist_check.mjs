@@ -55,6 +55,8 @@ await page.waitForTimeout(400);
 ok(await page.isHidden('#qa-buylist'), 'a general ad shows no buying list');
 
 // 1: the lot. One phone picked, then the wholesale audience: 3 or more on the ad, and the picker keeps 3
+const phonePanel = page.locator('details:has(#phones)');
+if (!await phonePanel.evaluate(el => el.open)) await phonePanel.locator('summary').click();
 for (let i = 0; i < 6; i++) {                        // the picker redraws after each click, so one at a time
   const on = await page.$$('#phones [data-phone][aria-pressed="true"]');
   if (on.length <= 1) break;
