@@ -54,6 +54,7 @@ const T = join(tmpdir(), 'billing-check-' + process.pid);
 rmSync(T, { recursive: true, force: true });
 mkdirSync(join(T, 'netlify'), { recursive: true });
 cpSync(join(ROOT, 'netlify'), join(T, 'netlify'), { recursive: true });
+cpSync(join(ROOT, 'motion/shop-offer.js'), join(T, 'motion/shop-offer.js'));
 mkdirSync(join(T, 'node_modules/@netlify/blobs'), { recursive: true });
 writeFileSync(join(T, 'node_modules/@netlify/blobs/package.json'), JSON.stringify({ name: '@netlify/blobs', type: 'module', main: 'index.js' }));
 writeFileSync(join(T, 'node_modules/@netlify/blobs/index.js'), [
@@ -1008,7 +1009,8 @@ async function browserPart() {
         return page.$eval('#export-note', (n) => n.textContent);
       };
       const note = await dl();
-      ok(/Saved we-buy-phones/.test(note) && (userBlob('videos@x.example').videos || {}).count === 1 && userBlob('videos@x.example').exports.count === 0, 'video maker: a Pro download is made and counted once, on the video meter (' + note.slice(0, 120) + ')');
+      const mp4 = files.find(d => /^webuy-[a-f0-9]{12}-[a-f0-9]{12}\.mp4$/.test(d.suggestedFilename()));
+      ok(mp4 && note.startsWith('Saved ' + mp4.suggestedFilename()) && (userBlob('videos@x.example').videos || {}).count === 1 && userBlob('videos@x.example').exports.count === 0, 'video maker: a Pro download is made and counted once, on the video meter (' + note.slice(0, 120) + ')');
       ok(/1080×1080/.test(note) && /\(1440×1440, the moment/.test(note), 'video maker: Pro gets a 1080 video and a 1440 photo (' + note.slice(0, 200) + ')');
       const isPhoto = (d) => /\.(png|jpe?g)$/.test(d.suggestedFilename());   // a JPG since 2026-10-11 (DESIGN-LAW 108, 110)
       const proPng = files.find(isPhoto);

@@ -183,6 +183,7 @@ const NAMES = ['Long Beach Phone Buyers', 'Gold Rush Cash', "Sam's Coins", 'MK E
   for (const d of ['netlify', 'logo']) cpSync(join(ROOT, d), join(T, d), { recursive: true });
   mkdirSync(join(T, 'motion'), { recursive: true });
   cpSync(join(ROOT, 'motion/house-colours.js'), join(T, 'motion/house-colours.js'));
+  cpSync(join(ROOT, 'motion/shop-offer.js'), join(T, 'motion/shop-offer.js'));
   writeFileSync(join(T, 'package.json'), JSON.stringify({ type: 'module' }));
   mkdirSync(join(T, 'node_modules/@netlify/blobs'), { recursive: true });
   writeFileSync(join(T, 'node_modules/@netlify/blobs/package.json'), JSON.stringify({ name: '@netlify/blobs', type: 'module', main: 'index.js' }));

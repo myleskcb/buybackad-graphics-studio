@@ -15,6 +15,7 @@ const T = join(tmpdir(), 'approve-api-' + process.pid);
 rmSync(T, { recursive: true, force: true });
 mkdirSync(join(T, 'node_modules/@netlify/blobs'), { recursive: true });
 cpSync(join(ROOT, 'netlify'), join(T, 'netlify'), { recursive: true });
+cpSync(join(ROOT, 'motion/shop-offer.js'), join(T, 'motion/shop-offer.js'));
 writeFileSync(join(T, 'node_modules/@netlify/blobs/package.json'), JSON.stringify({ name: '@netlify/blobs', type: 'module', main: 'index.js' }));
 writeFileSync(join(T, 'node_modules/@netlify/blobs/index.js'), [
   'const all = new Map();',
