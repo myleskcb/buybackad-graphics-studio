@@ -20,7 +20,7 @@ const shots = [
     "Holiday cash",
     "WE BUY iPHONES",
     "41",
-    "halls_brass",
+    "kings_horns",
     "Two finishes turn into the light, with a satin ribbon on the front phone.",
   ],
   [
@@ -40,7 +40,7 @@ const shots = [
     "Warm lights swing over a gold phone, framed by pine and ornaments.",
   ],
   ["mint", "Sweet deal", "CASH FOR YOUR iPHONE", "13", "king_swing", "Two finishes fan apart over a rotating peppermint spiral."],
-  ["box", "Unwrap cash", "WE BUY iPHONES", "40", "halls_answer", "A pair of phones lifts out of a ribboned gift box."],
+  ["box", "Unwrap cash", "WE BUY iPHONES", "40", "king_swing", "A pair of phones lifts out of a ribboned gift box."],
   [
     "snow",
     "Snow day",

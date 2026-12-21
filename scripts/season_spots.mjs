@@ -95,7 +95,7 @@ try {
     const ny=i<16, winter=christmas||(i>=16&&i<20), duet=[1,3,5,6,7].includes(shot);
     const season=ny?"new_year":winter?"christmas":"off";
     const mix=christmas||i<20 ? "auto" : ["kinetic","bright","auto","rhythm","auto","editorial","kinetic","bright","auto","editorial","auto","cinema"][i-20];
-    const selection=christmas ? ["halls_brass","tree_soul","king_swing","kings_horns","king_walk","tree_guitar","kings_lift","halls_answer"][i-16]
+    const selection=christmas ? ["kings_horns","tree_soul","king_swing","kings_horns","king_walk","tree_guitar","kings_lift","king_swing"][i-16]
       : ny ? ["nye_finale","nye_piano","nye_flute","nye_sax","nye_piano","nye_finale","nye_flute","nye_sax","nye_piano","nye_sax","nye_finale","nye_flute","nye_sax","nye_piano","nye_flute","nye_finale"][i] : null;
     const trim=christmas ? {season_icon:["cane","tree","snowman","tree","cane","snowman","tree","cane"][i-16],
       snow:i%2?"settled":"build",sfx_volume:.34,music_volume:.78} : ny ? {sfx_volume:.43,music_volume:.78}: {};

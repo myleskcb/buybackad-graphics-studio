@@ -268,13 +268,6 @@ export const TRACKS = [
   "credit": "Music: \"Exhilarate\" by Kevin MacLeod (incompetech), CC BY 4.0"
  },
  {
-  "id": "halls_brass",
-  "title": "Deck the Halls · Concert Band",
-  "kind": "christmas",
-  "bpm": 109.1,
-  "beat": 0.3
- },
- {
   "id": "tree_guitar",
   "title": "O Christmas Tree · guitar",
   "kind": "christmas",
@@ -315,13 +308,6 @@ export const TRACKS = [
   "kind": "christmas",
   "bpm": 126.4,
   "beat": 0.19
- },
- {
-  "id": "halls_answer",
-  "title": "Deck the Halls · brass answer",
-  "kind": "christmas",
-  "bpm": 104.4,
-  "beat": 0.49
  },
  {
   "id": "nye_piano",

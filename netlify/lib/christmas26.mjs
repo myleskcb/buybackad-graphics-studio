@@ -7,7 +7,7 @@ export default [
     "season": "christmas",
     "stage": "parcel",
     "house": false,
-    "track": "halls_brass",
+    "track": "kings_horns",
     "products": [
       "iphone-16-pro-max-desert",
       "iphone-17-pro-max-deep-blue"
@@ -22,20 +22,20 @@ export default [
       "LONG BEACH",
       ""
     ],
-    "pair_id": "webuy-ny20261222-761c1c4fb4e0-f5d7b30dcf8b",
+    "pair_id": "webuy-ny20261222-e3b7d7a72f32-ed41bed077da",
     "image": {
-      "digest": "761c1c4fb4e050ea421f84b57a23662b220c71666db26612479d8e0488183857",
-      "bytes": 151829,
+      "digest": "e3b7d7a72f326e141670a39374edacfba783cea61a696d01332118b77686af68",
+      "bytes": 151929,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-ny20261222-761c1c4fb4e0-f5d7b30dcf8b.jpg"
+      "filename": "webuy-ny20261222-e3b7d7a72f32-ed41bed077da.jpg"
     },
     "video": {
-      "digest": "f5d7b30dcf8b66d9cb1d9a44892caefde3d5afe9c76ea83a9c833855fba920b8",
-      "bytes": 1356343,
+      "digest": "ed41bed077dabf99c9cde7e3277660b22eef6871d0d86194397e9504e8c4cf68",
+      "bytes": 1365653,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-ny20261222-761c1c4fb4e0-f5d7b30dcf8b.mp4",
+      "filename": "webuy-ny20261222-e3b7d7a72f32-ed41bed077da.mp4",
       "seconds": 8,
       "format": "mp4"
     },
@@ -249,7 +249,7 @@ export default [
     "season": "christmas",
     "stage": "box",
     "house": false,
-    "track": "halls_answer",
+    "track": "king_swing",
     "products": [
       "iphone-16-pro-max-desert",
       "iphone-17-pro-max-silver"
@@ -264,20 +264,20 @@ export default [
       "LONG BEACH",
       ""
     ],
-    "pair_id": "webuy-ny20261224-c5a48ad7f630-0eba9f4f339a",
+    "pair_id": "webuy-ny20261224-05a416bbf554-603069b89ee9",
     "image": {
-      "digest": "c5a48ad7f630863fe592e11528c9a09a44d7c8ff244bd934f60c0c9b943f1acd",
-      "bytes": 153064,
+      "digest": "05a416bbf55449793e2ab02131a145309f9f3adfff3479de61f3d2a1891cbaf2",
+      "bytes": 152924,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-ny20261224-c5a48ad7f630-0eba9f4f339a.jpg"
+      "filename": "webuy-ny20261224-05a416bbf554-603069b89ee9.jpg"
     },
     "video": {
-      "digest": "0eba9f4f339a5f9973f7afb28e00b63a68a246702e21e424784c67379e54bdfc",
-      "bytes": 1201729,
+      "digest": "603069b89ee91a106b6997f926183f1e8e9f6807284a51578a013fd2f0e03cce",
+      "bytes": 1235406,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-ny20261224-c5a48ad7f630-0eba9f4f339a.mp4",
+      "filename": "webuy-ny20261224-05a416bbf554-603069b89ee9.mp4",
       "seconds": 8,
       "format": "mp4"
     },

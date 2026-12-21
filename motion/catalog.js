@@ -795,7 +795,10 @@ export const SOUND_ALIASES = {
   // Adagio sostenuto in C sharp minor; Gymnopedie No. 1, "Lent et douloureux"; Fur Elise, in A
   // minor) and Greensleeves' lament. Each plays as an upbeat stand-in, the jazz and funk first
   // (owner, 2026-10-04). They stay in OPTIONS so a shuffle draws as it did; the panel hides them.
-  track: { moonlight: "sousa_funk", gymnopedie: "aero_groove", fur_elise: "small_note_boogaloo" },
+  // Deck the Halls, retired (owner, 2026-12-21: "Swap Deck the Halls"): its Commons source names no
+  // arranger for the track and comes from a band-and-choir album, so its two edits are gone and a look
+  // saved with one plays an Air Force edit of another carol (scripts/build_motion_tracks.py RETIRED_SEASON).
+  track: { moonlight: "sousa_funk", gymnopedie: "aero_groove", fur_elise: "small_note_boogaloo", halls_brass: "kings_horns", halls_answer: "king_swing" },
   melody: { moonlight: "ode_to_joy", gymnopedie: "entertainer", fur_elise: "eine_kleine", greensleeves: "spring" },
 };
 

@@ -82,7 +82,8 @@ assert.equal(idea("2027-01-04T08:00Z").season,"off");
 for (const season of ["christmas","new_year"]) {
   const library=TRACKS.filter(t=>t.kind===season);
   const picks=library.map((_,take)=>scoreStyle({season,take,seed:903,track:"none"}).track);
-  assert.equal(library.length,season==="christmas"?8:4);
+  // six Christmas edits since the two Deck the Halls edits were retired (2026-12-21, build_motion_tracks.py RETIRED_SEASON)
+  assert.equal(library.length,season==="christmas"?6:4);
   assert.deepEqual(picks.sort(),library.map(t=>t.id).sort());
   for(const id of picks)assert(fs.statSync("motion/sounds/tracks/"+id+".mp3").size>150000);
   assert.equal(scoreStyle({season,track:"upload"},new Set(["track"])).track,"upload");

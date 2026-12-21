@@ -293,8 +293,6 @@ def add_ccby():
 # recording (read 2026-12-21). An arrangement is public domain here only because an
 # Air Force musician wrote it on duty, so each basis names the arranger where the page does.
 HOLIDAY_FILES = {
-    0: ("https://upload.wikimedia.org/wikipedia/commons/5/53/Deck_the_Halls_(USAFB_Concert_Band).ogg",
-        "9476dd5917b2bae3c932acd444a4bb6648648b7fce9b0136abad93d3c52bbb2f"),
     4: ("https://upload.wikimedia.org/wikipedia/commons/4/4b/Auld_Lang_Cha_Cha_Cha.ogg",
         "2ee56b8c07c463aff3b5cdbc890edfc497e927e8679c3917c207e080270797f7"),
     5: ("https://upload.wikimedia.org/wikipedia/commons/5/5c/O_Christmas_Tree_-_Airmen_of_Note_-_United_States_Air_Force_Band.mp3",
@@ -305,22 +303,24 @@ HOLIDAY_FILES = {
         "04bfc1e8eb8e4f5fddf23528725093c4a891734afb465fdb361c2974b1d9c946"),
 }
 HOLIDAY_BASIS = {
-    0: "Traditional carol; US Air Force Band and Singing Sergeants performance and recording (PD-USGov-Military-Air Force). "
-       "The arranger is not verified: the file page names none for this track (its author line carries the album's title track credits)",
     4: "Auld Lang Syne, traditional; arranged by SMSgt Joe Jackson; Airmen of Note performance and recording, 2009 (PD-USGov-Military-Air Force)",
     5: "O Tannenbaum, traditional; arranged by MSgt Rich Sigler; Airmen of Note performance and recording, A Holiday Note From Home, 2005 (PD-USGov-Military-Air Force)",
     6: "Good King Wenceslas, traditional; arranged by SMSgt Mike Crotty; Airmen of Note performance and recording, Christmas Time is Here, 1998 (PD-USGov-Military-Air Force)",
     7: "We Three Kings, John Henry Hopkins (1857, public domain); arranged by MSgt Jeff Martin; Airmen of Note performance and recording, A Holiday Note From Home, 2005 (PD-USGov-Military-Air Force)",
 }
+# Retired 2026-12-21 (owner: "Swap Deck the Halls"). File:Deck the Halls (USAFB Concert Band).ogg
+# names no arranger for the track (its author line, "Isaac Watts ... arranged by Peter Knight", is
+# the title track's credits on the album Joy to the World), and that album is a band-and-choir set.
+# Never cut from it again. A look saved with one of its edits plays the carol named here
+# (catalog.js SOUND_ALIASES); --add-season drops their rows and files.
+RETIRED_SEASON = {"halls_brass": "kings_horns", "halls_answer": "king_swing"}
 HOLIDAY_CUTS = [
-    ("halls_brass", "Deck the Halls · Concert Band", 0, 1.32),
     ("tree_guitar", "O Christmas Tree · guitar", 5, .45),
     ("king_swing", "Good King Wenceslas · swing", 6, 8.79),
     ("kings_horns", "We Three Kings · horns", 7, 7.84),
     ("tree_soul", "O Christmas Tree · saxophone", 5, 20.88),
     ("king_walk", "Good King Wenceslas · walking bass", 6, 2.92),
     ("kings_lift", "We Three Kings · lift", 7, 22.87),
-    ("halls_answer", "Deck the Halls · brass answer", 0, 9.97),
     ("nye_piano", "Auld Lang Cha Cha Cha · piano", 4, 13.48),
     ("nye_sax", "Auld Lang Cha Cha Cha · saxophones", 4, 33.78),
     ("nye_flute", "Auld Lang Cha Cha Cha · flute", 4, 147.93),
@@ -332,8 +332,10 @@ def add_season():
     import hashlib
     os.makedirs(CACHE, exist_ok=True)
     with open(os.path.join(OUT,"index.json")) as f:
-        keep={r[0] for r in HOLIDAY_CUTS}
+        keep={r[0] for r in HOLIDAY_CUTS} | set(RETIRED_SEASON)
         manifest=[r for r in json.load(f)["tracks"] if r["id"] not in keep]
+    for gone in RETIRED_SEASON:
+        if os.path.exists(os.path.join(OUT,gone+".mp3")): os.remove(os.path.join(OUT,gone+".mp3"))
     for key,title,i,t in HOLIDAY_CUTS:
         url,digest=HOLIDAY_FILES[i]
         path=os.path.join(CACHE,"track"+str(i)+os.path.splitext(url)[1])

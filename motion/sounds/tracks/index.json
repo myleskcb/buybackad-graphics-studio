@@ -440,18 +440,6 @@
    "credit": "Music: \"Exhilarate\" by Kevin MacLeod (incompetech), CC BY 4.0"
   },
   {
-   "id": "halls_brass",
-   "title": "Deck the Halls · Concert Band",
-   "kind": "christmas",
-   "bpm": 109.1,
-   "beat": 0.3,
-   "source": "File:Deck the Halls (USAFB Concert Band).ogg",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/5/53/Deck_the_Halls_(USAFB_Concert_Band).ogg",
-   "license": "Public domain",
-   "basis": "Traditional carol; US Air Force Band and Singing Sergeants performance and recording (PD-USGov-Military-Air Force). The arranger is not verified: the file page names none for this track (its author line carries the album's title track credits)",
-   "from": 1.32
-  },
-  {
    "id": "tree_guitar",
    "title": "O Christmas Tree · guitar",
    "kind": "christmas",
@@ -522,18 +510,6 @@
    "license": "Public domain",
    "basis": "We Three Kings, John Henry Hopkins (1857, public domain); arranged by MSgt Jeff Martin; Airmen of Note performance and recording, A Holiday Note From Home, 2005 (PD-USGov-Military-Air Force)",
    "from": 22.87
-  },
-  {
-   "id": "halls_answer",
-   "title": "Deck the Halls · brass answer",
-   "kind": "christmas",
-   "bpm": 104.4,
-   "beat": 0.49,
-   "source": "File:Deck the Halls (USAFB Concert Band).ogg",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/5/53/Deck_the_Halls_(USAFB_Concert_Band).ogg",
-   "license": "Public domain",
-   "basis": "Traditional carol; US Air Force Band and Singing Sergeants performance and recording (PD-USGov-Military-Air Force). The arranger is not verified: the file page names none for this track (its author line carries the album's title track credits)",
-   "from": 9.97
   },
   {
    "id": "nye_piano",

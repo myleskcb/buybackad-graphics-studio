@@ -43,4 +43,11 @@ in `index.json`.
 
 ## Seasonal recordings
 
-Run `python3 scripts/build_motion_tracks.py ffmpeg --add-season` to rebuild the eight Christmas and four New Year edits. The source list fixes the recordings and cue points. Keep the source links and credits with each edit in `index.json`. The motion maker selects an edit by season and direction and preserves a track chosen by the editor.
+Run `python3 scripts/build_motion_tracks.py ffmpeg --add-season` to rebuild the six Christmas and four New Year edits. The source list fixes the recordings and cue points. Keep the source links and credits with each edit in `index.json`. The motion maker selects an edit by season and direction and preserves a track chosen by the editor.
+
+Every seasonal source names an Air Force arranger on its Commons page (`HOLIDAY_BASIS`): a government
+recording is free to use, but its arrangement is only free when a service musician wrote it on duty.
+The two Deck the Halls edits were taken out on 2026-12-21 (owner: "Swap Deck the Halls") because their
+source names no arranger and comes from a band-and-choir album; a look saved with one plays its
+stand-in (`RETIRED_SEASON`, catalog.js `SOUND_ALIASES`). Before adding a holiday recording, read the
+file's own tags too: a Commons title can say "Concert Band" while the file credits a choir.
