@@ -1159,10 +1159,8 @@ function brandDesign() {
   const name = String(state.name || "").trim() || "Your Business", town = String(fromStudio().home || "").split(",")[0].trim(), key = name + "|" + logoCat() + "|" + town;
   return suggested[key] || (suggested[key] = LE.gallery({ name, cat: logoCat(), town }, { seed: 1, n: 1 })[0]);
 }
-/** the layout and background: lent by the gallery for a moment, else the kit's (the customer's pick, or
- *  the look its "Try another look" landed on) */
+/** The customer's pick or the look the kit's "Try another look" landed on. */
 function brandChoice() {
-  if (BLAYOUT_OF[state.blayout] && BGROUND_OF[state.bground]) return { layout: state.blayout, ground: state.bground };
   const s = logoState(); return cardChoice(s.card, (s.looks && s.looks.card) || 0);
 }
 const setBrandChoice = c => writeLogo({ card: { layout: c.layout, ground: c.ground } });
@@ -1183,8 +1181,8 @@ async function brandQr(x) {
   return { cells, label: x.site ? "Scan to visit" : "Scan to call" };
 }
 /** one side of the brand card on a canvas, as render() returns a promo card's */
-async function renderBrand(side, { scale = 1, marks = false } = {}) {
-  const d = brandDesign(), faces = await brandFaces(d), x = brandDetails(), ch = brandChoice();
+async function renderBrand(side, { scale = 1, marks = false, choice } = {}) {
+  const d = brandDesign(), faces = await brandFaces(d), x = brandDetails(), ch = choice || brandChoice();
   const qr = side === "back" ? await brandQr(x) : null;
   const r = brandCardSvg(d, x, faces, { side, layout: ch.layout, ground: ch.ground, qr });
   const im = await svgPicture(r.svg), c = document.createElement("canvas");
@@ -1273,6 +1271,12 @@ let galRun = 0;
 /** draw a look's two sides small, without disturbing the card being customised */
 function renderLook(look, scale) {
   return locked(async () => {
+    // The controls can be used while fonts and QR art load for a thumbnail.
+    // Keep its layout local to both sides so New look always advances the kit.
+    if (look.mode === "brand") {
+      const options = { scale, marks: !entitled, choice: { layout: look.blayout, ground: look.bground } };
+      return [await renderBrand("front", options), await renderBrand("back", options)];
+    }
     const was = Object.fromEntries(LOOK_KEYS.map(k => [k, state[k]]));
     Object.assign(state, look);
     try { return [await renderRaw("front", { scale, marks: !entitled }), await renderRaw("back", { scale, marks: !entitled })]; }
