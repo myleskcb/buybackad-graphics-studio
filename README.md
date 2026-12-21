@@ -1,17 +1,20 @@
 # WeBuy.AD — deploy guide
 
 ## Frontend
-Deploy a clean checkout of `main` with the Netlify CLI (AGENT-BRIEF.md,
-"Deploying": draft first, look, then `--prod`). A local copy
+A push to `main` deploys https://webuy.ad, in about 30 seconds: the
+`sync-finished-copy` job in `.github/workflows/deploy.yml` moves the branch the
+`buybackad-finished-copy` project builds from to `main`, with no secret needed
+(below, and AGENT-BRIEF.md, "Deploying", which also has the hand deploy for
+when GitHub cannot). A local copy
 (`python3 -m http.server 8899`) opened as `http://localhost:8899/?demo=1` runs
 in **demo mode**: sign-up, plans, a simulated checkout, the 3-a-week free
 limit, the 1080 cap and the watermark all work in the browser, so the whole
 flow can be clicked through without a backend. `?demo=0` turns it off.
 
-Or let GitHub deploy: `.github/workflows/deploy.yml` runs the same command on
-every push to `main` once the repository secrets `NETLIFY_AUTH_TOKEN` and
-`NETLIFY_SITE_ID` exist (`NETLIFY_SITE_ID_2` for the second project). Until
-then it does nothing, and the Mac deploy stands.
+The same workflow's `deploy` job deploys `main` to the older project,
+`buybackad-graphics-studio` (not webuy.ad), with the Netlify CLI once the
+repository secrets `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID` exist
+(`NETLIFY_SITE_ID_2` for a second project). Until then that job does nothing.
 
 ## Backend — real accounts, real limits, real Stripe
 One Netlify Function deployed with the site, `netlify/functions/api.mjs`,

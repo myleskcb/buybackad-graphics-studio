@@ -27,7 +27,7 @@ That is the standard every change is held to.
 | Repo | `myleskcb/buybackad-graphics-studio` |
 | Working copy | `~/Downloads/gfxv23` — see the warning below |
 | Live | **https://webuy.ad** (from 2026-11-19 UTC; DNS at Namecheap, certificate by Netlify), the `buybackad-finished-copy` project's primary domain; also https://buybackad-finished-copy.netlify.app (OPEN-ITEMS §BL) |
-| Netlify project | `buybackad-graphics-studio` (CLI is authenticated) |
+| Netlify project | `buybackad-finished-copy` (team myleskcb2), which is webuy.ad: a push to `main` deploys it ("Deploying"). `buybackad-graphics-studio` (team KCB) is the older site, not webuy.ad |
 | Study program | `docs/` — start at `docs/README.md` |
 
 Single-page app, no build step: `index.html` + `app.js` (~7.7k lines, 560KB) +
@@ -204,25 +204,45 @@ rulebook is not product. If you add another internal folder, block it too.
 
 ## Deploying
 
-**Deploy `main`, and only `main`.** Two Netlify projects serve this app:
-`buybackad-graphics-studio` (the URL in these docs, deployed from the owner's
-Mac with the CLI) and `buybackad-finished-copy` (the only one the owner's
-Netlify connector sees, in the `myleskcb2` team, deployed by sessions). Until
-2026-09-30 each was deployed from whatever branch a session stood on, so the
-two showed different products. Deploy the same `main` commit to both, or
-retire one; the lasting fix is to link one project to this repository's
-`main` in Netlify (Project configuration, Build & deploy, Link repository;
-publish directory `.`) so that every push to `main` deploys and nobody deploys
-by hand. `.github/workflows/deploy.yml` (2026-10-06) is that fix in GitHub's
-hands: it deploys every push to `main` once the repository secrets
-`NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID` exist, and does nothing before. The cloud sessions cannot reach Netlify (their network policy denies
-`*.netlify.app` and `api.netlify.com`). The connector's deploy-site does not
-deploy by itself: it returns an `npx @netlify/mcp --site-id … --proxy-path
-https://netlify-mcp.netlify.app/proxy/…` command, which zips the working
-tree (all but node_modules and .git) and uploads it through those hosts, so
-from a cloud session it fails with 403 (2026-10-01, twice). Check out `main`
-before running it anywhere: the deploy records the branch and commit the
-tree is on.
+**A push to `main` is the deploy. Nobody deploys webuy.ad by hand.**
+
+webuy.ad is the Netlify project `buybackad-finished-copy` (team myleskcb2).
+Netlify builds it from the branch `claude/fervent-pascal-w6mthe`, and the
+`sync-finished-copy` job in `.github/workflows/deploy.yml` moves that branch to
+`main` on every push to `main`, so the push is live in about 30 seconds. It
+needs no secret, and a cloud session can ship this way although it cannot reach
+Netlify itself. Because `main` is live, look at the change on your own machine
+before it goes there (`?demo=1`, below), then:
+
+```bash
+git fetch origin
+git merge origin/main          # on your branch: another session may have moved main
+# run the checks, look at it, then
+git push origin HEAD:main
+```
+
+The run's `sync-finished-copy` job then reads webuy.ad itself ("Check the live
+site") and warns in the run's summary when billing, the payment form, AI
+backgrounds, the legal pages or the CSP are off. Check it after a push:
+
+```bash
+U=https://webuy.ad
+curl -sS -o /dev/null -w '%{http_code} /\n'       $U
+curl -sS -o /dev/null -w '%{http_code} /app.js\n' $U/app.js
+curl -sS -o /dev/null -w '%{http_code} /docs\n'   $U/docs/README.md   # must be 404
+curl -sS -o /dev/null -w '%{http_code} /api/me\n' $U/api/me           # must be 401
+curl -sS -w '\n' $U/api/health      # accounts:true and store:"ok"
+python3 scripts/cvd_audit.py                                         # exits 1 on failure
+```
+
+**By hand, only when GitHub cannot deploy** (Actions down, or the repository
+variable `NETLIFY_DEPLOY` set to `off`). A hand deploy of webuy.ad goes to
+`buybackad-finished-copy`, and only a Netlify login in team myleskcb2 can see
+that project (myleskcb2@gmail.com, with Google; docs/OPERATIONS.md, "Accounts
+that hold the site"). On 2026-10-06 the Mac's CLI login was team KCB and got
+"Not Found" for it, and on 2026-11-23 the Mac had no Netlify CLI at all. The
+next push to `main` replaces a hand deploy, so ship exactly `main`, and read
+landmine 7 first:
 
 ```bash
 cd ~/Downloads/gfxv23 && git fetch origin
@@ -232,7 +252,9 @@ cd ~/Downloads/studio-main
 git fetch origin && git checkout --detach origin/main   # every time after
 git log -1 --oneline        # the main you mean to ship
 npm ci                      # the API function bundles @netlify/blobs from here
-netlify link --name buybackad-graphics-studio           # the first time
+netlify login               # as myleskcb2@gmail.com, team myleskcb2
+netlify link --name buybackad-finished-copy             # the first time
+netlify status              # must name buybackad-finished-copy, never buybackad-graphics-studio
 netlify deploy --no-build --dir=.      # DRAFT first, always
 # before it uploads: "Config file" must be …/studio-main/netlify.toml and
 # "Deploy path" …/studio-main; "No config file was defined" means the wrong
@@ -249,15 +271,20 @@ Two traps, found on the 2026-10-06 deploy:
   framework detection picks "hugo" for this folder and fails. The site has no
   build step: the folder is the site.
 
-`buybackad-finished-copy` is in another Netlify team ("myleskcb2's team").
-The Mac's CLI login (team KCB) gets "Not Found" for it, so only an account in
-that team can deploy it or set its `JWT_SECRET`. On 2026-10-06 it still served
-`claude/fervent-pascal-w6mthe` (37a26d34) with no `JWT_SECRET`, so accounts and
-the ad library do not work there. `buybackad-graphics-studio` is the one that
-is current.
+The Netlify connector cannot deploy from a cloud session either: its
+deploy-site returns an `npx @netlify/mcp --site-id … --proxy-path
+https://netlify-mcp.netlify.app/proxy/…` command, which zips the working tree
+(all but node_modules and .git) and uploads it through hosts the cloud
+sessions' network policy denies (`*.netlify.app`, `api.netlify.com`), so it
+fails with 403 (2026-10-01, twice). A cloud session ships by pushing to `main`.
 
-Draft-deploy and *look* before `--prod`. Given landmine 2, the preview render is
-the only real check.
+**The older project is not webuy.ad.** `buybackad-graphics-studio` (team KCB,
+https://buybackad-graphics-studio.netlify.app, the URL in older docs) gets
+`main` only from the workflow's `deploy` job, and only once the repository
+secrets `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID` exist. Until 2026-12-21 the
+hand-deploy steps here ran `netlify link --name buybackad-graphics-studio`,
+which deploys there and leaves webuy.ad as it was. docs/OPERATIONS.md has the
+order for retiring it.
 
 `--dir=.` is whatever folder the terminal is in. On 2026-10-01 the owner ran
 `netlify link` and `netlify deploy --prod --dir=.` in the home folder
@@ -275,16 +302,6 @@ To click through a branch on your own machine first: `python3 -m http.server
 no backend, so `?demo=1` (localhost only, remembered until `?demo=0`) runs the
 config.js demo mode: sign up with any email and take Pro through the simulated
 checkout to see every template.
-
-Verify after promoting:
-
-```bash
-U=https://buybackad-graphics-studio.netlify.app
-curl -sS -o /dev/null -w '%{http_code} /\n'       $U
-curl -sS -o /dev/null -w '%{http_code} /app.js\n' $U/app.js
-curl -sS -o /dev/null -w '%{http_code} /docs\n'   $U/docs/README.md   # must be 404
-python3 scripts/cvd_audit.py                                         # exits 1 on failure
-```
 
 ## Domains
 

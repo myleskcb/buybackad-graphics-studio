@@ -3,6 +3,11 @@
 Written 2026-08-27. Everything below is verified against the live build, not
 remembered.
 
+> **Out of date on where the site is and how it ships (2026-12-21).** The site
+> is https://webuy.ad, the `buybackad-finished-copy` project, and a push to
+> `main` deploys it (AGENT-BRIEF.md, "Deploying"). The URL and the
+> `netlify deploy --prod` line below are the older project's, not webuy.ad's.
+
 **Live URL: https://buybackad-graphics-studio.netlify.app**
 
 `studio.scans.ad` does NOT resolve — `dig` returns no record, the CNAME was

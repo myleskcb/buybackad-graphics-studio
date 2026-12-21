@@ -54,19 +54,23 @@ gh repo create myleskcb/buyback-monorepo --private --source . --push
 ```sh
 cd ~/code/buyback/apps/graphics-studio
 npm install                                     # just @netlify/blobs
-netlify link --id 95709613-cca5-4113-9498-68607779a4e9
+netlify link --id 95709613-cca5-4113-9498-68607779a4e9   # the OLD project, for its variables only
 
 # local dev secrets: copy the real values into .env
 cp .env.example .env
 netlify env:list --plain                        # paste JWT_SECRET + GEMINI_KEY into .env
 
 netlify dev --port 8877                         # local:  http://localhost:8877
-netlify deploy --prod                           # ship to production
+# ship: push to main (AGENT-BRIEF.md, "Deploying"), never `netlify deploy --prod` here
 ```
 
 Notes:
-- Deploys are CLI-direct from this folder (the GitHub repo
-  myleskcb/buybackad-graphics-studio is history, not CD).
+- webuy.ad deploys from GitHub: a push to `main` of
+  myleskcb/buybackad-graphics-studio is live in about 30 seconds (the
+  `sync-finished-copy` job in `.github/workflows/deploy.yml`). The link above is
+  the older project, so a `netlify deploy --prod` from this folder ships there,
+  not to webuy.ad. A hand deploy of webuy.ad needs the team myleskcb2 login
+  (AGENT-BRIEF.md, "Deploying").
 - Live site: https://webuy.ad (the `buybackad-finished-copy` project, also
   at https://buybackad-finished-copy.netlify.app; OPEN-ITEMS §BL). The older project,
   https://buybackad-graphics-studio.netlify.app (team KCB, the id above), has no
@@ -116,5 +120,5 @@ working directory:
 - [ ] http://localhost:8877 loads, sign-in works, templates show photo backdrops
 - [ ] `curl https://webuy.ad/api/health` answers `"accounts":true` and `"store":"ok"` after a deploy. `502` means the function shipped without `npm ci`; `404` means the site shipped without its function; `"accounts":false` means `JWT_SECRET` is not set on that Netlify project. The sign-in dialog says the same thing in those three cases, so a visitor's "cannot log in" names its cause
 - [ ] Once `POSTMARK_TOKEN` is set (`docs/MAIL-SETUP.md`): `/api/health` also says `"mail":true`, and Forgot password? on your own address brings a mail from support@webuy.ad whose Show original says SPF, DKIM and DMARC pass
-- [ ] `netlify deploy --prod` from graphics-studio succeeds
+- [ ] A push to `main` reaches webuy.ad: the workflow run's "Check the live site" step shows no warning
 - [ ] ORCHARD approve on any slot writes a JPG into apps/graphics-studio/assets/bg
