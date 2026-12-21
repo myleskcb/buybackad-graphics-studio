@@ -309,7 +309,7 @@ checkout to see every template.
 |---|---|
 | `webuy.ad` / `www.webuy.ad` | **works — the site's address** (live 2026-11-19 UTC; `A @ 75.2.60.5` and `CNAME www buybackad-finished-copy.netlify.app.` at Namecheap; `www` redirects to the bare name; Let's Encrypt, renews itself) |
 | `buybackad-finished-copy.netlify.app` | works; `main` (the netlify.app address of the project webuy.ad points at, team myleskcb2) |
-| `buybackad-graphics-studio.netlify.app` | works, but a CLI deploy of 2026-10-07 (team KCB). **iPhones LA's studio connection still points here**: retire it only in the order in `docs/OPERATIONS.md` |
+| `buybackad-graphics-studio.netlify.app` | works, but a CLI deploy of 2026-10-07 (team KCB). **No longer iPhones LA's studio** (since 2026-12-09): iPhones LA opens webuy.ad and refuses a library link from this site (`DEFAULT_STUDIO_URL` and `RETIRED_STUDIO_ORIGINS` in `app/studio_auth.py`, `STUDIO_SITES` in `app/buyback_ad_feed.py`, myleskcb/iphoneslainv-1), and its door answers webuy.ad (204, checked 2026-12-21). A library link saved from here earlier is still read until webuy.ad, connected from the Ad Generator, sends its own. Retire it in the order in `docs/OPERATIONS.md` |
 | `buyback.ad`, `www.buyback.ad`, `studio.scans.ad` | **dropped 2026-11-23** and taken off the old project: buyback.ad was never registered (the owner chose not to buy it), studio.scans.ad never resolved |
 
 Mail is Namecheap forwarding: support@webuy.ad and hello@webuy.ad (OPERATIONS,

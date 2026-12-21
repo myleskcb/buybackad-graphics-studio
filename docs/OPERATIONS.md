@@ -8,7 +8,7 @@ State verified 2026-08-28; the URLs, mail and logins 2026-11-23 (OPEN-ITEMS §BX
 |---|---|---|
 | **https://webuy.ad** | **200 — use this** | The site's address: `buybackad-finished-copy`'s primary domain, `main`. DNS at Namecheap (`A @ 75.2.60.5`, `CNAME www buybackad-finished-copy.netlify.app.`), Let's Encrypt certificate by Netlify. Live 2026-11-19 UTC (OPEN-ITEMS §BL) |
 | https://buybackad-finished-copy.netlify.app | 200 | The same project's Netlify address |
-| https://buybackad-graphics-studio.netlify.app | 200, stale | The older project (team KCB): a CLI deploy of 2026-10-07. **iPhones LA's studio connection still points here** (only this origin passes iphones.la's CORS door, checked 2026-11-23); redirect it to webuy.ad once iPhones LA accepts webuy.ad (below) |
+| https://buybackad-graphics-studio.netlify.app | 200, stale | The older project (team KCB): a CLI deploy of 2026-10-07. **No longer iPhones LA's studio** (since 2026-12-09): iPhones LA opens webuy.ad, its door answers webuy.ad, and it refuses a library link from this site; redirect it to webuy.ad in the order below |
 | https://buyback.ad | never registered | Dropped 2026-11-23: the .ad registry has no record of it and the owner chose not to buy it. Taken off the old project |
 | https://studio.scans.ad | dropped | Never resolved (the Netlify zone was not authoritative; `scans.ad` is in another Namecheap account). Taken off the old project 2026-11-23 |
 | https://scans.ad | 200 | The sibling product, resolves fine |
@@ -58,13 +58,19 @@ too (that mismatch is why studio.scans.ad never resolved).
 
 ### Retiring the old project, in order
 
-1. iPhones LA accepts webuy.ad: `https://webuy.ad` in `STUDIO_SITES`
-   (`app/buyback_ad_feed.py`) and `DEFAULT_STUDIO_URL` (`app/studio_auth.py`) in
-   `myleskcb/iphoneslainv-1`, and on Render `GFX_STUDIO_URL=https://webuy.ad/`
-   with `https://webuy.ad` in `GFX_STUDIO_ORIGINS` (docs/IPHONESLA-CONNECTION.md).
-   Check: `curl -si -X OPTIONS https://iphones.la/api/buy-ads/studio/brief -H
-   'Origin: https://webuy.ad' -H 'Access-Control-Request-Method: GET'` answers 204.
-2. Then deploy a redirect to the old project (team KCB login): a folder with
+1. iPhones LA accepts webuy.ad. **Done 2026-12-09** in `myleskcb/iphoneslainv-1`:
+   `https://webuy.ad` is in `STUDIO_SITES` (`app/buyback_ad_feed.py`) and is
+   `DEFAULT_STUDIO_URL` (`app/studio_auth.py`), its CORS door answers webuy.ad
+   whatever `GFX_STUDIO_ORIGINS` on Render says, a `GFX_STUDIO_URL` still naming
+   this project reads as webuy.ad (`RETIRED_STUDIO_ORIGINS`), and a library link
+   from this project is refused. Checked 2026-12-21: `curl -si -X OPTIONS
+   https://iphones.la/api/buy-ads/studio/brief -H 'Origin: https://webuy.ad' -H
+   'Access-Control-Request-Method: GET'` answers 204.
+2. Wait until iPhones LA reads webuy.ad's library: a library link saved from this
+   project before 2026-12-09 is still read until webuy.ad, connected from the
+   Ad Generator, sends its own, and until then /ads and the Listings WE BUY tab
+   on iPhones LA say the link is the old studio's.
+3. Then deploy a redirect to the old project (team KCB login): a folder with
    `_redirects` holding `/*  https://webuy.ad/:splat  301!` and an `index.html`
    that links to webuy.ad. Accounts made there stay in its Blobs; nobody was
    billed there (it predates Stripe).
