@@ -50,6 +50,14 @@ const STEP = 3, RENDER = 2120, SIZE = 1060, ENV = 1.6, ROOM = 0.2;
 // 2022 and 2023 files open on the cameras. Turn them round before
 // sampling the glass or the screen gets treated as the back.
 const PHONES = {
+  '15-pro-black': { yaw: 180, method: 4, model: 'iphone-15-pro/2023/iphone_15_pro_black_titanium_5G.usdz' },
+  '15-pro-blue': { yaw: 180, method: 4, model: 'iphone-15-pro/2023/iphone_15_pro_blue_titanium_5G.usdz' },
+  '15-pro-natural': { yaw: 180, method: 4, model: 'iphone-15-pro/2023/iphone_15_pro_natural_titanium_5G.usdz' },
+  '15-pro-white': { yaw: 180, method: 4, model: 'iphone-15-pro/2023/iphone_15_pro_white_titanium_5G.usdz' },
+  '16-pro-black': { model: 'iphone-16-pro/2024/iphone-16-pro-no-sim-black-titanium.usdz' },
+  '16-pro-desert': { model: 'iphone-16-pro/2024/iphone-16-pro-no-sim-desert-titanium.usdz' },
+  '16-pro-natural': { model: 'iphone-16-pro/2024/iphone-16-pro-no-sim-natural-titanium.usdz' },
+  '16-pro-white': { model: 'iphone-16-pro/2024/iphone-16-pro-no-sim-white-titanium.usdz' },
   '14-pro-max-black': { yaw: 180, method: 4, model: 'iphone-14-pro/2022/iphone_14_pro_max_space_black_5G.usdz' },
   '14-pro-max-gold': { yaw: 180, method: 4, model: 'iphone-14-pro/2022/iphone_14_pro_max_gold_5G.usdz' },
   '14-pro-max-purple': { yaw: 180, method: 4, model: 'iphone-14-pro/2022/iphone_14_pro_max_deep_purple_5G.usdz' },
