@@ -145,7 +145,11 @@ ok(opts.length === 7 && opts[0] === '', `Background > Moving scene offers Any an
 await page.evaluate(() => { const n = document.getElementById('f-number'); n.value = '(562) 999-4994'; n.dispatchEvent(new Event('input', { bubbles: true })); });
 await page.waitForTimeout(800);
 await page.evaluate(() => { const s = document.querySelector('#design select[data-key="full_clip"]'); s.value = 'clip_city_gold'; s.dispatchEvent(new Event('change', { bubbles: true })); });
-await page.waitForTimeout(4000);
+// Wait for the chosen loop to play. A timer can sample a previous build or
+// the deliberate 800ms hold between successive previews on a busy machine.
+await page.waitForFunction(() => [...document.querySelectorAll("video")].some(v =>
+  /clip_city_gold\.mp4$/.test(v.src) && v.readyState >= 2 && !v.paused && v.currentTime >= 3.5 && v.currentTime < 4.5
+), null, {timeout:30000});
 const maker = await page.evaluate(async () => {
   const v = [...document.querySelectorAll('video')].find(v => /clip_city_gold\.mp4$/.test(v.src));
   const c = document.getElementById('preview'), x = c.getContext('2d', { willReadFrequently: true });
