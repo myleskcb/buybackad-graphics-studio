@@ -779,7 +779,8 @@ function frameSet(ad, t) {
   const phase = t / ad.spot.b;
   c.save();
   c.beginPath();
-  if (disc) c.arc(x, 388, 222, 0, tau);
+  if (layout.window) c.roundRect(...layout.window);
+  else if (disc) c.arc(x, 388, 222, 0, tau);
   else if (left) {
     c.moveTo(0, 0);
     c.lineTo(500, 0);
@@ -790,13 +791,20 @@ function frameSet(ad, t) {
   c.clip();
   // Extend the wings behind centred scenes. The camera and all foreground
   // objects, including cutouts, stay at uniform scale.
-  const w = layout.split || stub ? 1000 * z : 1000;
+  const w = layout.split || stub || layout.window ? 1000 * z : 1000;
   c.drawImage(scene, x - w / 2, y, w, 1000 * z);
   if (id === "marquee" || id === "premiere") {
     c.fillStyle = grad(c, 0, y + 456 * z, 0, y + 550 * z, [dark + "00", dark]);
     c.fillRect(0, y + 456 * z, 1000, 320);
   }
   c.restore();
+  if (layout.window) {
+    c.beginPath();
+    c.roundRect(...layout.window);
+    c.lineWidth = 3;
+    c.strokeStyle = foil;
+    c.stroke();
+  }
   if (layout.paper) {
     c.fillStyle = grad(c, 0, 505, 0, 665, [dark + "00", dark]);
     c.fillRect(0, 505, 1000, 495);
@@ -945,6 +953,7 @@ function ground(ad, t) {
   }
   const hang = hanging.bind(null, trimFor(s, t));
   if (s.native && (["city", "midnight"].includes(s.kind) || s.key === "clock")) skyline(c, t, dark, hot, ad.stage.ink);
+  if (s.setArt) s.setArt(c, ad, movement(ad, t), { halo, oval, grad, lens, pedestal, garland, dial, bubbles });
   if (s.kind) environment(c, ad, movement(ad, t), { halo, oval, grad, lens, pedestal, garland, hang, dial });
   switch (s.key) {
     case "pine":
@@ -1013,7 +1022,11 @@ function ground(ad, t) {
     });
   }
   if (s.key === "globe") flurry(c, t, 67);
-  for (const e of bursts(ad)) fireworks(c, { ...e, x: e.pan < 0 ? 0.164 : 0.836, y: 0.38 + e.y * 0.37 }, t, 1000, 562, 900, hot);
+  // Keep the launch inside a narrow picture window on either side of the product.
+  for (const e of bursts(ad)) {
+    const [left, right] = s.path && ad.stage.layout.column ? [0.317, 0.683] : [0.164, 0.836];
+    fireworks(c, { ...e, x: e.pan < 0 ? left : right, y: 0.38 + e.y * 0.37 }, t, 1000, 562, 900, hot);
+  }
   // Rim light around dark notebook displays without changing the actual screen.
   if (ad.st.subject === "mac")
     halo(
@@ -1115,7 +1128,8 @@ export function paintStage(c, ad, t) {
   if (sideSet) {
     // Contain the wide ornament pass in the illustration column.
     c.beginPath();
-    if (stage.layoutId === "medallion") c.arc(center, 388, 219, 0, tau);
+    if (stage.layout.window) c.roundRect(...stage.layout.window);
+    else if (stage.layoutId === "medallion") c.arc(center, 388, 219, 0, tau);
     else if (stage.layoutId === "ticket") c.roundRect(45, 333, 536, 443, 30);
     else {
       c.moveTo(25, 145);

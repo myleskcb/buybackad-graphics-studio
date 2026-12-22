@@ -12,17 +12,18 @@ import { createHash } from "node:crypto";
 import { collection } from "./commercial_set.mjs";
 import { queue as scheduled } from "./season_queue.mjs";
 const variety = process.argv.includes("--variety");
-const films = process.argv.includes("--commercials");
-const queue = films ? collection : scheduled;
+const studies = process.argv.includes("--year-studies");
+const films = studies || process.argv.includes("--commercials");
+const queue = studies ? (await import("../motion/year-studies.js")).registerYear() : films ? collection : scheduled;
 const campaign = films || variety || process.argv.includes("--queue");
 const fixed = films || process.argv.includes("--queue");
-if ([variety, films, process.argv.includes("--queue")].filter(Boolean).length > 1) throw Error("Choose a single campaign");
+if ([variety, studies, process.argv.includes("--commercials"), process.argv.includes("--queue")].filter(Boolean).length > 1) throw Error("Choose a single campaign");
 const verify = process.argv.includes("--verify");
 if (verify && (!fixed || process.argv.includes("--encode"))) throw Error("Verify against existing shop proofs without encoding");
 if (fixed) queue.forEach(checkPictures);
 const history = [];
 const base = process.env.GFX_BASE || "http://127.0.0.1:8899",
-  root = films ? ".render/house-commercials" : variety ? ".render/variety" : campaign ? ".render/queue" : ".render/stages";
+  root = studies ? ".render/year-studies" : films ? ".render/house-commercials" : variety ? ".render/variety" : campaign ? ".render/queue" : ".render/stages";
 fs.mkdirSync(root, { recursive: true });
 const shots = [
   [
@@ -105,7 +106,8 @@ try {
   }
   await page.goto(base + "/tools/feed-stills/");
   await page.evaluate(
-    async (logo, fixed) => {
+    async (logo, fixed, studies) => {
+      if (studies) (await import("/motion/year-studies.js")).registerYear();
       const [E, F, K, A, X, S, D] = await Promise.all(
         ["engine", "fullad", "catalog", "audio", "export", "season", "season-stage"].map((n) => import("/motion/" + n + ".js")),
       );
@@ -119,6 +121,7 @@ try {
     },
     "data:image/png;base64," + fs.readFileSync("scripts/brands/iphones-la.png").toString("base64"),
     fixed,
+    studies,
   );
   for (let i = 0; i < (campaign ? queue : shots).length; i++) {
     const n = i + 1;
@@ -202,6 +205,8 @@ try {
           throw Error("Seed changed recipe " + d.id);
         await F.fullGroundReady(st);
         await E.loadFonts(E.fontsFor(st));
+        if (key.startsWith("film-yr") && st.phones.some((id) => !E.TURN3D[id]?.frames.length))
+          throw Error("3D frames unavailable for " + d.id);
         const make = (style) => new F.FullAd({ ...style, claim_logo: mark }, { phones: products?.assets || phones }, size, size);
         const film = key.startsWith("film-");
         const selection =
@@ -276,7 +281,8 @@ try {
         }
         const check = F.fullPreflight(ad, F.fullStill(ad));
         const fire = S.bursts(ad),
-          frame = fire.length ? Math.min(216, Math.round((fire.at(-1).t + 0.37) * 30)) : 166;
+          posterDelay = key.startsWith("film-yr") ? 0.32 : 0.37,
+          frame = fire.length ? Math.min(216, Math.round((fire.at(-1).t + posterDelay) * 30)) : 166;
         const info = {
           profile: st.offer_profile,
           face: ad.stage.s.face,
