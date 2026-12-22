@@ -7422,3 +7422,15 @@ slot have different jobs and must keep their own identifiers.
 **Rejected** counting an export permission as a completed file, invented social proof and asking someone to choose the same plan twice. A paid checkout still requires agreement. A separately billed subscription still needs its own cancellation.
 
 **RESUME HERE** Verify email recovery, the partner claim and the payment, cancellation and refund sequence with controlled accounts. Repeat the first download on real phones, check the saved file and separately confirm where the buyer posted it.
+
+### 2026-12-22 · Black tie for iPads and MacBooks
+
+**Studied** four tablet and four notebook meshes. The [collection notes](BLACK-TIE.md) link the finish references and reproduce the build. The Air and Pro tablet bundles both contain 13″ hardware. Separate the tablet from the keyboard and Pencil. On a notebook the display occupies the space previously used for the phone's left and right captions.
+
+**Measured** 72 neutral lighting samples at 2048 × 2048. Reopened 26 Blender files with the intended materials, animated camera and packed score. Checked 26 full films, 26 clean masters, 26 audio previews and 26 turns. Each finish passed text and contrast checks in both square and Story. Exported a scored iPad Story, a silent MacBook square and a scored iPhone Story with a fixture account. Checked the offline viewer on desktop and at 390 px wide.
+
+**Changed** the private studio in 8a206dfe5 and the model and finish selectors in 05a618726. The 78 text-free files in 95863aa71 and cd7905f81 support the editor. Keep the shop's review, geometry and working scenes outside the site. Give the shop and city a line above wide products. Carry the product family into the saved caption.
+
+**Rejected** the initial MacBook Pro 14″ import with the palm rest removed and the abrupt border between lighting samples on light finishes. Inspect the intermediate poses as well as the source renders. The mini's edge shot does not show side buttons.
+
+**RESUME HERE** Compare aluminium tints against physical examples under the same lights. Check source dimensions before adding 11″ Air or Pro models. Inspect the 360° seek controls on Safari and Android hardware with a slow connection.

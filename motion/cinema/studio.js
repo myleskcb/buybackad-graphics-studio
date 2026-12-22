@@ -196,7 +196,7 @@ async function choose(id, time=+$("time").value) {
     return btn;
   }));
   const shots = group==="mac" ? ["Keys","Ports","Lid"] :
-    group==="ipad" ? ["Lens","Buttons","USB-C"] :
+    group==="ipad" ? ["Lens",model==="tab-mini"?"Edge":"Buttons","USB-C"] :
     ["Lenses","Buttons",model.startsWith("16") ? "Camera Control" : color==="gold" ? "Turn" : "Side button"];
   ["first","second","side"].forEach((key,i)=>$(key).textContent=shots[i]);
   reel.setAttribute("aria-label",label);

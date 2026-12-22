@@ -1,6 +1,6 @@
 # Black tie in Blender Cycles
 
-Open [the video maker](https://webuy.ad/motion/), choose a Full ad in English with iPhones and go to **Media → Commercial style → Black tie · Blender Cycles**. The button opens a separate eight-second cut. Change the shop, city and text number. Use the shot controls to inspect the closing offer with sound off. Turn on After Hours for the score. The optional story guides are approximate and stay out of the file. The regular Black tie scene is still in the Scene menu.
+Open [the video maker](https://webuy.ad/motion/), choose a Full ad in English with iPhones, iPads or MacBooks and go to **Media → Commercial style → Black tie · Blender Cycles**. The button opens a separate eight-second cut. Change the shop, city and text number. Use the shot controls to inspect the closing offer with sound off. Turn on After Hours for the score. The optional story guides are approximate and stay out of the file. The regular Black tie scene is still in the Scene menu.
 
 The campaign ZIP combines a video, the photo picked from the encoded closing shot, caption and posting notes. The regular maker also offers a campaign ZIP after a successful video download. Saving those same files again does not count a second download. Check the actual platform preview before posting.
 
@@ -74,3 +74,43 @@ node scripts/cinema/collection.mjs "$T" --proof --build
 ```
 
 Use REDO=1 for a new projection after changing the lighting, animation or brief. Review out/Review.html locally. Keep the review, contacts, USDZ files, Blender projects, meshes and all captioned material private. After approval of the clean plates, the collection script with --build --install copies just the text-free 2K masters and 720 previews to motion/cinema/films. Check scripts/turn3d_check.mjs and scripts/cinema/finishes_check.mjs, then run both full encodes above.
+
+## iPads and MacBooks
+
+In Media, set **What you buy** to iPads or MacBooks. Under Commercial style, open **Black tie**. Choose a model, pause on a detail and use the finish swatches to keep the framing constant. In **360°**, drag or use the arrow keys. **Film** returns to the same moment. A change in the Black tie dialog applies to its preview, caption and campaign only.
+
+The eight bodies use separate source meshes. These are selected design generations, so the menu makes no promise about other sizes or older chip configurations. The Apple links give finish and hardware references. The [production catalogue](../scripts/cinema/studio_devices.json) gives the actual local model for each body.
+
+| Reference | Finishes in this collection |
+| --- | --- |
+| [iPad (A16)](https://support.apple.com/en-us/122240) | Blue, Pink, Yellow, Silver |
+| [iPad mini](https://support.apple.com/en-gb/121456) | Purple, Blue, Starlight, Space Gray |
+| [iPad Air 13″](https://support.apple.com/en-ie/122242) | Blue, Purple, Starlight, Space Gray |
+| [iPad Pro 13″](https://support.apple.com/en-ie/125407) | Space Black, Silver |
+| [MacBook Air 13″](https://support.apple.com/en-la/122209) and [15″](https://support.apple.com/en-ie/122210) | Sky Blue, Midnight, Starlight, Silver |
+| [MacBook Pro 14″](https://support.apple.com/en-gb/121552) and [16″](https://support.apple.com/en-la/121554) | Space Black, Silver |
+
+The tablet camera starts at the rear lens, grazes the corner and moves to USB-C. The mini shows the edge where the other tablets show buttons. The 13-inch tablets arrived with accessories. Isolate the bare tablet before lighting. The notebook camera moves from keys and Touch ID to ports and then to the lid. Frame the square signature above the display to keep the whole screen visible. The amber display pattern is original to these scenes.
+
+Nine neutral 2048 × 2048 Cycles images per body supply lighting and reflections. The renderer projects nearby images through depth buffers onto the mesh at 192 camera positions. Feather the edges of each camera's coverage to avoid lines across flat metal. Only the aluminium and trackpad get the finish tint. These colours are art-directed estimates. The separate 120-view turn uses a simpler shader and keyframes every four frames for seeking. Export always uses the 2K film. The editable scenes have native materials, the camera, light animation and packed After Hours audio. Individual Cycles renders can differ from the projected film. Lettering and the final audio mix are added in the compositor.
+
+### Rebuild the collection locally
+
+Use the same Blender and score as above. MODELS points to the private library with the paths from the catalogue. The import indices depend on the selected USDZ and Blender 4.5. Inspect the source again before substituting a new asset. Check for a complete palm rest on the 14″ Pro and inspect the first, middle and last frames of each shot.
+
+```sh
+T=scratch_studio3d
+export SCORE="scratch_cycles/out/Music/After Hours.wav"
+"$BLENDER" -b --factory-startup --python-exit-code 1 -P scripts/cinema/portable.py -- "$MODELS" "$T" --save --score "$SCORE" --samples 4
+"$BLENDER" -b --factory-startup --python-exit-code 1 -P scripts/cinema/scenes.py -- "$T"
+node scripts/cinema/project.mjs --portable "$T/film" "$T/finished" scratch_cycles/brief.json
+node scripts/cinema/collection.mjs "$T" --portable --build --proof
+```
+
+Open out/Review.html from the complete folder. Keep the folder private. After inspecting the clean masters, run the last command with --install to copy only the text-free masters, previews and turn videos into the maker. To test with a local server on port 8943, run the following commands.
+
+```sh
+node scripts/cinema/finishes_check.mjs --portable
+node scripts/cinema/check.mjs --ipad --encode
+node scripts/cinema/check.mjs --mac --square --encode
+```

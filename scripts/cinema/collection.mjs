@@ -41,18 +41,26 @@ async function proof(){
       ["iPads",150,"iPads  /  14 finishes","ipad"],["MacBooks",150,"MacBooks  /  12 finishes","mac"],
       ["Cameras",26,"iPad  /  Camera detail","ipad"],["Keys",26,"MacBook  /  Keyboard","mac"],
       ["Connectors",96,"iPad  /  USB-C","ipad"],["Ports",62,"MacBook  /  Ports","mac"],
-      ["Controls",62,"iPad  /  Controls","ipad"],["Lids",96,"MacBook  /  Lid","mac"]
+      ["Controls",62,"iPad  /  Edges and buttons","ipad"],["Lids",96,"MacBook  /  Lid","mac"]
     ]:[["Lineup",150,"Titanium collection"],["Lenses",26,"Three lenses"],["Buttons",62,"Action and volume"],["Controls",96,"Side button  /  Camera Control"]];
     for(const [file,frame,caption,group] of shots) {
       const still=id=>studio?join(movies(id),frame+".jpg"):join(plates(id),String(frame).padStart(4,"0")+".jpg");
       const list=bodies.filter(b=>(!group||family(b)===group)&&models[b].every(c=>existsSync(still(b+"-"+c))));
-      if(studio)list.sort((a,b)=>models[b].length-models[a].length||a.localeCompare(b));
+      if(group==="mac")list.sort((a,b)=>models[b].length-models[a].length||a.localeCompare(b));
       if(!list.length)continue;
+      function details(body){
+        if(body!=="tab-pro-13")return "";
+        const shots=frame===150?[[26,"Camera"],[96,"USB-C"]]:[[150,"Wide"],[frame===62?26:62,frame===62?"Camera":"Buttons"]];
+        return `<section style="grid-column:span 2"><h2>iPad Pro 13″ &nbsp;·&nbsp; Details</h2><main style="grid-template-columns:1fr 1fr">${shots.map(([n,label],i)=>{
+          const finish=models[body][i],img=pathToFileURL(join(movies(body+"-"+finish),n+".jpg"));
+          return `<article><div><img style="width:${n===150?118:100}%;top:50%" src="${img}"></div><p>${finishTitle(finish,body)} &nbsp;·&nbsp; ${label}</p></article>`;
+        }).join("")}</main></section>`;
+      }
       const cells=list.map(body=>`<section style="grid-column:span ${models[body].length}"><h2>${modelTitle(body)}</h2><main style="grid-template-columns:repeat(${models[body].length},1fr)">${models[body].map((c,i)=>{
         const name=body+"-"+c;
         const img=pathToFileURL(still(name));
         return `<article><div><img src="${img}"></div><p><span class="dot" style="--tone:${swatch(body,c)}"></span>${finishTitle(c,body)}</p></article>`;
-      }).join("")}</main></section>`).join("");
+      }).join("")}</main></section>${details(body)}`).join("");
       write("proof.html",`<!doctype html><meta charset="utf-8"><style>${css}
       body{padding:44px 52px}header{padding-bottom:36px}h1{font-size:78px}
       header small{font-size:22px}section{border-top:1px solid #765c3d;padding-top:27px;margin-bottom:12px}

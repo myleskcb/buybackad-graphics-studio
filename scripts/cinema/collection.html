@@ -128,7 +128,7 @@ function buttons(target,items,index,select){
 function render(){
   const name=id(),file=name+"/"+name;
   const macros=body().family==="mac"?["Keys","Ports","Lid"]:
-    studio?["Lens","Buttons","USB-C"]:["Lenses","Action",model>=2?"Camera Control":"Side button"];
+    studio?["Lens",body().id==="tab-mini"?"Edge":"Buttons","USB-C"]:["Lenses","Action",model>=2?"Camera Control":"Side button"];
   const views=["Film","360°",...macros,"Wide"];
   if(video.dataset.id!==name){
     const at=video.currentTime||0;
