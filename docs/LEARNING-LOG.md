@@ -7458,3 +7458,17 @@ slot have different jobs and must keep their own identifiers.
 **Rejected** relaxing the policy to allow arbitrary inline code.
 
 **RESUME HERE** Run scripts/verify_csp.mjs against production after each change to inline content and verify the real visitor path. Keep the phone and account checks above open for physical devices.
+
+### 2026-12-22 · Three composed directions, and a review for them
+
+**Studied** why today's default reads as busy: from one number typed it prints about three terms the shop never confirmed (99.8% of 26,000 sampled English ads that are not card ads carry one), two small products, a badge, a sticker, an arrow, and glow behind the words to save them from the photograph.
+
+**Measured** the new directions in 738 pictures (41 lines, 3 directions, 3 sizes, English and Spanish): none fails its pre-flight. 72 of them, for the 4 reviewed lines, show a product. The other 666 are words only, so their product layouts are untested. The four spoiled ads of `scripts/art_directions.mjs break` are caught. Nine photos and nine MP4s were saved through the real pages: each photo is within 1.0 a channel of its preview (limit 4). At 390 px with the processor slowed four times, a new look builds in 0.5 to 4.4 s; the house ad took 3 to 14 s in the same run, and ran first.
+
+**Changed** `motion/art-direction.js` (new), one branch in `FullAd`, Easy Mode's private control (`?directions=1`), the hand-off to the video maker, `scripts/design_review.mjs`, docs/ART-DIRECTION.md, DESIGN-LAW 203. A line typed under a gold or car headline no longer turns into ANY CARRIER, CRACKED OK. `ez_theme_audit.mjs` measures cards on offer in place of retired ones.
+
+**Found, not changed.** White on Pink, Yellow on Red and Lime on Magenta still fall under 4.5:1 for a deutan reader. Darker grounds that reach it: #c2176e, #b1151a to #b40011, #a6146e to #a8026e (the full ad's own White on Pink light stop needs #bd2672). They are shared themes, so the owner picks. `library_api_check` still says the partner pictures were drawn by an older engine, as it did before this work, and any engine edit keeps it so until they are redrawn. A recipe opened in a direction, and a saved ad reopened, do not keep the direction: the library stores pixels only.
+
+**Rejected** a generated shopfront, cash clip art, outlines, the 15 Pro Max black plate (the camera broke up), and the two library cut-outs that are not the 17 Pro they are named for.
+
+**RESUME HERE** Read the owner's decisions in the Design review. For a direction that is kept: review pictures for the next lines, take the `directions=1` gate off for that direction, decide whether it replaces the house default, then redraw the affected recipe and partner pictures and run every check. Do not redraw the 18 pinned hero tiles. A line typed in the video maker itself can still be swapped on an iPhone ad when it shares a word with the call to action.
