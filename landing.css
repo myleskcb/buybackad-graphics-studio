@@ -177,23 +177,6 @@
 [data-skin=family] #page-landing .hero h1 em{display:block;color:var(--deal-text)}
 [data-skin=family] #page-landing .hero p{font-size:clamp(17px,1.32vw,19px);line-height:1.6;color:var(--text-2);max-width:31em;margin:0}
 [data-skin=family] #page-landing .hero-ctas{gap:12px;margin-top:40px;align-items:center}
-/* the three selling points (owner, 2026-11-20: "those are good selling points"): read as
-   claims, not small print; the deal in each in the page's ink, the rest a step down */
-[data-skin=family] #page-landing .hero-proof{list-style:none;padding:0;margin:30px 0 0;display:flex;flex-wrap:wrap;gap:12px 26px;font-size:15.5px;color:var(--text-2)}
-[data-skin=family] #page-landing .hero-proof li{display:flex;align-items:center;gap:9px}
-[data-skin=family] #page-landing .hero-proof b{font-weight:650;color:var(--text);margin-right:-.3em}
-[data-skin=family] #page-landing .hero-proof li::before{
-  content:'';width:17px;height:17px;flex:none;background:var(--deal);
-  -webkit-mask:var(--x-check) center/contain no-repeat;mask:var(--x-check) center/contain no-repeat;
-}
-[data-skin=family] #page-landing .hero-for{
-  margin-top:44px;padding-top:24px;border-top:1px solid var(--hairline);
-  display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;
-  font-size:14.5px;font-weight:600;letter-spacing:-.01em;color:var(--text-2);
-}
-[data-skin=family] #page-landing .hero-for > span{font-weight:500;color:var(--text-dim);margin-right:4px}
-[data-skin=family] #page-landing .hero-for i{width:3px;height:3px;border-radius:50%;background:var(--text-dim);opacity:.6}
-
 /* the wall, on a plane: three columns of real ads, turned away from the
    reader in one deliberate perspective instead of a loose tilt */
 /* a wall with no stage around it (a branch's markup without .hero-stage) takes the same
@@ -225,11 +208,10 @@
       whole period down. A flex gap sits only BETWEEN cards, which leaves the column half a gap
       short of two periods; an empty last item adds the missing gap, at every skin's spacing.
    2. One entrance: the stage waits (index.html .wall-wait) until the pictures in view are in
-      (scBuildWall), then the wall slides in whole and the message lands after it. Six seconds
+      (scBuildWall), then the wall slides in whole. Six seconds
       at most, should the script never say. */
 #page-landing .wall-col::after{content:'';flex:none;height:0}
-#page-landing .hero-stage.wall-wait .hero-wall,
-#page-landing .hero-stage.wall-wait .hero-ping{opacity:0;animation:x-show 0s 6s forwards}
+#page-landing .hero-stage.wall-wait .hero-wall{opacity:0;animation:x-show 0s 6s forwards}
 [data-skin=family] #page-landing .hero-stage.wall-wait{animation:none}
 #page-landing .hero-stage .hero-wall{transition:opacity .7s var(--x-ease,ease)}
 @keyframes x-show{to{opacity:1}}
@@ -245,93 +227,10 @@
   background:radial-gradient(50% 50% at 50% 50%,rgba(var(--accent-rgb),.22),transparent 70%);
   filter:blur(20px);
 }
-/* WHAT THE HEADLINE PROMISES, AS IT LANDS ON A PHONE (2026-11-23). The owner: "use the imessage app icon for the
-   notification and put it closer aligned on the top below the header", "drop down like a notification", "ios 27
-   styling animation / flow", "audit and compare to make 1:1 to ios notification and app icon/ styling", and of the
-   dark card it was: "a little too opaque or dark". Three strangers' texts arrive at the top of the stage, one at a
-   time on a 15 s loop, as iOS 27 shows a Messages banner. Every number below was measured off the iOS 27 simulator
-   (iPhone 18 Pro, light appearance): a real Messages notification with these words, over this wall.
-     The banner: 386 x 79 pt with two lines of message, 8 pt in from each side, corners 24 pt; the icon 38 pt, 14 pt
-       in, centred; the words 12 pt after it; the sender 15 pt semibold and the message 15 pt regular, both black, on
-       an 18 pt line, untracked; "now" 13 pt grey on the sender's line, 17 pt from the right edge.
-     The glass: light in either theme, as iOS draws it. Fitted against the screenshot over the same frame of the
-       wall: white at 48% over a blur of 13, saturation 1.3, brightness 1.15 (mean error 8 of 255, no tint), and a
-       soft rim. Live blur where the pointer is fine and on iPhones (Safari's backdrop is the system's own, drawn by
-       Core Animation); other phones get the same light card unblurred, as iOS draws it with Reduce Transparency on:
-       a blur over the moving wall stuttered there (2026-11-20).
-     The flow: out of the island. It grows from about a third of its size at the top, out of focus, slides down
-       past its place by 11 pt at a third of a second and springs back, still by 0.96 s; it leaves the way it came,
-       up and in, in a third of a second. The travel is shortened to 40 px so it starts inside the stage.
-   No clip on .hero-ping: a clip (or a filter, or opacity under 1) there would make it the glass's backdrop root,
-   and the glass would show nothing of the wall. */
-[data-skin=family] #page-landing .hero-ping{
-  position:absolute;z-index:4;left:50%;top:14px;width:min(386px,calc(100% - 16px));
-  height:80px;transform:translateX(-50%);pointer-events:none;
-}
-[data-skin=family] #page-landing .hp-card{
-  position:absolute;inset:0 0 auto 0;
-  display:flex;gap:12px;align-items:center;
-  padding:12.5px 17px 12.5px 14px;border-radius:24px;
-  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,'Segoe UI',Roboto,sans-serif;
-  -webkit-font-smoothing:antialiased;color:rgba(0,0,0,.92);text-align:left;
-  background:rgba(246,246,249,.9);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),inset 0 1.5px 1px -.5px rgba(255,255,255,.6),0 10px 28px -12px rgba(0,0,0,.35);
-  opacity:0;transform:translateY(-40px) scale(.3);
-  animation:x-island 15s linear infinite both;
-}
-[data-skin=family] #page-landing .hp-card:nth-child(2),
-[data-skin=family] #page-landing .hp-card:nth-child(2) :is(.hp-icon,.hp-body){animation-delay:5s}
-[data-skin=family] #page-landing .hp-card:nth-child(3),
-[data-skin=family] #page-landing .hp-card:nth-child(3) :is(.hp-icon,.hp-body){animation-delay:10s}
-@media (hover:hover) and (pointer:fine){
-  [data-skin=family] #page-landing .hp-card{background:rgba(255,255,255,.48);-webkit-backdrop-filter:blur(13px) saturate(1.3) brightness(1.15);backdrop-filter:blur(13px) saturate(1.3) brightness(1.15)}
-}
-@supports (-webkit-touch-callout:none){
-  [data-skin=family] #page-landing .hp-card{background:rgba(255,255,255,.48);-webkit-backdrop-filter:blur(13px) saturate(1.3) brightness(1.15);backdrop-filter:blur(13px) saturate(1.3) brightness(1.15)}
-}
-@media (prefers-reduced-transparency:reduce){
-  [data-skin=family] #page-landing .hp-card{background:rgba(246,246,249,.97);-webkit-backdrop-filter:none;backdrop-filter:none}
-}
-[data-skin=family] #page-landing .hp-defs{position:absolute;width:0;height:0;overflow:hidden}
-[data-skin=family] #page-landing .hp-icon{position:relative;top:.8px;width:38px;height:38px;flex:none;animation:x-focus 15s linear infinite both}
-[data-skin=family] #page-landing .hp-icon svg{width:38px;height:38px;display:block}
-[data-skin=family] #page-landing .hp-body{position:relative;top:-1.7px;flex:1;min-width:0;animation:x-focus 15s linear infinite both}
-[data-skin=family] #page-landing .hp-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;height:17.7px}
-[data-skin=family] #page-landing .hp-top b{font-size:15px;line-height:18px;font-weight:600}
-[data-skin=family] #page-landing .hp-top span{flex:none;font-size:13px;line-height:18px;letter-spacing:-.08px;color:rgba(40,40,50,.66)}
-[data-skin=family] #page-landing .hp-msg{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;line-height:18px}
-/* the flow, as measured at 60 fps (1% of the loop is 150 ms): in out of the island, past its place and home, held, up and in */
-@keyframes x-island{
-  0%{opacity:0;transform:translateY(-40px) scale(.3)}
-  .4%{opacity:.6;transform:translateY(-37px) scale(.4)}
-  .87%{opacity:1;transform:translateY(-16px) scale(.58)}
-  1.33%{opacity:1;transform:translateY(-2px) scale(.72)}
-  1.87%{opacity:1;transform:translateY(9.5px) scale(.88)}
-  2.2%{opacity:1;transform:translateY(11px) scale(.94)}
-  2.73%{opacity:1;transform:translateY(9px) scale(.99)}
-  3.4%{opacity:1;transform:translateY(3.5px) scale(1)}
-  4.07%{opacity:1;transform:translateY(.5px) scale(1)}
-  4.4%{opacity:1;transform:translateY(-.5px) scale(1)}
-  6.4%{opacity:1;transform:none}
-  29.33%{opacity:1;transform:none;animation-timing-function:cubic-bezier(.45,0,.85,.4)}
-  31.67%{opacity:0;transform:translateY(-40px) scale(.3)}
-  100%{opacity:0;transform:translateY(-40px) scale(.3)}
-}
-/* out of focus while it is small, as iOS brings it in and takes it out */
-@keyframes x-focus{
-  0%{filter:blur(6px)}
-  .87%{filter:blur(3px)}
-  1.33%{filter:blur(.8px)}
-  1.8%{filter:none}
-  29.33%{filter:none;animation-timing-function:ease-in}
-  31.67%{filter:blur(6px)}
-  100%{filter:blur(6px)}
-}
-
 /* ── 4. The figures under the hero ────────────────────────────────────── */
 [data-skin=family] #page-landing .lp-stats{
   max-width:none;margin:0;padding:0 var(--x-pad);
-  display:grid;grid-template-columns:1.5fr repeat(5,minmax(0,1fr));gap:0;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;
   border:0;position:relative;
 }
 [data-skin=family] #page-landing .lp-stats::before{content:'';position:absolute;left:var(--x-pad);right:var(--x-pad);top:0;height:1px;background:var(--hairline)}
@@ -722,16 +621,9 @@
 }
 @keyframes x-rise{from{transform:translateY(24px)}to{transform:none}}
 @media print{[data-skin=family] #page-landing *{animation:none!important}}
-@media (prefers-reduced-motion:reduce){
-  [data-skin=family] #page-landing .hp-card:first-child{opacity:1;transform:none}
-  [data-skin=family] #page-landing .hp-card:not(:first-child){display:none}
-}
 @keyframes x-in{from{transform:translateY(22px)}to{transform:none}}
 @keyframes x-stage{from{transform:translateX(48px)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){
-  [data-skin=family] #page-landing .hp-card,
-  [data-skin=family] #page-landing .hp-icon,
-  [data-skin=family] #page-landing .hp-body,
   [data-skin=family] #page-landing .vid-time::before,
   [data-skin=family] #page-landing .fs-field::after{animation:none}
 }
@@ -779,7 +671,6 @@
   [data-skin=family] #page-landing .hero h1{font-size:clamp(42px,12vw,58px);letter-spacing:-.045em;margin:24px 0}
   [data-skin=family] #page-landing .hero-ctas .btn-xl{flex:1 1 auto}
   [data-skin=family] #page-landing .hero-ctas .btn-ghost.btn-xl{flex:0 1 auto}
-  [data-skin=family] #page-landing .hero-for{margin-top:32px}
   [data-skin=family] #page-landing .hero-stage{min-height:400px}
   [data-skin=family] #page-landing .hero-wall{gap:12px}
   [data-skin=family] #page-landing .wall-col{gap:12px}
@@ -816,3 +707,34 @@
   [data-skin=family] #page-landing .lpf-cols{grid-template-columns:1fr 1fr;gap:32px 20px}
   [data-skin=family] #page-landing .lpf-col-ads{grid-column:1 / -1}
 }
+
+/* A plan may open sign-in. Keep the keyboard and pointer on the top dialog. */
+#auth-overlay{z-index:8500}
+[data-skin=family] #page-landing .hero p.hero-terms{font-size:16px;line-height:1.5;max-width:29em;margin-top:20px}
+#page-landing .hero-included{display:flex;flex-wrap:wrap;gap:4px 8px;
+  width:fit-content;max-width:100%;margin-top:24px;padding:18px 0;
+  border-top:1px solid var(--hairline);color:var(--text);font-size:16px;line-height:1.5}
+#page-landing .hero-included a,#page-landing .hero-terms a,
+#page-easy .ez-jump a,#page-easy .ez-check-details a{color:var(--accent-text,var(--accent));text-decoration:underline;text-underline-offset:3px;font-weight:650}
+#page-landing .hero-included a{display:inline-block}
+#page-easy .ez-jump{display:none}
+#page-easy .ez-check-details{color:var(--text-2);font-size:15px;line-height:1.45;margin:12px 0;text-align:left}
+#ez-review,#ez-phone{scroll-margin-top:80px}
+@media(max-width:900px){
+  /* The mobile toolbar wraps to several lines and would obscure the preview. */
+  #page-easy .ez-nav{position:relative}
+  #ez-review,#ez-phone{scroll-margin-top:12px}
+  #page-easy .ez-jump{display:block;margin:4px 0 16px}
+  #page-easy .ez-jump a{display:inline-flex;align-items:center;min-height:44px}
+  [data-skin=family] #page-landing .hero-v2{padding-top:80px}
+  [data-skin=family] #page-landing .hero h1{font-size:clamp(36px,11.6vw,60px);margin:18px 0}
+  [data-skin=family] #page-landing .hero p{line-height:1.4}
+  [data-skin=family] #page-landing .hero-ctas{margin-top:20px;gap:12px}
+  [data-skin=family] #page-landing .hero-ctas .btn-xl{font-size:16px;padding:0 16px;min-height:48px}
+  [data-skin=family] #page-landing .hero-ctas .btn-ghost.btn-xl{padding:0 2px}
+  [data-skin=family] #page-landing .hero p.hero-terms{font-size:15px;margin-top:14px}
+  #page-landing .hero-included{margin-top:14px;padding:12px 0 0;gap:0 8px}
+}
+
+#page-landing #lp-yearly{margin:0 0 22px}
+#page-easy #ez-next-step{background:var(--accent-wash);padding:12px;border-radius:12px}

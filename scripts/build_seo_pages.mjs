@@ -38,7 +38,7 @@ const CATS = [
   {
     id: 'apple', slug: 'we-buy-apple', name: 'Apple', cat: 'phones', title: 'We Buy Apple ad templates',
     h1: '&ldquo;We Buy Apple&rdquo; ad templates',
-    desc: 'Make a We Buy Apple ad for iPhones, iPads, MacBooks, Apple Watch and AirPods: pick a template, add your number and area, download a post-ready image. Every iPhone, iPad, MacBook and Apple Watch design is free.',
+    desc: 'Make a We Buy Apple ad for iPhones, iPads, MacBooks, Apple Watch and AirPods: pick a template, add your number and area, download a post-ready image. Try the designs for free.',
     who: 'resellers and repair shops who buy iPhones, iPads, MacBooks, Apple Watch and AirPods from the public',
     art: ['qs-set-apple-lineup', 'bundle-apple-quad'],
     subsTitle: 'Ads for each Apple device',
@@ -49,22 +49,22 @@ const CATS = [
       'Your phone number, big enough to read on a phone screen, and your area.',
     ],
     faq: [
-      ['Are the Apple templates free?', 'The iPhone, iPad, MacBook and Apple Watch designs are in the Phones & Devices category, and every design there is on the free plan. AirPods designs are in Headphones & Audio, where the top 3 are free. The free plan gives you 3 photo downloads a week at 1080 pixels with a WeBuy.AD watermark; a paid plan removes the watermark and raises the limit.'],
+      ['Are the Apple templates free?', 'Free includes every design in Phones & Devices, including iPhone, iPad and MacBook. Apple Watch is in Wearables & Glasses and AirPods is in Headphones & Audio. The top 3 designs in each of those categories are free. The free plan gives you 3 photo downloads a week at 1080 pixels with a WeBuy.AD watermark; a paid plan removes the watermark and raises the limit.'],
       ['Can I name Apple on my ad?', 'Naming the devices you buy, like iPhone or MacBook, tells sellers what you take. Do not add the Apple logo or make the ad look as if it comes from Apple.'],
     ],
-    free: 'Every iPhone, iPad, MacBook and Apple Watch design is on the free plan.',
+    free: 'Free includes every design in Phones & Devices.',
   },
   {
     id: 'iphone', slug: 'we-buy-iphones', name: 'iPhones', one: 'iPhone', cat: 'phones', parent: 'apple', under: { apple: 'iPhone' },
     title: 'We Buy iPhones ad templates',
     h1: '&ldquo;We Buy iPhones&rdquo; ad templates',
-    desc: 'Make a We Buy iPhones ad in about a minute: pick a template, add your number and area, download a square image for Marketplace, OfferUp or Instagram. Every iPhone design is free.',
+    desc: 'Make a We Buy iPhones ad with your contact number, service area and the models you buy. Download an image for your website or shop window.',
     who: 'phone buyers, repair shops and trade-in resellers who buy used and cracked iPhones',
     art: ['ip-group-colour-lineup', 'iphones-trio'],
     put: [
       'Which models you take, for example iPhone 11 and newer, every size.',
       'The conditions you take: cracked screens, locked to a carrier, not turning on.',
-      'What the seller should send you: model, storage and carrier.',
+      'Ask the seller to text the model, storage, carrier and condition for an estimate.',
       'How you pay, your phone number and your area.',
     ],
     faq: [
@@ -112,10 +112,10 @@ const CATS = [
     free: 'Every MacBook design is on the free plan.',
   },
   {
-    id: 'watch', slug: 'we-buy-apple-watch', name: 'Apple Watch', cat: 'phones', parent: 'apple', under: { apple: 'Apple Watch' },
+    id: 'watch', slug: 'we-buy-apple-watch', name: 'Apple Watch', cat: 'wearables', catLabel: 'Wearables & Glasses', parent: 'apple', under: { apple: 'Apple Watch' },
     title: 'We Buy Apple Watch ad templates',
     h1: '&ldquo;We Buy Apple Watch&rdquo; ad templates',
-    desc: 'Make a We Buy Apple Watch ad for Apple Watch Series, SE and Ultra: pick a template, add your number and area, download a post-ready image. Every Apple Watch design is free.',
+    desc: 'Make a We Buy Apple Watch ad for Apple Watch Series, SE and Ultra: pick a template, add your number and area, download a post-ready image. Try a preview for free.',
     who: 'resellers who buy used Apple Watch Series, SE and Ultra watches',
     art: ['photo-wear-watch-s10-pair', 'apple-watch-pair'],
     put: [
@@ -125,10 +125,10 @@ const CATS = [
       'How you pay, your phone number and your area.',
     ],
     faq: [
-      ['Are the Apple Watch templates free?', 'Yes. The Apple Watch designs are in the Phones & Devices category, and every design there is on the free plan.'],
+      ['Are the Apple Watch templates free?', 'The top 3 designs in Wearables & Glasses are free. Starter and higher plans include all Apple Watch designs.'],
       ['Can I save my details for the next ad?', 'Yes. Save your phone number, website and area once in your brand kit and every design fills them in.'],
     ],
-    free: 'Every Apple Watch design is on the free plan.',
+    free: 'The top 3 designs in Wearables & Glasses are free.',
   },
   {
     id: 'airpods', slug: 'we-buy-airpods', name: 'AirPods', cat: 'audio', catLabel: 'Headphones & Audio', parent: 'apple', under: { apple: 'AirPods' },
@@ -152,7 +152,7 @@ const CATS = [
   {
     id: 'phones', slug: 'we-buy-phones', name: 'phones', one: 'phone', title: 'We Buy Phones ad templates',
     h1: '&ldquo;We Buy Phones&rdquo; ad templates',
-    desc: 'Make a We Buy iPhones ad in about a minute: pick a template, add your number and area, download a square image for Marketplace, OfferUp or Instagram. Every Phones design is free.',
+    desc: 'Make a We Buy Phones ad for Android or iPhone buyback. Add your number and service area and download an image for your business page or a printed flyer.',
     who: 'phone buyers, repair shops and trade-in resellers who buy iPhones, Samsung Galaxy, Google Pixel and foldable phones from the public',
     art: ['android-trio', 'iphone-cracked'],
     put: [
@@ -315,7 +315,7 @@ const CATS = [
   {
     id: 'strips', slug: 'we-buy-test-strips', name: 'diabetic supplies', one: 'diabetic supplies', title: 'We Buy Diabetic Test Strips ad templates',
     h1: '&ldquo;We Buy Test Strips&rdquo; ad templates',
-    desc: 'Make a We Buy Diabetic Test Strips ad: pick a template, add your number and area, download a post-ready image. Check each marketplace’s rules before posting.',
+    desc: 'Preview a diabetic supplies ad. Check local requirements and restrictions on advertising medical supplies before using it.',
     who: 'buyers of unused diabetic test strips, CGM sensors and other diabetic supplies',
     art: ['strip-boxes', 'strip-kit'],
     put: [
@@ -368,10 +368,10 @@ const CATS = [
 ];
 
 const COMMON_FAQ = [
-  ['Is it free?', 'You can design without an account. Downloading needs a free account: 3 photo downloads a week at 1080 pixels with a WeBuy.AD watermark. Starter is $25 a month for 100 photo downloads up to 2160 pixels, no watermark, every design. Pro ($60) adds video ads and 500 downloads a month; Business ($100) is unlimited.'],
+  ['Is it free?', 'Design without an account. Free accounts get 3 watermarked photo downloads a week at 1080 pixels. Starter is $25 a month for 100 photos up to 2160 pixels without a watermark. Pro is $60 a month for 500 photos and 30 videos. Business is $100 a month for unlimited photos and videos for your own business.'],
 ];
 
-const nav = (up) => `<a class="skip" href="#main">Skip to content</a>
+const nav = (up, pick = up + 'index.html') => `<a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="brand" href="${up}index.html">webuy<em>.ad</em></a>
   <nav aria-label="Site">
@@ -379,7 +379,7 @@ const nav = (up) => `<a class="skip" href="#main">Skip to content</a>
     <a href="${up}motion/">Video ads</a>
     <a href="${up}index.html#pricing">Pricing</a>
     <a href="${up}about.html">About</a>
-    <a class="btn" href="${up}index.html">Make my ad</a>
+    <a class="btn" href="${pick}">Make my ad</a>
   </nav>
 </header>`;
 
@@ -431,19 +431,17 @@ function page(c) {
   const title = `${strip(c.title)} | WeBuy.AD`;
   const cat = c.cat || c.id;
   const kids = subsOf(c);
-  const pick = c.soon
-    ? (c.cat ? `../index.html?cat=${cat}` : '../index.html#lp-templates')
-    : `../index.html?cat=${cat}`;
+  const pick = c.soon && !c.cat ? '../#lp-templates' : `../?cat=${cat}#lp-templates`;
   const cta = c.soon
     ? (c.cat ? `Start from a ${gallery(c)} design` : 'Browse the designs')
     : `See the ${gallery(c)} designs`;
   const steps = c.soon ? `
     <li><strong>Pick a design.</strong> ${c.cat ? `Open the ${esc(gallery(c))} designs` : 'Open the gallery'} and click one. A design without a product picture in front works best.</li>
     <li><strong>Make it yours.</strong> Upload your own photo of the ${esc(c.name)} as the background (iPhone HEIC photos work), then type your headline, your phone number and your ZIP or city.</li>
-    <li><strong>Download and post.</strong> Choose a size (square for feeds, 9:16 for stories, 8.5&times;11 for print) and download. ${esc(c.free)}</li>` : `
+    <li><strong>Download your ad.</strong> Choose a size (square for feeds, 9:16 for stories, 8.5&times;11 for print) and download. ${esc(c.free)}</li>` : `
     <li><strong>Pick a design.</strong> Open the ${esc(gallery(c))} designs and click one. It opens in the studio with its colours, product picture and copy already in place.</li>
     <li><strong>Type your details.</strong> Your phone number, website if you have one, and your ZIP or city. Save them once in your brand kit and every design fills them in.</li>
-    <li><strong>Download and post.</strong> Choose a size (square for feeds, 9:16 for stories, 8.5&times;11 for print) and download. ${esc(c.free)}</li>`;
+    <li><strong>Download your ad.</strong> Choose a size (square for feeds, 9:16 for stories, 8.5&times;11 for print) and download. ${esc(c.free)}</li>`;
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -466,11 +464,12 @@ function page(c) {
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
 <body>
-${nav('../')}
+${nav('../', pick)}
 <main id="main">
   <div class="crumbs"><a href="../index.html">WeBuy.AD</a> &rsaquo; ${parent ? `<a href="${parent.slug}.html">${esc(strip(parent.title))}</a> &rsaquo; ` : ''}${esc(strip(c.title))}</div>
   <h1>${c.h1}</h1>
-  <p class="lead">WeBuy.AD makes buyback ads for ${esc(c.who)}. Pick a design, type your phone number and area, and download an image ready for Facebook Marketplace, OfferUp, Craigslist, Instagram or a printed flyer.</p>
+  <p class="lead">WeBuy.AD makes buyback ads for ${esc(c.who)}. Pick a design, type your phone number and area, and download an image for your website, business page or shop window.</p>
+  <p class="note">${c.id === 'strips' ? 'Before advertising medical supplies, confirm that you can legally buy them and that the channel permits the ad.' : 'Check the rules before sharing. Some channels allow items for sale but restrict ads looking to buy.'}</p>
   ${c.soon ? `<p class="card"><strong>${esc(one(c)[0].toUpperCase() + one(c).slice(1))} designs are on the way.</strong> Until they are in the studio, you can make ${an(esc(one(c)))} ad today from ${c.cat ? `a ${esc(gallery(c))} design` : 'any design'} with your own photo.</p>\n  ` : ''}<div class="ctas">
     <a class="btn" href="${pick}">${esc(cta)}</a>
     ${['apple', 'iphone', 'phones'].includes(c.id) ? '<a class="btn ghost" href="../motion/">Make a phone video ad</a>' : ''}
@@ -486,7 +485,7 @@ ${nav('../')}
 
   <h2>What to put on ${an(esc(one(c)))} buyback ad</h2>
   <ul class="tidy">${c.put.map((p) => `<li>${esc(p)}</li>`).join('\n    ')}</ul>
-  <p>Keep it to one headline, a few short selling points and one number. People scroll past an ad in a second; the ones that get texts are readable at a glance on a phone.</p>
+  <p>Check the finished ad on a phone. Make sure the offer, service area and contact number are easy to read.</p>
 
   <h2>Questions</h2>
   ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n  ')}
@@ -548,8 +547,8 @@ console.log('wrote', CATS.length, 'pages to ads/');
   const fmt = (n) => Number(n).toLocaleString('en-US');
   const offerFor = (id) => {
     const p = PLANS[id], usd = String(p.price.month / 100);
-    const dl = p.weekly ? p.weekly + ' downloads a week' : p.monthly ? fmt(p.monthly) + ' downloads a month' : 'Unlimited downloads';
-    const description = [dl, 'up to ' + p.maxPx + ' pixels', p.watermark ? 'with a watermark' : 'no watermark', p.video ? 'video ads' : null, p.credits + ' AI credits a month'].filter(Boolean).join(', ');
+    const dl = p.weekly ? p.weekly + ' photo downloads a week' : p.monthly ? fmt(p.monthly) + ' photo downloads a month' : 'Unlimited photo downloads';
+    const description = [dl, 'up to ' + p.maxPx + ' pixels', p.watermark ? 'with a watermark' : 'no watermark', p.video ? (p.videos === null ? 'Unlimited video downloads' : p.videos + ' video downloads a month') : null, p.credits + ' AI credits a month'].filter(Boolean).join(', ');
     const o = { '@type': 'Offer', name: p.label, price: usd, priceCurrency: 'USD', description };
     if (p.price.month) o.priceSpecification = { '@type': 'UnitPriceSpecification', price: usd, priceCurrency: 'USD', unitCode: 'MON', referenceQuantity: { '@type': 'QuantitativeValue', value: '1', unitCode: 'MON' } };
     return o;

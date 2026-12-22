@@ -480,7 +480,7 @@ async function download() {
   a.download = String(st.headline || "full ad").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-full-ad-" + (ez.format && ez.format !== "square" ? ez.format + "-" : "") + gate.px + ".png";
   document.body.appendChild(a); a.click(); a.remove();
   try { await addHistory(a.download, gate.px, url, ad.W, ad.H, null); } catch (e) { /* the file is saved */ }
-  toast("Downloaded, go post it!", "success");
+  ezDownloadStarted();
 }
 /** The video of a full ad is the video maker's: the same class draws it moving. What the visitor
  *  set here goes with them (the maker reads it once, motion/app.js restore). */

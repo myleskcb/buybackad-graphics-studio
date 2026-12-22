@@ -7410,3 +7410,15 @@ slot have different jobs and must keep their own identifiers.
 **Rejected** the overlapping back-glass faces on the 16s and the first projection that copied phone edges onto the floor. Render the bare set too. Inspect between lighting samples as well as on the keys. For the mark check, the player can announce a plan before it has drawn any pixels. Wait for the picture and a paint after seeking.
 
 **RESUME HERE** Compare the blue 15 Pro and desert 16 Pro Max close-ups with physical devices under the same light. Check the square and story exports on phones with platform controls visible. Keep the supplied models and project files private.
+
+### 2026-12-22 · First photo and included plans
+
+**Studied** the path from a new visit to a personalized preview, first photo, standalone subscription or included plan. Checked the public category links, tutorial videos, signup, terms, plan descriptions and download guidance against the product.
+
+**Measured** in Chrome at 390 × 844, the included-plan link moved from y=9,215 to y=496 and the primary action from y=443 to y=338. At 1440 × 900 the link moved from y=7,315 to y=718. Those are layout measurements. The local first-file test saved a 1080 × 1080 PNG after signup. All 77 photo cards matched their previews within the existing tolerance. Billing and partner fixtures passed 198 and 40 checks respectively. The same three color-vision findings reproduce on the original code.
+
+**Changed** the first screen, mobile preview shortcut, area prompt, sign-in continuation, plan selection and included-plan display. Added download guidance, aligned the public descriptions with the product and rebuilt the 18 category pages. The plan generator reads the ranking from the enforced plans.
+
+**Rejected** counting an export permission as a completed file, invented social proof and asking someone to choose the same plan twice. A paid checkout still requires agreement. A separately billed subscription still needs its own cancellation.
+
+**RESUME HERE** Verify email recovery, the partner claim and the payment, cancellation and refund sequence with controlled accounts. Repeat the first download on real phones, check the saved file and separately confirm where the buyer posted it.

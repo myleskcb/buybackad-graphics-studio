@@ -38,10 +38,10 @@ const $ = id => document.getElementById(id);
 const TPL_W = 1080, TPL_H = 1080;
 let CW = 1080, CH = 1080;
 const FORMATS = {
-  square:    { label:'Square 1:1',      w:1080, h:1080, hint:'Marketplace · Instagram post' },
+  square:    { label:'Square 1:1',      w:1080, h:1080, hint:'Website · Social post' },
   story:     { label:'Story 9:16',      w:1080, h:1920, hint:'IG / TikTok story · phone wallpaper' },
   flyer:     { label:'Flyer 8.5×11',    w:1080, h:1398, hint:'Letter-size print · pole & board posting' },
-  landscape: { label:'Wide 16:9',       w:1920, h:1080, hint:'Banner · Craigslist header' },
+  landscape: { label:'Wide 16:9',       w:1920, h:1080, hint:'Banner · Website header' },
   four3:     { label:'Wide 4:3',        w:1440, h:1080, hint:'Facebook link image · slides' },
   three4:    { label:'Tall 3:4',        w:1080, h:1440, hint:'Instagram portrait · Pinterest' },
 };
@@ -6739,6 +6739,7 @@ const IN_IOS_APP = /\bWeBuyADApp\//.test(navigator.userAgent);
    PLAN_ROWS is the feature breakdown, PLAN_BULLETS each card's list, PLAN_FOR
    each plan's line. Owner, 2026-10-09: $25 / $60 / $100, Free beside them;
    2026-11-18: Pro's videos limited, Business's unlimited. */
+const PLAN_RANK = ["free","basic","pro","business"];
 const PLANS = {
   free: {"label":"Free","price":{"month":0},"weekly":3,"monthly":null,"maxPx":1080,"watermark":true,"video":false,"videos":0,"credits":5,"library":12,"allDesigns":false,"qr":false,"cards":false,"logos":false,"logoAds":false},
   basic: {"label":"Starter","price":{"month":2500,"year":25000},"weekly":null,"monthly":100,"maxPx":2160,"watermark":false,"video":false,"videos":0,"credits":50,"library":300,"allDesigns":true,"qr":false,"cards":false,"logos":false,"logoAds":false},
@@ -7123,7 +7124,25 @@ function syncQuotaUI(){
 }
 
 // ── auth UI ──
-let authMode = 'in', authNext = null, authOpener = null;
+let authMode = 'in', authNext = null, authCancel = null, authOpener = null;
+// Take the waiting action once. A cancelled dialog must never trigger a later download.
+function clearAuthAction(){
+  const cancel = authCancel;
+  authCancel = authNext = null;
+  if (cancel) cancel();
+}
+function resumeAuthAction(){
+  if (!authNext) return false;
+  if (!account){
+    $('auth-err').textContent = 'We could not load your account. Check your connection and sign in again.';
+    return true;
+  }
+  const next = authNext;
+  authCancel = authNext = null;
+  $('auth-overlay').classList.remove('show');
+  next();
+  return true;
+}
 // Sign in with Apple and Google: account.js draws both buttons (pgfxAccount.social,
 // 2026-11-19), each only when the backend reports its client ID; zero footprint
 // otherwise, no script load, no button. The box keeps its old id, #auth-google.
@@ -7135,6 +7154,7 @@ function ensureGoogleAuth(){
   _gAuthInit = A.social.mount($('auth-google'), {
     onSignedIn: async (user, via) => {
       await loadAccount();
+      if (!$('auth-overlay').classList.contains('show') || resumeAuthAction()) return;
       $('auth-forms').style.display = 'none';
       $('auth-ok').style.display = '';
       doneMark($('auth-ok-ico'), 'ok');
@@ -7150,12 +7170,15 @@ function ensureGoogleAuth(){
   return _gAuthInit;
 }
 
-function openAuth(msg, next){
+function openAuth(msg, next, cancel){
+  clearAuthAction();
   authNext = next || null;
+  authCancel = cancel || null;
   authOpener = document.activeElement;   // the focus goes back here when the dialog closes (WCAG 2.4.3)
   ensureGoogleAuth();
   $('auth-sub').textContent = msg || 'Sign in to download your ads and track your plan.';
   $('auth-forms').style.display = '';
+  $('auth-type').style.display = 'none';
   $('auth-ok').style.display = 'none';
   $('auth-err').textContent = '';
   $('auth-sent').style.display = 'none';
@@ -7181,12 +7204,20 @@ function setAuthMode(m){
   $('auth-forgot').style.display = m === 'in' && !DEMO ? '' : 'none';
   document.querySelector('#auth-forms .auth-tabs').style.display = forgotten ? 'none' : '';
   $('auth-cancel').textContent = forgotten ? 'Back' : 'Cancel';
-  $('auth-hint').textContent = forgotten ? "Type the email you signed up with. We'll send a link to choose a new password." : AUTH_HINT;
+  $('auth-hint').textContent = forgotten ? 'Enter your account email to request a reset link. If email is unavailable, ' : AUTH_HINT;
+  if (forgotten){
+    const link = document.createElement('a');
+    link.href = 'mailto:support@webuy.ad?subject=Account%20recovery';
+    link.textContent = 'contact support@webuy.ad';
+    $('auth-hint').append(link, '. Never send your password.');
+  }
   $('auth-sent').style.display = 'none';
   $('auth-err').textContent = '';
 }
 const resetSentWords = (em) => 'If ' + em + ' has a WeBuy.AD account, a link to choose a new password is on its way. It works for an hour. Not there in a few minutes? Look in spam, or write to support@webuy.ad.';
 async function submitAuth(){
+  if ($('auth-go').disabled) return;
+  const next = authNext;
   const email = $('auth-email').value.trim().toLowerCase();
   const pass = $('auth-pass').value;
   const err = $('auth-err');
@@ -7214,6 +7245,7 @@ async function submitAuth(){
       confirmSent = !!j.confirmSent;
       await loadAccount();
     }
+    if (!$('auth-overlay').classList.contains('show') || next !== authNext || resumeAuthAction()) return;
     if (authMode === 'up'){
       $('auth-forms').style.display = 'none';
       /* the address check: one gentle line, the account works either way */
@@ -7224,10 +7256,9 @@ async function submitAuth(){
     } else {
       $('auth-overlay').classList.remove('show');
       toast('Welcome back, ' + email.split('@')[0] + '!', 'success');
-      if (authNext) authNext();
     }
   } catch (e){ err.textContent = authErrorText(e); }
-  $('auth-go').disabled = false;
+  finally { $('auth-go').disabled = false; }
 }
 
 // ── plans / checkout ──
@@ -7249,10 +7280,15 @@ function openPlans(msg){
   $('page-plans').classList.add('active');
   loadPlanInfo().then(() => buildPlansGrid());
 }
+function coveredByPartner(id){
+  const included = account && account.included;
+  return !!(included && included.active && included.until > Date.now() &&
+    PLAN_RANK.indexOf(included.plan) >= PLAN_RANK.indexOf(id));
+}
 function buildPlansGrid(){
   const g = $('plans-grid');
   g.innerHTML = '';
-  const cur = planKey(account && account.plan);
+  const cur = planKey(account && (account.billed || account.plan));
   const sub = account && account.sub;
   const curInterval = (sub && sub.interval) || 'month';
   // monthly / yearly
@@ -7292,7 +7328,7 @@ function buildPlansGrid(){
     <div class="plan-price">${usd(0)}<small> forever</small></div>
     <div class="plan-per">No card needed</div>
     <ul class="plan-feats">${PLANS.free.feats.map(f => '<li>' + f + '</li>').join('')}</ul>`;
-  if (account && cur === 'free'){ if (!isAdmin()) fc.insertAdjacentHTML('beforeend', '<div class="plan-current">✓ Your current plan</div>'); }
+  if (account && cur === 'free'){ if (!isAdmin() && !coveredByPartner('basic')) fc.insertAdjacentHTML('beforeend', '<div class="plan-current">✓ Your current plan</div>'); }
   else if (account && !DEMO){
     const b = document.createElement('button');
     b.className = 'plan-btn ghost'; b.textContent = 'Cancel in billing'; b.onclick = openBillingPortal;
@@ -7316,8 +7352,7 @@ function buildPlansGrid(){
       : 'Billed monthly' + (save ? '<span class="plan-save-alt">Or ' + usd(p.price.year) + ' a year: <b>you save ' + usd(save) + '</b></span>' : '');
     const card = document.createElement('div');
     card.className = 'plan-card' + (p.hot ? ' hot' : '');
-    /* Pro is the most popular; a plan with unlimited video says so on its tag (Business) */
-    const tag = p.hot ? '<div class="plan-tag">Most popular</div>' : p.video && (p.videos === null || p.videos === undefined) ? '<div class="plan-tag plan-tag-video">Unlimited video</div>' : '';
+    const tag = p.hot ? '<div class="plan-tag">Photo + video</div>' : p.video && (p.videos === null || p.videos === undefined) ? '<div class="plan-tag plan-tag-video">Unlimited video</div>' : '';
     card.innerHTML = tag + `<div class="plan-name">${p.label}</div>
       <div class="plan-for">${PLAN_FOR[id] || ''}</div>
       <div class="plan-price">${usd(cents)}<small> ${yearly ? '/year' : '/month'}</small></div>
@@ -7334,12 +7369,14 @@ function buildPlansGrid(){
         btn.className = 'plan-btn ghost'; btn.style.marginTop = '10px'; btn.textContent = 'Manage billing / cancel';
         btn.onclick = openBillingPortal;
       }
+    } else if (coveredByPartner(id)){
+      card.insertAdjacentHTML('beforeend', '<div class="plan-current">Included with Reselling.US</div>');
     } else {
       btn = document.createElement('button');
       btn.className = 'plan-btn' + (p.hot ? '' : ' ghost');
       const iv = yearly ? 'year' : 'month';
       btn.textContent = account && cur !== 'free' ? 'Switch to ' + p.label + (cur === id ? (iv === 'year' ? ' yearly' : ' monthly') : '') : 'Choose ' + p.label;
-      btn.onclick = () => (account && cur !== 'free' ? switchPlan(id, iv) : startCheckout({ plan: id, interval: iv }));
+      btn.onclick = () => startCheckout({ plan: id, interval: iv });
     }
     if (btn) card.appendChild(btn);
     if (isCur && sub && sub.cancelAt) card.insertAdjacentHTML('beforeend', '<div class="plan-per" style="text-align:center;margin-top:8px">Ends ' + new Date(sub.cancelAt).toLocaleDateString() + '</div>');
@@ -7428,7 +7465,25 @@ const notOpenYet = () => toast(isAdmin() ? 'Checkout is off until STRIPE_SECRET 
   : 'Checkout opens soon, so nothing was charged. Free works as normal until then.');
 async function startCheckout(what){
   if (typeof what === 'string') what = { plan: what };
-  if (!account){ openAuth('Create an account first, then pick your plan.', () => openPlans()); return; }
+  if (!account){
+    const choice = what.pack ? PACKS[what.pack].label : PLANS[what.plan].label + (what.interval === 'year' ? ' yearly' : ' monthly');
+    openAuth('Sign in or create your account to review ' + choice + ' before you pay.', () => startCheckout(what));
+    return;
+  }
+  // Recheck after sign-in. Access can come from an included plan, a subscription, or both.
+  if (what.plan && !DEMO){
+    const included = account.included, billed = planKey(account.billed || account.plan);
+    if (coveredByPartner(what.plan)){
+      openPlans('Your Reselling.US plan already includes ' + PLANS[included.plan].label + '. No additional payment is needed.');
+      return;
+    }
+    if (billed !== 'free'){
+      const iv = what.interval === 'year' ? 'year' : 'month';
+      if (billed === what.plan && account.sub && account.sub.interval === iv) openPlans('You already have this subscription.');
+      else await switchPlan(what.plan, iv);
+      return;
+    }
+  }
   if (DEMO){
     const label = what.pack ? PACKS[what.pack].label : PLANS[what.plan].label;
     if (!confirm('Demo checkout: no backend is connected, so this simulates a successful ' + label + ' payment. Continue?')) return;
@@ -7623,14 +7678,15 @@ const outOfVideos = () => { const p = planOf(); openPlans("You've used " + p.lab
 function logoAdsUpsell(){
   openPlans('Your logo on your ads and videos comes with Business: unlimited photo and video downloads, each wearing your logo in your colours or the ad\'s.');
 }
+// Keep the original caller waiting so it still runs its own plan and quality checks.
+function signInToDownload(message){
+  return new Promise(resolve => openAuth(message, () => resolve(true), () => resolve(false)));
+}
 async function gateExport(pxWanted, kind, opts){
   opts = opts || {};
   await creditReady();   // every download carries the credit its pictures ask for (PICTURE CREDITS)
   if (!account) await loadAccount();
-  if (!account){
-    openAuth('Sign in to download, free accounts get 3 exports a week.');
-    return null;
-  }
+  if (!account && !await signInToDownload('Sign in to download your ad. Free accounts get 3 photo downloads a week.')) return null;
   const video = kind === 'video';
   if (DEMO){
     if (account.role === 'admin') return { px: pxWanted, watermark: false, video: true }; // operators: full res, no watermark, no caps
@@ -7651,7 +7707,13 @@ async function gateExport(pxWanted, kind, opts){
     if (e.status === 402){ if (video || (e.data && e.data.kind === 'video')) outOfVideos(); else outOfDownloads(); return null; }
     /* a plan without video: the caller offers Pro, as it does when the demo's plan says video: false */
     if (e.status === 403 && e.data && e.data.needs === 'video') return { px: Math.min(pxWanted, 1080), watermark: true, video: false };
-    if (signedOutBy(e)){ account = null; jset('pgfx_token', null); syncAcctUI(); openAuth('Your sign-in ran out. Sign in again to download.'); return null; }
+    if (signedOutBy(e)){
+      account = null; jset('pgfx_token', null); syncAcctUI();
+      if (!opts.retried && await signInToDownload('Your sign-in ran out. Sign in again to download.')){
+        return gateExport(pxWanted, kind, { ...opts, retried: true });
+      }
+      return null;
+    }
     toast('The download could not be checked (' + e.message + '). Check the connection and try again.', 'error');
     return null;
   }
@@ -7727,6 +7789,10 @@ function bindSaasUI(){
      second call from binding twice. */
   if (_saasBound) return;
   _saasBound = true;
+  // Bind once, before Easy Mode opens. The landing quotes monthly rates.
+  document.querySelectorAll('[data-goto]').forEach(b => b.onclick = () => b.dataset.goto === 'plans'
+    ? (b.dataset.plan && PLANS[b.dataset.plan] ? startCheckout({ plan: b.dataset.plan, interval: 'month' }) : openPlans())
+    : showEasy(null));
   // Signed out → auth modal. Signed in → proper account menu (no confirm()
   // dialogs in a SaaS).
   const menu = $('acct-menu');
@@ -7803,7 +7869,9 @@ function bindSaasUI(){
      closes the focus goes back to what opened it */
   $('auth-overlay').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); $('auth-cancel').click(); } });
   new MutationObserver(() => {
-    if ($('auth-overlay').classList.contains('show') || !authOpener) return;
+    if ($('auth-overlay').classList.contains('show')) return;
+    clearAuthAction();
+    if (!authOpener) return;
     const back = authOpener; authOpener = null;
     if (back.isConnected && back !== document.body) { try { back.focus(); } catch (er) { /* gone */ } }
   }).observe($('auth-overlay'), { attributes: true, attributeFilter: ['class'] });
@@ -10150,7 +10218,8 @@ function showEasy(tplId){
   bindEasyUI();
   if (typeof ezTagHost === 'function') ezTagHost(false);
   bindAreaDialog();
-  maybeAskArea();
+  $('ez-next-step').hidden = true;
+  // Set your area and the area field open the dialog on demand.
   maybeAskPlaces(false);
   const b = getBrand();
   if (b){ if (!$('ez-phone').value) $('ez-phone').value = b.phone || ''; if (!$('ez-website').value) $('ez-website').value = b.website || ''; }
@@ -10164,7 +10233,8 @@ function bindEasyUI(){
   $('ez-logo').onclick = showLanding;
   $('ez-adv-link').onclick = () => openAdvancedFromEz();
   $('ez-open-adv').onclick = () => openAdvancedFromEz();
-  $('ez-download').onclick = () => ezDownload();
+  $('ez-download').onclick = () => { $('ez-next-step').hidden = true; ezDownload(); };
+  $('ez-form-card').addEventListener('input', () => { $('ez-next-step').hidden = true; });
   buildEzSizes();
   const pk = $('ez-pack');
   if (pk) pk.onclick = exportCategoryPack;
@@ -10271,11 +10341,6 @@ function bindEasyUI(){
 
   bindSaasUI();
   bindNavExtras();
-  /* a paid plan's button on the landing (data-plan, scripts/build_pricing.mjs) opens that plan's
-     checkout for a signed-in visitor; signed out, the plans page, which asks for the account first */
-  document.querySelectorAll('[data-goto]').forEach(b => b.onclick = () => b.dataset.goto === 'plans'
-    ? (b.dataset.plan && PLANS[b.dataset.plan] && account ? startCheckout({ plan: b.dataset.plan, interval: 'month' }) : openPlans())
-    : showEasy(null));
   bindTxtPop();
   buildThemeRow();
   buildVoiceRow();                                   // the type pairs (rule 100)
@@ -10849,6 +10914,11 @@ async function exportCategoryPack(){
   }
 }
 
+function ezDownloadStarted(){
+  $('ez-next-step').hidden = false;
+  toast('Download started. Check your image before posting.', 'success');
+}
+
 async function ezDownload(skipBgCheck){
   const phone = $('ez-phone').value.trim();
   if (!phone){
@@ -10882,7 +10952,7 @@ async function ezDownload(skipBgCheck){
           theme: ez.theme ? ez.theme.name : null, voice: ez.voice || null },
     bgData: (ez.bg && ez.bg.type === 'image' && ez.bgData) ? ez.bgData : null,
   });
-  toast('Downloaded, go post it!', 'success');
+  ezDownloadStarted();
 }
 
 function openAdvancedFromEz(){
@@ -11301,13 +11371,9 @@ function boot(){
   // landing buttons
   $('lp-logo').onclick = () => window.scrollTo({top:0, behavior:'smooth'});
   $('lp-open-studio').onclick = () => showEasy(null);
+  $('lp-yearly').onclick = () => { plansInterval = 'year'; openPlans(); };
   $('lp-cta-main').onclick = () => showEasy(null);
   $('lp-cta-bottom').onclick = () => showEasy(null);
-  /* the pricing cards' Start free, Choose Starter, Go Pro and Choose Business. Bound only
-     in bindEasyUI() until 2026-11-19, which boot stopped calling on 2026-09-04 (the
-     backdrops it fetched), so on a fresh visit every one of them did nothing until the
-     studio had been opened once. bindEasyUI() still binds them too: the same handler. */
-  document.querySelectorAll('[data-goto]').forEach(b => b.onclick = () => b.dataset.goto === 'plans' ? openPlans() : showEasy(null));
   bindSaasUI();   // the account works from the landing: Sign up free, Log in, the dialog
   /* bindEasyUI() builds the whole Easy Mode panel — background swatches, the
      layer rows, the template strip — and its swatches carry template photos as
@@ -13264,11 +13330,6 @@ function localizeText(text){
 const AREA_FIT = { full:1.22, some:1.34 };
 const AREA_MAX = 8;
 let _areaPick = null, _areaTimer = null, _areaAddTimer = null, _areaShotTimer = null;
-function maybeAskArea(){
-  if (getArea() || jget('pgfx_area_asked', false)) return;
-  jset('pgfx_area_asked', true);
-  openAreaDialog();
-}
 /* YOUR CITY'S PHOTOS (place-gallery.js, 2026-12-05; the owner: "we can do the downloading when the person
    signs up and if anything they can approve a gallery of local city / surrounding imagery"). Once a
    signed-in account has an area, the gallery of its landmarks opens once for that area on this device:
