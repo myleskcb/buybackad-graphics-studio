@@ -9,8 +9,13 @@ import { queue as scheduled } from "./season_queue.mjs";
 import { composition, distinct, STAGE_LAYOUTS } from "../motion/stage-layout.js";
 import { collection } from "./commercial_set.mjs";
 import { FILMS } from "../motion/commercial.js";
-const films = process.argv.includes("--commercials");
-const queue = films ? collection : scheduled;
+const studies = process.argv.includes("--year-studies");
+const hailuo = process.argv.includes("--hailuo");
+if (hailuo && !studies) throw Error("Use --hailuo with --year-studies only");
+if (studies && ["--commercials", "--queue", "--variety"].some((flag) => process.argv.includes(flag)))
+  throw Error("Choose a single campaign");
+const films = studies || process.argv.includes("--commercials");
+const queue = studies ? (await import("./year_campaign.mjs")).yearCampaign(hailuo) : films ? collection : scheduled;
 const variety = process.argv.includes("--variety");
 const campaign = films || variety || process.argv.includes("--queue");
 const history = [],
@@ -38,11 +43,11 @@ function midpoint(s) {
 }
 function soundAndVideo(s, src, idx) {
   const { id } = s,
-    scene = FILMS[idx],
+    scene = studies ? FILMS.find((f) => f.key === s.key) : FILMS[idx],
     file = src + ".mp4";
   assert.equal(scene.key, s.key);
   assert(s.number === s.texts[4] && s.texts[3] === "TEXT US" && s.texts[6] === "LONG BEACH", id);
-  assert(!s.clip);
+  assert.equal(s.clip || "", s.stage_background || "");
   assert.deepEqual(
     s.cues.marks.map((m) => m.sound),
     scene.sounds,
@@ -57,7 +62,7 @@ function soundAndVideo(s, src, idx) {
   }
   for (const t of [...s.cues.times, ...s.fire]) assert(Math.abs(t * 30 - Math.round(t * 30)) < 1e-6);
   assert(
-    s.effects.length === 4 + s.fire.length && s.effects.every((x) => Number.isFinite(x) && x > -47),
+    s.effects.length === 4 + s.fire.length + (hailuo ? 1 : 0) && s.effects.every((x) => Number.isFinite(x) && x > -47),
     id + " quiet effect " + s.effects,
   );
   unique("track", s.track, id);
@@ -96,7 +101,7 @@ const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
 for (let i = 1; i <= (campaign ? queue.length : 12); i++) {
   const id = campaign ? queue[i - 1].id : "h" + String(i).padStart(2, "0"),
     dir =
-      (films ? ".render/house-commercials/" : variety ? ".render/variety/" : campaign ? ".render/queue/" : ".render/stages/") + id;
+      (hailuo ? ".render/year-hailuo/" : studies ? ".render/year-studies/" : films ? ".render/house-commercials/" : variety ? ".render/variety/" : campaign ? ".render/queue/" : ".render/stages/") + id;
   const s = JSON.parse(fs.readFileSync(dir + ".json"));
   if (films || process.argv.includes("--queue")) checkRecipe(s, queue[i - 1]);
   if (films || variety) {
@@ -115,7 +120,7 @@ for (let i = 1; i <= (campaign ? queue.length : 12); i++) {
       soundAndVideo(s, dir, i - 1);
       assert.deepEqual(s.cues, plan.cues);
     }
-    for (const prev of films ? history.slice(history.length - ((i - 1) % 3)) : history.slice(-3)) {
+    for (const prev of studies ? history : films ? history.slice(history.length - ((i - 1) % 3)) : history.slice(-3)) {
       assert(prev.layout !== layout && distinct(prev.positions, positions), id + " repeats " + prev.id);
     }
     history.push({ id, layout, positions });
@@ -168,7 +173,7 @@ for (let i = 1; i <= (campaign ? queue.length : 12); i++) {
     const [x, y, X, Y] = s.rects[r].map((n) => Math.round(n / 4)),
       sorted = [];
     for (let b = y; b < Y; b++) for (let j = x; j < X; j++) sorted.push(b * w + j);
-    const kinetic = films && r === "headline" && s.key.startsWith("film-kinetic");
+    const kinetic = films && r === "headline" && FILMS.find((f) => f.key === s.key)?.kind === "kinetic";
     const low = films ? Math.max(70, midpoint(s) - 26) : 70,
       high = films ? Math.min(182, midpoint(s) + 45) : 182;
     const mark = reversed(s, r) ? sorted.filter((n) => a[n] < low) : sorted.filter((n) => a[n] > high);
@@ -210,11 +215,13 @@ for (let i = 1; i <= (campaign ? queue.length : 12); i++) {
   if (films)
     report.push({
       ID: id.toUpperCase(),
-      Direction: FILMS[i - 1].direction,
+      Direction: FILMS.find((f) => f.key === s.key).direction,
       Title: s.name,
       Layout: STAGE_LAYOUTS[s.layout].name,
       Palette: s.palette,
       Typeface: s.face,
+      ...(hailuo ? {"Hailuo loop":s.clip,"Live samples":s.live.moving.length,"Lowest sampled contrast":s.live.minimumContrast,
+        "Background sound":s.cues.scene.kind,"Cue (seconds)":s.cues.scene.t.toFixed(3),"Cue RMS (dB)":s.effects.at(-1)}:{}),
       Profile: s.profile,
       Headline: s.headline,
       Action: s.texts[3] + " " + s.number,
@@ -234,13 +241,13 @@ for (let i = 1; i <= (campaign ? queue.length : 12); i++) {
     });
 }
 if (films) {
-  assert.equal(seenIds.size, 36);
-  assert.equal(counts.size, 7);
-  assert.equal(perProduct.size, 4);
+  assert.equal(seenIds.size, hailuo ? 5 : studies ? 16 : 36);
+  assert.equal(counts.size, hailuo ? 5 : studies ? 16 : 7);
+  assert.equal(perProduct.size, studies ? 1 : 4);
   const rows = [Object.keys(report[0]), ...report.map((row) => Object.values(row))];
   const csv = rows.map((row) => row.map((cell) => '"' + String(cell).replaceAll('"', '""') + '"').join(",")).join("\r\n");
-  fs.writeFileSync(".render/house-commercials/audit.csv", csv + "\r\n");
-  console.log("36 commercials", Object.fromEntries(counts), Object.fromEntries([...signatures].map(([k, v]) => [k, v.size])));
+  fs.writeFileSync(hailuo ? ".render/year-hailuo/audit.csv" : studies ? ".render/year-studies/audit.csv" : ".render/house-commercials/audit.csv", csv + "\r\n");
+  console.log(queue.length, "commercials", Object.fromEntries(counts), Object.fromEntries([...signatures].map(([k, v]) => [k, v.size])));
 }
 if (variety) {
   assert(counts.size >= 7 && Math.max(...counts.values()) <= Math.ceil(history.length / 5));

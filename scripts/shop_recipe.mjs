@@ -55,7 +55,7 @@ export function checkPictures(recipe) {
 export function checkRecipe(m, recipe) {
   checkPictures(recipe);
   const { id, key, season, festive, house, layout = "classic" } = recipe;
-  const scene = stageFor({ ...SHOP_OFFER, aspect: "1:1", season_stage: key, season, festive, stage_type: house ? "house" : "" });
+  const scene = stageFor({ ...SHOP_OFFER, aspect: "1:1", season_stage: key, stage_background: recipe.stage_background, season, festive, stage_type: house ? "house" : "" });
   const colors = HOUSE_COLOURS.find((c) => c.key === scene.palette).colors;
   for (const [k, v] of Object.entries(recipe)) assert.deepEqual(m[k], v, id + " stale " + k);
   checkProducts(m, recipe);
@@ -65,7 +65,8 @@ export function checkRecipe(m, recipe) {
   assert.equal(m.face, scene.face);
   assert.equal(m.palette, scene.palette);
   assert.deepEqual(m.colours, [colors.ground, colors.accent, colors.ink]);
-  assert(!m.clip && m.logo && m.rects?.["call to action"] && m.rects.number, id + " missing stage elements");
+  assert.equal(scene.clip || "", recipe.stage_background || "", id + " invalid background");
+  assert((m.clip || "") === (scene.clip || "") && m.logo && m.rects?.["call to action"] && m.rects.number, id + " missing stage elements");
   assert(shopCopy(m.texts) && m.number === SHOP_OFFER.number, id + " missing contact");
   assert.deepEqual(m.texts.slice(0, 3), [recipe.headline, recipe.line, recipe.points]);
   assert(m.check.clean && m.motion.ok && m.motion.frames === 240);

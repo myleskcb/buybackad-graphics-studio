@@ -1,3 +1,4 @@
+import { yearTrack } from "./year-studies.js";
 import { ledge, ornament } from "./seasonal-art.js";
 import { seasonOf, holidayGround, heroTrim, treatment } from "./season.js";
 import { scoreStyle } from "./direction.js";
@@ -2772,7 +2773,7 @@ export function planFor(style, assets) {
 /** The credit line a look's music asks for: the recording's own (CC BY), when the recording
  *  plays and is heard; else "". */
 export function musicCredit(st) {
-  const rec = st && st.track && st.track !== "none" ? TRACKS.find(x => x.id === st.track) : null;
+  const rec = st && st.track && st.track !== "none" ? (yearTrack(st.track) || TRACKS.find(x => x.id === st.track)) : null;
   return rec && rec.credit && (st.music_volume ?? .5) > 0 ? rec.credit : "";
 }
 

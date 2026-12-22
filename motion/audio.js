@@ -43,6 +43,7 @@ import { rng, clamp } from "./engine.js";
 import { fixedOffer } from "./shop-offer.js";
 import { SOUND_ALIASES } from "./catalog.js";
 import { TRACKS } from "./tracks.js";
+import {yearTrack} from "./year-studies.js";
 import { ORIGINAL, originalKey } from "./cinema/music.js";
 import { clipById, VO_START, voWindow } from "./voices.js";
 import { soundManifest, sampleBuffer, sampler, arrange, playTune, groove, KITS, SHAVE, LEADS, SYNTHS, STRINGS, QUAL as MQUAL, roman } from "./music.js";
@@ -138,7 +139,7 @@ async function trackFor(ad) {
   try {
     const buf = id === "upload" ? excerpt(ad.assets?.userTrack, ad.st)
       : id === ORIGINAL.id ? await sampleBuffer(originalKey(ad.st.duration))
-      : TRACKS.some(t => t.id === id) ? await sampleBuffer("tracks/" + id) : null;
+      : (yearTrack(id) || TRACKS.some(t => t.id === id)) ? await sampleBuffer("tracks/" + id) : null;
     return buf && typeof buf.getChannelData === "function" && buf.duration > .5 ? buf : null;
   } catch (e) { console.warn("recording", id, e); return null; }
 }

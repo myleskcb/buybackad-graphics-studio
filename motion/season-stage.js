@@ -12,6 +12,8 @@ import { HOUSE_COLOURS } from "./house-colours.js";
 import { sampleBuffer } from "./music.js";
 import { excerpt } from "./song-cut.js";
 import { TRACKS } from "./tracks.js";
+import {yearFilm,yearLayouts,yearTrack} from "./year-studies.js";
+import {chosenBackground,scoreBackground} from "./stage-backgrounds.js";
 
 export const STAGES = [
   // key, name, display face, colourway, ground or clip, treatment, opening cue
@@ -41,6 +43,13 @@ export const STAGES = [
 export const stageSubjects = ["iphone", "ipad", "mac", "macdesk"];
 export function stageFor(st) {
   if (!st?.season_stage || st.aspect !== "1:1" || (st.subject && !stageSubjects.includes(st.subject))) return;
+  const year=yearFilm(st.season_stage);
+  if (year) return {
+    ...year, native: true,
+    clip: chosenBackground(year, st),
+    festive: !fixedOffer(st) && NEW_YEAR.some((v) => v.id === st.stage_effect) ? st.stage_effect : year.festive,
+    ...(st.stage_type === "house" ? {house:true, face:"barlow-cond"} : {}),
+  };
   const scene = STAGES.find((v) => v.key === st.season_stage) || FILMS.find((v) => v.key === st.season_stage);
   let s = scene && st.stage_type === "house" ? { ...scene, face: "barlow-cond", house: true } : scene;
   if (s && fixedOffer(st)) s = { ...s, native: true, clip: "" };
@@ -61,7 +70,7 @@ async function prepareFilm(s, st) {
     await Promise.all([art(s.accessory, directory), art(s.companion, directory)]);
   }
   const track = st.cue_track || st.track;
-  if (!attacks.has(track) && TRACKS.some(t => t.id === track)) {
+  if (!attacks.has(track) && (yearTrack(track) || TRACKS.some(t => t.id === track))) {
     const audio = await sampleBuffer("tracks/" + track);
     if (audio) attacks.set(track, accents(audio));
   }
@@ -543,8 +552,9 @@ export function planStage(ad, { numberPill, pin }) {
   // OfferUp fills a 652 × 728 gallery with the centre of our square.
   // Reserve the cropped sides plus breathing room. Art can still bleed.
   const offer = st.marketplace === "offerup";
-  const layoutId = Object.hasOwn(STAGE_LAYOUTS, st.stage_layout) ? st.stage_layout : "classic";
-  const baseLayout = STAGE_LAYOUTS[layoutId];
+  const table = s.path ? {...STAGE_LAYOUTS,...yearLayouts}:STAGE_LAYOUTS;
+  const layoutId = Object.hasOwn(table, st.stage_layout) ? st.stage_layout : s.layout || "classic";
+  const baseLayout = table[layoutId];
   const layout = layoutId === "medallion" && phones.length > 1 ? { ...baseLayout, camera: [716, 192, 0.7] } : baseLayout;
   const bottom = layout.footer ? 840 : layout.brandY || 0;
   const inset = offer ? 90 : 41,
@@ -743,6 +753,7 @@ export function planStage(ad, { numberPill, pin }) {
     ad.cues = directCues(s, st, own ? accents(own) : attacks.get(track) || []);
     ad.spot.end = ad.cues.times[1];
     ad.stage.wordTimes = ad.cues.times;
+    if (s.path && s.clip) scoreBackground(ad,s.clip);
   }
   ad.tOutro = null;
   if (!s.clip) {
@@ -779,7 +790,8 @@ function frameSet(ad, t) {
   const phase = t / ad.spot.b;
   c.save();
   c.beginPath();
-  if (disc) c.arc(x, 388, 222, 0, tau);
+  if (layout.window) c.roundRect(...layout.window);
+  else if (disc) c.arc(x, 388, 222, 0, tau);
   else if (left) {
     c.moveTo(0, 0);
     c.lineTo(500, 0);
@@ -790,13 +802,20 @@ function frameSet(ad, t) {
   c.clip();
   // Extend the wings behind centred scenes. The camera and all foreground
   // objects, including cutouts, stay at uniform scale.
-  const w = layout.split || stub ? 1000 * z : 1000;
+  const w = layout.split || stub || layout.window ? 1000 * z : 1000;
   c.drawImage(scene, x - w / 2, y, w, 1000 * z);
   if (id === "marquee" || id === "premiere") {
     c.fillStyle = grad(c, 0, y + 456 * z, 0, y + 550 * z, [dark + "00", dark]);
     c.fillRect(0, y + 456 * z, 1000, 320);
   }
   c.restore();
+  if (layout.window) {
+    c.beginPath();
+    c.roundRect(...layout.window);
+    c.lineWidth = 3;
+    c.strokeStyle = foil;
+    c.stroke();
+  }
   if (layout.paper) {
     c.fillStyle = grad(c, 0, 505, 0, 665, [dark + "00", dark]);
     c.fillRect(0, 505, 1000, 495);
@@ -938,13 +957,14 @@ function ground(ad, t) {
   } else if (s.ground === "spiral") {
     peppermint(c, t);
   } else {
-    c.fillStyle = dark + (s.kind === "city" ? "76" : s.key === "pine" ? "ed" : "bb");
+    c.fillStyle = dark + (s.path && s.clip ? "83" : s.kind === "city" ? "76" : s.key === "pine" ? "ed" : "bb");
     c.fillRect(0, 0, 1000, 1000);
     const light = { pine: "#00a86b", orbit: "#0888ff", clock: "#1869d1", lights: "#bf40ff" }[s.key] || "#df9025";
     halo(c, 500, 255, 500, s.kind ? hot + "55" : light + "82", 0.75);
   }
   const hang = hanging.bind(null, trimFor(s, t));
-  if (s.native && (["city", "midnight"].includes(s.kind) || s.key === "clock")) skyline(c, t, dark, hot, ad.stage.ink);
+  if (s.native && !s.clip && (["city", "midnight"].includes(s.kind) || s.key === "clock")) skyline(c, t, dark, hot, ad.stage.ink);
+  if (s.setArt) s.setArt(c, ad, movement(ad, t), { halo, oval, grad, lens, pedestal, garland, dial, bubbles });
   if (s.kind) environment(c, ad, movement(ad, t), { halo, oval, grad, lens, pedestal, garland, hang, dial });
   switch (s.key) {
     case "pine":
@@ -1013,7 +1033,11 @@ function ground(ad, t) {
     });
   }
   if (s.key === "globe") flurry(c, t, 67);
-  for (const e of bursts(ad)) fireworks(c, { ...e, x: e.pan < 0 ? 0.164 : 0.836, y: 0.38 + e.y * 0.37 }, t, 1000, 562, 900, hot);
+  // Keep the launch inside a narrow picture window on either side of the product.
+  for (const e of bursts(ad)) {
+    const [left, right] = s.path && ad.stage.layout.column ? [0.317, 0.683] : [0.164, 0.836];
+    fireworks(c, { ...e, x: e.pan < 0 ? left : right, y: 0.38 + e.y * 0.37 }, t, 1000, 562, 900, hot);
+  }
   // Rim light around dark notebook displays without changing the actual screen.
   if (ad.st.subject === "mac")
     halo(
@@ -1025,6 +1049,9 @@ function ground(ad, t) {
       0.7,
     );
   if (s.kind === "spotlight" && ad.st.subject === "macdesk") halo(c, 500, 305, 275, dark + "cf");
+  // A dark product can disappear into its set. Use the scene's own ink
+  // behind the turn only when the maker measured and approved this fit.
+  if (s.path && ad.st.stage_light && !fixedOffer(ad.st)) halo(c, 500, 275, 310, ad.stage.ink + "81", 0.94);
   // Protect the wordmark and location from the changing light at the corners.
   const top = grad(c, 0, 0, 0, 202, [dark + "fa", dark + "d1", dark + "00"]);
   c.fillStyle = top;
@@ -1115,7 +1142,8 @@ export function paintStage(c, ad, t) {
   if (sideSet) {
     // Contain the wide ornament pass in the illustration column.
     c.beginPath();
-    if (stage.layoutId === "medallion") c.arc(center, 388, 219, 0, tau);
+    if (stage.layout.window) c.roundRect(...stage.layout.window);
+    else if (stage.layoutId === "medallion") c.arc(center, 388, 219, 0, tau);
     else if (stage.layoutId === "ticket") c.roundRect(45, 333, 536, 443, 30);
     else {
       c.moveTo(25, 145);

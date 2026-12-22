@@ -16,7 +16,7 @@ export function movement(ad, t) {
     beat = ad.spot.b;
   const kick = (time, w = 0.22) => bell((t - time) / w);
   const strike = kick(a) + kick(b) + kick(d);
-  return { a, b, d, end, zero: ad.cues.zero, p, q, r, z, kind, v, drift, beat, strike, kick, t };
+  return { path: ad.stage.s.path, a, b, d, end, zero: ad.cues.zero, p, q, r, z, kind, v, drift, beat, strike, kick, t };
 }
 export function blocking(m, i, pair) {
   const { p, q, r, z, v, t, a, b, d, kind, drift, kick, strike } = m;
@@ -28,6 +28,23 @@ export function blocking(m, i, pair) {
     angle = 0,
     yaw = 0,
     spread = 95;
+  if (m.path) {
+    // The four music cues divide the path into five poses. Reflect the
+    // second handset about the same optical axis, never the image itself.
+    const u = p + q + r + z,
+      n = Math.min(3, Math.floor(u));
+    const pose = m.path[n].map((v, j) => mix(v, m.path[n + 1][j], u - n));
+    const [turn, roll, track, lift, zoom, separation] = pose;
+    const h = pair ? side : 1;
+    return {
+      x: track,
+      y: (pair && kind === "cascade" ? side : 1) * lift + 2 * drift,
+      scale: zoom * (1 + 0.012 * strike),
+      angle: roll * h,
+      yaw: (turn * h * Math.PI) / 180,
+      spread: separation || 0,
+    };
+  }
   switch (kind) {
     case "luxury":
       if (!v) {
