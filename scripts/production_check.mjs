@@ -4,6 +4,7 @@ import { chromium } from "playwright";
 import { readFileSync, mkdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { FILMS } from "../motion/commercial.js";
+import { directors,yearTracks } from "../motion/year-studies.js";
 import { TRACKS } from "../motion/tracks.js";
 
 const base = (process.env.GFX_BASE || "http://127.0.0.1:8899").replace(/\/$/, "");
@@ -12,7 +13,7 @@ const encode = process.argv.includes("--encode");
 const all = process.argv.includes("--all");
 const models = JSON.parse(readFileSync("motion/turn3d.json")).phones;
 mkdirSync(out, { recursive: true });
-const browser = await chromium.launch({ ...(encode ? {channel:"chrome"} : {}), args:["--autoplay-policy=no-user-gesture-required"] });
+const browser = await chromium.launch({ ...(encode || process.argv.includes("--chrome") ? {channel:"chrome"} : {}), args:["--autoplay-policy=no-user-gesture-required"] });
 try {
   const page = await browser.newPage({ reducedMotion:"reduce", viewport:{width:1366,height:920} });
   page.setDefaultTimeout(120000);
@@ -35,8 +36,8 @@ try {
   await ready();
   await page.click("#start-continue");
   await page.click("#tab-media");
-  assert.equal(await page.locator("#mix-stage option[value^='film-']").count(), FILMS.length);
-  assert.equal(await page.locator("#recording option").count(), TRACKS.length + 2); // Automatic, the original score and licensed tracks
+  assert.equal(await page.locator("#mix-stage option[value^='film-']").count(), FILMS.length + directors.length);
+  assert.equal(await page.locator("#recording option").count(), TRACKS.length + yearTracks.length + 2); // Automatic, the original score and licensed tracks
   await page.locator("#step-media .mo-phone-only summary").first().click();
   await page.check("#model-phones");
   const badges = await page.locator(".mo-model").evaluateAll(list => list.map(b=>b.parentElement.dataset.phone));
@@ -51,6 +52,22 @@ try {
   await card.click();
   assert.equal((await saved()).season_stage, FILMS[0].key);
   assert.equal((await saved()).number,"(562) 999-4994");
+  await page.selectOption("#mix-stage","film-yr01");
+  await page.waitForFunction(()=>document.querySelector("#mix-info").textContent.includes("2027 edit"));
+  assert.equal(await page.inputValue("#stage-background"),"clip_city_gold");
+  await page.selectOption("#stage-background","studio");
+  await page.waitForFunction(()=>document.querySelector("#stage-set-info").textContent.includes("Choose"));
+  assert.equal((await saved()).stage_background,"studio");
+  if(all) {
+    for(const f of directors) {
+      await page.selectOption("#mix-stage",f.key);
+      await page.waitForFunction(title=>document.querySelector("#mix-info").textContent.includes(title),yearTracks[f.index].title);
+      assert.equal(await page.textContent("#stage-note"),"",f.key);
+      assert.equal(await page.inputValue("#mix-stage-layout"),f.layout,f.key);
+      assert.equal((await saved()).number,"(562) 999-4994");
+      console.log("Checked",f.id,f.name);
+    }
+  }
   const choose = async f => {
     await page.selectOption("#mix-stage",f.key);
     await page.waitForFunction(title => document.querySelector("#mix-info").textContent.includes(title),TRACKS.find(t=>t.id===f.track).title);
@@ -59,6 +76,8 @@ try {
   };
   for (const f of all ? FILMS : [FILMS[0], FILMS[4]]) await choose(f);
   await choose(FILMS.find(f => f.key === "film-retail-2"));
+  assert.equal((await saved()).stage_layout,"medallion");
+  assert.equal((await saved()).stage_background,undefined);
   await page.screenshot({path:out+"/scene.png"});
   await page.getByText("Music, effects & seasonal looks").click();
   await page.selectOption("#recording", "after-hours");
@@ -89,7 +108,7 @@ try {
   assert.deepEqual(test,[5.98,true,true,16,12]);
   await page.selectOption("#recording","km_smooth_lovin");
   await page.waitForSelector("#music-cut",{state:"hidden"});
-  await page.reload(); await ready();
+  await page.reload({waitUntil:"domcontentloaded"}); await ready();
   await page.click("#start-continue");
   assert.equal(await page.inputValue("#recording"),"km_smooth_lovin");
   assert.equal((await saved()).season_stage,"film-retail-2");
@@ -137,5 +156,5 @@ try {
     console.log(mp4, jpg);
   }
   assert.deepEqual(errors,[]);
-  console.log(badges.length,"3D options,",all?FILMS.length:3,"scenes tried,",TRACKS.length,"recordings, local beat selection, saved choice, mobile size menu passed");
+  console.log(badges.length,"3D options,",all?FILMS.length+directors.length:4,"scenes tried,",TRACKS.length+yearTracks.length,"recordings, local beat selection, saved choice, mobile size menu passed");
 } finally { await browser.close(); }

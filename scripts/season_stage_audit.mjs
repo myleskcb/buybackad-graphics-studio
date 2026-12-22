@@ -10,10 +10,12 @@ import { composition, distinct, STAGE_LAYOUTS } from "../motion/stage-layout.js"
 import { collection } from "./commercial_set.mjs";
 import { FILMS } from "../motion/commercial.js";
 const studies = process.argv.includes("--year-studies");
+const hailuo = process.argv.includes("--hailuo");
+if (hailuo && !studies) throw Error("Use --hailuo with --year-studies only");
 if (studies && ["--commercials", "--queue", "--variety"].some((flag) => process.argv.includes(flag)))
   throw Error("Choose a single campaign");
 const films = studies || process.argv.includes("--commercials");
-const queue = studies ? (await import("../motion/year-studies.js")).registerYear() : films ? collection : scheduled;
+const queue = studies ? (await import("./year_campaign.mjs")).yearCampaign(hailuo) : films ? collection : scheduled;
 const variety = process.argv.includes("--variety");
 const campaign = films || variety || process.argv.includes("--queue");
 const history = [],
@@ -45,7 +47,7 @@ function soundAndVideo(s, src, idx) {
     file = src + ".mp4";
   assert.equal(scene.key, s.key);
   assert(s.number === s.texts[4] && s.texts[3] === "TEXT US" && s.texts[6] === "LONG BEACH", id);
-  assert(!s.clip);
+  assert.equal(s.clip || "", s.stage_background || "");
   assert.deepEqual(
     s.cues.marks.map((m) => m.sound),
     scene.sounds,
@@ -60,7 +62,7 @@ function soundAndVideo(s, src, idx) {
   }
   for (const t of [...s.cues.times, ...s.fire]) assert(Math.abs(t * 30 - Math.round(t * 30)) < 1e-6);
   assert(
-    s.effects.length === 4 + s.fire.length && s.effects.every((x) => Number.isFinite(x) && x > -47),
+    s.effects.length === 4 + s.fire.length + (hailuo ? 1 : 0) && s.effects.every((x) => Number.isFinite(x) && x > -47),
     id + " quiet effect " + s.effects,
   );
   unique("track", s.track, id);
@@ -99,7 +101,7 @@ const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
 for (let i = 1; i <= (campaign ? queue.length : 12); i++) {
   const id = campaign ? queue[i - 1].id : "h" + String(i).padStart(2, "0"),
     dir =
-      (studies ? ".render/year-studies/" : films ? ".render/house-commercials/" : variety ? ".render/variety/" : campaign ? ".render/queue/" : ".render/stages/") + id;
+      (hailuo ? ".render/year-hailuo/" : studies ? ".render/year-studies/" : films ? ".render/house-commercials/" : variety ? ".render/variety/" : campaign ? ".render/queue/" : ".render/stages/") + id;
   const s = JSON.parse(fs.readFileSync(dir + ".json"));
   if (films || process.argv.includes("--queue")) checkRecipe(s, queue[i - 1]);
   if (films || variety) {
@@ -218,6 +220,8 @@ for (let i = 1; i <= (campaign ? queue.length : 12); i++) {
       Layout: STAGE_LAYOUTS[s.layout].name,
       Palette: s.palette,
       Typeface: s.face,
+      ...(hailuo ? {"Hailuo loop":s.clip,"Live samples":s.live.moving.length,"Lowest sampled contrast":s.live.minimumContrast,
+        "Background sound":s.cues.scene.kind,"Cue (seconds)":s.cues.scene.t.toFixed(3),"Cue RMS (dB)":s.effects.at(-1)}:{}),
       Profile: s.profile,
       Headline: s.headline,
       Action: s.texts[3] + " " + s.number,
@@ -237,12 +241,12 @@ for (let i = 1; i <= (campaign ? queue.length : 12); i++) {
     });
 }
 if (films) {
-  assert.equal(seenIds.size, studies ? 16 : 36);
-  assert.equal(counts.size, studies ? 16 : 7);
+  assert.equal(seenIds.size, hailuo ? 5 : studies ? 16 : 36);
+  assert.equal(counts.size, hailuo ? 5 : studies ? 16 : 7);
   assert.equal(perProduct.size, studies ? 1 : 4);
   const rows = [Object.keys(report[0]), ...report.map((row) => Object.values(row))];
   const csv = rows.map((row) => row.map((cell) => '"' + String(cell).replaceAll('"', '""') + '"').join(",")).join("\r\n");
-  fs.writeFileSync(studies ? ".render/year-studies/audit.csv" : ".render/house-commercials/audit.csv", csv + "\r\n");
+  fs.writeFileSync(hailuo ? ".render/year-hailuo/audit.csv" : studies ? ".render/year-studies/audit.csv" : ".render/house-commercials/audit.csv", csv + "\r\n");
   console.log(queue.length, "commercials", Object.fromEntries(counts), Object.fromEntries([...signatures].map(([k, v]) => [k, v.size])));
 }
 if (variety) {

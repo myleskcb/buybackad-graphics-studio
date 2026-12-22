@@ -4,7 +4,9 @@ import { TRACKS as RECORDINGS } from "./tracks.js";
 import { ORIGINAL } from "./cinema/music.js";
 import { sceneGallery } from "./cinema/gallery.js";
 import { campaign } from "./cinema/campaign.js";
-const TRACKS = [ORIGINAL, ...RECORDINGS];
+import {directors,yearFilm,yearLayouts,yearTracks,yearTrack} from "./year-studies.js";
+import {backgroundsFor} from "./stage-backgrounds.js";
+const TRACKS = [ORIGINAL, ...RECORDINGS,...yearTracks];
 import { latestStart, strongBeat } from "./song-cut.js";
 import {STAGE_LAYOUTS, composition} from "./stage-layout.js";
 import {motionIssues, selectLayout} from "./stage-check.js";
@@ -291,7 +293,7 @@ function restore() {
         const s = state.style;
         // An explicit commercial belongs to the previous video. A new
         // studio handoff needs the layout and words shown in Easy Mode.
-        for (const k of ["season_stage", "stage_layout", "stage_pinned", "stage_type", "recording", "song_start"]) delete s[k];
+        for (const k of ["season_stage", "stage_layout", "stage_pinned", "stage_type", "stage_effect", "stage_background", "previous_stage", "recording", "song_start"]) delete s[k];
         if (h.subject && h.subject !== "iphone") { s.subject = h.subject; s.subject_set = h.subject_set | 0; } else { delete s.subject; delete s.subject_set; }
         if (h.recipe) s.recipe = String(h.recipe); else delete s.recipe;   // a library design from the studio: the same recipe
         s.headline = String(h.headline || s.headline); s.tag = String(h.tag || ""); s.points = h.points == null ? null : String(h.points);
@@ -339,6 +341,29 @@ function restore() {
 // chosen recipe on the style so preview, undo and export use the same shot.
 const stageHistory = [];
 let updateGallery;
+// Directed layouts have their own pins. Keep a customer's ordinary stage
+// choices intact across preview, scene changes, history and saved projects.
+function setScene(style,key) {
+  const film=yearFilm(key);
+  if (film) {
+    if (!yearFilm(style.season_stage))
+      style.previous_stage={stage_layout:style.stage_layout, stage_pinned:style.stage_pinned, stage_type:style.stage_type};
+    style.stage_layout=film.layout;
+    style.stage_type="";
+    style.stage_pinned=true;
+  } else if (yearFilm(style.season_stage)) {
+    delete style.stage_type;
+    delete style.stage_layout;
+    delete style.stage_pinned;
+    Object.assign(style,style.previous_stage);
+    delete style.previous_stage;
+  }
+  delete style.stage_background;
+  delete style.stage_effect;
+  style.season_stage=key;
+  return style;
+}
+
 function rememberLayout(ad) {
   if (!ad.stage) return;
   const id = ad.stage.layoutId, stage = ad.stage.s.key, last = stageHistory.at(-1);
@@ -1054,7 +1079,7 @@ function buildPanel() {
   };
   updateGallery = sceneGallery({
     async make(key, width) {
-      const st = settle({...state.style,season_stage:key});
+      const st = settle(setScene({...state.style},key));
       await readyToDraw(st);
       if (!st.stage_pinned) {
         const result = selectLayout(st, s => adFor(s,1080,1080), stageHistory);
@@ -1069,6 +1094,7 @@ function buildPanel() {
     marks(ctx,w) { if (state.marks) drawMarks(ctx,w,w); },
   });
   fill("mix-stage", [["","Standard layout"]]);
+  group("mix-stage","New Year 2027",directors.map(s=>[s.key,s.id.toUpperCase()+" · "+s.name]));
   for (const [kind, title] of DIRECTIONS)
     group("mix-stage", title, FILMS.filter(s => s.kind === kind).map(s => [s.key, s.name]));
   group("mix-stage", "Holiday stages", STAGES.map(s => [s.key, s.name]));
@@ -1077,7 +1103,9 @@ function buildPanel() {
     const label = { edm:"EDM", hiphop:"Hip-hop", rnb:"R&B", new_year:"New Year" }[kind] || kind[0].toUpperCase() + kind.slice(1);
     group("recording", label, TRACKS.filter(t => t.kind === kind).map(t => [t.id, t.title]));
   }
-  fill("mix-stage-layout",Object.entries(STAGE_LAYOUTS).map(([id,l])=>[id,l.name]));
+  $("stage-background").onchange=e=>{
+    landTyping();pushHistory();state.style.stage_background=e.target.value;save();rebuild();
+  };
   $("mix-stage-layout").onchange=e=>{
     pushHistory(); rebuild({requested:e.target.value});
   };
@@ -1088,13 +1116,13 @@ function buildPanel() {
   $("mix-stage").onchange=e=>{
     landTyping();pushHistory();
     const s=state.style;
-    s.season_stage=e.target.value;
+    setScene(s,e.target.value);
     if(s.season_stage && !s.season_stage.startsWith("film-")){
       const stage=STAGES.find(v=>v.key===s.season_stage);
       s.season=stage.season;s.festive=stage.festive;s.take=0;
       state.locked.add("season");
     }
-    save();rebuild({rotate:!s.stage_pinned});
+    save();rebuild({rotate:!s.stage_pinned, requested:yearFilm(s.season_stage)?.layout});
   };
   fill("mix-season", OPTIONS.season.map(k=>[k,SOUND_NAMES.season[k]]));
   const ideas = [
@@ -1107,7 +1135,7 @@ function buildPanel() {
   $("mix-apply").onclick=()=>{
     landTyping(); pushHistory();
     const s=state.style, v=ideas.find(([k])=>k===$("mix-date").value)[1];
-    delete s.season_stage; s.tag=v.line; delete s.feed_line; s.season=v.season; s.festive=v.festive||"";
+    setScene(s,""); s.tag=v.line; delete s.feed_line; s.season=v.season; s.festive=v.festive||"";
     s.season_icon=v.icon; s.take=0;
     state.locked.add("season"); state.locked.add("tag");
     save(); syncWords(); rebuild();
@@ -1143,8 +1171,9 @@ function buildPanel() {
       pushHistory();
       const value=e.target.value, st=state.style;
       if (k==="shot") { st.spot = value!==""; st.shot=Number(value); }
+      else if (k==="festive" && yearFilm(st.season_stage)) st.stage_effect=value;
       else if (k==="season" || k==="festive") {
-        delete st.season_stage; st[k]=value; delete st.season_icon; st.take=0;
+        setScene(st,""); st[k]=value; delete st.season_icon; st.take=0;
         if (k==="festive" && value) st.season="new_year";
         if (k==="season" && value!=="new_year") delete st.festive;
         state.locked.add("season");
@@ -1334,12 +1363,26 @@ function syncPanel(st) {
   $("bt-launch").hidden = fixedOffer(st) || !!st.subject && st.subject !== "iphone" || st.lang === "es";
   updateGallery?.(state.buildId, $("mix-stage").disabled || fixedOffer(st));
   $("scene-info").textContent = $("mix-stage").disabled ? "Scenes are available for square iPhone, iPad and Mac ads."
+    : scene?.path ? [scene.direction, scene.name, "Timed 3D turns on supported phones"].join(" · ")
     : scene?.idea || (scene ? "Next layout checks another arrangement with your words and product." : "Choose a scene for coordinated movement, lighting and sound.");
   $("stage-next").parentElement.hidden = $("stage-type-field").hidden = !scene;
   $("shot-field").hidden = !!scene;
   $("mix-stage-type").value=st.stage_type || "";
   $("mix-stage-type").disabled=!stageFor(st);
+  const layouts=scene?.path ? {...STAGE_LAYOUTS,...yearLayouts} : STAGE_LAYOUTS;
+  $("mix-stage-layout").replaceChildren(...Object.entries(layouts).map(([id,l])=>new Option(l.name,id)));
   $("mix-stage-layout").value=state.ad?.stage?.layoutId || "classic";
+  $("stage-set").hidden=!scene?.path || fixedOffer(st);
+  if (!$("stage-set").hidden) {
+    const options=backgroundsFor(scene,st);
+    const picker=$("stage-background");
+    picker.replaceChildren(new Option("Studio artwork","studio"),...options.map(id=>new Option("Hailuo · "+CLIPS[id].label,id)));
+    picker.value=scene.clip || "studio";
+    picker.disabled=!options.length;
+    const cue=state.ad?.cues?.scene;
+    $("stage-set-info").textContent=scene.clip ? (cue ? "Hailuo loop · "+cue.kind+" cue at "+cue.t.toFixed(2)+"s" : "Hailuo loop") :
+      options.length ? "Choose a matching Hailuo loop or keep the illustrated set." : "This combination uses the illustrated set.";
+  }
   $("mix-stage-layout").disabled=$("stage-next").disabled=!stageFor(st);
   const stageNote=state.ad?.stageNote;
   $("stage-note").hidden=!stageNote;
@@ -1348,7 +1391,7 @@ function syncPanel(st) {
   $("mix-shot").value=st.spot ? String(st.shot ?? st.seed % shots.length) : "";
   $("mix-music").value=Math.round(100*(st.music_volume ?? .5));
   $("mix-sfx").value=Math.round(100*(st.sfx_volume ?? (["christmas","new_year"].includes(st.season) ? .53 : st.direction === "Soft focus" ? .65 : .9)));
-  const song = st.track && st.track!=="none" ? (st.track === ORIGINAL.id ? ORIGINAL.title : SOUND_NAMES.track[st.track]) : st.melody && st.melody!=="none" ? labelFor("melody",st.melody) : labelFor("sound_kit",st.sound_kit);
+  const song = st.track && st.track!=="none" ? (st.track === ORIGINAL.id ? ORIGINAL.title : yearTrack(st.track)?.title || SOUND_NAMES.track[st.track]) : st.melody && st.melody!=="none" ? labelFor("melody",st.melody) : labelFor("sound_kit",st.sound_kit);
   $("mix-info").textContent = st.track === "upload" ? "Your song" + (state.assets.userTrack?.duration < st.duration ? " · Short clips loop." : "")
     : [scene?.direction || (!state.style.recording && st.direction),song].filter(Boolean).join(" · ");
   document.querySelectorAll("#design select").forEach(s => { const k = s.dataset.key; s.value = String(st[k]); });

@@ -1,4 +1,4 @@
-// Build private, short NY arrangements from the studio's recordings and its
+// Build short New Year arrangements from the studio's recordings and its
 // acoustic instrument library. Keep original recording credits on every edit.
 import fs from "node:fs";
 import { execFileSync } from "node:child_process";

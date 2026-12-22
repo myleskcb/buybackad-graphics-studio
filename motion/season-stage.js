@@ -12,6 +12,8 @@ import { HOUSE_COLOURS } from "./house-colours.js";
 import { sampleBuffer } from "./music.js";
 import { excerpt } from "./song-cut.js";
 import { TRACKS } from "./tracks.js";
+import {yearFilm,yearLayouts,yearTrack} from "./year-studies.js";
+import {chosenBackground,scoreBackground} from "./stage-backgrounds.js";
 
 export const STAGES = [
   // key, name, display face, colourway, ground or clip, treatment, opening cue
@@ -41,6 +43,13 @@ export const STAGES = [
 export const stageSubjects = ["iphone", "ipad", "mac", "macdesk"];
 export function stageFor(st) {
   if (!st?.season_stage || st.aspect !== "1:1" || (st.subject && !stageSubjects.includes(st.subject))) return;
+  const year=yearFilm(st.season_stage);
+  if (year) return {
+    ...year, native: true,
+    clip: chosenBackground(year, st),
+    festive: !fixedOffer(st) && NEW_YEAR.some((v) => v.id === st.stage_effect) ? st.stage_effect : year.festive,
+    ...(st.stage_type === "house" ? {house:true, face:"barlow-cond"} : {}),
+  };
   const scene = STAGES.find((v) => v.key === st.season_stage) || FILMS.find((v) => v.key === st.season_stage);
   let s = scene && st.stage_type === "house" ? { ...scene, face: "barlow-cond", house: true } : scene;
   if (s && fixedOffer(st)) s = { ...s, native: true, clip: "" };
@@ -61,7 +70,7 @@ async function prepareFilm(s, st) {
     await Promise.all([art(s.accessory, directory), art(s.companion, directory)]);
   }
   const track = st.cue_track || st.track;
-  if (!attacks.has(track) && TRACKS.some(t => t.id === track)) {
+  if (!attacks.has(track) && (yearTrack(track) || TRACKS.some(t => t.id === track))) {
     const audio = await sampleBuffer("tracks/" + track);
     if (audio) attacks.set(track, accents(audio));
   }
@@ -543,8 +552,9 @@ export function planStage(ad, { numberPill, pin }) {
   // OfferUp fills a 652 × 728 gallery with the centre of our square.
   // Reserve the cropped sides plus breathing room. Art can still bleed.
   const offer = st.marketplace === "offerup";
-  const layoutId = Object.hasOwn(STAGE_LAYOUTS, st.stage_layout) ? st.stage_layout : "classic";
-  const baseLayout = STAGE_LAYOUTS[layoutId];
+  const table = s.path ? {...STAGE_LAYOUTS,...yearLayouts}:STAGE_LAYOUTS;
+  const layoutId = Object.hasOwn(table, st.stage_layout) ? st.stage_layout : s.layout || "classic";
+  const baseLayout = table[layoutId];
   const layout = layoutId === "medallion" && phones.length > 1 ? { ...baseLayout, camera: [716, 192, 0.7] } : baseLayout;
   const bottom = layout.footer ? 840 : layout.brandY || 0;
   const inset = offer ? 90 : 41,
@@ -743,6 +753,7 @@ export function planStage(ad, { numberPill, pin }) {
     ad.cues = directCues(s, st, own ? accents(own) : attacks.get(track) || []);
     ad.spot.end = ad.cues.times[1];
     ad.stage.wordTimes = ad.cues.times;
+    if (s.path && s.clip) scoreBackground(ad,s.clip);
   }
   ad.tOutro = null;
   if (!s.clip) {
@@ -946,13 +957,13 @@ function ground(ad, t) {
   } else if (s.ground === "spiral") {
     peppermint(c, t);
   } else {
-    c.fillStyle = dark + (s.kind === "city" ? "76" : s.key === "pine" ? "ed" : "bb");
+    c.fillStyle = dark + (s.path && s.clip ? "83" : s.kind === "city" ? "76" : s.key === "pine" ? "ed" : "bb");
     c.fillRect(0, 0, 1000, 1000);
     const light = { pine: "#00a86b", orbit: "#0888ff", clock: "#1869d1", lights: "#bf40ff" }[s.key] || "#df9025";
     halo(c, 500, 255, 500, s.kind ? hot + "55" : light + "82", 0.75);
   }
   const hang = hanging.bind(null, trimFor(s, t));
-  if (s.native && (["city", "midnight"].includes(s.kind) || s.key === "clock")) skyline(c, t, dark, hot, ad.stage.ink);
+  if (s.native && !s.clip && (["city", "midnight"].includes(s.kind) || s.key === "clock")) skyline(c, t, dark, hot, ad.stage.ink);
   if (s.setArt) s.setArt(c, ad, movement(ad, t), { halo, oval, grad, lens, pedestal, garland, dial, bubbles });
   if (s.kind) environment(c, ad, movement(ad, t), { halo, oval, grad, lens, pedestal, garland, hang, dial });
   switch (s.key) {

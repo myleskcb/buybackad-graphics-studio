@@ -1,5 +1,14 @@
 import { FILMS, DIRECTIONS } from "../commercial.js";
 
+import {directors} from "../year-studies.js";
+
+const rows = new Map(DIRECTIONS.map(([id])=>[id,FILMS.filter(f=>f.kind===id)]));
+const years = ["Premieres", "Showtime", "City lights", "Finales"].map((name,i)=>{
+  const key="yr-"+i;
+  rows.set(key,directors.slice(4*i,4*i+4));
+  return [key,"New Year 2027 · "+name];
+});
+
 // A row at a time. No audio, writes to the project or off-screen frame loop.
 export function sceneGallery({ make, apply, marks }) {
   const box = document.getElementById("scene-gallery");
@@ -7,7 +16,7 @@ export function sceneGallery({ make, apply, marks }) {
   const picker = document.getElementById("scene-direction");
   const play = document.getElementById("scene-play");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-  for (const [id, name] of DIRECTIONS) picker.add(new Option(name, id));
+  for (const [id, name] of [...DIRECTIONS,...years]) picker.add(new Option(name, id));
   let run = 0, raf, active = false, moving = !reduce.matches, buildId;
   const button = () => { play.textContent = moving ? "Pause previews" : "Play previews"; };
   function stop() {
@@ -21,7 +30,7 @@ export function sceneGallery({ make, apply, marks }) {
     const current = run;
     const cards = [];
     button();
-    for (const f of FILMS.filter(f=>f.kind === picker.value)) {
+    for (const f of rows.get(picker.value) || []) {
       const b = document.createElement("button");
       b.type = "button";
       b.disabled = true;

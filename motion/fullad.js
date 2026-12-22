@@ -1,6 +1,8 @@
 import { STAGE_LAYOUTS } from "./stage-layout.js";
 import { fixedOffer, contactError } from "./shop-offer.js";
 import { TRACKS } from "./tracks.js";
+import {yearLayouts,yearTrack} from "./year-studies.js";
+import {applyBackground} from "./stage-backgrounds.js";
 import {stageFor, stageReady, planStage, paintStage} from "./season-stage.js";
 import { ledge } from "./seasonal-art.js";
 import { planSpot, opening } from "./spot.js";
@@ -1310,7 +1312,10 @@ export class FullAd extends Ad {
   async prepareExport() {
     if (!this.groundClip || this._clipWas !== undefined) return;
     const p = new ClipPlayer(this.groundClip);
-    try { await p.load(); } catch (e) { console.warn("The moving background did not load; its first frame is drawn:", e); p.dispose(); return; }
+    try { await p.load(); } catch (e) { p.dispose();
+      if (this.stage?.s.path) throw Error("The selected Hailuo loop could not load. Retry or select Studio artwork.", { cause:e });
+      console.warn("The moving background did not load; its first frame is drawn:", e);
+      return; }
     this._clipWas = this.clipSrc; this.clipSrc = p;
   }
   async prepareFrame(t) { if (this._clipWas !== undefined && this.clipSrc) await this.clipSrc.seek(t + (this.clipOffset || 0)); }
@@ -2490,11 +2495,11 @@ export function videoLookFor(st, seed, mode) {
 // A reviewed shop recipe supplies every choice. Skip the maker's look,
 // product, copy and score draws, even when a different seed is supplied.
 function shopStyle(st, stage) {
-  const palette = COLOUR_OF[stage?.palette], recording = TRACKS.find(t => t.id === st.track);
+  const palette = COLOUR_OF[stage?.palette], recording = yearTrack(st.track) || TRACKS.find(t => t.id === st.track);
   if (!stage || !palette || !recording || (stage.track && stage.track !== st.track) ||
       (stage.season !== "off" && recording.kind !== stage.season) ||
       !st.phones?.length || st.phones.length > 2 || !st.phones.every(Boolean) ||
-      !st.offer_id || !/^[a-z0-9]+$/.test(st.offer_id) || !Object.hasOwn(STAGE_LAYOUTS, st.stage_layout) || !st.headline || !st.feed_line || !st.points || contactError(st))
+      !st.offer_id || !/^[a-z0-9]+$/.test(st.offer_id) || !(Object.hasOwn(STAGE_LAYOUTS, st.stage_layout) || (stage.path && Object.hasOwn(yearLayouts,st.stage_layout))) || !st.headline || !st.feed_line || !st.points || contactError(st))
     throw Error("Incomplete iPhones LA OfferUp recipe: " + st.offer_id);
   const seed = parseInt(st.offer_id, 36);
   if (!Number.isSafeInteger(seed)) throw Error("Invalid offer ID");
@@ -2507,7 +2512,11 @@ function shopStyle(st, stage) {
 }
 export function fullStyle(st, seed, phoneIndex = [], pick = {}, keep = [], opts = {}) {
   const stage = stageFor(st);
-  if (fixedOffer(st)) return shopStyle(st, stage);
+  if (fixedOffer(st)) {
+    const style=shopStyle(st,stage);
+    if (st.stage_background && st.stage_background !== "studio" && st.stage_background!==stage.clip) throw Error("Incompatible shop background");
+    return stage.path ? applyBackground(style,stage.clip) : style;
+  }
   const r = rng((seed >>> 0) * 7 + 11), one = a => a[Math.floor(r() * a.length) % a.length];
   const es = st.lang === "es";
   if (stage) {
@@ -2773,6 +2782,17 @@ export function fullStyle(st, seed, phoneIndex = [], pick = {}, keep = [], opts 
     locked.add("track");
   }
   scoreStyle(done, locked);
+  if (stage?.path) {
+    applyBackground(done, stage.clip);
+    if (!done.stage_layout) done.stage_layout=stage.layout;
+    if (!done.no_music) {
+      const rec=yearTrack(stage.track);
+      done.track=rec.id;
+      done.bpm=rec.bpm>160 ? rec.bpm/2 : rec.bpm;
+      done.sound_kit="pop";
+      done.melody="none";
+    }
+  }
   if (cardGround) delete done.ground_photo;   // nor carries one it was handed (rule 177)
   return done;
 }
@@ -3042,7 +3062,9 @@ export function fullPreflight(ad, frame) {
 
   // the layout's own findings, and the words
   const lay = fullBlockers(ad), soft = /^(product \d+% of the height|headline set at)/;
-  const missingOffer = fixedOffer(st) && (!ad.stage?.s.native || !ad.stage.logo || ad.groundImg || ad.groundClip ||
+  const requestedClip = fixedOffer(st) && stageFor(st)?.clip;
+  const wrongSet = requestedClip ? !ad.groundImg || ad.groundClip!==requestedClip : ad.groundImg || ad.groundClip;
+  const missingOffer = fixedOffer(st) && (!ad.stage?.s.native || !ad.stage.logo || wrongSet ||
     ad.stage.layoutId !== st.stage_layout || !R["call to action"] || !R.number || ad.num?.text !== formatNumber(st.number, "parens"));
   if (missingOffer) say("layout", "fix", "Restore the shop layout, logo and phone number before export.");
   checks.push({ id: "layout", ok: !missingOffer && !lay.some(w => !soft.test(w)), value: missingOffer ? "incomplete shop offer" : lay.length ? lay[0] : "every block in its place" });

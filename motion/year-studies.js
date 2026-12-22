@@ -1,7 +1,5 @@
-// Opt-in FullAd direction pack. Installed only by the private review renderer.
-// The public maker and the release calendar retain their original catalogs.
+// Hand-selected FullAd kit. The general shuffle and dated releases keep their own catalogues.
 import { FILMS } from "./commercial.js";
-import { STAGE_LAYOUTS } from "./stage-layout.js";
 import { TRACKS } from "./tracks.js";
 
 // Camera, title, second line, condition badges and action are in FullAd stage units.
@@ -28,27 +26,39 @@ const layouts = [
     name: "Right wing",
     split: false,
   }),
-  band([500, 105, 0.785], [500, 695, 820, 100], [500, 793, 820, 45], [500, 580, 820, 66], 901, { name: "Ladder", reverse: true }),
+  band([500, 105, 0.785], [500, 695, 820, 100], [500, 793, 820, 45], [500, 580, 820, 66], 901, {
+    name: "Ladder",
+    reverse: true,
+  }),
   pane([269, 89, 0.86], [40, 108, 456, 465, 210], [716, 241, 380, 197], [500, 635, 820, 46], [710, 459, 380, 196], 755, {
     name: "Moonrise",
     split: true,
     footer: true,
     reverse: true,
   }),
-  band([500, 233, 0.83], [500, 98, 820, 106], [500, 698, 810, 45], [500, 201, 815, 64], 801, { name: "Proscenium", footer: true }),
+  band([500, 233, 0.83], [500, 98, 820, 106], [500, 698, 810, 45], [500, 201, 815, 64], 801, {
+    name: "Proscenium",
+    footer: true,
+  }),
   pane([720, 238, 0.84], [491, 221, 462, 478, 24], [284, 321, 385, 194], [500, 154, 820, 46], [282, 569, 368, 204], 770, {
     name: "Newsstand",
     split: true,
     footer: true,
     brandY: -12,
   }),
-  band([500, 166, 0.805], [500, 658, 820, 94], [500, 168, 804, 46], [500, 778, 820, 67], 892, { name: "Ice shelf", reverse: true }),
+  band([500, 166, 0.805], [500, 658, 820, 94], [500, 168, 804, 46], [500, 778, 820, 67], 892, {
+    name: "Ice shelf",
+    reverse: true,
+  }),
   pane([300, 248, 0.796], [51, 275, 492, 385, 36], [500, 101, 820, 105], [500, 714, 813, 48], [738, 436, 333, 254], 875, {
     name: "Backstage",
     brandY: 142,
     foil: true,
   }),
-  band([500, 332, 0.76], [500, 194, 820, 104], [500, 774, 820, 45], [500, 290, 820, 61], 894, { name: "Ribbon drop", reverse: true }),
+  band([500, 332, 0.76], [500, 194, 820, 104], [500, 774, 820, 45], [500, 290, 820, 61], 894, {
+    name: "Ribbon drop",
+    reverse: true,
+  }),
   pane([700, 116, 0.9], [468, 115, 487, 483, 185], [500, 687, 815, 100], [500, 786, 811, 44], [263, 344, 326, 255], 897, {
     name: "Finale wing",
     reverse: true,
@@ -429,31 +439,16 @@ export const directors = treatments.map(
     };
   },
 );
-export function registerYear() {
-  for (const film of directors) {
-    if (FILMS.some((f) => f.key === film.key)) continue;
-    const master = TRACKS.find((t) => t.id === film.source);
-    if (!master) throw Error("Missing studio master " + film.source);
-    FILMS.push(film);
-    TRACKS.push({ ...master, id: film.track, kind: "new_year", title: master.title + " · 2027 edit" });
-    if (typeof layouts[film.index] !== "string") STAGE_LAYOUTS[film.layout] = layouts[film.index];
-  }
-  return directors.map(({ id, key, hand, layout, season, festive, track, house, headline, line, index }) => ({
-    id,
-    key,
-    hand,
-    layout,
-    season,
-    festive,
-    track,
-    house,
-    headline,
-    line,
-    effectsLevel: 0.59,
-    points: ["New, Used, Sealed", "New, Used, Damaged", "Sealed, Open Box, Used"][index % 3],
-  }));
-}
-
+export const yearLayouts = Object.fromEntries(
+  directors.filter((s) => typeof layouts[s.index] !== "string").map((s) => [s.layout, layouts[s.index]]),
+);
+export const yearTracks = directors.map((film) => {
+  const master = TRACKS.find((t) => t.id === film.source);
+  if (!master) throw Error("Missing studio master " + film.source);
+  return { ...master, id: film.track, kind: "new_year", title: master.title + " · 2027 edit" };
+});
+export const yearFilm = (key) => directors.find((s) => s.key === key);
+export const yearTrack = (id) => yearTracks.find((t) => t.id === id);
 // Draw inside the existing scene camera, below the product, crop and legibility pass.
 function yearSet(c, ad, m, { halo, lens, grad, bubbles, garland }) {
   const { s, ink, hot, dark } = ad.stage,
@@ -600,7 +595,8 @@ function yearSet(c, ad, m, { halo, lens, grad, bubbles, garland }) {
       garland(c, t, hot, 25);
       break;
     case 12:
-      for (let j = -4; j <= 4; j++) diamond(500 + j * 84 + 35 * drift, 149 + 21 * Math.cos(j + t), 40, j * 0.1 + 0.26 * drift);
+      for (let j = -4; j <= 4; j++)
+        diamond(500 + j * 84 + 35 * drift, 149 + 21 * Math.cos(j + t), 40, j * 0.1 + 0.26 * drift);
       snowStars(46, true);
       break;
     case 13:

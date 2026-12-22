@@ -13,8 +13,12 @@ import { collection } from "./commercial_set.mjs";
 import { queue as scheduled } from "./season_queue.mjs";
 const variety = process.argv.includes("--variety");
 const studies = process.argv.includes("--year-studies");
+const hailuo = process.argv.includes("--hailuo");
+const matrix = process.argv.includes("--matrix");
+if (matrix && (!hailuo || process.argv.includes("--encode"))) throw Error("Use --matrix on Hailuo proofs only");
+if (hailuo && !studies) throw Error("Use --hailuo with --year-studies only");
 const films = studies || process.argv.includes("--commercials");
-const queue = studies ? (await import("../motion/year-studies.js")).registerYear() : films ? collection : scheduled;
+const queue = studies ? (await import("./year_campaign.mjs")).yearCampaign(hailuo,matrix) : films ? collection : scheduled;
 const campaign = films || variety || process.argv.includes("--queue");
 const fixed = films || process.argv.includes("--queue");
 if ([variety, studies, process.argv.includes("--commercials"), process.argv.includes("--queue")].filter(Boolean).length > 1) throw Error("Choose a single campaign");
@@ -23,7 +27,7 @@ if (verify && (!fixed || process.argv.includes("--encode"))) throw Error("Verify
 if (fixed) queue.forEach(checkPictures);
 const history = [];
 const base = process.env.GFX_BASE || "http://127.0.0.1:8899",
-  root = studies ? ".render/year-studies" : films ? ".render/house-commercials" : variety ? ".render/variety" : campaign ? ".render/queue" : ".render/stages";
+  root = matrix ? ".render/year-matrix" : hailuo ? ".render/year-hailuo" : studies ? ".render/year-studies" : films ? ".render/house-commercials" : variety ? ".render/variety" : campaign ? ".render/queue" : ".render/stages";
 fs.mkdirSync(root, { recursive: true });
 const shots = [
   [
@@ -90,7 +94,7 @@ try {
     await page.setRequestInterception(true);
     page.on("request", (request) => {
       const { origin, pathname } = new URL(request.url());
-      if ((origin !== "null" && origin !== studio) || /^\/(api|motion\/(stage-art|clips))\//.test(pathname)) {
+      if ((origin !== "null" && origin !== studio) || /^\/(api|motion\/stage-art)\//.test(pathname) || (!hailuo && pathname.startsWith("/motion/clips/"))) {
         console.error("Unexpected remote asset, API call or background", pathname);
         process.exitCode = 1;
         return request.abort();
@@ -106,8 +110,7 @@ try {
   }
   await page.goto(base + "/tools/feed-stills/");
   await page.evaluate(
-    async (logo, fixed, studies) => {
-      if (studies) (await import("/motion/year-studies.js")).registerYear();
+    async (logo, fixed) => {
       const [E, F, K, A, X, S, D] = await Promise.all(
         ["engine", "fullad", "catalog", "audio", "export", "season", "season-stage"].map((n) => import("/motion/" + n + ".js")),
       );
@@ -121,14 +124,13 @@ try {
     },
     "data:image/png;base64," + fs.readFileSync("scripts/brands/iphones-la.png").toString("base64"),
     fixed,
-    studies,
   );
   for (let i = 0; i < (campaign ? queue : shots).length; i++) {
     const n = i + 1;
     if (process.env.ONLY && !process.env.ONLY.split(",").includes(String(n))) continue;
     const [key, headline, line, hand, track, idea] = shots[i] || [];
     const id = campaign ? queue[i].id : "h" + String(n).padStart(2, "0"),
-      file = root + "/" + id;
+      file = root + "/" + id + (matrix ? "-"+queue[i].stage_background : "");
     const d = campaign ? { n, ...queue[i] } : { n, key, idea, headline, line, track, id };
     if (fixed) d.layout ??= "classic";
     if (films) d.recent = [];
@@ -186,6 +188,7 @@ try {
           offer_profile: fixed ? shop.offer_profile : undefined,
           offer_id: d.id,
           stage_layout: d.layout,
+          stage_background: d.stage_background || "",
           voice: "off",
           season_stage: key,
           feed_burst: "",
@@ -237,7 +240,7 @@ try {
               ad.stageNote,
             ]),
           );
-        if (fixed && (!ad.stage.s.native || ad.groundClip || ad.groundImg || ad.stage.layoutId !== d.layout))
+        if (fixed && (!ad.stage.s.native || (d.stage_background ? ad.groundClip !== d.stage_background || !ad.groundImg : ad.groundClip || ad.groundImg) || ad.stage.layoutId !== d.layout))
           throw Error("Unexpected stage for " + d.id);
         if (
           !ad.full.rects["call to action"] ||
@@ -321,10 +324,40 @@ try {
           check,
           rects: ad.full.rects,
         };
+        if (d.stage_background) {
+          await ad.prepareExport();
+          if (!ad.clipSrc?.ready || !ad.cues.scene) throw Error("Missing video or cue " + d.stage_background);
+          // Hold every other animation at the same clock time. Compare the
+          // actual composite against one using the film's static cover.
+          const player=ad.clipSrc, target=E.canvas(size,size), ctx=target.getContext("2d");
+          const sample=E.canvas(128,128).getContext("2d",{willReadFrequently:true});
+          const snapshot=t=>{
+            ad.frame(ctx,t,{subsMove:1,subsFly:1});
+            sample.drawImage(target,0,0,128,128);
+            return sample.getImageData(0,0,128,128).data;
+          };
+          const moving=[], contrast=[];
+          for (const t of [...Array.from({length:16},(_,i)=>i/2),ad.cues.scene.t,239/30]) {
+            ad.clipSrc=null;
+            const still=snapshot(t);
+            ad.clipSrc=player;
+            await ad.prepareFrame(t);
+            const live=snapshot(t);
+            let sum=0;
+            for(let i=0;i<live.length;i++) sum+=(live[i]-still[i])**2;
+            moving.push(+Math.sqrt(sum/(128*128*3)).toFixed(3));
+            const reads=F.fullPreflight(ad,target).checks.find(x=>x.id==="reads");
+            if (!reads.ok || F.fullBlockers(ad).length) throw Error(d.id+" at "+t+" "+reads.value+" "+F.fullBlockers(ad));
+            contrast.push(parseFloat(reads.value)||99);
+          }
+          info.live={moving,minimumContrast:Math.min(...contrast)};
+          if (moving.filter(n=>n>.1).length<12) throw Error(d.id+" hidden background "+moving);
+        }
         if (!encode) {
           const issues = new Set(),
             ctx = E.canvas(size, size).getContext("2d");
           for (let j = 0; j < 240; j += d.season ? 8 : 1) {
+            if (d.stage_background) await ad.prepareFrame(j / 30);
             ad.frame(ctx, j / 30, { subsMove: 1, subsFly: 1 });
             F.fullBlockers(ad).forEach((msg) => issues.add(msg));
           }
@@ -333,9 +366,11 @@ try {
             cx = c.getContext("2d"),
             src = E.canvas(size, size);
           for (const [j, t] of [0, 2.35, 7.96].entries()) {
+            if (d.stage_background) await ad.prepareFrame(t);
             ad.frame(src.getContext("2d"), t, { subsMove: 1, subsFly: 1 });
             cx.drawImage(src, j * 400, 0, 400, 400);
           }
+          if (d.stage_background) ad.endExport();
           return { ...info, data: c.toDataURL("image/jpeg", 0.95) };
         }
         if (!check.ok || !(await (await import("/motion/music.js")).sampleBuffer("tracks/" + track)))
@@ -345,7 +380,7 @@ try {
           // Compare to the same score with the effects bus closed. Remove the
           // level difference between the two renders for each transient.
           const music = await A.renderSoundtrack({ ...ad, st: { ...ad.st, sfx_volume: 0 } });
-          info.effects = [...ad.cues.times, ...info.fire].map((t) => {
+          info.effects = [...ad.cues.times, ...info.fire, ...(d.stage_background ? [ad.cues.scene.t] : [])].map((t) => {
             let xx = 0,
               xy = 0,
               yy = 0,
