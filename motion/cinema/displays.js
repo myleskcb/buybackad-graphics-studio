@@ -1,0 +1,373 @@
+// Crops are active display areas in our own complete on-device renders.
+// No source models, standalone Apple wallpaper downloads or shop details.
+import {byId, family, swatch, finishTitle} from "./models.js";
+
+const faces = {
+  // Enclosure W, H, D, lit W, H, corner radius and screen radius (mm).
+  "tab-air-11":[178.52,247.64,6.123,158.44,227.56,12,4.6],
+  "tab-pro-11":[177.5,249.7,5.3,160.13,232.38,11.9,5.8],
+  "tab-air-13":[214.93,281.38,6.1,196.55,262.94,12,5.5],
+  "tab-pro-13":[215.45,281.2,5.1,198.07,263.46,12,6.5],
+  "tab-mini":[134.61,195.72,6.3,115.94,176.64,11,5],
+  "tab-a16":[179.39,248.78,7,157.34,226.34,12,5],
+  "14-pro-max":[77.6,160.7,7.85,71.4,154.6,12,10],
+  "15-pro":[70.6,146.6,8.25,65,141,11.8,9.1],
+  "15-pro-max":[76.7,159.9,8.25,71.2,154.4,12.8,10.2],
+  "16-pro":[71.5,149.6,8.25,66.8,144.9,12.45,10.1],
+  "16-pro-max":[77.6,163,8.25,72.8,158.2,13,10.6]
+};
+// Lid geometry is the screen centre and size in studio coordinates.
+const lids={
+  "book-air-13":[303.6,204.96,121.36,109.82,289.81,177.48,64.63,123.77,106.44],
+  "book-air-15":[341.23,226.05,136.05,120.43,327.39,198.46,72.16,138.54,117.11],
+  "book-pro-14":[312.03,212.21,126.9,115,301.05,184.26,67.15,129.49,110.63],
+  "book-pro-16":[356.07,237.87,144.69,128.12,345.04,209.35,76.09,147.5,123.67]
+};
+
+export const choices=[
+  ["From the device",[["native","Match this device"]]],
+  ["iPadOS",[
+    ...["blue","purple","starlight","space-gray"].map(c=>["tab-air-11-"+c,"Air · "+finishTitle(c,"tab-air-11")]),
+    ["tab-pro-11-space-black","Pro · Spectrum"],["tab-mini-purple","mini · Purple"],
+    ...["blue","pink","yellow","silver"].map(c=>["tab-a16-"+c,"iPad · "+finishTitle(c,"tab-a16")])
+  ]],
+  ["iOS",[
+    ...["black","natural","blue","white"].map(c=>["15-pro-"+c,"15 Pro · "+finishTitle(c).split(" ")[0]]),
+    ...["black","natural","desert","white"].map(c=>["16-pro-"+c,"16 Pro · "+finishTitle(c).split(" ")[0]]),
+    ["14-pro-max-gold","14 Pro Max · Gold"]
+  ]],
+  ["Studio",[["ribbons","Black tie · Ribbons"],["eclipse","Blue hour"],["off","Display off"]]]
+];
+export const sets=[["amber","Black tie"],["ice","Moonlight"],["rose","Rose"],["graphite","Graphite"]];
+export function matching(id){
+  const {model,color}=byId[id];
+  if(lids[model])return "ribbons";
+  if(model.startsWith("tab-pro"))return "tab-pro-11-space-black";
+  if(model.startsWith("tab-air"))return "tab-air-11-"+color;
+  if(model==="tab-mini")return "tab-mini-purple";
+  return id;
+}
+export function sourceURL(key){
+  return key.startsWith("tab-")?"faces/"+key+".webp":"../turn3d/"+key+"/000.webp";
+}
+export function loadImage(src){
+  const im=new Image();
+  im.src=src;
+  return im.decode().then(()=>im);
+}
+const getDefault=key=>loadImage(new URL(key==="onyx"?"faces/onyx.webp":sourceURL(key),import.meta.url).href);
+function drawScreen(ctx,key,image,logo){
+  const {width:w,height:h}=ctx.canvas;
+  ctx.fillStyle="#040509";ctx.fillRect(0,0,w,h);
+  if(image){
+    const v=faces[byId[key].model];
+    const tablet=key.startsWith("tab-");
+    const size=tablet?.97:.962;
+    const dx=tablet?size*v[3]/v[0]:size*v[3]/v[1]*image.height/image.width;
+    const dy=size*v[4]/v[1];
+    // Map the two dimensional panel onto the display. Phone designs
+    // need an extra crop when they travel to the wider tablet.
+    let sw=image.width*dx*.992,sh=image.height*dy*.992;
+    const ratio=v[3]/v[4];
+    if(ratio<w/h*.82)sh*=ratio*h/w;
+    if(ratio>w/h*1.22)sw*=w/h/ratio;
+    ctx.drawImage(image,(image.width-sw)/2,(image.height-sh)/2,sw,sh,0,0,w,h);
+  }else if(key!=="off"){
+    // Six original illuminated ribbons. They are optional on iOS devices.
+    const cool=key==="eclipse";
+    for(let i=0;i<6;i++){
+      const y=h*(.29+i*.137);
+      const g=ctx.createLinearGradient(0,y-h*.2,0,y+h*.24);
+      const ink=cool?"90,169,255":"244,151,64";
+      g.addColorStop(0,"rgba("+ink+",.72)");
+      g.addColorStop(.4,"rgba("+ink+",.29)");
+      g.addColorStop(1,"rgba(0,0,0,.94)");
+      ctx.beginPath();ctx.moveTo(-w*.2,y);
+      ctx.bezierCurveTo(.15*w,y-h*.49,.53*w,y+h*.22,1.2*w,y-h*.24);
+      ctx.strokeStyle=cool?"#cceaff":"#ffe5b7";
+      ctx.lineWidth=h*.004;
+      ctx.shadowColor="rgb("+ink+")";ctx.shadowBlur=w*.034;
+      ctx.stroke();ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();
+      ctx.fillStyle=g;ctx.fill();ctx.shadowBlur=0;
+    }
+  }
+  if(logo){
+    const scale=Math.min(w*.57/logo.width,h*.35/logo.height);
+    const x=logo.width*scale,y=logo.height*scale;
+    ctx.save();ctx.shadowColor="#06050488";ctx.shadowBlur=w*.018;
+    ctx.drawImage(logo,(w-x)*.5,(h-y)*.5,x,y);ctx.restore();
+  }
+}
+
+export async function prepareLook(id,opts={},loader=getDefault){
+  const {model,color}=byId[id],lid=lids[model];
+  const dims=faces[model] || [lid[0],lid[1],5,lid[4],lid[5],8,5];
+  const native=matching(id);
+  const key=opts.wall==="native"||!opts.wall?native:opts.wall;
+  const device=family(id);
+  const replace=!!opts.logo||key!==native;
+  // Native phone turns and the new iPad turns already include the panel.
+  // The original tablet turns used ribbons, so reproject their screens.
+  const restore=device==="ipad" && !model.endsWith("-11");
+  const needPanel=replace || restore || opts.front;
+  const [image,onyx]=await Promise.all([
+    needPanel && byId[key]?loader(key):null,opts.front&&!lid?loader("onyx"):null
+  ]);
+  const panel=document.createElement("canvas");
+  panel.width=needPanel?Math.round(1700*Math.min(1,dims[3]/dims[4])):1;
+  panel.height=needPanel?Math.round(1700*Math.min(1,dims[4]/dims[3])):1;
+  if(needPanel) drawScreen(panel.getContext("2d",{alpha:false}),key,image,opts.logo);
+  const tint=swatch(model,color).slice(1).match(/../g).map(n=>parseInt(n,16)/255);
+  return {id,model,device,dims,lid,tint,panel,onyx,front:!lid&&opts.front,hide:!!opts.hide,
+    replace:replace||restore,set:Math.max(0,sets.findIndex(([k])=>k===opts.set))};
+}
+
+// Match the studio camera in portable.py and titanium.py. A surface carries
+// local millimetres through a perspective divide, including the sloped lid.
+function camera(look,i,angle,aspect){
+  const {device,dims:[w,h,d],lid,model}=look;
+  const phone=device==="iphone",mac=!!lid,orbit=angle!=null;
+  const t=(i-112)/(phone?80:79),u=1-(1-t)**(phone?3:2);
+  const gold=model==="14-pro-max";
+  let yaw=phone?(gold?-36+17*u+3*t:-34+15*u+3*t):(mac?-23:-26)+12*u+3*t;
+  let pitch=mac?17:6,dist=phone?585:mac?1140:948;
+  let width=phone?(gold?286+24*u:289+22*u):mac?w*(1.7+.14*u):h*(1.91+.12*u);
+  let c=[0,0,gold?61:h*(phone?.379:mac?.505:.44)],roll=0;
+  if(orbit) {
+    yaw=phone?180-angle:angle;
+    pitch=phone?0:(mac?.32:.085)*180/Math.PI;
+    // SceneKit phone turns use a 14° field of view. The tablet and
+    // laptop turns from turn.js are orthographic.
+    if(phone) dist=h*.59/Math.tan(7*Math.PI/180);
+    width=phone?(h+d*.5*h/dist)/.963:mac?2*w/1.33:2*h/1.75;
+    c=[0,0,h*.5];
+  } else if(i<112) {
+    const q=(i-80)/31;
+    if(mac){
+      c=[9.75-16*q,lid[7],lid[8]-6];
+      yaw=151+13*q;pitch=5+6*q;roll=15-7*q;dist=294;width=120-16*q;
+    }else if(phone){
+      const s=(i-80)/32;
+      if(gold){
+        c=[-11,-5,128-7*s];
+        yaw=-51+22*s;pitch=-8+8*s;roll=19-17*s;dist=225;width=81+22*s;
+      }else{
+        c=[-w/2+11,-3,(model==="15-pro"?90.44:103.72)+10+5*s];
+        yaw=-58+18*s;pitch=-9+12*s;roll=-14+10*s;dist=211;width=67+25*s;
+      }
+    }else{
+      c=[-8+15*q,0,1.7];
+      yaw=-13+20*q;pitch=-64-6*q;roll=20;dist=133;width=66-7*q;
+    }
+  }
+  const rad=Math.PI/180,ca=Math.cos(yaw*rad),sa=Math.sin(yaw*rad);
+  const cp=Math.cos(pitch*rad),sp=Math.sin(pitch*rad),cr=Math.cos(roll*rad),sr=Math.sin(roll*rad);
+  function point(x,y,z){
+    x-=c[0];y-=c[1];z-=c[2];
+    const a=x*ca+y*sa,b=-x*sa+y*ca,l=b*sp+z*cp;
+    const depth=orbit&&!phone?1:1+(b*cp-z*sp)/dist;
+    return [depth*.5+(a*cr+l*sr)/(width*aspect),depth*.5-(l*cr-a*sr)/width,depth];
+  }
+  function plane(y,z,slope=0,flip=1){
+    const o=point(0,y,z);
+    const offset=p=>p.map((v,j)=>v-o[j]);
+    return [...offset(point(flip,y,z)),...offset(point(0,y+slope,z+1)),...o];
+  }
+  const slope=mac?lid[6]/lid[5]:0;
+  const center=h/2;
+  const show=orbit?(mac?ca>0:ca<0):i>=112&&(mac||look.front);
+  const rear=mac?plane(lid[7],lid[8],slope):plane(phone?-d/2:-d/2+.38,center+(phone?0:2.7));
+  let screen=mac?plane(lid[2],lid[3],slope):plane(orbit?d/2:-d/2,center,0,orbit?-1:1);
+  const edge=plane(d/2,center);
+  return {rear,screen,edge,show,ca,orbit};
+}
+
+const shader=`
+  in vec2 uv;
+  out vec4 outColor;
+  uniform sampler2D plate,panel,onyx;
+  uniform mat3 rear,screen,edge;
+  uniform vec3 body,metal;
+  uniform vec4 glass;
+  uniform float facing,spinScale;
+  uniform int stage;
+  uniform bool turn,front,hide,phone,mac,swap,macro;
+  float roundBox(vec2 p,vec2 b,float r){
+    vec2 q=abs(p)-b+r;
+    return length(max(q,0.))+min(max(q.x,q.y),0.)-r;
+  }
+  vec2 xy(mat3 m,vec2 at){
+    vec3 p=inverse(m)*vec3(at,1.);
+    return p.xy/p.z;
+  }
+  vec2 toUV(mat3 m,vec2 at){
+    vec3 p=m*vec3(at,1.);
+    return p.xy/p.z;
+  }
+  vec3 grade(vec3 c){
+    if(stage==0)return c;
+    float y=dot(c,vec3(.32,.56,.12));
+    if(stage==1)return y*vec3(.56,.93,1.42);
+    if(stage==2)return y*vec3(1.35,.73,.84);
+    return vec3(y*.75);
+  }
+  vec3 finish(vec2 p){
+    vec2 st=p/glass.xy*vec2(1.,-1.)+.5;
+    vec3 col=texture(panel,clamp(st,0.,1.)).rgb;
+    if(phone && roundBox(p-vec2(0.,glass.y*.5-5.5),vec2(10.1,2.87),2.87)<0.){
+      col=vec3(.008)+vec3(.04,.055,.10)*exp(-2.*length(p-vec2(7.,glass.y*.5-5.5)));
+    }
+    if(mac&&roundBox(p-vec2(0.,glass.y*.5),vec2(15.,5.5),1.6)<0.)col=vec3(.015);
+    float stripe=st.x+.28*st.y-1.8*(1.-abs(facing));
+    return col*.975+.13*exp(-abs(stripe)*7.)+.032*pow(st.y,2.);
+  }
+  vec3 cleanMetal(vec2 p,vec3 original){
+    // Reconstruct the underlying metal from both sides of the inlay. The
+    // samples move with the surface, including during the oblique USB shot.
+    float r=phone?13.2:mac?24.:17.1;
+    vec2 a=abs(p)/vec2(r,r*1.30);
+    if(max(a.x,a.y)>=1.)return original;
+    vec3 l=texture(plate,toUV(rear,vec2(-r,p.y))).rgb;
+    vec3 h=texture(plate,toUV(rear,vec2(r,p.y))).rgb;
+    vec3 fill=mix(l,h,.5+.5*p.x/r);
+    if(macro&&!phone&&!mac){
+      // At grazing angles the brushed finish changes faster across the
+      // tablet than along it. Blend along the short projected axis.
+      vec3 lo=texture(plate,toUV(rear,vec2(p.x,-r*1.45))).rgb;
+      vec3 hi=texture(plate,toUV(rear,vec2(p.x, r*1.45))).rgb;
+      fill=mix(lo,hi,.5+.5*p.y/(r*1.45));
+    }
+    return mix(fill,original,smoothstep(.78,1.,max(a.x,a.y)));
+  }
+  void main(){
+    vec4 base=texture(plate,uv);
+    vec3 col=base.rgb;
+    vec2 p=xy(screen,uv),q=xy(rear,uv);
+    float border=roundBox(p,glass.xy*.5,glass.w);
+    float aa=body.y*spinScale;
+    bool hero=front&&!turn&&!mac;
+    if(hero){
+      // Separate front, rail and rear planes. The native display remains
+      // fixed in the housing while the camera and strip reflection move.
+      vec2 side=xy(edge,uv);
+      float f=roundBox(p,body.xy*.5,glass.z);
+      float b=roundBox(side,body.xy*.5,glass.z);
+      float rim=min(f,b);
+      vec2 foot=toUV(screen,vec2(0.,-body.y*.5));
+      col=grade(texture(onyx,uv).rgb);
+      float shadow=length((uv-foot)*vec2(phone?6.:4.,58.));
+      col*=1.-.81*exp(-2.4*shadow*shadow);
+      if(uv.y>foot.y){
+        vec2 ref=xy(screen,vec2(uv.x,2.*foot.y-uv.y));
+        if(abs(ref.x)<body.x*.5)
+          col+=.18*finish(ref)*exp(-32.*(uv.y-foot.y));
+      }
+      if(rim<aa){
+        float bar=.5+.5*cos(.048*p.y+8.*facing);
+        vec3 rail=metal*(.43+.55*bar)+.21*pow(bar,5.);
+        float inset=phone?.66:1.12;
+        vec3 device=mix(vec3(.017,.018,.023),rail,smoothstep(-inset-aa,-inset+aa,f));
+        device+=.34*exp(-abs(f+.32)*4.);
+        device+=.29*exp(-abs(b+.08)*5.)*step(0.,f);
+        if(border<aa)device=mix(finish(p),device,smoothstep(-aa,aa,border));
+        if(!phone&&length(p-vec2(body.x*.5-4.5,0.))<1.6)device=vec3(.043,.071,.107);
+        col=mix(device,col,smoothstep(-aa,aa,rim));
+      }
+      base.a=1.;
+    }else{
+      if(stage!=0 && !mac && !(turn && phone)){
+        vec2 v=front?p:q;
+        float ext=roundBox(v,body.xy*.5+vec2(1.+body.z*abs(sin(acos(clamp(facing,-1.,1.)))),.5),glass.z);
+        col=mix(col,grade(col),smoothstep(0.,2.,ext));
+      }
+      if(front && swap && abs(facing)>.085 && border<aa){
+        col=mix(finish(p),col,smoothstep(-aa,aa,border));
+      }
+      if(!front && hide && abs(facing)>.085)col=cleanMetal(q,col);
+    }
+    outColor=vec4(col,base.a);
+  }`;
+
+function renderer(){
+  const canvas=document.createElement("canvas");
+  const gl=canvas.getContext("webgl2",{preserveDrawingBuffer:true,premultipliedAlpha:false,antialias:false});
+  if(!gl)throw Error("Use a browser with WebGL 2 for the screen effects.");
+  const p=gl.createProgram();
+  function compile(type,body){
+    const s=gl.createShader(type);
+    gl.shaderSource(s,"#version 300 es\nprecision highp float;\n"+body);
+    gl.compileShader(s);
+    if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
+    gl.attachShader(p,s);gl.deleteShader(s);
+  }
+  compile(gl.VERTEX_SHADER,`
+    out vec2 uv;
+    void main(){
+      vec2 q=vec2(gl_VertexID==1?2.:0.,gl_VertexID==2?2.:0.);
+      gl_Position=vec4(q*2.-1.,0.,1.);
+      uv=vec2(q.x,1.-q.y);
+    }`);
+  compile(gl.FRAGMENT_SHADER,shader);
+  gl.linkProgram(p);
+  if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
+  gl.useProgram(p);
+  const locations=new Map();
+  const loc=name=>{
+    if(!locations.has(name))locations.set(name,gl.getUniformLocation(p,name));
+    return locations.get(name);
+  };
+  const textures=["plate","panel","onyx"].map((name,i)=>{
+    const t=gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0+i);
+    gl.bindTexture(gl.TEXTURE_2D,t);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    for(const axis of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,axis,gl.CLAMP_TO_EDGE);
+    gl.uniform1i(loc(name),i);
+    return t;
+  });
+  let previous;
+  function upload(index,img){
+    gl.activeTexture(gl.TEXTURE0+index);
+    gl.bindTexture(gl.TEXTURE_2D,textures[index]);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
+  }
+  canvas.addEventListener("webglcontextlost",()=>{draw=null;});
+  return (src,i,look,angle)=>{
+    const w=src.videoWidth||src.naturalWidth||src.width,h=src.videoHeight||src.naturalHeight||src.height;
+    if(!w||!h)return src;
+    const view=camera(look,i,angle,w/h);
+    if(w!==canvas.width||h!==canvas.height){
+      canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);
+    }
+    upload(0,src);
+    if(previous!==look){
+      upload(1,look.panel);upload(2,look.onyx||look.panel);
+      previous=look;
+    }
+    for(const key of ["rear","screen","edge"])gl.uniformMatrix3fv(loc(key),false,view[key]);
+    const [W,H,D,sw,sh,r,sr]=look.dims;
+    gl.uniform3f(loc("body"),W,H,D);
+    gl.uniform4f(loc("glass"),sw,sh,r,sr);
+    gl.uniform3fv(loc("metal"),look.tint);
+    gl.uniform1f(loc("facing"),view.ca);
+    gl.uniform1f(loc("spinScale"),(view.orbit?.7:1.3)/h);
+    const swap=look.replace;
+    for(const [key,value] of Object.entries({stage:i>=112?look.set:0,turn:view.orbit,front:view.show,
+      macro:i<112,hide:look.hide,phone:look.device==="iphone",mac:!!look.lid,swap}))
+      gl.uniform1i(loc(key),Number(value));
+    gl.drawArrays(gl.TRIANGLES,0,3);
+    return canvas;
+  };
+}
+let draw;
+export function applyLook(plate,i,look,angle=null){
+  if(!look)return plate;
+  const orbit=angle!==null;
+  if(!orbit && i<112){
+    if(i<80 || !look.hide || look.model.startsWith("16-"))return plate;
+  }
+  if(!look.front && !look.hide && !look.set && !(look.lid&&look.replace) &&
+      !(orbit&&look.replace))return plate;
+  return (draw ||= renderer())(plate,i,look,angle);
+}

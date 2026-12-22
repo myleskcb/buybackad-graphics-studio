@@ -25,6 +25,7 @@ export async function turn({g,program,loc,setPlate,data,enc,mini}) {
     in vec2 uv;
     flat in float kind;
     uniform vec3 tint;
+    uniform sampler2D panel;
     out vec4 Color;
     vec3 display(){
       vec3 col=vec3(.038,.019,.023);
@@ -48,13 +49,24 @@ export async function turn({g,program,loc,setPlate,data,enc,mini}) {
       else if(kind==3.)col=.038+.35*light;
       else if(kind==4.)col=vec3(.076)*bright+.10*edge;
       else if(kind==5.)col=vec3(.88);
-      else if(kind==6.)col=display()*(.56+.44*abs(N.z))+.09*light;
+      else if(kind==6.)col=${data.panel?"texture(panel,vec2(uv.y,uv.x)).rgb":"display()"}*(.56+.44*abs(N.z))+.09*light;
       else if(kind==7.)col=.43+.35*light;
       else if(kind==8.)col=vec3(.075,.13,.22)+.3*light;
       Color=vec4(col,1.);
     }`);
   const {mac,width,height,screen:[x,,z,w,,h]}=data;
   g.useProgram(spin);
+  if(data.panel){
+    const image=new Image();
+    image.src="/panel";
+    await image.decode();
+    const texture=g.createTexture();
+    g.activeTexture(g.TEXTURE0);
+    g.bindTexture(g.TEXTURE_2D,texture);
+    g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,image);
+    g.generateMipmap(g.TEXTURE_2D);
+    g.uniform1i(loc(spin,"panel"),0);
+  }
   g.uniform1f(loc(spin,"scale"),mac?1330/width:1750/height);
   g.uniform1f(loc(spin,"center"),height*.0005);
   g.uniform1f(loc(spin,"elevation"),mac?.32:.085);

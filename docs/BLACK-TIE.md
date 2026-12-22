@@ -6,6 +6,14 @@ The campaign ZIP combines a video, the photo picked from the encoded closing sho
 
 The film selector includes the gold 14 Pro Max and every titanium finish on the 15 Pro, 15 Pro Max, 16 Pro and 16 Pro Max. It follows a supported first phone from the maker. Switching finishes holds the current moment. Use **360°** to inspect a turn, then **Film** to return. Each rotation has 120 rendered views. The inspection angle stays out of the export. The maker loads a smaller preview when opened, then the clean 2K footage when preparing the download. The browser composites lettering, measures text fit and samples contrast on ten frames across the four shots, encodes at 24 fps and extracts a closing photo. Export uses the existing video plan check and count. No ad is posted. The studio's fixed shop offer queue is separate.
 
+## Screens and device logos
+
+**Closing shot** starts on the back for iPhones and iPads. Choose **Front** to show the matching screen, or choose a wallpaper to switch to the front. The 19 device choices come from the displays in the model library. Switch between iOS and iPadOS artwork, choose a studio design or turn the display off. The artwork crops to the new display. Matching follows the finish, while a specific selection stays put. The mini has only the purple screen in this library. The MacBook keeps its original ribbons unless you select another screen.
+
+**Backdrop** sets the colour of the closing set independently for phones and tablets. The opening macro sequence keeps its original lights. **Hide device logo** blends the surrounding metal across the rear inlay in the film and during rotation. **Show my PNG** puts an image over the wallpaper, aligned with the screen. Use a transparent PNG up to 8 MB and 4096 × 4096 pixels. Both switches start off each time the editor opens. The file is read locally. The campaign includes the composited picture and video. The account watermark is separate.
+
+The front shot uses WebGL 2 for the moving screen, rails, reflections and glass over a Cycles render of the empty plinth. The turn uses the device geometry rendered at 120 angles. Keep the source panels and private projects outside the site. The maker samples displays from full device renders. If the dimensions, camera rig or turn framing change, recheck the transforms in `motion/cinema/displays.js` at oblique angles and during each macro cut.
+
 ## How the phones differ
 
 The [18 profiles](../scripts/cinema/iphones.json) describe one selected asset per folder, in millimetres measured from imported vertices. They are production coordinates for these meshes. They are unsuitable as manufacturing specifications. Rear-view x increases to the right from the body centre. The z coordinate starts at the foot of the body. Each control position is the height of a button or switch centre as viewed from the back. The file, world orientation and body centre belong together. A different colour or regional file can have a different origin or mesh grouping.
@@ -79,16 +87,20 @@ Use REDO=1 for a new projection after changing the lighting, animation or brief.
 
 In Media, set **What you buy** to iPads or MacBooks. Under Commercial style, open **Black tie**. Choose a model, pause on a detail and use the finish swatches to keep the framing constant. In **360°**, drag or use the arrow keys. **Film** returns to the same moment. A change in the Black tie dialog applies to its preview, caption and campaign only.
 
-The eight bodies use separate source meshes. These are selected design generations, so the menu makes no promise about other sizes or older chip configurations. The Apple links give finish and hardware references. The [production catalogue](../scripts/cinema/studio_devices.json) gives the actual local model for each body.
+Eight bodies use separate source meshes. The two 11-inch bodies are reconstructions. These are selected design generations, so the menu makes no promise about other sizes or older chip configurations. The Apple links give finish and hardware references. The [production catalogue](../scripts/cinema/studio_devices.json) lists the private source files. For the two reconstructions those files supply the display art and rear inlay.
 
 | Reference | Finishes in this collection |
 | --- | --- |
 | [iPad (A16)](https://support.apple.com/en-us/122240) | Blue, Pink, Yellow, Silver |
 | [iPad mini](https://support.apple.com/en-gb/121456) | Purple, Blue, Starlight, Space Gray |
+| [iPad Air 11″ (M3)](https://support.apple.com/en-ie/122241) | Blue, Purple, Starlight, Space Gray |
+| [iPad Pro 11″ (M5)](https://support.apple.com/en-euro/125406) | Space Black, Silver |
 | [iPad Air 13″](https://support.apple.com/en-ie/122242) | Blue, Purple, Starlight, Space Gray |
 | [iPad Pro 13″](https://support.apple.com/en-ie/125407) | Space Black, Silver |
 | [MacBook Air 13″](https://support.apple.com/en-la/122209) and [15″](https://support.apple.com/en-ie/122210) | Sky Blue, Midnight, Starlight, Silver |
 | [MacBook Pro 14″](https://support.apple.com/en-gb/121552) and [16″](https://support.apple.com/en-la/121554) | Space Black, Silver |
+
+The available Air and Pro bundles measured as 13-inch units. The independent 11-inch models in `eleven.py` use the [Air engineering drawing](https://developer.apple.com/download/files/accessories/dimensional-drawings/ipad-air-11-inch-m3.pdf) and [Pro engineering drawing](https://developer.apple.com/download/files/accessories/dimensional-drawings/ipad-pro-11-inch-m5.pdf). Check the depth, corner radii, display bounds, volume and top buttons, sensor positions and USB-C port separately. These are Wi-Fi visual studies. Optical interiors, details of the ports and material colours are approximations.
 
 The tablet camera starts at the rear lens, grazes the corner and moves to USB-C. The mini shows the edge where the other tablets show buttons. The 13-inch tablets arrived with accessories. Isolate the bare tablet before lighting. The notebook camera moves from keys and Touch ID to ports and then to the lid. Frame the square signature above the display to keep the whole screen visible. The amber display pattern is original to these scenes.
 
@@ -105,6 +117,13 @@ export SCORE="scratch_cycles/out/Music/After Hours.wav"
 "$BLENDER" -b --factory-startup --python-exit-code 1 -P scripts/cinema/scenes.py -- "$T"
 node scripts/cinema/project.mjs --portable "$T/film" "$T/finished" scratch_cycles/brief.json
 node scripts/cinema/collection.mjs "$T" --portable --build --proof
+"$BLENDER" -b --factory-startup --python-exit-code 1 -P scripts/cinema/screens.py -- "$MODELS" "$T" "$T"
+"$BLENDER" -b --factory-startup --python-exit-code 1 -P scripts/cinema/empty-set.py -- "$T"
+for f in "$T"/faces/tab*.jpg
+do
+  cwebp -quiet -q 94 "$f" -o "motion/cinema/faces/$(basename "$f" .jpg).webp"
+done
+cwebp -quiet -q 92 "$T/faces/onyx.jpg" -o motion/cinema/faces/onyx.webp
 ```
 
 Open out/Review.html from the complete folder. Keep the folder private. After inspecting the clean masters, run the last command with --install to copy only the text-free masters, previews and turn videos into the maker. To test with a local server on port 8943, run the following commands.
@@ -112,5 +131,7 @@ Open out/Review.html from the complete folder. Keep the folder private. After in
 ```sh
 node scripts/cinema/finishes_check.mjs --portable
 node scripts/cinema/check.mjs --ipad --encode
+node scripts/cinema/check.mjs --display --encode
+node scripts/cinema/check.mjs --display --square --encode
 node scripts/cinema/check.mjs --mac --square --encode
 ```

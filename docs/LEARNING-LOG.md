@@ -7476,3 +7476,15 @@ byte for byte.
 
 **RESUME HERE** Update iPhones.LA with the replacement pair IDs before
 fast-forwarding studio main. Keep the existing dates and schedule slots.
+
+### 2026-12-22 · Black tie 11-inch iPads and display controls
+
+**Studied** the private Air and Pro keyboard bundles, the dimensions in Apple's 11-inch M3 Air and M5 Pro accessory drawings, and the screens used by the existing turns. The two bundled bodies were 13-inch units. The earlier iPad turns substituted the MacBook's studio ribbons for their own screens.
+
+**Measured** six new finishes on two independent models. Reopened all six packed Cycles scenes. Checked the front and back, camera, buttons, USB-C and oblique turns. All 49 finishes passed the editor's square and vertical preflight. The display check exercises all 19 device wallpapers and verifies the PNG in the downloaded JPEG and MP4 at both aspect ratios. A deliberately solid spot makes that check independent of the wallpaper.
+
+**Changed** the closing shot and turn to support screen swaps and a local transparent logo. Hiding the device inlay is a separate option. Both controls open unchecked. Only complete device renders, the empty stage and text-free films enter the site. Keep source textures, editable scenes, contact details and private review files out of the repository.
+
+**Rejected** resizing the 13-inch enclosures, applying one screen orientation to every source and using an orthographic projection for the phone turns. A rapid finish change could read frame zero in the gap between decoding and seeking. Hold the chosen time while loading.
+
+**RESUME HERE** Compare finish colours under the same lights with physical devices. The mini still uses the purple display across finishes. Check long drags on physical mobile Safari and Android. Run the commands in BLACK-TIE.md whenever the camera rig or display sources change.

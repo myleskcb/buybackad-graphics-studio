@@ -5,13 +5,14 @@ import {execFileSync} from "node:child_process";
 import {chromium} from "playwright";
 const base = (process.env.GFX_BASE || "http://127.0.0.1:8943").replace(/\/$/,"");
 assert(["localhost","127.0.0.1"].includes(new URL(base).hostname));
-const subject=process.argv.includes("--ipad")?"ipad":process.argv.includes("--mac")?"mac":"iphone";
+const display=process.argv.includes("--display");
+const subject=display||process.argv.includes("--ipad")?"ipad":process.argv.includes("--mac")?"mac":"iphone";
 const [model,finish,product,name]={
   iphone:["15-pro-max","Blue Titanium","iPhones","iPhone 15 Pro Max"],
   ipad:["tab-pro-13","Space Black","iPads","iPad Pro 13″"],
   mac:["book-pro-16","Space Black","MacBooks","MacBook Pro 16″"]
 }[subject];
-const dir = "scratch_cinema_check/"+subject;
+const dir = "scratch_cinema_check/"+(display?"display":subject);
 mkdirSync(dir,{recursive:true});
 const browser = await chromium.launch({channel:"chrome"});
 try {
@@ -40,8 +41,75 @@ try {
   assert.equal(await input("number"),"(206) 555-0178");
   assert.equal(await input("model"),model);
   assert.equal(await page.textContent("#bt-finish"),finish);
+  if(display){
+    assert(!await page.isChecked("#bt-hide-logo") && !await page.isChecked("#bt-show-logo"));
+    assert(await page.isHidden("#bt-png"));
+    assert.equal(await input("wall"),"native");
+    assert.equal(await input("face"),"back");
+    await page.selectOption("#bt-model","tab-air-11");
+    await page.waitForSelector("#bt-make:enabled");
+    await page.click('#bt-studio [data-time="6.25"]');
+    await page.waitForFunction(()=>+document.querySelector("#bt-time").value>=6);
+    const pixel=()=>page.locator("#bt-canvas").evaluate(c=>Array.from(c.getContext("2d").getImageData(360,331,1,1).data));
+    const rear=await pixel();
+    const ready=()=>page.waitForSelector("#bt-make:enabled",{timeout:15000});
+    await page.check("#bt-hide-logo");
+    await ready();
+    assert.notDeepEqual(await pixel(),rear);
+    await page.uncheck("#bt-hide-logo");
+    await ready();
+    assert.deepEqual(await pixel(),rear);
+    await page.selectOption("#bt-face","front");
+    await ready();
+    const front=await pixel();
+    assert.notDeepEqual(front,rear);
+    const wallpapers=await page.locator("#bt-wall option").evaluateAll(list=>list.map(item=>item.value));
+    assert.equal(wallpapers.length,23);
+    for (const option of wallpapers){
+      await page.selectOption("#bt-wall",option);
+      await ready();
+    }
+    await page.selectOption("#bt-wall","16-pro-desert");
+    await ready();
+    const swapped=await pixel();
+    assert.notDeepEqual(front,swapped);
+    await page.selectOption("#bt-set","ice");
+    await ready();
+    assert.deepEqual(await pixel(),swapped);
+    await page.check("#bt-show-logo");
+    await page.waitForSelector("#bt-png:visible");
+    await page.setInputFiles("#bt-png",{name:"invalid.png",mimeType:"image/png",buffer:Buffer.from("Bad image")});
+    await page.waitForFunction(()=>document.querySelector("#bt-status").textContent.includes("4096"));
+    assert(await page.isDisabled("#bt-make"));
+    // An unmistakable opaque centre with clear edges, created in the browser.
+    const png=await page.evaluate(()=>{
+      const c=document.createElement("canvas"),x=c.getContext("2d");
+      c.width=c.height=100;
+      x.fillStyle="#00ff00";x.fillRect(20,20,60,60);
+      return c.toDataURL().split(",")[1];
+    });
+    await page.setInputFiles("#bt-png",{name:"test.png",mimeType:"image/png",buffer:Buffer.from(png,"base64")});
+    await ready();
+    assert((await pixel())[1]>240);
+    await page.uncheck("#bt-show-logo");
+    await ready();
+    assert.deepEqual(await pixel(),swapped);
+    await page.check("#bt-show-logo");
+    await ready();
+    await page.check("#bt-hide-logo");
+    await ready();
+    assert.equal(await input("face"),"front");
+    await page.screenshot({path:dir+"/front.png"});
+  }
   await page.click("#bt-inspect");
   await page.waitForFunction(subject=>subject==="iphone"?document.querySelector("#bt-phone").naturalWidth>0:document.querySelector("#bt-orbit").readyState>=2,subject);
+  if(display) {
+    await page.locator("#bt-angle").evaluate(el=>{el.value=180; el.dispatchEvent(new Event("input"));});
+    await page.waitForFunction(()=>{
+      const view=document.querySelector("#bt-view");
+      return !view.hidden && view.width===720 && view.getContext("2d").getImageData(360,360,1,1).data[1]>240;
+    });
+  }
   const angle=await input("angle");
   const rect=await page.locator("#bt-turn").boundingBox();
   await page.mouse.move(rect.x+rect.width*.2,rect.y+rect.height*.55);
@@ -104,15 +172,31 @@ try {
     assert(list.includes(film.replace(".mp4",".jpg")));
     const caption=execFileSync("unzip",["-p",zip,"Caption.txt"],{encoding:"utf8"});
     assert(caption.includes("(206) 555-0181") && caption.includes("We buy "+product));
-    assert(execFileSync("unzip",["-p",zip,"Posting notes.txt"],{encoding:"utf8"}).includes(name+" · "+finish));
+    assert(execFileSync("unzip",["-p",zip,"Posting notes.txt"],{encoding:"utf8"}).includes(display?"iPad Air 11″ · Blue":name+" · "+finish));
     execFileSync("unzip",["-o",zip,"-d",dir]);
     const streams = JSON.parse(execFileSync("ffprobe",["-v","error","-show_streams","-of","json",dir+"/"+film])).streams;
     const video=streams.find(t=>t.codec_type==="video");
     assert.deepEqual([video.width,video.height,+video.nb_frames],[square?2048:1152,2048,192]);
     assert.equal(streams.some(t=>t.codec_type==="audio"),!square);
+    if(display) {
+      for (const path of [film,film.replace(".mp4",".jpg")]) {
+        const rgb=execFileSync("ffmpeg",["-v","error",...(path.endsWith(".mp4")?["-ss","6.25"]:[]),
+          "-i",dir+"/"+path,"-frames:v","1","-vf","crop=16:16:iw*"+(square?".5":".48")+"-8:ih*.46-8",
+          "-pix_fmt","rgb24","-f","rawvideo","-"]);
+        assert(rgb[1]>200 && rgb[0]<80 && rgb[2]<80,path+" should contain the green PNG");
+      }
+    }
     assert.equal(await page.evaluate(()=>window.charges),1);
   }
   await page.click("#bt-close");
+  if(display){
+    await page.click("#bt-launch");
+    await page.waitForSelector("#bt-make:enabled");
+    assert(!await page.isChecked("#bt-hide-logo") && !await page.isChecked("#bt-show-logo"));
+    assert.equal(await input("png"),"");
+    assert.equal(await input("wall"),"native");
+    await page.click("#bt-close");
+  }
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("pgfx_motion_v1")).style.number),"(206) 555-0178");
   console.log("Cinema controls, validation, responsive layout, plan limit and isolation passed.");
 } finally { await browser.close(); }

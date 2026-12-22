@@ -414,7 +414,16 @@ a.mo-btn{display:inline-flex;align-items:center;text-decoration:none}
 #bt-time {width:100%;height:24px;accent-color:var(--accent);margin:6px 0 0}
 .bt-shots {display:flex;align-items:center;justify-content:space-between;gap:4px}
 .bt-shots button {min-height:32px}
-#bt-guides-row[hidden] {display:none}
+#bt-options label[hidden], #bt-stage[hidden] {display:none}
+.bt-checks {display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between}
+.bt-checks .mo-check {font-size:14px}
+#bt-options .bt-pair {grid-template-columns:repeat(2,minmax(0,1fr))}
+#bt-view {display:block;width:100%;height:91%;object-fit:contain;pointer-events:none}
+#bt-turn.composite :is(img,video) {position:absolute;opacity:0}
+@media(min-width:686px){
+  .bt-monitor {align-self:start;position:sticky;top:0}
+  #bt-options {gap:8px}
+}
 #bt-studio [hidden] {display:none}
 .bt-product {display:flex;align-items:center;justify-content:space-between;gap:8px}
 #bt-model {flex:1}
@@ -425,6 +434,9 @@ a.mo-btn{display:inline-flex;align-items:center;text-decoration:none}
 #bt-finish {font-size:13px;font-weight:650}
 #bt-angle {width:100%;height:24px;accent-color:var(--accent);margin:6px 0 0}
 #bt-turn {width:100%;height:min(65dvh,480px);position:relative;cursor:grab;touch-action:none;user-select:none;background:radial-gradient(ellipse at 42% 46%,#775633,#140e07 60%,#080604)}
+#bt-turn[data-set="ice"] {background:radial-gradient(ellipse at 42% 46%,#426486,#0a0f17 60%,#050609)}
+#bt-turn[data-set="rose"] {background:radial-gradient(ellipse at 42% 46%,#985864,#211413 60%,#0a0606)}
+#bt-turn[data-set="graphite"] {background:radial-gradient(ellipse at 42% 46%,#515153,#141415 60%,#070708)}
 #bt-turn:active {cursor:grabbing}
 #bt-orbit {display:block;width:100%;height:91%;object-fit:contain;pointer-events:none}
 #bt-phone {width:100%;height:88%;margin-top:2%;object-fit:contain;pointer-events:none}

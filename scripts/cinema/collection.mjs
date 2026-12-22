@@ -8,12 +8,12 @@ import assert from "node:assert/strict";
 import {chromium} from "playwright";
 import {inventory as models,film,devices,modelTitle,finishTitle,swatch,portable,orbit,byId,family} from "../../motion/cinema/models.js";
 const root=resolve(process.argv[2] || "scratch_titanium"),dir=join(root,"out");
-const studio=process.argv.includes("--portable");
-const ids=studio?Object.keys(byId).filter(id=>family(id)!=="iphone"):devices.slice(1);
-const bodies=studio?Object.keys(portable):[...new Set(ids.map(id=>byId[id].model))];
+const eleven=process.argv.includes("--eleven"),studio=eleven||process.argv.includes("--portable");
+const ids=studio?Object.keys(byId).filter(id=>family(id)!=="iphone" && (!eleven||byId[id].model.endsWith("-11"))):devices.slice(1);
+const bodies=[...new Set(ids.map(id=>byId[id].model))];
 if(studio){
   const catalogue=JSON.parse(readFileSync(new URL("studio_devices.json",import.meta.url)));
-  assert.deepEqual(Object.keys(catalogue).sort(),bodies.slice().sort());
+  assert.deepEqual(Object.keys(catalogue).sort(),Object.keys(portable).sort());
   for(const [body,[name,,colors]] of Object.entries(catalogue)){
     assert.equal(modelTitle(body),name);
     assert.deepEqual(models[body],Object.keys(colors));
@@ -38,7 +38,7 @@ async function proof(){
     const page=await browser.newPage({viewport:{width:1920,height:1000}});
     page.setDefaultTimeout(180000);
     const shots=studio?[
-      ["iPads",150,"iPads  /  14 finishes","ipad"],["MacBooks",150,"MacBooks  /  12 finishes","mac"],
+      ["iPads",150,"iPads  /  "+ids.filter(id=>family(id)==="ipad").length+" finishes","ipad"],["MacBooks",150,"MacBooks  /  12 finishes","mac"],
       ["Cameras",26,"iPad  /  Camera detail","ipad"],["Keys",26,"MacBook  /  Keyboard","mac"],
       ["Connectors",96,"iPad  /  USB-C","ipad"],["Ports",62,"MacBook  /  Ports","mac"],
       ["Controls",62,"iPad  /  Edges and buttons","ipad"],["Lids",96,"MacBook  /  Lid","mac"]
@@ -49,9 +49,9 @@ async function proof(){
       if(group==="mac")list.sort((a,b)=>models[b].length-models[a].length||a.localeCompare(b));
       if(!list.length)continue;
       function details(body){
-        if(body!=="tab-pro-13")return "";
+        if(!body.startsWith("tab-pro-") || list.filter(b=>models[b].length===2).length%2===0)return "";
         const shots=frame===150?[[26,"Camera"],[96,"USB-C"]]:[[150,"Wide"],[frame===62?26:62,frame===62?"Camera":"Buttons"]];
-        return `<section style="grid-column:span 2"><h2>iPad Pro 13″ &nbsp;·&nbsp; Details</h2><main style="grid-template-columns:1fr 1fr">${shots.map(([n,label],i)=>{
+        return `<section style="grid-column:span 2"><h2>${modelTitle(body)} &nbsp;·&nbsp; Details</h2><main style="grid-template-columns:1fr 1fr">${shots.map(([n,label],i)=>{
           const finish=models[body][i],img=pathToFileURL(join(movies(body+"-"+finish),n+".jpg"));
           return `<article><div><img style="width:${n===150?118:100}%;top:50%" src="${img}"></div><p>${finishTitle(finish,body)} &nbsp;·&nbsp; ${label}</p></article>`;
         }).join("")}</main></section>`;
@@ -130,10 +130,12 @@ if(process.argv.includes("--only")) {
 }
 if(process.argv.includes("--build") || process.argv.includes("--page")){
   const html=readFileSync(new URL("./collection.html",import.meta.url),"utf8");
-  const footer=studio?["iPads","MacBooks","Cameras","Keys","Connectors","Ports","Controls","Lids"]:["Lineup","Lenses","Buttons","Controls"];
+  const fronts=eleven && ids.every(id=>existsSync(join(dir,id,"Front.mp4")));
+  if(fronts)for(const id of ids)checkFilm(join(dir,id,"Front.mp4"),2048,true);
+  const footer=eleven?["Finishes","Detail","Compare","Wallpapers","iPads","Cameras","Controls","Connectors"].filter(name=>existsSync(join(dir,name+".jpg"))):studio?["iPads","MacBooks","Cameras","Keys","Connectors","Ports","Controls","Lids"]:["Lineup","Lenses","Buttons","Controls"];
   write("Review.html",html.replace("/* typography */",css)
-    .replaceAll("{{title}}",studio?"iPad &amp; MacBook":"Titanium collection")
+    .replaceAll("{{title}}",eleven?"11″ iPad Air &amp; Pro":studio?"iPad &amp; MacBook":"Titanium collection")
     .replace("{{compare}}","Compare all "+ids.length).replace("{{links}}",footer.map(f=>`<a href="${f}.jpg">${f}</a>`).join("")).replace("/* catalogue */",JSON.stringify(bodies.map(body=>({
-    id:body,title:modelTitle(body),family:family(body),colors:models[body].map(c=>({id:c,name:finishTitle(c,body),tint:swatch(body,c)}))
+    id:body,title:modelTitle(body),family:family(body),fronts,colors:models[body].map(c=>({id:c,name:finishTitle(c,body),tint:swatch(body,c)}))
   })))));
 }

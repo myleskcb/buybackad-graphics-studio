@@ -129,25 +129,27 @@ function render(){
   const name=id(),file=name+"/"+name;
   const macros=body().family==="mac"?["Keys","Ports","Lid"]:
     studio?["Lens",body().id==="tab-mini"?"Edge":"Buttons","USB-C"]:["Lenses","Action",model>=2?"Camera Control":"Side button"];
-  const views=["Film","360°",...macros,"Wide"];
-  if(video.dataset.id!==name){
+  const views=["Film","360°",...macros,body().fronts?"Back":"Wide"];
+  if(body().fronts)views.push("Front","No logo","Front film");
+  const movie=view===8?name+"/Front":file,playing=view===0||view===8;
+  if(video.dataset.id!==movie){
     const at=video.currentTime||0;
-    video.dataset.id=name;
+    video.dataset.id=movie;
     video.pause();
-    video.poster=file+".jpg";
-    video.src=file+".mp4";
+    video.poster=movie+".jpg";
+    video.src=movie+".mp4";
     video.onloadedmetadata=()=>{if(at>0 && at<7.98)video.currentTime=at;};
-    $("#save").href=file+".mp4";
-    $("#photo").href=file+".jpg";
+    $("#save").href=movie+".mp4";
+    $("#photo").href=movie+".jpg";
     $("#blend").href=file+".blend";
   }
-  if(view!==0)video.pause();
-  video.hidden=$("#transport").hidden=view!==0;
-  shot.hidden=view<2;
+  if(!playing)video.pause();
+  video.hidden=$("#transport").hidden=!playing;
+  shot.hidden=playing||view===1;
   turn.hidden=view!==1;
   if(view===1)spin();
-  if(view>=2){
-    shot.href=$("#shot img").src=name+"/"+["0026","0062","0096","0150"][view-2]+".jpg";
+  if(!shot.hidden){
+    shot.href=$("#shot img").src=name+"/"+["0026","0062","0096","0150","Native","Unbranded"][view-2]+".jpg";
     $("#shot img").alt=body().title+" · "+color().name+" · "+views[view];
   }
   $("#turn img").alt=body().title+" · "+color().name;
@@ -162,7 +164,7 @@ function render(){
   buttons("#colors",body().colors.map(c=>'<span class="dot" style="--tone:'+c.tint+'"></span>'+c.name),finish,i=>finish=i);
   buttons("#views",views,view,i=>view=i);
   if(studio)$("#scene-note").textContent="The Blender scene opens in "+color().name+" with the lighting, cameras and score packed in. Finishes are visual approximations.";
-  $("#note").textContent=view===0?"8 seconds · After Hours · 2048 × 2048 · 24 fps. Pause to compare finishes at the same moment.":view===1?"Drag the product or use the slider to turn it. This inspection view stays out of the film.":"Open the photograph at 2K. Switch finishes to compare the same camera angle.";
+  $("#note").textContent=playing?"8 seconds · After Hours · 2048 × 2048 · 24 fps. Pause to compare finishes at the same moment.":view===1?"Drag the product or use the slider to turn it. This inspection view stays out of the film.":"Open the photograph at 2K. Switch finishes to compare the same camera angle.";
 }
 render();
 </script>

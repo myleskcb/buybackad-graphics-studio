@@ -81,6 +81,9 @@ def open_device(key,file):
     return {i:o for i,o in enumerate(bpy.context.scene.objects) if o.type=='MESH' and len(o.data.vertices)}
 
 def build(key,name,file):
+    if key in ("tab-air-11","tab-pro-11"):
+        from eleven import build_eleven
+        return build_eleven(key,name,args.models,root,catalogue,open_device)
     objects=open_device(key,file)
     mac=key.startswith('book-')
     body,track,logo,panel,keys,printID,hidden=parts[key]
@@ -350,7 +353,7 @@ def bake(sc,p,pose,out,mats,finishes):
             copy.use_fake_user=True
             copy.name=material.name+' • '+id.replace('-',' ').title()
             color=[(c/255)**2.2 for c in bytes.fromhex(srgb)]
-            if material==mats[1]:color=[v*.89 for v in color]
+            if len(mats)>1 and material==mats[1]:color=[v*.89 for v in color]
             copy.diffuse_color=(*color,1)
             copy.node_tree.nodes.get('Principled BSDF').inputs['Base Color'].default_value=(*color,1)
     sc.frame_set(151)

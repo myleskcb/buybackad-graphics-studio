@@ -399,7 +399,7 @@
     <div class="bt-monitor">
       <div class="bt-frame">
         <canvas id="bt-canvas" width="720" height="720" aria-label="Ad preview"></canvas>
-        <div id="bt-turn" hidden><img id="bt-phone" draggable="false" alt=""><video id="bt-orbit" playsinline muted hidden preload="metadata"></video><span>Drag to rotate</span></div>
+        <div id="bt-turn" hidden><img id="bt-phone" draggable="false" alt=""><video id="bt-orbit" playsinline muted hidden preload="metadata"></video><canvas id="bt-view" hidden></canvas><span>Drag to rotate</span></div>
       </div>
       <input type="range" id="bt-angle" min="0" max="357" value="162" step="3" aria-label="Product rotation in degrees" hidden>
       <input type="range" id="bt-time" aria-label="Video time in seconds" min="0" max="7.96" step=".01" value="0">
@@ -424,8 +424,20 @@
         <button type="button" class="mo-btn" id="bt-play" disabled>Play</button>
         <label class="mo-check"><input id="bt-sound" type="checkbox" checked> After Hours</label>
       </div>
-      <label>Shop<input id="bt-shop" maxlength="20" placeholder="Your shop" autocomplete="organization"></label>
-      <label>City<input id="bt-city" maxlength="20" placeholder="Your city" autocomplete="address-level2"></label>
+      <div class="bt-pair" id="bt-stage">
+        <label>Closing shot<select id="bt-face"><option value="back">Back</option><option value="front">Front</option></select></label>
+        <label>Backdrop<select id="bt-set"></select></label>
+      </div>
+      <label>Screen wallpaper<select id="bt-wall"></select></label>
+      <div class="bt-checks">
+        <label class="mo-check"><input id="bt-hide-logo" type="checkbox"> Hide device logo</label>
+        <label class="mo-check"><input id="bt-show-logo" type="checkbox"> Show my PNG</label>
+      </div>
+      <label id="bt-png-row" hidden>Screen logo · PNG only<input id="bt-png" type="file" accept="image/png"></label>
+      <div class="bt-pair">
+        <label>Shop<input id="bt-shop" maxlength="20" placeholder="Your shop" autocomplete="organization"></label>
+        <label>City<input id="bt-city" maxlength="20" placeholder="Your city" autocomplete="address-level2"></label>
+      </div>
       <label>Text number<input id="bt-number" type="tel" maxlength="22" placeholder="Your number" autocomplete="tel"></label>
       <div class="bt-pair">
         <label>Format<select id="bt-aspect"><option value="square">Square</option><option value="story">Story 9:16</option></select></label>

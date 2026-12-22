@@ -6,7 +6,7 @@ import {inventory as models,film,allDevices as devices,finishTitle,byId,family} 
 const base=(process.env.GFX_BASE || "http://127.0.0.1:8943").replace(/\/$/,"");
 assert(["127.0.0.1","localhost"].includes(new URL(base).hostname));
 const ids=process.argv.includes("--portable")?devices.filter(id=>family(id)!=="iphone"):process.argv.length>2?process.argv.slice(2):devices;
-assert.equal(devices.length,43);
+assert.equal(devices.length,49);
 const browser=await chromium.launch({channel:"chrome"});
 try {
   const page=await browser.newPage({viewport:{width:390,height:850}});
