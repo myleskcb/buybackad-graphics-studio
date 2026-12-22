@@ -293,7 +293,7 @@ function restore() {
         const s = state.style;
         // An explicit commercial belongs to the previous video. A new
         // studio handoff needs the layout and words shown in Easy Mode.
-        for (const k of ["season_stage", "stage_layout", "stage_pinned", "stage_type", "stage_effect", "stage_background", "previous_stage", "recording", "song_start"]) delete s[k];
+        for (const k of ["season_stage", "stage_layout", "stage_pinned", "stage_type", "stage_light", "stage_effect", "stage_background", "previous_stage", "recording", "song_start"]) delete s[k];
         if (h.subject && h.subject !== "iphone") { s.subject = h.subject; s.subject_set = h.subject_set | 0; } else { delete s.subject; delete s.subject_set; }
         if (h.recipe) s.recipe = String(h.recipe); else delete s.recipe;   // a library design from the studio: the same recipe
         s.headline = String(h.headline || s.headline); s.tag = String(h.tag || ""); s.points = h.points == null ? null : String(h.points);
@@ -360,8 +360,39 @@ function setScene(style,key) {
   }
   delete style.stage_background;
   delete style.stage_effect;
+  delete style.stage_light;
   style.season_stage=key;
   return style;
+}
+
+// A customer can bring a longer headline or a darker device than the shop
+// proof. Try only checked placements in this scene. Do not replace their
+// product, background, number or copy just to make a template fit.
+async function fitDirection(st) {
+  const film = yearFilm(st.season_stage);
+  const check = (style, only) => selectLayout(style, s => adFor(s,1080,1080), [], {only, samples:12});
+  const first = check(st, film.layout);
+  if (first.entry) return first;
+  const measure = adFor(st,1080,1080);
+  if (!measure.stage) return first;
+  const report = fullPreflight(measure, fullStill(measure));
+  if (report.checks.some(c=>c.id==="words" && !c.ok)) return first;
+  const failed = key => report.checks.some(c => c.id === key && !c.ok);
+  const fit = {...st};
+  if (!film.house && failed("feed")) {
+    fit.stage_type="house";
+    fit.font="barlow-cond";
+    await readyToDraw(fit);
+  }
+  if (failed("product")) fit.stage_light=true;
+  if (fit.stage_light || fit.stage_type!==st.stage_type) {
+    const fitted=check(fit,film.layout);
+    if (fitted.entry) {
+      Object.assign(st,fit);
+      return fitted;
+    }
+  }
+  return first;
 }
 
 function rememberLayout(ad) {
@@ -372,7 +403,7 @@ function rememberLayout(ad) {
   stageHistory.push({ id, stage, positions: composition(ad.full.rects, ad.W) });
   if (stageHistory.length > 16) stageHistory.shift();
 }
-async function rebuild({ rotate = false, requested = "" } = {}) {
+async function rebuild({ rotate = false, requested = "", directed = false } = {}) {
   const id = ++state.buildId;
   // a look from anywhere (a link, the Look Book, an older save) plays at the maker's lengths
   if (!LENGTHS.includes(state.style.duration)) state.style.duration = VIDEO_LEN;
@@ -382,12 +413,23 @@ async function rebuild({ rotate = false, requested = "" } = {}) {
     // the phones' 3D turns (rule 201) a moment at most: the preview turns them as the video will once in
     await Promise.all([readyToDraw(st), Promise.race([turn3dReady(st.phones), new Promise(r => setTimeout(r, 1500))])]);
     if (id !== state.buildId) return;
+    let fitNote="";
     if (st.full && stageFor(st) && (requested || rotate)) {
-      const result = selectLayout(st, s => adFor(s,1080,1080), stageHistory, { only: requested });
+      const autoFit = directed && yearFilm(st.season_stage) && !fixedOffer(st);
+      const result = autoFit ? await fitDirection(st) : selectLayout(st, s => adFor(s,1080,1080), stageHistory, { only: requested });
+      if (id !== state.buildId) return;
       if (result.entry) {
+        if (autoFit) {
+          state.style.stage_type=st.stage_type;
+          state.style.stage_light=st.stage_light;
+        }
         state.style.stage_layout = st.stage_layout = result.entry.id;
         state.style.stage_pinned = !!requested;
         save();
+      } else if (autoFit) {
+        state.style.stage_pinned=false;
+        save();
+        fitNote="Draft · "+[result.rejected[requested]].flat().join(" · ")+". Review the checks or try Next layout.";
       } else {
         VH().toast(requested ? "That layout didn’t pass the checks for this ad. Try Next layout." :
           "No fresh layout passed for this combination. Try another stage or a shorter line.");
@@ -397,7 +439,8 @@ async function rebuild({ rotate = false, requested = "" } = {}) {
     const k = Math.min(1, PREVIEW_MAX / Math.max(W, H));
     const ad = adFor(st, Math.round(W * k), Math.round(H * k));
     if (id !== state.buildId) return;
-    rememberLayout(ad);
+    if (fitNote) ad.fitNote=fitNote;
+    else rememberLayout(ad);
     state.ad = ad; attachClip(ad);
     if (state.full && state.style.points == null && document.activeElement !== $("f-points") && ![...waiting.values()].some(v=>v.box===$("f-points"))) $("f-points").value = st.points || "";
     const c = $("preview"); c.width = ad.W; c.height = ad.H;
@@ -1081,7 +1124,10 @@ function buildPanel() {
     async make(key, width) {
       const st = settle(setScene({...state.style},key));
       await readyToDraw(st);
-      if (!st.stage_pinned) {
+      if (yearFilm(key) && !fixedOffer(st)) {
+        const result=await fitDirection(st);
+        if (result.entry) st.stage_layout=result.entry.id;
+      } else if (!st.stage_pinned) {
         const result = selectLayout(st, s => adFor(s,1080,1080), stageHistory);
         if (result.entry) st.stage_layout = result.entry.id;
       }
@@ -1122,7 +1168,7 @@ function buildPanel() {
       s.season=stage.season;s.festive=stage.festive;s.take=0;
       state.locked.add("season");
     }
-    save();rebuild({rotate:!s.stage_pinned, requested:yearFilm(s.season_stage)?.layout});
+    save();rebuild({rotate:!s.stage_pinned, directed:true, requested:yearFilm(s.season_stage)?.layout});
   };
   fill("mix-season", OPTIONS.season.map(k=>[k,SOUND_NAMES.season[k]]));
   const ideas = [
@@ -1363,7 +1409,7 @@ function syncPanel(st) {
   $("bt-launch").hidden = fixedOffer(st) || !!st.subject && st.subject !== "iphone" || st.lang === "es";
   updateGallery?.(state.buildId, $("mix-stage").disabled || fixedOffer(st));
   $("scene-info").textContent = $("mix-stage").disabled ? "Scenes are available for square iPhone, iPad and Mac ads."
-    : scene?.path ? [scene.direction, scene.name, "Timed 3D turns on supported phones"].join(" · ")
+    : scene?.path ? [scene.direction, scene.name, st.stage_light && "Backlit product", "Timed 3D turns on supported phones"].filter(Boolean).join(" · ")
     : scene?.idea || (scene ? "Next layout checks another arrangement with your words and product." : "Choose a scene for coordinated movement, lighting and sound.");
   $("stage-next").parentElement.hidden = $("stage-type-field").hidden = !scene;
   $("shot-field").hidden = !!scene;
@@ -1385,8 +1431,8 @@ function syncPanel(st) {
   }
   $("mix-stage-layout").disabled=$("stage-next").disabled=!stageFor(st);
   const stageNote=state.ad?.stageNote;
-  $("stage-note").hidden=!stageNote;
-  $("stage-note").textContent=stageNote?"Using Standard layout. "+stageNote:"";
+  $("stage-note").hidden=!stageNote && !state.ad?.fitNote;
+  $("stage-note").textContent=stageNote?"Using Standard layout. "+stageNote:state.ad?.fitNote || "";
   $("mix-shot").disabled=!!stageFor(st);
   $("mix-shot").value=st.spot ? String(st.shot ?? st.seed % shots.length) : "";
   $("mix-music").value=Math.round(100*(st.music_volume ?? .5));

@@ -63,13 +63,19 @@ try {
   await page.selectOption("#stage-background","studio");
   await page.waitForFunction(()=>document.querySelector("#stage-set-info").textContent.includes("Choose"));
   assert.equal((await saved()).stage_background,"studio");
-  if(all) {
+  if(all || process.argv.includes("--year-studies")) {
     for(const f of directors) {
       await page.selectOption("#mix-stage",f.key);
       await page.waitForFunction(title=>document.querySelector("#mix-info").textContent.includes(title),yearTracks[f.index].title);
       assert.equal(await page.textContent("#stage-note"),"",f.key);
       assert.equal(await page.inputValue("#mix-stage-layout"),f.layout,f.key);
-      assert.equal((await saved()).number,"(562) 999-4994");
+      const style = await saved();
+      assert.equal(style.number,"(562) 999-4994");
+      assert.equal(style.headline,"WE BUY iPHONES");
+      assert.equal(style.phones[0],"15-pro-max-blue");
+      assert.equal(style.stage_pinned,true,f.key);
+      if (["yr05","yr08"].includes(f.id)) assert.equal(style.stage_light,true,f.key);
+      if (["yr01","yr07","yr11","yr13"].includes(f.id)) assert.equal(style.stage_type,"house",f.key);
       console.log("Checked",f.id,f.name);
     }
   }
@@ -83,6 +89,7 @@ try {
   await choose(FILMS.find(f => f.key === "film-retail-2"));
   assert.equal((await saved()).stage_layout,"medallion");
   assert.equal((await saved()).stage_background,undefined);
+  assert.equal((await saved()).stage_light,undefined);
   await page.screenshot({path:out+"/scene.png"});
   await page.getByText("Music, effects & seasonal looks").click();
   await page.selectOption("#recording", "after-hours");
@@ -161,5 +168,5 @@ try {
     console.log(mp4, jpg);
   }
   assert.deepEqual(errors,[]);
-  console.log(badges.length,"3D options,",all?FILMS.length+directors.length:4,"scenes tried,",TRACKS.length+yearTracks.length,"recordings, local beat selection, saved choice, mobile size menu passed");
+  console.log(badges.length,"3D options,",all?FILMS.length+directors.length:process.argv.includes("--year-studies")?directors.length+3:4,"scenes tried,",TRACKS.length+yearTracks.length,"recordings, local beat selection, saved choice, mobile size menu passed");
 } finally { await browser.close(); }

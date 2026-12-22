@@ -4,6 +4,10 @@ In the video maker, choose **Commercial style → Scene → New Year 2027** in a
 
 The scene keeps the customer's product, words, contact and logo controls. It supplies the typography, palette, position of each block, camera movement and sound. Only a supported iPhone model uses the studio turntable. Mac and iPad cutouts remain photographs. Long copy, extra products or an unsupported aspect can prevent the stage from fitting. Check the layout notice and the export preflight when adapting a scene.
 
+## Fitting customer copy and products
+
+The maker measures the scene at 1080 square with the current words and product. If the thumbnail text is too small it can use the studio block face for the whole video. If the device blends into its set it tests a soft backlight in the palette's ink colour. The gallery and the maker use the same fit. Only a clean fit is pinned. If the ad still needs work, the scene stays a draft and the panel shows the failing measurement. These adjustments never change a fixed shop export.
+
 ## Background audit
 
 The existing library has six loops. The five below suit electronics. Gold bars stay with gold ads. A city must match the ad's metro. A phone close-up requires an iPhone. The phone and LA aerial are manual choices. A saturated loop must sit within 30 degrees of an active palette hue on a dark ground with light lettering. The scene editor offers the intersection of these rules and the art director's list in `motion/stage-backgrounds.js`.

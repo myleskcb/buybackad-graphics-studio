@@ -1049,6 +1049,9 @@ function ground(ad, t) {
       0.7,
     );
   if (s.kind === "spotlight" && ad.st.subject === "macdesk") halo(c, 500, 305, 275, dark + "cf");
+  // A dark product can disappear into its set. Use the scene's own ink
+  // behind the turn only when the maker measured and approved this fit.
+  if (s.path && ad.st.stage_light && !fixedOffer(ad.st)) halo(c, 500, 275, 310, ad.stage.ink + "81", 0.94);
   // Protect the wordmark and location from the changing light at the corners.
   const top = grad(c, 0, 0, 0, 202, [dark + "fa", dark + "d1", dark + "00"]);
   c.fillStyle = top;
