@@ -21,6 +21,7 @@ import { OPTIONS, LABELS, GROUPS, HEADLINES, COPY, FONTS, PALETTES, DEFAULT_STYL
 import { Ad, ASPECTS, rng, randomize, harmonise, settleIdleClashes, loadPhones, loadFonts, fontsFor, phoneFromFile, heightOf, pal, applyVibe, applyCopy, applyAudience, applyVoice, areaOf, linkedLook, pointsOf, strikeOf, lotInto, musicCredit } from "./engine.js";
 import { renderedProducts, FullAd, fullStyle, fullPreflight, fullStill, fullWords, loadSubjectSet, COLOURWAYS, COLOUR_OF, fullVoiceOk, fullGroundReady, poolEntryFor, FULL_LAYOUT, paintedLine } from "./fullad.js";
 import { lookPreflight, LOOK_CODES } from "./look-preflight.js";
+import { ART_KEYS } from "./art-direction.js";
 import { areaFrom } from "./geo.js";
 import { FULL_VOICES } from "./full-voices.js";
 import { startOwnPlaces } from "./own-places.js";
@@ -304,6 +305,9 @@ function restore() {
         if (h.full_palette && COLOURWAYS.includes(h.full_palette)) s.full_palette = h.full_palette; else delete s.full_palette;
         if (fullVoiceOk(h.full_type) || h.full_type === "house") s.full_type = h.full_type; else delete s.full_type;
         if (ASPECTS[h.aspect]) s.aspect = h.aspect;
+        // a composed direction (motion/art-direction.js), with the product, colours and place it was showing; none clears the last one
+        for (const k of ["art", "art_rev", "art_product", "art_scheme", "art_place", "art_lock_product", "art_lock_scheme", "art_lock_place", "art_why", "feed_line"]) delete s[k];
+        if (ART_KEYS.includes(h.art)) { for (const k of ["art", "art_product", "art_scheme", "art_place", "feed_line", "area"]) if (h[k]) s[k] = String(h[k]); s.art_rev = h.art_rev | 0; s.art_lock_product = s.art_lock_scheme = s.art_lock_place = true; s.headline = String(h.headline || ""); }
         ["headline", "tag", "points"].forEach(k => state.locked.add(k));
         state.full = true;
       }

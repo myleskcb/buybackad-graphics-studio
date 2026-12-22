@@ -49,6 +49,7 @@ import { suggestionSeed } from "./motion/look-suggestions.js";
 import { DEFAULT_STYLE, DEFAULT_PHONES, TYPE_VOICES, FONTS } from "./motion/catalog.js";
 import { loadAccents, ACCENT_SETS } from "./motion/accents.js";
 import { FullAd, fullStyle, fullPreflight, fullStill, loadSubjectSet, COLOURWAYS, COLOUR_OF, fullVoiceOk, poolEntryFor } from "./motion/fullad.js";
+import { ART, ART_KEYS, ART_REV } from "./motion/art-direction.js";
 import * as FULL from "./motion/fullad.js";
 /* the ground photograph is loaded before an ad is drawn for keeps (fullGroundReady, 2026-11-18); a
    copy of fullad.js from before it draws no photograph and needs no wait */
@@ -73,12 +74,17 @@ const WORD_FIELDS = [
 ];
 
 const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; } })();
-const FA = Object.assign({ on: false, line: {}, set: {}, seed: 1, pair: "", voice: "", words: {}, biz: "", recipe: {}, logo: true }, saved || {});
+const FA = Object.assign({ on: false, line: {}, set: {}, seed: 1, pair: "", voice: "", words: {}, biz: "", recipe: {}, logo: true, art: "", art_rev: 0, art_lock: {} }, saved || {});
+/* THE COMPOSED DIRECTIONS (motion/art-direction.js) are in private review: ?directions=1 shows their control and draws
+   an ad in the one picked. Without it an ad is the house's, whatever was saved here before. */
+const DIRECTIONS = /[?&]directions=1\b/.test(location.search);
+const artNow = () => DIRECTIONS && ART_KEYS.includes(FA.art) ? FA.art : "";
+if (!FA.art_lock || typeof FA.art_lock !== "object") FA.art_lock = {};
 if (!FA.recipe || typeof FA.recipe !== "object") FA.recipe = {};
 const live = { holding: false, n: 0, ad: null, subjects: [], thumbs: {}, timer: 0, ready: null, loaded: {}, recipes: null, byId: {} };
 const assets = { phones: {}, index: [], accents: {} };
 const seasonChoice = () => FA.festive?.startsWith("ny") ? {season:"new_year",festive:FA.festive} : {season:FA.festive || "none",festive:""};
-const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ on: FA.on, festive: FA.festive, line: FA.line, set: FA.set, seed: FA.seed, pair: FA.pair, voice: FA.voice, words: FA.words, biz: FA.biz, recipe: FA.recipe, logo: FA.logo })); } catch (e) { /* private mode */ } };
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ on: FA.on, festive: FA.festive, line: FA.line, set: FA.set, seed: FA.seed, pair: FA.pair, voice: FA.voice, words: FA.words, biz: FA.biz, recipe: FA.recipe, logo: FA.logo, art: FA.art, art_rev: FA.art ? ART_REV : 0, art_lock: FA.art_lock })); } catch (e) { /* private mode */ } };
 
 /* ---------- the customer's logo on the badge (logo/onad.js, DESIGN-LAW 176 and 193) ---------- */
 /** the logo picked in the logo maker, or null */
@@ -193,12 +199,26 @@ function areaNow() {
   return a ? [a.zip, a.home].filter(Boolean).join(" · ") : "";
 }
 
+/** An ad in a composed direction: only what the visitor typed, as typed. Nothing is filled in for them but the statement
+ *  and how to ask for a quote, which claim nothing. */
+function artBase(S, ids, set, aspect) {
+  const w = FA.words[S.key] || {}, t = v => String(v || "").trim(), L = FA.art_lock;
+  const base = { ...DEFAULT_STYLE, art: artNow(), lang: "en", headline: t(w.headline), tag: "", feed_line: t(w.tag), feed_claim: t(w.claim), points: t(w.points), feed_burst: t(w.burst),
+    number_label: t(w.label), number: el("ez-phone").value.trim(), site: el("ez-website").value.trim(), biz: t(FA.biz), feed_where: artWhere(), area: areaNow(),
+    aspect, seed: FA.seed | 0 || 1, subject: S.key === "iphone" ? "" : S.key, subject_set: set, phones: S.key === "iphone" ? [] : ids.length ? ids.slice() : ["none"],
+    ...(L.product ? { art_product: L.product, art_lock_product: true } : {}), ...(L.scheme ? { art_scheme: L.scheme, art_lock_scheme: true } : {}) };
+  return fullStyle(base, base.seed, assets.index);
+}
+/** The shop's own town, as it is written: "Long Beach, CA". */
+function artWhere() { let a = null; try { a = typeof getArea === "function" ? getArea() : null; } catch (e) { /* none */ } return a ? String(a.home || "").trim() : ""; }
+
 /** The style the engine draws: the visitor's words over the line's own, the house style locked. */
 function styleNow(S, ids, set, size, R = recipeNow()) {
   const iph = S.key === "iphone", w = FA.words[S.key] || {}, rw = (R && R.words) || {}, own = !!(R && R.pictures && R.pictures.length);
   const F = size || FORMATS[ez.format] || FORMATS.square, ar = F.w / F.h;
   const aspect = ar >= 1.3 ? "16:9" : ar <= .62 ? "9:16" : Math.abs(ar - 1) < .02 ? "1:1" : "4:5";
   const up = v => String(v || "").trim().toUpperCase();
+  if (artNow()) return { st: artBase(S, ids, set, aspect), W: F.w, H: F.h };
   // words that follow the product the seed drew (a MacBook Neo is named as one: motion/subjects.json variants)
   const V = !own && !R ? (S.variants || []).find(v => ids.some(id => new RegExp(v.match).test(id))) : null;
   const base = { ...DEFAULT_STYLE, ...seasonChoice(), lang: "en",
@@ -266,6 +286,7 @@ async function draw() {
     if (n !== live.n || !FA.on) return;
     const frame = fullStill(ad);
     live.ad = ad; live.st = st;
+    { const y = el("fa-why"); if (y) y.textContent = st.art_why || ""; }
     try { logoField(); } catch (e) { console.warn("logo field:", e); }
     const k = Math.min(1, 900 / Math.max(frame.width, frame.height)), small = document.createElement("canvas");
     small.width = Math.round(frame.width * k); small.height = Math.round(frame.height * k);
@@ -323,7 +344,7 @@ function placeholder(c) {
   return "data:image/svg+xml," + encodeURIComponent(svg);
 }
 async function thumb(img, S) {
-  const k = S.key + "|" + (FA.festive || "") + "|" + (FA.pair || "") + "|" + (FA.voice || "") + "|" + (FA.seed | 0) + "|" + (FA.recipe[currentCat] || "") + "|" + (logoOn() ? JSON.stringify([kitNow(), ONAD.readOpts()]) : "");
+  const k = artNow() + JSON.stringify(artNow() ? FA.art_lock : "") + S.key + "|" + (FA.festive || "") + "|" + (FA.pair || "") + "|" + (FA.voice || "") + "|" + (FA.seed | 0) + "|" + (FA.recipe[currentCat] || "") + "|" + (logoOn() ? JSON.stringify([kitNow(), ONAD.readOpts()]) : "");
   if (live.thumbs[k]) { img.src = live.thumbs[k]; return; }
   if (!img.getAttribute("src")) img.src = placeholder(COLOUR_OF[FA.pair] || COLOUR_OF[COLOURWAYS[0]]);
   try {
@@ -385,6 +406,7 @@ function buildForm() {
     <div class="ez-fieldrow"><input id="fa-${k}" data-word="${k}" type="text" maxlength="${max}" value="${esc(w[k] || "")}" placeholder="${rw[k] ? esc(rw[k]) : k === "headline" ? esc(S.heads[0].toUpperCase()) : k === "tag" && S.key !== "iphone" ? esc(S.models.toUpperCase()) : ""}">${k === "headline" && S.heads.length > 1 ? `<button type="button" class="ez-edit-btn" id="fa-next-head" title="Another headline">&#10227;</button>` : ""}</div></div>`;
   f.innerHTML =
     (ls.length > 1 ? `<div class="ez-field"><label for="fa-line">What you buy <span class="fa-opt">its pictures and its models line come with it</span></label><select id="fa-line" class="cat-select">${ls.map(s => `<option value="${s.key}"${s === S ? " selected" : ""}>${esc(s.label)}</option>`).join("")}</select></div>` : "")
+    + directionField()
     + libraryField()
     + `<div class="ez-field"><label for="fa-season">Seasonal design and music</label><select id="fa-season"><option value="">From the ad</option><option value="off">Off</option><option value="christmas">Christmas snowfall</option><optgroup label="New Year’s">${NEW_YEAR.map(v=>'<option value="'+v.id+'">'+esc(v.name)+(v.winter?' + snow':'')+'</option>').join("")}</optgroup></select></div>`
     + `<div class="ez-field"><label for="fa-biz">Your business name <span class="fa-opt">optional: it takes the badge at the top</span></label><div class="ez-fieldrow"><input id="fa-biz" type="text" maxlength="28" value="${esc(FA.biz || "")}" placeholder="Long Beach Phone Buyers"></div></div>`
@@ -405,6 +427,7 @@ function buildForm() {
 
   const words = () => (FA.words[S.key] = FA.words[S.key] || {});
   f.querySelectorAll("input[data-word]").forEach(i => i.addEventListener("input", () => { words()[i.dataset.word] = i.value; keep(); later(); }));
+  wireDirection();
   el("fa-season").value=FA.festive || "";
   el("fa-season").onchange=e=>{FA.festive=e.target.value;keep();tile();later(0);};
   el("fa-biz").addEventListener("input", e => { FA.biz = e.target.value; keep(); later(); });
@@ -412,7 +435,7 @@ function buildForm() {
   const rs = el("fa-recipe"); if (rs) rs.addEventListener("change", () => {
     const r = live.byId[rs.value]; FA.recipe[currentCat] = r ? r.id : "";
     // the design's own words, colours and face: what was typed for the line before gives way to them
-    if (r) { FA.line[currentCat] = r.subject; FA.words[r.subject] = {}; FA.pair = ""; FA.voice = ""; FA.seed = r.seed || 1; }
+    if (r) { FA.line[currentCat] = r.subject; FA.words[r.subject] = {}; FA.pair = ""; FA.voice = ""; FA.art = ""; FA.seed = r.seed || 1; }
     keep(); live.thumbs = {}; buildForm(); tile(); later(0);
   });
   const nh = el("fa-next-head"); if (nh) nh.onclick = () => { const cur = (words().headline || S.heads[0]).toUpperCase(), i = S.heads.findIndex(h => h.toUpperCase() === cur); const next = S.heads[(i + 1) % S.heads.length].toUpperCase(); words().headline = next; el("fa-headline").value = next; keep(); later(0); };
@@ -420,9 +443,24 @@ function buildForm() {
     el("fa-pairs").querySelectorAll("button[data-pair]").forEach(x => { const on = x === b; x.classList.toggle("active", on); x.setAttribute("aria-pressed", on); }); tile(); later(0); });
   el("fa-voices").addEventListener("click", e => { const b = e.target.closest("button[data-voice]"); if (!b) return; FA.voice = b.dataset.voice; keep();
     el("fa-voices").querySelectorAll("button[data-voice]").forEach(x => x.classList.toggle("active", x === b)); tile(); later(0); });
-  el("fa-shuffle").onclick = () => { FA.seed = suggestionSeed(); keep(); tile(); later(0); };
+  el("fa-shuffle").onclick = () => { FA.seed = artNow() ? (FA.seed | 0) + 1 : suggestionSeed(); keep(); tile(); later(0); };
   logoField(true);
   const pic = el("fa-picture"); if (pic) pic.onclick = () => { FA.set[S.key] = ((FA.set[S.key] | 0) + 1) % S.sets.length; keep(); live.thumbs = {}; tile(); later(0); };
+}
+
+/* ---------- the composed directions ---------- */
+
+function directionField() {
+  if (!DIRECTIONS) return "";
+  const b = (k, name, why) => `<button type="button" data-art="${k}" class="${artNow() === k ? "active" : ""}" aria-pressed="${artNow() === k}" title="${esc(why)}">${esc(name)}</button>`, L = FA.art_lock;
+  return `<div class="ez-field" id="fa-direction"><label>Direction <span class="fa-opt">private preview</span></label><div class="ez-fxrow fa-voices" role="group" aria-label="Direction">`
+    + b("", "House", "The full ad as it is today") + ART_KEYS.map(k => b(k, ART[k].name, ART[k].why)).join("") + `</div>`
+    + (artNow() ? `<div class="ez-fxrow fa-locks"><label><input type="checkbox" id="fa-lock-product"${L.product ? " checked" : ""}> Keep this product</label> <label><input type="checkbox" id="fa-lock-scheme"${L.scheme ? " checked" : ""}> Keep these colours</label></div><p class="fa-opt" id="fa-why"></p>` : "") + `</div>`;
+}
+function wireDirection() {
+  const box = el("fa-direction"); if (!box) return;
+  box.addEventListener("click", e => { const b = e.target.closest("button[data-art]"); if (!b || b.dataset.art === FA.art) return; FA.art = b.dataset.art; FA.art_lock = {}; keep(); live.thumbs = {}; buildForm(); tile(); later(0); });
+  for (const [id, k, from] of [["fa-lock-product", "product", "art_product"], ["fa-lock-scheme", "scheme", "art_scheme"]]) { const c = el(id); if (c) c.onchange = () => { if (c.checked && live.st) FA.art_lock[k] = live.st[from] || ""; else delete FA.art_lock[k]; keep(); }; }
 }
 
 /* ---------- on and off ---------- */
@@ -488,12 +526,16 @@ function toVideo() {
   const S = lineNow(); if (!S) return;
   const R = recipeNow(), rw = (R && R.words) || {};
   const w = FA.words[S.key] || {}, up = v => String(v || "").trim().toUpperCase(), F = FORMATS[ez.format] || FORMATS.square, ar = F.w / F.h;
+  const A = artNow() && live.st && live.st.art ? live.st : null;
   const hand = { ...seasonChoice(), subject: S.key, subject_set: S.sets.length ? (FA.set[S.key] | 0) % S.sets.length : 0, seed: FA.seed | 0 || 1, full_palette: FA.pair || "", full_type: FA.voice === "house" ? "house" : fullVoiceOk(FA.voice) ? FA.voice : "",
     recipe: R ? R.id : "",
     headline: up(w.headline) || up(rw.headline) || S.heads[0].toUpperCase(), tag: up(w.tag) || up(rw.tag) || (S.key === "iphone" ? "" : S.models.toUpperCase()), points: up(w.points) || up(rw.points) || (S.key === "iphone" ? null : S.points),
     feed_claim: up(w.claim) || (String(FA.biz || "").trim() ? "" : up(rw.claim)), feed_burst: up(w.burst) || up(rw.burst), number_label: up(w.label) || up(rw.label), biz: String(FA.biz || "").trim(),
     number: el("ez-phone").value.trim(), site: el("ez-website").value.trim(), feed_where: whereNow(),
     aspect: ar >= 1.3 ? "16:9" : ar <= .62 ? "9:16" : Math.abs(ar - 1) < .02 ? "1:1" : "4:5", at: Date.now() };
+  // a direction's words go as typed, with the product and the colours on screen held, so the video is this ad moving
+  if (A) Object.assign(hand, { season: "none", festive: "", recipe: "", headline: A.headline, tag: "", feed_line: A.feed_line, points: A.points, feed_claim: A.feed_claim, feed_burst: A.feed_burst, number_label: A.number_label, feed_where: A.feed_where, area: A.area,
+    art: A.art, art_rev: A.art_rev, art_product: A.art_product, art_scheme: A.art_scheme, art_place: A.art_place });
   try { localStorage.setItem(HANDOFF, JSON.stringify(hand)); } catch (e) { /* the maker opens on its own look */ }
   location.href = at("./motion/") + "?full=1&from=studio";
 }
@@ -577,7 +619,7 @@ function install() {
   const useRecipe = async id => {
     await loadRecipes(); const r = live.byId[id]; if (!r) return null;
     if (currentCat !== r.cat) setCategory(r.cat);
-    FA.recipe[r.cat] = r.id; FA.line[r.cat] = r.subject; FA.words[r.subject] = {}; FA.pair = ""; FA.voice = ""; FA.set = {};
+    FA.recipe[r.cat] = r.id; FA.line[r.cat] = r.subject; FA.words[r.subject] = {}; FA.pair = ""; FA.voice = ""; FA.set = {}; FA.art = "";
     FA.seed = r.seed || 1;   // its own look: a recipe opens on its own seed (New look moves on from it)
     return r;
   };

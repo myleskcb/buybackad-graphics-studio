@@ -77,6 +77,7 @@ export const FONTS = {
   "unbounded-800":    ["Unbounded", 800, "unbounded-var.woff2", "wide"],
   "schibsted-800":    ["Schibsted Grotesk", 800, "schibsted-grotesk-var.woff2", "grotesk"],
   "schibsted-700":    ["Schibsted Grotesk", 700, "schibsted-grotesk-var.woff2", "grotesk"],
+  "schibsted-500":    ["Schibsted Grotesk", 500, "schibsted-grotesk-var.woff2", "grotesk"],
   "satoshi-700":      ["Satoshi", 700, "satoshi-700.woff2", "geometric"],
   "chivo-700":        ["Chivo", 700, "chivo-700.woff2", "grotesk"],
   "franklin-700":     ["Libre Franklin", 700, "libre-franklin-700.woff2", "grotesk"],
@@ -112,7 +113,7 @@ export const FONTS = {
 
 // the pair cuts are never drawn on their own: the shuffle draws from the faces it always
 // had, so every look number keeps its look (a longer list moved every draw after it)
-export const PAIR_CUTS = new Set(["sofia-xcond-800", "unbounded-800", "schibsted-800", "schibsted-700", "satoshi-700", "chivo-700", "franklin-700",
+export const PAIR_CUTS = new Set(["sofia-xcond-800", "unbounded-800", "schibsted-800", "schibsted-700", "schibsted-500", "satoshi-700", "chivo-700", "franklin-700",
   "michroma", "stick-no-bills", "bahiana", "londrina-solid", "truculenta", "kanit-italic", "fugaz", "zilla-highlight", "ranchers", "tourney", "fruktur", "caveat-brush", "gochi", "barrio", "spray-paint", "cherry-bomb", "dynapuff", "boogaloo", "galindo", "protest-revolution", "protest-riot", "tilt-neon", "silkscreen", "vt323", "workbench", "londrina-shadow", "rampart"]);
 
 /* THE OWNER'S TYPE PAIRS (DESIGN-LAW 100, carried into the video by 133). The

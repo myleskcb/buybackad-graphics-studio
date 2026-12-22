@@ -4,6 +4,7 @@ import { TRACKS } from "./tracks.js";
 import {yearLayouts,yearTrack} from "./year-studies.js";
 import {applyBackground} from "./stage-backgrounds.js";
 import {stageFor, stageReady, planStage, paintStage} from "./season-stage.js";
+import { artOf, artStyle, artReady, planArt, paintArt, artFindings } from "./art-direction.js";
 import { ledge } from "./seasonal-art.js";
 import { planSpot, opening } from "./spot.js";
 import { seasonOf, treatment, holidayGround, heroTrim } from "./season.js";
@@ -467,6 +468,7 @@ export function loadGroundPhoto(src) {
 const groundImage = src => (GROUND_IMG.get(src) || {}).img || null;
 /** Before a full ad is drawn for keeps (a download, a still for the library): its photograph loaded. */
 export async function fullGroundReady(st) {
+  if (artOf(st)) return artReady(st);
   if (stageFor(st)) await stageReady(st);
   const src = st && st.background === "photo" && st.ground_photo && st.ground_photo.src;
   if (src) { try { await loadGroundPhoto(src); } catch (e) { /* drawn on the house gradient */ } }
@@ -1072,6 +1074,7 @@ export class FullAd extends Ad {
     // and a video look's shade round its words is laid into its ground once too: it is the ground's shading, as a
     // photograph's is, not something drawn on it (over a sunset's bright stripes the pre-flight read it as a mark at the edge)
     if (this.st.full_look && this.scrimC && !this.liveGround) { this.bg.getContext("2d").drawImage(this.scrimC, 0, 0, this.W, this.H); this.scrimC = null; }
+    if (planArt(this)) return;   // a composed direction lays itself out (motion/art-direction.js)
     this._photoGround(); this._sceneBeats();
     if (planStage(this, {numberPill, pin})) return;
     planSpot(this);
@@ -2054,6 +2057,12 @@ export class FullAd extends Ad {
   }
 
   frame(ctx, t, quality, dt) {
+    if (this.art) {
+      paintArt(ctx, this, t);
+      const credit = creditLine(this.groundCredit, this.phones);
+      if (credit) photoCredit(ctx, this.W, this.H, credit, this.st.marketplace === "offerup");
+      return;
+    }
     if (this.stage) {
       paintStage(ctx, this, t);
       const credit = creditLine(this.groundCredit, this.phones);
@@ -2510,7 +2519,20 @@ function shopStyle(st, stage) {
     mix:"custom", tone:"studio", voice:"off", vo_clip:"", vo_text:"", no_music:false, sound_kit:"pop",
     melody:"none", sting:"none", accent:"none", bpm:recording.bpm > 160 ? recording.bpm/2 : recording.bpm };
 }
+/** An ad in a composed direction: only what the customer typed is a claim on it, and the photographs are their area's. */
+function fullArtStyle(st, seed) {
+  const typedPoints = st.points != null && !st.points_drawn && !OLD_DEFAULTS.has(String(st.points).trim().toUpperCase());
+  const town = townOf(st.area) || townOf(st.feed_where), known = src => GROUND_PHOTOS[src] && !GROUND_PHOTOS[src].never && !GROUND_PHOTOS[src].dim;
+  const places = ownPlaces().length ? ownPlaces() : (GROUND_TOWNS[town] || []).filter(known);
+  const typed = { headline: st.headline, line: st.feed_line ?? st.tag, label: st.number_label, claim: st.feed_claim, points: typedPoints ? st.points : "",
+    burst: st.feed_burst, where: st.feed_where, site: st.feed_site || st.site, biz: st.biz };
+  const art_pick = !!st.art_pick || (st.subject && st.subject !== "iphone" ? (st.subject_set | 0) > 0 : !phonesUnpicked(st.phones));
+  typed.product = art_pick;
+  return { ...DEFAULT_STYLE, ...st, ...artStyle({ ...st, art_pick }, seed, { typed, places }), art_pick: false };
+}
+
 export function fullStyle(st, seed, phoneIndex = [], pick = {}, keep = [], opts = {}) {
+  if (artOf(st)) return fullArtStyle(st, seed);
   const stage = stageFor(st);
   if (fixedOffer(st)) {
     const style=shopStyle(st,stage);
@@ -2952,6 +2974,7 @@ export function fullPreflight(ad, frame) {
      full_ad_studio_check, 2026-11-24). The small lines' layers (groundEven) are not added: on a photograph they are
      not drawn as kept, and the ground under them read lighter than the delivered picture (the camera ad at 16:9). */
   const under = (() => {
+    if (F.base) return F.base.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, W, H).data;   // a direction's product may run off the frame by design
     if (!ad.scrimC) return bg;
     const c = canvas(W, H), x = c.getContext("2d", { willReadFrequently: true });
     x.drawImage(ad.bg, 0, 0, W, H); x.drawImage(ad.scrimC, 0, 0, W, H);
@@ -3006,6 +3029,7 @@ export function fullPreflight(ad, frame) {
   let worst = 99, worstName = "";
   for (const [key, name, col, need] of lines) {
     let r = R[key]; if (!r) continue;
+    if (F.inks) { const got = reads(r, F.inks[key]); if (got < worst) { worst = got; worstName = name; } if (got < need) say("reads", got < need * .8 ? "fix" : "note", `${name[0].toUpperCase() + name.slice(1)} is hard to read against what is behind it. Try New look.`); continue; }
     if (key === "claim" && ad.claim && ad.claim.logo) continue;   // a logo is read as its own engine set it (logo/engine.js), not as a line on a badge
     if (key === "number" && ad.st.number_style !== "underline") r = inPill(r);
     if (key === "call to action" && F.cta) r = inPill([r[0], r[1], r[2], r[1] + F.cta.h]);
@@ -3071,10 +3095,11 @@ export function fullPreflight(ad, frame) {
   for (const w of lay) {
     if (/^headline set at/.test(w)) continue;                                     // said by the feed check
     if (/^product \d+%/.test(w)) say("layout", "note", "The product is small on this size. A shorter headline, or the Feed 4:5 size, gives it more room.");
-    else if (/left out/.test(w)) say("layout", "fix", /selling points/.test(w) ? "The selling points did not fit. Use shorter ones, or a shorter headline." : `The ${w.split(" left out")[0].replace("line", "line under the headline").replace("footer", "towns and website")} did not fit at a readable size. Shorten it.`);
+    else if (/left out/.test(w)) say("layout", "fix", /selling points/.test(w) ? "The selling points did not fit. Use shorter ones, or a shorter headline." : `The ${w.split(" left out")[0].replace(/^line$/, "line under the headline").replace("footer", "towns and website")} did not fit at a readable size. Shorten it.`);
     else if (/sticker set at/.test(w)) say("layout", "note", "The sticker's words are long, so they are set small. One or two short words read best.");
     else say("layout", "fix", "Two parts of the ad are too close together or outside the margin. Shorter words will fix it.");
   }
+  if (ad.art) for (const [code, level, s] of artFindings(ad)) { checks.push({ id: code, ok: level !== "fix", value: s }); say(code, level, s); }
   const words = fullWords(st);
   checks.push({ id: "words", ok: !words.length, value: words.length ? words[0].say : "no promise twice, nothing that needs proof" });
   findings.push(...words);
