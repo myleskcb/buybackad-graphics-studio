@@ -426,6 +426,7 @@ a.mo-btn{display:inline-flex;align-items:center;text-decoration:none}
 #bt-angle {width:100%;height:24px;accent-color:var(--accent);margin:6px 0 0}
 #bt-turn {width:100%;height:min(65dvh,480px);position:relative;cursor:grab;touch-action:none;user-select:none;background:radial-gradient(ellipse at 42% 46%,#775633,#140e07 60%,#080604)}
 #bt-turn:active {cursor:grabbing}
+#bt-orbit {display:block;width:100%;height:91%;object-fit:contain;pointer-events:none}
 #bt-phone {width:100%;height:88%;margin-top:2%;object-fit:contain;pointer-events:none}
 #bt-turn span {position:absolute;bottom:3%;left:0;right:0;text-align:center;color:#ffe1aa;font:600 13px system-ui}
 @media(max-width:700px){

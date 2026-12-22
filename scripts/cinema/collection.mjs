@@ -6,10 +6,21 @@ import {resolve,join} from "node:path";
 import {pathToFileURL} from "node:url";
 import assert from "node:assert/strict";
 import {chromium} from "playwright";
-import {models,film,devices,modelTitle,finishTitle,tints} from "../../motion/cinema/models.js";
+import {inventory as models,film,devices,modelTitle,finishTitle,swatch,portable,orbit,byId,family} from "../../motion/cinema/models.js";
 const root=resolve(process.argv[2] || "scratch_titanium"),dir=join(root,"out");
-const ids=devices.slice(1),bodies=Object.keys(models).slice(1);
-const plates=id=>join(root,"film",id),movies=id=>join(root,"videos",id);
+const studio=process.argv.includes("--portable");
+const ids=studio?Object.keys(byId).filter(id=>family(id)!=="iphone"):devices.slice(1);
+const bodies=studio?Object.keys(portable):[...new Set(ids.map(id=>byId[id].model))];
+if(studio){
+  const catalogue=JSON.parse(readFileSync(new URL("studio_devices.json",import.meta.url)));
+  assert.deepEqual(Object.keys(catalogue).sort(),bodies.slice().sort());
+  for(const [body,[name,,colors]] of Object.entries(catalogue)){
+    assert.equal(modelTitle(body),name);
+    assert.deepEqual(models[body],Object.keys(colors));
+    for(const [id,color] of Object.entries(colors))assert.equal(swatch(body,id),"#"+color);
+  }
+}
+const plates=id=>join(root,"film",id),movies=id=>join(root,studio?"finished":"videos",id);
 mkdirSync(dir,{recursive:true});
 const write=(file,data)=>writeFileSync(join(dir,file),data);
 for(const font of ["gloock-400","satoshi-700"])copyFileSync("assets/fonts/"+font+".woff2",join(dir,font+".woff2"));
@@ -26,60 +37,79 @@ async function proof(){
   try{
     const page=await browser.newPage({viewport:{width:1920,height:1000}});
     page.setDefaultTimeout(180000);
-    for(const [file,frame,caption] of [["Lineup",150,"Titanium collection"],["Lenses",26,"Three lenses"],["Buttons",62,"Action and volume"],["Controls",96,"Side button  /  Camera Control"]]) {
-      const list=bodies.filter(b=>models[b].every(c=>existsSync(join(plates(b+"-"+c),String(frame).padStart(4,"0")+".jpg"))));
+    const shots=studio?[
+      ["iPads",150,"iPads  /  14 finishes","ipad"],["MacBooks",150,"MacBooks  /  12 finishes","mac"],
+      ["Cameras",26,"iPad  /  Camera detail","ipad"],["Keys",26,"MacBook  /  Keyboard","mac"],
+      ["Connectors",96,"iPad  /  USB-C","ipad"],["Ports",62,"MacBook  /  Ports","mac"],
+      ["Controls",62,"iPad  /  Controls","ipad"],["Lids",96,"MacBook  /  Lid","mac"]
+    ]:[["Lineup",150,"Titanium collection"],["Lenses",26,"Three lenses"],["Buttons",62,"Action and volume"],["Controls",96,"Side button  /  Camera Control"]];
+    for(const [file,frame,caption,group] of shots) {
+      const still=id=>studio?join(movies(id),frame+".jpg"):join(plates(id),String(frame).padStart(4,"0")+".jpg");
+      const list=bodies.filter(b=>(!group||family(b)===group)&&models[b].every(c=>existsSync(still(b+"-"+c))));
+      if(studio)list.sort((a,b)=>models[b].length-models[a].length||a.localeCompare(b));
       if(!list.length)continue;
-      const cells=list.map(body=>`<section><h2>${modelTitle(body)}</h2><main>${models[body].map((c,i)=>{
+      const cells=list.map(body=>`<section style="grid-column:span ${models[body].length}"><h2>${modelTitle(body)}</h2><main style="grid-template-columns:repeat(${models[body].length},1fr)">${models[body].map((c,i)=>{
         const name=body+"-"+c;
-        const img=pathToFileURL(join(plates(name),String(frame).padStart(4,"0")+".jpg"));
-        return `<article><div><img src="${img}"></div><p><span class="dot" style="--tone:${tints[c]}"></span>${finishTitle(c)}</p></article>`;
+        const img=pathToFileURL(still(name));
+        return `<article><div><img src="${img}"></div><p><span class="dot" style="--tone:${swatch(body,c)}"></span>${finishTitle(c,body)}</p></article>`;
       }).join("")}</main></section>`).join("");
       write("proof.html",`<!doctype html><meta charset="utf-8"><style>${css}
       body{padding:44px 52px}header{padding-bottom:36px}h1{font-size:78px}
       header small{font-size:22px}section{border-top:1px solid #765c3d;padding-top:27px;margin-bottom:12px}
       h2{font:32px Label;letter-spacing:-.01em;margin-bottom:19px}
-      main{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+      .rows,main{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
       article div{position:relative;overflow:hidden;height:${frame===150?428:370}px}
-      img{position:absolute;width:${frame===150?"134%":"100%"};left:50%;top:${frame===150?"54%":"50%"};transform:translate(-50%,-50%)}
+      img{position:absolute;width:${frame===150?group==="mac"?"127%":"134%":"100%"};left:50%;top:${frame===150?"54%":"50%"};transform:translate(-50%,-50%)}
       p{font-size:25px;margin:16px 0 26px;text-align:center}
-      </style><header><h1>Black tie</h1><small>WeBuy.AD &nbsp; ✦ &nbsp; ${caption}</small></header>${cells}`);
+      </style><header><h1>Black tie</h1><small>WeBuy.AD &nbsp; ✦ &nbsp; ${caption}</small></header><div class="rows">${cells}</div>`);
       await page.goto(pathToFileURL(join(dir,"proof.html")).href);
       await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(img=>img.decode()));});
       await page.screenshot({path:join(dir,file+".jpg"),type:"jpeg",quality:96,fullPage:true});
-      console.log(file,list.length*4);
+      console.log(file,list.reduce((n,b)=>n+models[b].length,0));
     }
     const {unlinkSync}=await import("node:fs");
     if(existsSync(join(dir,"proof.html")))unlinkSync(join(dir,"proof.html"));
   } finally {await browser.close();}
 }
-function checkFilm(path,size,sound) {
+function checkFilm(path,size,sound,frames=192) {
   const {streams}=JSON.parse(execFileSync("ffprobe",["-v","error","-show_streams","-of","json",path]));
   const v=streams.find(t=>t.codec_type==="video"),a=streams.find(t=>t.codec_type==="audio");
-  assert.deepEqual([v.width,v.height,+v.nb_frames,v.codec_name],[size,size,192,"h264"]);
-  assert(Math.abs(+v.duration-8)<.05);
+  assert.deepEqual([v.width,v.height,+v.nb_frames,v.codec_name],[size,size,frames,"h264"]);
+  assert(Math.abs(+v.duration-frames/24)<.05);
   assert.equal(!!a,sound);
   if(sound)assert(a.channels===2 && Math.abs(+a.duration-8)<.06);
 }
 function collect(id) {
   const out=join(dir,id),src=plates(id),dest=movies(id);
   assert.equal(readFileSync(join(dest,"done"),"utf8"),id);
-  const profile=JSON.parse(readFileSync(join(src,"profile.json")));
-  assert.equal(profile.lenses.length,3);
-  assert.equal(profile.telephoto,id.startsWith("15-pro-")&&!id.includes("max")?3:5);
-  assert.equal("Camera Control" in profile.buttons,id.startsWith("16"));
+  if(studio){
+    checkFilm(join(dest,"turn.mp4"),720,false,120);
+  } else {
+    const profile=JSON.parse(readFileSync(join(src,"profile.json")));
+    assert.equal(profile.lenses.length,3);
+    assert.equal(profile.telephoto,id.startsWith("15-pro-")&&!id.includes("max")?3:5);
+    assert.equal("Camera Control" in profile.buttons,id.startsWith("16"));
+  }
   checkFilm(join(dest,"clean.mp4"),2048,false);
   checkFilm(join(dest,"preview.mp4"),720,true);
   checkFilm(join(dest,id+".mp4"),2048,true);
   if(process.argv.includes("--install")){
     mkdirSync("motion/cinema/films",{recursive:true});
+    if(studio)copyFileSync(join(dest,"turn.mp4"),join("motion/cinema",orbit(id)));
     for(const small of [false,true])copyFileSync(join(dest,small?"preview.mp4":"clean.mp4"),join("motion/cinema",film(id,small)));
   }
   mkdirSync(out,{recursive:true});
-  for(const name of [id+".blend","profile.json","0026.jpg","0062.jpg","0096.jpg","0150.jpg"])copyFileSync(join(src,name),join(out,name));
+  if(studio){
+    if(process.argv.includes("--build"))assert(existsSync(join(out,id+".blend")),"Run scenes.py for "+id);
+    copyFileSync(join(dest,"turn.mp4"),join(out,"turn.mp4"));
+    for(const n of ["26","62","96","150"])copyFileSync(join(dest,n+".jpg"),join(out,n.padStart(4,"0")+".jpg"));
+  }else for(const name of [id+".blend","profile.json","0026.jpg","0062.jpg","0096.jpg","0150.jpg"])copyFileSync(join(src,name),join(out,name));
   for(const ext of [".mp4",".jpg"])copyFileSync(join(dest,id+ext),join(out,id+ext));
-  const turn=join("motion/turn3d",id);
-  if(existsSync(join(turn,"119.webp")))cpSync(turn,join(out,"turn"),{recursive:true});
-  else if(!process.argv.includes("--only"))throw Error("Missing turn for "+id);
+  if(!studio){
+    const turn=join("motion/turn3d",id);
+    if(existsSync(join(turn,"119.webp")))cpSync(turn,join(out,"turn"),{recursive:true});
+    else if(!process.argv.includes("--only"))throw Error("Missing turn for "+id);
+  }
   console.log(id,"2K, 192 frames, stereo");
 }
 if(process.argv.includes("--proof"))await proof();
@@ -92,7 +122,10 @@ if(process.argv.includes("--only")) {
 }
 if(process.argv.includes("--build") || process.argv.includes("--page")){
   const html=readFileSync(new URL("./collection.html",import.meta.url),"utf8");
-  write("Review.html",html.replace("/* typography */",css).replace("/* catalogue */",JSON.stringify(bodies.map(body=>({
-    id:body,title:modelTitle(body),colors:models[body].map(c=>({id:c,name:finishTitle(c),tint:tints[c]}))
+  const footer=studio?["iPads","MacBooks","Cameras","Keys","Connectors","Ports","Controls","Lids"]:["Lineup","Lenses","Buttons","Controls"];
+  write("Review.html",html.replace("/* typography */",css)
+    .replaceAll("{{title}}",studio?"iPad &amp; MacBook":"Titanium collection")
+    .replace("{{compare}}","Compare all "+ids.length).replace("{{links}}",footer.map(f=>`<a href="${f}.jpg">${f}</a>`).join("")).replace("/* catalogue */",JSON.stringify(bodies.map(body=>({
+    id:body,title:modelTitle(body),family:family(body),colors:models[body].map(c=>({id:c,name:finishTitle(c,body),tint:swatch(body,c)}))
   })))));
 }

@@ -7,8 +7,28 @@ export const models = {
   "16-pro-max":["black","white","natural","desert"]
 };
 export const tints = {gold:"#dec794",black:"#363639",white:"#e5e4df",natural:"#aaa69c",blue:"#485572",desert:"#bd9e82"};
-export const modelTitle = key=>"iPhone "+key.split("-").map(title).join(" ");
-export const finishTitle = key=>key==="gold" ? "Gold" : title(key)+" Titanium";
+// Private production sources stay outside the maker. Only the title and
+// finish swatches are needed to identify each baked film and orbit.
+export const portable = {
+  "tab-pro-13":["iPad Pro 13″", {"space-black": "#414144", "silver": "#d2d2d0"}],
+  "tab-air-13":["iPad Air 13″", {"blue": "#a0b8c6", "purple": "#bdb4d0", "starlight": "#dbd1bf", "space-gray": "#78797e"}],
+  "tab-mini":["iPad mini", {"purple": "#b9aec9", "blue": "#9fb9c9", "starlight": "#ded5c2", "space-gray": "#78797e"}],
+  "tab-a16":["iPad (A16)", {"blue": "#75b4d9", "pink": "#ed7b9a", "yellow": "#f1cb54", "silver": "#d5d6d5"}],
+  "book-pro-16":["MacBook Pro 16″", {"space-black": "#414144", "silver": "#d4d5d4"}],
+  "book-air-13":["MacBook Air 13″", {"sky-blue": "#b4c6d9", "midnight": "#303c4c", "starlight": "#d9ccba", "silver": "#d4d5d4"}],
+  "book-pro-14":["MacBook Pro 14″", {"space-black": "#414144", "silver": "#d4d5d4"}],
+  "book-air-15":["MacBook Air 15″", {"sky-blue": "#b4c6d9", "midnight": "#303c4c", "starlight": "#d9ccba", "silver": "#d4d5d4"}],
+};
+export const products={iphone:"iPhones",ipad:"iPads",mac:"MacBooks"};
+export const family=key=>key.startsWith("book-")?"mac":key.startsWith("tab-")?"ipad":"iphone";
+export const swatch=(model,color)=>portable[model]?.[1][color] ?? tints[color];
+export const inventory={...models,...Object.fromEntries(Object.entries(portable).map(([id,[,colors]])=>[id,Object.keys(colors)]))};
+const entries=Object.entries(inventory).flatMap(([model,colors])=>colors.map(color=>[model+"-"+color,{model,color}]));
+export const byId=Object.fromEntries(entries);
+export const allDevices=Object.keys(byId);
+export const orbit=id=>"films/"+id+"-turn.mp4";
+export const modelTitle = key=>portable[key]?.[0] ?? "iPhone "+key.split("-").map(title).join(" ");
+export const finishTitle = (key,model)=>portable[model]?key.split("-").map(title).join(" "):key==="gold" ? "Gold" : title(key)+" Titanium";
 function title(word) { return word[0].toUpperCase()+word.slice(1); }
 export const devices = Object.entries(models).flatMap(([model,finishes])=>finishes.map(finish=>model+"-"+finish));
 export const film = (id,small=false)=>(id==="14-pro-max-gold"?"gold":"films/"+id)+(small?"-preview":"")+".mp4";

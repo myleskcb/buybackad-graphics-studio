@@ -12,7 +12,9 @@ export async function loadCinemaFonts() {
 const clamp = t => Math.max(0, Math.min(1, t));
 const ease = t => 1 - (1-clamp(t))**3;
 const ivory = "#fff7e8", gold = "#ffe1aa", night = "#080604";
-export function blackTie(ctx, plate, frame, {shop, city, number}, inspect) {
+export function blackTie(ctx, plate, frame, {shop, city, number, product="iPhones"}, inspect) {
+  const wide = product === "MacBooks";
+  const portable = product !== "iPhones";
   const portrait = ctx.canvas.height > ctx.canvas.width;
   const width = portrait ? 1152 : 2048, mid = width/2, hero = frame >= 112;
   ctx.save();
@@ -94,10 +96,11 @@ export function blackTie(ctx, plate, frame, {shop, city, number}, inspect) {
   if (!hero) {
     const start = frame < 48 ? 0 : frame < 80 ? 48 : 80;
     const rise = 29*(1-ease((frame-start)/12));
-    shade(portrait ? 950 : 1060,portrait ? 1605 : 1960,.985);
+    if(portable) shade(840,portrait ? 1540 : 1770,.985);
+    else shade(portrait ? 950 : 1060,portrait ? 1605 : 1960,.985);
     if (!start) {
       signature((portrait ? 1370 : 1617)+rise);
-      words("We buy iPhones",portrait ? mid-32 : mid,(portrait ? 1528 : 1821)+rise,
+      words("We buy "+product,portrait ? mid-32 : mid,(portrait ? 1528 : 1821)+rise,
         portrait ? 143 : 198,"Display",ivory,portrait ? 924 : 1680,0);
     } else if (start === 48) {
       words("Used. Broken. Sealed.",portrait ? mid-32 : mid,(portrait ? 1528 : 1810)+rise,
@@ -107,13 +110,14 @@ export function blackTie(ctx, plate, frame, {shop, city, number}, inspect) {
     }
   } else {
     const r = ease((frame-112)/20);
-    shade(portrait ? 640 : 461,portrait ? 284 : -95,1);
+    shade(portrait ? 640 : portable ? 620 : 461,portrait ? 284 : portable ? 190 : -95,1);
     shade(portrait ? 1130 : 1380,portrait ? 1410 : 1770,1);
     const x = portrait ? mid-35 : mid;
     if (portrait) signature(276);
-    words("We buy iPhones",x,(portrait ? 392 : 154)+20*(1-r),
+    else if(portable) signature(wide ? 344 : 322);
+    words("We buy "+product,x,(portrait ? 392 : 154)+20*(1-r),
       portrait ? 138 : 183,"Display",ivory,portrait ? 930 : 1650,0);
-    if(!portrait){
+    if(!portrait && !portable){
       // Sidelights echo the original Black tie's gold proscenium.
       for (const side of [-1,1]) {
         const k = mid+side*657;

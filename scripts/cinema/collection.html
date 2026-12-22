@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Black tie · Titanium collection</title>
+<title>Black tie · {{title}}</title>
 <style>
 /* typography */
 body{max-width:1440px;margin:auto;padding:32px 5vw 42px}
@@ -23,7 +23,7 @@ h2{font-size:38px;margin:18px 0 22px}
 #stage [hidden]{display:none}
 video,#shot img{width:100%;display:block}
 #turn{height:100%;width:100%;cursor:grab;touch-action:none;user-select:none;text-align:center;background:radial-gradient(ellipse at 42% 48%,#977246,#24160d 57%,#0a0705)}
-#turn img{width:100%;height:87%;object-fit:contain;padding-top:4%;pointer-events:none}
+#turn img,#turn video{width:100%;height:87%;object-fit:contain;padding-top:4%;pointer-events:none}
 input{accent-color:#f3cc88;width:80%;display:block;margin:14px auto}
 #bodies,#colors{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #bodies button,#colors button{padding:13px 10px;border:1px solid #40362b;color:#ddcdb9;border-radius:8px;font-size:15px}
@@ -43,11 +43,11 @@ p{color:#b3a698;font-size:14px;line-height:1.55}
 </style>
 </head>
 <body>
-<header><h1>Black tie</h1><small>Titanium collection &nbsp; ✦ &nbsp; WeBuy.AD</small></header>
+<header><h1>Black tie</h1><small>{{title}} &nbsp; ✦ &nbsp; WeBuy.AD</small></header>
 <main>
 <div><div id="stage">
   <video playsinline preload="metadata" aria-label="Black tie, 8 seconds"></video>
-  <div id="turn" hidden><img draggable="false" alt=""><input type="range" aria-label="Rotation angle in degrees" min="0" max="357" step="3" value="162"></div>
+  <div id="turn" hidden><img draggable="false" alt=""><video playsinline muted preload="metadata" hidden></video><input type="range" aria-label="Rotation angle in degrees" min="0" max="357" step="3" value="162"></div>
   <a id="shot" hidden target="_blank"><img alt=""></a>
 </div>
 <div id="transport">
@@ -61,7 +61,7 @@ p{color:#b3a698;font-size:14px;line-height:1.55}
   <small id="label"></small>
   <h2 id="title"></h2>
   <nav id="bodies" aria-label="Model"></nav>
-  <nav id="colors" aria-label="Titanium finish"></nav>
+  <nav id="colors" aria-label="Finish"></nav>
   <nav id="views" aria-label="Shot"></nav>
   <nav id="files">
     <a id="save" download>2K film ↓</a>
@@ -69,14 +69,17 @@ p{color:#b3a698;font-size:14px;line-height:1.55}
     <a id="blend" download>Blender scene ↓</a>
   </nav>
   <p id="note"></p>
+  <p id="scene-note"></p>
 </section>
 </main>
-<footer><small>Compare all 16</small><a href="Lineup.jpg">Lineup</a><a href="Lenses.jpg">Lenses</a><a href="Buttons.jpg">Action &amp; volume</a><a href="Controls.jpg">Side controls</a></footer>
+<footer><small>{{compare}}</small>{{links}}</footer>
 <script>
 const catalogue=/* catalogue */;
 const $=s=>document.querySelector(s);
 const video=$("video"),turn=$("#turn"),angle=$("#turn input"),shot=$("#shot");
-let model=2,finish=3,view=0,drag;
+const studio=catalogue[0].family!=="iphone",orbit=$("#turn video");
+let model=studio?0:2,finish=studio?0:3,view=0,drag;
+if(studio)angle.value=345;
 function toggle(){if(video.paused)video.play();else video.pause();}
 $("#play").onclick=video.onclick=toggle;
 $("#mute").onclick=()=>{video.muted=!video.muted;$("#mute").textContent=video.muted?"Unmute":"Mute";};
@@ -87,7 +90,19 @@ video.ontimeupdate=()=>{
   $("#time").textContent="0:0"+Math.floor(video.currentTime)+" / 0:08";
 };
 const body=()=>catalogue[model],color=()=>body().colors[finish],id=()=>body().id+"-"+color().id;
-function spin(){$("#turn img").src=id()+"/turn/"+String(+angle.value/3).padStart(3,"0")+".webp"}
+function spin(){
+  $("#turn img").hidden=studio;
+  orbit.hidden=!studio;
+  if(!studio)$("#turn img").src=id()+"/turn/"+String(+angle.value/3).padStart(3,"0")+".webp";
+  else if(orbit.dataset.id!==id()){
+    orbit.dataset.id=id();
+    orbit.src=id()+"/turn.mp4";
+  }else if(orbit.readyState && !orbit.seeking){
+    const t=(+angle.value/3+.25)/24;
+    if(Math.abs(orbit.currentTime-t)>.015)orbit.currentTime=t;
+  }
+}
+orbit.onloadedmetadata=orbit.onseeked=()=>{if(view===1)spin();};
 angle.oninput=spin;
 turn.onpointerdown=e=>{
   if(e.target===angle)return;
@@ -112,7 +127,9 @@ function buttons(target,items,index,select){
 }
 function render(){
   const name=id(),file=name+"/"+name;
-  const views=["Film","360°","Lenses","Action",model>=2?"Camera Control":"Side button","Wide"];
+  const macros=body().family==="mac"?["Keys","Ports","Lid"]:
+    studio?["Lens","Buttons","USB-C"]:["Lenses","Action",model>=2?"Camera Control":"Side button"];
+  const views=["Film","360°",...macros,"Wide"];
   if(video.dataset.id!==name){
     const at=video.currentTime||0;
     video.dataset.id=name;
@@ -135,11 +152,17 @@ function render(){
   }
   $("#turn img").alt=body().title+" · "+color().name;
   $("#title").textContent=body().title;
-  $("#label").textContent=color().name+"   /   "+(model===0?"3×":"5×")+" telephoto";
-  buttons("#bodies",catalogue.map(b=>b.title.slice(7)),model,i=>model=i);
+  $("#label").textContent=color().name+(studio?"   /   Aluminium":"   /   "+(model===0?"3×":"5×")+" telephoto");
+  orbit.setAttribute("aria-label",body().title+" in "+color().name);
+  buttons("#bodies",catalogue.map(b=>studio?b.title:b.title.slice(7)),model,i=>{
+    const previous=color().id;
+    model=i;
+    finish=Math.max(0,body().colors.findIndex(c=>c.id===previous));
+  });
   buttons("#colors",body().colors.map(c=>'<span class="dot" style="--tone:'+c.tint+'"></span>'+c.name),finish,i=>finish=i);
   buttons("#views",views,view,i=>view=i);
-  $("#note").textContent=view===0?"8 seconds · After Hours · 2048 × 2048 · 24 fps. Pause to compare finishes at the same moment.":view===1?"Drag the phone or use the slider to turn it. This inspection view stays out of the film.":"Open the photograph for the 2K Cycles render. Switch finishes to compare the same camera angle.";
+  if(studio)$("#scene-note").textContent="The Blender scene opens in "+color().name+" with the lighting, cameras and score packed in. Finishes are visual approximations.";
+  $("#note").textContent=view===0?"8 seconds · After Hours · 2048 × 2048 · 24 fps. Pause to compare finishes at the same moment.":view===1?"Drag the product or use the slider to turn it. This inspection view stays out of the film.":"Open the photograph at 2K. Switch finishes to compare the same camera angle.";
 }
 render();
 </script>

@@ -2,11 +2,11 @@
 // contacting an account or counting an export. Use check.mjs for full encodes.
 import {chromium} from "playwright";
 import assert from "node:assert/strict";
-import {models,film,devices,finishTitle} from "../../motion/cinema/models.js";
+import {inventory as models,film,allDevices as devices,finishTitle,byId,family} from "../../motion/cinema/models.js";
 const base=(process.env.GFX_BASE || "http://127.0.0.1:8943").replace(/\/$/,"");
 assert(["127.0.0.1","localhost"].includes(new URL(base).hostname));
-const ids=process.argv.length>2 ? process.argv.slice(2) : devices;
-assert.equal(devices.length,17);
+const ids=process.argv.includes("--portable")?devices.filter(id=>family(id)!=="iphone"):process.argv.length>2?process.argv.slice(2):devices;
+assert.equal(devices.length,43);
 const browser=await chromium.launch({channel:"chrome"});
 try {
   const page=await browser.newPage({viewport:{width:390,height:850}});
@@ -27,25 +27,30 @@ try {
   },ids[0]);
   const ready=()=>page.waitForSelector("#bt-play:enabled",{timeout:48000});
   await ready();
-  assert.equal(await page.inputValue("#bt-model"),ids[0].slice(0,ids[0].lastIndexOf("-")));
+  assert.equal(await page.inputValue("#bt-model"),byId[ids[0]].model);
   await page.click("#bt-studio [data-time='6.25']");
   await page.waitForFunction(()=>+document.querySelector("#bt-time").value>6);
   let failures=0;
   for(const id of ids) {
     assert(devices.includes(id));
-    const key=id.slice(0,id.lastIndexOf("-")),color=id.split("-").pop();
+    const {model:key,color}=byId[id];
     await page.selectOption("#bt-model",key);
-    await page.getByRole("button",{name:finishTitle(color),exact:true}).click();
+    await page.getByRole("button",{name:finishTitle(color,key),exact:true}).click();
     await ready();
     assert.equal(await page.locator("#bt-swatches button").count(),models[key].length);
-    assert.equal(await page.textContent("#bt-finish"),finishTitle(color));
+    assert.equal(await page.textContent("#bt-finish"),finishTitle(color,key));
     assert(+await page.inputValue("#bt-time")>6);
-    assert.equal(await page.textContent("#bt-side"),key.startsWith("16")?"Camera Control":color==="gold"?"Turn":"Side button");
+    assert.equal(await page.textContent("#bt-side"),family(id)==="mac"?"Lid":family(id)==="ipad"?"USB-C":key.startsWith("16")?"Camera Control":color==="gold"?"Turn":"Side button");
     assert(await page.evaluate(()=>{const d=document.querySelector("#bt-studio");return d.scrollWidth<=d.clientWidth;}));
     await page.click("#bt-inspect");
     await page.locator("#bt-angle").press("ArrowRight");
     await page.waitForFunction(id=>{
       const img=document.querySelector("#bt-phone"),i=+document.querySelector("#bt-angle").value/3;
+      if(/^(tab|book)-/.test(id)){
+        const reel=document.querySelector("#bt-orbit");
+        return img.hidden && !reel.hidden && reel.readyState>=2 && reel.src.endsWith(id+"-turn.mp4") &&
+          !reel.seeking && Math.abs(reel.currentTime-(i+.25)/24)<.02;
+      }
       return img.naturalWidth>0 && img.src.includes("/"+id+"/"+String(i).padStart(3,"0")+".webp");
     },id);
     await page.click("#bt-inspect");

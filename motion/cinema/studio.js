@@ -1,4 +1,4 @@
-import {models, devices, film, tints, modelTitle, finishTitle} from "./models.js";
+import {inventory as models, byId, allDevices, film, orbit, swatch, family, products, modelTitle, finishTitle} from "./models.js";
 import {blackTie, loadCinemaFonts} from "./black-tie.js";
 import {sampleBuffer} from "../music.js";
 import {originalKey} from "./music.js";
@@ -12,7 +12,10 @@ const $ = s => document.getElementById("bt-"+s);
 const url = name => new URL(name,import.meta.url).href;
 const dialog = $("studio"), canvas = $("canvas");
 let preview, fonts;
-const read = () => Object.fromEntries(["shop","city","number"].map(k=>[k,$(k).value.trim()]));
+const read = () => ({
+  product:products[family(device)],
+  ...Object.fromEntries(["shop","city","number"].map(k=>[k,$(k).value.trim()]))
+});
 const vertical = () => $("aspect").value === "story";
 const status = text => { $("status").textContent = text; };
 let session, raf, busy = false;
@@ -88,11 +91,39 @@ dialog.onclose = () => { preview.pause(); cancelAnimationFrame(raf); };
 
 let device, inspecting = false, dragging, wanted = 0;
 const angle = $("angle"), turn = $("turn");
-for (const model in models) $("model").add(new Option(modelTitle(model),model));
+for (const [key,label] of Object.entries(products)) {
+  const group = document.createElement("optgroup");
+  group.label = label;
+  for (const model in models) if (family(model)===key) group.append(new Option(modelTitle(model),model));
+  $("model").append(group);
+}
+
+// The tablet and notebook orbits are encoded at 24 fps with a keyframe
+// every 4 views. While seeking, only keep the most recent drag position.
+const reel = $("orbit");
+function seekView() {
+  if (!inspecting || reel.dataset.id!==device || reel.readyState<1 || reel.seeking) return;
+  const t=(+angle.value/3+.25)/24;
+  if (Math.abs(reel.currentTime-t)>.015) reel.currentTime=t;
+}
+reel.onloadedmetadata = reel.onseeked = seekView;
+reel.onerror = () => {
+  if (inspecting && reel.dataset.id===device) status("This turn couldn’t load. The film still works.");
+};
 
 async function spin() {
   const request = ++wanted;
   const id = device;
+  const portable = family(id)!=="iphone";
+  reel.hidden = !portable;
+  $("phone").hidden = portable;
+  if (portable) {
+    if (reel.dataset.id!==id || reel.error) {
+      reel.dataset.id=id;
+      reel.src=url(orbit(id));
+    } else seekView();
+    return;
+  }
   const frame = String(Number(angle.value)/3).padStart(3,"0");
   const phone = (await turn3dModels())[id];
   if (!inspecting || request!==wanted) return;
@@ -137,22 +168,24 @@ turn.onpointermove = e=>{
 };
 $("model").onchange = ()=>{
   const model = $("model").value;
-  const finish = device.split("-").pop();
-  choose(model+"-"+(models[model].includes(finish)?finish:models[model].at(-1)));
+  const finish = byId[device].color;
+  choose(model+"-"+(models[model].includes(finish)?finish:models[model].at(family(model)==="iphone"?-1:0)));
 };
 
 async function choose(id, time=+$("time").value) {
-  const model = id.slice(0,id.lastIndexOf("-")), color = id.slice(model.length+1);
-  const label = modelTitle(model)+" in "+finishTitle(color);
+  const {model,color} = byId[id];
+  const group = family(model);
+  if(!device || family(device)!==group) angle.value=group==="iphone"?162:345;
+  const label = modelTitle(model)+" in "+finishTitle(color,model);
   device = id;
   revealShot();
   $("model").value = model;
-  $("finish").textContent = finishTitle(color);
+  $("finish").textContent = finishTitle(color,model);
   $("swatches").replaceChildren(...models[model].map(name=>{
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.style.setProperty("--tint",tints[name]);
-    btn.title = finishTitle(name);
+    btn.style.setProperty("--tint",swatch(model,name));
+    btn.title = finishTitle(name,model);
     btn.setAttribute("aria-label",btn.title);
     btn.setAttribute("aria-pressed",String(name===color));
     btn.onclick = ()=>{
@@ -162,7 +195,11 @@ async function choose(id, time=+$("time").value) {
     };
     return btn;
   }));
-  $("side").textContent = model.startsWith("16") ? "Camera Control" : color==="gold" ? "Turn" : "Side button";
+  const shots = group==="mac" ? ["Keys","Ports","Lid"] :
+    group==="ipad" ? ["Lens","Buttons","USB-C"] :
+    ["Lenses","Buttons",model.startsWith("16") ? "Camera Control" : color==="gold" ? "Turn" : "Side button"];
+  ["first","second","side"].forEach((key,i)=>$(key).textContent=shots[i]);
+  reel.setAttribute("aria-label",label);
   canvas.setAttribute("aria-label","Ad preview with "+label);
   $("phone").alt = label;
   $("phone").removeAttribute("src");
@@ -212,7 +249,9 @@ export async function openCinema(options) {
   $("guides-row").hidden = !vertical();
   $("sound").checked = true;
   if (inspecting) inspect(false);
-  await choose(devices.includes(options.device) ? options.device : devices[0],0);
+  const subject = options.subject || (allDevices.includes(options.device) && family(options.device)) || "iphone";
+  const selected = allDevices.includes(options.device) && family(options.device)===subject;
+  await choose(selected ? options.device : allDevices.find(id=>family(id)===subject) || allDevices[0],0);
 }
 
 function validate(words) {
@@ -245,7 +284,7 @@ async function measure(ad,plate,words) {
         if (ratio >= (small ? 4.5 : 3)) clear++;
         n++;
       }
-      if (clear < n*.85) fixes.add("The line “"+text+"” is hard to read against the phone. Try the other format.");
+      if (clear < n*.85) fixes.add("The line “"+text+"” is hard to read against the product. Try the other format.");
     });
   }
   return {block:true,findings:[...fixes].map(say=>({level:"fix",say}))};
@@ -284,7 +323,7 @@ async function encode(words,portrait,master,sound,gate) {
     status("Choosing a matching photo…");
     const {name,photo} = await VideoStill.pair(out.blob,{windows:[[5.65,7.88]],maxPx:gate.maxPx});
     const listing = [
-      "We buy iPhones in "+words.city+".",
+      "We buy "+words.product+" in "+words.city+".",
       "Used, broken or sealed? Text "+words.shop+" at "+words.number+" for a quote."
     ].join("\n");
     const product = $("model").selectedOptions[0].text+" · "+$("finish").textContent;

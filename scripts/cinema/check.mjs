@@ -5,7 +5,13 @@ import {execFileSync} from "node:child_process";
 import {chromium} from "playwright";
 const base = (process.env.GFX_BASE || "http://127.0.0.1:8943").replace(/\/$/,"");
 assert(["localhost","127.0.0.1"].includes(new URL(base).hostname));
-const dir = "scratch_cinema_check";
+const subject=process.argv.includes("--ipad")?"ipad":process.argv.includes("--mac")?"mac":"iphone";
+const [model,finish,product,name]={
+  iphone:["15-pro-max","Blue Titanium","iPhones","iPhone 15 Pro Max"],
+  ipad:["tab-pro-13","Space Black","iPads","iPad Pro 13″"],
+  mac:["book-pro-16","Space Black","MacBooks","MacBook Pro 16″"]
+}[subject];
+const dir = "scratch_cinema_check/"+subject;
 mkdirSync(dir,{recursive:true});
 const browser = await chromium.launch({channel:"chrome"});
 try {
@@ -26,21 +32,23 @@ try {
   await page.waitForSelector("#loading",{state:"hidden"});
   await page.click("#start-continue");
   await page.click("#tab-media");
+  if(subject!=="iphone")await page.selectOption("#f-subject",subject);
   await page.click("#bt-launch");
   await page.waitForSelector("#bt-play:enabled");
   assert.equal(await page.inputValue("#bt-shop"),"North Mobile");
   const input = s=>page.inputValue("#bt-"+s);
   assert.equal(await input("number"),"(206) 555-0178");
-  assert.equal(await input("model"),"15-pro-max");
-  assert.equal(await page.textContent("#bt-finish"),"Blue Titanium");
+  assert.equal(await input("model"),model);
+  assert.equal(await page.textContent("#bt-finish"),finish);
   await page.click("#bt-inspect");
-  await page.waitForFunction(()=>document.querySelector("#bt-phone").naturalWidth>0);
+  await page.waitForFunction(subject=>subject==="iphone"?document.querySelector("#bt-phone").naturalWidth>0:document.querySelector("#bt-orbit").readyState>=2,subject);
+  const angle=await input("angle");
   const rect=await page.locator("#bt-turn").boundingBox();
   await page.mouse.move(rect.x+rect.width*.2,rect.y+rect.height*.55);
   await page.mouse.down();
   await page.mouse.move(rect.x+rect.width*.4,rect.y+rect.height*.55);
   await page.mouse.up();
-  assert.notEqual(await input("angle"),"162");
+  assert.notEqual(await input("angle"),angle);
   await page.screenshot({path:dir+"/turn.png"});
   await page.click("#bt-inspect");
   await page.click("#bt-play");
@@ -94,8 +102,9 @@ try {
     assert.equal(list.length,4);
     const film = list.find(s=>s.endsWith(".mp4"));
     assert(list.includes(film.replace(".mp4",".jpg")));
-    assert(execFileSync("unzip",["-p",zip,"Caption.txt"],{encoding:"utf8"}).includes("(206) 555-0181"));
-    assert(execFileSync("unzip",["-p",zip,"Posting notes.txt"],{encoding:"utf8"}).includes("iPhone 15 Pro Max · Blue Titanium"));
+    const caption=execFileSync("unzip",["-p",zip,"Caption.txt"],{encoding:"utf8"});
+    assert(caption.includes("(206) 555-0181") && caption.includes("We buy "+product));
+    assert(execFileSync("unzip",["-p",zip,"Posting notes.txt"],{encoding:"utf8"}).includes(name+" · "+finish));
     execFileSync("unzip",["-o",zip,"-d",dir]);
     const streams = JSON.parse(execFileSync("ffprobe",["-v","error","-show_streams","-of","json",dir+"/"+film])).streams;
     const video=streams.find(t=>t.codec_type==="video");
