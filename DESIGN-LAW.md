@@ -8582,3 +8582,25 @@ sure all of the future holiday new year and ads fix that reschedule remake".
    comes back as a new draft.
 
 OfferUp may take down a listing photo that shows a phone number; the owner chose the number anyway.
+
+## 203. A composed direction prints only what the shop typed (private review; number confirmed at landing)
+
+Added 2026-12-22, from the owner's brief to redesign how every ad is made: "Never silently insert" terms, "no
+fabricated reviews, urgency, awards, prices, payments, guarantees or service terms". Built, not yet approved.
+
+1. **Scope.** Only an ad with `st.art` set to `portrait`, `poster` or `storefront` (motion/art-direction.js). Every
+   other ad is untouched. For these ads this rule stands in place of 137, 164 and 181, which ask for or allow drawn
+   terms, and beside 55 and 80, which refuse terms nobody confirmed.
+2. **Nothing is filled in.** The defaults say what the shop buys and how to ask. A badge, selling points, sticker,
+   business name or town is drawn only when typed. A missing name or town is a note in the editor, never a sample.
+3. **Two faces, one ground.** One display face and one supporting face. No outline, glow, pill, arrow or sticker.
+4. **The picture gives up room before the words do**: four sizes of product and place are tried, and the first that
+   seats every line is kept. What still does not fit is named in the editor.
+5. **The same drawing everywhere.** Photo, video, download and hand-off are the one `FullAd`.
+   `scripts/art_directions.mjs break` shows an overlap, a wrong product, a missing digit and a mismatched file caught.
+
+How each direction is judged: docs/ART-DIRECTION.md.
+
+**2026-12-22, a typed line stays (all full ads, beside 158).** A line typed under the headline that shared a word with
+the call to action was swapped for one from the iPhone's list, so a gold ad could say ANY CARRIER, CRACKED OK. Easy
+Mode now passes a typed line through as typed, and a line other than the iPhone keeps its own.
