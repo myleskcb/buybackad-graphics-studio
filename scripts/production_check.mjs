@@ -52,9 +52,14 @@ try {
   await card.click();
   assert.equal((await saved()).season_stage, FILMS[0].key);
   assert.equal((await saved()).number,"(562) 999-4994");
-  await page.selectOption("#mix-stage","film-yr01");
+  await page.click("#scene-gallery summary");
+  await page.selectOption("#scene-direction","yr-0");
+  await page.locator("#scene-cards button:enabled").first().waitFor();
+  assert.equal(await page.locator("#scene-cards button").first().getAttribute("aria-label"),"Use "+directors[0].name);
+  await page.locator("#scene-cards button").first().click();
   await page.waitForFunction(()=>document.querySelector("#mix-info").textContent.includes("2027 edit"));
   assert.equal(await page.inputValue("#stage-background"),"clip_city_gold");
+  await page.waitForFunction(()=>[...document.querySelectorAll("video")].some(v=>v.src.includes("clip_city_gold.mp4")&&v.readyState>=2));
   await page.selectOption("#stage-background","studio");
   await page.waitForFunction(()=>document.querySelector("#stage-set-info").textContent.includes("Choose"));
   assert.equal((await saved()).stage_background,"studio");
