@@ -10433,11 +10433,14 @@ function buildEzStrip(){
   requestAnimationFrame(() => strip._syncArrows && strip._syncArrows());
   revealSelectedTpl();
 }
-// Keep the chosen template on screen: after a category switch or a restore the
-// selection is often scrolled far off to one side.
+// New photos rebuild the strip even while someone is reviewing their ad.
+// Center only within the carousel. scrollIntoView also moves the whole page.
 function revealSelectedTpl(){
-  const sel = document.querySelector('.ez-tpl.sel');
-  if (sel && sel.scrollIntoView) sel.scrollIntoView({ block:'nearest', inline:'center' });
+  const strip = $('ez-strip');
+  const sel = strip && strip.querySelector('.ez-tpl.sel');
+  if (!sel || strip.scrollWidth <= strip.clientWidth) return;
+  const card = sel.getBoundingClientRect(), row = strip.getBoundingClientRect();
+  strip.scrollLeft += card.left - row.left + (card.width - row.width) / 2;
 }
 function selectEzTpl(id){
   const want = TEMPLATES.find(t => t.id === id);

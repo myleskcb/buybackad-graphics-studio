@@ -7434,3 +7434,15 @@ slot have different jobs and must keep their own identifiers.
 **Rejected** the initial MacBook Pro 14″ import with the palm rest removed and the abrupt border between lighting samples on light finishes. Inspect the intermediate poses as well as the source renders. The mini's edge shot does not show side buttons.
 
 **RESUME HERE** Compare aluminium tints against physical examples under the same lights. Check source dimensions before adding 11″ Air or Pro models. Inspect the 360° seek controls on Safari and Android hardware with a slow connection.
+
+### 2026-12-22 · Mobile preview during thumbnail loading
+
+**Studied** a quick tap on the production preview shortcut. While photos arrived, the strip called scrollIntoView five times and the document scrolled back to the designs. With the designs already loaded the shortcut worked.
+
+**Measured** the preview at y=2,400 in the interrupted run and y=12 after waiting. The new local check forces a strip rebuild after the jump. The download control stayed at y=642 in a 390 × 844 viewport and the last design remained reachable.
+
+**Changed** revealSelectedTpl to move only the horizontal strip. Run scripts/preview_jump_check.mjs with the site URL to check it.
+
+**Rejected** a timed delay before enabling the link. Image loads depend on the connection.
+
+**RESUME HERE** Repeat this quick tap on physical phones with a cold cache alongside the first-photo and account checks above.
