@@ -1068,7 +1068,7 @@ function buildPanel() {
       const st = state.style;
       await openCinema({
         words:{shop:st.biz,city:st.feed_where || st.area?.split(",")[0],number:st.number},
-        story:st.aspect==="9:16",
+        device:st.phones?.[0], story:st.aspect==="9:16",
         marks:()=>state.marks, drawMarks, save:saveVideo, preflightGate,
         gate:retry=>{
           if (!window.pgfxAccount) throw Error("Reload to check your account.");

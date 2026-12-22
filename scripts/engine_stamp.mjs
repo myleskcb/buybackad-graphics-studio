@@ -14,7 +14,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 
 const ROOT = new URL('../', import.meta.url).pathname;
-const NOT = new Set(['app.js', 'audio.js', 'export.js', 'music.js', 'voices.js', 'listing.js', 'buylist.js', 'audit.js', 'motion-audit.js', 'shutter.js', 'sw.js']);
+// The turn manifest is only fetched by the video player and the 360° viewer.
+// The library and shop stills use the existing rear photographs.
+const NOT = new Set(['turn3d.json', 'app.js', 'audio.js', 'export.js', 'music.js', 'voices.js', 'listing.js', 'buylist.js', 'audit.js', 'motion-audit.js', 'shutter.js', 'sw.js']);
 
 export function engineFiles() {
   const motion = readdirSync(ROOT + 'motion').filter(f => /\.(js|json)$/.test(f) && !NOT.has(f)).sort().map(f => 'motion/' + f);

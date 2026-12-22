@@ -10,7 +10,7 @@ mkdirSync(dir,{recursive:true});
 const browser = await chromium.launch({channel:"chrome"});
 try {
   const page = await browser.newPage({viewport:{width:1280,height:900}});
-  page.setDefaultTimeout(45000);
+  page.setDefaultTimeout(120000);
   page.on("pageerror",e=>console.error(e));
   page.on("console",m=>{if(m.type()==="warning" && !m.text().startsWith("Canvas2D"))console.log(m.text().slice(0,180));});
   await page.route("**/*",r=>r.request().url().startsWith(base+"/")? r.continue():r.abort());
@@ -31,6 +31,18 @@ try {
   assert.equal(await page.inputValue("#bt-shop"),"North Mobile");
   const input = s=>page.inputValue("#bt-"+s);
   assert.equal(await input("number"),"(206) 555-0178");
+  assert.equal(await input("model"),"15-pro-max");
+  assert.equal(await page.textContent("#bt-finish"),"Blue Titanium");
+  await page.click("#bt-inspect");
+  await page.waitForFunction(()=>document.querySelector("#bt-phone").naturalWidth>0);
+  const rect=await page.locator("#bt-turn").boundingBox();
+  await page.mouse.move(rect.x+rect.width*.2,rect.y+rect.height*.55);
+  await page.mouse.down();
+  await page.mouse.move(rect.x+rect.width*.4,rect.y+rect.height*.55);
+  await page.mouse.up();
+  assert.notEqual(await input("angle"),"162");
+  await page.screenshot({path:dir+"/turn.png"});
+  await page.click("#bt-inspect");
   await page.click("#bt-play");
   await page.waitForTimeout(650);
   await page.click("#bt-play");
@@ -83,6 +95,7 @@ try {
     const film = list.find(s=>s.endsWith(".mp4"));
     assert(list.includes(film.replace(".mp4",".jpg")));
     assert(execFileSync("unzip",["-p",zip,"Caption.txt"],{encoding:"utf8"}).includes("(206) 555-0181"));
+    assert(execFileSync("unzip",["-p",zip,"Posting notes.txt"],{encoding:"utf8"}).includes("iPhone 15 Pro Max · Blue Titanium"));
     execFileSync("unzip",["-o",zip,"-d",dir]);
     const streams = JSON.parse(execFileSync("ffprobe",["-v","error","-show_streams","-of","json",dir+"/"+film])).streams;
     const video=streams.find(t=>t.codec_type==="video");

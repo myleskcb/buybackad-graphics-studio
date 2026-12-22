@@ -4,7 +4,7 @@ Open [the video maker](https://webuy.ad/motion/), choose a Full ad in English wi
 
 The campaign ZIP combines a video, the photo picked from the encoded closing shot, caption and posting notes. The regular maker also offers a campaign ZIP after a successful video download. Saving those same files again does not count a second download. Check the actual platform preview before posting.
 
-Only the gold 14 Pro Max has this Cycles cut. The maker loads a smaller preview when opened, then the clean 2K footage when preparing the download. The browser composites lettering, measures text fit and samples contrast on ten frames across the four shots, encodes at 24 fps and extracts a closing photo. Export uses the existing video plan check and count. No ad is posted. The studio's fixed shop offer queue is separate.
+The film selector includes the gold 14 Pro Max and every titanium finish on the 15 Pro, 15 Pro Max, 16 Pro and 16 Pro Max. It follows a supported first phone from the maker. Switching finishes holds the current moment. Use **360°** to inspect a turn, then **Film** to return. Each rotation has 120 rendered views. The inspection angle stays out of the export. The maker loads a smaller preview when opened, then the clean 2K footage when preparing the download. The browser composites lettering, measures text fit and samples contrast on ten frames across the four shots, encodes at 24 fps and extracts a closing photo. Export uses the existing video plan check and count. No ad is posted. The studio's fixed shop offer queue is separate.
 
 ## How the phones differ
 
@@ -22,7 +22,7 @@ The [18 profiles](../scripts/cinema/iphones.json) describe one selected asset pe
 
 The 14 Pro Max has a 77.43 × 161.19 mm frame in this asset. The three lens seats are about 16.16 mm wide. The covers are about 12.74 mm wide. The button centres are 102.2, 116.5 and 130.0 mm up the volume rail. The macro focuses on the glass, then the rail, then a low three-quarter turn. A longer final move puts the phone on a black reflective base.
 
-The original shell, buttons, seats and camera collars remain. The glass, reconstructed optical stacks, small sensor faces, gold and frosted materials are art-directed for the film. The optical interiors are illustrative. The set uses moving rectangular lights, a warm background wash, a cooler rim and a black plinth. Cycles renders all 192 frames at 2048 × 2048 with depth of field. The 1152 × 2048 cut uses the same frames with shot-specific framing and a separate type layout. Both cuts use the same original instrumental.
+The original shell, buttons, seats and camera collars remain. The glass, reconstructed optical stacks, small sensor faces, gold and frosted materials are art-directed for the film. The optical interiors are illustrative. The set uses moving rectangular lights, a warm background wash, a cooler rim and a black plinth. On the gold 14 Pro Max, Cycles renders all 192 frames at 2048 × 2048 with depth of field. The 1152 × 2048 cut uses the same frames with shot-specific framing and a separate type layout. Both cuts use the same original instrumental.
 
 ## Rebuild privately
 
@@ -46,3 +46,31 @@ ffmpeg -i motion/cinema/gold.mp4 -i "scratch_cycles/out/Music/After Hours.wav" -
 ```
 
 With a local server on port 8943, run `node scripts/cinema/check.mjs --encode` and again with `--square` for the silent version. The tests use a fixture account and inspect the resulting ZIP and streams. Also run `GFX_BASE=http://127.0.0.1:8943 node scripts/production_check.mjs --all --encode`. Physical phones and placement in a real feed still need review.
+
+## Titanium collection
+
+Compare Apple's specifications with the file before lighting a new regional variant. Each of these 16 projects comes from its own source, with a separate finish for the textured glass, machined collars and brushed rails. The inside of each lens is a visual reconstruction. Treat the colours as a studio lighting interpretation. The measured profiles in the private build folder record the actual coordinates used in the macro shots.
+
+| Model and reference | Width × height | Telephoto | Fourth finish alongside Black, White and Natural Titanium | Opposite rail close-up |
+| --- | --- | --- | --- | --- |
+| [15 Pro](https://support.apple.com/en-us/111829) | 70.6 × 146.6 mm | 3× | Blue | Side button |
+| [15 Pro Max](https://support.apple.com/en-us/111828) | 76.7 × 159.9 mm | 5× | Blue | Side button |
+| [16 Pro](https://support.apple.com/en-us/121031) | 71.5 × 149.6 mm | 5× | Desert | Camera Control |
+| [16 Pro Max](https://support.apple.com/en-us/121032) | 77.6 × 163 mm | 5× | Desert | Camera Control |
+
+The new projects have 192 animated poses at 24 fps, with moving area lights and four camera cuts. Cycles renders 15 full-resolution lighting samples per phone and a separate empty set per body. WebGL draws the triangles at each camera pose, depth-tests the nearest lighting samples and fills the background with the empty set. The foreground retains the contact shadows and reflections. The shared letterer and original score finish the 2K film. To trace every frame directly, open a project in Blender and render frames 1–192 to a clean directory. Each saved scene has the sound strip packed and outputs clean camera plates for later lettering.
+
+### Private build
+
+Set MODELS to the local parent of the iphone-15-pro and iphone-16-pro folders. Generate the 3D turn frames with scripts/build_turn3d.mjs on macOS if the manifest needs updating. Set BLENDER to the executable path. With the private brief and score from the gold build in place, run the following from the repository root.
+
+```sh
+T=scratch_titanium
+"$BLENDER" -b --factory-startup --python-exit-code 1 -P scripts/cinema/titanium.py -- "$MODELS" "$T/film" --samples 4 --project --save --score "scratch_cycles/out/Music/After Hours.wav" --frames 26,62,96,150,0,13,38,47,48,79,80,111,112,126,191
+"$BLENDER" -b --factory-startup --python-exit-code 1 -P scripts/cinema/backdrop.py -- "$T/film"
+SCORE="scratch_cycles/out/Music/After Hours.wav" node scripts/cinema/project.mjs "$T/film" "$T/videos" scratch_cycles/brief.json 15-pro-{black,white,natural,blue} 15-pro-max-{black,white,natural,blue} 16-pro-{black,white,natural,desert} 16-pro-max-{black,white,natural,desert}
+node scripts/cinema/collection.mjs "$T" --proof --build
+"$BLENDER" -b --factory-startup --python-exit-code 1 -P scripts/cinema/verify_scenes.py -- "$T/out"
+```
+
+Use REDO=1 for a new projection after changing the lighting, animation or brief. Review out/Review.html locally. Keep the review, contacts, USDZ files, Blender projects, meshes and all captioned material private. After approval of the clean plates, the collection script with --build --install copies just the text-free 2K masters and 720 previews to motion/cinema/films. Check scripts/turn3d_check.mjs and scripts/cinema/finishes_check.mjs, then run both full encodes above.

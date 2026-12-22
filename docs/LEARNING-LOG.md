@@ -7398,3 +7398,15 @@ slot have different jobs and must keep their own identifiers.
 **Rejected** the initial overlit gold back and the pass that covered the small rear sensor faces. The window and lens stack are reconstructed for the close-up. The first vertical crop put condition text over the bright plinth. The final layout gives those words a darker background.
 
 **RESUME HERE** Play both files on an iPhone and Android with platform controls visible. Compare this cut with regular Black tie for offer recognition and legibility, then isolate the effect of the score using the same pictures. For the next product, use the measured 15 Pro Max positions and inspect the rail finish and upper button before rendering.
+
+### 2026-12-22 · Black tie in titanium
+
+**Studied** the separate 15 Pro, 15 Pro Max, 16 Pro and 16 Pro Max files in each finish. [Black tie](BLACK-TIE.md) links the four hardware references and gives the private build steps. The 15 Pro has a 3× telephoto. The other three have 5×. The lower Camera Control is specific to the 16 pair in this collection.
+
+**Measured** all 16 meshes for three lens centres, the flash, microphone, LiDAR and both rails. Rendered 240 Cycles lighting samples at 2048 × 2048 and 60 empty backgrounds. Verified the 16 stereo films at 192 frames each and the 3D catalog at 2,880 angles across 24 finishes. Rebuilding the still indexes reproduced all 665 thumbnails and 366 partner pictures unchanged.
+
+**Changed** the private scene and projection scripts in c5e2227b0, the turn library in 91a9a6c06 and the clean master and preview pairs in 21a7b1d15. The viewer can hold the same shot across finishes or switch to a draggable turn. Its camera angle stays separate from the film. The maker downloads only the selected preview and requests the master during export.
+
+**Rejected** the overlapping back-glass faces on the 16s and the first projection that copied phone edges onto the floor. Render the bare set too. Inspect between lighting samples as well as on the keys. For the mark check, the player can announce a plan before it has drawn any pixels. Wait for the picture and a paint after seeking.
+
+**RESUME HERE** Compare the blue 15 Pro and desert 16 Pro Max close-ups with physical devices under the same light. Check the square and story exports on phones with platform controls visible. Keep the supplied models and project files private.

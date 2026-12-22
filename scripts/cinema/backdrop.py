@@ -1,0 +1,28 @@
+"""Render the unoccupied set at each camera key, once per body size."""
+import sys
+import time
+from pathlib import Path
+import bpy
+
+root=Path(sys.argv[-1]).resolve()
+for model in ('15-pro','15-pro-max','16-pro','16-pro-max'):
+    src=root/(model+'-black')/(model+'-black.blend')
+    for _ in range(900):
+        if src.exists(): break
+        time.sleep(2)
+    bpy.ops.wm.open_mainfile(filepath=str(src))
+    sc=bpy.context.scene
+    sc.cycles.device="CPU"
+    sc.cycles.denoising_use_gpu=False
+    sc.render.resolution_percentage=25
+    sc.cycles.samples=3
+    out=root/(model+'-background')
+    out.mkdir(exist_ok=True)
+    for obj in sc.objects:
+        if obj.type=='MESH' and obj.name not in ['Dais','Reveal','Ground','Sweep']:
+            obj.hide_render=True
+    for f in [0,13,26,38,47,48,62,79,80,96,111,112,126,150,191]:
+        sc.frame_set(f+1)
+        sc.render.filepath=str(out/f'{f}.jpg')
+        if Path(sc.render.filepath).exists(): continue
+        bpy.ops.render.render(write_still=True)

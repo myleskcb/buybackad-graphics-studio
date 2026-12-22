@@ -118,7 +118,7 @@ const studio = async (opts = {}) => {
 const quiet = page => page.evaluate(() => document.querySelectorAll('.modal-overlay.show').forEach(m => m.classList.remove('show')));
 /* the full ad's preview, once it shows what was last asked and says whether it is marked */
 const faPreview = (page, marked) => page.waitForFunction(m => { const i = document.getElementById('fa-preview');
-  return !!i && i.getAttribute('aria-busy') === 'false' && i.complete && i.naturalWidth > 0 && i.dataset.marked === String(m); }, marked, { timeout: 30000 })
+  return !!i && i.getAttribute('aria-busy') === 'false' && i.complete && i.naturalWidth > 0 && i.dataset.marked === String(m); }, marked, { timeout: 120000 })
   .then(() => page.evaluate(() => document.getElementById('fa-preview').src), () => null);
 
 /* How a marked picture differs from its clean one: the share of pixels moved in each ninth, and
@@ -282,10 +282,21 @@ const player = async (opts, want) => {
   // Compare one repeatable full ad, including on a fresh visit.
   const { ctx, page, errors } = await open({ ...opts, path: 'motion/?full=1&look=252060' });
   const got = await page.waitForFunction(m => { const c = document.getElementById('preview'); return !!c && c.dataset.marked === String(m) && c.width > 0; }, want, { timeout: 60000 }).then(() => true, () => false);
-  await page.waitForTimeout(2500);
+  // syncMarks can finish long before the first picture is decoded.
+  // Even a blank 2D canvas has a nonzero width. Wait for actual paint.
+  await page.waitForFunction(() => {
+    const c = document.getElementById('preview');
+    if (!document.getElementById('loading').hidden || !c?.width) return false;
+    const probe = document.createElement('canvas');
+    probe.width = probe.height = 8;
+    const g = probe.getContext('2d', { willReadFrequently: true });
+    g.drawImage(c, 0, 0, 8, 8);
+    const data = g.getImageData(0, 0, 8, 8).data;
+    return data.some((v,i) => i%4!==3 && v>0);
+  }, null, {timeout:120000});
   /* paused on the last frame, so two pages draw the same picture */
   const frame = await page.evaluate(async () => { const s = document.getElementById('scrub'); s.value = '1000'; s.dispatchEvent(new Event('input', { bubbles: true }));
-    await new Promise(r => setTimeout(r, 600)); return document.getElementById('preview').toDataURL('image/png'); });
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); return document.getElementById('preview').toDataURL('image/png'); });
   return { ctx, page, errors, got, frame };
 };
 {

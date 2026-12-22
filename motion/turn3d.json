@@ -283,6 +283,146 @@
    "photo": "#323234",
    "swing": 0.5,
    "bytes": 1284734
+  },
+  "15-pro-blue": {
+   "n": 120,
+   "hDev": 904,
+   "w": 446,
+   "h": 936,
+   "rev": "e010e8d633",
+   "gains": [
+    1.0159,
+    0.9583,
+    0.908
+   ],
+   "model": "iphone_15_pro_blue_titanium_5G.usdz",
+   "yaw": 180,
+   "render": "#3f4857",
+   "photo": "#40454f",
+   "swing": 0,
+   "bytes": 4545178
+  },
+  "15-pro-black": {
+   "n": 120,
+   "hDev": 904,
+   "w": 444,
+   "h": 936,
+   "rev": "84177c6739",
+   "gains": [
+    0.9153,
+    0.9153,
+    0.918
+   ],
+   "model": "iphone_15_pro_black_titanium_5G.usdz",
+   "yaw": 180,
+   "render": "#3b3b3d",
+   "photo": "#363638",
+   "swing": 0,
+   "bytes": 3682122
+  },
+  "15-pro-natural": {
+   "n": 120,
+   "hDev": 904,
+   "w": 448,
+   "h": 938,
+   "rev": "287c5731cd",
+   "gains": [
+    1.0903,
+    1.0933,
+    1.1
+   ],
+   "model": "iphone_15_pro_natural_titanium_5G.usdz",
+   "yaw": 180,
+   "render": "#9b968c",
+   "photo": "#a9a49a",
+   "swing": 0,
+   "bytes": 5318856
+  },
+  "15-pro-white": {
+   "n": 120,
+   "hDev": 904,
+   "w": 450,
+   "h": 938,
+   "rev": "60b2e7681f",
+   "gains": [
+    0.8196,
+    0.8157,
+    0.8
+   ],
+   "model": "iphone_15_pro_white_titanium_5G.usdz",
+   "yaw": 180,
+   "render": "#ffffff",
+   "photo": "#d1d0cc",
+   "swing": 0,
+   "bytes": 5197394
+  },
+  "16-pro-desert": {
+   "n": 120,
+   "hDev": 903,
+   "w": 446,
+   "h": 938,
+   "rev": "f42046d1ca",
+   "gains": [
+    0.9016,
+    0.8418,
+    0.747
+   ],
+   "model": "iphone-16-pro-no-sim-desert-titanium.usdz",
+   "render": "#c1b1a6",
+   "photo": "#ae957c",
+   "swing": 0,
+   "bytes": 2044046
+  },
+  "16-pro-black": {
+   "n": 120,
+   "hDev": 903,
+   "w": 446,
+   "h": 938,
+   "rev": "6904a36294",
+   "gains": [
+    1.0667,
+    1.0667,
+    1.1111
+   ],
+   "model": "iphone-16-pro-no-sim-black-titanium.usdz",
+   "render": "#2d2d2d",
+   "photo": "#303032",
+   "swing": 0.3,
+   "bytes": 1768376
+  },
+  "16-pro-natural": {
+   "n": 120,
+   "hDev": 903,
+   "w": 444,
+   "h": 938,
+   "rev": "e84ef7a9c8",
+   "gains": [
+    1.1528,
+    1.15,
+    1.1185
+   ],
+   "model": "iphone-16-pro-no-sim-natural-titanium.usdz",
+   "render": "#908c87",
+   "photo": "#a6a197",
+   "swing": 0,
+   "bytes": 2143314
+  },
+  "16-pro-white": {
+   "n": 120,
+   "hDev": 903,
+   "w": 444,
+   "h": 938,
+   "rev": "9edb15adb6",
+   "gains": [
+    0.8734,
+    0.8655,
+    0.8596
+   ],
+   "model": "iphone-16-pro-no-sim-white-titanium.usdz",
+   "render": "#edeeeb",
+   "photo": "#cfceca",
+   "swing": 0,
+   "bytes": 1897714
   }
  }
 }
