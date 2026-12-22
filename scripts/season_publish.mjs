@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
+import { yearFilm } from "../motion/year-studies.js";
 import { checkRecipe } from "./shop_recipe.mjs";
 import { queue, MOVED } from "./season_queue.mjs";
 import { releases } from "../netlify/lib/seasonal-feed.mjs";
@@ -15,7 +16,9 @@ const rows = queue.map((recipe) => {
   checkRecipe(m, recipe);
   const { image, video, pair_id, frame, name, products, texts } = m;
   assert(Math.abs(m.level + 16) < 0.25);
-  if (season === "new_year") assert(m.fire.length > 0 && track.startsWith("nye_"));
+  if (season === "new_year") {
+    assert(m.fire.length > 0 && (track.startsWith("nye_") || yearFilm(key)?.track === track));
+  }
   const old = releases.find((x) => x.id === id);
   if (date) assert(old.date === date || MOVED[id] === old.date, id + " moved without a reason in MOVED");
   for (const [asset, suffix] of [
@@ -33,6 +36,8 @@ const rows = queue.map((recipe) => {
     date,
     season,
     stage: key,
+    ...(recipe.layout ? { layout: recipe.layout } : {}),
+    ...(m.clip ? { stage_background: m.clip } : {}),
     house,
     track,
     products,

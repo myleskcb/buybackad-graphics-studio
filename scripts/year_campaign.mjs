@@ -13,6 +13,8 @@ function registerYear() {
     TRACKS.push(yearTrack(film.track));
     if (yearLayouts[film.layout]) STAGE_LAYOUTS[film.layout] = yearLayouts[film.layout];
   }
+}
+export function yearRecipes() {
   return directors.map(({ id, key, hand, layout, season, festive, track, house, headline, line, index }) => ({
     id,
     key,
@@ -38,7 +40,8 @@ export const trials = {
   yr06: "clip_circuit",
 };
 export function yearCampaign(hailuo = false, matrix = false) {
-  const rows = registerYear();
+  registerYear();
+  const rows = yearRecipes();
   if (matrix)
     return rows.flatMap((r, i) =>
       backgroundsFor(directors[i], SHOP_OFFER).map((stage_background) => ({ ...r, stage_background })),

@@ -22,12 +22,28 @@ assert.equal(new Set(releases.map(x=>x.pair_id)).size,24);
 assert.equal(NEW_YEAR.filter(v=>v.winter).length,4);
 const all=[...releases,...rotation];
 assert.equal(new Set(all.map(x=>x.pair_id)).size,queue.length);
-assert.equal(rotation.length,23);
+assert.equal(rotation.length,25);
+const year = releases.filter(r=>r.date >= "20261225");
+assert.equal(year.length,16);
+assert.equal(new Set(year.filter(r=>r.season==="new_year").map(r=>r.date)).size,10);
+assert.equal(new Set(year.filter(r=>r.stage_background).map(r=>r.stage_background)).size,5);
+assert.equal(year.filter(r=>r.season==="off").length,4);
+assert.equal(rotation.filter(r=>r.stage_background).length,2);
+assert.equal(rotation.filter(r=>r.season==="off").length,2);
+for (const id of ["y159","y167"]) {
+  const row = rotation.find(r=>r.id===id);
+  assert.equal(row.season,"off");
+  assert.deepEqual(row.products,rotation.find(r=>r.id==="x"+id.slice(1)).products);
+}
 for(const row of all) {
   const {date,id,pair_id,image,video,frame}=row;
   const recipe=queue.find(x=>x.id===id);
   checkProducts(row,recipe);
   assert.equal(row.stage,recipe.key);
+  assert.equal(row.date,recipe.date);
+  assert.equal(row.stage_background,recipe.stage_background);
+  assert.equal(row.layout,recipe.layout);
+  assert.equal(row.texts[2],recipe.points);
   assert.equal(row.house,recipe.house);
   assert.equal(row.season,recipe.season);
   assert.equal(row.track,recipe.track);
@@ -118,6 +134,11 @@ for(let i=-7;i<=10;i++){
   // Dec 19 to 21 went out saying "MESSAGE US"; their remade releases moved to Dec 22 and 23 (MOVED, DESIGN-LAW 202).
   const emptied=Object.values(MOVED).includes(new Date(now).toISOString().slice(0,10).replace(/-/g,""));
   if(i>=-6&&i<=9) assert(emptied?due.length===0:due.length>=1&&due.length<=3);
+  if(i>=0 && i<10) {
+    const themed = due.filter(item=>year.some(r=>r.season==="new_year" && r.pair_id===item.pair_id));
+    assert(themed.length>=1,"No New Year design on day "+i);
+    if(i===0) assert.equal(themed[0].post.slot_id,"ipla-ny27-20261225-ny13");
+  }
   for(const r of due){
     assert(!posted.has(r.post.slot_id));
     posted.add(r.post.slot_id);
@@ -162,4 +183,4 @@ for(const f of [done.image,done.video]){
 assert.equal((await api(path+"?due=1")).items.length,1);
 assert.equal((await api(path+"?due=1&campaign=ipla-ny27&category=cars")).items.length,0);
 assert.equal((await api("save",body)).duplicate,true);
-console.log("24 dated releases and 23 schedule pairs verified. Previews, date boundaries, upload holds, digests and pinned downloads passed.");
+console.log("24 dated releases and 25 schedule pairs verified. Previews, date boundaries, upload holds, digests and pinned downloads passed.");

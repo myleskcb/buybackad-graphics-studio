@@ -567,12 +567,14 @@ export default [
   },
   {
     "id": "y151",
-    "name": "Midnight in LA · iPhone",
+    "name": "Two of a kind · iPhone",
     "date": null,
     "season": "new_year",
-    "stage": "clock",
+    "stage": "film-yr09",
+    "layout": "yr09",
+    "stage_background": "clip_neon_street",
     "house": true,
-    "track": "nye_sax",
+    "track": "studio_yr09",
     "products": [
       "iphone-16-pro-max-white",
       "iphone-15-pro-max-natural"
@@ -587,39 +589,40 @@ export default [
       "LONG BEACH",
       ""
     ],
-    "pair_id": "webuy-1bea093c7b1f-89690cb78e5b",
+    "pair_id": "webuy-f74caf875e9e-5c66639d629b",
     "image": {
-      "digest": "1bea093c7b1fb03eabedc500825db1be23213eb5eebc50d9e3451712c90388eb",
-      "bytes": 167203,
+      "digest": "f74caf875e9ed4dddaaafde84d14ec5255d33d6c7e51041a0b6bb371f221398f",
+      "bytes": 149274,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-1bea093c7b1f-89690cb78e5b.jpg"
+      "filename": "webuy-f74caf875e9e-5c66639d629b.jpg"
     },
     "video": {
-      "digest": "89690cb78e5b7ed53e4b32e0f4fa78a13d6b3e119c7a836cd6efabd5cf7da707",
-      "bytes": 1528296,
+      "digest": "5c66639d629bcd945426bdcbc716feec6a05bf12d18404fcce09f343bebb8dd3",
+      "bytes": 1935555,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-1bea093c7b1f-89690cb78e5b.mp4",
+      "filename": "webuy-f74caf875e9e-5c66639d629b.mp4",
       "seconds": 8,
       "format": "mp4"
     },
-    "frame": 216
+    "frame": 180
   },
   {
     "id": "y156",
-    "name": "Champagne · iPhone",
+    "name": "Pacific midnight · iPhone",
     "date": null,
     "season": "new_year",
-    "stage": "toast",
-    "house": false,
-    "track": "nye_piano",
+    "stage": "film-yr10",
+    "layout": "yr10",
+    "house": true,
+    "track": "studio_yr10",
     "products": [
       "iphone-15-pro-max-natural"
     ],
     "texts": [
-      "Cheers to 2027",
       "WE BUY iPHONES",
+      "NEW YEAR IN LONG BEACH",
       "New, Used, Sealed",
       "TEXT US",
       "(562) 999-4994",
@@ -627,24 +630,24 @@ export default [
       "LONG BEACH",
       ""
     ],
-    "pair_id": "webuy-9f6f3c196849-20e7dfd44419",
+    "pair_id": "webuy-18ee4227dc96-2e656cb61d3c",
     "image": {
-      "digest": "9f6f3c196849daffbbe516b21cb75c0e5bbd7bd245123a26c68fa3be0cc6a225",
-      "bytes": 143026,
+      "digest": "18ee4227dc9658d7ed66d20ceebaa5e8f9191e9b8ae480ab525d25857af605cc",
+      "bytes": 147802,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-9f6f3c196849-20e7dfd44419.jpg"
+      "filename": "webuy-18ee4227dc96-2e656cb61d3c.jpg"
     },
     "video": {
-      "digest": "20e7dfd44419c23332138f0672a883ebbe5cb1df3c6a9c797f4d33578f28d41f",
-      "bytes": 1507398,
+      "digest": "2e656cb61d3cafa75502347a534411c867514c9b43dc4d7adebcfeb3dfea49d3",
+      "bytes": 969475,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-9f6f3c196849-20e7dfd44419.mp4",
+      "filename": "webuy-18ee4227dc96-2e656cb61d3c.mp4",
       "seconds": 8,
       "format": "mp4"
     },
-    "frame": 216
+    "frame": 185
   },
   {
     "id": "y157",
@@ -689,18 +692,19 @@ export default [
   },
   {
     "id": "y160",
-    "name": "Starlight · iMac",
+    "name": "Neon midnight · iMac",
     "date": null,
     "season": "new_year",
-    "stage": "lights",
+    "stage": "film-midnight-3",
+    "layout": "premiere",
     "house": true,
-    "track": "nye_flute",
+    "track": "nye_finale",
     "products": [
       "qs-imac-24-m4--blue"
     ],
     "texts": [
       "WE BUY iMACS",
-      "HAPPY NEW YEAR",
+      "NEW YEAR CASH",
       "New, Used, Sealed",
       "TEXT US",
       "(562) 999-4994",
@@ -708,24 +712,24 @@ export default [
       "LONG BEACH",
       ""
     ],
-    "pair_id": "webuy-90c6b8965430-9739898cc0ea",
+    "pair_id": "webuy-e20117b19ea3-51660bd41d39",
     "image": {
-      "digest": "90c6b8965430f0e7fc968682380be8eddaf4494989b996b85026e756e0d0e955",
-      "bytes": 143358,
+      "digest": "e20117b19ea30a27463b0fa0b94f697dbb99727d6b36d460f21d8287241dd8f5",
+      "bytes": 176659,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-90c6b8965430-9739898cc0ea.jpg"
+      "filename": "webuy-e20117b19ea3-51660bd41d39.jpg"
     },
     "video": {
-      "digest": "9739898cc0ea96f416576540d810017fe7a06f9e32fd9be2eae8766ecfafd23c",
-      "bytes": 1749310,
+      "digest": "51660bd41d398786592b6d20cc01f32b3eb2f08d07a762129567dae94e38faab",
+      "bytes": 1480224,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-90c6b8965430-9739898cc0ea.mp4",
+      "filename": "webuy-e20117b19ea3-51660bd41d39.mp4",
       "seconds": 8,
       "format": "mp4"
     },
-    "frame": 216
+    "frame": 195
   },
   {
     "id": "y161",
@@ -891,12 +895,14 @@ export default [
   },
   {
     "id": "y154",
-    "name": "Polar orbit · iPhone",
+    "name": "Comet sprint · iPhone",
     "date": null,
     "season": "new_year",
-    "stage": "orbit",
+    "stage": "film-yr08",
+    "layout": "yr08",
+    "stage_background": "clip_phone_light",
     "house": true,
-    "track": "nye_flute",
+    "track": "studio_yr08",
     "products": [
       "iphone-14-pro-max-silver"
     ],
@@ -910,23 +916,105 @@ export default [
       "LONG BEACH",
       ""
     ],
-    "pair_id": "webuy-45a5a713597d-bdd5886a1fcc",
+    "pair_id": "webuy-f2d399852f78-19a008fb1ade",
     "image": {
-      "digest": "45a5a713597d65470d93ed29f9591e3e1ea3b6bac2259d19703ea366d719d7d0",
-      "bytes": 141324,
+      "digest": "f2d399852f782c94bcba57b2a16881e19d504de94a93a3e23e0bf2dbcc939f95",
+      "bytes": 142042,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-45a5a713597d-bdd5886a1fcc.jpg"
+      "filename": "webuy-f2d399852f78-19a008fb1ade.jpg"
     },
     "video": {
-      "digest": "bdd5886a1fccb4462394e8648b01802ae15dc9479c69a783dba8c3a89824f69d",
-      "bytes": 1694189,
+      "digest": "19a008fb1adeeb31127191a2c89b8c5f2fc74f64e9319418ac7d265bdf7316bd",
+      "bytes": 1303854,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-45a5a713597d-bdd5886a1fcc.mp4",
+      "filename": "webuy-f2d399852f78-19a008fb1ade.mp4",
       "seconds": 8,
       "format": "mp4"
     },
-    "frame": 216
+    "frame": 187
+  },
+  {
+    "id": "y159",
+    "name": "Page turn · MacBook",
+    "date": null,
+    "season": "off",
+    "stage": "film-editorial-2",
+    "layout": "ticket",
+    "house": true,
+    "track": "william_tell",
+    "products": [
+      "qs-macbook-air-15-m5--sky-blue"
+    ],
+    "texts": [
+      "WE BUY MACBOOKS",
+      "GET A QUOTE",
+      "Sealed, Open Box, Used",
+      "TEXT US",
+      "(562) 999-4994",
+      "IPHONES LA",
+      "LONG BEACH",
+      ""
+    ],
+    "pair_id": "webuy-4718318f63e3-2812ca93359a",
+    "image": {
+      "digest": "4718318f63e3aca897377b454689a1b63133ce272289af1e83e315eb9fb4ffab",
+      "bytes": 157324,
+      "width": 1080,
+      "height": 1080,
+      "filename": "webuy-4718318f63e3-2812ca93359a.jpg"
+    },
+    "video": {
+      "digest": "2812ca93359a2d18229de538376ffe2358e267ee80113ab0454ca1d1d1ec1b0f",
+      "bytes": 1008919,
+      "width": 1080,
+      "height": 1080,
+      "filename": "webuy-4718318f63e3-2812ca93359a.mp4",
+      "seconds": 8,
+      "format": "mp4"
+    },
+    "frame": 166
+  },
+  {
+    "id": "y167",
+    "name": "Satellite · iPad",
+    "date": null,
+    "season": "off",
+    "stage": "film-assembly-3",
+    "layout": "classic",
+    "house": true,
+    "track": "km_hyperfun",
+    "products": [
+      "qs-ipad-pro-13-m5--silver"
+    ],
+    "texts": [
+      "WE BUY iPADS",
+      "WI-FI OR CELLULAR",
+      "New, Used, Sealed",
+      "TEXT US",
+      "(562) 999-4994",
+      "IPHONES LA",
+      "LONG BEACH",
+      ""
+    ],
+    "pair_id": "webuy-2480c779b8c1-cbc0f00008e9",
+    "image": {
+      "digest": "2480c779b8c1fc4a23e4e515c8826f0b253a4dc2eda02bb01a93757770275feb",
+      "bytes": 160382,
+      "width": 1080,
+      "height": 1080,
+      "filename": "webuy-2480c779b8c1-cbc0f00008e9.jpg"
+    },
+    "video": {
+      "digest": "cbc0f00008e90d6696956c2645763ad75505139cff32be2e72b35bfc558e25f4",
+      "bytes": 1771324,
+      "width": 1080,
+      "height": 1080,
+      "filename": "webuy-2480c779b8c1-cbc0f00008e9.mp4",
+      "seconds": 8,
+      "format": "mp4"
+    },
+    "frame": 166
   }
 ];
