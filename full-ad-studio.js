@@ -49,7 +49,7 @@ import { suggestionSeed } from "./motion/look-suggestions.js";
 import { DEFAULT_STYLE, DEFAULT_PHONES, TYPE_VOICES, FONTS } from "./motion/catalog.js";
 import { loadAccents, ACCENT_SETS } from "./motion/accents.js";
 import { FullAd, fullStyle, fullPreflight, fullStill, loadSubjectSet, COLOURWAYS, COLOUR_OF, fullVoiceOk, poolEntryFor } from "./motion/fullad.js";
-import { ART, ART_KEYS, ART_REV } from "./motion/art-direction.js";
+import { ART, ART_KEYS, ART_REV, artDraft } from "./motion/art-direction.js";
 import * as FULL from "./motion/fullad.js";
 /* the ground photograph is loaded before an ad is drawn for keeps (fullGroundReady, 2026-11-18); a
    copy of fullad.js from before it draws no photograph and needs no wait */
@@ -455,7 +455,7 @@ function directionField() {
   const b = (k, name, why) => `<button type="button" data-art="${k}" class="${artNow() === k ? "active" : ""}" aria-pressed="${artNow() === k}" title="${esc(why)}">${esc(name)}</button>`, L = FA.art_lock;
   return `<div class="ez-field" id="fa-direction"><label>Direction <span class="fa-opt">private preview</span></label><div class="ez-fxrow fa-voices" role="group" aria-label="Direction">`
     + b("", "House", "The full ad as it is today") + ART_KEYS.map(k => b(k, ART[k].name, ART[k].why)).join("") + `</div>`
-    + (artNow() ? `<div class="ez-fxrow fa-locks"><label><input type="checkbox" id="fa-lock-product"${L.product ? " checked" : ""}> Keep this product</label> <label><input type="checkbox" id="fa-lock-scheme"${L.scheme ? " checked" : ""}> Keep these colours</label></div><p class="fa-opt" id="fa-why"></p>` : "") + `</div>`;
+    + (artNow() ? `<div class="ez-fxrow fa-locks"><label><input type="checkbox" id="fa-lock-product"${L.product ? " checked" : ""}> Keep this product</label> <label><input type="checkbox" id="fa-lock-scheme"${L.scheme ? " checked" : ""}> Keep these colours</label></div><p class="fa-opt" id="fa-why"></p>${artDraft((lineNow() || {}).key || "iphone") ? '<p class="fa-opt">The pictures for this line have not been reviewed in this direction yet.</p>' : ""}` : "") + `</div>`;
 }
 function wireDirection() {
   const box = el("fa-direction"); if (!box) return;

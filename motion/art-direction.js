@@ -290,21 +290,21 @@ function portrait(ad, S, C, product) {
   let y, headEnd = 0; y = headEnd = column(S, m, top, headW, form === "wide" ? floor * .5 : over ? (phone ? phone.y + phone.side * PLATE_BOX[1] - u(.03) : floor * .5) : tall ? foot - u(.315) - (place ? u(.072) : 0) - u(.065) * more.length : foot, [
     ["claim", kicker && kicker[1], READ, u(.04), u(.03), 1, C.quiet, .1, 0],
     ["headline", st.headline, st.font, sizeH, u(.064), S.k < 1 && !over && !tall ? 5 : 3, C.ink, 0, kicker ? u(.035) : 0, L],
-    !over && ["line", st.feed_line, QUIET_READ, tall ? u(.058) : u(.046), u(.04), tall ? 3 : 5, C.quiet, .55, u(tall ? .075 : .05)],
+    !over && ["line", st.feed_line, QUIET_READ, tall ? u(.058) : u(.046), u(.04), tall ? 3 : 5, C.quiet, .3, u(tall ? .075 : .05)],
   ].filter(Boolean));
-  if (over) y = column(S, m, y, (phone ? phone.rect[0] : W * .5) - m - u(.04), foot, [["line", st.feed_line, QUIET_READ, u(.048), u(.04), 6, C.quiet, .55, u(.052)]]);
+  if (over) y = column(S, m, y, (phone ? phone.rect[0] : W * .5) - m - u(.04), foot, [["line", st.feed_line, QUIET_READ, u(.048), u(.04), 6, C.quiet, .3, u(.052)]]);
   if (tall) {
     const num = numberFit(S, wordsW, u(.128));
-    y = column(S, m, y, wordsW, foot, [["call to action", st.number_label, READ, u(.05), u(.036), 1, C.quiet, .9, u(.07)]]);
-    if (num) y = put(S, "number", num, m, y + u(.028), C.ink, 1)[3]; else F.left.push("number");
-    column(S, m, y, wordsW, foot, [...more.map(f => [...f, READ, u(.036), u(.03), 1, C.quiet, 1.15, u(.034)]), ["footer", place, READ, u(.04), u(.027), 1, C.quiet, 1.15, u(.034)]]);
+    y = column(S, m, y, wordsW, foot, [["call to action", st.number_label, READ, u(.05), u(.036), 1, C.quiet, .4, u(.07)]]);
+    if (num) y = put(S, "number", num, m, y + u(.028), C.ink, .45)[3]; else F.left.push("number");
+    column(S, m, y, wordsW, foot, [...more.map(f => [...f, READ, u(.036), u(.03), 1, C.quiet, .7, u(.034)]), ["footer", place, READ, u(.04), u(.027), 1, C.quiet, .7, u(.034)]]);
   } else {
     const ink = C.panelInk, soft = C.panelQuiet || C.panelInk, pad = u(.042), y0 = floor + pad;
     const lab = fit(st.number_label, READ, { w: W * .45, max: u(.044), min: u(.036) });
-    if (lab) put(S, "call to action", lab, m, y0, ink, .9); else F.left.push("call to action");
-    if (place) { const f = fit(place, READ, { w: W - m * 2 - (lab ? lab.w + u(.05) : 0), max: u(.044), min: u(.027) }); if (f) put(S, "footer", f, W - m, y0, soft, 1.1, "r"); else F.left.push("footer"); }
+    if (lab) put(S, "call to action", lab, m, y0, ink, .4); else F.left.push("call to action");
+    if (place) { const f = fit(place, READ, { w: W - m * 2 - (lab ? lab.w + u(.05) : 0), max: u(.044), min: u(.027) }); if (f) put(S, "footer", f, W - m, y0, soft, .6, "r"); else F.left.push("footer"); }
     const num = numberFit(S, W - m * 2, S.wide ? u(.12) : u(.126));
-    if (num) { const r = put(S, "number", num, m, y0 + (lab ? lab.cap : 0) + u(.036), ink, 1); column(S, m, r[3], W - m * 2, H - u(.038), more.map(f => [...f, READ, u(.036), u(.03), 1, soft, 1.15, u(.03)])); }
+    if (num) { const r = put(S, "number", num, m, y0 + (lab ? lab.cap : 0) + u(.036), ink, .45); column(S, m, r[3], W - m * 2, H - u(.038), more.map(f => [...f, READ, u(.036), u(.03), 1, soft, .7, u(.03)])); }
     else F.left.push("number");
   }
   if (!phone && product) {
@@ -334,10 +334,16 @@ function poster(ad, S, C, product) {
   extra.forEach(([k, b]) => { if (!b) F.left.push(k); });
   const footH = (lab ? lab.cap + u(.034) : 0) + (num ? num.cap : 0) + (line ? line.h + u(.05) : 0) + extra.reduce((a, [, b]) => a + (b ? b.h + u(.046) : 0), 0);
   let fy = foot - footH;
-  const headFoot = fy - u(tall ? .07 : .055);
+  let headFoot = fy - u(tall ? .07 : .055);
   const w = S.wide ? W * .52 : W - m * 2;
+  const set = () => {
   let head = stacked ? fit(st.headline, st.font, { w, h: headFoot - y, max: U * .62, min: u(.064), lines: three, lead: .79 }) : null;
-  if (!head) head = spoken(st.headline, st.font, { w, h: headFoot - y - (product && !stacked && !S.wide && !below ? u(.38) * S.k : 0), max: U * .5, min: u(.064), rows: 3, lead: .86 }, phrase(st.headline)) || fit(st.headline, st.font, { w, h: headFoot - y - (product && !below ? u(.28) * S.k : 0), max: U * .4, min: u(.064), rows: 4, lead: .88 });
+    if (!head) head = spoken(st.headline, st.font, { w, h: headFoot - y - (product && !stacked && !S.wide && !below ? u(.38) * S.k : 0), max: U * .5, min: u(.064), rows: 3, lead: .86 }, phrase(st.headline)) || fit(st.headline, st.font, { w, h: headFoot - y - (product && !below ? u(.28) * S.k : 0), max: U * .4, min: u(.064), rows: 4, lead: .88 });
+    return head;
+  };
+  let head = set();
+  // a letter that hangs below the last line ("phones") needs its room over the line under it
+  if (head && head.below > u(.03)) { headFoot -= head.below - u(.026); head = set() || head; }
   let gap = null;
   if (head) {
     const hy = stacked || S.wide || below ? y : headFoot - head.h;
@@ -347,14 +353,14 @@ function poster(ad, S, C, product) {
     else if (below) gap = [0, H * .665, W, H];
     else gap = S.wide ? [W * .58, 0, W, H] : [m, 0, W, r[1] - u(.03)];
   } else F.left.push("headline");
-  if (line) fy = put(S, "line", line, m, fy, C.quiet, .55)[3] - line.below + u(.05); else F.left.push("line");
+  if (line) fy = put(S, "line", line, m, fy, C.quiet, .3)[3] - line.below + u(.05); else F.left.push("line");
   if (lab) {
-    put(S, "call to action", lab, m, fy, C.quiet, .9);
-    if (place) { const f = fit(place, READ, { w: lw - lab.w - u(.05), max: u(.044), min: u(.027) }); if (f) put(S, "footer", f, S.wide ? m + lw : W - m, fy, C.quiet, 1.1, "r"); else F.left.push("footer"); }
+    put(S, "call to action", lab, m, fy, C.quiet, .4);
+    if (place) { const f = fit(place, READ, { w: lw - lab.w - u(.05), max: u(.044), min: u(.027) }); if (f) put(S, "footer", f, S.wide ? m + lw : W - m, fy, C.quiet, .6, "r"); else F.left.push("footer"); }
     fy += lab.cap + u(.034);
   } else F.left.push("call to action");
-  if (num) fy = put(S, "number", num, m, fy, C.ink, 1)[1] + num.cap; else F.left.push("number");
-  for (const [k, b] of extra) if (b) fy = put(S, k, b, m, fy + u(.046), C.quiet, 1.15)[3];
+  if (num) fy = put(S, "number", num, m, fy, C.ink, .45)[1] + num.cap; else F.left.push("number");
+  for (const [k, b] of extra) if (b) fy = put(S, k, b, m, fy + u(.046), C.quiet, .7)[3];
   if (!product || !gap) return null;
   // the product hangs in the space the short words leave, whole and a little turned: a counterweight, never a crop
   // that loses what it is. In a story it rises from the foot instead, under everything that has to be read.
@@ -391,13 +397,13 @@ function storefront(ad, S, C, product) {
     ["claim", kick && kick[1], READ, u(.042), u(.03), 1, C.quiet, .1, 0],
     ["footer", !onSign && placeLine(st), READ, u(.05), u(.03), 1, C.quiet, .1, kick ? u(.03) : 0],
     ["headline", st.headline, st.font, u(tall ? .24 : .19), u(.064), S.k < 1 ? 4 : 2, C.ink, 0, kick || !onSign && placeLine(st) ? u(.036) : 0, phrase(st.headline)],
-    ["line", st.feed_line, QUIET_READ, u(tall ? .056 : .046), u(.04), 5, C.quiet, .55, u(tall ? .07 : .046)],
-    ...more.map(f => [...f, READ, u(.036), u(.03), 1, C.quiet, 1.15, u(.03)]),
+    ["line", st.feed_line, QUIET_READ, u(tall ? .056 : .046), u(.04), 5, C.quiet, .3, u(tall ? .07 : .046)],
+    ...more.map(f => [...f, READ, u(.036), u(.03), 1, C.quiet, .7, u(.03)]),
   ]);
   const lab = fit(st.number_label, READ, { w: sw * .5, max: u(.044), min: u(.036) }), num = numberFit(S, sw, u(.126)), pad = u(.042);
-  if (lab) put(S, "call to action", lab, m, signY + pad, C.panelInk, .9); else F.left.push("call to action");
-  if (onSign && placeLine(st)) { const f = fit(placeLine(st), READ, { w: sw - (lab ? lab.w + u(.05) : 0), max: u(.044), min: u(.027) }); if (f) put(S, "footer", f, half - m, signY + pad, C.panelInk, 1.1, "r"); else F.left.push("footer"); }
-  if (num) put(S, "number", num, m, signY + pad + (lab ? lab.cap : 0) + u(.034), C.panelInk, 1); else F.left.push("number");
+  if (lab) put(S, "call to action", lab, m, signY + pad, C.panelInk, .4); else F.left.push("call to action");
+  if (onSign && placeLine(st)) { const f = fit(placeLine(st), READ, { w: sw - (lab ? lab.w + u(.05) : 0), max: u(.044), min: u(.027) }); if (f) put(S, "footer", f, half - m, signY + pad, C.panelInk, .6, "r"); else F.left.push("footer"); }
+  if (num) put(S, "number", num, m, signY + pad + (lab ? lab.cap : 0) + u(.034), C.panelInk, .45); else F.left.push("number");
   return P;
 }
 const DRAW = { portrait, poster, storefront };
@@ -526,8 +532,8 @@ export function planArt(ad) {
   ad.numBox = R.number || [0, 0, 1, 1];
   ad.phones = P ? [{ img: pic.img, meta: { id: /^\d{2}|^upload-/.test(id) ? id : "sub-" + id, flat: true }, w: P.rect[2] - P.rect[0], h: P.rect[3] - P.rect[1], size: 1, home: P.plate ? [P.x + P.side * .78, P.y + P.side * .52] : [(P.rect[0] + P.rect[2]) / 2, (P.rect[1] + P.rect[3]) / 2], tIn: 0, tLand: .3, order: 0 }] : [];
   ad.lines = [];
-  ad.tl = { ...ad.tl, text: 0, hit: .3, lines: [0], tag: .55, number: 1, shine: 9e9, sparkle: 9e9, still: 1.8, revealEnd: 0, idle: null };
-  ad.tLanded = .3; ad.tOutro = null; ad.photo = { number: 1, outro: null }; ad.cues = {}; ad.spot = null; ad.groundImg = null; ad.groundClip = null; ad.groundCredit = null; ad.liveGround = false;
+  ad.tl = { ...ad.tl, text: 0, hit: .3, lines: [0], tag: .3, number: .45, shine: 9e9, sparkle: 9e9, still: 1.8, revealEnd: 0, idle: null };
+  ad.tLanded = .3; ad.tOutro = null; ad.photo = { number: .45, outro: null }; ad.cues = {}; ad.spot = null; ad.groundImg = null; ad.groundClip = null; ad.groundCredit = null; ad.liveGround = false;
   return ad.art;
 }
 const ease = q => 1 - (1 - clamp(q, 0, 1)) ** 4;
@@ -570,3 +576,6 @@ export function artFindings(ad) {
   if (!st.feed_where) out.push(["place", "note", "Add your town, so people know you are near."]);
   return out;
 }
+/** The lines with words and a voice of their own, and which of them nobody has yet approved by eye. */
+export const ART_LINES = Object.keys(LINES);
+export const artDraft = line => !!(LINES[line] || {}).draft;
