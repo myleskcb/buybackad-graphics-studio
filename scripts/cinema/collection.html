@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Black tie · Titanium collection</title>
+<style>
+/* typography */
+body{max-width:1440px;margin:auto;padding:32px 5vw 42px}
+a,button{color:inherit;font:inherit;text-decoration:none;outline-offset:5px}
+button{border:0;background:none;cursor:pointer;padding:12px 0}
+nav,footer{display:flex;gap:21px;flex-wrap:wrap}
+header{border-bottom:1px solid #594534;padding-bottom:26px}
+header small{font-size:13px}
+main{display:grid;grid-template-columns:1.42fr 1fr;align-items:center;gap:5%;margin:36px 0}
+h2{font-size:38px;margin:18px 0 22px}
+#transport{display:flex;align-items:center;gap:14px;font-size:14px;color:#fae6c0}
+#transport[hidden]{display:none}
+#transport input{flex:1;min-width:0}
+#transport button{min-width:54px}
+#transport span{font-variant-numeric:tabular-nums;white-space:nowrap}
+#stage{background:#15100a;position:relative;aspect-ratio:1;overflow:hidden}
+#stage [hidden]{display:none}
+video,#shot img{width:100%;display:block}
+#turn{height:100%;width:100%;cursor:grab;touch-action:none;user-select:none;text-align:center;background:radial-gradient(ellipse at 42% 48%,#977246,#24160d 57%,#0a0705)}
+#turn img{width:100%;height:87%;object-fit:contain;padding-top:4%;pointer-events:none}
+input{accent-color:#f3cc88;width:80%;display:block;margin:14px auto}
+#bodies,#colors{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#bodies button,#colors button{padding:13px 10px;border:1px solid #40362b;color:#ddcdb9;border-radius:8px;font-size:15px}
+#colors{margin:12px 0 26px}
+#colors span.dot{height:19px;width:19px}
+#bodies [aria-pressed=true],#colors [aria-pressed=true],button:hover{background:#312519;border-color:#d5ad75;color:#fff8ea}
+#views{gap:6px 13px;margin-bottom:25px}
+#views button{font-size:15px;border-bottom:1px solid transparent}
+#views [aria-pressed=true]{border-color:#ebc48a;color:#ebc48a}
+nav a,footer a{font-size:15px;color:#f3d8af;text-decoration:underline;text-underline-offset:5px}
+#save{padding:14px 18px;border-radius:8px;background:#fae6c0;color:#22160b;text-decoration:none}
+#files{align-items:center}
+footer{border-top:1px solid #594534;padding-top:24px;align-items:center}
+footer small{font-size:12px;margin-right:auto}
+p{color:#b3a698;font-size:14px;line-height:1.55}
+@media(max-width:860px){main{grid-template-columns:1fr;gap:20px}#stage{max-width:560px;width:100%;margin:auto}h1{font-size:40px;white-space:nowrap}h2{font-size:31px}header{gap:12px}header small{font-size:11px;text-align:right}nav{gap:13px}body{padding-top:22px}}
+</style>
+</head>
+<body>
+<header><h1>Black tie</h1><small>Titanium collection &nbsp; ✦ &nbsp; WeBuy.AD</small></header>
+<main>
+<div><div id="stage">
+  <video playsinline preload="metadata" aria-label="Black tie, 8 seconds"></video>
+  <div id="turn" hidden><img draggable="false" alt=""><input type="range" aria-label="Rotation angle in degrees" min="0" max="357" step="3" value="162"></div>
+  <a id="shot" hidden target="_blank"><img alt=""></a>
+</div>
+<div id="transport">
+  <button id="play">Play</button>
+  <input id="progress" type="range" min="0" max="7.99" step=".01" value="0" aria-label="Film position in seconds">
+  <span id="time">0:00 / 0:08</span>
+  <button id="mute">Mute</button>
+</div>
+</div>
+<section>
+  <small id="label"></small>
+  <h2 id="title"></h2>
+  <nav id="bodies" aria-label="Model"></nav>
+  <nav id="colors" aria-label="Titanium finish"></nav>
+  <nav id="views" aria-label="Shot"></nav>
+  <nav id="files">
+    <a id="save" download>2K film ↓</a>
+    <a id="photo" target="_blank">Ad photo</a>
+    <a id="blend" download>Blender scene ↓</a>
+  </nav>
+  <p id="note"></p>
+</section>
+</main>
+<footer><small>Compare all 16</small><a href="Lineup.jpg">Lineup</a><a href="Lenses.jpg">Lenses</a><a href="Buttons.jpg">Action &amp; volume</a><a href="Controls.jpg">Side controls</a></footer>
+<script>
+const catalogue=/* catalogue */;
+const $=s=>document.querySelector(s);
+const video=$("video"),turn=$("#turn"),angle=$("#turn input"),shot=$("#shot");
+let model=2,finish=3,view=0,drag;
+function toggle(){if(video.paused)video.play();else video.pause();}
+$("#play").onclick=video.onclick=toggle;
+$("#mute").onclick=()=>{video.muted=!video.muted;$("#mute").textContent=video.muted?"Unmute":"Mute";};
+$("#progress").oninput=e=>{video.pause();video.currentTime=+e.target.value;};
+video.onplay=video.onpause=video.onended=()=>{$("#play").textContent=video.ended?"Replay":video.paused?"Play":"Pause";};
+video.ontimeupdate=()=>{
+  $("#progress").value=video.currentTime;
+  $("#time").textContent="0:0"+Math.floor(video.currentTime)+" / 0:08";
+};
+const body=()=>catalogue[model],color=()=>body().colors[finish],id=()=>body().id+"-"+color().id;
+function spin(){$("#turn img").src=id()+"/turn/"+String(+angle.value/3).padStart(3,"0")+".webp"}
+angle.oninput=spin;
+turn.onpointerdown=e=>{
+  if(e.target===angle)return;
+  turn.setPointerCapture(e.pointerId);
+  drag={start:+angle.value,x:e.clientX};
+};
+turn.onlostpointercapture=()=>drag=null;
+turn.onpointermove=e=>{
+  if(!drag||!turn.hasPointerCapture(e.pointerId))return;
+  const value=drag.start+3*Math.round((e.clientX-drag.x)*120/turn.clientWidth);
+  angle.value=((value%360)+360)%360;
+  spin();
+};
+function buttons(target,items,index,select){
+  $(target).replaceChildren(...items.map((text,i)=>{
+    const button=document.createElement("button");
+    button.innerHTML=text;
+    button.setAttribute("aria-pressed",String(i===index));
+    button.onclick=()=>{select(i);render();$(target).children[i].focus({preventScroll:true});};
+    return button;
+  }));
+}
+function render(){
+  const name=id(),file=name+"/"+name;
+  const views=["Film","360°","Lenses","Action",model>=2?"Camera Control":"Side button","Wide"];
+  if(video.dataset.id!==name){
+    const at=video.currentTime||0;
+    video.dataset.id=name;
+    video.pause();
+    video.poster=file+".jpg";
+    video.src=file+".mp4";
+    video.onloadedmetadata=()=>{if(at>0 && at<7.98)video.currentTime=at;};
+    $("#save").href=file+".mp4";
+    $("#photo").href=file+".jpg";
+    $("#blend").href=file+".blend";
+  }
+  if(view!==0)video.pause();
+  video.hidden=$("#transport").hidden=view!==0;
+  shot.hidden=view<2;
+  turn.hidden=view!==1;
+  if(view===1)spin();
+  if(view>=2){
+    shot.href=$("#shot img").src=name+"/"+["0026","0062","0096","0150"][view-2]+".jpg";
+    $("#shot img").alt=body().title+" · "+color().name+" · "+views[view];
+  }
+  $("#turn img").alt=body().title+" · "+color().name;
+  $("#title").textContent=body().title;
+  $("#label").textContent=color().name+"   /   "+(model===0?"3×":"5×")+" telephoto";
+  buttons("#bodies",catalogue.map(b=>b.title.slice(7)),model,i=>model=i);
+  buttons("#colors",body().colors.map(c=>'<span class="dot" style="--tone:'+c.tint+'"></span>'+c.name),finish,i=>finish=i);
+  buttons("#views",views,view,i=>view=i);
+  $("#note").textContent=view===0?"8 seconds · After Hours · 2048 × 2048 · 24 fps. Pause to compare finishes at the same moment.":view===1?"Drag the phone or use the slider to turn it. This inspection view stays out of the film.":"Open the photograph for the 2K Cycles render. Switch finishes to compare the same camera angle.";
+}
+render();
+</script>
+</body>
+</html>
