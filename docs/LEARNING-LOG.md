@@ -7458,3 +7458,21 @@ slot have different jobs and must keep their own identifiers.
 **Rejected** relaxing the policy to allow arbitrary inline code.
 
 **RESUME HERE** Run scripts/verify_csp.mjs against production after each change to inline content and verify the real visitor path. Keep the phone and account checks above open for physical devices.
+
+## 2026-12-22 · Holiday and rotation headlines on the Mac
+
+The released JPEGs had joined letters on nine headlines. A clean Mac render
+separated them without a tracking change. The smallest gaps were 2 px on
+ny06, 3 px on xm01, xm03, ny16, x166 and x167, and 4 px on xm06, x157 and
+y161. All nine showed TEXT US (562) 999-4994.
+
+The queue's cyan lettering fell below the audit's white-text cutoffs.
+The audit now uses the commercial palette measurement for accent lines,
+two-colour house headlines and condition tabs. That exposed the outer ring
+crossing WE BUY on ny02. Raising both halves of the tabletop orbit by 35
+stage units cleared the title. All 47 pairs passed the audit and release
+check. The 665 library thumbnails and 366 partner pictures reproduced
+byte for byte.
+
+**RESUME HERE** Update iPhones.LA with the replacement pair IDs before
+fast-forwarding studio main. Keep the existing dates and schedule slots.

@@ -467,9 +467,9 @@ function glass(c, x, y, r, front) {
     }
   c.restore();
 }
-function band(c, t, front) {
+function band(c, t, front, lift = 0) {
   c.save();
-  c.translate(500, 395);
+  c.translate(500, 395 - lift);
   c.rotate(-0.28);
   let v = front ? 0 : Math.PI;
   const g = grad(c, -370, 0, 370, 0, ["#9092ff", "#4ae9ff", "#fff", "#40d6ff", "#434be6"]);
@@ -1175,7 +1175,10 @@ export function paintStage(c, ad, t) {
   if (stage.tabletop) {
     const globe = s.key === "globe";
     if (globe) glass(c, 500, 278, 234, false);
-    if (s.key === "orbit") band(c, t, false);
+    // The full-size outer ring reaches y=547, inside the classic title
+    // starting at 540.5. Keep both halves and their glow above the words.
+    const orbitLift = s.native && stage.layoutId === "classic" ? 35 : 0;
+    if (s.key === "orbit") band(c, t, false, orbitLift);
     const festive = ["pine", "snow", "mint", "box", "parcel", "frost"].includes(s.key);
     if (!sideSet && (s.key === "pine" || s.key === "snow")) dress(c, "tree", 165, 358, 166, 0, 9);
     const base = globe ? 413 : s.key === "mint" ? 457 : 476;
@@ -1220,7 +1223,7 @@ export function paintStage(c, ad, t) {
       p.size = size * k;
     }
     if (globe) glass(c, 500, 278, 234, true);
-    if (s.key === "orbit") band(c, t, true);
+    if (s.key === "orbit") band(c, t, true, orbitLift);
     const trim = {
       pine: "pine",
       mint: "cane",

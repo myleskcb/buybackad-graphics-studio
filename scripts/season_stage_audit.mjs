@@ -17,7 +17,8 @@ if (studies && ["--commercials", "--queue", "--variety"].some((flag) => process.
 const films = studies || process.argv.includes("--commercials");
 const queue = studies ? (await import("./year_campaign.mjs")).yearCampaign(hailuo) : films ? collection : scheduled;
 const variety = process.argv.includes("--variety");
-const campaign = films || variety || process.argv.includes("--queue");
+const queued = process.argv.includes("--queue");
+const campaign = films || variety || queued;
 const history = [],
   counts = new Map(),
   perProduct = new Map();
@@ -36,6 +37,10 @@ function unique(field, value, id) {
 }
 // The studio uses saturated oranges and cyans as foregrounds too.
 // Use the actual ink/ground midpoint for coverage and component tests.
+// The queue's cyan is darker than both white-text cutoffs. It colours
+// the subheading and, on house layouts, product words and condition tabs.
+const useMidpoint = (s, part) =>
+  films || (queued && (part === "line" || (s.house && (part === "headline" || part === "selling points"))));
 function midpoint(s) {
   const gray = (hex) => [0.299, 0.587, 0.114].reduce((sum, c, i) => sum + c * parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16), 0);
   const [ground, accent] = s.colours.map(gray);
@@ -103,7 +108,7 @@ for (let i = 1; i <= (campaign ? queue.length : 12); i++) {
     dir =
       (hailuo ? ".render/year-hailuo/" : studies ? ".render/year-studies/" : films ? ".render/house-commercials/" : variety ? ".render/variety/" : campaign ? ".render/queue/" : ".render/stages/") + id;
   const s = JSON.parse(fs.readFileSync(dir + ".json"));
-  if (films || process.argv.includes("--queue")) checkRecipe(s, queue[i - 1]);
+  if (films || queued) checkRecipe(s, queue[i - 1]);
   if (films || variety) {
     for (const [key, value] of Object.entries(queue[i - 1])) assert.equal(s[key], value, id + " stale " + key);
     const plan = JSON.parse(fs.readFileSync(dir + ".plan.json"));
@@ -175,7 +180,7 @@ for (let i = 1; i <= (campaign ? queue.length : 12); i++) {
     for (let b = y; b < Y; b++) for (let j = x; j < X; j++) sorted.push(b * w + j);
     const kinetic = films && r === "headline" && FILMS.find((f) => f.key === s.key)?.kind === "kinetic";
     const low = films ? Math.max(70, midpoint(s) - 26) : 70,
-      high = films ? Math.min(182, midpoint(s) + 45) : 182;
+      high = useMidpoint(s, r) ? Math.min(182, midpoint(s) + 45) : 182;
     const mark = reversed(s, r) ? sorted.filter((n) => a[n] < low) : sorted.filter((n) => a[n] > high);
     assert(mark.length > 12, r);
     return [mark, r, kinetic && sorted];
@@ -194,7 +199,7 @@ for (let i = 1; i <= (campaign ? queue.length : 12); i++) {
         assert(mass(p) > 0.54 * mass(239 * area), id + " moving headline " + f);
         continue;
       }
-      const floor = films ? Math.min(126, midpoint(s)) : 126;
+      const floor = useMidpoint(s, r) ? Math.min(126, midpoint(s)) : 126;
       const mismatch = mark.filter((n) => (reversed(s, r) ? a[n + p] > 132 : a[n + p] < floor)).length / mark.length;
       errors[r] = Math.max(errors[r] || 0, mismatch);
       assert(mismatch < 0.08, [id, r, f, mismatch].join(" "));
@@ -280,7 +285,7 @@ function checkLetters(m, src) {
       t += 7;
       b -= 7;
     }
-    const cut = films ? midpoint(m) : inverted ? 110 : 166;
+    const cut = useMidpoint(m, part) ? midpoint(m) : inverted ? 110 : 166;
     const ink = (j) => (inverted ? a[j] < cut : a[j] > cut);
     for (let y = t; y < b; y++)
       for (let x = l; x < r; x++) {
