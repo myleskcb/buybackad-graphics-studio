@@ -802,6 +802,70 @@ async function browserPart() {
     return page;
   };
   try {
+    // Signed-out actions must survive either auth tab and stop at explicit payment consent.
+    const enterAccount = async (page, email, returning = false) => {
+      await page.waitForSelector('#auth-overlay.show');
+      if (returning) await page.click('#auth-tab-in');
+      await page.fill('#auth-email', email);
+      await page.fill('#auth-pass', 'a-long-password');
+      await page.click('#auth-go');
+      await page.waitForSelector('#auth-overlay.show', { state: 'hidden' });
+    };
+    {
+      const page = await newPage(390);
+      await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => !!document.querySelector('[data-plan="pro"]').onclick);
+      const email = 'intent@x.example';
+      const before = S.sessions.size;
+      await page.click('[data-plan="pro"]');
+      await enterAccount(page, email);
+      await page.waitForSelector('#co-overlay.show #co-agree');
+      ok((await page.textContent('#co-title')) === 'WeBuy.AD Pro' && /every month at \$60/.test(await page.textContent('#co-terms'))
+        && await page.isDisabled('#co-go') && S.sessions.size === before, 'signup from landing resumes Pro monthly, consent required');
+      await page.context().close();
+
+      const again = await newPage(1280);
+      await again.goto(BASE + '/?plans=1', { waitUntil: 'domcontentloaded' });
+      await again.click('.plans-toggle button:nth-child(2)');
+      await again.click('#plans-grid .plan-card:nth-child(2) .plan-btn');
+      await enterAccount(again, email, true);
+      await again.waitForSelector('#co-overlay.show #co-agree');
+      ok((await again.textContent('#co-title')) === 'WeBuy.AD Starter' && /every year at \$250/.test(await again.textContent('#co-terms'))
+        && await again.isDisabled('#co-go') && S.sessions.size === before, 'login from plans preserves Starter yearly, consent required');
+      await again.context().close();
+
+      const inc = userBlob(email);
+      inc.rsus = { plan: 'pro', until: Date.now() + 86400e3 };
+      setUser(inc);
+      const linked = await newPage(1280);
+      await linked.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+      await linked.waitForFunction(() => !!document.querySelector('[data-plan="basic"]').onclick);
+      await linked.click('[data-plan="basic"]');
+      await enterAccount(linked, email, true);
+      await linked.waitForSelector('#page-plans.active');
+      ok(/already includes Pro/.test(await linked.textContent('#plans-sub')) && !await linked.isVisible('#co-overlay')
+        && S.sessions.size === before, 'included plan covers both itself and the lower tier');
+      await linked.context().close();
+    }
+    {
+      const page = await newPage(1280);
+      await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => !!document.querySelector('[data-plan="business"]').onclick);
+      await page.evaluate(() => { window.pendingGate = gateExport(2160); });
+      await page.click('#auth-cancel');
+      ok(await page.evaluate(async () => await window.pendingGate === null), 'cancelling stops the pending download');
+      await page.evaluate(() => { window.pendingGate = gateExport(2160); });
+      await page.click('#auth-tab-in');
+      await page.click('#auth-forgot');
+      ok((await page.getAttribute('#auth-hint a', 'href')).startsWith('mailto:support@webuy.ad'), 'recovery contact works even when reset mail is disabled');
+      await page.click('#auth-cancel');
+      await page.click('#auth-tab-up');
+      await enterAccount(page, 'download@x.example');
+      const gate = await page.evaluate(() => window.pendingGate);
+      ok(gate && gate.px === 1080 && gate.watermark && userBlob('download@x.example').exports.count === 0,
+        'signup resumes the same download at the Free size with watermark, no premature count');
+      await page.context().close();
+    }
     // the landing's plans, wide and on a phone
     for (const w of [1440, 390]) {
       const page = await newPage(w);

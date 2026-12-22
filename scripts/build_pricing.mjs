@@ -26,7 +26,7 @@ const CHECK = process.argv.includes('--check');
 const usd = (cents) => '$' + (cents / 100).toLocaleString('en-US', { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 });
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const ids = Object.keys(P.PLANS), paid = ids.filter((id) => id !== 'free');
-const HOT = 'pro';   // "Most popular" on the cards; Business wears "Unlimited video"
+const HOT = 'pro';   // "Photo + video" on the cards; Business wears "Unlimited video"
 const rows = P.featureRows(), bullets = Object.fromEntries(ids.map((id) => [id, P.planBullets(id)]));
 
 /* ---------- app.js: the browser's copy ---------- */
@@ -40,6 +40,7 @@ const appBlock = `/* PLANS:BEGIN. The browser's copy of netlify/lib/plans.mjs, d
    PLAN_ROWS is the feature breakdown, PLAN_BULLETS each card's list, PLAN_FOR
    each plan's line. Owner, 2026-10-09: $25 / $60 / $100, Free beside them;
    2026-11-18: Pro's videos limited, Business's unlimited. */
+const PLAN_RANK = ${lit(P.RANK)};
 const PLANS = {
 ${ids.map((id) => `  ${id}: ${lit(Object.assign({}, P.PLANS[id], id === HOT ? { hot: true } : {}))},`).join('\n')}
 };
@@ -58,7 +59,7 @@ const PLAN_FOR = ${lit(P.PLAN_FOR)};
 const yearSaving = (p) => (p.price.year ? p.price.month * 12 - p.price.year : 0);
 const card = (id) => {
   const p = P.PLANS[id], hot = id === HOT, free = id === 'free';
-  const tag = hot ? '\n      <div class="lp-price-tag">Most popular</div>' : id === 'business' ? '\n      <div class="lp-price-tag lp-price-tag-video">Unlimited video</div>' : '';
+  const tag = hot ? '\n      <div class="lp-price-tag">Photo + video</div>' : id === 'business' ? '\n      <div class="lp-price-tag lp-price-tag-video">Unlimited video</div>' : '';
   const price = free ? '$0<small> forever</small>' : usd(p.price.month) + '<small>/mo</small>';
   const alt = free ? 'No card needed' : `or ${usd(p.price.year)} a year: <b>you save ${usd(yearSaving(p))}</b> (${yearSaving(p) / p.price.month} months free)`;
   const btn = free ? '<button class="btn btn-outline" data-goto="easy">Start free</button>'
