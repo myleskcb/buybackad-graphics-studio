@@ -367,7 +367,7 @@ function poster(ad, S, C, product) {
   const gw = gap[2] - gap[0], gh = gap[3] - gap[1], upright = product.ar < .72, rot = upright ? 12 : 0, a = rot * Math.PI / 180;
   const bw = product.w * Math.cos(a) + product.h * Math.sin(a), bh = product.h * Math.cos(a) + product.w * Math.sin(a);
   const s = below ? (upright ? u(.56) / product.w : Math.min(u(product.ar > 1.25 ? 1.02 : .84) / product.w, gh * .98 / product.h))
-    : Math.min((gw - u(product.ar > 1.25 ? -.06 : .035)) / bw, (gh - (upright ? u(.02) : u(.045))) / bh);
+    : Math.min((gw - u(product.ar > 1.25 ? .03 : .035)) / bw, (gh - (upright ? u(.02) : u(.045))) / bh);
   const bW = bw * s, bH = bh * s, cx = below ? W * (upright ? .6 : .5) : product.ar > 1.25 || S.wide ? gap[0] + gw / 2 : W - m - bW / 2, cy = below ? (upright ? gap[1] + bH / 2 : gap[1] + gh * .46) : (upright ? gap[3] - bH / 2 : gap[1] + u(.03) + (gh - u(.03)) / 2);
   return { x: cx - product.w * s / 2, y: cy - product.h * s / 2, w: product.w * s, h: product.h * s, rot, floor: product.ar > 1.25, rect: [Math.max(0, cx - bW / 2), Math.max(0, cy - bH / 2), Math.min(W, cx + bW / 2), Math.min(H, cy + bH / 2)] };
 }
@@ -579,3 +579,5 @@ export function artFindings(ad) {
 /** The lines with words and a voice of their own, and which of them nobody has yet approved by eye. */
 export const ART_LINES = Object.keys(LINES);
 export const artDraft = line => !!(LINES[line] || {}).draft;
+/** What a direction says for a line when nothing is typed: only what it buys and how to ask. */
+export const artWords = (line, es) => { const L = LINES[line] || {}; return { headline: es ? "Compramos " + (L.goods_es || "") : "We buy " + (L.goods || ""), detail: (es ? L.detail_es : L.detail) || DETAIL[es ? 1 : 0] }; };

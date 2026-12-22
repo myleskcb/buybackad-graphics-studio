@@ -6,6 +6,8 @@
      board   the owner's comparison, from the real pages. For each direction the shop's brief is typed into Easy
              Mode on a phone-sized page, its Download pressed and the file set beside the preview; then "Make the
              video" carries the ad to the video maker, which saves the MP4 and its photo in 1:1, 4:5 and 9:16.
+     review  the pictures of the design review (scripts/design_review.mjs): the approved lines in every direction and
+             size, beside the ad the site makes today from the same words. --only iphone-poster:4x5:3 draws one again.
      audit   every line the full ad sells for, in every direction, size and seed, drawn by the shared engine and
              read by its own pre-flight. The totals say what was drawn, what failed and what was not tried, and the
              pictures are kept to be looked at: a pass here is not a judgement of the design.
@@ -13,8 +15,10 @@
              a digit dropped from the number, a file that is not its preview) and each must be caught.
 
    usage:  PLAYWRIGHT_MODULE=$PWD/scripts/pw_local.cjs FABRIC_JS=/path/fabric.min.js node scripts/art_directions.mjs board [--art portrait] [--sizes 1:1,4:5]
-                (a video takes about a minute here, so run the directions and sizes side by side)
-           ... audit [--seeds 2] [--lines iphone,gold] [--part 1/4]        (parts can run side by side)
+                (a video takes about a minute here, so run the directions and sizes side by side;
+                --art house makes the same brief's ad as the site makes it today)
+           ... audit [--seeds 2] [--lines iphone,gold] [--part 1/4]        (parts can run side by side;
+                --art house makes the same brief's ad as the site makes it today)
            ... break
    Writes to .render/art/ (never to the site). Exits 1 on a failure. */
 import { createRequire } from "node:module";
@@ -40,7 +44,7 @@ if (JOB === "board") await Promise.all(ARTS.map(async art => {
     const ask = api; api = async (p, b) => p === "/export/check" ? { ok: true, px: 1440, admin: true, watermark: false, video: true } : ask(p, b);
     jset("pgfx_area_asked", true); const a = await resolveArea(B.zip); if (a) setArea(a);
     if (currentCat !== "phones") setCategory("phones"); showEasy();
-    const s = FullAdStudio.state; s.art = art; s.words.iphone = { headline: B.headline, tag: B.tag, label: B.label }; $("ez-phone").value = B.number; FullAdStudio.enter();
+    const s = FullAdStudio.state; s.art = art === "house" ? "" : art; s.words.iphone = { headline: B.headline, tag: B.tag, label: B.label }; $("ez-phone").value = B.number; FullAdStudio.enter();
   }, { art, B: BRIEF });
   const settled = () => page.waitForFunction(() => document.getElementById("fa-preview")?.getAttribute("aria-busy") === "false", null, { timeout: 60000 });
   for (const f of ["square", "three4", "story"]) {
@@ -71,6 +75,29 @@ async function apart([a, b]) {
   let size; const small = async u => { const m = await createImageBitmap(await (await fetch(u)).blob()); size = [m.width, m.height]; let c = document.createElement("canvas"); c.width = c.height = 768; c.getContext("2d").drawImage(m, 0, 0, 768, 768);
     for (let k = 0; k < 4; k++) { const n = document.createElement("canvas"); n.width = n.height = c.width / 2; n.getContext("2d").drawImage(c, 0, 0, n.width, n.height); c = n; } return c.getContext("2d").getImageData(0, 0, 48, 48).data; };
   const A = await small(a), B = await small(b); let d = 0; for (let i = 0; i < A.length; i += 4) d += Math.abs(A[i] - B[i]) + Math.abs(A[i + 1] - B[i + 1]) + Math.abs(A[i + 2] - B[i + 2]); return { mean: d / (A.length / 4 * 3), size };
+}
+
+if (JOB === "review") {
+  const cx = await browser.newContext({ viewport: { width: 1280, height: 900 } }), page = await cx.newPage(), dir = arg("--out", OUT + "review").replace(/\/$/, "") + "/", only = arg("--only"); mkdirSync(dir, { recursive: true });
+  page.on("pageerror", e => fail("page error " + e.message));
+  await page.goto(BASE + "?demo=1&directions=1", { waitUntil: "load" });
+  await page.waitForFunction(() => typeof renderEzCanvas === "function" && window.FullAdStudio, null, { timeout: 60000 });
+  await page.evaluate(async B => { account = { email: "sample@local", role: "admin", plan: "pro" }; loadAccount = async () => account; jset("pgfx_area_asked", true); const a = await resolveArea(B.zip); if (a) setArea(a); $("ez-phone").value = B.number; $("ez-website").value = ""; }, BRIEF);
+  const [oid, oasp, oseed] = only.split(":"), lines = only ? [oid.split("-")[0]] : arg("--lines", "iphone,gold,coins,car").split(","), arts = only ? [oid.split("-")[1]] : ["house", ...ARTS];
+  for (const line of lines) for (const art of arts) for (const [asp, h] of [["1x1", 1080], ["4x5", 1350], ["9x16", 1920]]) {
+    if (only && asp !== oasp) continue;
+    const r = await page.evaluate(async ({ line, art, h, seed, B }) => {
+      const M = await import("/motion/fullad.js"), A = await import("/motion/art-direction.js"), FS = window.FullAdStudio, FA = FS.state, L = FS.lines().find(s => s.key === line); if (!L) return { err: "no line " + line };
+      if (currentCat !== L.cat) setCategory(L.cat); FA.line[L.cat] = line; FA.recipe[L.cat] = ""; FA.seed = seed; FA.pair = ""; FA.voice = ""; FA.set = {}; FA.biz = ""; FA.art_lock = {}; FA.art = "";
+      const w = A.artWords(line); FA.words = { [line]: { headline: w.headline, tag: w.detail, label: B.label } }; if (art !== "house") FA.art = art;
+      const { ad, st } = await FS.build(1080, { w: 1080, h }), c = M.fullStill(ad), pf = M.fullPreflight(ad, c);
+      return { url: c.toDataURL("image/jpeg", .9), why: st.art_why || "", product: st.art_product || "", scheme: st.art_scheme || "", bad: pf.findings.filter(f => f.level === "fix").map(f => f.say), size: [c.width, c.height] };
+    }, { line, art, h, seed: +(oseed || 1), B: BRIEF });
+    if (r.err) { fail(r.err); continue; }
+    const file = `${line}-${art}-${asp}-${oseed || 1}.jpg`; writeFileSync(dir + file, Buffer.from(r.url.split(",")[1], "base64")); delete r.url;
+    if (art !== "house" && r.bad.length) fail(`${file}: ${r.bad.join(" / ")}`);
+    console.log(JSON.stringify({ line, art, asp, seed: +(oseed || 1), file, ...r }));
+  }
 }
 
 if (JOB === "audit") {

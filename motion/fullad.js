@@ -2742,7 +2742,7 @@ export function fullStyle(st, seed, phoneIndex = [], pick = {}, keep = [], opts 
   // a look's small line that says what the call to action says (a video look's tag CALL OR TEXT over its CALL OR
   // TEXT, rule 158) gives way to one from the list: the ad never says one thing twice
   const LINES = es ? FULL_WORDS.line_es : FULL_WORDS.line;
-  const line = st.feed_line ?? (st.tag && !sharesWord(st.tag, label) ? st.tag : st.tag ? fresh(LINES, [st.headline, label]) : one(LINES));
+  const line = st.feed_line ?? (st.tag && !sharesWord(st.tag, label) ? st.tag : st.tag ? st.subject && st.subject !== "iphone" ? st.tag : fresh(LINES, [st.headline, label]) : one(LINES));   // the list is the iPhone's own: another line keeps its words (a gold ad once said ANY CARRIER, CRACKED OK, 2026-12-22)
   /* the selling points (rule 164, motion/full-points.js): typed ones as typed; otherwise two to four drawn by the seed from
      the line's own promises and any buyer's, each in one of its phrasings, in the ad's language (a line's old fixed list
      counts as untyped) */

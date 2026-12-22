@@ -234,6 +234,7 @@ function styleNow(S, ids, set, size, R = recipeNow()) {
   // colourway what its seed leans toward (fullad.js fullStyle)
   if (R && R.ground_photo) base.ground_hint = { ...R.ground_photo };
   if (R && R.hint) base.hint = R.hint;
+  if (up(w.tag)) base.feed_line = up(w.tag);   // the line under the headline as typed, whatever words the call to action shares with it
   const where = whereNow(); if (where) base.feed_where = where;
   /* the area the photograph is chosen by (fullad.js groundFor: metroOf(st.area); 2026-11-22, "when the area is one of
      the 20 biggest US metros, the photograph is usually of that city... a photograph tagged with another place never
