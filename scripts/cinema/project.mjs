@@ -9,10 +9,17 @@ import { once } from "node:events";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
-const [src,dst,brief,...ids]=process.argv.slice(2);
-if(!ids.length || !ids.every(id=>/^1[56]-pro(-max)?-(black|white|natural|blue|desert)$/.test(id)))
+const args=process.argv.slice(2);
+const portable=args[0]==="--portable";
+if(portable)args.shift();
+const [src,dst,brief,...ids]=args;
+const catalogue=JSON.parse(readFileSync(new URL("studio_devices.json",import.meta.url)));
+const finishes=new Map(Object.entries(catalogue).flatMap(([body,[,,colors]])=>
+  Object.entries(colors).map(([name,hex])=>[body+"-"+name,{body,hex}])));
+if(portable && !ids.length)ids.push(...finishes.keys());
+if(!ids.length || !ids.every(id=>portable?finishes.has(id):/^1[56]-pro(-max)?-(black|white|natural|blue|desert)$/.test(id)))
   throw Error("Pass a render root, output folder, private brief JSON and the device IDs.");
-const keys=[0,13,26,38,47,48,62,79,80,96,111,112,126,150,191];
+const keys=portable?[0,47,48,79,80,111,112,150,191]:[0,13,26,38,47,48,62,79,80,96,111,112,126,150,191];
 const words=JSON.parse(readFileSync(brief));
 const music=process.env.SCORE || "motion/sounds/cinema/after-hours-8.mp3";
 const ff = args=>execFileSync("ffmpeg",["-v","error","-y","-threads","2","-filter_threads","1",...args]);
@@ -22,18 +29,26 @@ await once(server,"listening");
 const browser=await chromium.launch({channel:"chrome",args:["--enable-gpu","--use-angle=metal"]});
 try {
   for (const id of ids) {
-    const dir=join(src,id), out=join(dst,id);
+    const variant=finishes.get(id);
+    const dir=join(src,variant?.body||id), out=join(dst,id);
     const bg=join(src,id.slice(0,id.lastIndexOf("-"))+"-background");
     if (existsSync(join(out,"done")) && !process.env.REDO) continue;
     let tries=0;
-    while(!keys.every(f=>existsSync(join(bg,f+".jpg")) && existsSync(join(dir,String(f).padStart(4,"0")+".jpg")))){
-      if(++tries>300)throw Error("Missing Cycles shots for "+id);
+    while(!keys.every(f=>(portable || existsSync(join(bg,f+".jpg"))) && existsSync(join(dir,String(f).padStart(4,"0")+".jpg")))){
+      if(++tries>1200)throw Error("Missing Cycles shots for "+id);
       await delay(2500);
+    }
+    const data=portable?JSON.parse(readFileSync(join(dir,"camera.json"))):null;
+    const matrices=data?data.poses:JSON.parse(readFileSync(join(dir,"cameras.json")));
+    if(data){
+      delete data.poses;
+      data.color=[...Buffer.from(variant.hex,"hex")].map(c=>c/255);
+      words.product=data.mac?"MacBooks":"iPads";
     }
     mkdirSync(out,{recursive:true});
     const files=new Map([["/mux.js","motion/vendor/mp4-muxer.min.js"],["/film.js","motion/cinema/black-tie.js"],
      ...["gloock-400","satoshi-700","satoshi-900"].map(f=>["/assets/fonts/"+f+".woff2","assets/fonts/"+f+".woff2"]),
-     ["/mesh",join(dir,"stage.bin")],...keys.map(f=>["/empty"+f,join(bg,f+".jpg")]),...keys.map(f=>["/"+f,join(dir,String(f).padStart(4,"0")+".jpg")])]);
+     ["/spin.js","scripts/cinema/turn.js"],["/mesh",join(dir,data?"studio.bin":"stage.bin")],...keys.map(f=>["/empty"+f,join(bg,f+".jpg")]),...keys.map(f=>["/"+f,join(dir,String(f).padStart(4,"0")+".jpg")])]);
     server.removeAllListeners("request");
     server.on("request",(req,res)=>{
       if(req.url==="/")return res.end('<!doctype html><script src="/mux.js"></script>');
@@ -47,11 +62,11 @@ try {
     const page=await browser.newPage();
     page.on("console",m=>{if(m.type()==="error")console.error(m.text().slice(0,120));});
     await page.exposeFunction("save", (name,b64)=>{
-      if(!/^(clean|spot)\.mp4$|^\d+\.jpg$/.test(name))throw Error(name);
+      if(!/^(clean|spot|preview|turn)\.mp4$|^\d+\.jpg$/.test(name))throw Error(name);
       writeFileSync(join(out,name),Buffer.from(b64,"base64"));
     });
     await page.goto("http://127.0.0.1:"+server.address().port);
-    await page.evaluate(async({keys,matrices,words})=>{
+    await page.evaluate(async({keys,matrices,words,data})=>{
       const {blackTie,loadCinemaFonts}=await import("/film.js");
       await loadCinemaFonts();
       const size=2048;
@@ -67,6 +82,16 @@ try {
       const mesh = new Float32Array(await (await fetch("/mesh")).arrayBuffer());
       const buffer=g.createBuffer();
       g.bindBuffer(g.ARRAY_BUFFER,buffer);
+      let count;
+      if(data){
+        // Each studio vertex has position, normal and a material index.
+        count=i=>i<112?data.count:mesh.length/7;
+        g.bufferData(g.ARRAY_BUFFER,mesh,g.STATIC_DRAW);
+        for(let i=0;i<3;i++){
+          g.enableVertexAttribArray(i);
+          g.vertexAttribPointer(i,i===2?1:3,g.FLOAT,false,28,12*i);
+        }
+      }else{
       // Keep the moving camera on the actual device. The sweep is an
       // unoccupied plate so it never projects a second phone at silhouettes.
       // Preserve the floor, dais and contact reflections on the wide shot.
@@ -85,10 +110,11 @@ try {
         }
       }
       sorted.copyWithin(phone,stage);
-      const count=i=>(phone+(i>=112?mesh.length-stage:0))/3;
+      count=i=>(phone+(i>=112?mesh.length-stage:0))/3;
       g.bufferData(g.ARRAY_BUFFER,sorted,g.STATIC_DRAW);
       g.enableVertexAttribArray(0);
       g.vertexAttribPointer(0,3,g.FLOAT,false,0,0);
+      }
       function shader(type,src){
         const s=g.createShader(type);
         g.shaderSource(s,"#version 300 es\nprecision highp float;\n"+src);
@@ -104,6 +130,12 @@ try {
         if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(g.getProgramInfoLog(p));
         return p;
       }
+      const wash=`
+        uniform float intensity;
+        vec3 studio(vec2 uv) {
+          vec2 d=(uv-vec2(.32,.53))*vec2(2.75,3.5);
+          return vec3(.033,.024,.019)+intensity*vec3(.56,.35,.174)*exp(-dot(d,d));
+        }`;
       const setPlate=program(`
         out vec2 uv;
         void main(){
@@ -114,21 +146,28 @@ try {
         uniform sampler2D a,b;
         uniform float u;
         out vec4 Color;
-        void main(){Color=mix(texture(a,uv),texture(b,uv),u);}`);
+        ${wash}
+        void main(){Color=${data?"vec4(studio(uv),1.)":"mix(texture(a,uv),texture(b,uv),u)"};}`);
       const visibility=program(`
         layout(location=0) in vec3 xyz; uniform mat4 C;
         void main(){ gl_Position=C*vec4(xyz,1.0); }
       `,`void main(){}`);
       const view=program(`
         layout(location=0) in vec3 xyz;
+        layout(location=2) in float material;
+        flat out float kind;
         uniform mat4 C,A,B;
         out vec4 a,b;
         out vec2 yz;
         void main(){
           vec4 p=vec4(xyz,1.0);
+          kind=material;
           yz=xyz.yz; a=A*p; b=B*p; gl_Position=C*p;
         }`,`
         in vec4 a,b;
+        flat in float kind;
+        uniform vec3 tint;
+        ${wash}
         in vec2 yz;
         uniform sampler2D imageA,imageB,emptyA,emptyB;
         uniform highp sampler2D depthA,depthB;
@@ -138,30 +177,51 @@ try {
           float observed=texture(depth,q.xy).r;
           float delta=(q.z-observed)*z*z/0.0303;
           vec2 d=min(q.xy,1.0-q.xy);
-          return smoothstep(0.0,.008,min(d.x,d.y))*(1.0-smoothstep(.00014,.00062,delta));
+          // Feather an incoming light sample from the border of its camera
+          // frustum. A narrow band leaves a hard moving seam on flat metal.
+          float edge=smoothstep(0.,${data?".235":".008"},min(d.x,d.y));
+          return edge*(1.0-smoothstep(.00014,.00062,delta));
         }
         void main(){
-          if(yz.x>.364)discard;
+          if(yz.x>${data?".65":".364"})discard;
           vec3 p=.5+.5*a.xyz/a.w, q=.5+.5*b.xyz/b.w;
           float wa=visible(depthA,p,a.w)*(1.-u);
           float wb=visible(depthB,q,b.w)*u;
           float k=wa+wb>.00001?wb/(wa+wb):u;
+          ${data?`if(kind>=0.){
+            // Near a disocclusion, ease in whatever sample is unoccluded.
+            vec2 dp=min(p.xy,1.-p.xy),dq=min(q.xy,1.-q.xy);
+            float sa=smoothstep(0.,.235,min(dp.x,dp.y))*(1.-u);
+            float sb=smoothstep(0.,.235,min(dq.x,dq.y))*u;
+            float fallback=sa+sb>.00001?sb/(sa+sb):u;
+            k=mix(fallback,k,smoothstep(.0,.07,wa+wb));
+          }`:""}
           vec3 ca=texture(imageA,p.xy).rgb;
           vec3 cb=texture(imageB,q.xy).rgb;
           vec3 finalColor=mix(ca,cb,k);
           // The back of the floor, briefly obscured in both samples, must
           // reveal the bare set. Keep the contact shadow and front reflection.
+          ${data?`
+          if(kind==1. || kind==2.) {
+            float l=dot(finalColor,vec3(.2126,.7152,.0722));
+            vec3 base=pow(tint/.82,vec3(.90));
+            finalColor*=mix(base,vec3(1.),.5*smoothstep(.84,1.,l));
+          }else if(kind < -1.5) {
+            float fade=max(smoothstep(.17,.54,yz.x),1.-smoothstep(.0,.012,wa+wb));
+            finalColor=mix(finalColor,studio(gl_FragCoord.xy/2048.),fade);
+          }`:`
           if(yz.y < -.01795) {
             vec2 uv=gl_FragCoord.xy/2048.;
             vec3 clean=mix(texture(emptyA,uv).rgb,texture(emptyB,uv).rgb,u);
             float fade=max(smoothstep(.06,.105,yz.x),1.-smoothstep(.0,.04,wa+wb));
             finalColor=mix(finalColor,clean,fade);
-          }
+          }`}
           Color=vec4(finalColor,1.0);
         }`);
       const loc=(p,name)=>g.getUniformLocation(p,name);
       const set=(p,name,i)=>g.uniformMatrix4fv(loc(p,name),false,matrices[i]);
       g.useProgram(view);
+      if(data)g.uniform3fv(loc(view,"tint"),data.color);
       ["imageA","imageB","depthA","depthB","emptyA","emptyB"].forEach((name,i)=>g.uniform1i(loc(view,name),i));
       g.enable(g.DEPTH_TEST);
       g.clearColor(.015,.013,.019,1);
@@ -183,10 +243,13 @@ try {
         g.activeTexture(g.TEXTURE0);
         const color=tex(g.LINEAR);
         g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,img);
+        let empty=null;
+        if(!data){
         const bg=new Image();bg.src="/empty"+i;
         await bg.decode();
-        const empty=tex(g.LINEAR);
+        empty=tex(g.LINEAR);
         g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,bg);
+        }
         const depth=tex(g.NEAREST);
         g.texStorage2D(g.TEXTURE_2D,1,g.DEPTH_COMPONENT24,size,size);
         const fb=g.createFramebuffer();
@@ -213,12 +276,14 @@ try {
         g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
         g.disable(g.DEPTH_TEST);
         g.useProgram(setPlate);
+        if(data)g.uniform1f(loc(setPlate,"intensity"),i>=112?1:.5);
         [a.empty,b.empty].forEach((t,i)=>{g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,t);});
         g.uniform1i(loc(setPlate,"a"),0);g.uniform1i(loc(setPlate,"b"),1);
         g.uniform1f(loc(setPlate,"u"),u);
         g.drawArrays(g.TRIANGLES,0,3);
         g.enable(g.DEPTH_TEST);
         g.useProgram(view);
+        if(data)g.uniform1f(loc(view,"intensity"),1);
         [a.color,b.color,a.depth,b.depth,a.empty,b.empty].forEach((t,i)=>{g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,t);});
         set(view,"A",l);set(view,"B",r);set(view,"C",i);
         g.uniform1f(loc(view,"u"),u);
@@ -230,35 +295,51 @@ try {
         await window.save(name,data);
       };
       let err;
-      function encoder(name,bitrate) {
+      function encoder(name,bitrate,edge=size) {
         const M=window.Mp4Muxer;
-        const mux=new M.Muxer({target:new M.ArrayBufferTarget(),video:{codec:"avc",width:size,height:size,frameRate:24},fastStart:"in-memory"});
+        const mux=new M.Muxer({target:new M.ArrayBufferTarget(),video:{codec:"avc",width:edge,height:edge,frameRate:24},fastStart:"in-memory"});
         const enc=new VideoEncoder({output:(chunk,meta)=>mux.addVideoChunk(chunk,meta),error:e=>{err=e;}});
-        enc.configure({codec:"avc1.640034",width:size,height:size,framerate:24,bitrate,latencyMode:"quality"});
+        enc.configure({codec:"avc1.640034",width:edge,height:edge,framerate:24,bitrate,latencyMode:"quality"});
         return {async push(canvas,i){
           while(enc.encodeQueueSize>5 && !err)await new Promise(r=>setTimeout(r,5));
           if(err)throw err;
           const f=new VideoFrame(canvas,{timestamp:Math.round(i*1e6/24),duration:41667});
-          enc.encode(f,{keyFrame:[0,24,48,64,80,96,112,136,160,184].includes(i)});f.close();
+          enc.encode(f,{keyFrame:name==="turn"?i%4===0:[0,24,48,64,80,96,112,136,160,184].includes(i)});f.close();
         },async finish(){
           await enc.flush();enc.close();mux.finalize();
           await save(name+".mp4",new Blob([mux.target.buffer]));
         }};
       }
+      const small=canvas();
+      small.width=small.height=720;
+      const mini=small.getContext("2d",{alpha:false});
+      if(data){
+        const {turn}=await import("/spin.js");
+        await turn({g,program,loc,setPlate,data,enc:encoder("turn",3200000,720),mini});
+        g.viewport(0,0,size,size);
+      }
+      const preview=data?encoder("preview",2550000,720):null;
       const first=encoder("clean",9300000),second=encoder("spot",16000000);
       for(let i=0;i<192;i++){
         await render(i);
         blackTie(ctx,c,i,words);
-        if([6,26,55,62,96,118,150].includes(i))
+        if(preview){
+          mini.drawImage(c,0,0,720,720);
+          await preview.push(small,i);
+        }
+        if((data?[26,62,96,150]:[6,26,55,62,96,118,150]).includes(i))
           await save(i+".jpg",await new Promise(r=>c.toBlob(r,"image/jpeg",.97)));
         await first.push(c,i);await second.push(spot,i);
       }
-      await first.finish();await second.finish();
-    },{keys,matrices:JSON.parse(readFileSync(join(dir,"cameras.json"))),words});
+      await first.finish();await second.finish();await preview?.finish();
+    },{keys,matrices,words,data});
     await page.close();
     ff(["-i",join(out,"spot.mp4"),"-i",music,"-c:v","copy","-c:a","aac","-b:a","224k","-movflags","+faststart",join(out,id+".mp4")]);
     ff(["-ss","6.25","-i",join(out,id+".mp4"),"-frames:v","1","-q:v","1",join(out,id+".jpg")]);
-    ff(["-i",join(out,"clean.mp4"),"-i",music,"-vf","scale=720:720:flags=lanczos","-c:v","libx264","-threads","2","-crf","17","-preset","veryfast","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",join(out,"preview.mp4")]);
+    if(data) {
+      renameSync(join(out,"preview.mp4"),join(out,"small.mp4"));
+      ff(["-i",join(out,"small.mp4"),"-i",music,"-c:v","copy","-c:a","aac","-b:a","160k","-movflags","+faststart",join(out,"preview.mp4")]);
+    }else ff(["-i",join(out,"clean.mp4"),"-i",music,"-vf","scale=720:720:flags=lanczos","-c:v","libx264","-threads","2","-crf","17","-preset","veryfast","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",join(out,"preview.mp4")]);
     writeFileSync(join(out,"done"),id);
     console.log(new Date().toISOString(),"Encoded",id);
   }

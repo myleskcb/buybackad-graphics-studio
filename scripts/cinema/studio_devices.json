@@ -1,0 +1,10 @@
+{
+ "tab-pro-13":   ["iPad Pro 13″", "ipad-pro/2025/ipad-pro-space-black.usdz", {"space-black":"414144","silver":"d2d2d0"}],
+ "book-pro-16":  ["MacBook Pro 16″", "macbook-pro/2024/macbook-pro-16in-space-black.usdz", {"space-black":"414144","silver":"d4d5d4"}],
+ "tab-air-13":   ["iPad Air 13″", "ipad-air/2025/ipad-air-blue-with-accessories.usdz", {"blue":"a0b8c6","purple":"bdb4d0","starlight":"dbd1bf","space-gray":"78797e"}],
+ "book-air-13":  ["MacBook Air 13″", "macbook-air/2026/macbook-air-13in-sky-blue.usdz", {"sky-blue":"b4c6d9","midnight":"303c4c","starlight":"d9ccba","silver":"d4d5d4"}],
+ "tab-mini":     ["iPad mini", "ipad-mini/2024/ipad-mini-purple.usdz", {"purple":"b9aec9","blue":"9fb9c9","starlight":"ded5c2","space-gray":"78797e"}],
+ "tab-a16":      ["iPad (A16)", "ipad-11/2025/ipad-11-yellow.usdz", {"blue":"75b4d9","pink":"ed7b9a","yellow":"f1cb54","silver":"d5d6d5"}],
+ "book-pro-14":  ["MacBook Pro 14″", "macbook-pro/2026/macbook-pro-14-in-silver-variant.usdz", {"space-black":"414144","silver":"d4d5d4"}],
+ "book-air-15":  ["MacBook Air 15″", "macbook-air/2026/macbook-air-15in-sky-blue.usdz", {"sky-blue":"b4c6d9","midnight":"303c4c","starlight":"d9ccba","silver":"d4d5d4"}]
+}
