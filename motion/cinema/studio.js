@@ -1,22 +1,21 @@
+import {models, devices, film, tints, modelTitle, finishTitle} from "./models.js";
 import {blackTie, loadCinemaFonts} from "./black-tie.js";
 import {sampleBuffer} from "../music.js";
 import {originalKey} from "./music.js";
 import {exportMp4, canEncode} from "../export.js";
 import {contactError} from "../shop-offer.js";
 import {campaign} from "./campaign.js";
-import {contrastOf, canvas as surface} from "../engine.js";
+import {contrastOf, canvas as surface, turn3dModels} from "../engine.js";
 import {rgbToHex} from "../colour-science.js";
 
 const $ = s => document.getElementById("bt-"+s);
 const url = name => new URL(name,import.meta.url).href;
 const dialog = $("studio"), canvas = $("canvas");
-const preview = document.createElement("video");
-preview.playsInline = true;
-preview.preload = "auto";
+let preview, fonts;
 const read = () => Object.fromEntries(["shop","city","number"].map(k=>[k,$(k).value.trim()]));
 const vertical = () => $("aspect").value === "story";
 const status = text => { $("status").textContent = text; };
-let assets, session, raf, busy = false;
+let session, raf, busy = false;
 
 function wait(video,event) {
   return new Promise((resolve,reject)=>{
@@ -62,16 +61,21 @@ function update() {
   $("play").textContent = preview.ended ? "Replay" : preview.paused ? "Play" : "Pause";
   animate();
 }
-preview.onplay = preview.onpause = preview.onended = update;
-preview.onseeked = paint;
+function revealShot() {
+  if (matchMedia("(max-width:685px)").matches) dialog.scrollTop = 0;
+}
 function seek(t) {
-  if (busy || preview.readyState < 1) return;
+  if (busy || $("play").disabled) return;
+  inspect(false);
+  revealShot();
   preview.pause();
   preview.currentTime = t;
 }
 $("time").oninput = e => seek(+e.target.value);
 dialog.querySelectorAll("[data-time]").forEach(b=>b.onclick=()=>seek(+b.dataset.time));
 $("play").onclick = () => {
+  inspect(false);
+  revealShot();
   if (!preview.paused) return preview.pause();
   preview.muted = !$("sound").checked;
   preview.play().catch(()=>status("Tap Play to try again."));
@@ -82,6 +86,121 @@ $("close").onclick = () => dialog.close();
 dialog.oncancel = e => { if(busy) e.preventDefault(); };
 dialog.onclose = () => { preview.pause(); cancelAnimationFrame(raf); };
 
+let device, inspecting = false, dragging, wanted = 0;
+const angle = $("angle"), turn = $("turn");
+for (const model in models) $("model").add(new Option(modelTitle(model),model));
+
+async function spin() {
+  const request = ++wanted;
+  const id = device;
+  const frame = String(Number(angle.value)/3).padStart(3,"0");
+  const phone = (await turn3dModels())[id];
+  if (!inspecting || request!==wanted) return;
+  if (!phone) { status("This turn is unavailable. The film still works."); return; }
+  // Fetch the requested view only. Decoding all 120 angles of every colour
+  // into the same tab can exhaust the memory of a phone.
+  const img = new Image();
+  img.src = url("../turn3d/"+id+"/"+frame+".webp?v="+phone.rev);
+  try {
+    await img.decode();
+    if (inspecting && request===wanted) $("phone").src=img.src;
+  } catch {
+    if (inspecting && request===wanted) status("This angle couldn’t load. Try another angle.");
+  }
+}
+function inspect(on) {
+  inspecting = on;
+  $("inspect").setAttribute("aria-pressed",String(on));
+  $("inspect").textContent = on ? "Film" : "360°";
+  turn.hidden = angle.hidden = !on;
+  canvas.hidden = $("time").hidden = on;
+  if (on) {
+    preview.pause();
+    spin();
+  } else {
+    wanted++;
+    paint();
+  }
+}
+$("inspect").onclick = ()=>{inspect(!inspecting); revealShot();};
+angle.oninput = spin;
+turn.onpointerdown = e=>{
+  turn.setPointerCapture(e.pointerId);
+  dragging = {x:e.clientX, start:+angle.value};
+};
+turn.onlostpointercapture = ()=>{dragging=null;};
+turn.onpointermove = e=>{
+  if (!dragging || !turn.hasPointerCapture(e.pointerId)) return;
+  const change = Math.round((e.clientX-dragging.x)*120/turn.clientWidth)*3;
+  const value = ((dragging.start+change)%360+360)%360;
+  if (+angle.value!==value) { angle.value=value; spin(); }
+};
+$("model").onchange = ()=>{
+  const model = $("model").value;
+  const finish = device.split("-").pop();
+  choose(model+"-"+(models[model].includes(finish)?finish:models[model].at(-1)));
+};
+
+async function choose(id, time=+$("time").value) {
+  const model = id.slice(0,id.lastIndexOf("-")), color = id.slice(model.length+1);
+  const label = modelTitle(model)+" in "+finishTitle(color);
+  device = id;
+  revealShot();
+  $("model").value = model;
+  $("finish").textContent = finishTitle(color);
+  $("swatches").replaceChildren(...models[model].map(name=>{
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.style.setProperty("--tint",tints[name]);
+    btn.title = finishTitle(name);
+    btn.setAttribute("aria-label",btn.title);
+    btn.setAttribute("aria-pressed",String(name===color));
+    btn.onclick = ()=>{
+      if (name===color && preview.readyState>=2) return;
+      choose(model+"-"+name);
+      $("swatches").querySelector('[aria-pressed=true]').focus({preventScroll:true});
+    };
+    return btn;
+  }));
+  $("side").textContent = model.startsWith("16") ? "Camera Control" : color==="gold" ? "Turn" : "Side button";
+  canvas.setAttribute("aria-label","Ad preview with "+label);
+  $("phone").alt = label;
+  $("phone").removeAttribute("src");
+  if (inspecting) spin();
+  $("play").disabled = $("make").disabled = true;
+  $("again").hidden = true;
+  $("again").onclick = null;
+  status("Loading "+label+"…");
+  cancelAnimationFrame(raf);
+  if (preview) {
+    preview.onplay=preview.onpause=preview.onended=preview.onseeked=null;
+    preview.pause();
+    preview.removeAttribute("src");
+    preview.load();
+  }
+  const video = preview = document.createElement("video");
+  video.playsInline = video.muted = true;
+  video.preload = "auto";
+  canvas.getContext("2d").clearRect(0,0,canvas.width,canvas.height);
+  try {
+    const loaded = wait(video,"loadeddata");
+    video.src = url(film(id,true));
+    await Promise.all([loaded,fonts ||= loadCinemaFonts().catch(e=>{fonts=null; throw e;})]);
+    if (!dialog.open || video!==preview) return;
+    if (time) {
+      const sought=wait(video,"seeked");
+      video.currentTime=time;
+      await sought;
+    }
+    if (!dialog.open || video!==preview) return;
+    video.onplay = video.onpause = video.onended = update;
+    video.onseeked = paint;
+    $("play").disabled = $("make").disabled = false;
+    status("Choose a shot, then switch finishes to compare the same moment.");
+    update();
+  } catch(e) { if (preview===video) status(e.message); }
+}
+
 export async function openCinema(options) {
   if (busy) return;
   session = options;
@@ -89,25 +208,11 @@ export async function openCinema(options) {
   dialog.scrollTop = 0;
   for (const key of ["shop","city","number"]) $(key).value = options.words[key] || "";
   $("aspect").value = options.story ? "story" : "square";
-  $("play").disabled = $("make").disabled = true;
-  status("Loading Black tie…");
-  try {
-    if (!assets) {
-      const loaded = wait(preview,"loadeddata");
-      preview.src = url("gold-preview.mp4");
-      assets = Promise.all([loaded,loadCinemaFonts()]);
-    }
-    await assets;
-    if (!dialog.open) return;
-    $("guides").checked = false;
-    $("guides-row").hidden = !vertical();
-    preview.muted = true;
-    $("sound").checked = true;
-    preview.currentTime = 0;
-    $("play").disabled = $("make").disabled = false;
-    status("Preview with Play. This cut uses its own lettering, product and music.");
-    update();
-  } catch(e) { assets = null; status(e.message); }
+  $("guides").checked = false;
+  $("guides-row").hidden = !vertical();
+  $("sound").checked = true;
+  if (inspecting) inspect(false);
+  await choose(devices.includes(options.device) ? options.device : devices[0],0);
 }
 
 function validate(words) {
@@ -155,7 +260,7 @@ async function encode(words,portrait,master,sound,gate) {
   plate.preload = "auto";
   try {
     const loaded = wait(plate,"loadeddata");
-    plate.src = url("gold.mp4");
+    plate.src = url(film(device));
     const [,audioBuf] = await Promise.all([loaded,sound ? sampleBuffer(originalKey(8)) : null]);
     if (sound && audioBuf?.numberOfChannels!==2) throw Error("After Hours couldn’t load. Try again or choose no music.");
     let index = 0;
@@ -182,7 +287,9 @@ async function encode(words,portrait,master,sound,gate) {
       "We buy iPhones in "+words.city+".",
       "Used, broken or sealed? Text "+words.shop+" at "+words.number+" for a quote."
     ].join("\n");
-    const file = await campaign({name,photo,blob:out.blob,listing,music:sound ? "After Hours · WeBuy.AD" : "No music."});
+    const product = $("model").selectedOptions[0].text+" · "+$("finish").textContent;
+    const music = sound ? "After Hours · WeBuy.AD" : "No music.";
+    const file = await campaign({name,photo,blob:out.blob,listing,music:product+"\n"+music});
     if (!await gate.count()) { dialog.close(); return; }
     const save = () => session.save(file,name.slice(0,-4)+".zip");
     $("again").onclick = save;

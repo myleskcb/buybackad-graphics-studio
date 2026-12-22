@@ -207,7 +207,7 @@
         <summary>Commercial style</summary>
         <button type="button" class="mo-btn bt-launch" id="bt-launch" aria-haspopup="dialog">
           <span>Black tie <small>Blender Cycles</small></span>
-          <span>Gold iPhone 14 Pro Max · Square or story</span>
+          <span>14 Pro Max · 15 &amp; 16 Pro and Pro Max · 3D</span>
         </button>
         <label class="mo-field">Scene<select id="mix-stage" aria-describedby="scene-info"></select></label>
         <p class="mo-note" id="scene-info" aria-live="polite"></p>
@@ -393,17 +393,29 @@
   <div class="bt-header"><h2 id="bt-title">Black tie</h2><button type="button" class="mo-link" id="bt-close">Close</button></div>
   <div class="bt-content">
     <div class="bt-monitor">
-      <div class="bt-frame"><canvas id="bt-canvas" width="720" height="720" aria-label="Ad preview with a gold iPhone 14 Pro Max"></canvas></div>
+      <div class="bt-frame">
+        <canvas id="bt-canvas" width="720" height="720" aria-label="Ad preview"></canvas>
+        <div id="bt-turn" hidden><img id="bt-phone" draggable="false" alt=""><span>Drag to rotate</span></div>
+      </div>
+      <input type="range" id="bt-angle" min="0" max="357" value="162" step="3" aria-label="Phone rotation in degrees" hidden>
       <input type="range" id="bt-time" aria-label="Video time in seconds" min="0" max="7.96" step=".01" value="0">
       <div class="bt-shots">
         <button type="button" class="mo-link" data-time="0">Lenses</button>
         <button type="button" class="mo-link" data-time="2">Buttons</button>
-        <button type="button" class="mo-link" data-time="3.34">Turn</button>
+        <button type="button" class="mo-link" id="bt-side" data-time="3.34">Turn</button>
         <button type="button" class="mo-link" data-time="6.25">Offer</button>
       </div>
     </div>
     <fieldset id="bt-options">
-      <legend>Gold iPhone 14 Pro Max · 8 seconds</legend>
+      <legend>8 seconds · 24 fps</legend>
+      <div class="bt-product">
+        <select id="bt-model" aria-label="iPhone model"></select>
+        <button type="button" id="bt-inspect" class="mo-btn" aria-pressed="false" aria-controls="bt-turn">360°</button>
+      </div>
+      <div class="bt-product">
+        <div id="bt-swatches" role="group" aria-label="Finish"></div>
+        <span id="bt-finish"></span>
+      </div>
       <div class="mo-row">
         <button type="button" class="mo-btn" id="bt-play" disabled>Play</button>
         <label class="mo-check"><input id="bt-sound" type="checkbox" checked> After Hours</label>

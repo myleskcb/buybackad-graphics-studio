@@ -1,0 +1,68 @@
+// Exercise the actual film selector, master seeks and text preflight without
+// contacting an account or counting an export. Use check.mjs for full encodes.
+import {chromium} from "playwright";
+import assert from "node:assert/strict";
+import {models,film,devices,finishTitle} from "../../motion/cinema/models.js";
+const base=(process.env.GFX_BASE || "http://127.0.0.1:8943").replace(/\/$/,"");
+assert(["127.0.0.1","localhost"].includes(new URL(base).hostname));
+const ids=process.argv.length>2 ? process.argv.slice(2) : devices;
+assert.equal(devices.length,17);
+const browser=await chromium.launch({channel:"chrome"});
+try {
+  const page=await browser.newPage({viewport:{width:390,height:850}});
+  page.setDefaultTimeout(120000);
+  await page.route("**/*",r=>r.request().url().startsWith(base+"/")?r.continue():r.abort());
+  page.on("pageerror",e=>console.error(e.message));
+  await page.goto(base+"/motion/",{waitUntil:"domcontentloaded"});
+  await page.evaluate(async device=>{
+    const {openCinema}=await import("./cinema/studio.js");
+    await openCinema({
+      words:{shop:"North Mobile",city:"Seattle",number:"(206) 555-0123"},
+      device,marks:()=>false,gate:async()=>({maxPx:2048}),
+      preflightGate:async(st,dims,inspect)=>{
+        window.findings=(await inspect()).findings;
+        return false;
+      }
+    });
+  },ids[0]);
+  const ready=()=>page.waitForSelector("#bt-play:enabled",{timeout:48000});
+  await ready();
+  assert.equal(await page.inputValue("#bt-model"),ids[0].slice(0,ids[0].lastIndexOf("-")));
+  await page.click("#bt-studio [data-time='6.25']");
+  await page.waitForFunction(()=>+document.querySelector("#bt-time").value>6);
+  let failures=0;
+  for(const id of ids) {
+    assert(devices.includes(id));
+    const key=id.slice(0,id.lastIndexOf("-")),color=id.split("-").pop();
+    await page.selectOption("#bt-model",key);
+    await page.getByRole("button",{name:finishTitle(color),exact:true}).click();
+    await ready();
+    assert.equal(await page.locator("#bt-swatches button").count(),models[key].length);
+    assert.equal(await page.textContent("#bt-finish"),finishTitle(color));
+    assert(+await page.inputValue("#bt-time")>6);
+    assert.equal(await page.textContent("#bt-side"),key.startsWith("16")?"Camera Control":color==="gold"?"Turn":"Side button");
+    assert(await page.evaluate(()=>{const d=document.querySelector("#bt-studio");return d.scrollWidth<=d.clientWidth;}));
+    await page.click("#bt-inspect");
+    await page.locator("#bt-angle").press("ArrowRight");
+    await page.waitForFunction(id=>{
+      const img=document.querySelector("#bt-phone"),i=+document.querySelector("#bt-angle").value/3;
+      return img.naturalWidth>0 && img.src.includes("/"+id+"/"+String(i).padStart(3,"0")+".webp");
+    },id);
+    await page.click("#bt-inspect");
+    for(const aspect of ["square","story"]){
+      await page.selectOption("#bt-aspect",aspect);
+      await page.evaluate(()=>window.findings=null);
+      const requested=page.waitForRequest(r=>r.url().endsWith("/cinema/"+film(id)));
+      await page.click("#bt-make");
+      await requested;
+      await page.waitForFunction(()=>!document.querySelector("#bt-options").disabled,null,{timeout:65000});
+      const findings=await page.evaluate(()=>window.findings);
+      if(!findings || findings.length) {
+        failures++;
+        console.error(id,aspect,findings || await page.textContent("#bt-status"));
+      }
+    }
+    console.log(id,"checked");
+  }
+  assert.equal(failures,0);
+}finally{await browser.close();}
