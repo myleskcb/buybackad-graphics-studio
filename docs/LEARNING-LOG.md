@@ -7446,3 +7446,15 @@ slot have different jobs and must keep their own identifiers.
 **Rejected** a timed delay before enabling the link. Image loads depend on the connection.
 
 **RESUME HERE** Repeat this quick tap on physical phones with a cold cache alongside the first-photo and account checks above.
+
+### 2026-12-22 · Landing page script policy
+
+**Studied** the policy supplied to a phone browser after the public copy and analytics edits. The inline production-only analytics loader was blocked by the older hashes. The plan and FAQ structured data also changed.
+
+**Measured** the three missing hashes with scripts/verify_csp.mjs. The phone check with the regenerated policy passed. The release checks also matched text and normalized link destinations on all 23 changed pages, and 41 product lines passed in six sizes.
+
+**Changed** the generated hash lists in both header files using scripts/csp_hashes.mjs. Running it again changed neither file.
+
+**Rejected** relaxing the policy to allow arbitrary inline code.
+
+**RESUME HERE** Run scripts/verify_csp.mjs against production after each change to inline content and verify the real visitor path. Keep the phone and account checks above open for physical devices.
