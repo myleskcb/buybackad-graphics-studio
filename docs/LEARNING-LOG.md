@@ -7469,6 +7469,8 @@ slot have different jobs and must keep their own identifiers.
 
 **Found, not changed.** White on Pink, Yellow on Red and Lime on Magenta still fall under 4.5:1 for a deutan reader. Darker grounds that reach it: #c2176e, #b1151a to #b40011, #a6146e to #a8026e (the full ad's own White on Pink light stop needs #bd2672). They are shared themes, so the owner picks. `library_api_check` still says the partner pictures were drawn by an older engine, as it did before this work, and any engine edit keeps it so until they are redrawn. A recipe opened in a direction, and a saved ad reopened, do not keep the direction: the library stores pixels only.
 
+`full_type_check` fails with the same list on the code before this work.
+
 **Rejected** a generated shopfront, cash clip art, outlines, the 15 Pro Max black plate (the camera broke up), and the two library cut-outs that are not the 17 Pro they are named for.
 
 **RESUME HERE** Read the owner's decisions in the Design review. For a direction that is kept: review pictures for the next lines, take the `directions=1` gate off for that direction, decide whether it replaces the house default, then redraw the affected recipe and partner pictures and run every check. Do not redraw the 18 pinned hero tiles. A line typed in the video maker itself can still be swapped on an iPhone ad when it shares a word with the call to action.
