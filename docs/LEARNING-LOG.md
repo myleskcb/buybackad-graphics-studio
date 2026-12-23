@@ -7519,5 +7519,6 @@ the credit line's ink. A product kept on one line no longer follows the shop to 
 **Rejected** the S24 Ultra back (jagged cut-out), its blank white front, four "cut-outs" that are rectangles of a room,
 the Peace dollar pair and the drone (a dark patch under each), and making the maker's own first look a poster.
 
-**RESUME HERE** On the owner's yes, fast-forward `main` to this branch, open webuy.ad in a private window and confirm the
-poster. To take it back: DEFAULT_ART = "" in full-ad-studio.js. Then clean pictures for the six classic lines.
+**Live** at bbf92b9f0. On webuy.ad at 390 px a new visitor opened on the poster and one with a saved ad on Classic.
+
+**RESUME HERE** Try it on a real iPhone and Android. To take it back: DEFAULT_ART = "" in full-ad-studio.js. Then clean pictures for the six classic lines.

@@ -6010,11 +6010,11 @@ Open:
 
 ## DF. 2026-12-22: the composed directions (DESIGN-LAW 203, docs/ART-DIRECTION.md)
 
-2026-12-23: the poster is built as the default for new visitors on the branch, not yet on `main`. The other two
-directions stay private at `?directions=1`.
+2026-12-23: the poster is live on webuy.ad as the default for new visitors (bbf92b9f0, the owner: "Put the poster
+live"). The other two directions stay private at `?directions=1`.
 
 Open:
-1. **The owner's yes to put the poster on `main`**, and Keep, Revise or Reject on portrait and storefront.
+1. **Keep, Revise or Reject** on portrait and storefront.
 2. **Terms on today's default** (rules 137, 164, 181 against 55 and 80): whether classic ads stop printing unconfirmed terms.
 3. **Six lines** need a clean picture for the poster: speakers, Windows laptops, sealed SSDs, Chromebooks, other
    smartwatches, drones. Portrait and storefront have 4 of 41 reviewed.
