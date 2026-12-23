@@ -365,7 +365,7 @@ function poster(ad, S, C, product) {
   stacked = stacks; let head = set();
   // Three lines are for the short words that leave a corner open. A wide thing in a 4:5, or a long name that stops well
   // short of the foot, goes over two lines instead: the picture gets the width and no hole is left under the words.
-  if (stacks && product && head && (S.feed && product.ar > 1.25 || headFoot - y - head.h > u(.1))) { stacked = false; head = set(); if (!head) { stacked = true; head = set(); } }
+  if (stacks && product && head && (S.feed && product.ar > 1.25 || headFoot - y - head.h > u(product.ar < .72 ? .3 : .1))) { stacked = false; head = set(); if (!head) { stacked = true; head = set(); } }
   // A square has no height for a picture over a long name ("Android phones"): the name goes over three lines instead, the
   // product standing beside it, where that sets the words at least a fifth larger.
   let side = false;
@@ -378,7 +378,8 @@ function poster(ad, S, C, product) {
   if (head && !side && head.below > u(.03)) { headFoot -= head.below - u(.026); head = set() || head; }
   let gap = null;
   if (head) {
-    const hy = stacked || S.wide || below ? y : headFoot - head.h;
+    // room left over goes above a stack, to the picture
+    const hy = stacked ? y + clamp(headFoot - y - head.h, 0, u(.3)) : S.wide || below ? y : headFoot - head.h;
     if (below) fy = Math.min(fy, hy + head.h + u(.085));
     const r = put(S, "headline", head, m, hy, C.ink, 0);
     if (stacked) { const a = Math.max(head.lines[0].w, head.lines[1].w); const from = a + u(.05), last = head.lines[2].s || three[2];

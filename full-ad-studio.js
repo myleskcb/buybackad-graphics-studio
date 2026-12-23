@@ -222,9 +222,10 @@ function artBase(S, ids, set, aspect) {
     ...(L.product ? { art_product: L.product, art_lock_product: true } : {}), ...(L.scheme ? { art_scheme: L.scheme, art_lock_scheme: true } : {}) };
   return fullStyle(base, base.seed, assets.index);
 }
-/** The shop's own town, as it is written ("Long Beach, CA"), or on the poster the first three towns it said it covers. */
+/** The shop's own town, as it is written ("Long Beach, CA"), or on the poster the first three towns of the line it
+ *  saved in the area dialog. Towns the studio only worked out from a ZIP code are never printed. */
 function artWhere() { let a = null; try { a = typeof getArea === "function" ? getArea() : null; } catch (e) { /* none */ } if (!a) return "";
-  const home = String(a.home || "").trim(), towns = [...new Set((a.cover || []).map(s => String(s).split(",")[0].trim()).filter(Boolean))].slice(0, 3);
+  const home = String(a.home || "").trim(), towns = [...new Set((a.areaLine && a.cover || []).map(s => String(s).split(",")[0].trim()).filter(Boolean))].slice(0, 3);
   return artNow() === "poster" && (towns.length > 1 || towns.length && towns[0] !== home.split(",")[0].trim()) ? towns.join(" · ") : home; }
 
 /** The style the engine draws: the visitor's words over the line's own, the house style locked. */

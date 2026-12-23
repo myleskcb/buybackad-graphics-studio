@@ -8611,7 +8611,9 @@ How each direction is judged: docs/ART-DIRECTION.md.
    scheduled asset. Picking one of those, or a classic colour or face, takes the ad there whole, words included.
 8. **A picture goes only on the grounds it was seen to stand out from** (`SUITS`). A credited picture's line is set in
    the ad's own ink: white vanished on cream.
-9. **To take the default back**: `DEFAULT_ART = ""` in full-ad-studio.js. Posters already picked by hand stay.
+9. **Towns**: the poster prints up to three from the line the shop saved in the area dialog, else its home town. Towns the
+   studio worked out from a ZIP code are not printed. One that does not fit is left off and the editor says so.
+10. **To take the default back**: `DEFAULT_ART = ""` in full-ad-studio.js. Posters already picked by hand stay.
 
 `scripts/poster_default_check.mjs` walks all of this. Portrait and storefront are still private (`?directions=1`).
 

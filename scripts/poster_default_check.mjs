@@ -50,6 +50,9 @@ const newVisitor = async () => {
   ok(a.product === kept, "Keep this product holds", a);
   await line(page, "mac"); a = await now(page);
   ok(a.art === "poster" && /macbook/.test(a.product), "another line brings its own product, not the one kept on the last", a);
+  const where = async a => { await page.evaluate(a => setArea(a), a); return page.evaluate(async () => (await FullAdStudio.build(540)).st.feed_where); }, spot = { home: "Long Beach, CA", zip: "90802", cover: ["Long Beach, CA", "Los Angeles, CA", "Anaheim, CA"] };
+  const guess = await where(spot), said = await where({ ...spot, areaLine: "LONG BEACH • LOS ANGELES • ANAHEIM" });
+  ok(guess === "Long Beach, CA" && said === "Long Beach · Los Angeles · Anaheim", "only the towns the shop saved are printed, never ones worked out from its ZIP code", [guess, said]);
   await line(page, "speaker"); a = await now(page);
   ok(!a.art && a.pressed === "", "a line with no reviewed picture opens on the classic look", a);
   await line(page, "iphone"); await page.selectOption("#fa-season", "christmas"); await settle(page); a = await now(page);
