@@ -77,6 +77,7 @@ try {
       season: row.season,
       festive: row.festive,
       season_stage: row.key,
+      stage_background: row.stage_background || "",
       stage_layout: row.layout || "classic",
       stage_type: row.house ? "house" : "",
       phones: row.file ? [row.file, row.file2].filter(Boolean) : phoneIds(row.hand, row.key),
@@ -87,7 +88,9 @@ try {
     };
     const st = fullStyle(input, 15);
     assert.deepEqual(st, fullStyle({ ...input, seed: 199, ground_photo: { src: "stale.webp" } }, 199), row.id);
-    assert(stageFor(st).native && !stageFor(st).clip && !st.ground_photo);
+    assert(stageFor(st).native);
+    assert.equal(stageFor(st).clip || "", row.stage_background || "");
+    assert.equal(st.ground_photo?.clip || "", row.stage_background || "");
     assert.equal(st.track, row.track);
     assert.equal(st.font, stageFor(st).face);
     assert.throws(() => fullStyle({ ...input, track: "none" }, 15));

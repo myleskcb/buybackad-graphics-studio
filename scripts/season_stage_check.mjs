@@ -10,7 +10,7 @@ import fs from "node:fs";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { collection } from "./commercial_set.mjs";
-import { queue as scheduled } from "./season_queue.mjs";
+import { queue as scheduled, originals } from "./season_queue.mjs";
 const variety = process.argv.includes("--variety");
 const studies = process.argv.includes("--year-studies");
 const hailuo = process.argv.includes("--hailuo");
@@ -18,7 +18,7 @@ const matrix = process.argv.includes("--matrix");
 if (matrix && (!hailuo || process.argv.includes("--encode"))) throw Error("Use --matrix on Hailuo proofs only");
 if (hailuo && !studies) throw Error("Use --hailuo with --year-studies only");
 const films = studies || process.argv.includes("--commercials");
-const queue = studies ? (await import("./year_campaign.mjs")).yearCampaign(hailuo,matrix) : films ? collection : scheduled;
+const queue = studies ? (await import("./year_campaign.mjs")).yearCampaign(hailuo,matrix) : films ? collection : variety ? originals : scheduled;
 const campaign = films || variety || process.argv.includes("--queue");
 const fixed = films || process.argv.includes("--queue");
 if ([variety, studies, process.argv.includes("--commercials"), process.argv.includes("--queue")].filter(Boolean).length > 1) throw Error("Choose a single campaign");
@@ -91,10 +91,13 @@ try {
   });
   if (fixed) {
     const studio = new URL(base).origin;
+    const clips = new Set(queue.flatMap(({ stage_background: id }) =>
+      id ? [".webp", "-sheet.webp", ".mp4"].map(ext => "/motion/clips/" + id + ext) : [],
+    ));
     await page.setRequestInterception(true);
     page.on("request", (request) => {
       const { origin, pathname } = new URL(request.url());
-      if ((origin !== "null" && origin !== studio) || /^\/(api|motion\/stage-art)\//.test(pathname) || (!hailuo && pathname.startsWith("/motion/clips/"))) {
+      if ((origin !== "null" && origin !== studio) || /^\/(api|motion\/stage-art)\//.test(pathname) || (pathname.startsWith("/motion/clips/") && !clips.has(pathname))) {
         console.error("Unexpected remote asset, API call or background", pathname);
         process.exitCode = 1;
         return request.abort();
@@ -108,23 +111,29 @@ try {
       }
     });
   }
-  await page.goto(base + "/tools/feed-stills/");
-  await page.evaluate(
-    async (logo, fixed) => {
-      const [E, F, K, A, X, S, D] = await Promise.all(
-        ["engine", "fullad", "catalog", "audio", "export", "season", "season-stage"].map((n) => import("/motion/" + n + ".js")),
-      );
-      const source = new Image();
-      source.src = logo;
-      await source.decode();
-      // Decode the large master once. Chrome may change its subsampling
-      // after the first few uses of a downsized HTMLImageElement.
-      const mark = fixed ? await createImageBitmap(source, { resizeWidth: 464, resizeQuality: "high" }) : source;
-      Object.assign(window, { E, F, K, A, X, S, D, mark, ...(await E.loadPhones("/motion/phones/")) });
-    },
-    "data:image/png;base64," + fs.readFileSync("scripts/brands/iphones-la.png").toString("base64"),
-    fixed,
-  );
+  // Start each queued film with fresh image and video decoders. Reusing
+  // the same clip in the dated and schedule batches must match a single
+  // render with ONLY, including Chrome's downsampling of cached sources.
+  async function openStudio() {
+    await page.goto(base + "/tools/feed-stills/");
+    await page.evaluate(
+      async (logo, fixed) => {
+        const [E, F, K, A, X, S, D] = await Promise.all(
+          ["engine", "fullad", "catalog", "audio", "export", "season", "season-stage"].map((n) => import("/motion/" + n + ".js")),
+        );
+        const source = new Image();
+        source.src = logo;
+        await source.decode();
+        // Decode the large master once. Chrome may change its subsampling
+        // after the first few uses of a downsized HTMLImageElement.
+        const mark = fixed ? await createImageBitmap(source, { resizeWidth: 464, resizeQuality: "high" }) : source;
+        Object.assign(window, { E, F, K, A, X, S, D, mark, ...(await E.loadPhones("/motion/phones/")) });
+      },
+      "data:image/png;base64," + fs.readFileSync("scripts/brands/iphones-la.png").toString("base64"),
+      fixed,
+    );
+  }
+  let loaded = false;
   for (let i = 0; i < (campaign ? queue : shots).length; i++) {
     const n = i + 1;
     if (process.env.ONLY && !process.env.ONLY.split(",").includes(String(n))) continue;
@@ -133,7 +142,7 @@ try {
       file = root + "/" + id + (matrix ? "-"+queue[i].stage_background : "");
     const d = campaign ? { n, ...queue[i] } : { n, key, idea, headline, line, track, id };
     if (fixed) d.layout ??= "classic";
-    if (films) d.recent = [];
+    if (films || (fixed && d.key.startsWith("film-"))) d.recent = [];
     if (variety) {
       d.recent = history;
       if (encode) d.layout = JSON.parse(fs.readFileSync(file + ".plan.json")).entry.id;
@@ -162,6 +171,10 @@ try {
         )
       )
         continue;
+    }
+    if (!loaded || (process.argv.includes("--queue") && d.key.startsWith("film-"))) {
+      await openStudio();
+      loaded = true;
     }
     const result = await page.evaluate(
       async ({ d, models, encode, shop, fixed }) => {
@@ -438,7 +451,7 @@ try {
     assert(meta.check.clean, JSON.stringify(meta.check.findings));
     assert(!meta.issues?.length, JSON.stringify(meta.issues));
     if (verify) continue;
-    if ((films || variety) && !encode) {
+    if ((d.key.startsWith("film-") || variety) && !encode) {
       history.push(meta.entry);
       fs.writeFileSync(file + ".plan.json", JSON.stringify(meta, null, 2));
     }

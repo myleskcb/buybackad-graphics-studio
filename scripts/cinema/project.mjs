@@ -42,6 +42,7 @@ try {
     const matrices=data?data.poses:JSON.parse(readFileSync(join(dir,"cameras.json")));
     if(data){
       delete data.poses;
+      if(variant.body.endsWith("-11"))data.panel=id+(id.includes("air")?".jpg":".png");
       data.color=[...Buffer.from(variant.hex,"hex")].map(c=>c/255);
       words.product=data.mac?"MacBooks":"iPads";
     }
@@ -49,6 +50,7 @@ try {
     const files=new Map([["/mux.js","motion/vendor/mp4-muxer.min.js"],["/film.js","motion/cinema/black-tie.js"],
      ...["gloock-400","satoshi-700","satoshi-900"].map(f=>["/assets/fonts/"+f+".woff2","assets/fonts/"+f+".woff2"]),
      ["/spin.js","scripts/cinema/turn.js"],["/mesh",join(dir,data?"studio.bin":"stage.bin")],...keys.map(f=>["/empty"+f,join(bg,f+".jpg")]),...keys.map(f=>["/"+f,join(dir,String(f).padStart(4,"0")+".jpg")])]);
+    if(data?.panel)files.set("/panel",join(src,"..","panels",data.panel));
     server.removeAllListeners("request");
     server.on("request",(req,res)=>{
       if(req.url==="/")return res.end('<!doctype html><script src="/mux.js"></script>');

@@ -5,9 +5,10 @@ import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import assert from "node:assert/strict";
-import { queue as scheduled } from "./season_queue.mjs";
+import { queue as scheduled, originals } from "./season_queue.mjs";
 import { composition, distinct, STAGE_LAYOUTS } from "../motion/stage-layout.js";
 import { collection } from "./commercial_set.mjs";
+import { yearFilm, yearLayouts } from "../motion/year-studies.js";
 import { FILMS } from "../motion/commercial.js";
 const studies = process.argv.includes("--year-studies");
 const hailuo = process.argv.includes("--hailuo");
@@ -15,9 +16,10 @@ if (hailuo && !studies) throw Error("Use --hailuo with --year-studies only");
 if (studies && ["--commercials", "--queue", "--variety"].some((flag) => process.argv.includes(flag)))
   throw Error("Choose a single campaign");
 const films = studies || process.argv.includes("--commercials");
-const queue = studies ? (await import("./year_campaign.mjs")).yearCampaign(hailuo) : films ? collection : scheduled;
 const variety = process.argv.includes("--variety");
-const campaign = films || variety || process.argv.includes("--queue");
+const queue = studies ? (await import("./year_campaign.mjs")).yearCampaign(hailuo) : films ? collection : variety ? originals : scheduled;
+const queued = process.argv.includes("--queue");
+const campaign = films || variety || queued;
 const history = [],
   counts = new Map(),
   perProduct = new Map();
@@ -36,6 +38,12 @@ function unique(field, value, id) {
 }
 // The studio uses saturated oranges and cyans as foregrounds too.
 // Use the actual ink/ground midpoint for coverage and component tests.
+// The queue's cyan is darker than both white-text cutoffs. It colours
+// the subheading and, on house layouts, product words and condition tabs.
+const commercial = (s) => films || (queued && s.key.startsWith("film-"));
+const sceneFor = (s) => yearFilm(s.key) || FILMS.find((f) => f.key === s.key);
+const useMidpoint = (s, part) =>
+  commercial(s) || (queued && (part === "line" || (s.house && (part === "headline" || part === "selling points"))));
 function midpoint(s) {
   const gray = (hex) => [0.299, 0.587, 0.114].reduce((sum, c, i) => sum + c * parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16), 0);
   const [ground, accent] = s.colours.map(gray);
@@ -43,11 +51,15 @@ function midpoint(s) {
 }
 function soundAndVideo(s, src, idx) {
   const { id } = s,
-    scene = studies ? FILMS.find((f) => f.key === s.key) : FILMS[idx],
+    scene = studies || queued ? sceneFor(s) : FILMS[idx],
     file = src + ".mp4";
   assert.equal(scene.key, s.key);
   assert(s.number === s.texts[4] && s.texts[3] === "TEXT US" && s.texts[6] === "LONG BEACH", id);
   assert.equal(s.clip || "", s.stage_background || "");
+  if (s.clip) {
+    assert(s.live.moving.filter((delta) => delta > 0.1).length >= 12, id + " static background");
+    assert(s.cues.scene && s.live.minimumContrast >= 4.5, id + " background cue or contrast");
+  }
   assert.deepEqual(
     s.cues.marks.map((m) => m.sound),
     scene.sounds,
@@ -62,7 +74,7 @@ function soundAndVideo(s, src, idx) {
   }
   for (const t of [...s.cues.times, ...s.fire]) assert(Math.abs(t * 30 - Math.round(t * 30)) < 1e-6);
   assert(
-    s.effects.length === 4 + s.fire.length + (hailuo ? 1 : 0) && s.effects.every((x) => Number.isFinite(x) && x > -47),
+    s.effects.length === 4 + s.fire.length + (s.clip ? 1 : 0) && s.effects.every((x) => Number.isFinite(x) && x > -47),
     id + " quiet effect " + s.effects,
   );
   unique("track", s.track, id);
@@ -103,8 +115,9 @@ for (let i = 1; i <= (campaign ? queue.length : 12); i++) {
     dir =
       (hailuo ? ".render/year-hailuo/" : studies ? ".render/year-studies/" : films ? ".render/house-commercials/" : variety ? ".render/variety/" : campaign ? ".render/queue/" : ".render/stages/") + id;
   const s = JSON.parse(fs.readFileSync(dir + ".json"));
-  if (films || process.argv.includes("--queue")) checkRecipe(s, queue[i - 1]);
-  if (films || variety) {
+  if (films || queued) checkRecipe(s, queue[i - 1]);
+  const film = commercial(s);
+  if (film || variety) {
     for (const [key, value] of Object.entries(queue[i - 1])) assert.equal(s[key], value, id + " stale " + key);
     const plan = JSON.parse(fs.readFileSync(dir + ".plan.json"));
     assert.deepEqual(s.entry, plan.entry, id + " changed after selection");
@@ -112,15 +125,15 @@ for (let i = 1; i <= (campaign ? queue.length : 12); i++) {
     assert.equal(layout, s.layout);
     assert.deepEqual(s.texts, plan.texts);
     assert.deepEqual(s.products, plan.products);
-    assert(Object.hasOwn(STAGE_LAYOUTS, layout));
+    assert(Object.hasOwn(STAGE_LAYOUTS, layout) || Object.hasOwn(yearLayouts, layout));
     assert.equal(s.headlineRows.map((r) => r.text).join(" "), s.texts[0]);
     assert(s.logo && s.texts[4] === "(562) 999-4994" && s.texts[5] === "IPHONES LA");
     const positions = composition(s.rects, s.image.width);
-    if (films) {
+    if (film) {
       soundAndVideo(s, dir, i - 1);
       assert.deepEqual(s.cues, plan.cues);
     }
-    for (const prev of studies ? history : films ? history.slice(history.length - ((i - 1) % 3)) : history.slice(-3)) {
+    for (const prev of queued ? [] : studies ? history : films ? history.slice(history.length - ((i - 1) % 3)) : history.slice(-3)) {
       assert(prev.layout !== layout && distinct(prev.positions, positions), id + " repeats " + prev.id);
     }
     history.push({ id, layout, positions });
@@ -173,9 +186,9 @@ for (let i = 1; i <= (campaign ? queue.length : 12); i++) {
     const [x, y, X, Y] = s.rects[r].map((n) => Math.round(n / 4)),
       sorted = [];
     for (let b = y; b < Y; b++) for (let j = x; j < X; j++) sorted.push(b * w + j);
-    const kinetic = films && r === "headline" && FILMS.find((f) => f.key === s.key)?.kind === "kinetic";
-    const low = films ? Math.max(70, midpoint(s) - 26) : 70,
-      high = films ? Math.min(182, midpoint(s) + 45) : 182;
+    const kinetic = film && r === "headline" && sceneFor(s)?.kind === "kinetic";
+    const low = film ? Math.max(70, midpoint(s) - 26) : 70,
+      high = useMidpoint(s, r) ? Math.min(182, midpoint(s) + 45) : 182;
     const mark = reversed(s, r) ? sorted.filter((n) => a[n] < low) : sorted.filter((n) => a[n] > high);
     assert(mark.length > 12, r);
     return [mark, r, kinetic && sorted];
@@ -194,7 +207,7 @@ for (let i = 1; i <= (campaign ? queue.length : 12); i++) {
         assert(mass(p) > 0.54 * mass(239 * area), id + " moving headline " + f);
         continue;
       }
-      const floor = films ? Math.min(126, midpoint(s)) : 126;
+      const floor = useMidpoint(s, r) ? Math.min(126, midpoint(s)) : 126;
       const mismatch = mark.filter((n) => (reversed(s, r) ? a[n + p] > 132 : a[n + p] < floor)).length / mark.length;
       errors[r] = Math.max(errors[r] || 0, mismatch);
       assert(mismatch < 0.08, [id, r, f, mismatch].join(" "));
@@ -204,10 +217,10 @@ for (let i = 1; i <= (campaign ? queue.length : 12); i++) {
       for (let j = 0; j < area; j++) d += Math.abs(a[p + j] - a[p - area + j]);
       maxFrameChange = Math.max(maxFrameChange, d / area);
       movement += d / area;
-      if (films) motionTrace.push(Math.round((d / area) * 10));
+      if (film) motionTrace.push(Math.round((d / area) * 10));
     }
   }
-  if (films) unique("motion trace", motionTrace, id);
+  if (film) unique("motion trace", motionTrace, id);
   assert(maxFrameChange < 17, id + " cut " + maxFrameChange);
   console.log(id, (100 * Math.max(...Object.values(errors))).toFixed(2) + "%", maxFrameChange.toFixed(1), movement.toFixed(1));
   assert(movement > 1);
@@ -280,7 +293,7 @@ function checkLetters(m, src) {
       t += 7;
       b -= 7;
     }
-    const cut = films ? midpoint(m) : inverted ? 110 : 166;
+    const cut = useMidpoint(m, part) ? midpoint(m) : inverted ? 110 : 166;
     const ink = (j) => (inverted ? a[j] < cut : a[j] > cut);
     for (let y = t; y < b; y++)
       for (let x = l; x < r; x++) {
@@ -316,7 +329,7 @@ function checkLetters(m, src) {
       }
     components.sort((a, b) => a.x0 - b.x0);
     // a phone number's hyphen is shorter than the letter test, so it is never counted (DESIGN-LAW 202)
-    let letters = row.replace(part === "number" || films ? /[ ,.-]/g : /[ ,.]/g, ""),
+    let letters = row.replace(part === "number" || commercial(m) ? /[ ,.-]/g : /[ ,.]/g, ""),
       gaps = [];
     for (let i = 1; i < components.length; i++) {
       const A = components[i - 1].rows,

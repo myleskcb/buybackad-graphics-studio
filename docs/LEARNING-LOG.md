@@ -7474,3 +7474,32 @@ slot have different jobs and must keep their own identifiers.
 **Rejected** a generated shopfront, cash clip art, outlines, the 15 Pro Max black plate (the camera broke up), and the two library cut-outs that are not the 17 Pro they are named for.
 
 **RESUME HERE** Read the owner's decisions in the Design review. For a direction that is kept: review pictures for the next lines, take the `directions=1` gate off for that direction, decide whether it replaces the house default, then redraw the affected recipe and partner pictures and run every check. Do not redraw the 18 pinned hero tiles. A line typed in the video maker itself can still be swapped on an iPhone ad when it shares a word with the call to action.
+## 2026-12-22 · Holiday and rotation headlines on the Mac
+
+The released JPEGs had joined letters on nine headlines. A clean Mac render
+separated them without a tracking change. The smallest gaps were 2 px on
+ny06, 3 px on xm01, xm03, ny16, x166 and x167, and 4 px on xm06, x157 and
+y161. All nine showed TEXT US (562) 999-4994.
+
+The queue's cyan lettering fell below the audit's white-text cutoffs.
+The audit now uses the commercial palette measurement for accent lines,
+two-colour house headlines and condition tabs. That exposed the outer ring
+crossing WE BUY on ny02. Raising both halves of the tabletop orbit by 35
+stage units cleared the title. All 47 pairs passed the audit and release
+check. The 665 library thumbnails and 366 partner pictures reproduced
+byte for byte.
+
+**RESUME HERE** Update iPhones.LA with the replacement pair IDs before
+fast-forwarding studio main. Keep the existing dates and schedule slots.
+
+### 2026-12-22 · Black tie 11-inch iPads and display controls
+
+**Studied** the private Air and Pro keyboard bundles, the dimensions in Apple's 11-inch M3 Air and M5 Pro accessory drawings, and the screens used by the existing turns. The two bundled bodies were 13-inch units. The earlier iPad turns substituted the MacBook's studio ribbons for their own screens.
+
+**Measured** six new finishes on two independent models. Reopened all six packed Cycles scenes. Checked the front and back, camera, buttons, USB-C and oblique turns. All 49 finishes passed the editor's square and vertical preflight. The display check exercises all 19 device wallpapers and verifies the PNG in the downloaded JPEG and MP4 at both aspect ratios. A deliberately solid spot makes that check independent of the wallpaper.
+
+**Changed** the closing shot and turn to support screen swaps and a local transparent logo. Hiding the device inlay is a separate option. Both controls open unchecked. Only complete device renders, the empty stage and text-free films enter the site. Keep source textures, editable scenes, contact details and private review files out of the repository.
+
+**Rejected** resizing the 13-inch enclosures, applying one screen orientation to every source and using an orthographic projection for the phone turns. A rapid finish change could read frame zero in the gap between decoding and seeking. Hold the chosen time while loading.
+
+**RESUME HERE** Compare finish colours under the same lights with physical devices. The mini still uses the purple display across finishes. Check long drags on physical mobile Safari and Android. Run the commands in BLACK-TIE.md whenever the camera rig or display sources change.

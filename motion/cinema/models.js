@@ -11,6 +11,8 @@ export const tints = {gold:"#dec794",black:"#363639",white:"#e5e4df",natural:"#a
 // finish swatches are needed to identify each baked film and orbit.
 export const portable = {
   "tab-pro-13":["iPad Pro 13″", {"space-black": "#414144", "silver": "#d2d2d0"}],
+  "tab-pro-11":["iPad Pro 11″", {"space-black":"#414144", "silver":"#d2d2d0"}],
+  "tab-air-11":["iPad Air 11″", {"blue":"#a0b8c6", "purple":"#bdb4d0", "starlight":"#dbd1bf", "space-gray":"#78797e"}],
   "tab-air-13":["iPad Air 13″", {"blue": "#a0b8c6", "purple": "#bdb4d0", "starlight": "#dbd1bf", "space-gray": "#78797e"}],
   "tab-mini":["iPad mini", {"purple": "#b9aec9", "blue": "#9fb9c9", "starlight": "#ded5c2", "space-gray": "#78797e"}],
   "tab-a16":["iPad (A16)", {"blue": "#75b4d9", "pink": "#ed7b9a", "yellow": "#f1cb54", "silver": "#d5d6d5"}],

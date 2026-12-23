@@ -2,99 +2,61 @@
 export default [
   {
     "id": "ny01",
-    "name": "Midnight in LA · iPhone",
+    "name": "Night edition · iPhone",
     "date": "20261230",
     "season": "new_year",
-    "stage": "clock",
-    "house": false,
-    "track": "nye_sax",
+    "stage": "film-yr02",
+    "layout": "spread",
+    "stage_background": "clip_phone_light",
+    "house": true,
+    "track": "studio_yr02",
     "products": [
-      "iphone-17-pro-max-cosmic-orange",
-      "iphone-16-pro-max-white"
+      "iphone-18-pro-max-glacier"
     ],
     "texts": [
-      "Midnight in LA",
       "WE BUY iPHONES",
-      "Sealed, Open Box, Used",
+      "NEW YEAR CASH",
+      "New, Used, Damaged",
       "TEXT US",
       "(562) 999-4994",
       "IPHONES LA",
       "LONG BEACH",
       ""
     ],
-    "pair_id": "webuy-ny20261230-3590475789f4-563e681e387c",
+    "pair_id": "webuy-ny20261230-96622e35007c-6acce212b28b",
     "image": {
-      "digest": "3590475789f4ff1a37d057a388987d4005d16b2bc3e97ac7a084b9cfcdd5a54e",
-      "bytes": 133720,
+      "digest": "96622e35007c1a9ac913849695904f9875eeb412c190f6938f79ccf66f6c47ee",
+      "bytes": 109179,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-ny20261230-3590475789f4-563e681e387c.jpg"
+      "filename": "webuy-ny20261230-96622e35007c-6acce212b28b.jpg"
     },
     "video": {
-      "digest": "563e681e387c916b5f4d24378a3ba7cbbe34f4b4f19984ed3dfa9ecd73cb2fe2",
-      "bytes": 1297038,
+      "digest": "6acce212b28ba108cf406dc2d95f383074de94faf785d2cdf042e190df640851",
+      "bytes": 958403,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-ny20261230-3590475789f4-563e681e387c.mp4",
+      "filename": "webuy-ny20261230-96622e35007c-6acce212b28b.mp4",
       "seconds": 8,
       "format": "mp4"
     },
-    "frame": 216
+    "frame": 181
   },
   {
     "id": "ny02",
-    "name": "Polar orbit · iPad",
+    "name": "Cover story · iPad",
     "date": "20261230",
-    "season": "new_year",
-    "stage": "orbit",
+    "season": "off",
+    "stage": "film-editorial-3",
+    "layout": "crest",
     "house": true,
-    "track": "nye_piano",
+    "track": "km_stay_the_course",
     "products": [
       "qs-ipad-air-13-m4--blue"
     ],
     "texts": [
       "WE BUY iPADS",
-      "HAPPY NEW YEAR",
-      "New, Used, Sealed",
-      "TEXT US",
-      "(562) 999-4994",
-      "IPHONES LA",
-      "LONG BEACH",
-      ""
-    ],
-    "pair_id": "webuy-ny20261230-cdb526e89e40-d3ad964e37b3",
-    "image": {
-      "digest": "cdb526e89e4030781a0934a59561094bcd7e31b7cce2686926255a2adbdbc35b",
-      "bytes": 150100,
-      "width": 1080,
-      "height": 1080,
-      "filename": "webuy-ny20261230-cdb526e89e40-d3ad964e37b3.jpg"
-    },
-    "video": {
-      "digest": "d3ad964e37b3279b1a9c6618199bb42108657799de37b08e604eab1cc16dac9f",
-      "bytes": 1618347,
-      "width": 1080,
-      "height": 1080,
-      "filename": "webuy-ny20261230-cdb526e89e40-d3ad964e37b3.mp4",
-      "seconds": 8,
-      "format": "mp4"
-    },
-    "frame": 216
-  },
-  {
-    "id": "ny03",
-    "name": "Champagne · iPhone",
-    "date": "20261231",
-    "season": "new_year",
-    "stage": "toast",
-    "house": false,
-    "track": "nye_piano",
-    "products": [
-      "iphone-16-pro-max-black"
-    ],
-    "texts": [
-      "Cheers to 2027",
-      "WE BUY iPHONES",
+      "TEXT YOUR MODEL",
       "Sealed, Open Box, Used",
       "TEXT US",
       "(562) 999-4994",
@@ -102,120 +64,165 @@ export default [
       "LONG BEACH",
       ""
     ],
-    "pair_id": "webuy-ny20261231-6a3c533e914d-e6314135a032",
+    "pair_id": "webuy-ny20261230-49a341313487-8789cb42cff4",
     "image": {
-      "digest": "6a3c533e914db1e372c3c34f2c9b6a282b484f17232b82295f5e2bd2b052b143",
-      "bytes": 141887,
+      "digest": "49a34131348788b10cf0b0d722e88e414d160992254b8374e790c97007f545cc",
+      "bytes": 151745,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-ny20261231-6a3c533e914d-e6314135a032.jpg"
+      "filename": "webuy-ny20261230-49a341313487-8789cb42cff4.jpg"
     },
     "video": {
-      "digest": "e6314135a032b34dc1bc4c78a435059942c1785f0234168208c7b091ec5868cb",
-      "bytes": 1739986,
+      "digest": "8789cb42cff463203fd04ac38902a8a0941245c22bc3f41746345ba47a35ebb1",
+      "bytes": 916008,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-ny20261231-6a3c533e914d-e6314135a032.mp4",
+      "filename": "webuy-ny20261230-49a341313487-8789cb42cff4.mp4",
       "seconds": 8,
       "format": "mp4"
     },
-    "frame": 216
+    "frame": 166
   },
   {
-    "id": "ny04",
-    "name": "Starlight · iPhone",
+    "id": "ny03",
+    "name": "The last three · iPhone",
     "date": "20261231",
     "season": "new_year",
-    "stage": "lights",
-    "house": false,
-    "track": "nye_flute",
+    "stage": "film-yr03",
+    "layout": "classic",
+    "stage_background": "clip_city_aerial",
+    "house": true,
+    "track": "studio_yr03",
     "products": [
-      "iphone-16-pro-max-white",
-      "iphone-17-pro-max-deep-blue"
+      "iphone-17-pro-max-cosmic-orange",
+      "iphone-16-pro-max-white"
     ],
     "texts": [
-      "Hello 2027",
-      "CASH FOR iPHONES",
-      "New, Used, Sealed",
+      "WE BUY iPHONES",
+      "HAPPY NEW YEAR",
+      "Sealed, Open Box, Used",
       "TEXT US",
       "(562) 999-4994",
       "IPHONES LA",
       "LONG BEACH",
       ""
     ],
-    "pair_id": "webuy-ny20261231-3b27228b520d-64583e78d590",
+    "pair_id": "webuy-ny20261231-acda62313691-c81a7a5e8320",
     "image": {
-      "digest": "3b27228b520d2ae8a804f71a1aca98569a7fc6d2164c1212a55200b1ad5e371d",
-      "bytes": 126521,
+      "digest": "acda62313691749148df8ba7953b79c4c152664e9ac5b5e37c3842186148930d",
+      "bytes": 163149,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-ny20261231-3b27228b520d-64583e78d590.jpg"
+      "filename": "webuy-ny20261231-acda62313691-c81a7a5e8320.jpg"
     },
     "video": {
-      "digest": "64583e78d59038d0aa50748c8ab1d39ca1b34a31ad090cffa38182d15217eddc",
-      "bytes": 2071747,
+      "digest": "c81a7a5e8320eb46dcafad035bb881ba8b106b0cf0db65c20a0e64c4b0876365",
+      "bytes": 1734747,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-ny20261231-3b27228b520d-64583e78d590.mp4",
+      "filename": "webuy-ny20261231-acda62313691-c81a7a5e8320.mp4",
       "seconds": 8,
       "format": "mp4"
     },
-    "frame": 216
+    "frame": 192
+  },
+  {
+    "id": "ny04",
+    "name": "Champagne fountain · iPhone",
+    "date": "20261231",
+    "season": "new_year",
+    "stage": "film-yr11",
+    "layout": "yr11",
+    "house": false,
+    "track": "studio_yr11",
+    "products": [
+      "iphone-17-pro-max-cosmic-orange"
+    ],
+    "texts": [
+      "Cheers, 2027",
+      "CASH FOR YOUR iPHONE",
+      "New, Used, Damaged",
+      "TEXT US",
+      "(562) 999-4994",
+      "IPHONES LA",
+      "LONG BEACH",
+      ""
+    ],
+    "pair_id": "webuy-ny20261231-3478204c3d7f-d9eb52c87321",
+    "image": {
+      "digest": "3478204c3d7f822e877f4219074599d635daef8566eefc14d166211ad7fad57f",
+      "bytes": 133987,
+      "width": 1080,
+      "height": 1080,
+      "filename": "webuy-ny20261231-3478204c3d7f-d9eb52c87321.jpg"
+    },
+    "video": {
+      "digest": "d9eb52c873212ecf99fd4b6819b7bae3c17e8aca27b266b1f432defa58c75a76",
+      "bytes": 1680724,
+      "width": 1080,
+      "height": 1080,
+      "filename": "webuy-ny20261231-3478204c3d7f-d9eb52c87321.mp4",
+      "seconds": 8,
+      "format": "mp4"
+    },
+    "frame": 188
   },
   {
     "id": "ny05",
-    "name": "Starlight · MacBook",
+    "name": "Silver arc · MacBook",
     "date": "20270101",
-    "season": "new_year",
-    "stage": "lights",
+    "season": "off",
+    "stage": "film-luxury-2",
+    "layout": "classic",
     "house": true,
-    "track": "nye_piano",
+    "track": "vivaldi_winter",
     "products": [
       "qs-macbook-pro-16-m5--silver"
     ],
     "texts": [
       "WE BUY MACBOOKS",
-      "HAPPY NEW YEAR",
-      "Sealed, Open Box, Used",
+      "UPGRADING?",
+      "New, Used, Damaged",
       "TEXT US",
       "(562) 999-4994",
       "IPHONES LA",
       "LONG BEACH",
       ""
     ],
-    "pair_id": "webuy-ny20270101-e0b3de220333-7a4bb2dd1052",
+    "pair_id": "webuy-ny20270101-9dd02db8e6e6-1f128e7d7d1c",
     "image": {
-      "digest": "e0b3de220333643b0511fb5c5d6f24acec84fafecbf7f946eb10395aa0e7705a",
-      "bytes": 143417,
+      "digest": "9dd02db8e6e68bcebdf0d264781e6182f201b105bed7abda0ba19158d09ab752",
+      "bytes": 134179,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-ny20270101-e0b3de220333-7a4bb2dd1052.jpg"
+      "filename": "webuy-ny20270101-9dd02db8e6e6-1f128e7d7d1c.jpg"
     },
     "video": {
-      "digest": "7a4bb2dd10529efe6081996c5535c512ac26daeba12c1d58a6eb5404cfc33976",
-      "bytes": 1640987,
+      "digest": "1f128e7d7d1c1ed8bb7f8f5b095bf2f7e7703041b4a04ed26a7f60776d10f55c",
+      "bytes": 917195,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-ny20270101-e0b3de220333-7a4bb2dd1052.mp4",
+      "filename": "webuy-ny20270101-9dd02db8e6e6-1f128e7d7d1c.mp4",
       "seconds": 8,
       "format": "mp4"
     },
-    "frame": 216
+    "frame": 166
   },
   {
     "id": "ny06",
-    "name": "Golden hour · iPhone",
+    "name": "Crystal ball · iPhone",
     "date": "20270101",
     "season": "new_year",
-    "stage": "deco",
+    "stage": "film-yr13",
+    "layout": "yr13",
     "house": false,
-    "track": "nye_finale",
+    "track": "studio_yr13",
     "products": [
       "iphone-16-pro-max-desert"
     ],
     "texts": [
-      "Hello, 2027",
-      "WE BUY iPHONES",
+      "Fresh start",
+      "NEW YEAR CASH FOR iPHONES",
       "New, Used, Sealed",
       "TEXT US",
       "(562) 999-4994",
@@ -223,39 +230,82 @@ export default [
       "LONG BEACH",
       ""
     ],
-    "pair_id": "webuy-ny20270101-dcf8cf895bef-d6785fd5fc91",
+    "pair_id": "webuy-ny20270101-d8651ad5b64c-27a9600403d6",
     "image": {
-      "digest": "dcf8cf895bef0bc355d4879ce46381a8c67a61a569135344551bc2205b13cde1",
-      "bytes": 132442,
+      "digest": "d8651ad5b64cae55eb11922edddba320ca772d158f532c9cf7883395b58b2d79",
+      "bytes": 146423,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-ny20270101-dcf8cf895bef-d6785fd5fc91.jpg"
+      "filename": "webuy-ny20270101-d8651ad5b64c-27a9600403d6.jpg"
     },
     "video": {
-      "digest": "d6785fd5fc91fe67917fa60f56bac882c6a173a43777ba6e632fdbdb4c767970",
-      "bytes": 1150299,
+      "digest": "27a9600403d64314422c4b305c953a5b16243d041b42541aba6d4e34bdf05a53",
+      "bytes": 1513387,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-ny20270101-dcf8cf895bef-d6785fd5fc91.mp4",
+      "filename": "webuy-ny20270101-d8651ad5b64c-27a9600403d6.mp4",
       "seconds": 8,
       "format": "mp4"
     },
-    "frame": 216
+    "frame": 179
   },
   {
     "id": "ny07",
-    "name": "Starlight · iMac",
+    "name": "Desk set · iMac",
     "date": "20270102",
-    "season": "new_year",
-    "stage": "lights",
+    "season": "off",
+    "stage": "film-assembly-2",
+    "layout": "premiere",
     "house": true,
-    "track": "nye_flute",
+    "track": "aero_groove",
     "products": [
       "qs-imac-24-m4--purple"
     ],
     "texts": [
       "WE BUY iMACS",
-      "HAPPY NEW YEAR",
+      "TEXT YOUR MODEL",
+      "New, Used, Damaged",
+      "TEXT US",
+      "(562) 999-4994",
+      "IPHONES LA",
+      "LONG BEACH",
+      ""
+    ],
+    "pair_id": "webuy-ny20270102-fc1d677edc51-38d97f5485f9",
+    "image": {
+      "digest": "fc1d677edc51831904d7c4e537d6472d67358bc2622ab561bf881f9e489b176d",
+      "bytes": 168253,
+      "width": 1080,
+      "height": 1080,
+      "filename": "webuy-ny20270102-fc1d677edc51-38d97f5485f9.jpg"
+    },
+    "video": {
+      "digest": "38d97f5485f9cd745ca8fa361c7ea2c3d6cdf8759097f2e18ea8b54051fb63fa",
+      "bytes": 1483465,
+      "width": 1080,
+      "height": 1080,
+      "filename": "webuy-ny20270102-fc1d677edc51-38d97f5485f9.mp4",
+      "seconds": 8,
+      "format": "mp4"
+    },
+    "frame": 166
+  },
+  {
+    "id": "ny08",
+    "name": "Polar aperture · iPhone",
+    "date": "20270102",
+    "season": "new_year",
+    "stage": "film-yr06",
+    "layout": "medallion",
+    "stage_background": "clip_circuit",
+    "house": true,
+    "track": "studio_yr06",
+    "products": [
+      "iphone-14-pro-max-silver"
+    ],
+    "texts": [
+      "WE BUY iPHONES",
+      "NEW YEAR CASH",
       "Sealed, Open Box, Used",
       "TEXT US",
       "(562) 999-4994",
@@ -263,65 +313,24 @@ export default [
       "LONG BEACH",
       ""
     ],
-    "pair_id": "webuy-ny20270102-cf85932bf71f-a9a376ac08c1",
+    "pair_id": "webuy-ny20270102-3fd415a041bb-81a0c2850c92",
     "image": {
-      "digest": "cf85932bf71f3756ca24c178743c21d60e8d419fd7258843a73eae81a4b36c98",
-      "bytes": 136790,
+      "digest": "3fd415a041bb08354b007e573c30c82b4e677579bc0ebc09c50985eb2dc605d3",
+      "bytes": 149634,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-ny20270102-cf85932bf71f-a9a376ac08c1.jpg"
+      "filename": "webuy-ny20270102-3fd415a041bb-81a0c2850c92.jpg"
     },
     "video": {
-      "digest": "a9a376ac08c1ff25020e6ef5958f58b502f4a796c9c8a398f2a8c8e693315e7d",
-      "bytes": 1761001,
+      "digest": "81a0c2850c92a097092235c260a88b37f317410fac0c002d6790a28bdc3f18bf",
+      "bytes": 1104286,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-ny20270102-cf85932bf71f-a9a376ac08c1.mp4",
+      "filename": "webuy-ny20270102-3fd415a041bb-81a0c2850c92.mp4",
       "seconds": 8,
       "format": "mp4"
     },
-    "frame": 216
-  },
-  {
-    "id": "ny08",
-    "name": "Midnight in LA · iPhone",
-    "date": "20270102",
-    "season": "new_year",
-    "stage": "clock",
-    "house": true,
-    "track": "nye_sax",
-    "products": [
-      "iphone-17-pro-max-silver",
-      "iphone-16-pro-max-desert"
-    ],
-    "texts": [
-      "WE BUY iPHONES",
-      "HAPPY NEW YEAR",
-      "New, Used, Sealed",
-      "TEXT US",
-      "(562) 999-4994",
-      "IPHONES LA",
-      "LONG BEACH",
-      ""
-    ],
-    "pair_id": "webuy-ny20270102-7cafd683a776-e298bb159cc2",
-    "image": {
-      "digest": "7cafd683a776974b4e99789973aa02c31f112a9709219468da61a9e18fb3edea",
-      "bytes": 146890,
-      "width": 1080,
-      "height": 1080,
-      "filename": "webuy-ny20270102-7cafd683a776-e298bb159cc2.jpg"
-    },
-    "video": {
-      "digest": "e298bb159cc245c6212074203c3d255f77b0913b2904b404e1d5735c35bb9263",
-      "bytes": 1162260,
-      "width": 1080,
-      "height": 1080,
-      "filename": "webuy-ny20270102-7cafd683a776-e298bb159cc2.mp4",
-      "seconds": 8,
-      "format": "mp4"
-    },
-    "frame": 216
+    "frame": 177
   },
   {
     "id": "ny09",
@@ -344,20 +353,20 @@ export default [
       "LONG BEACH",
       ""
     ],
-    "pair_id": "webuy-ny20270103-7fed8dbd07d5-b9cbd9403082",
+    "pair_id": "webuy-ny20270103-e8db6fce721e-278242cd832b",
     "image": {
-      "digest": "7fed8dbd07d5dc93e27dfd1427060aa89846d5275777cfea9849c8c73f8825f6",
-      "bytes": 157828,
+      "digest": "e8db6fce721e1b1c48e20d0a68711d34484b4a575e375ec4d3008fe19f71beca",
+      "bytes": 166522,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-ny20270103-7fed8dbd07d5-b9cbd9403082.jpg"
+      "filename": "webuy-ny20270103-e8db6fce721e-278242cd832b.jpg"
     },
     "video": {
-      "digest": "b9cbd94030829a66c37de9c10f9ed554704f410a7e62d033bceeda548c8bf661",
-      "bytes": 1404836,
+      "digest": "278242cd832b6da1d8b8c3f8c254ecf28dece3c83512f9629a6e577936f96faa",
+      "bytes": 1409284,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-ny20270103-7fed8dbd07d5-b9cbd9403082.mp4",
+      "filename": "webuy-ny20270103-e8db6fce721e-278242cd832b.mp4",
       "seconds": 8,
       "format": "mp4"
     },
@@ -365,19 +374,19 @@ export default [
   },
   {
     "id": "ny10",
-    "name": "Polar orbit · iPhone",
+    "name": "Firework express · iPhone",
     "date": "20270103",
     "season": "new_year",
-    "stage": "orbit",
+    "stage": "film-yr16",
+    "layout": "yr16",
     "house": true,
-    "track": "nye_sax",
+    "track": "studio_yr16",
     "products": [
-      "iphone-15-pro-max-natural",
       "iphone-17-pro-max-cosmic-orange"
     ],
     "texts": [
       "WE BUY iPHONES",
-      "HAPPY NEW YEAR",
+      "NEW YEAR CASH",
       "New, Used, Sealed",
       "TEXT US",
       "(562) 999-4994",
@@ -385,64 +394,65 @@ export default [
       "LONG BEACH",
       ""
     ],
-    "pair_id": "webuy-ny20270103-0cb6dd374a8a-60c6dc5502c9",
+    "pair_id": "webuy-ny20270103-3939bf6291a3-2a5cd1156502",
     "image": {
-      "digest": "0cb6dd374a8acfa56cc89dcb6df4dde7cea36751ce1e51cbce863e7e2d3f7f94",
-      "bytes": 153488,
+      "digest": "3939bf6291a35b0fcc8337e363d84bb7492280eddfb6f573fa8f28f0eaa7ef49",
+      "bytes": 151958,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-ny20270103-0cb6dd374a8a-60c6dc5502c9.jpg"
+      "filename": "webuy-ny20270103-3939bf6291a3-2a5cd1156502.jpg"
     },
     "video": {
-      "digest": "60c6dc5502c9223ca8817720d16e1f299041505e4636e981735bc332ab21bed5",
-      "bytes": 1993293,
+      "digest": "2a5cd11565021e8755aa6734661e4b53101fbec64bc719d20c1ebb5aa16c907e",
+      "bytes": 1703090,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-ny20270103-0cb6dd374a8a-60c6dc5502c9.mp4",
+      "filename": "webuy-ny20270103-3939bf6291a3-2a5cd1156502.mp4",
       "seconds": 8,
       "format": "mp4"
     },
-    "frame": 216
+    "frame": 179
   },
   {
     "id": "ny11",
-    "name": "Champagne · Mac Studio",
+    "name": "Crosslight · Mac Studio",
     "date": "20261228",
-    "season": "new_year",
-    "stage": "toast",
+    "season": "off",
+    "stage": "film-spotlight-2",
+    "layout": "marquee",
     "house": true,
-    "track": "nye_finale",
+    "track": "eagle_eyes",
     "products": [
       "photo-mac-studio-angle"
     ],
     "texts": [
       "WE BUY MACS",
-      "HAPPY NEW YEAR",
-      "Sealed, Open Box, Used",
+      "MAC MINI & MAC STUDIO",
+      "New, Used, Damaged",
       "TEXT US",
       "(562) 999-4994",
       "IPHONES LA",
       "LONG BEACH",
       ""
     ],
-    "pair_id": "webuy-ny20261228-d6f65d74fec3-510a41122372",
+    "pair_id": "webuy-ny20261228-c1810dad9900-2abdeb78c847",
     "image": {
-      "digest": "d6f65d74fec39200d536a2c7e1962f18a16937562a4887395618f61e75a1cb9a",
-      "bytes": 146394,
+      "digest": "c1810dad99001e5d1d6be1549399dd3f05bbd7a8060ca12d425e05433a4e59ad",
+      "bytes": 145645,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-ny20261228-d6f65d74fec3-510a41122372.jpg"
+      "filename": "webuy-ny20261228-c1810dad9900-2abdeb78c847.jpg"
     },
     "video": {
-      "digest": "510a41122372e836cc334a8976624b91289e99db5a2357f97a4e9a687fea7592",
-      "bytes": 1846057,
+      "digest": "2abdeb78c847e29e70e22facd1f3995d8957f1ec140d3decdfb418f3935c9344",
+      "bytes": 1906566,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-ny20261228-d6f65d74fec3-510a41122372.mp4",
+      "filename": "webuy-ny20261228-c1810dad9900-2abdeb78c847.mp4",
       "seconds": 8,
       "format": "mp4"
     },
-    "frame": 216
+    "frame": 166
   },
   {
     "id": "ny12",
@@ -465,20 +475,20 @@ export default [
       "LONG BEACH",
       ""
     ],
-    "pair_id": "webuy-ny20261229-1beb3e25c931-6c1089d806cd",
+    "pair_id": "webuy-ny20261229-79eb5e4d6575-0132e779b31c",
     "image": {
-      "digest": "1beb3e25c9316869e1bf5cb1c7bdcc0d7cfcb6308842f9acc7f6b313396977a4",
-      "bytes": 172815,
+      "digest": "79eb5e4d65750f9f274c8ad54249fc9479db20efe3d4e78211f5ddcf252e96fd",
+      "bytes": 185862,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-ny20261229-1beb3e25c931-6c1089d806cd.jpg"
+      "filename": "webuy-ny20261229-79eb5e4d6575-0132e779b31c.jpg"
     },
     "video": {
-      "digest": "6c1089d806cd1321fa50483b1a24b770b122a040a354e1a297b38e7014606ca4",
-      "bytes": 1514388,
+      "digest": "0132e779b31cc1cbdb88d013b2438093768590fcfd24aba0f270eccf62150976",
+      "bytes": 1509834,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-ny20261229-1beb3e25c931-6c1089d806cd.mp4",
+      "filename": "webuy-ny20261229-79eb5e4d6575-0132e779b31c.mp4",
       "seconds": 8,
       "format": "mp4"
     },
@@ -486,44 +496,45 @@ export default [
   },
   {
     "id": "ny13",
-    "name": "Evergreen · iPhone",
+    "name": "Midnight vault · iPhone",
     "date": "20261225",
     "season": "new_year",
-    "stage": "pine",
-    "house": true,
-    "track": "nye_sax",
+    "stage": "film-yr01",
+    "layout": "premiere",
+    "stage_background": "clip_city_gold",
+    "house": false,
+    "track": "studio_yr01",
     "products": [
-      "iphone-16-pro-max-desert",
-      "iphone-16-pro-max-white"
+      "iphone-16-pro-max-desert"
     ],
     "texts": [
+      "Hello, 2027",
       "WE BUY iPHONES",
-      "HOLIDAY CASH • NEW YEAR",
-      "Sealed, Open Box, Used",
+      "New, Used, Sealed",
       "TEXT US",
       "(562) 999-4994",
       "IPHONES LA",
       "LONG BEACH",
       ""
     ],
-    "pair_id": "webuy-ny20261225-8745ab0938ae-5d28f5f9d68b",
+    "pair_id": "webuy-ny20261225-a5adbffbedaa-86b8ee495426",
     "image": {
-      "digest": "8745ab0938aeebb40b3718bb5ed3fe7cbb50ea477c990068e0f9b6c54ae4eea4",
-      "bytes": 188479,
+      "digest": "a5adbffbedaaf00f45651c61b15d94fb82012df45352250b6d3ceafbdb0c5370",
+      "bytes": 151845,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-ny20261225-8745ab0938ae-5d28f5f9d68b.jpg"
+      "filename": "webuy-ny20261225-a5adbffbedaa-86b8ee495426.jpg"
     },
     "video": {
-      "digest": "5d28f5f9d68b4d32239a520cd67486aac4531e468c2a23f72cf0fdd96071e429",
-      "bytes": 1653419,
+      "digest": "86b8ee495426ec1c6f091d0b14a8a491631ed485b7f34863e98dad92bbe3c6c4",
+      "bytes": 1570642,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-ny20261225-8745ab0938ae-5d28f5f9d68b.mp4",
+      "filename": "webuy-ny20261225-a5adbffbedaa-86b8ee495426.mp4",
       "seconds": 8,
       "format": "mp4"
     },
-    "frame": 216
+    "frame": 185
   },
   {
     "id": "ny14",
@@ -546,20 +557,20 @@ export default [
       "LONG BEACH",
       ""
     ],
-    "pair_id": "webuy-ny20261226-24d43c97bef3-4a39b96440cd",
+    "pair_id": "webuy-ny20261226-2b2b45bb4cbe-4a483b3bb182",
     "image": {
-      "digest": "24d43c97bef3424c38ccf5b45fbb09d98a37a4bd6460b53e2befb5357744b5d0",
-      "bytes": 165332,
+      "digest": "2b2b45bb4cbe5e2e0bef5c4049710c80dd801400097af66d55a7ed87dc855540",
+      "bytes": 146903,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-ny20261226-24d43c97bef3-4a39b96440cd.jpg"
+      "filename": "webuy-ny20261226-2b2b45bb4cbe-4a483b3bb182.jpg"
     },
     "video": {
-      "digest": "4a39b96440cdc8d62898d4d5051dd4008089e30b30fee99a3a7baa99c4ebcbca",
-      "bytes": 1461944,
+      "digest": "4a483b3bb182c200aa1af5c091a313136779ba4da88090fbdd1ca0ae254c1953",
+      "bytes": 1371312,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-ny20261226-24d43c97bef3-4a39b96440cd.mp4",
+      "filename": "webuy-ny20261226-2b2b45bb4cbe-4a483b3bb182.mp4",
       "seconds": 8,
       "format": "mp4"
     },
@@ -567,18 +578,20 @@ export default [
   },
   {
     "id": "ny15",
-    "name": "Polar orbit · iPhone",
+    "name": "One more gift · iPhone",
     "date": "20261227",
     "season": "new_year",
-    "stage": "orbit",
-    "house": false,
-    "track": "nye_piano",
+    "stage": "film-yr15",
+    "layout": "yr15",
+    "house": true,
+    "track": "studio_yr15",
     "products": [
+      "iphone-16-pro-max-desert",
       "iphone-16-pro-max-white"
     ],
     "texts": [
-      "New year",
-      "CASH FOR iPHONES",
+      "WE BUY iPHONES",
+      "HOLIDAYS INTO 2027",
       "Sealed, Open Box, Used",
       "TEXT US",
       "(562) 999-4994",
@@ -586,64 +599,66 @@ export default [
       "LONG BEACH",
       ""
     ],
-    "pair_id": "webuy-ny20261227-18eed623b60b-44b97784a8be",
+    "pair_id": "webuy-ny20261227-8d174c4c2b61-a02fa0bf59dc",
     "image": {
-      "digest": "18eed623b60b0df2ae7efdddc5f4d4ca6f5a7e75152a124e41017fbc5dfb7d41",
-      "bytes": 133732,
+      "digest": "8d174c4c2b615bac7797da03ca0af00f98597e7ec927b080c30b0af75ec6024d",
+      "bytes": 162027,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-ny20261227-18eed623b60b-44b97784a8be.jpg"
+      "filename": "webuy-ny20261227-8d174c4c2b61-a02fa0bf59dc.jpg"
     },
     "video": {
-      "digest": "44b97784a8be3fc8e7403b4a6a685ccd6844b44d300619cd46a5254f518e911e",
-      "bytes": 1927665,
+      "digest": "a02fa0bf59dcee2a89c6007a1fde8bce4120ffc1fc676f81c33914215335bef2",
+      "bytes": 1299207,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-ny20261227-18eed623b60b-44b97784a8be.mp4",
+      "filename": "webuy-ny20261227-8d174c4c2b61-a02fa0bf59dc.mp4",
       "seconds": 8,
       "format": "mp4"
     },
-    "frame": 216
+    "frame": 186
   },
   {
     "id": "ny16",
-    "name": "Winter finale · iPhone",
+    "name": "Broadway lights · iPhone",
     "date": "20261228",
     "season": "new_year",
-    "stage": "frost",
-    "house": false,
-    "track": "nye_finale",
+    "stage": "film-yr05",
+    "layout": "marquee",
+    "stage_background": "clip_neon_street",
+    "house": true,
+    "track": "studio_yr05",
     "products": [
-      "iphone-17-pro-max-cosmic-orange",
-      "iphone-16-pro-max-black"
+      "iphone-16-pro-max-desert",
+      "iphone-17-pro-max-cosmic-orange"
     ],
     "texts": [
-      "Holiday cash",
       "WE BUY iPHONES",
-      "New, Used, Sealed",
+      "RING IN 2027",
+      "New, Used, Damaged",
       "TEXT US",
       "(562) 999-4994",
       "IPHONES LA",
       "LONG BEACH",
       ""
     ],
-    "pair_id": "webuy-ny20261228-678cee15b931-8380d1a6a6e0",
+    "pair_id": "webuy-ny20261228-a86f3e57e4fd-1d01c8839fbb",
     "image": {
-      "digest": "678cee15b931f5ae08fc8940ea6cf90c5fec108bc9949cc99155457570f83de7",
-      "bytes": 180818,
+      "digest": "a86f3e57e4fd5c1ea5a46d08cbd8b803fd110619a728f610ffb2196ccc915e91",
+      "bytes": 166398,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-ny20261228-678cee15b931-8380d1a6a6e0.jpg"
+      "filename": "webuy-ny20261228-a86f3e57e4fd-1d01c8839fbb.jpg"
     },
     "video": {
-      "digest": "8380d1a6a6e0484d62c84e9fb303685f9aef4a4e1f9fe6871bde088c96cf828f",
-      "bytes": 1852066,
+      "digest": "1d01c8839fbbf1cce0533c7b5992ca0068d347d4bfd23b74fcc9ba1149b9e098",
+      "bytes": 2556919,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-ny20261228-678cee15b931-8380d1a6a6e0.mp4",
+      "filename": "webuy-ny20261228-a86f3e57e4fd-1d01c8839fbb.mp4",
       "seconds": 8,
       "format": "mp4"
     },
-    "frame": 216
+    "frame": 187
   }
 ];

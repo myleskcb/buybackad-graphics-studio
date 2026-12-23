@@ -14,13 +14,17 @@ root = args.root.resolve()
 catalogue = json.loads(Path(__file__).with_name("studio_devices.json").read_text())
 bpy.context.preferences.filepaths.save_version=0
 
-def verify(label,mac):
+def verify(label,mac,slug):
     sc = bpy.context.scene
     assert sc.render.engine=="CYCLES" and sc.camera.animation_data
     assert (sc.render.resolution_x,sc.render.resolution_y,sc.render.fps)==(2048,2048,24)
     assert sc.frame_end==192 and len(sc.timeline_markers)==4
     assert sc.sequence_editor.strips["After Hours"].sound.packed_file
-    assert bpy.data.images["Black tie • Ribbons"].packed_file
+    if 'body_mm' in sc:
+        assert sc.objects['Active display'].active_material.name=='Display • '+slug
+        assert bpy.data.images['Panel • '+slug].packed_file
+    else:
+        assert bpy.data.images["Black tie • Ribbons"].packed_file
     assert any(o.get("studio")==1 for o in sc.objects)
     assert any(o.get("studio")==4 for o in sc.objects)==mac
     for ob in sc.objects:
@@ -48,6 +52,14 @@ for key,(_,_,colors) in catalogue.items():
             if kind in (1,2):
                 name="Satin aluminium" if kind==1 else "Trackpad"
                 ob.active_material=bpy.data.materials[name+" • "+label]
+        if 'body_mm' in sc:
+            panel=sc.objects['Active display']
+            panel.active_material=bpy.data.materials['Display • '+slug]
+            sw,sh=json.loads((root/'film'/key/'camera.json').read_text())['screen'][3::2]
+            uv=panel.data.uv_layers['Studio']
+            for loop in panel.data.loops:
+                p=panel.data.vertices[loop.vertex_index].co
+                uv.data[loop.index].uv=(.5+p.z*1000/sh,.5+p.x*1000/sw)
         path=root/"out"/slug/(slug+".blend")
         path.parent.mkdir(parents=True,exist_ok=True)
         sc.render.filepath="//Frames/"+slug+"-"
@@ -58,5 +70,5 @@ for key,(_,_,colors) in catalogue.items():
         files.append((path,label))
     for path,label in files:
         bpy.ops.wm.open_mainfile(filepath=str(path))
-        verify(label,key.startswith("book-"))
+        verify(label,key.startswith("book-"),path.stem)
         print("VERIFIED",path.stem,flush=True)

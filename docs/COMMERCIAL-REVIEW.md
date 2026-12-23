@@ -30,9 +30,11 @@ The motion maker offers Soft focus, Night drive, Daylight, In the pocket and Big
 
 NY01–NY12 explore midnight clocks, orbit rings, bubbles, skyline sparks, blue hour, Deco frames, ribbons and light trails. NY13–NY16 add snow, gift details and holiday copy. The original review used generated arrangements. The current release uses recorded performances. S17–S20 are Christmas studies. S21–S32 cover regular ads. These 16 studies are review-only.
 
-The current iPhones LA board contains 24 dated ads and 23 versions for the shop’s recurring schedules. Use the product and lettering filters to compare the studio’s block type with the stage lettering. In both treatments the offer, mark, location and CTA stay in place through the whole shot. The iPhone turns use the engine’s 3D assets. iPads, MacBooks, iMacs and Mac Studio use the approved product photography, a moving camera, shadows and foreground props. The shop’s Mac mini and Studio offer shows Mac Studio and names both.
+The current iPhones LA board contains 24 dated ads and 25 versions for the shop’s recurring schedules. Use the product and lettering filters to compare the studio’s block type with the stage lettering. In both treatments the offer, mark, location and CTA stay in place through the whole shot. The iPhone turns use the engine’s 3D assets. iPads, MacBooks, iMacs and Mac Studio use the approved product photography, a moving camera, shadows and foreground props. The shop’s Mac mini and Studio offer shows Mac Studio and names both.
 
-The eight Christmas arrangements use recorded performances. The New Year cuts use four phrases of a big-band arrangement of Auld Lang Syne. A locked track takes priority. For the shop, a missing recording stops export. The general maker retains its fallback.
+The Dec 25 through Jan 3 calendar uses 12 New Year or crossover spots and four everyday ads. Each day includes a New Year design. Five dated offers and two existing schedules use selected Hailuo clips. The MacBook Air and iPad Pro schedules use everyday ads during this window. The shop keeps the dates, approvals and posting limits of those schedules. The calendar and the creative season are independent.
+
+The Christmas arrangements use recorded performances. The New Year cuts include the studio edits and four phrases of a big-band arrangement of Auld Lang Syne. A locked track takes priority. For the shop, a missing recording stops export. The general maker retains its fallback.
 
 Aim for one clear action with a corresponding sound, enough quiet time to read the offer, and a stable ending. A title should still make sense with the sound off. Listen again on a small speaker before choosing the winners. Favor a repeatable idea over one lucky combination of colors and copy. After ratings, group the Good cuts by opening, type, palette and track. Try one change at a time on Neutral cuts. Keep Bad combinations out of the next round.
 
@@ -64,8 +66,9 @@ The shop renderer selects `ipla-house-v1` explicitly for `--commercials` and
 uses the stage's registered type, the photo editor's house colours, the
 studio's product assets and the iPhones LA logo. The effect clock and snow
 use the stable offer ID. Changing a shuffle seed or the order of a batch
-cannot select a new look. The shop process blocks external assets, API calls,
-Hailuo clips and the illustrated stage sheets. The previous board and
+cannot select a new look. The shop process blocks external assets, API calls and the illustrated
+stage sheets. Only assigned local clips may load. An export stops if a
+selected background fails to move or loses its sound cue. The previous board and
 already published pairs remain separate.
 
 Run the local studio on port 8899 and use these commands in order.

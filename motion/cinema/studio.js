@@ -1,5 +1,6 @@
 import {inventory as models, byId, allDevices, film, orbit, swatch, family, products, modelTitle, finishTitle} from "./models.js";
 import {blackTie, loadCinemaFonts} from "./black-tie.js";
+import {prepareLook,applyLook,loadImage,choices,sets} from "./displays.js";
 import {sampleBuffer} from "../music.js";
 import {originalKey} from "./music.js";
 import {exportMp4, canEncode} from "../export.js";
@@ -35,7 +36,9 @@ function wait(video,event) {
   });
 }
 function paint() {
-  if (!dialog.open || preview.readyState<2) return;
+  // A new film may decode its first frame while a screen is loading.
+  // Keep the selected shot until the replacement film has sought to it.
+  if (!dialog.open || $("play").disabled || preview.readyState<2) return;
   $("guides-row").hidden = !vertical();
   if (!preview.seeking) $("time").value = preview.currentTime;
   const dims = vertical() ? [405,720] : [720,720];
@@ -43,7 +46,11 @@ function paint() {
   const ctx = canvas.getContext("2d");
   const data = read();
   for (const k of Object.keys(data)) if (!data[k]) data[k] = $(k).placeholder;
-  blackTie(ctx,preview,Math.min(191,Math.floor(preview.currentTime*24)),data);
+  const index=Math.min(191,Math.floor(preview.currentTime*24));
+  let plate=preview;
+  try { plate=applyLook(preview,index,look); }
+  catch(e) { status(e.message); $("make").disabled=true; }
+  blackTie(ctx,plate,index,data);
   if (vertical() && $("guides").checked) {
     // A composition aid. Never sent to the encoder.
     ctx.save();
@@ -72,6 +79,7 @@ function seek(t) {
   inspect(false);
   revealShot();
   preview.pause();
+  $("time").value=t;
   preview.currentTime = t;
 }
 $("time").oninput = e => seek(+e.target.value);
@@ -84,10 +92,15 @@ $("play").onclick = () => {
   preview.play().catch(()=>status("Tap Play to try again."));
 };
 $("sound").onchange = () => { preview.muted = !$("sound").checked; };
-$("options").oninput = paint;
+$("options").oninput = e => {
+  if(["bt-aspect","bt-shop","bt-city","bt-number","bt-guides"].includes(e.target.id)) paint();
+};
 $("close").onclick = () => dialog.close();
 dialog.oncancel = e => { if(busy) e.preventDefault(); };
-dialog.onclose = () => { preview.pause(); cancelAnimationFrame(raf); };
+dialog.onclose = () => {
+  preview.pause();
+  cancelAnimationFrame(raf);
+};
 
 let device, inspecting = false, dragging, wanted = 0;
 const angle = $("angle"), turn = $("turn");
@@ -98,6 +111,99 @@ for (const [key,label] of Object.entries(products)) {
   $("model").append(group);
 }
 
+let look, revision=0;
+for(const [title,entries] of choices){
+  const group=document.createElement("optgroup");
+  group.label=title;
+  for(const [id,name] of entries) group.append(new Option(name,id));
+  $("wall").append(group);
+}
+for(const [key,name] of sets) $("set").append(new Option(name,key));
+
+async function readLogo(file) {
+  const error=Error("Choose a PNG up to 8 MB and 4096 × 4096 pixels.");
+  if(!file || file.size>8*1024*1024 || file.size<24) throw error;
+  const header=new DataView(await file.slice(0,24).arrayBuffer());
+  if(header.getUint32(0)!==0x89504e47 || header.getUint32(4)!==0x0d0a1a0a ||
+     header.getUint32(16)>4096 || header.getUint32(20)>4096) throw error;
+  const src=URL.createObjectURL(file);
+  try { return await loadImage(src); }
+  catch { throw error; }
+  finally { URL.revokeObjectURL(src); }
+}
+
+// The iPad turn starts on the back. Phone and MacBook turns start on the screen.
+function orient(back) {
+  angle.value=(family(device)==="ipad")===back?345:165;
+}
+
+// Only the last complete selection can reach the encoder. File bytes stay local.
+async function changeLook(focus) {
+  const token=++revision, id=device, mac=family(id)==="mac";
+  $("make").disabled=true;
+  $("again").hidden=true;
+  const show=$("show-logo").checked;
+  $("png-row").hidden=!show;
+  const file=$("png").files[0];
+  if(!mac && focus==="screen") $("face").value="front";
+  const front=!mac && $("face").value==="front";
+  const settings={front, hide:$("hide-logo").checked, wall:$("wall").value,
+    set:mac?"amber":$("set").value};
+  try {
+    if(show && file) settings.logo=await readLogo(file);
+    const next=await prepareLook(id,settings);
+    if (token!==revision || !dialog.open) return;
+    look=next;
+    turn.dataset.set=settings.set;
+    if(show && !file){
+      status("Choose your PNG or turn off Show my PNG.");
+      if(focus) $("png").focus();
+      return;
+    }
+    if(focus==="face" || focus==="screen") orient(!mac && !front);
+    if(focus && inspecting){
+      if(focus==="logo") orient(true);
+      revealShot();
+    } else if(focus && !$("play").disabled) {
+      const lid=mac && focus==="logo";
+      seek(lid?4:preview.currentTime>=112/24?preview.currentTime:6.25);
+    }
+    if(inspecting) spin();
+    paint();
+    $("make").disabled=$("play").disabled;
+    if(focus==="logo" && front) status("The device logo is on the back. Turn the device in 360° to check it.");
+    else if(focus) status("Screen choices appear on the display in the closing shot and 360° view.");
+  } catch(e) {
+    if (token!==revision) return;
+    look=null;
+    status(e.message || "Couldn’t load this screen. Choose another wallpaper.");
+  }
+}
+$("face").onchange=()=>changeLook("face");
+$("set").onchange=()=>changeLook("set");
+$("wall").onchange=()=>changeLook("screen");
+$("hide-logo").onchange=()=>changeLook("logo");
+$("show-logo").onchange=()=>changeLook("screen");
+$("png").onchange=()=>changeLook("screen");
+
+function showTurn(source) {
+  const view=$("view");
+  let result=source;
+  try { result=applyLook(source,150,look,+angle.value); }
+  catch(e) { status(e.message); }
+  const composite=result!==source;
+  turn.classList.toggle("composite",composite);
+  view.hidden=!composite;
+  if(!composite) return;
+  if(view.width!==result.width || view.height!==result.height) {
+    view.width=result.width;
+    view.height=result.height;
+  }
+  const ctx=view.getContext("2d");
+  ctx.clearRect(0,0,view.width,view.height);
+  ctx.drawImage(result,0,0);
+}
+
 // The tablet and notebook orbits are encoded at 24 fps with a keyframe
 // every 4 views. While seeking, only keep the most recent drag position.
 const reel = $("orbit");
@@ -105,8 +211,9 @@ function seekView() {
   if (!inspecting || reel.dataset.id!==device || reel.readyState<1 || reel.seeking) return;
   const t=(+angle.value/3+.25)/24;
   if (Math.abs(reel.currentTime-t)>.015) reel.currentTime=t;
+  else if(reel.readyState>=2) showTurn(reel);
 }
-reel.onloadedmetadata = reel.onseeked = seekView;
+reel.onloadedmetadata = reel.onloadeddata = reel.onseeked = seekView;
 reel.onerror = () => {
   if (inspecting && reel.dataset.id===device) status("This turn couldn’t load. The film still works.");
 };
@@ -134,7 +241,10 @@ async function spin() {
   img.src = url("../turn3d/"+id+"/"+frame+".webp?v="+phone.rev);
   try {
     await img.decode();
-    if (inspecting && request===wanted) $("phone").src=img.src;
+    if (inspecting && request===wanted) {
+      $("phone").src=img.src;
+      showTurn(img);
+    }
   } catch {
     if (inspecting && request===wanted) status("This angle couldn’t load. Try another angle.");
   }
@@ -175,9 +285,15 @@ $("model").onchange = ()=>{
 async function choose(id, time=+$("time").value) {
   const {model,color} = byId[id];
   const group = family(model);
-  if(!device || family(device)!==group) angle.value=group==="iphone"?162:345;
+  const changedFamily=!device || family(device)!==group;
   const label = modelTitle(model)+" in "+finishTitle(color,model);
   device = id;
+  if(changedFamily) orient(group!=="mac" && $("face").value==="back");
+  look=null;
+  turn.classList.remove("composite");
+  $("view").hidden=true;
+  $("stage").hidden=group==="mac";
+  $("wall").options[0].textContent=group==="mac"?"Black tie · Original":model==="tab-mini"?"iPad mini · Purple":"Match this device";
   revealShot();
   $("model").value = model;
   $("finish").textContent = finishTitle(color,model);
@@ -216,13 +332,14 @@ async function choose(id, time=+$("time").value) {
     preview.load();
   }
   const video = preview = document.createElement("video");
+  const screenReady=changeLook();
   video.playsInline = video.muted = true;
   video.preload = "auto";
   canvas.getContext("2d").clearRect(0,0,canvas.width,canvas.height);
   try {
     const loaded = wait(video,"loadeddata");
     video.src = url(film(id,true));
-    await Promise.all([loaded,fonts ||= loadCinemaFonts().catch(e=>{fonts=null; throw e;})]);
+    await Promise.all([loaded,screenReady,fonts ||= loadCinemaFonts().catch(e=>{fonts=null; throw e;})]);
     if (!dialog.open || video!==preview) return;
     if (time) {
       const sought=wait(video,"seeked");
@@ -232,8 +349,11 @@ async function choose(id, time=+$("time").value) {
     if (!dialog.open || video!==preview) return;
     video.onplay = video.onpause = video.onended = update;
     video.onseeked = paint;
-    $("play").disabled = $("make").disabled = false;
-    status("Choose a shot, then switch finishes to compare the same moment.");
+    $("play").disabled=false;
+    if(look && (!$("show-logo").checked || $("png").files.length)){
+      $("make").disabled=false;
+      status("Choose a shot, then switch finishes to compare the same moment.");
+    }
     update();
   } catch(e) { if (preview===video) status(e.message); }
 }
@@ -249,6 +369,12 @@ export async function openCinema(options) {
   $("guides-row").hidden = !vertical();
   $("sound").checked = true;
   if (inspecting) inspect(false);
+  $("face").value="back";
+  device=null;
+  $("wall").value="native";
+  $("set").value="amber";
+  $("png").value="";
+  $("hide-logo").checked=$("show-logo").checked=false;
   const subject = options.subject || (allDevices.includes(options.device) && family(options.device)) || "iphone";
   const selected = allDevices.includes(options.device) && family(options.device)===subject;
   await choose(selected ? options.device : allDevices.find(id=>family(id)===subject) || allDevices[0],0);
@@ -272,7 +398,7 @@ async function measure(ad,plate,words) {
   for (const i of [0,26,47,48,79,80,111,112,150,191]) {
     await ad.prepareFrame(i/24);
     const lines = [];
-    blackTie(ctx,plate,i,words,({text,x,y,w,h,ink,small})=>{
+    blackTie(ctx,applyLook(plate,i,words.look),i,words,({text,x,y,w,h,ink,small})=>{
       if (x-w/2 < 32 || (x+w/2)*scale > ad.W-32*scale || y-h/2 < 32 || y+h/2>2016 ||
           h < (small ? 21 : 56) || lines.some(l=>Math.abs(l.y-y)<(l.h+h)/2 && Math.abs(l.x-x)<(l.w+w)/2))
         fixes.add("Shorten the shop, city or number so the lettering fits.");
@@ -312,7 +438,7 @@ async function encode(words,portrait,master,sound,gate) {
         await ready;
       },
       frame(ctx) {
-        blackTie(ctx,plate,index,words);
+        blackTie(ctx,applyLook(plate,index,words.look),index,words);
         if (gate.watermark) session.drawMarks(ctx,ctx.canvas.width,ctx.canvas.height);
       }
     };
@@ -345,6 +471,8 @@ $("make").onclick = async () => {
   if (busy) return;
   const words = read(), problem = validate(words);
   if (problem) { status(problem); return; }
+  if (!look || look.id!==device) return;
+  words.look=look;
   preview.pause();
   busy = true;
   $("options").disabled = $("close").disabled = true;

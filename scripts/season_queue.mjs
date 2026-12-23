@@ -1,5 +1,7 @@
 // FullAd recipes. Dated studio slots and existing shop schedules are separate:
 // the latter never create a feed item or a second posting opportunity.
+import { collection } from "./commercial_set.mjs";
+import { trials, yearRecipes } from "./year_campaign.mjs";
 const products = {
   studio: ["macdesk", "photo-mac-studio-angle", "MACS"],
   imac: ["macdesk", "qs-imac-24-m4--blue", "iMACS"],
@@ -18,7 +20,7 @@ const days = [30, 30, 31, 31, 101, 101, 102, 102, 103, 103, 28, 29, 25, 26, 27, 
 const dates = [22, 23, 22, 23, 22, 23, 24, 24];
 export const MOVED = { xm01: "20261219", xm02: "20261219", xm03: "20261220", xm04: "20261221" };
 const grade = ["Used, Broken, Sealed", "Cracked, Used, New", "New, Used, Damaged", "Sealed, Open Box, Used"];
-export const queue = [
+export const originals = [
   // The four drafts already in review keep their models and condition lines.
   ["xm01", "parcel", "41", "kings_horns", "Holiday cash", "WE BUY iPHONES"],
   ["xm02", "pine", "63", "tree_soul"],
@@ -102,4 +104,58 @@ export const queue = [
     festive: year ? (date ? id : "ny0" + (1 + (i % 9))) : "",
     season: year ? "new_year" : "christmas",
   };
+});
+
+// Slots, LA dates and schedule assignments stay fixed. Use the same named
+// directions as the review boards. Keep the standard spots on mixed days
+// beside a New Year offer, and the countdown on New Year's Eve.
+const treatments = {
+  ny13: "yr01", // Dec 25
+  ny15: "yr15",
+  ny11: "06b", // Mac Studio
+  ny16: "yr05",
+  ny01: "yr02",
+  ny02: "11c", // iPad Air
+  ny03: "yr03",
+  ny04: "yr11",
+  ny05: "01b", // MacBook Pro
+  ny06: "yr13",
+  ny07: "05b", // iMac
+  ny08: "yr06",
+  ny10: "yr16",
+  y151: "yr09",
+  y156: "yr10",
+  y160: "09c", // iMac
+  y154: "yr08",
+  y159: "11b", // MacBook Air
+  y167: "05c", // iPad Pro
+};
+const sources = [...yearRecipes(), ...collection];
+// These existing schedules now have a run after the changeover too.
+// The y prefix controls the window, independently of an everyday design.
+const carry = ["x159", "x167"].map((id) => ({
+  ...originals.find((slot) => slot.id === id), id: "y" + id.slice(1),
+}));
+const motion = { ...trials, yr09: "clip_neon_street", yr08: "clip_phone_light" };
+export const queue = [...originals, ...carry].map((slot) => {
+  const { id, date } = slot;
+  if (!treatments[id]) return slot;
+  const source = sources.find((r) => r.id === treatments[id]);
+  // The premiere countdown has a different tempo from NY03. Recast it
+  // with the same blue iMac and copy as the approved shop listing.
+  const film = id === "y160"
+    ? { ...source, subject: slot.subject, file: slot.file, headline: slot.headline }
+    : source;
+  if (!film || (date && film.file !== slot.file) || film.subject !== slot.subject) throw Error("Wrong product family for " + id);
+  const recipe = { ...film, id, date };
+  if (motion[film.id]) recipe.stage_background = motion[film.id];
+  // A recurring listing already promises particular models and conditions.
+  if (!date) {
+    recipe.hand = slot.hand;
+    recipe.file = slot.file;
+    if (id === "y151") recipe.line = slot.line;
+    recipe.points = slot.points;
+    if (id === "y154") Object.assign(recipe, { headline: slot.headline, line: slot.line });
+  }
+  return recipe;
 });
