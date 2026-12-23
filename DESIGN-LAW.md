@@ -7730,12 +7730,13 @@ Added 2026-11-24, for §BX's "Mail out: none": a paying customer who forgot thei
 back in. Asked for by another session for the owner.
 
 - **One provider, one key, nothing about the forwarding touched.** `netlify/lib/mail.mjs` sends through
-  Postmark's email API with `POSTMARK_TOKEN`, from `WeBuy.AD <support@webuy.ad>`, replies to
-  support@webuy.ad, on the transactional stream. Namecheap's free Email Forwarding owns webuy.ad's MX
-  records and cannot share the domain with another mail service, so a provider that needs an MX (Resend's
-  `send.webuy.ad`) is out: Postmark needs a DKIM TXT and a Return-Path CNAME on names of their own, and
-  the root's SPF stays the forwarding's (`docs/MAIL-SETUP.md`). No open or link tracking: a link in our
-  mail is the site's own address.
+  Resend's email API with `RESEND_API_KEY`, from `WeBuy.AD <support@webuy.ad>`, replies to
+  support@webuy.ad (the owner, 2026-12-23; Postmark until then, never switched on). Namecheap's free Email
+  Forwarding owns webuy.ad's MX records and cannot share the domain with another mail service, so a
+  provider's records are **TXT and CNAME, never an MX**: a DKIM TXT and a `send` CNAME, the two Resend gave
+  reselling.us under the same forwarding, and the root's SPF stays the forwarding's (`docs/MAIL-SETUP.md`).
+  No open or link tracking (settings of the domain at Resend, left off): a link in our mail is the site's
+  own address. Every call names a User-Agent, or Resend refuses it.
 - **Plain words, signed WeBuy.AD.** Hi; what happened; the one thing to do, as a button and as the
   address; how long it works; what to do if it was not them ("ignore this email"); reply for help; then
   WeBuy.AD and webuy.ad. No "click here", no shouting, no marketing in an account mail.
@@ -7769,13 +7770,14 @@ back in. Asked for by another session for the owner.
   can always help you back in", with Send the link; nothing is gated on it. Google and Apple vouch for
   their addresses, so their accounts are never asked, and a reset link confirms the address it came to.
   A Google or Apple account can use Forgot password? to add a password; its button keeps working.
-- **Off until the key is in.** Without `POSTMARK_TOKEN` Forgot password? says to write to support@webuy.ad
-  (the same for every address) and no account is asked to confirm. `/api/health` and `/api/auth/config`
-  say `mail`. The windows show the function's own words for its own 502-504; "the account server is not
-  answering" is only for a reply that carries none (a gateway's).
-- **Held by** `scripts/mail_check.mjs`: the real function with a stand-in Postmark (the mail's sender,
+- **Off until the key is in, and the key goes in last.** Without `RESEND_API_KEY` Forgot password? says to
+  write to support@webuy.ad (the same for every address) and no account is asked to confirm. With it, the
+  answer is "on its way" whatever Resend says, so the domain is verified there first. `/api/health` and
+  `/api/auth/config` say `mail`. The windows show the function's own words for its own 502-504; "the account
+  server is not answering" is only for a reply that carries none (a gateway's).
+- **Held by** `scripts/mail_check.mjs`: the real function with a stand-in Resend (the mail's sender,
   words, link and tracking; the same reply for every address; once, 60 minutes, the newest; the limits and
-  their windows; the confirm flow; Google and Apple accounts; Postmark failing), both windows and both
+  their windows; the confirm flow; Google and Apple accounts; Resend failing), both windows and both
   pages in Chromium under the production CSP from 320 to 1280, and `scripts/social_signin_check.mjs` run
   against the same worktree.
 

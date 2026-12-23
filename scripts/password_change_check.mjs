@@ -41,7 +41,7 @@ writeFileSync(join(T, 'node_modules/@netlify/blobs/index.js'), [
   '  return { get: async (k, o2) => { if (!m.has(k)) return null; const v = m.get(k); return o2 && o2.type === "json" ? JSON.parse(v) : v; }, set: async (k, v) => { m.set(k, v); }, setJSON: async (k, v) => { m.set(k, JSON.stringify(v)); }, delete: async (k) => { m.delete(k); }, list: async (o) => ({ blobs: [...m.keys()].filter((k) => !(o && o.prefix) || k.startsWith(o.prefix)).map((key) => ({ key })) }) }; };',
 ].join('\n'));
 const env = process.env;
-for (const k of ['POSTMARK_TOKEN', 'SITE_URL', 'URL', 'STRIPE_SECRET', 'GOOGLE_CLIENT_ID', 'APPLE_CLIENT_ID', 'APPLE_BUNDLE_ID', 'FAL_KEY', 'GEMINI_KEY', 'ADMIN_EMAILS']) delete env[k];
+for (const k of ['RESEND_API_KEY', 'SITE_URL', 'URL', 'STRIPE_SECRET', 'GOOGLE_CLIENT_ID', 'APPLE_CLIENT_ID', 'APPLE_BUNDLE_ID', 'FAL_KEY', 'GEMINI_KEY', 'ADMIN_EMAILS']) delete env[k];
 env.JWT_SECRET = 'pw-check-' + 'x'.repeat(32);
 const realNow = Date.now;
 let clock = 0;

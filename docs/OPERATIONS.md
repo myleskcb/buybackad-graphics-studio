@@ -27,21 +27,24 @@ Redirect Email; MX `eforward1-5.registrar-servers.com`, SPF
 
 The terms and privacy policy give support@webuy.ad.
 
-**Mail out** (DESIGN-LAW 182, OPEN-ITEMS §CJ; built 2026-11-24, not live until the
-owner's steps in `docs/MAIL-SETUP.md`): the password reset link and the address check,
-from `WeBuy.AD <support@webuy.ad>` through Postmark, switched on by `POSTMARK_TOKEN`
-in Netlify. It adds three records at Namecheap and changes nothing above:
+**Mail out** (DESIGN-LAW 182, OPEN-ITEMS §CJ; built 2026-11-24, moved from Postmark to
+Resend 2026-12-23 before it was ever switched on, not live until the owner's steps in
+`docs/MAIL-SETUP.md`): the password reset link and the address check, from
+`WeBuy.AD <support@webuy.ad>` through Resend, switched on by `RESEND_API_KEY` in Netlify.
+reselling.us is set up with Resend already, under the same forwarding. It adds three
+records at Namecheap and changes nothing above:
 
 | Record | Host | Value |
 |---|---|---|
-| TXT (DKIM) | `<date>pm._domainkey`, as Postmark's DNS page shows it | `k=rsa;p=…` from that page |
-| CNAME (Return-Path) | `pm-bounces` | `pm.mtasv.net` |
+| TXT (DKIM) | `resend._domainkey` | `p=…` from Resend's page for webuy.ad |
+| CNAME (Return-Path) | `send` | `send.forge.rmta.net`, as that page shows it |
 | TXT (DMARC) | `_dmarc` | `v=DMARC1; p=none;` |
 
 Mail Settings stays **Email Forwarding** (never Custom MX, which switches the forwarding
-off), and the root's SPF stays the forwarding's: Postmark's Return-Path carries its own.
-`/api/health` says `"mail":true` once the token is in. Postmark's free plan is 100 emails
-a month; the dashboard shows the count.
+off, so a provider's MX record is never added), and the root's SPF stays the forwarding's:
+the Return-Path is `send.webuy.ad`, which the CNAME hands to Resend. The key goes in only
+once the domain is verified. `/api/health` says `"mail":true` once it is in. Resend's free
+plan is 3,000 emails a month and 100 a day for the whole account, reselling.us included.
 
 ### Accounts that hold the site
 
@@ -50,7 +53,7 @@ a month; the dashboard shows the count.
 | webuy.ad (registrar and DNS) | Namecheap, BasicDNS | account `myleskcb` (also holds iphones.la, reselling.us; not scans.ad) |
 | `buybackad-finished-copy` (webuy.ad, `main`) | Netlify team myleskcb2 | myleskcb2@gmail.com, with Google |
 | `buybackad-graphics-studio` (the old project) | Netlify team KCB | myleskcb@gmail.com |
-| Mail out (reset links, address checks) | Postmark, server **WeBuy.AD**, domain webuy.ad | not made yet: the owner's, `docs/MAIL-SETUP.md` |
+| Mail out (reset links, address checks) | Resend, the account reselling.us is in, domain webuy.ad | domain not added yet: the owner's, `docs/MAIL-SETUP.md` |
 
 One browser holds one Netlify login at a time. Keep webuy.ad's DNS at Namecheap:
 do not move a domain to Netlify DNS unless its nameservers at the registrar move

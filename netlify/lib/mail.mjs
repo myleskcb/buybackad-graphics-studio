@@ -1,18 +1,18 @@
 /**
  * Mail out (DESIGN-LAW 182, OPEN-ITEMS §CJ): the password reset link and the
- * email address check, sent through Postmark's email API with one server
- * token (POSTMARK_TOKEN), from support@webuy.ad and signed WeBuy.AD.
+ * email address check, sent through Resend's email API with one key
+ * (RESEND_API_KEY), from support@webuy.ad and signed WeBuy.AD.
  *
- * Why Postmark: webuy.ad's mail comes in through Namecheap's free Email
- * Forwarding, which owns the domain's MX records and cannot share the domain
- * with another mail service's MX. Postmark sends with a DKIM TXT record and a
- * Return-Path CNAME on hosts of their own, so nothing about the forwarding
- * changes. It is transactional only (no newsletters on the same servers), its
- * free Developer plan is 100 emails a month and does not expire, and its API is
- * one HTTPS call with one header.
+ * Why Resend (the owner, 2026-12-23; Postmark until then, never switched on):
+ * its free plan is 3,000 emails a month, at most 100 a day, where Postmark's is
+ * 100 a month, and there is no approval to wait for once the domain is verified.
+ * webuy.ad's mail comes in through Namecheap's free Email Forwarding, which owns
+ * the domain's MX records: Namecheap keeps no other MX while it is on. So
+ * Resend's records must be TXT and CNAME, never an MX (docs/MAIL-SETUP.md).
  *
- * No tracking: open tracking off and links left as they are (TrackLinks None),
- * so a reset link is the site's own address and nothing is counted.
+ * No tracking: open and click tracking are settings of the domain at Resend,
+ * off by default and left off, so a reset link is the site's own address and
+ * nothing is counted.
  *
  * The tokens: 32 random bytes, sent in the link after a # (never to a server,
  * never in a Referer), kept only as their SHA-256 under `mt:<hash>` in the
@@ -23,11 +23,11 @@
 
 export const FROM = 'WeBuy.AD <support@webuy.ad>';
 export const REPLY_TO = 'support@webuy.ad';
-export const POSTMARK_URL = 'https://api.postmarkapp.com/email';
+export const RESEND_URL = 'https://api.resend.com/emails';
 export const RESET_MINUTES = 60;
 export const CONFIRM_DAYS = 7;
 
-export const mailOn = (env) => !!String(env.POSTMARK_TOKEN || '').trim();
+export const mailOn = (env) => !!String(env.RESEND_API_KEY || '').trim();
 
 const enc = new TextEncoder();
 const b64u = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -40,21 +40,23 @@ export const tokenShape = (t) => typeof t === 'string' && /^[A-Za-z0-9_-]{43}$/.
    header alone (a reset link must not point anywhere a request says) */
 export const siteOf = (env, origin) => String(env.SITE_URL || env.URL || origin || 'https://webuy.ad').replace(/\/$/, '');
 
-/** one mail through Postmark; resolves to its MessageID, throws with Postmark's words */
+/** one mail through Resend; resolves to its id, throws with Resend's words.
+    Resend refuses a call with no User-Agent (403, error 1010), so it is named here
+    rather than left to the runtime's fetch. */
 export async function sendMail(env, { to, subject, text, html, tag }) {
-  const r = await fetch(POSTMARK_URL, {
+  const r = await fetch(RESEND_URL, {
     method: 'POST',
-    headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-Postmark-Server-Token': String(env.POSTMARK_TOKEN || '').trim() },
-    body: JSON.stringify({ From: FROM, To: to, ReplyTo: REPLY_TO, Subject: subject, TextBody: text, HtmlBody: html, Tag: tag,
-      MessageStream: 'outbound', TrackOpens: false, TrackLinks: 'None' }),
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'User-Agent': 'webuy.ad/1.0',
+      Authorization: 'Bearer ' + String(env.RESEND_API_KEY || '').trim() },
+    body: JSON.stringify({ from: FROM, to: [to], reply_to: REPLY_TO, subject, text, html, tags: [{ name: 'kind', value: tag }] }),
   });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok || (j.ErrorCode && j.ErrorCode !== 0)) {
-    const e = new Error('Postmark: ' + (j.Message || 'HTTP ' + r.status) + (j.ErrorCode ? ' (error ' + j.ErrorCode + ')' : ''));
+  if (!r.ok) {
+    const e = new Error('Resend: ' + (j.message || 'HTTP ' + r.status) + (j.name ? ' (' + j.name + ')' : ''));
     e.status = r.status;
     throw e;
   }
-  return j.MessageID || '';
+  return j.id || '';
 }
 
 /* ---------- the words ----------

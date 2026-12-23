@@ -46,10 +46,10 @@
  *
  * Mail out (netlify/lib/mail.mjs, DESIGN-LAW 182): POST /api/auth/forgot,
  * /auth/reset/check, /auth/reset, /auth/confirm, /auth/confirm/send. A
- * reset link and an address check from support@webuy.ad through Postmark;
- * off until POSTMARK_TOKEN is set (the routes say so, nobody is locked out).
+ * reset link and an address check from support@webuy.ad through Resend;
+ * off until RESEND_API_KEY is set (the routes say so, nobody is locked out).
  *
- * Env vars: JWT_SECRET (required), POSTMARK_TOKEN (mail out), FAL_KEY and/or GEMINI_KEY (AI backgrounds:
+ * Env vars: JWT_SECRET (required), RESEND_API_KEY (mail out), FAL_KEY and/or GEMINI_KEY (AI backgrounds:
  * fal Seedream first when FAL_KEY is set, the other the fallback), ADMIN_EMAILS
  * (comma-separated), optional: the PGFX_* and AI_MAX_PER_RUN settings listed in
  * netlify/lib/bggen.mjs, PGFX_BG_MODEL, MODEL_COSTS (JSON,

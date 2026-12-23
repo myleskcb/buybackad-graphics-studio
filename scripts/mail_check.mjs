@@ -2,10 +2,10 @@
 /* MAIL OUT, CHECKED (netlify/lib/mail.mjs; netlify/functions/api.mjs /auth/forgot, /auth/reset/check,
    /auth/reset, /auth/confirm, /auth/confirm/send; account.js and app.js's Forgot password?;
    reset.html, confirm.html and mail-link.js; DESIGN-LAW 182). The real function, with a stand-in
-   @netlify/blobs and a stand-in Postmark answering its fetches, so every path is walked without a
+   @netlify/blobs and a stand-in Resend answering its fetches, so every path is walked without a
    key and without sending anything:
 
-   1. Mail off (no POSTMARK_TOKEN): sign-up works and mails nothing, Forgot password? says so in
+   1. Mail off (no RESEND_API_KEY): sign-up works and mails nothing, Forgot password? says so in
       the same words for every address, no account is asked to confirm, /api/health says mail false.
    2. The address check. A sign-up with a password mails one link from support@webuy.ad, signed
       WeBuy.AD, with no tracking, to the configured site (never the request's Host); the token is
@@ -16,7 +16,7 @@
       without, the lookup and the mail handed to waitUntil after the reply in both; a link that
       works once, for 60 minutes; a newer link retires the older; the new password signs in and
       the old one stops; the reset confirms the address; a Google-only account gets a link that
-      names Google and can add a password; Postmark failing changes nothing a stranger can see.
+      names Google and can add a password; Resend failing changes nothing a stranger can see.
    4. Rate limits: 3 an hour for an address (the same reply for an address with an account and one
       without), 10 an hour from an IP, sign-ups' links 10 an hour from an IP (the account is still
       made), 30 tries at a link an hour from an IP, each window over after an hour.
@@ -58,24 +58,25 @@ writeFileSync(join(T, 'node_modules/@netlify/blobs/index.js'), [
 ].join('\n'));
 
 const env = process.env;
-for (const k of ['POSTMARK_TOKEN', 'SITE_URL', 'URL', 'STRIPE_SECRET', 'GOOGLE_CLIENT_ID', 'APPLE_CLIENT_ID', 'APPLE_BUNDLE_ID', 'FAL_KEY', 'GEMINI_KEY', 'ADMIN_EMAILS']) delete env[k];
+for (const k of ['RESEND_API_KEY', 'SITE_URL', 'URL', 'STRIPE_SECRET', 'GOOGLE_CLIENT_ID', 'APPLE_CLIENT_ID', 'APPLE_BUNDLE_ID', 'FAL_KEY', 'GEMINI_KEY', 'ADMIN_EMAILS']) delete env[k];
 env.JWT_SECRET = 'mail-check-' + 'x'.repeat(32);
 
-/* ---------- a stand-in Postmark ---------- */
+/* ---------- a stand-in Resend: a Bearer key and a User-Agent, or it refuses, as the real one does ---------- */
 const sent = [];
-let postmarkFails = 0;
+let resendFails = 0;
 const others = [];
 const reply = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (input, init = {}) => {
   const u = new URL(typeof input === 'string' ? input : input.url);
-  if (u.hostname === 'api.postmarkapp.com') {
+  if (u.hostname === 'api.resend.com') {
     const h = init.headers || {};
     const body = JSON.parse(String(init.body || '{}'));
-    sent.push({ path: u.pathname, method: init.method, key: h['X-Postmark-Server-Token'], accept: h.Accept, body });
-    if (postmarkFails) return reply(postmarkFails, { ErrorCode: 300, Message: 'Invalid email request' });
-    if (!h['X-Postmark-Server-Token']) return reply(401, { ErrorCode: 10, Message: 'No Account or Server API tokens were supplied' });
-    return reply(200, { To: body.To, SubmittedAt: new Date().toISOString(), MessageID: 'pm-' + sent.length, ErrorCode: 0, Message: 'OK' });
+    sent.push({ path: u.pathname, method: init.method, auth: h.Authorization, accept: h.Accept, agent: h['User-Agent'], body });
+    if (resendFails) return reply(resendFails, { statusCode: resendFails, name: 'application_error', message: 'An unexpected error occurred' });
+    if (!h['User-Agent']) return new Response('error code: 1010', { status: 403 });
+    if (!/^Bearer \S+$/.test(h.Authorization || '')) return reply(401, { statusCode: 401, name: 'missing_api_key', message: 'Missing API key in the authorization header' });
+    return reply(200, { id: 'rs-' + sent.length });
   }
   others.push(u.href);
   return realFetch(input, init);
@@ -109,8 +110,8 @@ const hit = async (method, path, body, o = {}) => {
 };
 const b64u = (b) => Buffer.from(b).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const tokenFor = (email) => { const body = b64u(JSON.stringify({ email, exp: Date.now() + 86400e3 })); return body + '.' + b64u(createHmac('sha256', env.JWT_SECRET).update(body).digest()); };
-const linkIn = (m) => { const x = String(m && m.body && m.body.TextBody || '').match(/(https?:\/\/\S+?)#t=([A-Za-z0-9_-]{43})(?=\s)/); return x ? { base: x[1], token: x[2] } : null; };
-const mailsTo = (em, since = 0) => sent.slice(since).filter((m) => m.body.To === em);
+const linkIn = (m) => { const x = String(m && m.body && m.body.text || '').match(/(https?:\/\/\S+?)#t=([A-Za-z0-9_-]{43})(?=\s)/); return x ? { base: x[1], token: x[2] } : null; };
+const mailsTo = (em, since = 0) => sent.slice(since).filter((m) => [].concat(m.body.to).includes(em));
 const sha = (s) => createHash('sha256').update(s).digest('hex');
 const signup = (email, o) => hit('POST', '/auth/signup', { email, password: 'first-password-1' }, o);
 const me = async (token) => (await hit('GET', '/me', undefined, { token })).json.user;
@@ -131,7 +132,7 @@ const me = async (token) => (await hit('GET', '/me', undefined, { token })).json
 }
 
 /* ---------- 2. the address check ---------- */
-env.POSTMARK_TOKEN = 'pm-test-server-token';
+env.RESEND_API_KEY = 're_test_key';
 env.URL = 'https://webuy.ad';
 let patToken;
 {
@@ -140,13 +141,13 @@ let patToken;
   const m = mailsTo('pat@shop.example');
   ok(s.status === 200 && s.json.confirmSent === true && m.length === 1, 'confirm: a sign-up with a password mails one link (' + m.length + ')');
   const b = (m[0] || {}).body || {}, link = linkIn(m[0]);
-  ok(m[0] && m[0].path === '/email' && m[0].method === 'POST' && m[0].key === 'pm-test-server-token' && m[0].accept === 'application/json', "confirm: one call to Postmark's /email with the server token");
-  ok(b.From === 'WeBuy.AD <support@webuy.ad>' && b.ReplyTo === 'support@webuy.ad' && b.MessageStream === 'outbound', 'confirm: from support@webuy.ad, replies to it, on the transactional stream');
-  ok(b.TrackOpens === false && b.TrackLinks === 'None', 'confirm: no open or link tracking, so the link stays the site\'s own');
-  ok(b.Subject === 'Confirm your email for WeBuy.AD' && /^Hi,/.test(b.TextBody) && /\n\nWeBuy\.AD\nhttps:\/\/webuy\.ad\n$/.test(b.TextBody), 'confirm: a plain subject, Hi, and signed WeBuy.AD');
-  ok(/works for 7 days/.test(b.TextBody) && /already works/.test(b.TextBody) && /ignore this email/.test(b.TextBody), 'confirm: says how long, that the account works either way, and what to do if it was not them');
-  ok(!!link && link.base === 'https://webuy.ad/confirm.html' && b.HtmlBody.includes(link.base + '#t=' + link.token) && /Confirm my email/.test(b.HtmlBody), 'confirm: the link is https://webuy.ad/confirm.html#t=…, in the text and as the HTML\'s button');
-  ok(!/undefined|null|\$\{/.test(b.TextBody + b.HtmlBody), 'confirm: no undefined, null or template left in the mail');
+  ok(m[0] && m[0].path === '/emails' && m[0].method === 'POST' && m[0].auth === 'Bearer re_test_key' && m[0].accept === 'application/json' && /webuy\.ad/.test(m[0].agent), "confirm: one call to Resend's /emails with the key and a User-Agent");
+  ok(b.from === 'WeBuy.AD <support@webuy.ad>' && b.reply_to === 'support@webuy.ad' && JSON.stringify(b.to) === '["pat@shop.example"]', 'confirm: from support@webuy.ad, replies to it, to that one address');
+  ok(Object.keys(b).sort().join() === 'from,html,reply_to,subject,tags,text,to' && b.tags.length === 1 && b.tags.every((t) => /^[A-Za-z0-9_-]{1,256}$/.test(t.name) && /^[A-Za-z0-9_-]{1,256}$/.test(t.value)), 'confirm: only fields Resend takes (no copies, no tracking), and tags in the letters it allows');
+  ok(b.subject === 'Confirm your email for WeBuy.AD' && /^Hi,/.test(b.text) && /\n\nWeBuy\.AD\nhttps:\/\/webuy\.ad\n$/.test(b.text), 'confirm: a plain subject, Hi, and signed WeBuy.AD');
+  ok(/works for 7 days/.test(b.text) && /already works/.test(b.text) && /ignore this email/.test(b.text), 'confirm: says how long, that the account works either way, and what to do if it was not them');
+  ok(!!link && link.base === 'https://webuy.ad/confirm.html' && b.html.includes(link.base + '#t=' + link.token) && /Confirm my email/.test(b.html), 'confirm: the link is https://webuy.ad/confirm.html#t=…, in the text and as the HTML\'s button');
+  ok(!/undefined|null|\$\{/.test(b.text + b.html), 'confirm: no undefined, null or template left in the mail');
   const vals = [...usersStore().values()].join('\n');
   ok(link && !vals.includes(link.token) && usersStore().has('mt:' + sha(link.token)), 'confirm: the token is kept only as its SHA-256');
   let u = await me(patToken);
@@ -216,11 +217,11 @@ let kimToken, kimConfirm;
   ok((await hit('POST', '/auth/forgot', { email: 'not an email' })).status === 400, 'reset: a malformed address is told so (the same for any)');
 }
 {
-  const m = mailsTo('pat@shop.example').filter((x) => x.body.Tag === 'password-reset').pop();
+  const m = mailsTo('pat@shop.example').filter((x) => x.body.tags[0].value === 'password-reset').pop();
   const b = (m || {}).body || {}, link = linkIn(m);
-  ok(b.Subject === 'Reset your WeBuy.AD password' && b.From === 'WeBuy.AD <support@webuy.ad>' && b.TrackLinks === 'None' && b.TrackOpens === false, 'reset: the mail is from support@webuy.ad, plainly named, untracked');
-  ok(/works once, for the next 60 minutes/.test(b.TextBody) && /ignore this email\. Your password stays as it is/.test(b.TextBody) && /reply to this email/.test(b.TextBody) && /\n\nWeBuy\.AD\nhttps:\/\/webuy\.ad\n$/.test(b.TextBody), 'reset: says once and how long, what to do if it was not them, and is signed WeBuy.AD');
-  ok(!!link && link.base === 'https://webuy.ad/reset.html' && /Choose a new password/.test(b.HtmlBody) && !/Google|Apple/.test(b.TextBody), 'reset: the link is https://webuy.ad/reset.html#t=… and a password account is not told about Google or Apple');
+  ok(b.subject === 'Reset your WeBuy.AD password' && b.from === 'WeBuy.AD <support@webuy.ad>' && b.reply_to === 'support@webuy.ad', 'reset: the mail is from support@webuy.ad, plainly named, and replies go there');
+  ok(/works once, for the next 60 minutes/.test(b.text) && /ignore this email\. Your password stays as it is/.test(b.text) && /reply to this email/.test(b.text) && /\n\nWeBuy\.AD\nhttps:\/\/webuy\.ad\n$/.test(b.text), 'reset: says once and how long, what to do if it was not them, and is signed WeBuy.AD');
+  ok(!!link && link.base === 'https://webuy.ad/reset.html' && /Choose a new password/.test(b.html) && !/Google|Apple/.test(b.text), 'reset: the link is https://webuy.ad/reset.html#t=… and a password account is not told about Google or Apple');
   const chk = await hit('POST', '/auth/reset/check', { token: link.token });
   ok(chk.status === 200 && chk.json.email === 'pat@shop.example', 'reset: the page learns whose link it is');
   ok((await hit('POST', '/auth/reset', { token: link.token, password: 'short' })).status === 400, 'reset: a password under 8 characters is refused, the link still good');
@@ -268,19 +269,19 @@ let kimToken, kimConfirm;
   ok(/Google sign-in/.test((await hit('POST', '/auth/login', { email: gia, password: 'whatever-1' })).json.error), 'google: the password form sends a Google account to its button');
   await hit('POST', '/auth/forgot', { email: gia });
   const m = mailsTo(gia, n0)[0], l = linkIn(m);
-  ok(!!l && /also signs in with Google, and that keeps working/.test(m.body.TextBody), 'google: a Google-only account gets a link that says Google keeps working');
+  ok(!!l && /also signs in with Google, and that keeps working/.test(m.body.text), 'google: a Google-only account gets a link that says Google keeps working');
   ok((await hit('POST', '/auth/reset', { token: l.token, password: 'gia-password-1' })).status === 200 && (await hit('POST', '/auth/login', { email: gia, password: 'gia-password-1' })).status === 200, 'google: and can add a password with it');
   ok(userBlob(gia).provider === 'google', 'google: the account still signs in with Google');
 }
 {
-  postmarkFails = 500;
+  resendFails = 500;
   const k = await hit('POST', '/auth/forgot', { email: 'sam@shop.example' }), u = await hit('POST', '/auth/forgot', { email: 'nobody3@shop.example' });
-  ok(k.status === 200 && k.text === u.text, 'postmark down: Forgot password? still answers the same for everyone');
+  ok(k.status === 200 && k.text === u.text, 'resend down: Forgot password? still answers the same for everyone');
   const s = await signup('dee@shop.example');
-  ok(s.status === 200 && s.json.token, 'postmark down: sign-up still makes the account');
+  ok(s.status === 200 && s.json.token, 'resend down: sign-up still makes the account');
   const cs = await hit('POST', '/auth/confirm/send', {}, { token: s.json.token });
-  ok(cs.status === 502 && /did not go out/.test(cs.json.error), 'postmark down: Send the link says the email did not go out');
-  postmarkFails = 0;
+  ok(cs.status === 502 && /did not go out/.test(cs.json.error), 'resend down: Send the link says the email did not go out');
+  resendFails = 0;
 }
 {
   /* the link's address is the configured site, never what the request's Host says */
@@ -331,7 +332,7 @@ let kimToken, kimConfirm;
   const d = await hit('POST', '/account/delete', { confirm: 'delete' }, { token: s.json.token });
   ok(d.status === 200 && links.length === 2 && links.every((l) => !usersStore().has('mt:' + sha(l.token))), 'delete: a deleted account\'s mailed links are gone too');
 }
-ok(others.length === 0, 'the function fetched nothing but Postmark' + (others.length ? ': ' + others.slice(0, 3).join(' ') : ''));
+ok(others.length === 0, 'the function fetched nothing but Resend' + (others.length ? ': ' + others.slice(0, 3).join(' ') : ''));
 
 /* the words, from the module itself */
 {
@@ -497,11 +498,11 @@ async function browserPart(chromium) {
       ok(m.sw <= m.w && !m.small.length, path.replace(/#.*/, '#t') + ' at ' + width + ': no sideways scroll, nothing under 12px (' + JSON.stringify(m) + ')');
       await ctx.close();
     }
-    /* mail not switched on yet (no POSTMARK_TOKEN): both windows say to write to support, in the
+    /* mail not switched on yet (no RESEND_API_KEY): both windows say to write to support, in the
        server's words, never that the account server is down */
     {
-      const token = env.POSTMARK_TOKEN;
-      delete env.POSTMARK_TOKEN;
+      const token = env.RESEND_API_KEY;
+      delete env.RESEND_API_KEY;
       try {
         const st = await open('');
         await st.page.waitForFunction(() => typeof openAuth === 'function' && typeof setAuthMode === 'function', null, { timeout: 90000 });
@@ -521,7 +522,7 @@ async function browserPart(chromium) {
         const mErr = await text(mo.page, '#acct-err');
         ok(/isn't switched on yet\. Write to support@webuy\.ad/.test(mErr) && !/not answering/.test(mErr) && !(await vis(mo.page, '#acct-sent')), 'mail off, video maker: Forgot password? says to write to support@webuy.ad (' + mErr + ')');
         await mo.ctx.close();
-      } finally { env.POSTMARK_TOKEN = token; }
+      } finally { env.RESEND_API_KEY = token; }
     }
     /* the studio's dialog (app.js) */
     {

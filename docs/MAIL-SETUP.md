@@ -2,44 +2,44 @@
 
 The code is in place (DESIGN-LAW 182, OPEN-ITEMS §CJ): **Forgot password?** in both sign-in
 windows, the reset page (`reset.html`), and a link to confirm the address when someone makes an
-account with an email and a password (`confirm.html`). Nothing is sent until the Postmark token is
-in Netlify. Until then, Forgot password? tells people to write to support@webuy.ad, and nobody is
+account with an email and a password (`confirm.html`). Nothing is sent until the Resend key is in
+Netlify. Until then, Forgot password? tells people to write to support@webuy.ad, and nobody is
 asked to confirm anything.
 
-You do these steps yourself: they need your sign-ins, and you paste the key. About 30 minutes of
-work, then a wait for Postmark to approve the account (under a day on weekdays, by its own help
-page), and **the key goes in only after that approval** (step 4 says why).
+You do these steps yourself: they need your sign-ins, and you paste the key. About 15 minutes,
+plus the wait for DNS.
 
-## Why Postmark
+## Why Resend
 
-webuy.ad's incoming mail (support@ and hello@ to your Gmail) is Namecheap's free Email
-Forwarding. It owns the domain's MX records, and Namecheap says it cannot share the domain with
-another mail service. Resend, the other easy choice, needs an MX record on `send.webuy.ad`, which
-Namecheap only allows under "Custom MX", and that would switch the forwarding off. Postmark needs
-one TXT record and one CNAME record on names of their own, so the forwarding is not touched. It
-sends only transactional mail (no newsletters on the same servers), its API is one HTTPS call with
-one key, and its free Developer plan is 100 emails a month and does not expire. When that is not
-enough, Basic is $15 a month for 10,000.
+The owner chose it on 2026-12-23, over Postmark (2026-11-24, never switched on). Its free plan is
+3,000 emails a month, at most 100 a day, for up to three domains; Postmark's is 100 a month and an
+account waits for a manual approval. Paid is $20 a month for 50,000.
 
-## 1. Postmark
+**reselling.us is already set up with Resend**, on the same Namecheap account with the same email
+forwarding still on (its public DNS, read 2026-12-23: a TXT at `resend._domainkey`, `send` as a CNAME
+to `send.forge.rmta.net`, and Namecheap's five forwarding MX records). Use the same Resend account.
+The 3,000 a month and 100 a day are shared by every domain in it.
 
-1. Sign up at https://postmarkapp.com (Start free) with **support@webuy.ad**. Postmark refuses
-   Gmail and other free addresses at sign-up
-   (https://postmarkapp.com/blog/why-cant-i-use-gmail-address, checked 2026-12-23).
-   support@webuy.ad forwards to your Gmail, so its confirmation mail arrives there.
-2. Postmark makes a first **server**. Open it, then **Settings**, and rename it **WeBuy.AD**.
-   Keep its message stream **Default Transactional Stream** ("outbound"). Leave link tracking
-   and open tracking off (the site also asks for none).
-3. **Sender Signatures → Add Domain or Signature → Add Domain**: `webuy.ad`. Postmark shows its
-   DNS settings page with two records. Keep this tab open:
-   - **DKIM**: a TXT record. Its hostname is a date stamp ending in `pm._domainkey`, for example
-     `20261124123456pm._domainkey.webuy.ad`, and its value starts `k=rsa;p=`. Both are made for
-     your account: copy them from the page, not from here.
-   - **Return-Path**: a CNAME record, `pm-bounces.webuy.ad` pointing to `pm.mtasv.net`.
-4. Ask for approval with the dashboard's blue **Request approval** button, signed in as the
-   account's owner (it asks what you send: password reset links and address confirmations for
-   webuy.ad accounts, no marketing). Until Postmark approves it, a new account may only send to
-   addresses at webuy.ad.
+**The one rule: never an MX record.** webuy.ad's incoming mail (support@ and hello@ to your Gmail)
+is Namecheap's free Email Forwarding, which owns the domain's MX records. Namecheap keeps any
+other MX only under "Custom MX", and choosing that switches the forwarding off. Postmark was
+picked first because Resend used to need an MX on `send.webuy.ad`; domains added to Resend since
+August 2026 may get CNAME records instead
+(https://resend.com/docs/knowledge-base/what-if-my-domain-is-not-verifying). If Resend shows a
+required record of type **MX** for webuy.ad, stop there and ask before touching Namecheap. (An MX
+under "Receiving" is optional and not wanted.)
+
+## 1. Resend
+
+1. Sign in at https://resend.com with the account reselling.us uses.
+2. **Domains → Add Domain**: `webuy.ad`. Leave the region and the rest as they are. Leave **open
+   tracking and click tracking off** (they are off by default): the privacy policy says there is
+   none.
+3. Resend shows the records to add. Keep the tab open. Expect two:
+   - **DKIM**: a TXT record, host `resend._domainkey`, a long value starting `p=`. It is made for
+     this domain: copy it from the page, never from reselling.us.
+   - **SPF / Return-Path**: a CNAME record, host `send`, to `send.forge.rmta.net` (copy what the
+     page shows).
 
 ## 2. DNS at Namecheap
 
@@ -55,42 +55,47 @@ Under **Host Records**, press **Add New Record** three times:
 
 | Type | Host | Value | TTL |
 |---|---|---|---|
-| TXT Record | the DKIM hostname **without** `.webuy.ad`, e.g. `20261124123456pm._domainkey` | the DKIM value from Postmark, `k=rsa;p=…`, all of it | Automatic |
-| CNAME Record | `pm-bounces` | `pm.mtasv.net` | Automatic |
+| TXT Record | `resend._domainkey` | the DKIM value from Resend, `p=…`, all of it | Automatic |
+| CNAME Record | `send` | what Resend shows, `send.forge.rmta.net` | Automatic |
 | TXT Record | `_dmarc` | `v=DMARC1; p=none;` | Automatic |
 
 - If a `_dmarc` record is there already, change it instead of adding a second one.
 - Namecheap adds `.webuy.ad` to each host itself: typing the full name makes
   `….webuy.ad.webuy.ad`, which never verifies.
-- **SPF does not change.** SPF checks the Return-Path's domain, and Postmark's Return-Path is
-  `pm-bounces.webuy.ad`, which the CNAME hands to Postmark. The root's SPF stays the forwarding's.
+- **The root's SPF does not change.** SPF checks the Return-Path's domain, `send.webuy.ad`, which
+  the CNAME hands to Resend.
 - `p=none` asks receivers only to report, never to reject: the safe first step. Once a few weeks
-  of mail pass, it can become `p=quarantine`. Postmark's free DMARC digests
-  (https://dmarc.postmarkapp.com) give you a `rua=` address to add if you want the weekly report.
+  of mail pass, it can become `p=quarantine`.
 
 Press the green tick on each row to save. Namecheap says records take about 30 minutes.
 
-## 3. Verify in Postmark
+To check them from anywhere:
+`https://dns.google/resolve?name=send.webuy.ad&type=CNAME` (and `resend._domainkey.webuy.ad`,
+`_dmarc.webuy.ad` with `type=TXT`).
 
-Back on Postmark's DNS settings page for webuy.ad, press **Verify** beside DKIM and beside
-Return-Path. Both should turn green. If one stays grey after an hour, compare the host and value
-with what Postmark shows, character for character.
+## 3. Verify in Resend
 
-## 4. The key into Netlify, once Postmark has approved the account
+Back on Resend's page for webuy.ad, press **Verify DNS Records**. The domain should turn
+**Verified**, often within 15 minutes. **Wait for that before step 4:** the key is what switches
+mail on, and until the domain is verified Resend refuses every email, while Forgot password? still
+says "a link is on its way" (it answers the same words for everyone). Without the key, people are
+told to write to support@webuy.ad, which works.
 
-**Wait for the approval.** The key is what switches mail on. With it in and the account still
-pending, Postmark refuses every address outside webuy.ad, and Forgot password? cannot say so
-(it answers the same words for everyone): a customer reads "a link is on its way" and nothing
-comes. Without the key they are told to write to support@webuy.ad, which works.
+## 4. The key into Netlify
 
-1. Postmark → the **WeBuy.AD** server → **API Tokens** → copy the **Server API token**.
+1. Resend → **API Keys → Create API Key**: name `webuy.ad site`, permission **Sending access**,
+   domain **webuy.ad**. A key like that can only send, and only from webuy.ad. Copy it: Resend
+   shows it once.
 2. Netlify, signed in **with Google as myleskcb2@gmail.com** (team myleskcb2 holds webuy.ad;
    myleskcb@gmail.com sees only the older site) → **buybackad-finished-copy → Site
-   configuration → Environment variables → Add a variable**: key `POSTMARK_TOKEN`, value the
-   token. Tick **Contains secret values**, scope **Functions**, and give it to **Production**
-   (as `STRIPE_SECRET` is; previews can have it later).
+   configuration → Environment variables → Add a variable**: key `RESEND_API_KEY`, value the key.
+   Tick **Contains secret values**, scope **Functions**, and give it to **Production** (as
+   `STRIPE_SECRET` is; previews can have it later).
 3. Redeploy so the function sees it: **Deploys → Trigger deploy → Deploy site** (or the next push
    to `main`).
+
+Never paste the key in a chat, a note or a commit. If it leaks, delete it in Resend and make
+another.
 
 ## 5. Check it
 
@@ -103,6 +108,9 @@ comes. Without the key they are told to write to support@webuy.ad, which works.
 5. Make a new account with an email and a password: a "Confirm your email for WeBuy.AD" mail
    arrives, and the account menu shows "Confirm your email" until the link is opened.
 
+Nothing arrived? Resend → **Emails** lists each one and what became of it, and Netlify's function
+log carries Resend's own words after `Resend:`.
+
 ## Good to know
 
 - **Who gets what.** Forgot password? answers the same words for every address, so nobody can use
@@ -112,13 +120,13 @@ comes. Without the key they are told to write to support@webuy.ad, which works.
 - **Limits.** 3 reset links an hour for an address and 10 from one internet address; 3
   confirmation links an hour for an account and 10 from one internet address (sign-ups included,
   so the form cannot be used to mail strangers). The person is told to try again later.
-- **When the free 100 a month runs out**, Postmark refuses the rest: people still see "a link is
-  on its way" but nothing arrives, and Netlify's function log says `Postmark: …`. Postmark's
-  dashboard shows the month's count; move to Basic before it gets close.
+- **When the free 100 a day or 3,000 a month runs out**, Resend refuses the rest: people still see
+  "a link is on its way" but nothing arrives, and Netlify's function log says `Resend: …`. The
+  day is a UTC day. reselling.us spends from the same allowance.
 - **Apple's Hide My Email.** An Apple account's address can be a `…@privaterelay.appleid.com`
   relay, which only passes mail from senders registered with Apple. Those accounts sign in with
   Apple and rarely need a reset. To reach them anyway: Apple Developer → **Certificates,
   Identifiers & Profiles → Services → Sign in with Apple for Email Communication → Configure**,
   add the domain `webuy.ad` and the address `support@webuy.ad`.
 - **Replies** go to support@webuy.ad, which forwards to your Gmail as before.
-- **The privacy policy** names Postmark and says what is kept (since 2026-11-24's text).
+- **The privacy policy** names Resend and says what is kept (since 2026-12-23's text).

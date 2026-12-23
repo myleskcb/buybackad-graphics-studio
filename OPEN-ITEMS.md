@@ -4733,7 +4733,7 @@ ai, google false, billing (test mode).
 | `SITE_URL` | not set, not needed | Netlify's `URL` is the primary domain, https://webuy.ad |
 | Google sign-in | **live, 2026-11-23**: Google Cloud project `webuy-ad` (myleskcb@gmail.com), app WeBuy.AD in production, External, client "WeBuy.AD website" for https://webuy.ad and https://www.webuy.ad; `GOOGLE_CLIENT_ID` set; the owner's own sign-in by Google opened the operator account | Apple: `docs/SIGN-IN-SETUP.md` |
 | Mail in | live | none |
-| Mail out | **built 2026-11-24, not live** (§CJ, DESIGN-LAW 182): Forgot password?, the reset page, the address check, through Postmark | the owner: Postmark, three DNS records at Namecheap, `POSTMARK_TOKEN` in Netlify (`docs/MAIL-SETUP.md`) |
+| Mail out | **built 2026-11-24, not live** (§CJ, DESIGN-LAW 182): Forgot password?, the reset page, the address check, through Resend since 2026-12-23 (Postmark before, never switched on) | the owner: webuy.ad added at Resend, three DNS records at Namecheap, `RESEND_API_KEY` in Netlify (`docs/MAIL-SETUP.md`) |
 | Search | **Search Console verified 2026-11-23** (Domain property webuy.ad, myleskcb@gmail.com, TXT `google-site-verification` at Namecheap); https://webuy.ad/sitemap.xml submitted ("Couldn't fetch" on the first day; the file answers 200) | Bing Webmaster Tools can import from Search Console |
 | Analytics | **Cloudflare Web Analytics, live 2026-11-23** (195b5f1d): site webuy.ad in myleskcb@gmail.com's Cloudflare account, beside iphones.la and reselling.us; the beacon on the 26 public pages, its two CSP entries, the privacy row. No cookies | none |
 | Legal pages | live as WeBuy.AD | none |
@@ -5192,10 +5192,17 @@ the merge if another branch took them first.)
 Asked for by another session for the owner: "Build outgoing email for webuy.ad: a password reset flow
 and an email address check for new email-and-password accounts", §BX's "Mail out: none".
 
-Done: see DESIGN-LAW 182. The provider is **Postmark**: Namecheap's free Email Forwarding owns the
-domain's MX records and cannot share the domain with another mail service, and Resend needs an MX on
-`send.webuy.ad` (Custom MX, which switches the forwarding off); Postmark needs a DKIM TXT and a
-Return-Path CNAME only. Free Developer plan: 100 emails a month, no expiry; Basic $15 for 10,000.
+**2026-12-23: Resend, not Postmark** (claude/confident-bardeen-35mz2g; the owner: "postmark? why not
+resend?", "Switch to Resend", "ideally a provider i've used?"). What ruled Resend out in November was an MX
+on `send.webuy.ad`. reselling.us is set up with Resend on the same Namecheap account, with the same Email
+Forwarding still on, through a TXT and a CNAME and no MX (its public DNS, read that day), so the reason is
+gone and it is a provider the owner has. Free: 3,000 a month, 100 a day, across the account. `mail.mjs`, both
+checks, the privacy policy and `docs/MAIL-SETUP.md` moved with it; mail_check passes 115 on Resend's fields
+and fails on the Postmark code. Nothing was ever sent through Postmark: its key was never set (`"mail":false`).
+
+Done 2026-11-24: see DESIGN-LAW 182. The provider then was Postmark: Namecheap's free Email Forwarding owns
+the domain's MX records and cannot share the domain with another mail service, and Resend needed an MX on
+`send.webuy.ad` (Custom MX, which switches the forwarding off).
 `scripts/mail_check.mjs` passes 109 checks, including `scripts/social_signin_check.mjs` against this
 worktree. With no token the server's own words ("Email from WeBuy.AD isn't switched on yet. Write to
 support@webuy.ad") reach both windows: they used to turn every 502-504 into "The account server is not
@@ -5207,14 +5214,14 @@ a busy Mac and read 358 x 43; it now waits for the window's animation to finish 
 before initialization) on a clean copy of `main` as well, so not from this work.
 
 **The owner's steps** (`docs/MAIL-SETUP.md`):
-1. Sign up at Postmark, name the server WeBuy.AD, add the domain `webuy.ad`, ask for account approval
-   if it says pending.
-2. Namecheap → webuy.ad → Advanced DNS, three new host records: TXT `<date>pm._domainkey` (Postmark's
-   DKIM value), CNAME `pm-bounces` → `pm.mtasv.net`, TXT `_dmarc` `v=DMARC1; p=none;`. Mail Settings
-   stays Email Forwarding; the MX and the root SPF are not touched.
-3. Verify DKIM and Return-Path in Postmark.
-4. Netlify → buybackad-finished-copy → `POSTMARK_TOKEN` = the server's API token (secret, Functions,
-   Production), then a deploy.
+1. Resend, signed in with the account reselling.us is in: Domains → Add Domain `webuy.ad`, tracking off.
+   A required record of type MX means stop and ask: Namecheap has no room for one beside the forwarding.
+2. Namecheap → webuy.ad → Advanced DNS, three new host records: TXT `resend._domainkey` (Resend's DKIM
+   value), CNAME `send` (what Resend shows, `send.forge.rmta.net`), TXT `_dmarc` `v=DMARC1; p=none;`. Mail
+   Settings stays Email Forwarding; the MX and the root SPF are not touched.
+3. Verify the domain in Resend, before the key goes anywhere.
+4. Resend → API key, Sending access, webuy.ad only. Netlify → buybackad-finished-copy → `RESEND_API_KEY` =
+   that key (secret, Functions, Production), then a deploy.
 5. `/api/health` says `"mail":true`; Forgot password? on your own address; Gmail's Show original says
    SPF, DKIM and DMARC pass.
 
@@ -5231,8 +5238,8 @@ Open:
    registered for Sign in with Apple's email relay (Apple Developer; `docs/MAIL-SETUP.md`).
 5. **The iPhone app** shows Forgot password? (it is the website's window); the mailed link opens in
    Safari, which is signed in after the reset, not the app. The app signs in with the new password.
-6. **100 emails a month** on the free plan. Past it, the site still says a link is on its way and
-   nothing arrives; Netlify's function log says `Postmark: …`.
+6. **100 emails a day, 3,000 a month** on the free plan, shared with reselling.us. Past either, the site
+   still says a link is on its way and nothing arrives; Netlify's function log says `Resend: …`.
 7. **The words** were written here, plain and signed WeBuy.AD; the owner has not read them yet
    (`netlify/lib/mail.mjs` resetMail and confirmMail).
 
