@@ -1,8 +1,8 @@
 # Three composed directions
 
 The full ad's other way to be laid out: `motion/art-direction.js`, drawn by the same `FullAd` class for the photo and
-the video. Private until the owner keeps them. `?directions=1` on Easy Mode shows the choice. With no `st.art` on a
-style nothing here runs and every existing ad draws as it did.
+the video. The poster is what a new visitor opens on (2026-12-23, DESIGN-LAW 203); the other two are private, and
+`?directions=1` on Easy Mode shows them. With no `st.art` on a style nothing here runs and every existing ad draws as it did.
 
 ## What went, and what grew
 
@@ -68,5 +68,9 @@ holds anything.
 
 ## To add a line
 
-Give it a reviewed picture and its own words in `LINES` and drop `draft`. Draw it in all three sizes, look at it at
-360 px beside today's ad, then build the review. 4 of 41 lines are reviewed: iPhones, gold, coins, cars and trucks.
+Poster: draw the line's pictures on cobalt, paper and butter, look at each, and add the good ones to the poster table in
+`motion/art-direction.js` with the grounds they stand out from. That alone makes the line open on the poster. 35 of 41
+are in. Portrait and storefront: 4 of 41 (iPhones, gold, coins, cars and trucks).
+
+How the poster lays itself out: short goods ("iPads") go over three lines with the product in the corner they leave. A
+wide product in a 4:5 goes above two lines. A long name on a square goes over three lines with the product beside it.

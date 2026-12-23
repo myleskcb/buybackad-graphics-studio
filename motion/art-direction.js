@@ -48,6 +48,15 @@ for (const row of `ipad d iPads iPads|mac d MacBooks MacBooks|macdesk d Macs Mac
   const [k, ask, en, es] = row.split(" "), t = v => v.replace(/_/g, " ");
   LINES[k] = { goods: t(en), goods_es: t(es), detail: ASK[ask][0], detail_es: ASK[ask][1], voice: ask === "v" ? "road" : k === "silver" || ask === "p" ? "collect" : undefined, draft: true };
 }
+/* The poster's pictures for the other lines, each drawn on all three grounds and looked at on 2026-12-23, with the grounds it
+   stands out from (c cobalt, p paper, b butter). Left off: a jagged cut-out, a blank screen, a picture that is a
+   rectangle of a room. A line that is not here has no picture good enough yet (speakers, Windows laptops, Chromebooks,
+   other smartwatches, sealed SSDs, drones) and keeps the house look until it does. */
+const SUITS = {};
+for (const row of `ipad qs-ipad-pro-13-m5--silver:cb qs-ipad-pro-13-m5--space-black:pb qs-ipad-air-13-m4--blue:pb qs-ipad-air-13-m4--purple:pb|mac qs-macbook-pro-16-m5--silver:cb qs-macbook-air-15-m5--sky-blue:pb qs-macbook-air-15-m5--midnight:pb qs-macbook-pro-14-m5--space-black:pb qs-macbook-air-15-m5--silver:cp|macdesk qs-imac-24-m4--blue:pb qs-imac-24-m4--silver:cb qs-imac-24-m4--orange:cp qs-imac-24-m4--yellow:c qs-imac-24-m4--green:p|android sam-s26-ultra-back-violet:pb pix-11-pro-back-moonstone:pb sam-s26-back-skyblue:pb pix-11-back-lime:cp|pixel pix-11-pro-back-moonstone:pb pix-11-back-indigo:pb pix-11-back-lime:cp pix-11-pro-back-porcelain:cb pix-11-pro-back-obsidian:pb|galaxy sam-s26-ultra-back-violet:pb sam-s26-back-skyblue:pb sam-s26-ultra-back-titanium:pb sam-s26-ultra-front:pb|foldable qs-iphone-duo:pb sam-flip8-closed-ice:cp sam-fold8-open:pb sam-flip-open:pb|console photo-gaming-ps5-white:cbp photo-gaming-switch-oled-set:cb photo-gaming-xbox-series-x:pb photo-gaming-switch2-docked:pb|gamingpc photo-gaming-pc-tower:pb|pchandheld photo-gaming-switch-oled:cb photo-gaming-steam-deck-dark:pb|headphones photo-audio-airpods-max-silver:cb photo-audio-airpods-max-front:pb|earbuds photo-audio-airpods-pro-buds:cb photo-audio-beats-fit-pro-case:cb|headset photo-gaming-headset-avell:pb|monitor photo-monitor-dell:pb|minipc photo-minipc-minisforum-n40:pb|watch qs-watch-ultra4:cb qs-watch-s12:cp qs-watch-ultra3--titanium-black:pb qs-watch-s11--aluminum-rose-gold:cb qs-watch-s11--aluminum-jet-black:pb|metaglasses photo-wear-ray-ban-meta:pb|silver photo-silver-eagle-obverse:cb silver-flatware-set:cp photo-silver-eagle-reverse:cb|classic car-porsche-356-blue:pb car-chevy-camaro-1969-silver:cb car-ford-bronco-1st-gen-cream:cp car-chevy-corvette-c1-blue:pb car-mini-classic-cream:cb|jdm car-toyota-gr-supra-2026-red:pb car-toyota-supra-a80-silver:cb car-honda-nsx-na1-red:pb|trucks car-toyota-tacoma-orange:cp car-chevy-silverado-zr2-red:pb car-toyota-tundra-trd-pro-blue:pb car-ford-f150-raptor-2026-black:pb|toyota car-toyota-prius-2026-grey:pb car-toyota-camry-2025-white-side:cb car-toyota-gr-supra-2026-red:pb|honda car-honda-civic-white:cb car-honda-civic-type-r-fl5-white:cb car-honda-hrv-beige:pb car-honda-pilot-white:cb|bmw car-bmw-ix3-2026-white:cb car-bmw-m3-competition-green:pb car-bmw-m3-blue:pb car-bmw-x7-white:cb|mercedes car-mercedes-c-class-all-terrain-white:cb car-mercedes-glc-blue:pb car-mercedes-amg-gle63-silver:cb car-mercedes-s-class-black:pb|vans car-ford-transit-connect-white:cb car-ram-promaster-grey:pb|semis car-peterbilt-389-white:cb car-freightliner-cascadia-blue:pb|strips strip-boxes:cp|pokemon ph-poke-slabs-trio:cb ph-poke-cards-fan:cp ph-poke-packs-fan:pb|sports ph-sports-cards-fan:pb ph-sports-slabs-autos:cb ph-sports-refractor-fan:pb|camera photo-camera-fujifilm-xt5:pb photo-camera-sony-a7iv-zoom:pb`.split("|")) {
+  const [k, ...ids] = row.split(" ");
+  LINES[k].poster = ids.map(q => { const [id, on] = q.split(":"); SUITS[id] = on; return id; });
+}
 const DETAIL = ["Text what you have for a quote", "Envía lo que tienes para una cotización"];
 
 /* One display face and one supporting face an ad. The supporting face sets everything read rather than looked at. */
@@ -101,11 +110,17 @@ function picture(src) {
 const srcOf = (id, art) => art === "portrait" && PLATE[id] ? here("./art/plates/" + id + ".jpg")
   : /^\d{2}e?(-|$)|^se/.test(id) ? here("./phones/" + id + ".webp") : here("../assets/cutouts/" + id.replace(/^sub-/, "").replace(/@.*$/, "") + ".webp");
 
+/** Whether a picture stands out on a colour set, as it was judged by eye. A set nobody limited takes anything. */
+const suitsOn = (art, id, key) => { if (art === "poster" && SUITS[id]) return SUITS[id].includes(key[0]); const s = (SCHEMES[art] || []).find(q => q.key === key); return !s || !s.suits || s.suits.includes(id); };
 /** The product an ad with a direction shows: the one picked by hand, else one of the line's approved pictures. */
 export function artProduct(st, seed) {
   const picked = (st.phones || []).find(id => id && id !== "none"), L = LINES[st.subject || "iphone"];
   if (st.art_pick && picked) return picked;
   const pool = L ? L[st.art] || L.any : null;
+  // colours held by hand: only the pictures that stand out on them, where there are any
+  const on = pool && st.art_lock_scheme ? pool.filter(id => suitsOn(st.art, id, st.art_scheme)) : null;
+  if (on && on.length) return on[(seed >>> 0) % on.length];
+  if (!pool && st.art === "poster") return "";   // no picture good enough yet: the words alone
   return pool ? pool[(seed >>> 0) % pool.length] : L && !L.draft ? "" : picked || "";
 }
 
@@ -129,12 +144,12 @@ export function artStyle(st, seed, { typed = {}, places = [] } = {}) {
   places = places.filter(p => !TOO_TALL.test(p));
   const art = artOf(st), es = st.lang === "es", L = LINES[st.subject || "iphone"] || {}, voice = L.voice || "base";
   const product = st.art_product && st.art_lock_product ? st.art_product : artProduct(st, seed);   // a lock holds one thing while New look changes the rest
-  const sets = schemesFor(art, voice), suited = sets.filter(s => !s.suits || s.suits.includes(product));
+  const sets = schemesFor(art, voice), fits = sets.filter(s => suitsOn(art, product, s.key)), suited = fits.length ? fits : sets;
   const r = rng((seed >>> 0) * 131 + 17), kept = st.art_lock_scheme && sets.find(s => s.key === st.art_scheme);
   const scheme = kept || suited[(seed >>> 0) % suited.length];
   const place = art === "storefront" ? places.includes(st.art_place) && st.art_lock_place ? st.art_place : places[Math.floor(r() * places.length)] || "" : "";
   const head = sentence(typed.headline) || (es ? `Compramos ${L.goods_es || "lo que tienes"}` : `We buy ${L.goods || "what you have"}`);
-  const why = [ART[art].why + ".", typed.product ? "The product is the one you picked." : product ? (L.draft ? "The product is a picture of what you buy." : "The product is an approved picture of what you buy.") : "No approved picture of this product yet.",
+  const why = [ART[art].why + ".", typed.product ? "The product is the one you picked." : product ? (artDraft(st.subject || "iphone", art) ? "The product is a picture of what you buy." : "The product is an approved picture of what you buy.") : "No approved picture of this product yet.",
     art === "storefront" ? (place ? "The photo is of your own area." : "No approved photo of your area, so the ground stays plain.") : `Colours: ${scheme.key}, chosen to set the product off.`];
   return {
     art, art_rev: ART_REV, art_scheme: scheme.key, art_product: product, art_place: place, art_why: why.join(" "),
@@ -244,6 +259,12 @@ function logoBlock(S, img, x, y, w, h) {
 }
 /** The lines a shop may add, in the order they give way. Each is drawn whole or named as left out. */
 const extras = st => [st.claim_logo ? ["claim", st.claim_logo] : st.biz && ["claim", st.biz], st.feed_claim && ["selling points", st.feed_claim], (st.points || st.feed_burst) && ["selling points", [...String(st.points || "").split(","), st.feed_burst || ""].map(s => s.trim()).filter(Boolean).join("  ·  ")]].filter(Boolean);
+/** The towns and the website at the size they fit: the last town goes first, never the website. */
+function fitPlace(st, font, o) {
+  const towns = String(st.feed_where || "").split(" · ").filter(Boolean);
+  for (let n = towns.length; n >= 0; n--) { const s = [towns.slice(0, n).join(" · "), st.feed_site].filter(Boolean).join("  ·  "), f = s && fit(s, font, n === (towns.length ? 1 : 0) ? { ...o, min: o.min * .9 } : o); if (f) { f.fewer = towns.length - n; return f; } }
+  return null;
+}
 const placeLine = st => [st.feed_where, st.feed_site].filter(Boolean).join("  ·  ");
 
 function numberFit(S, w, max) { return fit((formatNumber(S.st.number, "parens") || "Your number").replace(/ /g, "\u00a0"), READ, { w, max, min: S.u(.07), rows: 1 }); }
@@ -321,7 +342,7 @@ function portrait(ad, S, C, product) {
 
 function poster(ad, S, C, product) {
   const { W, H, U, m, F, u, st, tall } = S, facts = extras(st), place = placeLine(st);
-  const three = phrase(st.headline, true), stacked = three && three.length === 3 && !S.wide && !tall, below = tall;   // a story: the words first, the product under them in the part the app covers
+  let stacked = false; const three = phrase(st.headline, true), stacks = three && three.length === 3 && !S.wide && !tall, below = tall;   // a story: the words first, the product under them in the part the app covers
   const num = numberFit(S, S.wide ? W * .46 : W - m * 2, u(S.wide ? .105 : .112));
   const foot = S.safe.foot, kick = facts.find(f => f[0] === "claim"), more = facts.filter(f => f !== kick);
   let y = S.safe.top;
@@ -341,22 +362,37 @@ function poster(ad, S, C, product) {
     if (!head) head = spoken(st.headline, st.font, { w, h: headFoot - y - (product && !stacked && !S.wide && !below ? u(.38) * S.k : 0), max: U * .5, min: u(.064), rows: 3, lead: .86 }, phrase(st.headline)) || fit(st.headline, st.font, { w, h: headFoot - y - (product && !below ? u(.28) * S.k : 0), max: U * .4, min: u(.064), rows: 4, lead: .88 });
     return head;
   };
-  let head = set();
+  stacked = stacks; let head = set();
+  // Three lines are for the short words that leave a corner open. A wide thing in a 4:5, or a long name that stops well
+  // short of the foot, goes over two lines instead: the picture gets the width and no hole is left under the words.
+  if (stacks && product && head && (S.feed && product.ar > 1.25 || headFoot - y - head.h > u(.1))) { stacked = false; head = set(); if (!head) { stacked = true; head = set(); } }
+  // A square has no height for a picture over a long name ("Android phones"): the name goes over three lines instead, the
+  // product standing beside it, where that sets the words at least a fifth larger.
+  let side = false;
+  if (!stacks && product && head && !S.wide && !tall && !S.feed && product.ar <= 1.25) {
+    const over = () => fit(st.headline, st.font, { w: W * .59 - m, h: headFoot - y, max: u(.3), min: u(.09), rows: 3, lead: .86 }), was = headFoot;
+    let three = over(); if (three && three.below > u(.03)) { headFoot -= three.below - u(.022); three = over(); }
+    if (three && three.lines.length === 3 && three.px > head.px * 1.2) { head = three; side = true; } else headFoot = was;
+  }
   // a letter that hangs below the last line ("phones") needs its room over the line under it
-  if (head && head.below > u(.03)) { headFoot -= head.below - u(.026); head = set() || head; }
+  if (head && !side && head.below > u(.03)) { headFoot -= head.below - u(.026); head = set() || head; }
   let gap = null;
   if (head) {
     const hy = stacked || S.wide || below ? y : headFoot - head.h;
     if (below) fy = Math.min(fy, hy + head.h + u(.085));
     const r = put(S, "headline", head, m, hy, C.ink, 0);
-    if (stacked) { const a = Math.max(head.lines[0].w, head.lines[1].w); const low = measure(st.font, head.px, "x").a; gap = [m + a + u(.05), 0, W, hy + head.cap + head.lead * 2 - low - u(.035)]; }   // the space the two short words leave, to the frame's edge
+    if (stacked) { const a = Math.max(head.lines[0].w, head.lines[1].w); const from = a + u(.05), last = head.lines[2].s || three[2];
+      // up to the small letters of the last line, unless a tall one ("d", "P") stands under the picture
+      let i = 0; while (i < last.length && measure(st.font, head.px, last.slice(0, i + 1)).w < from) i++;
+      const low = measure(st.font, head.px, /[A-Z0-9bdfhkltáéíóúÁÉÍÓÚ]/.test(last.slice(i)) ? "d" : "x").a; gap = [m + from, 0, W, hy + head.cap + head.lead * 2 - low - u(.035)]; }   // the space the two short words leave, to the frame's edge
     else if (below) gap = [0, H * .665, W, H];
+    else if (side) gap = [m + head.w + u(.045), 0, W, headFoot];
     else gap = S.wide ? [W * .58, 0, W, H] : [m, 0, W, r[1] - u(.03)];
   } else F.left.push("headline");
   if (line) fy = put(S, "line", line, m, fy, C.quiet, .3)[3] - line.below + u(.05); else F.left.push("line");
   if (lab) {
     put(S, "call to action", lab, m, fy, C.quiet, .4);
-    if (place) { const f = fit(place, READ, { w: lw - lab.w - u(.05), max: u(.044), min: u(.027) }); if (f) put(S, "footer", f, S.wide ? m + lw : W - m, fy, C.quiet, .6, "r"); else F.left.push("footer"); }
+    if (place) { const f = fitPlace(st, READ, { w: lw - lab.w - u(.05), max: u(.044), min: u(.03) }); if (f) { put(S, "footer", f, S.wide ? m + lw : W - m, fy, C.quiet, .6, "r"); F.fewer = f.fewer; } else F.left.push("footer"); }
     fy += lab.cap + u(.034);
   } else F.left.push("call to action");
   if (num) fy = put(S, "number", num, m, fy, C.ink, .45)[1] + num.cap; else F.left.push("number");
@@ -573,11 +609,14 @@ export function artFindings(ad) {
     const a = q.b.rect, b = ad.art.P.rect;
     if (ad.art.P.plate ? a[2] > b[0] && a[3] > b[1] && a[0] < b[2] : false) out.push(["product", "fix", `The ${q.key} runs over the product. Shorten it.`]);
   }
+  if (F.fewer) out.push(["place", "note", `Not every town fits, so the last ${F.fewer > 1 ? F.fewer + " are" : "one is"} left off.`]);
   if (!st.feed_where) out.push(["place", "note", "Add your town, so people know you are near."]);
   return out;
 }
 /** The lines with words and a voice of their own, and which of them nobody has yet approved by eye. */
 export const ART_LINES = Object.keys(LINES);
-export const artDraft = line => !!(LINES[line] || {}).draft;
+export const artDraft = (line, art) => { const L = LINES[line]; return !L || !!L.draft && !L[art]; };
+/** The colour sets a direction has for a line. */
+export const artSchemes = (art, line) => schemesFor(art, (LINES[line] || {}).voice || "base") || [];
 /** What a direction says for a line when nothing is typed: only what it buys and how to ask. */
-export const artWords = (line, es) => { const L = LINES[line] || {}; return { headline: es ? "Compramos " + (L.goods_es || "") : "We buy " + (L.goods || ""), detail: (es ? L.detail_es : L.detail) || DETAIL[es ? 1 : 0] }; };
+export const artWords = (line, es) => { const L = LINES[line] || {}; return { headline: es ? "Compramos " + (L.goods_es || "") : "We buy " + (L.goods || ""), heads: es ? ["Compramos " + (L.goods_es || "")] : ["We buy " + (L.goods || ""), "Cash for " + (L.goods || "")], detail: (es ? L.detail_es : L.detail) || DETAIL[es ? 1 : 0] }; };

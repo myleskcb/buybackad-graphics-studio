@@ -49,7 +49,7 @@ import { suggestionSeed } from "./motion/look-suggestions.js";
 import { DEFAULT_STYLE, DEFAULT_PHONES, TYPE_VOICES, FONTS } from "./motion/catalog.js";
 import { loadAccents, ACCENT_SETS } from "./motion/accents.js";
 import { FullAd, fullStyle, fullPreflight, fullStill, loadSubjectSet, COLOURWAYS, COLOUR_OF, fullVoiceOk, poolEntryFor } from "./motion/fullad.js";
-import { ART, ART_KEYS, ART_REV, artDraft } from "./motion/art-direction.js";
+import { ART, ART_KEYS, ART_REV, artDraft, artSchemes, artWords } from "./motion/art-direction.js";
 import * as FULL from "./motion/fullad.js";
 /* the ground photograph is loaded before an ad is drawn for keeps (fullGroundReady, 2026-11-18); a
    copy of fullad.js from before it draws no photograph and needs no wait */
@@ -74,11 +74,24 @@ const WORD_FIELDS = [
 ];
 
 const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; } })();
-const FA = Object.assign({ on: false, line: {}, set: {}, seed: 1, pair: "", voice: "", words: {}, biz: "", recipe: {}, logo: true, art: "", art_rev: 0, art_lock: {} }, saved || {});
-/* THE COMPOSED DIRECTIONS (motion/art-direction.js) are in private review: ?directions=1 shows their control and draws
-   an ad in the one picked. Without it an ad is the house's, whatever was saved here before. */
+const FA = Object.assign({ on: false, line: {}, set: {}, seed: 1, pair: "", voice: "", words: {}, biz: "", recipe: {}, logo: true, art: "auto", art_rev: 0, art_lock: {} }, saved || {});
+/* THE LOOK (motion/art-direction.js). A new visitor's full ad is the typographic poster, on every line whose pictures were
+   looked at in it; the other lines stay the house's. FA.art: "auto" is that default, "" the house, else the one picked.
+   Somebody who was here before keeps the house look they left. To take the default back, make DEFAULT_ART "".
+   The other two directions are in private review: ?directions=1 shows them. */
+const DEFAULT_ART = "poster";
+if (saved && saved.art == null) FA.art = "";
 const DIRECTIONS = /[?&]directions=1\b/.test(location.search);
-const artNow = () => DIRECTIONS && ART_KEYS.includes(FA.art) ? FA.art : "";
+const artOffered = k => k === "poster" || DIRECTIONS && ART_KEYS.includes(k);
+/** The product and colours kept on this line: another line starts free. */
+const lockNow = () => { const S = lineNow(); return S && FA.art_lock.line === S.key ? FA.art_lock : {}; };
+const lock = (k, v) => { FA.art_lock = { ...lockNow(), line: (lineNow() || {}).key }; if (v) FA.art_lock[k] = v; else delete FA.art_lock[k]; };
+/** The direction the ad on screen is drawn in, "" for the house. A library design and a season are the house's own. */
+function artNow() {
+  if (recipeNow() || FA.recipe[currentCat] && !Object.keys(live.byId).length || FA.festive && FA.festive !== "off") return "";
+  if (FA.art !== "auto") return artOffered(FA.art) ? FA.art : "";
+  const S = lineNow(); return DEFAULT_ART && S && !artDraft(S.key, DEFAULT_ART) ? DEFAULT_ART : "";
+}
 if (!FA.art_lock || typeof FA.art_lock !== "object") FA.art_lock = {};
 if (!FA.recipe || typeof FA.recipe !== "object") FA.recipe = {};
 const live = { holding: false, n: 0, ad: null, subjects: [], thumbs: {}, timer: 0, ready: null, loaded: {}, recipes: null, byId: {} };
@@ -202,15 +215,17 @@ function areaNow() {
 /** An ad in a composed direction: only what the visitor typed, as typed. Nothing is filled in for them but the statement
  *  and how to ask for a quote, which claim nothing. */
 function artBase(S, ids, set, aspect) {
-  const w = FA.words[S.key] || {}, t = v => String(v || "").trim(), L = FA.art_lock;
+  const w = FA.words[S.key] || {}, t = v => String(v || "").trim(), L = lockNow();
   const base = { ...DEFAULT_STYLE, art: artNow(), lang: "en", headline: t(w.headline), tag: "", feed_line: t(w.tag), feed_claim: t(w.claim), points: t(w.points), feed_burst: t(w.burst),
     number_label: t(w.label), number: el("ez-phone").value.trim(), site: el("ez-website").value.trim(), biz: t(FA.biz), feed_where: artWhere(), area: areaNow(),
     aspect, seed: FA.seed | 0 || 1, subject: S.key === "iphone" ? "" : S.key, subject_set: set, phones: S.key === "iphone" ? [] : ids.length ? ids.slice() : ["none"],
     ...(L.product ? { art_product: L.product, art_lock_product: true } : {}), ...(L.scheme ? { art_scheme: L.scheme, art_lock_scheme: true } : {}) };
   return fullStyle(base, base.seed, assets.index);
 }
-/** The shop's own town, as it is written: "Long Beach, CA". */
-function artWhere() { let a = null; try { a = typeof getArea === "function" ? getArea() : null; } catch (e) { /* none */ } return a ? String(a.home || "").trim() : ""; }
+/** The shop's own town, as it is written ("Long Beach, CA"), or on the poster the first three towns it said it covers. */
+function artWhere() { let a = null; try { a = typeof getArea === "function" ? getArea() : null; } catch (e) { /* none */ } if (!a) return "";
+  const home = String(a.home || "").trim(), towns = [...new Set((a.cover || []).map(s => String(s).split(",")[0].trim()).filter(Boolean))].slice(0, 3);
+  return artNow() === "poster" && (towns.length > 1 || towns.length && towns[0] !== home.split(",")[0].trim()) ? towns.join(" · ") : home; }
 
 /** The style the engine draws: the visitor's words over the line's own, the house style locked. */
 function styleNow(S, ids, set, size, R = recipeNow()) {
@@ -402,18 +417,20 @@ function buildForm() {
     if (after) after.insertAdjacentElement("afterend", f); else el("ez-form-card").appendChild(f);
   }
   const S = lineNow(); if (!S) return;
-  const ls = linesOf(currentCat), w = FA.words[S.key] || {}, voices = FULL_VOICES.filter(k => fullVoiceOk(k)), R = recipeNow(), rw = (R && R.words) || {};
-  const field = ([k, label, hint, max]) => `<div class="ez-field"><label for="fa-${k}">${label}${hint ? ` <span class="fa-opt">${esc(hint)}</span>` : ""}</label>
-    <div class="ez-fieldrow"><input id="fa-${k}" data-word="${k}" type="text" maxlength="${max}" value="${esc(w[k] || "")}" placeholder="${rw[k] ? esc(rw[k]) : k === "headline" ? esc(S.heads[0].toUpperCase()) : k === "tag" && S.key !== "iphone" ? esc(S.models.toUpperCase()) : ""}">${k === "headline" && S.heads.length > 1 ? `<button type="button" class="ez-edit-btn" id="fa-next-head" title="Another headline">&#10227;</button>` : ""}</div></div>`;
+  const ls = linesOf(currentCat), w = FA.words[S.key] || {}, voices = FULL_VOICES.filter(k => fullVoiceOk(k)), R = recipeNow(), rw = (R && R.words) || {}, A = artNow(), aw = A ? artWords(S.key) : null;
+  // the poster says only what was typed: its empty fields promise nothing
+  const HINT = A ? { tag: "", claim: "optional", points: "optional: up to three, with commas", burst: "optional", label: "" } : {}, NAME = A ? { claim: "Your claim", burst: "One more word or two" } : {};
+  const field = ([k, label0, hint0, max]) => { const label = NAME[k] || label0, hint = HINT[k] ?? hint0; return `<div class="ez-field"><label for="fa-${k}">${label}${hint ? ` <span class="fa-opt">${esc(hint)}</span>` : ""}</label>
+    <div class="ez-fieldrow"><input id="fa-${k}" data-word="${k}" type="text" maxlength="${max}" value="${esc(w[k] || "")}" placeholder="${A ? esc({ headline: aw.headline, tag: aw.detail, label: "Text" }[k] || "") : rw[k] ? esc(rw[k]) : k === "headline" ? esc(S.heads[0].toUpperCase()) : k === "tag" && S.key !== "iphone" ? esc(S.models.toUpperCase()) : ""}">${k === "headline" && S.heads.length > 1 ? `<button type="button" class="ez-edit-btn" id="fa-next-head" title="Another headline">&#10227;</button>` : ""}</div></div>`; };
   f.innerHTML =
     (ls.length > 1 ? `<div class="ez-field"><label for="fa-line">What you buy <span class="fa-opt">its pictures and its models line come with it</span></label><select id="fa-line" class="cat-select">${ls.map(s => `<option value="${s.key}"${s === S ? " selected" : ""}>${esc(s.label)}</option>`).join("")}</select></div>` : "")
     + directionField()
     + libraryField()
     + `<div class="ez-field"><label for="fa-season">Seasonal design and music</label><select id="fa-season"><option value="">From the ad</option><option value="off">Off</option><option value="christmas">Christmas snowfall</option><optgroup label="New Year’s">${NEW_YEAR.map(v=>'<option value="'+v.id+'">'+esc(v.name)+(v.winter?' + snow':'')+'</option>').join("")}</optgroup></select></div>`
-    + `<div class="ez-field"><label for="fa-biz">Your business name <span class="fa-opt">optional: it takes the badge at the top</span></label><div class="ez-fieldrow"><input id="fa-biz" type="text" maxlength="28" value="${esc(FA.biz || "")}" placeholder="Long Beach Phone Buyers"></div></div>`
+    + `<div class="ez-field"><label for="fa-biz">Your business name <span class="fa-opt">${A ? "optional" : "optional: it takes the badge at the top"}</span></label><div class="ez-fieldrow"><input id="fa-biz" type="text" maxlength="28" value="${esc(FA.biz || "")}" placeholder="Long Beach Phone Buyers"></div></div>`
     + `<div class="ez-field" id="fa-logo-field"></div>`
     + WORD_FIELDS.map(field).join("")
-    + `<div class="ez-field"><label>Colours <span class="fa-opt">${COLOURWAYS.length} pairs, light, vivid and dark</span></label><div class="ez-themes" id="fa-pairs" role="group" aria-label="Colours">
+    + (A ? "" : `<div class="ez-field"><label>Colours <span class="fa-opt">${COLOURWAYS.length} pairs, light, vivid and dark</span></label><div class="ez-themes" id="fa-pairs" role="group" aria-label="Colours">
         <button type="button" class="fa-any${FA.pair ? "" : " active"}" data-pair="" aria-pressed="${FA.pair ? "false" : "true"}" title="New look picks a pair that suits what you buy">Any</button>`
         + COLOURWAYS.map(k => { const c = COLOUR_OF[k], on = FA.pair === k; return `<button type="button" class="ez-theme${on ? " active" : ""}" data-pair="${k}" aria-pressed="${on}" title="${esc(c.name)}" aria-label="${esc(c.name)}"><span style="background:${c.colors.ground}"></span><span style="background:${c.colors.accent}"></span></button>`; }).join("")
     + `</div></div>`
@@ -421,8 +438,8 @@ function buildForm() {
         <button type="button" data-voice="" class="${fullVoiceOk(FA.voice) || FA.voice === "house" ? "" : "active"}" title="New look picks a face from these">Any</button>
         <button type="button" data-voice="house" class="${FA.voice === "house" ? "active" : ""}" title="Chivo, the house face">House</button>`
         + voices.map(k => `<button type="button" data-voice="${k}" class="${FA.voice === k ? "active" : ""}" title="${esc(FONTS[TYPE_VOICES[k].display][0] + " + " + FONTS[TYPE_VOICES[k].label][0])}">${esc(TYPE_VOICES[k].name)}</button>`).join("")
-    + `</div></div>`
-    + `<div class="ez-field fa-actions"><div class="ez-fxrow"><button type="button" id="fa-shuffle" title="Another arrangement, and another colour pair unless you picked one">&#127922; New look</button>`
+    + `</div></div>`)
+    + `<div class="ez-field fa-actions"><div class="ez-fxrow"><button type="button" id="fa-shuffle" title="${A ? "Another product, and other colours unless you picked them" : "Another arrangement, and another colour pair unless you picked one"}">&#127922; New look</button>`
     + (S.key !== "iphone" && S.sets.length > 1 ? `<button type="button" id="fa-picture" title="Another picture of ${esc(S.label)}">Another picture</button>` : "")
     + `</div></div><div id="fa-say" class="fa-say" role="status" hidden></div>`;
 
@@ -430,19 +447,19 @@ function buildForm() {
   f.querySelectorAll("input[data-word]").forEach(i => i.addEventListener("input", () => { words()[i.dataset.word] = i.value; keep(); later(); }));
   wireDirection();
   el("fa-season").value=FA.festive || "";
-  el("fa-season").onchange=e=>{FA.festive=e.target.value;keep();tile();later(0);};
+  el("fa-season").onchange=e=>{const was=artNow();FA.festive=e.target.value;keep();if(was!==artNow())buildForm();tile();later(0);};
   el("fa-biz").addEventListener("input", e => { FA.biz = e.target.value; keep(); later(); });
   const sel = el("fa-line"); if (sel) sel.addEventListener("change", () => { FA.line[currentCat] = sel.value; delete FA.recipe[currentCat]; keep(); buildForm(); tile(); later(0); });
   const rs = el("fa-recipe"); if (rs) rs.addEventListener("change", () => {
     const r = live.byId[rs.value]; FA.recipe[currentCat] = r ? r.id : "";
     // the design's own words, colours and face: what was typed for the line before gives way to them
-    if (r) { FA.line[currentCat] = r.subject; FA.words[r.subject] = {}; FA.pair = ""; FA.voice = ""; FA.art = ""; FA.seed = r.seed || 1; }
+    if (r) { FA.line[currentCat] = r.subject; FA.words[r.subject] = {}; FA.pair = ""; FA.voice = ""; FA.seed = r.seed || 1; }
     keep(); live.thumbs = {}; buildForm(); tile(); later(0);
   });
-  const nh = el("fa-next-head"); if (nh) nh.onclick = () => { const cur = (words().headline || S.heads[0]).toUpperCase(), i = S.heads.findIndex(h => h.toUpperCase() === cur); const next = S.heads[(i + 1) % S.heads.length].toUpperCase(); words().headline = next; el("fa-headline").value = next; keep(); later(0); };
-  el("fa-pairs").addEventListener("click", e => { const b = e.target.closest("button[data-pair]"); if (!b) return; FA.pair = b.dataset.pair; keep();
+  const nh = el("fa-next-head"); if (nh) nh.onclick = () => { const H = aw ? aw.heads : S.heads.map(h => h.toUpperCase()), cur = (words().headline || H[0]).toUpperCase(), i = H.findIndex(h => h.toUpperCase() === cur), next = H[(i + 1) % H.length]; words().headline = next; el("fa-headline").value = next; keep(); later(0); };
+  if (el("fa-pairs")) el("fa-pairs").addEventListener("click", e => { const b = e.target.closest("button[data-pair]"); if (!b) return; FA.pair = b.dataset.pair; keep();
     el("fa-pairs").querySelectorAll("button[data-pair]").forEach(x => { const on = x === b; x.classList.toggle("active", on); x.setAttribute("aria-pressed", on); }); tile(); later(0); });
-  el("fa-voices").addEventListener("click", e => { const b = e.target.closest("button[data-voice]"); if (!b) return; FA.voice = b.dataset.voice; keep();
+  if (el("fa-voices")) el("fa-voices").addEventListener("click", e => { const b = e.target.closest("button[data-voice]"); if (!b) return; FA.voice = b.dataset.voice; keep();
     el("fa-voices").querySelectorAll("button[data-voice]").forEach(x => x.classList.toggle("active", x === b)); tile(); later(0); });
   el("fa-shuffle").onclick = () => { FA.seed = artNow() ? (FA.seed | 0) + 1 : suggestionSeed(); keep(); tile(); later(0); };
   logoField(true);
@@ -452,16 +469,28 @@ function buildForm() {
 /* ---------- the composed directions ---------- */
 
 function directionField() {
-  if (!DIRECTIONS) return "";
-  const b = (k, name, why) => `<button type="button" data-art="${k}" class="${artNow() === k ? "active" : ""}" aria-pressed="${artNow() === k}" title="${esc(why)}">${esc(name)}</button>`, L = FA.art_lock;
-  return `<div class="ez-field" id="fa-direction"><label>Direction <span class="fa-opt">private preview</span></label><div class="ez-fxrow fa-voices" role="group" aria-label="Direction">`
-    + b("", "House", "The full ad as it is today") + ART_KEYS.map(k => b(k, ART[k].name, ART[k].why)).join("") + `</div>`
-    + (artNow() ? `<div class="ez-fxrow fa-locks"><label><input type="checkbox" id="fa-lock-product"${L.product ? " checked" : ""}> Keep this product</label> <label><input type="checkbox" id="fa-lock-scheme"${L.scheme ? " checked" : ""}> Keep these colours</label></div><p class="fa-opt" id="fa-why"></p>${artDraft((lineNow() || {}).key || "iphone") ? '<p class="fa-opt">The pictures for this line have not been reviewed in this direction yet.</p>' : ""}` : "") + `</div>`;
+  const now = artNow(), key = (lineNow() || {}).key || "iphone", L = lockNow();
+  const b = (k, name, why) => `<button type="button" data-art="${k}" class="${now === k ? "active" : ""}" aria-pressed="${now === k}" title="${esc(why)}">${esc(name)}</button>`;
+  const sw = (k, name, c) => { const on = (L.scheme || "") === k; return k ? `<button type="button" class="ez-theme${on ? " active" : ""}" data-scheme="${k}" aria-pressed="${on}" title="${esc(name)}" aria-label="${esc(name)}"><span style="background:${c.ground}"></span><span style="background:${c.ink}"></span></button>` : `<button type="button" class="fa-any${on ? " active" : ""}" data-scheme="" aria-pressed="${on}">Any</button>`; };
+  return `<div class="ez-field" id="fa-direction"><label>Style</label><div class="ez-fxrow fa-voices" role="group" aria-label="Style">`
+    + b("poster", "Poster", "Big plain words, one product, your number") + b("", "Classic", "A photo behind, with badges and selling points")
+    + (DIRECTIONS ? ART_KEYS.filter(k => k !== "poster").map(k => b(k, ART[k].name, ART[k].why)).join("") : "") + `</div>`
+    + (now ? `<div class="ez-themes" id="fa-schemes" role="group" aria-label="Colours">${sw("", "Any")}${artSchemes(now, key).map(c => sw(c.key, c.key[0].toUpperCase() + c.key.slice(1), c)).join("")}</div>
+      <div class="ez-fxrow fa-locks"><label><input type="checkbox" id="fa-lock-product"${L.product ? " checked" : ""}> Keep this product</label></div>${DIRECTIONS ? '<p class="fa-opt" id="fa-why"></p>' : ""}` : "") + `</div>`;
 }
 function wireDirection() {
   const box = el("fa-direction"); if (!box) return;
-  box.addEventListener("click", e => { const b = e.target.closest("button[data-art]"); if (!b || b.dataset.art === FA.art) return; FA.art = b.dataset.art; FA.art_lock = {}; keep(); live.thumbs = {}; buildForm(); tile(); later(0); });
-  for (const [id, k, from] of [["fa-lock-product", "product", "art_product"], ["fa-lock-scheme", "scheme", "art_scheme"]]) { const c = el(id); if (c) c.onchange = () => { if (c.checked && live.st) FA.art_lock[k] = live.st[from] || ""; else delete FA.art_lock[k]; keep(); }; }
+  const again = () => { keep(); live.thumbs = {}; buildForm(); tile(); later(0); };
+  box.addEventListener("click", e => {
+    const b = e.target.closest("button[data-art]"), c = e.target.closest("button[data-scheme]");
+    if (c) { lock("scheme", c.dataset.scheme); return again(); }
+    if (!b || b.dataset.art === artNow() && !recipeNow()) return;
+    FA.art = b.dataset.art; FA.art_lock = {};
+    // a style picked here is the one shown: a library design or a season belongs to the classic look
+    if (FA.art) { FA.recipe[currentCat] = ""; if (FA.festive !== "off") FA.festive = ""; }
+    again();
+  });
+  const c = el("fa-lock-product"); if (c) c.onchange = () => { lock("product", c.checked && live.st && live.st.art_product); keep(); };
 }
 
 /* ---------- on and off ---------- */
@@ -535,7 +564,7 @@ function toVideo() {
     number: el("ez-phone").value.trim(), site: el("ez-website").value.trim(), feed_where: whereNow(),
     aspect: ar >= 1.3 ? "16:9" : ar <= .62 ? "9:16" : Math.abs(ar - 1) < .02 ? "1:1" : "4:5", at: Date.now() };
   // a direction's words go as typed, with the product and the colours on screen held, so the video is this ad moving
-  if (A) Object.assign(hand, { season: "none", festive: "", recipe: "", headline: A.headline, tag: "", feed_line: A.feed_line, points: A.points, feed_claim: A.feed_claim, feed_burst: A.feed_burst, number_label: A.number_label, feed_where: A.feed_where, area: A.area,
+  if (A) Object.assign(hand, { full_palette: "", full_type: "", season: "none", festive: "", recipe: "", headline: A.headline, tag: "", feed_line: A.feed_line, points: A.points, feed_claim: A.feed_claim, feed_burst: A.feed_burst, number_label: A.number_label, feed_where: A.feed_where, area: A.area,
     art: A.art, art_rev: A.art_rev, art_product: A.art_product, art_scheme: A.art_scheme, art_place: A.art_place });
   try { localStorage.setItem(HANDOFF, JSON.stringify(hand)); } catch (e) { /* the maker opens on its own look */ }
   location.href = at("./motion/") + "?full=1&from=studio";
@@ -620,7 +649,7 @@ function install() {
   const useRecipe = async id => {
     await loadRecipes(); const r = live.byId[id]; if (!r) return null;
     if (currentCat !== r.cat) setCategory(r.cat);
-    FA.recipe[r.cat] = r.id; FA.line[r.cat] = r.subject; FA.words[r.subject] = {}; FA.pair = ""; FA.voice = ""; FA.set = {}; FA.art = "";
+    FA.recipe[r.cat] = r.id; FA.line[r.cat] = r.subject; FA.words[r.subject] = {}; FA.pair = ""; FA.voice = ""; FA.set = {};
     FA.seed = r.seed || 1;   // its own look: a recipe opens on its own seed (New look moves on from it)
     return r;
   };

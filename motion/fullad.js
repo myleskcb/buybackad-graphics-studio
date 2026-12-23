@@ -2060,7 +2060,7 @@ export class FullAd extends Ad {
     if (this.art) {
       paintArt(ctx, this, t);
       const credit = creditLine(this.groundCredit, this.phones);
-      if (credit) photoCredit(ctx, this.W, this.H, credit, this.st.marketplace === "offerup");
+      if (credit) photoCredit(ctx, this.W, this.H, credit, this.st.marketplace === "offerup", this.st.art === "poster" ? this.full.ink : "");
       return;
     }
     if (this.stage) {

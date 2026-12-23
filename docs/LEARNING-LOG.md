@@ -7503,3 +7503,21 @@ fast-forwarding studio main. Keep the existing dates and schedule slots.
 **Rejected** resizing the 13-inch enclosures, applying one screen orientation to every source and using an orthographic projection for the phone turns. A rapid finish change could read frame zero in the gap between decoding and seeking. Hold the chosen time while loading.
 
 **RESUME HERE** Compare finish colours under the same lights with physical devices. The mini still uses the purple display across finishes. Check long drags on physical mobile Safari and Android. Run the commands in BLACK-TIE.md whenever the camera rig or display sources change.
+
+### 2026-12-23 · The poster as what a new visitor opens on
+
+**Studied** about 160 product pictures from the 37 lines nobody had reviewed, each drawn as the poster on cobalt, paper and butter.
+
+**Measured** 492 posters (41 lines, three sizes, English and Spanish) through the shared engine with nothing to fix.
+35 lines have a picture good enough. scripts/poster_default_check.mjs walks a new visitor, a returning one, the video
+maker and a 390 px phone.
+
+**Changed** the default for a visitor with nothing saved; one Style choice in Easy Mode and the maker; the poster's own
+colours in the form; three layout rules (a wide product in 4:5, a long name on a square, no picture under a tall letter);
+the credit line's ink. A product kept on one line no longer follows the shop to another.
+
+**Rejected** the S24 Ultra back (jagged cut-out), its blank white front, four "cut-outs" that are rectangles of a room,
+the Peace dollar pair and the drone (a dark patch under each), and making the maker's own first look a poster.
+
+**RESUME HERE** On the owner's yes, fast-forward `main` to this branch, open webuy.ad in a private window and confirm the
+poster. To take it back: DEFAULT_ART = "" in full-ad-studio.js. Then clean pictures for the six classic lines.

@@ -71,6 +71,9 @@ const open = async (query = '', vp = { width: 1280, height: 900 }) => {
   });
   return { ctx, page, errors };
 };
+/* the classic look, the full ad as it was before the poster became what a new visitor opens on (2026-12-23;
+   scripts/poster_default_check.mjs walks the poster): the colours, the type pairs and the tall-size tip are its own */
+const classic = async page => { await page.click('#fa-direction [data-art=""]'); await settle(page); };
 const drawn = page => page.waitForFunction(() => { const i = document.getElementById('fa-preview'); return i && i.dataset.drawn && i.complete && i.naturalWidth > 0 && getComputedStyle(i).display !== 'none'; }, null, { timeout: 30000 }).then(() => true, () => false);
 /* the preview is aria-busy until it shows what was last asked of it, and says what it shows
    (data-number, -line, -colour, -type, -fmt): wait on that, with what is expected where a field's
@@ -119,6 +122,7 @@ console.log('a visitor who has never picked a design');
     if (SHEET) { writeFileSync(join(SHEET, 'first-run.preview.jpg'), Buffer.from(preview.split(',')[1], 'base64')); writeFileSync(join(SHEET, 'first-run.file.png'), Buffer.from(dl.f.href.split(',')[1], 'base64')); }
   }
 
+  await classic(page);
   /* where the size is chosen, the page says how much larger the product stands on the tall one, and one tap takes it */
   const tipA = await page.evaluate(() => { const t = document.getElementById('fa-tip'); return t && !t.hidden ? { times: +t.dataset.times, text: t.textContent } : null; });
   ok(!!tipA && tipA.times >= 1.5 && /Tall 3:4/.test(tipA.text), `on a square the page says the product would stand larger on Tall 3:4 (measured ${tipA ? tipA.times : '?'}x)`, JSON.stringify(tipA));
@@ -172,8 +176,9 @@ console.log('every line the full ad draws, in every size');
   const { ctx, page, errors } = await open();
   await page.evaluate(() => showEasy()); await quiet(page); await drawn(page);
   await page.fill('#ez-phone', '(562) 555-0142');
-  const res = await page.evaluate(async wantSheet => {
-    const out = [], sheet = [], S = FullAdStudio.state;
+  for (const look of ['auto', '']) {
+  const res = await page.evaluate(async ([wantSheet, look]) => {
+    const out = [], sheet = [], S = FullAdStudio.state; S.art = look;
     for (const L of FullAdStudio.lines()) {
       if (currentCat !== L.cat) setCategory(L.cat);
       S.line[L.cat] = L.key; S.pair = ''; S.voice = ''; S.seed = 1;
@@ -185,13 +190,15 @@ console.log('every line the full ad draws, in every size');
         const t = Math.max(isFinite(ad.tl.number) ? ad.tl.number + 1.2 : 0, (ad.tLanded || 0) + .6, (ad.tOutro != null ? ad.tOutro : ad.st.duration) - .4); ad.frame(c.getContext('2d'), t, { subsFly: 4, subsMove: 2 }, 1 / 30); sheet.push([L.key, c.toDataURL('image/jpeg', .85)]); }
     }
     return { out, sheet, sizes: Object.keys(FORMATS).length };
-  }, !!SHEET);
-  if (SHEET) for (const [k, url] of res.sheet) writeFileSync(join(SHEET, 'line-' + k + '.jpg'), Buffer.from(url.split(',')[1], 'base64'));
+  }, [!!SHEET, look]);
+  const as = look ? 'as a new visitor gets them: ' : 'in the classic look: ';
+  if (SHEET) for (const [k, url] of res.sheet) writeFileSync(join(SHEET, (look ? 'line-' : 'classic-') + k + '.jpg'), Buffer.from(url.split(',')[1], 'base64'));
   const bad = res.out.filter(r => !r.ok), lines = new Set(res.out.map(r => r.line)), bare = [...new Set(res.out.filter(r => r.sets && !r.pictures).map(r => r.line))], noPic = [...new Set(res.out.filter(r => !r.sets).map(r => r.line))];
-  ok(!bad.length, `${lines.size} lines in ${res.sizes} sizes (${res.out.length} ads): the pre-flight has nothing to fix`, bad.slice(0, 6).map(r => `${r.line} ${r.size}: ${r.fixes[0]}`).join(' | ') + (bad.length > 6 ? ` … ${bad.length} in all` : ''));
-  ok(!bare.length, 'every line that has pictures shows one', bare.join(', '));
+  ok(!bad.length, `${as}${lines.size} lines in ${res.sizes} sizes (${res.out.length} ads): the pre-flight has nothing to fix`, bad.slice(0, 6).map(r => `${r.line} ${r.size}: ${r.fixes[0]}`).join(' | ') + (bad.length > 6 ? ` … ${bad.length} in all` : ''));
+  ok(!bare.length, as + 'every line that has pictures shows one', bare.join(', '));
   ok(res.out.every(r => r.on), 'a change of category keeps the full ad on');
   if (noPic.length) console.log(`  note ${noPic.length} lines have no clean picture and are drawn with words alone (OPEN-ITEMS §BC 6): ${noPic.join(', ')}`);
+  }
   ok(!errors.length, 'no page errors', errors.slice(0, 2).join(' | '));
   await ctx.close();
 }
@@ -202,7 +209,7 @@ console.log('the video of this ad');
   const { ctx, page } = await open();
   await page.evaluate(() => { localStorage.setItem('pgfx_area_asked', 'true'); showEasy(); }); await quiet(page); await drawn(page);
   await page.fill('#ez-phone', '(562) 555-0142');
-  await page.evaluate(() => { setCategory('gold'); }); await settle(page, { line: 'gold' });
+  await page.evaluate(() => { setCategory('gold'); }); await settle(page, { line: 'gold' }); await classic(page);
   const want = await page.evaluate(() => { const p = FullAdStudio.pairs()[3], v = FullAdStudio.voices()[2]; document.querySelector(`#fa-pairs [data-pair="${p}"]`).click(); document.querySelector(`#fa-voices [data-voice="${v}"]`).click(); return { p, v }; });
   await settle(page, { colour: want.p, type: want.v });
   const here = await page.evaluate(() => FullAdStudio.check(1080));
