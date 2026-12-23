@@ -7521,3 +7521,17 @@ the Peace dollar pair and the drone (a dark patch under each), and making the ma
 
 **RESUME HERE** On the owner's yes, fast-forward `main` to this branch, open webuy.ad in a private window and confirm the
 poster. To take it back: DEFAULT_ART = "" in full-ad-studio.js. Then clean pictures for the six classic lines.
+
+### 2026-12-23 · Mixed products in the generator
+
+**Studied** the approved compositions on 18 designs. A tablet and a smaller phone at opposing angles
+keep their silhouettes clear even in the narrow product space on a square ad. A nearly square group
+was being cropped like a coin in Product portrait. Groups now stay inside the frame.
+
+**Changed** the shared full ad, directions and opening shot. The generator draws from 31 studio views.
+The 15 iPhone and iPad groups can appear when both products are named in either order, including across
+the headline and supporting line. A held single product yields to those words. Other lines keep their pools.
+
+**Measured** 17 library recipes plus 300 mixed-device layouts and 75 video openings with
+`scripts/device_mix_check.mjs`. A missing iPad stops the export check. The separate colour-vision audit
+still flags White on Pink, Yellow on Red and Lime on Magenta, as on the starting commit.

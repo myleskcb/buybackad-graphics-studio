@@ -10,7 +10,7 @@ the video. The poster is what a new visitor opens on (2026-12-23, DESIGN-LAW 203
 |---|---|---|
 | Headline | says what the shop buys | about twice the size, in one clean face |
 | Number | the only thing to act on | the ad's second voice, set at about an eighth of the short side |
-| Product | proves what is bought | one approved picture, large, instead of two small ones |
+| Product | proves what is bought | a single product or a group that shows the goods named |
 | Line under the headline | tells the seller what to send | kept, one plain sentence |
 | Town | says it is local | kept, once |
 | Badge, three ticks, sticker | terms the shop may not offer | gone unless the shop typed them |
@@ -31,6 +31,22 @@ colours. It is the strongest start for every line, because it holds up with no p
 Editable: words, product, colours, place. It takes long words best. With no verified photograph of the area the
 window is left plain. The photograph is of the town: never a stock shopfront, never one that could be taken for the
 shop's own building.
+
+## Device groups
+
+Classic and the three directions share the studio views and placements in `motion/device-mix.js`.
+Each view has its own model, finish and camera angle. Each placement specifies relative height, roll
+and draw order. The group fits as a whole in the space left for products. The group key stays with
+a locked picture and follows it into the video maker.
+
+New Look draws from the approved combinations, solo shots and existing 3D turns. When the headline
+and supporting line together name both iPhone and iPad, the group must include both. This takes
+priority over a single-product lock. A direction moves the devices as one layer and reports each
+model separately through `renderedProducts`. Export checks those models before allowing the file.
+
+Run `GFX_BASE=http://127.0.0.1:8931/ node scripts/device_mix_check.mjs` against a running studio.
+The check exercises all mixed library entries, the four layouts, five sizes, video openings, product
+locks and a deliberately missing tablet.
 
 ## The bar
 
