@@ -8,9 +8,11 @@ The film selector includes the gold 14 Pro Max and every titanium finish on the 
 
 ## Screens and device logos
 
-**Closing shot** starts on the back for iPhones and iPads. Choose **Front** to show the matching screen, or choose a wallpaper to switch to the front. The 19 device choices come from the displays in the model library. Switch between iOS and iPadOS artwork, choose a studio design or turn the display off. The artwork crops to the new display. Matching follows the finish, while a specific selection stays put. The mini has only the purple screen in this library. The MacBook keeps its original ribbons unless you select another screen.
+**Closing shot** starts on the back for iPhones and iPads. Choose **Front** to show the matching screen, or choose a wallpaper to switch to the front. The picker has 9 iOS, 10 iPadOS and 14 macOS choices. Choose any of them, a studio design or a dark screen. The artwork crops to the new display. **Match this device** follows the finish, while a specific selection stays put. The mini has only the purple screen in this library.
 
-**Backdrop** sets the colour of the closing set independently for phones and tablets. The opening macro sequence keeps its original lights. **Hide device logo** blends the surrounding metal across the rear inlay in the film and during rotation. **Show my PNG** puts an image over the wallpaper, aligned with the screen. Use a transparent PNG up to 8 MB and 4096 × 4096 pixels. Both switches start off each time the editor opens. The file is read locally. The campaign includes the composited picture and video. The account watermark is separate.
+MacBooks open with the display from the matching model file. Air and Neo have four finish-specific designs each. For the selected Pro files, the 14″ Space Black has light bars and the other three share the black artwork. The macOS group comes first on a MacBook. It also offers Lake Tahoe, Sonoma and two iMac colours. **Studio → Black tie · Ribbons** restores the original amber screen. The laptop always faces forward in the closing shot. Inspect the lid at four seconds or rotate the computer in **360°**.
+
+**Backdrop** sets the colour of the closing set independently for all three families. Choose Black tie, Moonlight, Rose or Graphite. The opening macro sequence keeps its original lights. **Hide device logo** (**Hide lid logo** on MacBooks) blends the surrounding metal across the rear inlay in the film and during rotation. **Show my PNG** puts an image over the wallpaper, aligned with the screen. Use a transparent PNG up to 8 MB and 4096 × 4096 pixels. Both switches start off each time the editor opens. The file is read locally. The campaign includes the composited picture and video. The account watermark is separate.
 
 The front shot uses WebGL 2 for the moving screen, rails, reflections and glass over a Cycles render of the empty plinth. The turn uses the device geometry rendered at 120 angles. Keep the source panels and private projects outside the site. The maker samples displays from full device renders. If the dimensions, camera rig or turn framing change, recheck the transforms in `motion/cinema/displays.js` at oblique angles and during each macro cut.
 
@@ -87,7 +89,7 @@ Use REDO=1 for a new projection after changing the lighting, animation or brief.
 
 In Media, set **What you buy** to iPads or MacBooks. Under Commercial style, open **Black tie**. Choose a model, pause on a detail and use the finish swatches to keep the framing constant. In **360°**, drag or use the arrow keys. **Film** returns to the same moment. A change in the Black tie dialog applies to its preview, caption and campaign only.
 
-Eight bodies use separate source meshes. The two 11-inch bodies are reconstructions. These are selected design generations, so the menu makes no promise about other sizes or older chip configurations. The Apple links give finish and hardware references. The [production catalogue](../scripts/cinema/studio_devices.json) lists the private source files. For the two reconstructions those files supply the display art and rear inlay.
+Nine bodies use separate source meshes. The two 11-inch bodies are reconstructions. These are selected design generations, so the menu makes no promise about other sizes or older chip configurations. The Apple links give finish and hardware references. The [production catalogue](../scripts/cinema/studio_devices.json) lists the private source files. For the two reconstructions those files supply the display art and rear inlay.
 
 | Reference | Finishes in this collection |
 | --- | --- |
@@ -97,14 +99,15 @@ Eight bodies use separate source meshes. The two 11-inch bodies are reconstructi
 | [iPad Pro 11″ (M5)](https://support.apple.com/en-euro/125406) | Space Black, Silver |
 | [iPad Air 13″](https://support.apple.com/en-ie/122242) | Blue, Purple, Starlight, Space Gray |
 | [iPad Pro 13″](https://support.apple.com/en-ie/125407) | Space Black, Silver |
+| [MacBook Neo 13″](https://www.apple.com/newsroom/2026/03/say-hello-to-macbook-neo/) | Blush, Indigo, Silver, Citrus |
 | [MacBook Air 13″](https://support.apple.com/en-la/122209) and [15″](https://support.apple.com/en-ie/122210) | Sky Blue, Midnight, Starlight, Silver |
 | [MacBook Pro 14″](https://support.apple.com/en-gb/121552) and [16″](https://support.apple.com/en-la/121554) | Space Black, Silver |
 
-The available Air and Pro bundles measured as 13-inch units. The independent 11-inch models in `eleven.py` use the [Air engineering drawing](https://developer.apple.com/download/files/accessories/dimensional-drawings/ipad-air-11-inch-m3.pdf) and [Pro engineering drawing](https://developer.apple.com/download/files/accessories/dimensional-drawings/ipad-pro-11-inch-m5.pdf). Check the depth, corner radii, display bounds, volume and top buttons, sensor positions and USB-C port separately. These are Wi-Fi visual studies. Optical interiors, details of the ports and material colours are approximations.
+The available iPad Air and iPad Pro bundles measured as 13-inch units. The independent 11-inch models in `eleven.py` use the [Air engineering drawing](https://developer.apple.com/download/files/accessories/dimensional-drawings/ipad-air-11-inch-m3.pdf) and [Pro engineering drawing](https://developer.apple.com/download/files/accessories/dimensional-drawings/ipad-pro-11-inch-m5.pdf). Check the depth, corner radii, display bounds, volume and top buttons, sensor positions and USB-C port separately. These are Wi-Fi visual studies. Optical interiors, details of the ports and material colours are approximations.
 
-The tablet camera starts at the rear lens, grazes the corner and moves to USB-C. The mini shows the edge where the other tablets show buttons. The 13-inch tablets arrived with accessories. Isolate the bare tablet before lighting. The notebook camera moves from keys and Touch ID to ports and then to the lid. Frame the square signature above the display to keep the whole screen visible. The amber display pattern is original to these scenes.
+The tablet camera starts at the rear lens, grazes the corner and moves to USB-C. The mini shows the edge where the other tablets show buttons. The 13-inch tablets arrived with accessories. Isolate the bare tablet before lighting. The notebook camera moves from keys and Touch ID to ports and then to the lid. Frame the square signature above the display to keep the whole screen visible. The underlying footage contains the studio ribbons. WebGL projects the selected art onto the moving display in the offer, both opening close-ups and the turn. The projection follows the tilt, active area, corner radius and camera cutout for the chosen model. The Neo has no notch. The two logo controls work independently.
 
-Nine neutral 2048 × 2048 Cycles images per body supply lighting and reflections. The renderer projects nearby images through depth buffers onto the mesh at 192 camera positions. Feather the edges of each camera's coverage to avoid lines across flat metal. Only the aluminium and trackpad get the finish tint. These colours are art-directed estimates. The separate 120-view turn uses a simpler shader and keyframes every four frames for seeking. Export always uses the 2K film. The editable scenes have native materials, the camera, light animation and packed After Hours audio. Individual Cycles renders can differ from the projected film. Lettering and the final audio mix are added in the compositor.
+Nine neutral 2048 × 2048 Cycles images per body supply lighting and reflections. The renderer projects nearby images through depth buffers onto the mesh at 192 camera positions. Feather the edges of each camera's coverage to avoid lines across flat metal. The aluminium and trackpad get the finish tint. Neo keycaps use a lighter version of that tint. These colours are art-directed estimates. The separate 120-view turn uses a simpler shader and keyframes every four frames for seeking. Export always uses the 2K film. The editable scenes have native materials, the camera, light animation and packed After Hours audio. Individual Cycles renders can differ from the projected film. Lettering and the final audio mix are added in the compositor.
 
 ### Rebuild the collection locally
 
@@ -114,7 +117,13 @@ Use the same Blender and score as above. MODELS points to the private library wi
 T=scratch_studio3d
 export SCORE="scratch_cycles/out/Music/After Hours.wav"
 "$BLENDER" -b --factory-startup --python-exit-code 1 -P scripts/cinema/portable.py -- "$MODELS" "$T" --save --score "$SCORE" --samples 4
-"$BLENDER" -b --factory-startup --python-exit-code 1 -P scripts/cinema/scenes.py -- "$T"
+python3 scripts/cinema/mac_panels.py "$MODELS" "$T"
+"$BLENDER" -b --factory-startup --python-exit-code 1 -P scripts/cinema/scenes.py -- "$T" --panels "$T/panels"
+"$BLENDER" -b --factory-startup --python-exit-code 1 -P scripts/cinema/mac_faces.py -- "$T"
+for f in "$T"/faces/book-*.png "$T"/faces/mac-*.png
+do
+  cwebp -quiet -q 94 "$f" -o "motion/cinema/faces/$(basename "$f" .png).webp"
+done
 node scripts/cinema/project.mjs --portable "$T/film" "$T/finished" scratch_cycles/brief.json
 node scripts/cinema/collection.mjs "$T" --portable --build --proof
 "$BLENDER" -b --factory-startup --python-exit-code 1 -P scripts/cinema/screens.py -- "$MODELS" "$T" "$T"
@@ -126,12 +135,15 @@ done
 cwebp -quiet -q 92 "$T/faces/onyx.jpg" -o motion/cinema/faces/onyx.webp
 ```
 
-Open out/Review.html from the complete folder. Keep the folder private. After inspecting the clean masters, run the last command with --install to copy only the text-free masters, previews and turn videos into the maker. To test with a local server on port 8943, run the following commands.
+The Mac panel step requires the local Tahoe wallpaper files listed in `mac_panels.py`. Keep the source textures under `$T/panels` private. Only the complete Cycles photographs from `mac_faces.py` go into the picker. The 15″ Sky Blue uses the identical 13″ photograph. The offline build starts with ribbons in the footage. For a native review, use `prepareLook` and `applyLook` just as the browser does, before adding the type or encoding each turn. Run `node scripts/cinema/collection.mjs "$T" --mac --page` to check the finished films and build a Mac-only index without replacing them.
+
+Open out/Review.html from the complete folder. Keep the folder private. After inspecting the clean masters, add `--install` to the `collection.mjs --portable --build` step to copy only the text-free masters, previews and turn videos into the maker. To test with a local server on port 8943, run the following commands.
 
 ```sh
 node scripts/cinema/finishes_check.mjs --portable
 node scripts/cinema/check.mjs --ipad --encode
 node scripts/cinema/check.mjs --display --encode
 node scripts/cinema/check.mjs --display --square --encode
-node scripts/cinema/check.mjs --mac --square --encode
+node scripts/cinema/check.mjs --mac --display --encode
+node scripts/cinema/check.mjs --mac --display --square --encode
 ```

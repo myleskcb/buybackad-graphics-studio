@@ -7535,3 +7535,15 @@ the headline and supporting line. A held single product yields to those words. O
 **Measured** 17 library recipes plus 300 mixed-device layouts and 75 video openings with
 `scripts/device_mix_check.mjs`. A missing iPad stops the export check. The separate colour-vision audit
 still flags White on Pink, Yellow on Red and Lime on Magenta, as on the starting commit.
+
+### 2026-12-23 · MacBook displays in Black tie
+
+**Studied** the display maps in the private Air, Pro and Neo models, the Neo colour variants and the wallpaper files on macOS. The Silver Neo uses the purple map. Indigo uses blue. The two Sky Blue Air maps are identical.
+
+**Measured** each open lid against its deck, including the active glass and inlay. Checked 53 finishes in both frame shapes, all 37 picker entries, local PNG validation, the lid switch, the 360° view and the encoded Mac campaign photo and film. Reopened all 16 packed Mac scenes. The independent colour-vision audit still flags White on Pink, Yellow on Red and Lime on Magenta.
+
+**Changed** the MacBook default to the screen from the matching file. Added the four Neo finishes, 14 Mac wallpaper choices and the independent backdrop control. The four-second lid close-up and the closing screen make the two logo switches easy to check. Both start off. See [Black tie](BLACK-TIE.md) for the build.
+
+**Rejected** a closing-shot-only swap because the amber display was still visible above the keys and beside the ports. Those shots now use the same tilted display plane with softer focus. The original ribbons remain available, including with a PNG.
+
+**RESUME HERE** When adding a Mac, compare the first and last frames of the keyboard and port cuts, then turn past the edge of the lid and check the deck colour. Use the native panel from that model's file and keep the source files private.

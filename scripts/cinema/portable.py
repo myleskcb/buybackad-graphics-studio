@@ -30,6 +30,7 @@ rad=math.radians
 # different origin, different topology and its own screen and key legends.
 # body | muted metal | logo | screen | keycaps | printing | hide
 parts={
+ 'book-neo':([0,27,28,35,40,55,56],[64],85,57,1,16,[24,41,84]),
  'book-pro-14':([4,19,41,60,64,66,75],[54],56,59,49,35,[25,53,65]),
  'book-pro-16':([12,15,19,43,44,4],[33],52,36,48,14,[28]),
  'book-air-13':([8,13,43,48,55],[23],71,34,31,49,[57]),
@@ -119,10 +120,15 @@ def build(key,name,file):
     glass=surface('Trackpad',(.285,.285,.285),.42,.43,.075)
     logoMat=surface('Mirror inlay',(.023,.022,.024),.1,.95,.39)
     black=surface('Black glass',(.002,.002,.004),.165,.35,.2)
-    keyMat=surface('Keycaps',(.005,.006,.008),.46,.15)
     bed=surface('Black trim',(.002,.002,.003),.57,.11)
-    letters=surface('Legends',(.802,.791,.76),.49)
     nickel=surface('Connector',(.27,.25,.23),.25,.83)
+    neo=key=='book-neo'
+    if neo:
+        keyMat=surface('Keycaps',(.44,.44,.44),.47,.12)
+        letters=surface('Legends',(.012,.012,.016),.45)
+    else:
+        keyMat=surface('Keycaps',(.005,.006,.008),.46,.15)
+        letters=surface('Legends',(.802,.791,.76),.49)
     disp=wallpaper()
     def label(o,m,k):
         o.data.materials.clear();o.data.materials.append(m)
@@ -135,7 +141,7 @@ def build(key,name,file):
         if i in body:label(o,metal,1)
         elif i in track:label(o,glass,2)
         elif i==logo:label(o,logoMat,3)
-        elif i==keys:label(o,keyMat,4)
+        elif i==keys or (neo and i in (4,67,69)):label(o,keyMat,4)
         elif i==printID:label(o,letters,5)
         elif i==panel:
             label(o,disp,6)
@@ -174,7 +180,7 @@ def build(key,name,file):
     profile={'width':W,'height':height,'logo':target,'lens':lens,'mac':mac,
         'screen':allbounds[panel],'keyboard':allbounds[keys] if mac else None}
     print('RIG',key,json.dumps(profile),flush=True)
-    return sc,profile,[metal,glass]
+    return sc,profile,[metal,glass]+([keyMat] if neo else [])
 
 def light(sc,p,key):
     sc.render.engine='CYCLES'
@@ -243,7 +249,7 @@ def light(sc,p,key):
         elif i<80:
             t=(i-48)/31
             if mac:
-                at=(-W*.50,(26 if 'air' in key else 29)+15*t,7)
+                at=(-W*.50,(45 if key=='book-neo' else 26 if 'air' in key else 29)+15*t,7)
                 yaw,pitch,roll,dist,width,f=-75-6*t,14-6*t,-20,200,88-9*t,25
             else:
                 at=(-W*.5+6,0,H-13-4*t)
@@ -354,6 +360,7 @@ def bake(sc,p,pose,out,mats,finishes):
             copy.name=material.name+' • '+id.replace('-',' ').title()
             color=[(c/255)**2.2 for c in bytes.fromhex(srgb)]
             if len(mats)>1 and material==mats[1]:color=[v*.89 for v in color]
+            if material.name=='Keycaps':color=[(v**(1/2.2)*.69+.31)**2.2 for v in color]
             copy.diffuse_color=(*color,1)
             copy.node_tree.nodes.get('Principled BSDF').inputs['Base Color'].default_value=(*color,1)
     sc.frame_set(151)
