@@ -7734,7 +7734,7 @@ back in. Asked for by another session for the owner.
   support@webuy.ad (the owner, 2026-12-23; Postmark until then, never switched on). Namecheap's free Email
   Forwarding owns webuy.ad's MX records and cannot share the domain with another mail service, so a
   provider's records are **TXT and CNAME, never an MX**: a DKIM TXT and a `send` CNAME, the two Resend gave
-  reselling.us under the same forwarding, and the root's SPF stays the forwarding's (`docs/MAIL-SETUP.md`).
+  reselling.us, and the root's SPF stays the forwarding's (`docs/MAIL-SETUP.md`).
   No open or link tracking (settings of the domain at Resend, left off): a link in our mail is the site's
   own address. Every call names a User-Agent, or Resend refuses it.
 - **Plain words, signed WeBuy.AD.** Hi; what happened; the one thing to do, as a button and as the

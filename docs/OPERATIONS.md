@@ -31,8 +31,8 @@ The terms and privacy policy give support@webuy.ad.
 Resend 2026-12-23 before it was ever switched on, not live until the owner's steps in
 `docs/MAIL-SETUP.md`): the password reset link and the address check, from
 `WeBuy.AD <support@webuy.ad>` through Resend, switched on by `RESEND_API_KEY` in Netlify.
-reselling.us is set up with Resend already, under the same forwarding. It adds three
-records at Namecheap and changes nothing above:
+reselling.us is set up with Resend already (its DNS is at Cloudflare, its incoming mail is
+the same Namecheap forwarding). It adds three records at Namecheap and changes nothing above:
 
 | Record | Host | Value |
 |---|---|---|

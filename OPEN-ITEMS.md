@@ -5194,9 +5194,10 @@ and an email address check for new email-and-password accounts", §BX's "Mail ou
 
 **2026-12-23: Resend, not Postmark** (claude/confident-bardeen-35mz2g; the owner: "postmark? why not
 resend?", "Switch to Resend", "ideally a provider i've used?"). What ruled Resend out in November was an MX
-on `send.webuy.ad`. reselling.us is set up with Resend on the same Namecheap account, with the same Email
-Forwarding still on, through a TXT and a CNAME and no MX (its public DNS, read that day), so the reason is
-gone and it is a provider the owner has. Free: 3,000 a month, 100 a day, across the account. `mail.mjs`, both
+on `send.webuy.ad`. Resend gave reselling.us a TXT and a CNAME and no MX (its public DNS, read that day; its
+records are at Cloudflare, webuy.ad's at Namecheap), so the reason should be gone, and it is a provider the
+owner has. **Not proven for webuy.ad until Resend shows its records**: `docs/MAIL-SETUP.md` says what to do if
+one is an MX. Free: 3,000 a month, 100 a day, across the account. `mail.mjs`, both
 checks, the privacy policy and `docs/MAIL-SETUP.md` moved with it; mail_check passes 115 on Resend's fields
 and fails on the Postmark code. Nothing was ever sent through Postmark: its key was never set (`"mail":false`).
 

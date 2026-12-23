@@ -15,19 +15,23 @@ The owner chose it on 2026-12-23, over Postmark (2026-11-24, never switched on).
 3,000 emails a month, at most 100 a day, for up to three domains; Postmark's is 100 a month and an
 account waits for a manual approval. Paid is $20 a month for 50,000.
 
-**reselling.us is already set up with Resend**, on the same Namecheap account with the same email
-forwarding still on (its public DNS, read 2026-12-23: a TXT at `resend._domainkey`, `send` as a CNAME
-to `send.forge.rmta.net`, and Namecheap's five forwarding MX records). Use the same Resend account.
-The 3,000 a month and 100 a day are shared by every domain in it.
+**reselling.us is already set up with Resend** (its public DNS, read 2026-12-23: a TXT at
+`resend._domainkey` and `send` as a CNAME to `send.forge.rmta.net`, beside the same Namecheap
+forwarding MX records webuy.ad has). Use the same Resend account: it is the right one if reselling.us
+is listed under Domains. The 3,000 a month and 100 a day are shared by every domain in it.
 
 **The one rule: never an MX record.** webuy.ad's incoming mail (support@ and hello@ to your Gmail)
 is Namecheap's free Email Forwarding, which owns the domain's MX records. Namecheap keeps any
 other MX only under "Custom MX", and choosing that switches the forwarding off. Postmark was
 picked first because Resend used to need an MX on `send.webuy.ad`; domains added to Resend since
 August 2026 may get CNAME records instead
-(https://resend.com/docs/knowledge-base/what-if-my-domain-is-not-verifying). If Resend shows a
-required record of type **MX** for webuy.ad, stop there and ask before touching Namecheap. (An MX
-under "Receiving" is optional and not wanted.)
+(https://resend.com/docs/knowledge-base/what-if-my-domain-is-not-verifying), as reselling.us did. If
+Resend shows a required record of type **MX** for webuy.ad, stop there and ask before touching
+Namecheap. (An MX under "Receiving" is optional and not wanted.) The way round it would be to host
+webuy.ad's DNS at Cloudflare, where reselling.us and iphones.la are: Cloudflare takes an MX on
+`send` beside the forwarding's (reselling.us lists the same Namecheap forwarding records there; check
+that mail to support@reselling.us really arrives before counting on it). That moves every record of a
+live site, so it is only for that case.
 
 ## 1. Resend
 
