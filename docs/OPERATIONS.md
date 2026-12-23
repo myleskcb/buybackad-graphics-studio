@@ -75,6 +75,23 @@ too (that mismatch is why studio.scans.ad never resolved).
    that links to webuy.ad. Accounts made there stay in its Blobs; nobody was
    billed there (it predates Stripe).
 
+   **Not live as of 2026-12-23.** The owner reported publishing it from the Mac
+   on Dec 22 and 23, and after each report the site still served its October
+   build (the home page's etag never changed). Why is not known: the cloud
+   session that checked had no team KCB login. Before trying again, open the
+   project's Deploys page and see whether the redirect deploy is there at all,
+   and whether publishing is locked. It is optional: webuy.ad does not depend on
+   it. On the Mac, signed in as team KCB:
+
+   ```bash
+   cd ~/old-studio-redirect      # only _redirects and index.html in it
+   npx --yes netlify-cli@latest deploy --no-build --prod --dir=. --site 95709613-cca5-4113-9498-68607779a4e9
+   curl -sI https://buybackad-graphics-studio.netlify.app/terms.html | grep -i -E '^(HTTP|location)'
+   ```
+
+   It is live only when that last line answers 301 with a webuy.ad location,
+   whatever the deploy printed; 200 is the old page.
+
 ### About reselling.us/GFX
 
 `reselling.us` is Cloudflare-fronted and serves **RU CRM v1**, a separate Vite
