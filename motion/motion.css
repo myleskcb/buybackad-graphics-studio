@@ -203,6 +203,8 @@ a.mo-btn{display:inline-flex;align-items:center;text-decoration:none}
 /* THE FULL AD's switch, its fields and its colours (2026-11-11). What only one mode uses is
    hidden in the other: [data-full] on <main> is set by syncMode() in app.js. */
 [data-full="1"] .mo-any-only, [data-full="0"] .mo-full-only { display: none !important; }
+/* the poster has its own faces and colours (motion/art-direction.js) */
+[data-art="poster"] .mo-classic-only, [data-art="portrait"] .mo-classic-only, [data-art="storefront"] .mo-classic-only { display: none !important; }
 .mo-full-note:empty { display: none; }
 .mo-full-note { color: #8a4b00; font-weight: 600; }
 .mo-colours { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }

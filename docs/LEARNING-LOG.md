@@ -7459,6 +7459,21 @@ slot have different jobs and must keep their own identifiers.
 
 **RESUME HERE** Run scripts/verify_csp.mjs against production after each change to inline content and verify the real visitor path. Keep the phone and account checks above open for physical devices.
 
+### 2026-12-22 · Three composed directions, and a review for them
+
+**Studied** why today's default reads as busy: from one number typed it prints about three terms the shop never confirmed (99.8% of 26,000 sampled English ads that are not card ads carry one), two small products, a badge, a sticker, an arrow, and glow behind the words to save them from the photograph.
+
+**Measured** the new directions in 738 pictures (41 lines, 3 directions, 3 sizes, English and Spanish): none fails its pre-flight. 72 of them, for the 4 reviewed lines, show a product. The other 666 are words only, so their product layouts are untested. The four spoiled ads of `scripts/art_directions.mjs break` are caught. Nine photos and nine MP4s were saved through the real pages: each photo is within 1.0 a channel of its preview (limit 4). At 390 px with the processor slowed four times, a new look builds in 0.5 to 4.4 s; the house ad took 3 to 14 s in the same run, and ran first.
+
+**Changed** `motion/art-direction.js` (new), one branch in `FullAd`, Easy Mode's private control (`?directions=1`), the hand-off to the video maker, `scripts/design_review.mjs`, docs/ART-DIRECTION.md, DESIGN-LAW 203. A line typed under a gold or car headline no longer turns into ANY CARRIER, CRACKED OK. `ez_theme_audit.mjs` measures cards on offer in place of retired ones.
+
+**Found, not changed.** White on Pink, Yellow on Red and Lime on Magenta still fall under 4.5:1 for a deutan reader. Darker grounds that reach it: #c2176e, #b1151a to #b40011, #a6146e to #a8026e (the full ad's own White on Pink light stop needs #bd2672). They are shared themes, so the owner picks. `library_api_check` still says the partner pictures were drawn by an older engine, as it did before this work, and any engine edit keeps it so until they are redrawn. A recipe opened in a direction, and a saved ad reopened, do not keep the direction: the library stores pixels only.
+
+`full_type_check` fails with the same list on the code before this work.
+
+**Rejected** a generated shopfront, cash clip art, outlines, the 15 Pro Max black plate (the camera broke up), and the two library cut-outs that are not the 17 Pro they are named for.
+
+**RESUME HERE** Read the owner's decisions in the Design review. For a direction that is kept: review pictures for the next lines, take the `directions=1` gate off for that direction, decide whether it replaces the house default, then redraw the affected recipe and partner pictures and run every check. Do not redraw the 18 pinned hero tiles. A line typed in the video maker itself can still be swapped on an iPhone ad when it shares a word with the call to action.
 ## 2026-12-22 · Holiday and rotation headlines on the Mac
 
 The released JPEGs had joined letters on nine headlines. A clean Mac render
@@ -7488,3 +7503,21 @@ fast-forwarding studio main. Keep the existing dates and schedule slots.
 **Rejected** resizing the 13-inch enclosures, applying one screen orientation to every source and using an orthographic projection for the phone turns. A rapid finish change could read frame zero in the gap between decoding and seeking. Hold the chosen time while loading.
 
 **RESUME HERE** Compare finish colours under the same lights with physical devices. The mini still uses the purple display across finishes. Check long drags on physical mobile Safari and Android. Run the commands in BLACK-TIE.md whenever the camera rig or display sources change.
+
+### 2026-12-23 · The poster as what a new visitor opens on
+
+**Studied** about 160 product pictures from the 37 lines nobody had reviewed, each drawn as the poster on cobalt, paper and butter.
+
+**Measured** 492 posters (41 lines, three sizes, English and Spanish) through the shared engine with nothing to fix.
+35 lines have a picture good enough. scripts/poster_default_check.mjs walks a new visitor, a returning one, the video
+maker and a 390 px phone.
+
+**Changed** the default for a visitor with nothing saved; one Style choice in Easy Mode and the maker; the poster's own
+colours in the form; three layout rules (a wide product in 4:5, a long name on a square, no picture under a tall letter);
+the credit line's ink. A product kept on one line no longer follows the shop to another.
+
+**Rejected** the S24 Ultra back (jagged cut-out), its blank white front, four "cut-outs" that are rectangles of a room,
+the Peace dollar pair and the drone (a dark patch under each), and making the maker's own first look a poster.
+
+**RESUME HERE** On the owner's yes, fast-forward `main` to this branch, open webuy.ad in a private window and confirm the
+poster. To take it back: DEFAULT_ART = "" in full-ad-studio.js. Then clean pictures for the six classic lines.

@@ -6007,3 +6007,17 @@ Open:
    Pro Max, the base and Plus models): one line each in `PHONES`, then a look at each sheet.
 4. **The Duo** has no photograph among the video phones, so no turn.
 5. **Videos already saved** keep their slab turns; a new export draws the 3D ones.
+
+## DF. 2026-12-22: the composed directions (DESIGN-LAW 203, docs/ART-DIRECTION.md)
+
+2026-12-23: the poster is built as the default for new visitors on the branch, not yet on `main`. The other two
+directions stay private at `?directions=1`.
+
+Open:
+1. **The owner's yes to put the poster on `main`**, and Keep, Revise or Reject on portrait and storefront.
+2. **Terms on today's default** (rules 137, 164, 181 against 55 and 80): whether classic ads stop printing unconfirmed terms.
+3. **Six lines** need a clean picture for the poster: speakers, Windows laptops, sealed SSDs, Chromebooks, other
+   smartwatches, drones. Portrait and storefront have 4 of 41 reviewed.
+4. **Three themes** under the deutan floor: darker grounds are measured in the learning log.
+5. **Partner and recipe pictures** are drawn by an older engine. Redraw once a direction is settled.
+6. **Launch**: mail is off in production (docs/MAIL-SETUP.md). No backup restore script exists in the repo, so an isolated restore has not been tried. Payments, refunds and a covered Reselling.US account need controlled accounts. Real phones have not been used.

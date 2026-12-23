@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Design review</title>
+<meta name="claude:search" content="A review board for WE BUY ad designs. Each new design direction sits beside today's ad made from the same words, in square, feed and story sizes, with playable video. The reviewer picks Keep, Revise or Reject and leaves a note. White page, blue controls, filters across the top. Also called an art direction comparison or proof sheet.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0e13);--ink:light-dark(#10131a,#f1f3f7);--soft:light-dark(#545b69,#a5adbc);--line:light-dark(#d9dde5,#2a303c);--field:light-dark(#1d3bd1,#1d3bd1);--on:#fff;--link:light-dark(#1d3bd1,#8fa2ff);--panel:light-dark(#f1f3f8,#161a22);--keep:light-dark(#0b6b3a,#58c98b);--revise:light-dark(#8a5200,#f0b35a);--reject:light-dark(#b3201c,#ff8f86)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:0 auto;padding:0 16px}
+header{background:var(--field);color:var(--on);padding:28px 0 26px}h1{font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:800;margin:0 0 10px;letter-spacing:-.02em;text-wrap:balance}header p{margin:0;max-width:66ch}
+nav{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--line)}nav .w{display:flex;gap:8px;padding-block:8px;overflow-x:auto}
+select,button,textarea{font:inherit;color:inherit}select,button{min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:0 14px;cursor:pointer;white-space:nowrap}
+select{font-size:16px;flex:none}button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+article{padding:34px 0;border-bottom:1px solid var(--line)}article h2{font-size:26px;line-height:1.15;font-weight:800;margin:0}.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:16px}.top p{margin:2px 0 0;color:var(--soft);max-width:60ch}
+.row{display:flex;gap:8px;flex-wrap:wrap}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(270px,.9fr);gap:20px;align-items:start}
+figure{margin:0}figure button{display:block;padding:0;border:0;background:none;width:100%;border-radius:0;min-height:0}figure img,figure video{display:block;width:100%;height:auto;max-height:620px;object-fit:contain;object-position:left top}figcaption{padding-top:8px;color:var(--soft);font-size:14px}
+.say{background:var(--panel);border-radius:10px;padding:16px}.say textarea{width:100%;min-height:96px;margin:12px 0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px;resize:vertical}.say .row{margin:0}.vote{flex:1}
+.vote[data-v=keep][aria-pressed=true]{background:var(--keep);border-color:var(--keep)}.vote[data-v=revise][aria-pressed=true]{background:var(--revise);border-color:var(--revise)}.vote[data-v=reject][aria-pressed=true]{background:var(--reject);border-color:var(--reject)}
+.note{font-size:14px;color:var(--soft);margin:10px 0 0;overflow-wrap:anywhere}.warn{color:var(--reject);font-weight:700}
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);max-width:none;width:min(420px,100vw);max-height:100dvh}dialog::backdrop{background:rgba(0,0,0,.72)}dialog .bar{display:flex;gap:8px;padding:10px;position:sticky;top:0;background:var(--bg);z-index:1}dialog img{display:block;width:360px;max-width:100%;margin:0 auto 24px}
+section.how{padding:44px 0 60px}.how h2{font-size:28px;font-weight:800;margin:0 0 14px}.how .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}.how h3{font-size:18px;margin:0 0 6px}.how p{margin:0 0 10px;max-width:62ch}
+@media(max-width:860px){.pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.say{grid-column:1/-1}.how .g{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header><div class="w"><h1>New ad designs, beside today's</h1><p>Every pair is made from the same words and the same number. Today's ads add claims of their own. Pick Keep, Revise or Reject. Keeping a design approves how it looks. It does not publish or schedule anything.</p></div></header>
+<nav aria-label="Filters"><div class="w"><select id="f-line" aria-label="What the shop buys"><option value="">Everything</option></select><select id="f-art" aria-label="Direction"><option value="">All directions</option></select><select id="f-vote" aria-label="Decision"><option value="">Any decision</option><option value="none">To decide</option><option value="keep">Keep</option><option value="revise">Revise</option><option value="reject">Reject</option></select><button id="f-size" type="button">Phone size</button></div></nav>
+<main class="w"><p id="state" class="note" role="status">Loading the designs</p><div id="list"></div>
+<section class="how"><h2>How to judge them</h2><div class="g">
+<div><h3>Product portrait</h3><p>The best looking of the three. One lit object and one short statement. It needs a truly good photograph, so it is the hardest to extend to a new product.</p><p>Weakest with a long headline: the words get the smaller half of the picture.</p></div>
+<div><h3>Typographic poster</h3><p>The easiest to read while scrolling, and the strongest starting point for every trade. It still works when there is no photograph at all.</p><p>Less specific to a place. With a long headline the product becomes small.</p></div>
+<div><h3>Local storefront</h3><p>The clearest about where the shop is, and the calmest with long words. It uses a real photograph of the town, or plain paper when there is none.</p><p>The most ordinary of the three. The photograph is of the town and must never look like the shop's own building.</p></div>
+</div></section></main>
+<dialog id="big" aria-label="Phone size"><div class="bar"><button id="b-old" type="button">Today</button><button id="b-new" type="button">New</button><button id="b-shut" type="button">Close</button></div><img id="b-img" alt=""></dialog>
+<script>
+{
+const $ = i => document.getElementById(i), esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";"), SIZE = { "1x1": "Square", "4x5": "Feed", "9x16": "Story" }, WORD = { keep: "Keep", revise: "Revise", reject: "Reject" };
+let designs = [], said = {}, store = null; const draft = {}, asp = {}, film = {};
+// the review server on this computer, or the shared page's own database
+const local = { can: true, all: () => fetch("api/decisions").then(r => { if (!r.ok) throw 0; return r.json(); }), save: async o => { const r = await fetch("api/decisions", { method: "PUT", headers: { "x-design-review": "1" }, body: JSON.stringify(o) }), j = await r.json(); return r.status === 409 ? { late: j.now } : r.ok ? { now: j } : { error: j.error }; },
+  again: async o => { const r = await fetch("api/regenerate", { method: "POST", headers: { "x-design-review": "1" }, body: JSON.stringify(o) }), j = await r.json(); if (!r.ok) throw Error(j.error); return j; } };
+const shared = db => ({ all: async () => { const s = await db.collection("decisions").get(), o = {}; s.docs.forEach(d => o[d.id] = d.data()); return o; },
+  save: async o => { const doc = db.doc("decisions/" + o.id), s = await doc.get(), was = s.exists ? s.data() : { n: 0 }; if ((was.n || 0) !== (o.n || 0)) return { late: was };
+    const now = { vote: o.vote, note: String(o.note || "").slice(0, 2000), rev: o.rev, at: new Date().toISOString(), n: (was.n || 0) + 1 }; await doc.set(now); return { now }; } });
+const mine = d => said[d.id] && said[d.id].rev === d.rev ? said[d.id] : null;
+function card(d) {
+  const a = asp[d.id] || "4x5", v = mine(d), old = said[d.id] && !v ? said[d.id] : null, n = draft[d.id] ?? (v ? v.note : ""), m = d.video && d.video[a], on = m && film[d.id];
+  return `<div class="top"><div><h2>${esc(d.trade)}: ${esc(d.name)}</h2><p>${esc(d.why)}</p></div><div class="row" role="group" aria-label="Size">${Object.keys(SIZE).map(k => `<button type="button" data-asp="${k}" aria-pressed="${k === a}">${SIZE[k]}</button>`).join("")}</div></div>
+  <div class="pair"><figure><button type="button" data-big="old"><img src="img/${esc(d.house[a])}" alt="Today's ${esc(d.trade)} ad" loading="lazy"></button><figcaption>Today</figcaption></figure>
+  <figure>${on ? `<video src="img/${esc(m.file)}" poster="img/${esc(m.still)}" controls playsinline autoplay muted></video>` : `<button type="button" data-big="new"><img src="img/${esc(d.aspects[a].file)}" alt="${esc(d.name)} ${esc(d.trade)} ad" loading="lazy"></button>`}<figcaption>New</figcaption></figure>
+  <div class="say"><div class="row" role="group" aria-label="Decision">${Object.keys(WORD).map(k => `<button type="button" class="vote" data-v="${k}" aria-pressed="${!!v && v.vote === k}">${WORD[k]}</button>`).join("")}</div>
+  <textarea id="note-${d.id}" aria-label="Note" placeholder="What should change">${esc(n)}</textarea><div class="row"><button type="button" data-do="note">Save note</button>${m ? `<button type="button" data-do="film">${on ? "Show photo" : "Play video"}</button>` : ""}${store && store.can ? `<button type="button" data-do="again">Make this size again</button>` : ""}</div>
+  <p class="note" data-say>${v ? `Saved ${esc(new Date(v.at).toLocaleString())}` : old ? `${esc(WORD[old.vote] || "A note")} was saved on an earlier picture. This one is undecided.` : "Undecided"}</p><p class="note">Version ${esc(d.rev)}</p></div></div>`;
+}
+function draw() {
+  const L = $("f-line").value, A = $("f-art").value, V = $("f-vote").value, show = designs.filter(d => (!L || d.line === L) && (!A || d.art === A) && (!V || (V === "none" ? !(mine(d) || {}).vote : (mine(d) || {}).vote === V)));
+  $("list").innerHTML = show.map(d => `<article data-id="${d.id}">${card(d)}</article>`).join(""); const done = designs.filter(d => (mine(d) || {}).vote).length;
+  $("state").textContent = (show.length ? "" : "No design matches these filters. ") + `${done} of ${designs.length} decided.` + (store ? "" : " Decisions cannot be saved from this view.");
+}
+const redraw = d => { const n = document.querySelector(`[data-id="${d.id}"]`); if (n) n.innerHTML = card(d); };
+async function put(d, vote) {
+  const n = document.querySelector(`[data-id="${d.id}"] [data-say]`), now = said[d.id], note = $("note-" + d.id).value; if (!store) { n.textContent = "Decisions cannot be saved from this view."; return; }
+  n.textContent = "Saving"; let r; try { r = await store.save({ id: d.id, rev: d.rev, vote, note, n: now ? now.n : 0 }); } catch (e) { r = { error: "It did not save. Try again." }; }
+  if (r.now) { said[d.id] = r.now; delete draft[d.id]; redraw(d); $("state").textContent = `${designs.filter(x => (mine(x) || {}).vote).length} of ${designs.length} decided.`; return; }
+  if (r.late) { draft[d.id] = note; said[d.id] = r.late; redraw(d); }
+  const m = document.querySelector(`[data-id="${d.id}"] [data-say]`); m.className = "note warn"; m.textContent = r.late ? `Something newer was saved first (${WORD[r.late.vote] || "a note"}). Yours was not saved. Press again to replace it.` : r.error;
+}
+let big = null; const bigger = (d, k) => { big = d; const a = asp[d.id] || "4x5"; $("b-img").src = "img/" + (k === "old" ? d.house[a] : d.aspects[a].file); $("b-img").alt = k === "old" ? "Today" : "New"; $("b-old").setAttribute("aria-pressed", k === "old"); $("b-new").setAttribute("aria-pressed", k !== "old"); if (!$("big").open) $("big").showModal(); };
+$("b-old").onclick = () => bigger(big, "old"); $("b-new").onclick = () => bigger(big, "new"); $("b-shut").onclick = () => $("big").close(); $("f-size").onclick = () => designs[0] && bigger(designs.find(d => document.querySelector(`[data-id="${d.id}"]`)) || designs[0], "new");
+for (const i of ["f-line", "f-art", "f-vote"]) $(i).onchange = draw;
+$("list").addEventListener("input", e => { const t = e.target.closest("textarea"); if (t) draft[t.closest("article").dataset.id] = t.value; });
+$("list").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return; const d = designs.find(x => x.id === b.closest("article").dataset.id), v = mine(d);
+  if (b.dataset.asp) { asp[d.id] = b.dataset.asp; redraw(d); } else if (b.dataset.big) bigger(d, b.dataset.big); else if (b.dataset.v) put(d, v && v.vote === b.dataset.v ? "" : b.dataset.v);
+  else if (b.dataset.do === "note") put(d, v ? v.vote : ""); else if (b.dataset.do === "film") { film[d.id] = !film[d.id]; redraw(d); }
+  else if (b.dataset.do === "again") { b.disabled = true; b.textContent = "Making it"; try { Object.assign(d, await store.again({ id: d.id, asp: asp[d.id] || "4x5" })); redraw(d); } catch (x) { redraw(d); const m = document.querySelector(`[data-id="${d.id}"] [data-say]`); m.className = "note warn"; m.textContent = x.message; } }
+});
+(async () => {
+  try { designs = (await (await fetch("items.json")).json()).designs; } catch (e) { $("state").textContent = "The designs did not load. Reload the page."; return; }
+  for (const [i, k, t] of [["f-line", "line", "trade"], ["f-art", "art", "name"]]) $(i).insertAdjacentHTML("beforeend", [...new Map(designs.map(d => [d[k], d[t]]))].map(([a, b]) => `<option value="${esc(a)}">${esc(b)}</option>`).join(""));
+  draw();
+  if (self.claude && claude.use) { const db = await claude.use("db"); if (db) store = shared(db); } else store = local;
+  if (store) try { said = await store.all(); } catch (e) { store = null; }
+  draw();
+})();
+}
+</script></body></html>

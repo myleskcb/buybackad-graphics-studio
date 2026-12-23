@@ -1972,6 +1972,7 @@ export function labelFont(st) { const v = TYPE_VOICES[st.type_pair] || TYPE_VOIC
 export function fontsFor(st) {
   const f = [st.font, st.number_font === "same" ? st.font : st.number_font, "oswald", labelFont(st)];
   if ((st.decor || []).includes("starburst")) f.push(burstFontFor(st));
+  if (st.art) f.push("schibsted-700", "schibsted-500");   // a direction's supporting face (motion/art-direction.js)
   return [...new Set(f)].filter(n => FONTS[n]);
 }
 

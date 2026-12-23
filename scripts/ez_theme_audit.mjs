@@ -46,7 +46,7 @@ const idx = JSON.parse(readFileSync(new URL('../assets/showcase/index.json', imp
 const perLayout = {};
 idx.filter(live).forEach(c => { if (!perLayout[c.layout]) perLayout[c.layout] = c.id; });
 let cards = argv('--cards') ? argv('--cards').split(',') : Object.values(perLayout).concat(['sell_iphone', 'gold_spot', 'cars_kbb', 'pkm_binder', 'lowerThird-nn03-30']);
-if (QUICK && !argv('--cards')) cards = cards.filter((_, i) => i % 4 === 0);
+if (QUICK && !argv('--cards') && cards.length > 8) cards = cards.filter((_, i) => i % 4 === 0);
 
 const browser = await puppeteer.launch({ executablePath: process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   headless: 'new', args: ['--no-sandbox'], protocolTimeout: 0 });
@@ -187,6 +187,19 @@ const regress = (base, now) => { const was = new Set(base.gate.fails);
   const minor = now.gate.lines.filter(l => !/^(headline|phone|cta)$/.test(l[1]) && l[2] < 3 && (B[l[0]] == null || B[l[0]] >= 3)).map(l => 'minor|' + l[0] + ' ' + l[2]);
   return crit.concat(minor); };
 const save = (name, r) => { if (SHOTS && r.shot) writeFileSync(OUT + name + '.jpg', Buffer.from(r.shot.split(',')[1], 'base64')); };
+
+/* A sampled card the studio no longer offers (retired, or held) stands for its category: the first card offered there
+   now takes its place, so the audit measures what a visitor can open (sell_iphone was retired and the quick run fell
+   over on it, 2026-12-22). A card named with --cards is measured as named. */
+if (!argv('--cards')){
+  const now = await page.evaluate(ids => { const keep = currentCat, by = {};
+    const first = cat => { if (!(cat in by)){ try { setCategory(cat); by[cat] = catTemplates().map(t => t.id); } catch (e){ by[cat] = []; } } return by[cat]; };
+    const guess = id => /gold/.test(id) ? 'gold' : /car/.test(id) ? 'cars' : /pkm|pokemon/.test(id) ? 'pokemon' : 'phones';
+    const out = ids.map(id => { const t = TEMPLATES.find(x => x.id === id), offered = first(t ? t.cat : guess(id)); return !t || (!t.showcase && !offered.includes(id)) ? offered[0] || null : id; });
+    try { setCategory(keep); } catch (e){} return out; }, cards);
+  cards.forEach((c, i) => { if (now[i] !== c) console.log(`${c} is not offered now: ${now[i] || 'nothing'} is measured in its place`); });
+  cards = [...new Set(now.filter(Boolean))];
+}
 
 const THEMES = await page.evaluate(() => __ez.themes());
 const themes = QUICK ? THEMES.filter((_, i) => i % 4 === 0) : THEMES;

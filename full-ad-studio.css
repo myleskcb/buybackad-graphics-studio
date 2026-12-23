@@ -15,9 +15,13 @@
 
 #fa-form .fa-opt{text-transform:none;font-weight:500;letter-spacing:0}
 #fa-form input[type=text]{width:100%}
-#fa-pairs .fa-any{border:2px solid var(--hairline-strong);border-radius:11px;height:32px;padding:0 12px;background:var(--surface-sunk);color:var(--text-dim);font:600 12px/1 var(--ui);cursor:pointer}
-#fa-pairs .fa-any.active,#fa-pairs .ez-theme.active{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-wash, rgba(37,99,235,.18))}
-#fa-pairs .fa-any.active{color:var(--accent-type,var(--accent))}
+#fa-form .fa-any{border:2px solid var(--hairline-strong);border-radius:11px;height:32px;padding:0 12px;background:var(--surface-sunk);color:var(--text-dim);font:600 12px/1 var(--ui);cursor:pointer}
+#fa-form .fa-any.active,#fa-form .ez-theme.active{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-wash, rgba(37,99,235,.18))}
+#fa-form .fa-any.active{color:var(--accent-type,var(--accent))}
+#fa-schemes{margin-top:10px}
+#fa-direction .fa-locks{margin:10px 0 0}
+#fa-direction .fa-locks label{display:inline-flex;align-items:center;gap:9px;margin:0;font:550 13.5px/1.3 var(--ui);text-transform:none;letter-spacing:0;color:var(--text);cursor:pointer}
+#fa-direction .fa-locks input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--accent)}
 .fa-actions .ez-fxrow{margin-bottom:0}
 
 /* what the pre-flight has to say, in the visitor's words */

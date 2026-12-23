@@ -188,7 +188,7 @@ try {
      2026-11-18, the owner: "Retire them"; no designer layout carries one): its first three, in capitals */
   const printed = await page.evaluate(async () => (await FullAdStudio.build(1080, FORMATS.square)).st.feed_where || '');
   const want = saved.cover.slice(0, 3).map(c => c.split(',')[0].trim().toUpperCase());
-  ok(want.every(t => printed.includes(t)), '4: the full ad prints the saved towns (' + printed + ')');
+  ok(want.every(t => printed.toUpperCase().includes(t))   /* the poster writes a town as it is written */, '4: the full ad prints the saved towns (' + printed + ')');
 
   await page.evaluate(() => openAreaDialog());
   await page.waitForTimeout(400);

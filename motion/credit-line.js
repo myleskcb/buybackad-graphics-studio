@@ -22,7 +22,7 @@ export function creditLine(groundCredit, files = []) {
 
 /* Small, up the ad's right edge, inside the margin the layouts keep clear of words and products,
    light with a soft dark edge so it reads on any picture without drawing the eye. */
-export function photoCredit(ctx, W, H, text, bottom = false) {
+export function photoCredit(ctx, W, H, text, bottom = false, ink = "") {
   const S = Math.min(W, H), px = Math.max(9, Math.round(S * .0115));
   ctx.save();
   // Keep the whole credit inside the 1.6% pre-flight margin, including the shadow.
@@ -33,8 +33,9 @@ export function photoCredit(ctx, W, H, text, bottom = false) {
   }
   ctx.font = `500 ${px}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
   ctx.textAlign = bottom ? "center" : "left"; ctx.textBaseline = "bottom";
-  ctx.shadowColor = "rgba(0,0,0,.6)"; ctx.shadowBlur = Math.max(2, px * .35);
-  ctx.fillStyle = "rgba(255,255,255,.85)";
+  // on a flat ground (a composed direction) the line is set in the ad's own ink: white vanished on cream
+  if (!ink) { ctx.shadowColor = "rgba(0,0,0,.6)"; ctx.shadowBlur = Math.max(2, px * .35); }
+  ctx.fillStyle = ink || "rgba(255,255,255,.85)";
   ctx.fillText(String(text), 0, 0, bottom ? W * .82 : H * .92);
   ctx.restore();
 }

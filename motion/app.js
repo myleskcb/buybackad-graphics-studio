@@ -21,6 +21,7 @@ import { OPTIONS, LABELS, GROUPS, HEADLINES, COPY, FONTS, PALETTES, DEFAULT_STYL
 import { Ad, ASPECTS, rng, randomize, harmonise, settleIdleClashes, loadPhones, loadFonts, fontsFor, phoneFromFile, heightOf, pal, applyVibe, applyCopy, applyAudience, applyVoice, areaOf, linkedLook, pointsOf, strikeOf, lotInto, musicCredit } from "./engine.js";
 import { renderedProducts, FullAd, fullStyle, fullPreflight, fullStill, fullWords, loadSubjectSet, COLOURWAYS, COLOUR_OF, fullVoiceOk, fullGroundReady, poolEntryFor, FULL_LAYOUT, paintedLine } from "./fullad.js";
 import { lookPreflight, LOOK_CODES } from "./look-preflight.js";
+import { ART_KEYS, ART_REV, artOf, artDraft, artWords } from "./art-direction.js";
 import { areaFrom } from "./geo.js";
 import { FULL_VOICES } from "./full-voices.js";
 import { startOwnPlaces } from "./own-places.js";
@@ -252,7 +253,32 @@ const labelFor = (k, v) => {
 
 // ------------------------------------------------------------ persistence
 
+/* THE POSTER IN THE MAKER (motion/art-direction.js). An ad brought from Easy Mode in a composed direction stays in it. What
+   only the classic full ad draws (a season, a library design, its colours, faces, ground and layout) takes the ad back to
+   classic the moment one is picked: the picks are read against the ones there when the direction came on (art_sig). */
+const ART_FIELDS = ["art", "art_rev", "art_product", "art_scheme", "art_place", "art_lock_product", "art_lock_scheme", "art_lock_place", "art_why", "art_sig", "feed_line"];
+const artSig = s => JSON.stringify([...["season", "festive", "season_stage", "recipe", "full_palette", "full_type"].map(k => s[k] || ""), ...["full_ground", "full_treat", "full_clip", ...Object.keys(FULL_LAYOUT)].map(k => state.locked.has(k) ? s[k] || "" : "")]);
+/** The same ad as the classic full ad: the direction's own words leave with it, typed ones stay. */
+function toClassic(s) {
+  const key = s.subject || "iphone", w = artWords(key), S = subjects.list.find(x => x.key === key), L = S && lineWords(S, s.lang), line = s.feed_line;
+  for (const k of ART_FIELDS) delete s[k];
+  if (!s.headline || s.headline === w.headline) s.headline = L ? L.heads[0].toUpperCase() : "WE BUY IPHONES";
+  if (!s.tag) s.tag = line && line !== w.detail ? line : S && key !== "iphone" ? L.models.toUpperCase() : "";
+  if (s.number_label === "Text") delete s.number_label;
+  return s;
+}
+/** The ad as the poster; what was typed stays, the line's stock words give way to the poster's. */
+function toPoster(s) {
+  const key = s.subject || "iphone", S = subjects.list.find(x => x.key === key), L = S && lineWords(S, s.lang), up = v => String(v || "").toUpperCase();
+  if (!s.headline || up(s.headline) === "WE BUY IPHONES" || L && up(s.headline) === up(L.heads[0])) s.headline = artWords(key).headline;
+  if (L && up(s.tag) === up(L.models)) s.tag = "";
+  for (const k of ["season_stage", "recipe"]) delete s[k];
+  Object.assign(s, { art: "poster", art_rev: ART_REV, season: "none", festive: "" });
+  s.art_sig = artSig(s);
+  return s;
+}
 function save() {
+  if (state.full && artOf(state.style) && state.style.art_sig && state.style.art_sig !== artSig(state.style)) { toClassic(state.style); syncWords(); syncMode(); }
   try { localStorage.setItem(STORE, JSON.stringify({ style: state.style, locked: [...state.locked], galleryCat: state.galleryCat, galleryPlay: state.galleryPlay, allPhones: state.allPhones, full: state.full })); } catch (e) { /* private mode */ }
 }
 function restore() {
@@ -304,7 +330,11 @@ function restore() {
         if (h.full_palette && COLOURWAYS.includes(h.full_palette)) s.full_palette = h.full_palette; else delete s.full_palette;
         if (fullVoiceOk(h.full_type) || h.full_type === "house") s.full_type = h.full_type; else delete s.full_type;
         if (ASPECTS[h.aspect]) s.aspect = h.aspect;
+        // a composed direction (motion/art-direction.js), with the product, colours and place it was showing; none clears the last one
+        for (const k of ["art", "art_rev", "art_product", "art_scheme", "art_place", "art_lock_product", "art_lock_scheme", "art_lock_place", "art_why", "feed_line"]) delete s[k];
+        if (ART_KEYS.includes(h.art)) { for (const k of ["art", "art_product", "art_scheme", "art_place", "feed_line", "area"]) if (h[k]) s[k] = String(h[k]); s.art_rev = h.art_rev | 0; s.art_lock_product = s.art_lock_scheme = s.art_lock_place = true; s.headline = String(h.headline || ""); delete s.full_palette; delete s.full_type; }
         ["headline", "tag", "points"].forEach(k => state.locked.add(k));
+        if (artOf(s)) s.art_sig = artSig(s);
         state.full = true;
       }
     } catch (e) { /* the maker opens on its own look */ }
@@ -344,6 +374,7 @@ let updateGallery;
 // Directed layouts have their own pins. Keep a customer's ordinary stage
 // choices intact across preview, scene changes, history and saved projects.
 function setScene(style,key) {
+  if (key && artOf(style)) toClassic(style);   // a stage is the classic ad's
   const film=yearFilm(key);
   if (film) {
     if (!yearFilm(style.season_stage))
@@ -700,6 +731,8 @@ function syncMode() {
   $("main").dataset.subject = state.full && subjectOf(state.style) ? "other" : "phones";
   const sel = $("f-subject"); if (sel && document.activeElement !== sel) sel.value = subjectOf(state.style) ? state.style.subject : "iphone";
   const S = subjectOf(state.style); $("new-picture").hidden = !(S && S.sets.length > 1);
+  const art = artOf(state.style); $("main").dataset.art = art;
+  document.querySelectorAll("#full-style [data-art]").forEach(b => { b.setAttribute("aria-checked", String(b.dataset.art === art)); if (b.dataset.art) b.disabled = !art && artDraft(S ? state.style.subject : "iphone", "poster"); });
   try { fillRecipes(); } catch (e) { console.warn("library choice:", e); }
   document.querySelectorAll("#mode [data-full]").forEach(b => b.setAttribute("aria-checked", String((b.dataset.full === "1") === state.full)));
 }
@@ -834,6 +867,7 @@ function buildPanel() {
   $("f-subject").addEventListener("change", e => {
     landTyping();                                   // words typed a moment ago, still in their pause, first (the boxes are filled again below)
     pushHistory();
+    const art = artOf(state.style); if (art) toClassic(state.style);
     delete state.style.recipe;                          // a library design belongs to the line it was made for
     const was = subjectOf(state.style), key = e.target.value, S = subjects.list.find(s => s.key === key);
     // the words the last subject brought leave with it; words typed by hand for it stay only if they are not its own
@@ -848,11 +882,18 @@ function buildPanel() {
       state.style.headline = L.heads[0].toUpperCase(); state.style.tag = L.models.toUpperCase(); state.style.points = null;
       ["headline", "tag"].forEach(k => state.locked.add(k));
     }
+    if (art === "poster" && !artDraft(key, art)) toPoster(state.style);
     save(); syncWords(); syncMode(); rebuild(); renderGallery(true);
   });
   $("new-picture").addEventListener("click", () => {
     const S = subjectOf(state.style); if (!S || S.sets.length < 2) return;
     pushHistory(); state.style.subject_set = ((state.style.subject_set | 0) + 1) % S.sets.length; save(); rebuild(); renderGallery(true);
+  });
+  $("full-style").addEventListener("click", e => {
+    const b = e.target.closest("[data-art]"); if (!b || b.dataset.art === artOf(state.style)) return;
+    landTyping(); pushHistory();
+    (b.dataset.art ? toPoster : toClassic)(state.style);
+    save(); syncWords(); syncMode(); rebuild(); renderGallery(true);
   });
   syncMode();
   $("look-count").textContent = `${Number(countLooks()).toExponential(1).replace("e+", " × 10^")} possible looks from ${Object.keys(FONTS).length} typefaces and ${new Set(OPTIONS.palette.filter(v => v !== "match")).size} palettes.`;   // the held themes' palettes are known, not offered
@@ -1333,6 +1374,8 @@ function pushHistory() { landTyping(); state.history.push({ style: JSON.parse(JS
 
 async function shuffle(all) {
   pushHistory();
+  // a poster's new look is another product and other colours; its words are the customer's
+  if (state.full && artOf(state.style)) { all = false; for (const k of ["art_product", "art_scheme", "art_place", "art_lock_product", "art_lock_scheme", "art_lock_place"]) delete state.style[k]; }
   const from = landings;                            // words typed while the look is found land on it too (putLook)
   const locked = new Set(state.locked);
   if (all) ["headline", "tag", "number_label", "hook_text", "points"].forEach(k => locked.delete(k));
@@ -1705,7 +1748,7 @@ async function shelfThumb(shelf, W, H, k, lock) {
     const seed = state.gallerySeed++;
     try {
       if (shelf.house) {                              // the house's own look for this number
-        const st = { ...(({ full_palette, ...rest }) => rest)(state.style), seed, full_look: false };
+        const st = { ...(({ full_palette, ...rest }) => rest)(state.style), seed, full_look: false }; if (artOf(st)) toClassic(st);
         await ensureSubject(st); return await thumb(fullOf(st), Math.round(W * k), Math.round(H * k), false);
       }
       const st = shelfStyle(shelf, seed);
@@ -2682,6 +2725,7 @@ async function quickAd() {
     // ad keeps the ones on the ad it follows, so its listing's model and price stay (pin_phones)
     if (state.full && !(st.pin_phones && st.pin_phones.length)) { try { const shown = (settle({ ...state.style }).phones || []).filter(id => id && id !== "none"); if (shown.length) st.pin_phones = shown; } catch (e) { /* the next ad draws its own */ } }
     note(auto ? "Making a new look…" : `Making a new look for the ${ANGLES[quick.angle].label} angle…`);
+    if (artOf(st)) toClassic(st);                    // a quick ad draws a whole new look, words and all: the classic ad's
     // a look's vibe brings lines of its own ("NEXT EXIT: ..."); a quick ad for an angle says the angle's
     const post = auto ? (x => x) : angleWords;
     // a look none of whose tries passed comes back the closest, with what it needs: the download's gate below

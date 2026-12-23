@@ -8582,3 +8582,41 @@ sure all of the future holiday new year and ads fix that reschedule remake".
    comes back as a new draft.
 
 OfferUp may take down a listing photo that shows a phone number; the owner chose the number anyway.
+
+## 203. A composed direction prints only what the shop typed; the poster is what a new visitor opens on
+
+Added 2026-12-22, from the owner's brief to redesign how every ad is made: "Never silently insert" terms, "no
+fabricated reviews, urgency, awards, prices, payments, guarantees or service terms". Built, not yet approved.
+
+1. **Scope.** Only an ad with `st.art` set to `portrait`, `poster` or `storefront` (motion/art-direction.js). Every
+   other ad is untouched. For these ads this rule stands in place of 137, 164 and 181, which ask for or allow drawn
+   terms, and beside 55 and 80, which refuse terms nobody confirmed.
+2. **Nothing is filled in.** The defaults say what the shop buys and how to ask. A badge, selling points, sticker,
+   business name or town is drawn only when typed. A missing name or town is a note in the editor, never a sample.
+3. **Two faces, one ground.** One display face and one supporting face. No outline, glow, pill, arrow or sticker.
+4. **The picture gives up room before the words do**: four sizes of product and place are tried, and the first that
+   seats every line is kept. What still does not fit is named in the editor.
+5. **The same drawing everywhere.** Photo, video, download and hand-off are the one `FullAd`.
+   `scripts/art_directions.mjs break` shows an overlap, a wrong product, a missing digit and a mismatched file caught.
+
+How each direction is judged: docs/ART-DIRECTION.md.
+
+**2026-12-23, the poster is the default** (the owner: "Prepare the poster").
+
+6. **Who gets it.** A visitor with no full ad saved opens on the poster, on the 35 lines whose pictures were looked at
+   on all three grounds (`LINES[...].poster` in motion/art-direction.js). Speakers, Windows laptops, sealed SSDs,
+   Chromebooks, other smartwatches and drones stay classic until each has a clean picture. An ad saved from before
+   stays classic. Style (Poster, Classic) is one tap in Easy Mode and in the video maker.
+7. **What stays classic**: a season, a library design, a stage, the maker opened on its own, partner pictures and every
+   scheduled asset. Picking one of those, or a classic colour or face, takes the ad there whole, words included.
+8. **A picture goes only on the grounds it was seen to stand out from** (`SUITS`). A credited picture's line is set in
+   the ad's own ink: white vanished on cream.
+9. **Towns**: the poster prints up to three from the line the shop saved in the area dialog, else its home town. Towns the
+   studio worked out from a ZIP code are not printed. One that does not fit is left off and the editor says so.
+10. **To take the default back**: `DEFAULT_ART = ""` in full-ad-studio.js. Posters already picked by hand stay.
+
+`scripts/poster_default_check.mjs` walks all of this. Portrait and storefront are still private (`?directions=1`).
+
+**2026-12-22, a typed line stays (all full ads, beside 158).** A line typed under the headline that shared a word with
+the call to action was swapped for one from the iPhone's list, so a gold ad could say ANY CARRIER, CRACKED OK. Easy
+Mode now passes a typed line through as typed, and a line other than the iPhone keeps its own.
