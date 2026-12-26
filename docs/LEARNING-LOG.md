@@ -7581,3 +7581,11 @@ still flags White on Pink, Yellow on Red and Lime on Magenta, as on the starting
 **Changed** the two bodies, nine finishes, 1,080 turn frames and nine screen choices. Old Lavender, Sage and Mist Blue selections now open the 17 directly. Check each logo switch separately, then together at a grazing angle, in the closing photo and in the video. The maker's scene count now includes the Everyday films.
 
 **RESUME HERE** Use the private build in BLACK-TIE.md. For a new single-body model, inspect its axes, screen, inlay, glass overlap and button surrounds before matching a finish. Check the first macro, both side shots and a front screen swap at the closing pose. Keep the source panels and scenes outside the public site.
+
+### 2026-12-26 · Private retail boxes, iPhone colors
+
+**Studied** model-specific retail artwork and the two bodies in the 18 Pro eSIM file. With the studio renderer the Max shows the rear at 180° and the smaller Pro at 0°. The separate Black and Silver renders replaced cross-size drafts. At feed size the Air profile works better next to a phone.
+
+**Measured** 20 individual boxes and 13 arrangements. Reopened the 33 packed scenes, checked all 79 placements for support and intersections, and found a minimum transparent border of 49 px. Matched eight original Good votes and checked 24 comparisons with no product overlap against reserved copy. Tested the offline picker, both exports, undo and reload. The original voting page and live generator are untouched.
+
+**RESUME HERE** Use the private iPhone colors folder in Next release. Check the box decisions separately from the ad votes. Prioritize 15 Pro Max and 15 Pro for the next pass. Confirm distribution rights before promoting any study into the public library.
