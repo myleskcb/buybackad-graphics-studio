@@ -4,9 +4,12 @@ export const models = {
   "15-pro":["black","white","natural","blue"],
   "15-pro-max":["black","white","natural","blue"],
   "16-pro":["black","white","natural","desert"],
-  "16-pro-max":["black","white","natural","desert"]
+  "16-pro-max":["black","white","natural","desert"],
+  "17-pro":["cosmic-orange","deep-blue","silver"],
+  "17-pro-max":["cosmic-orange","deep-blue","silver"]
 };
-export const tints = {gold:"#dec794",black:"#363639",white:"#e5e4df",natural:"#aaa69c",blue:"#485572",desert:"#bd9e82"};
+export const tints = {gold:"#dec794",black:"#363639",white:"#e5e4df",natural:"#aaa69c",blue:"#485572",desert:"#bd9e82",
+  "cosmic-orange":"#ee793e","deep-blue":"#3d455c",silver:"#dededc"};
 // Private production sources stay outside the maker. Only the title and
 // finish swatches are needed to identify each baked film and orbit.
 export const portable = {
@@ -31,7 +34,7 @@ export const byId=Object.fromEntries(entries);
 export const allDevices=Object.keys(byId);
 export const orbit=id=>"films/"+id+"-turn.mp4";
 export const modelTitle = key=>portable[key]?.[0] ?? "iPhone "+key.split("-").map(title).join(" ");
-export const finishTitle = (key,model)=>portable[model]?key.split("-").map(title).join(" "):key==="gold" ? "Gold" : title(key)+" Titanium";
+export const finishTitle = (key,model)=>portable[model]||model?.startsWith("17-pro")?key.split("-").map(title).join(" "):key==="gold" ? "Gold" : title(key)+" Titanium";
 function title(word) { return word[0].toUpperCase()+word.slice(1); }
 export const devices = Object.entries(models).flatMap(([model,finishes])=>finishes.map(finish=>model+"-"+finish));
 export const film = (id,small=false)=>(id==="14-pro-max-gold"?"gold":"films/"+id)+(small?"-preview":"")+".mp4";

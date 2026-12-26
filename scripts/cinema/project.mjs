@@ -17,7 +17,7 @@ const catalogue=JSON.parse(readFileSync(new URL("studio_devices.json",import.met
 const finishes=new Map(Object.entries(catalogue).flatMap(([body,[,,colors]])=>
   Object.entries(colors).map(([name,hex])=>[body+"-"+name,{body,hex}])));
 if(portable && !ids.length)ids.push(...finishes.keys());
-if(!ids.length || !ids.every(id=>portable?finishes.has(id):/^1[56]-pro(-max)?-(black|white|natural|blue|desert)$/.test(id)))
+if(!ids.length || !ids.every(id=>portable?finishes.has(id):/^1[56]-pro(-max)?-(black|white|natural|blue|desert)$/.test(id)||/^17-pro(-max)?-(cosmic-orange|deep-blue|silver)$/.test(id)))
   throw Error("Pass a render root, output folder, private brief JSON and the device IDs.");
 const keys=portable?[0,47,48,79,80,111,112,150,191]:[0,13,26,38,47,48,62,79,80,96,111,112,126,150,191];
 const words=JSON.parse(readFileSync(brief));
@@ -31,7 +31,7 @@ try {
   for (const id of ids) {
     const variant=finishes.get(id);
     const dir=join(src,variant?.body||id), out=join(dst,id);
-    const bg=join(src,id.slice(0,id.lastIndexOf("-"))+"-background");
+    const bg=join(src,id.replace(/-(cosmic-orange|deep-blue|[^-]+)$/,"-background"));
     if (existsSync(join(out,"done")) && !process.env.REDO) continue;
     let tries=0;
     while(!keys.every(f=>(portable || existsSync(join(bg,f+".jpg"))) && existsSync(join(dir,String(f).padStart(4,"0")+".jpg")))){

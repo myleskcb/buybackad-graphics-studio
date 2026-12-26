@@ -4,11 +4,11 @@ Open [the video maker](https://webuy.ad/motion/), choose a Full ad in English wi
 
 The campaign ZIP combines a video, the photo picked from the encoded closing shot, caption and posting notes. The regular maker also offers a campaign ZIP after a successful video download. Saving those same files again does not count a second download. Check the actual platform preview before posting.
 
-The film selector includes the gold 14 Pro Max and every titanium finish on the 15 Pro, 15 Pro Max, 16 Pro and 16 Pro Max. It follows a supported first phone from the maker. Switching finishes holds the current moment. Use **360°** to inspect a turn, then **Film** to return. Each rotation has 120 rendered views. The inspection angle stays out of the export. The maker loads a smaller preview when opened, then the clean 2K footage when preparing the download. The browser composites lettering, measures text fit and samples contrast on ten frames across the four shots, encodes at 24 fps and extracts a closing photo. Export uses the existing video plan check and count. No ad is posted. The studio's fixed shop offer queue is separate.
+The film selector includes the gold 14 Pro Max and every titanium finish on the 15 Pro, 15 Pro Max, 16 Pro and 16 Pro Max. The 17 Pro and Pro Max each come in Cosmic Orange, Deep Blue and Silver. It follows a supported first phone from the maker. Switching finishes holds the current moment. Use **360°** to inspect a turn, then **Film** to return. Each rotation has 120 rendered views. The inspection angle stays out of the export. The maker loads a smaller preview when opened, then the clean 2K footage when preparing the download. The browser composites lettering, measures text fit and samples contrast on ten frames across the four shots, encodes at 24 fps and extracts a closing photo. Export uses the existing video plan check and count. No ad is posted. The studio's fixed shop offer queue is separate.
 
 ## Screens and device logos
 
-**Closing shot** starts on the back for iPhones and iPads. Choose **Front** to show the matching screen, or choose a wallpaper to switch to the front. The picker has 9 iOS, 10 iPadOS and 14 macOS choices. Choose any of them, a studio design or a dark screen. The artwork crops to the new display. **Match this device** follows the finish, while a specific selection stays put. The mini has only the purple screen in this library.
+**Closing shot** starts on the back for iPhones and iPads. Choose **Front** to show the matching screen, or choose a wallpaper to switch to the front. The picker has 12 iOS, 10 iPadOS and 14 macOS choices. Choose any of them, a studio design or a dark screen. The artwork crops to the new display. **Match this device** follows the finish, while a specific selection stays put. The mini has only the purple screen in this library.
 
 MacBooks open with the display from the matching model file. Air and Neo have four finish-specific designs each. For the selected Pro files, the 14″ Space Black has light bars and the other three share the black artwork. The macOS group comes first on a MacBook. It also offers Lake Tahoe, Sonoma and two iMac colours. **Studio → Black tie · Ribbons** restores the original amber screen. The laptop always faces forward in the closing shot. Inspect the lid at four seconds or rotate the computer in **360°**.
 
@@ -84,6 +84,44 @@ node scripts/cinema/collection.mjs "$T" --proof --build
 ```
 
 Use REDO=1 for a new projection after changing the lighting, animation or brief. Review out/Review.html locally. Keep the review, contacts, USDZ files, Blender projects, meshes and all captioned material private. After approval of the clean plates, the collection script with --build --install copies just the text-free 2K masters and 720 previews to motion/cinema/films. Check scripts/turn3d_check.mjs and scripts/cinema/finishes_check.mjs, then run both full encodes above.
+
+## iPhone 17 Pro and Pro Max
+
+The first finish is Cosmic Orange. The same two eSIM bodies also serve Deep Blue and Silver. Check the [Pro](https://support.apple.com/en-us/125090) and [Pro Max](https://support.apple.com/en-us/125091) dimensions and [Apple’s views of the unibody, plateau and rear shield](https://www.apple.com/newsroom/2025/09/apple-unveils-iphone-17-pro-and-iphone-17-pro-max/). The USDZ contains two opposite poses. Isolate each by node before measuring. The camera plateau is part of the housing. Its upper surface measured 61.84 mm on Pro and 67.95 mm on Max at the chosen cut through the bevel. The outer lens collars are about 16.23 mm across. The three sensor faces on the right form a column. The logo centre is 20.30 mm below the midpoint of the body.
+
+Preserve those anchors when relighting. The inner optics, anti-reflective cover and surface finishes are visual reconstructions. The aluminium and Ceramic Shield back have separate materials. Calibrate turns against each back photograph and check colour at the closing pose under the warm key. Inspect the edges of the screen and the inlay in motion. The two matching screens of a given colour share the same static artwork.
+
+### Private build
+
+Use Bash on macOS with the tools above, Swift and cwebp. Set MODELS and BLENDER as for the titanium build. Put the full-resolution Blue and Silver Pro images from the [wallpaper archive](https://9to5mac.com/2025/09/10/download-the-new-iphone-air-and-iphone-17-pro-wallpapers/) in scratch_seventeen/panels as deep-blue.jpg and silver.jpg. Orange comes from the supplied model. Keep source panels local. Only complete device views go in the display library.
+
+```bash
+T=scratch_seventeen
+export MODELS PRO17_PANELS="$PWD/$T/panels" SCORE="scratch_cycles/out/Music/After Hours.wav"
+src="$MODELS/iphone-17-pro/2025/iphone-17-pro-e-sim.usdz"
+mkdir -p "$T/work" "$PRO17_PANELS"
+unzip -p "$src" '*/gdQFWHoaObPzopH.jpg' > "$PRO17_PANELS/cosmic-orange.jpg"
+swiftc -O scripts/render_usdz.swift -o "$T/work/render"
+for finish in cosmic-orange deep-blue silver; do
+  opts=()
+  if [[ "$finish" != cosmic-orange ]]; then
+    opts+=("--pro17=$finish" "--panel=$PRO17_PANELS/$finish.jpg")
+  fi
+  "$T/work/render" "$src" "$T/work/front" 2560 "$finish:180:0:0" --drop=jqrLJsSCRSFSMip --env=1.6 --room=0.2 --ortho "${opts[@]}"
+  cwebp -quiet -q 95 "$T/work/front-$finish.png" -o "$T/work/17-pro-$finish.webp"
+done
+ids=(17-pro-{cosmic-orange,deep-blue,silver} 17-pro-max-{cosmic-orange,deep-blue,silver})
+RENDER_USDZ="$PWD/$T/work/render" node scripts/build_turn3d.mjs "${ids[@]}"
+only=$(IFS=,; echo "${ids[*]}")
+blender=("$BLENDER" -b --factory-startup --python-exit-code 1 -P)
+"${blender[@]}" scripts/cinema/titanium.py -- "$MODELS" "$T/film" --panels "$PRO17_PANELS" --only "$only" --samples 7 --save --project --score "$SCORE" --frames 150,0,26,47,62,96,13,38,48,79,80,111,112,126,191
+"${blender[@]}" scripts/cinema/backdrop.py -- "$T/film" 17-pro 17-pro-max
+node scripts/cinema/project.mjs "$T/film" "$T/videos" scratch_cycles/brief.json "${ids[@]}"
+node scripts/cinema/collection.mjs "$T" --seventeen --build
+"${blender[@]}" scripts/cinema/verify_scenes.py -- --seventeen "$T/out"
+```
+
+Check the three full device screens from work before copying the WebPs to motion/cinema/faces. With the inspected plates installed using --seventeen --build --install, run scripts/cinema/check.mjs twice with --seventeen --encode, adding --square the second time. Check all finishes and turns as above. The private review also recognises Front.mp4, Front.jpg, Native.jpg and Unbranded.jpg alongside each film. Rebuild just the page with --seventeen --page after adding those proofs.
 
 ## iPads and MacBooks
 

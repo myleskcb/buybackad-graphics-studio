@@ -107,6 +107,44 @@ for a in args where a.hasPrefix("--drop=") {
   for name in a.dropFirst(7).split(separator: ",") { scene.rootNode.childNode(withName: String(name), recursively: true)?.removeFromParentNode() }
 }
 
+// Apple's two-body 17 Pro file has one finish. Give the machined body,
+// the lower shield and the inlay their own colours. Leave optical glass,
+// ports, flash and sensors neutral. Keep the display texture on its own UVs.
+if let option = args.first(where: { $0.hasPrefix("--pro17=") }) {
+  let finish = String(option.dropFirst("--pro17=".count))
+  let blue = finish == "deep-blue"
+  guard blue || finish == "silver",
+        let panel = args.first(where: { $0.hasPrefix("--panel=") }),
+        let image = NSImage(contentsOfFile: String(panel.dropFirst("--panel=".count)))
+    else { fatalError("17 Pro needs a finish and its local panel texture") }
+  func paint(_ hex: Int) -> NSColor {
+    NSColor(srgbRed: CGFloat(hex >> 16)/255, green: CGFloat(hex >> 8 & 255)/255,
+            blue: CGFloat(hex & 255)/255, alpha: 1)
+  }
+  scene.rootNode.enumerateHierarchy { n, _ in
+    for m in n.geometry?.materials ?? [] {
+      switch m.name {
+      case "BsXHDwLKqtDOfrW":
+        m.emission.contents = image
+        m.diffuse.contents = NSColor.black
+        continue
+      case "SLmJkLdkhbbuEfG","hqDUrVMlYhzYusu","iAKEWdNafBldSCV","PJgHvfOhNXkxvzq","ooxVuxObmmqIeuh":
+        m.diffuse.contents = paint(blue ? 0x485474 : 0xdddddc)
+      case "SMUhrjUPCjJkPUK":
+        m.diffuse.contents = paint(blue ? 0x434b60 : 0xeeeeed)
+      case "yPEFElLJTRhfWfw","awYxKfiOpRgQIxD":
+        m.diffuse.contents = paint(blue ? 0x222838 : 0xc1c2c4)
+      case "ybSvSfarxzoBKlb":
+        m.diffuse.contents = paint(0x111115)
+      case "sJxAokqqlZYuwzy":
+        m.diffuse.contents = paint(blue ? 0x303745 : 0xc4c4c5)
+      default: continue
+      }
+      m.emission.contents = NSColor.black
+    }
+  }
+}
+
 // --no-glow takes off every flat-colour glow (emission) a material carries, keeping a pictured one (a
 // screen). Apple's AR files give materials a flat glow so they read in any room in AR Quick Look; taking it
 // off was tried as the default (2026-12-10) and was wrong: the 15 Pro's back glass is lit by it (White

@@ -280,7 +280,7 @@ turn.onpointermove = e=>{
 $("model").onchange = ()=>{
   const model = $("model").value;
   const finish = byId[device].color;
-  choose(model+"-"+(models[model].includes(finish)?finish:models[model].at(family(model)==="iphone"?-1:0)));
+  choose(model+"-"+(models[model].includes(finish)?finish:models[model].at(family(model)==="iphone"&&!model.startsWith("17-")?-1:0)));
 };
 
 async function choose(id, time=+$("time").value) {
@@ -298,10 +298,12 @@ async function choose(id, time=+$("time").value) {
   $("face").closest("label").hidden=mac;
   $("hide-text").textContent=mac?"Hide lid logo":"Hide device logo";
   const picker=$("wall"),wall=picker.value;
-  // Put macOS first for notebooks. Moving an optgroup can change the
-  // selected option, so retain a manual wallpaper across model changes.
-  const macGroup=picker.querySelector('optgroup[label="macOS"]');
-  if(changedFamily)picker.insertBefore(macGroup,mac?picker.children[1]:picker.lastElementChild);
+  // Keep the device's own OS first after Match. Moving an optgroup can
+  // change the selection, so preserve a manual choice across changes.
+  const os=mac?"macOS":group==="ipad"?"iPadOS":"iOS";
+  if(picker.children[1].label!==os){
+    picker.insertBefore(picker.querySelector('optgroup[label="'+os+'"]'),picker.children[1]);
+  }
   picker.value=wall;
   picker.options[0].textContent=model==="tab-mini"?"iPad mini · Purple":"Match this device";
   revealShot();
@@ -323,7 +325,7 @@ async function choose(id, time=+$("time").value) {
   }));
   const shots = group==="mac" ? ["Keys","Ports","Lid"] :
     group==="ipad" ? ["Lens",model==="tab-mini"?"Edge":"Buttons","USB-C"] :
-    ["Lenses","Buttons",model.startsWith("16") ? "Camera Control" : color==="gold" ? "Turn" : "Side button"];
+    ["Lenses","Buttons",/^1[67]-/.test(model) ? "Camera Control" : color==="gold" ? "Turn" : "Side button"];
   ["first","second","side"].forEach((key,i)=>$(key).textContent=shots[i]);
   reel.setAttribute("aria-label",label);
   canvas.setAttribute("aria-label","Ad preview with "+label);

@@ -14,7 +14,9 @@ const faces = {
   "15-pro":[70.6,146.6,8.25,65,141,11.8,9.1],
   "15-pro-max":[76.7,159.9,8.25,71.2,154.4,12.8,10.2],
   "16-pro":[71.5,149.6,8.25,66.8,144.9,12.45,10.1],
-  "16-pro-max":[77.6,163,8.25,72.8,158.2,13,10.6]
+  "16-pro-max":[77.6,163,8.25,72.8,158.2,13,10.6],
+  "17-pro":[71.9,150,8.75,66.62,144.72,12.5,9.9],
+  "17-pro-max":[78,163.4,8.75,72.72,158.12,12.5,9.9]
 };
 // Each open lid has a different rise and depth. The deck bounds below
 // include the hinge. These are measured on the meshes in portable.py.
@@ -51,6 +53,7 @@ export const choices=[
     ...["blue","pink","yellow","silver"].map(c=>["tab-a16-"+c,"iPad · "+finishTitle(c,"tab-a16")])
   ]],
   ["iOS",[
+    ...["cosmic-orange","deep-blue","silver"].map(c=>["17-pro-"+c,"17 Pro · "+finishTitle(c,"17-pro")]),
     ...["black","natural","blue","white"].map(c=>["15-pro-"+c,"15 Pro · "+finishTitle(c).split(" ")[0]]),
     ...["black","natural","desert","white"].map(c=>["16-pro-"+c,"16 Pro · "+finishTitle(c).split(" ")[0]]),
     ["14-pro-max-gold","14 Pro Max · Gold"]
@@ -61,6 +64,7 @@ export const choices=[
 export const sets=[["amber","Black tie"],["ice","Moonlight"],["rose","Rose"],["graphite","Graphite"]];
 export function matching(id){
   const {model,color}=byId[id];
+  if(model.startsWith("17-pro"))return "17-pro-"+color;
   if(model.startsWith("book-pro"))return id==="book-pro-14-space-black"?id:"book-pro-16-space-black";
   if(id==="book-air-15-sky-blue")return "book-air-13-sky-blue";
   if(model.startsWith("tab-pro"))return "tab-pro-11-space-black";
@@ -69,7 +73,7 @@ export function matching(id){
   return id;
 }
 export function sourceURL(key){
-  return wideSource(key)||key.startsWith("tab-")?"faces/"+key+".webp":"../turn3d/"+key+"/000.webp";
+  return wideSource(key)||key.startsWith("tab-")||key.startsWith("17-pro-")?"faces/"+key+".webp":"../turn3d/"+key+"/000.webp";
 }
 export function loadImage(src){
   const im=new Image();
@@ -218,7 +222,9 @@ function camera(look,i,angle,aspect){
   // On a tilted display, the glass stays visible past a quarter turn.
   const facing=mac?(ca*cp+slope*sp)/Math.hypot(1,slope):ca;
   const show=orbit?(mac?facing>0:ca<0):mac?(i<80||i>=112):i>=112&&look.front;
-  const rear=mac?plane(lid[7],lid[8],slope):plane(phone?-d/2:-d/2+.38,center+(phone?0:2.7));
+  // On the 17 Pro and Pro Max the inlay moved down into the lower shield.
+  const offsetZ=model.startsWith("17-pro")?-20.30:phone?0:2.7;
+  const rear=mac?plane(lid[7],lid[8],slope):plane(phone?-d/2:-d/2+.38,center+offsetZ);
   const screen=mac?plane(lid[2],lid[3],slope):plane(orbit?d/2:-d/2,center,0,orbit?-1:1);
   const edge=plane(d/2,center);
   const view={rear,screen,edge,show,ca:facing,orbit};
@@ -440,7 +446,7 @@ export function applyLook(plate,i,look,angle=null){
   if(!look)return plate;
   const orbit=angle!==null;
   if(!orbit && i<112){
-    if(i<80 ? !(look.lid&&look.replace) : !look.hide || look.model.startsWith("16-"))return plate;
+    if(i<80 ? !(look.lid&&look.replace) : !look.hide || /^1[67]-/.test(look.model))return plate;
   }
   if(!look.front && !look.hide && !look.set && !(look.lid&&look.replace) &&
       !(orbit&&look.replace))return plate;

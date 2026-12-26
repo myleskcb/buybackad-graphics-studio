@@ -5,11 +5,12 @@ import {execFileSync} from "node:child_process";
 import {chromium} from "playwright";
 const base = (process.env.GFX_BASE || "http://127.0.0.1:8943").replace(/\/$/,"");
 assert(["localhost","127.0.0.1"].includes(new URL(base).hostname));
-const display=process.argv.includes("--display");
+const seventeen=process.argv.includes("--seventeen");
+const display=seventeen||process.argv.includes("--display");
 const mac=process.argv.includes("--mac");
-const subject=mac?"mac":display||process.argv.includes("--ipad")?"ipad":"iphone";
+const subject=seventeen?"iphone":mac?"mac":display||process.argv.includes("--ipad")?"ipad":"iphone";
 const [model,finish,product,name]={
-  iphone:["15-pro-max","Blue Titanium","iPhones","iPhone 15 Pro Max"],
+  iphone:seventeen?["17-pro","Cosmic Orange","iPhones","iPhone 17 Pro"]:["15-pro-max","Blue Titanium","iPhones","iPhone 15 Pro Max"],
   ipad:["tab-pro-13","Space Black","iPads","iPad Pro 13″"],
   mac:["book-pro-16","Space Black","MacBooks","MacBook Pro 16″"]
 }[subject];
@@ -48,6 +49,11 @@ try {
   assert.equal(await page.inputValue("#bt-shop"),"North Mobile");
   const input = s=>page.inputValue("#bt-"+s);
   assert.equal(await input("number"),"(206) 555-0178");
+  if(seventeen){
+    await page.selectOption("#bt-model",model);
+    await page.waitForSelector("#bt-make:enabled");
+    assert.equal(await page.textContent("#bt-side"),"Camera Control");
+  }
   assert.equal(await input("model"),model);
   assert.equal(await page.textContent("#bt-finish"),finish);
   if(display){
@@ -55,12 +61,14 @@ try {
     assert(await page.isHidden("#bt-png"));
     assert.equal(await input("wall"),"native");
     assert.equal(await input("face"),"back");
+    assert.equal(await page.locator("#bt-wall optgroup").nth(1).getAttribute("label"),
+      mac?"macOS":seventeen?"iOS":"iPadOS");
+    if(seventeen)assert.equal(await page.locator('#bt-wall optgroup[label="iOS"] option').count(),12);
     if(mac){
       assert(await page.isHidden("#bt-face"));
       assert.equal(await page.textContent("#bt-hide-text"),"Hide lid logo");
-      assert.equal(await page.locator("#bt-wall optgroup").nth(1).getAttribute("label"),"macOS");
       assert.equal(await page.locator('#bt-wall optgroup[label="macOS"] option').count(),14);
-    }else await page.selectOption("#bt-model","tab-air-11");
+    }else if(!seventeen)await page.selectOption("#bt-model","tab-air-11");
     await page.waitForSelector("#bt-make:enabled");
     // The slider moves before the video decodes. Wait for a painted frame
     // before sampling the inlay, including on a slow first seek.
@@ -72,8 +80,10 @@ try {
       },time);
       await page.waitForFunction(time=>window.paintedTime===time,time);
     };
-    const pixel=()=>page.locator("#bt-canvas").evaluate((c,mac)=>Array.from(
-      c.getContext("2d").getImageData(mac?325:360,mac?308:331,1,1).data),mac);
+    const pixel=()=>page.locator("#bt-canvas").evaluate((c,[mac,seventeen])=>{
+      const back=document.querySelector("#bt-face").value==="back";
+      return Array.from(c.getContext("2d").getImageData(mac?325:360,mac?308:seventeen?(back?366:317):331,1,1).data);
+    },[mac,seventeen]);
     await shot(mac?4:6.25);
     const rear=await pixel();
     await page.check("#bt-hide-logo");
@@ -88,13 +98,21 @@ try {
     const front=await pixel();
     assert.notDeepEqual(front,rear);
     const wallpapers=await page.locator("#bt-wall option").evaluateAll(list=>list.map(item=>item.value));
-    assert.equal(wallpapers.length,37);
+    assert.equal(wallpapers.length,40);
     for (const option of wallpapers){
       await page.selectOption("#bt-wall",option);
       await ready();
     }
-    await page.selectOption("#bt-wall",mac?"mac-tahoe":"16-pro-desert");
+    await page.selectOption("#bt-wall",mac?"mac-tahoe":seventeen?"17-pro-deep-blue":"16-pro-desert");
     await ready();
+    if(seventeen){
+      for(const key of ["17-pro-max","17-pro"]){
+        await page.selectOption("#bt-model",key);
+        await ready();
+        assert.equal(await input("wall"),"17-pro-deep-blue");
+        assert.equal(await page.textContent("#bt-finish"),"Cosmic Orange");
+      }
+    }
     const swapped=await pixel();
     assert.notDeepEqual(front,swapped);
     await page.selectOption("#bt-set","ice");
@@ -129,10 +147,10 @@ try {
   await page.click("#bt-inspect");
   await page.waitForFunction(subject=>subject==="iphone"?document.querySelector("#bt-phone").naturalWidth>0:document.querySelector("#bt-orbit").readyState>=2,subject);
   if(display) {
-    await page.locator("#bt-angle").evaluate((el,mac)=>{el.value=mac?0:180; el.dispatchEvent(new Event("input"));},mac);
+    await page.locator("#bt-angle").evaluate((el,front)=>{el.value=front?0:180; el.dispatchEvent(new Event("input"));},mac||seventeen);
     await page.waitForFunction(mac=>{
       const view=document.querySelector("#bt-view");
-      return !view.hidden && view.width===720 && view.getContext("2d").getImageData(360,mac?288:360,1,1).data[1]>240;
+      return !view.hidden && view.width>400 && view.getContext("2d").getImageData(view.width/2,mac?288:view.height/2,1,1).data[1]>240;
     },mac);
   }
   const angle=await input("angle");
@@ -197,7 +215,7 @@ try {
     assert(list.includes(film.replace(".mp4",".jpg")));
     const caption=execFileSync("unzip",["-p",zip,"Caption.txt"],{encoding:"utf8"});
     assert(caption.includes("(206) 555-0181") && caption.includes("We buy "+product));
-    assert(execFileSync("unzip",["-p",zip,"Posting notes.txt"],{encoding:"utf8"}).includes(display&&!mac?"iPad Air 11″ · Blue":name+" · "+finish));
+    assert(execFileSync("unzip",["-p",zip,"Posting notes.txt"],{encoding:"utf8"}).includes(display&&subject==="ipad"?"iPad Air 11″ · Blue":name+" · "+finish));
     execFileSync("unzip",["-o",zip,"-d",dir]);
     const streams = JSON.parse(execFileSync("ffprobe",["-v","error","-show_streams","-of","json",dir+"/"+film])).streams;
     const video=streams.find(t=>t.codec_type==="video");

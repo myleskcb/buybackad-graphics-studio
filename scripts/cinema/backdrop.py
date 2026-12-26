@@ -4,9 +4,11 @@ import time
 from pathlib import Path
 import bpy
 
-root=Path(sys.argv[-1]).resolve()
-for model in ('15-pro','15-pro-max','16-pro','16-pro-max'):
-    src=root/(model+'-black')/(model+'-black.blend')
+args=sys.argv[sys.argv.index('--')+1:]
+root=Path(args[0]).resolve()
+for model in args[1:] or ('15-pro','15-pro-max','16-pro','16-pro-max'):
+    slug=model+('-cosmic-orange' if model.startswith('17-pro') else '-black')
+    src=root/slug/(slug+'.blend')
     for _ in range(900):
         if src.exists(): break
         time.sleep(2)

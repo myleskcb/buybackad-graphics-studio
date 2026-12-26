@@ -6,7 +6,7 @@ import {inventory as models,film,allDevices as devices,finishTitle,byId,family} 
 const base=(process.env.GFX_BASE || "http://127.0.0.1:8943").replace(/\/$/,"");
 assert(["127.0.0.1","localhost"].includes(new URL(base).hostname));
 const ids=process.argv.includes("--portable")?devices.filter(id=>family(id)!=="iphone"):process.argv.length>2?process.argv.slice(2):devices;
-assert.equal(devices.length,53);
+assert.equal(devices.length,59);
 const browser=await chromium.launch({channel:"chrome"});
 try {
   const page=await browser.newPage({viewport:{width:390,height:850}});
@@ -40,7 +40,7 @@ try {
     assert.equal(await page.locator("#bt-swatches button").count(),models[key].length);
     assert.equal(await page.textContent("#bt-finish"),finishTitle(color,key));
     assert(+await page.inputValue("#bt-time")>6);
-    assert.equal(await page.textContent("#bt-side"),family(id)==="mac"?"Lid":family(id)==="ipad"?"USB-C":key.startsWith("16")?"Camera Control":color==="gold"?"Turn":"Side button");
+    assert.equal(await page.textContent("#bt-side"),family(id)==="mac"?"Lid":family(id)==="ipad"?"USB-C":/^1[67]-/.test(key)?"Camera Control":color==="gold"?"Turn":"Side button");
     assert(await page.evaluate(()=>{const d=document.querySelector("#bt-studio");return d.scrollWidth<=d.clientWidth;}));
     await page.click("#bt-inspect");
     await page.locator("#bt-angle").press("ArrowRight");

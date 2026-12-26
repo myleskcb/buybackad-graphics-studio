@@ -423,6 +423,94 @@
    "photo": "#cfceca",
    "swing": 0,
    "bytes": 1897714
+  },
+  "17-pro-cosmic-orange": {
+   "n": 120,
+   "hDev": 902,
+   "w": 450,
+   "h": 936,
+   "rev": "73edc7b3f2",
+   "gains": [
+    1.1692,
+    1.1132,
+    0.8308
+   ],
+   "model": "iphone-17-pro-e-sim.usdz",
+   "yaw": 180,
+   "render": "#c96a41",
+   "photo": "#eb7636",
+   "swing": -0.5,
+   "bytes": 3312620
+  },
+  "17-pro-deep-blue": {
+   "n": 120,
+   "hDev": 902,
+   "w": 450,
+   "h": 936,
+   "rev": "d0f1420d63",
+   "gains": [
+    0.7143,
+    0.7143,
+    0.7053
+   ],
+   "model": "iphone-17-pro-e-sim.usdz",
+   "yaw": 180,
+   "render": "#464d5f",
+   "photo": "#323743",
+   "swing": -0.5,
+   "bytes": 2057466
+  },
+  "17-pro-max-deep-blue": {
+   "n": 120,
+   "hDev": 902,
+   "w": 446,
+   "h": 936,
+   "rev": "0ade166878",
+   "gains": [
+    0.7206,
+    0.7297,
+    0.7097
+   ],
+   "model": "iphone-17-pro-e-sim.usdz",
+   "render": "#444a5d",
+   "photo": "#313642",
+   "swing": 0,
+   "bytes": 2000014
+  },
+  "17-pro-silver": {
+   "n": 120,
+   "hDev": 902,
+   "w": 450,
+   "h": 936,
+   "rev": "cbea97dad7",
+   "gains": [
+    0.978,
+    0.978,
+    0.9648
+   ],
+   "model": "iphone-17-pro-e-sim.usdz",
+   "yaw": 180,
+   "render": "#e3e3e3",
+   "photo": "#dededb",
+   "swing": -0.5,
+   "bytes": 2655936
+  },
+  "17-pro-max-silver": {
+   "n": 120,
+   "hDev": 902,
+   "w": 446,
+   "h": 936,
+   "rev": "c2a26b50f0",
+   "gains": [
+    0.9955,
+    1,
+    0.9865
+   ],
+   "model": "iphone-17-pro-e-sim.usdz",
+   "render": "#dedede",
+   "photo": "#dddedb",
+   "swing": 0,
+   "bytes": 2595640
   }
  }
 }

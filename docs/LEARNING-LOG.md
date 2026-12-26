@@ -7547,3 +7547,15 @@ still flags White on Pink, Yellow on Red and Lime on Magenta, as on the starting
 **Rejected** a closing-shot-only swap because the amber display was still visible above the keys and beside the ports. Those shots now use the same tilted display plane with softer focus. The original ribbons remain available, including with a PNG.
 
 **RESUME HERE** When adding a Mac, compare the first and last frames of the keyboard and port cuts, then turn past the edge of the lid and check the deck colour. Use the native panel from that model's file and keep the source files private.
+
+### 2026-12-26 · iPhone 17 Pro and Pro Max in Black tie
+
+**Studied** the two eSIM bodies in the supplied model, the back photographs in all three finishes, Apple’s product views and specifications, and the three static Pro wallpapers. The source poses face opposite ways. The file ships with the orange materials and screen. See [Black tie](BLACK-TIE.md) for sources and rebuild commands.
+
+**Measured** the plateau across its upper surface at roughly 61.84 mm on Pro and 67.95 mm on Pro Max. The three camera collars stay the same size. The flash, microphone and LiDAR line up to their right. The inlay sits 20.30 mm below the midpoint on both bodies. Checked 59 finishes in both aspect ratios and 3,480 frames in the phone turn catalog. The separate colour audit still flags White on Pink, Yellow on Red and Lime on Magenta.
+
+**Rejected** a centred logo patch and a shallow Camera Control angle. The former left the lower inlay visible during rotation and the latter let a soft reflection enter the macro. Kept the original plateau geometry and used a separate surface for the lower shield.
+
+**Changed** the selector, films, 360° views and display choices for both sizes. Cosmic Orange leads, followed by Deep Blue and Silver. The phone picker puts iOS first after Match. The logo switches stay independent. Verified the full screen and rear choices in the private review, packed scenes and a sample PNG in both 2K exports.
+
+**RESUME HERE** For the next dual-body file, isolate each device first and verify the camera order, inlay height and display orientation. Test a manual wallpaper across sizes, front and back at an oblique angle and the last frame of Camera Control. Check private turn copies against the finished manifest before packaging.
