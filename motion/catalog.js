@@ -742,6 +742,9 @@ export const WEIGHTS = {
   // by hand, a holiday's only in a holiday ad, the user's own only when they add one. Since
   // 2026-11-19 the jazz is a stand-in's (STAND_INS): a trailer's bed, or the look's own music.
   track: { none: 10, upload: 0, ...Object.fromEntries(TRACKS.map(t => [t.id,
+    // Commissioned eight-second scores follow a chosen commercial. Keep
+    // them available by hand without changing the ordinary shuffle.
+    t.kind === "commercial" ? 0 :
     // a credited (CC BY) piece is drawn through the jazz's stand-in below, so no other draw moves
     ["gladiators", "can_can", "william_tell", "mountain_king"].includes(t.id) || ["christmas", "new_year", "halloween"].includes(t.kind) || t.credit ? 0
       : t.kind === "jazz" ? 2.5 : t.id === "fur_elise" ? .4 : 1])) },

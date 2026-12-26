@@ -139,7 +139,7 @@ export function directCues(scene, st, peaks) {
     );
     cues.points = cues.fire.slice(0, 3);
   }
-  if (scene.path && !cues.fire) {
+  if (scene.path && scene.season === "new_year" && !cues.fire) {
     // Spark trails and panned firework samples use the very same frame.
     cues.fire = [snap((times[1] + third) * 0.5, 0.22), snap((third + end) * 0.5, 0.21)];
   }

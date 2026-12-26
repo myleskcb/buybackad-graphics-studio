@@ -1,8 +1,15 @@
+import {everyday, families} from "../everyday/catalog.js";
+import {everydayPicker} from "../everyday/picker.js";
 import { FILMS, DIRECTIONS } from "../commercial.js";
 
 import {directors} from "../year-studies.js";
 
 const rows = new Map(DIRECTIONS.map(([id])=>[id,FILMS.filter(f=>f.kind===id)]));
+const days=families.map((name,i)=>{
+  const key="day-"+i;
+  rows.set(key,everyday.filter(f=>f.family===i));
+  return [key,"Everyday · "+name];
+});
 const years = ["Premieres", "Showtime", "City lights", "Finales"].map((name,i)=>{
   const key="yr-"+i;
   rows.set(key,directors.slice(4*i,4*i+4));
@@ -16,7 +23,8 @@ export function sceneGallery({ make, apply, marks }) {
   const picker = document.getElementById("scene-direction");
   const play = document.getElementById("scene-play");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-  for (const [id, name] of [...DIRECTIONS,...years]) picker.add(new Option(name, id));
+  for (const [id, name] of [...DIRECTIONS,["day-picks","Everyday · Suggested for you"],...days,...years]) picker.add(new Option(name, id));
+  const preferences=everydayPicker(render);
   let run = 0, raf, active = false, moving = !reduce.matches, buildId;
   const button = () => { play.textContent = moving ? "Pause previews" : "Play previews"; };
   function stop() {
@@ -29,8 +37,12 @@ export function sceneGallery({ make, apply, marks }) {
     if (!box.open || box.hidden || !active || document.hidden) return;
     const current = run;
     const cards = [];
+    let reason="";
     button();
-    for (const f of rows.get(picker.value) || []) {
+    const suggested=picker.value==="day-picks";
+    document.getElementById("day-tools").hidden=!picker.value.startsWith("day-");
+    for (const f of suggested ? preferences.suggested() : rows.get(picker.value) || []) {
+      if(cards.length===3 && suggested) break;
       const b = document.createElement("button");
       b.type = "button";
       b.disabled = true;
@@ -38,7 +50,9 @@ export function sceneGallery({ make, apply, marks }) {
       canvas.width = canvas.height = 270;
       b.append(canvas, document.createTextNode(f.name));
       b.setAttribute("aria-label","Use " + f.name);
-      grid.append(b);
+      const cell=f.everyday?document.createElement("div"):b;
+      if(f.everyday) cell.append(b);
+      grid.append(cell);
       try {
         const ad = await make(f.key,canvas.width);
         if (current !== run) return;
@@ -47,13 +61,18 @@ export function sceneGallery({ make, apply, marks }) {
         ad.stillAt(ctx);
         marks(ctx,canvas.width);
         b.disabled = false;
-        b.onclick = () => { box.open = false; apply(f.key); };
+        b.onclick = () => { box.open = false; preferences.used(f.key); apply(f.key); };
+        if (f.everyday) cell.append(preferences.control(f.key));
         cards.push({ad,ctx});
-      } catch {
+      } catch (error) {
         if (current !== run) return;
-        b.append(document.createTextNode(" · unavailable"));
+        reason ||= error.message;
+        if(suggested) cell.remove();
+        else b.append(document.createTextNode(" · unavailable"));
       }
     }
+    if(suggested && !cards.length)
+      grid.textContent="No suggestions fit this offer. "+(reason||"Try another direction.");
     if (!moving) return;
     const start = performance.now();
     let last = -100;

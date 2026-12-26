@@ -558,6 +558,204 @@
    "license": "Public domain",
    "basis": "Auld Lang Syne, traditional; arranged by SMSgt Joe Jackson; Airmen of Note performance and recording, 2009 (PD-USGov-Military-Air Force)",
    "from": 196.89
+  },
+  {
+   "id": "day_black_satin",
+   "title": "Black Satin",
+   "kind": "commercial",
+   "bpm": 96,
+   "beat": 0,
+   "source": "Sound · Everyday 1",
+   "license": "Original studio music",
+   "basis": "Instrumental made with OpenAI Sound for WeBuy.AD",
+   "from": 0
+  },
+  {
+   "id": "day_alloy",
+   "title": "Alloy",
+   "kind": "commercial",
+   "bpm": 122,
+   "beat": 0,
+   "source": "Sound · Everyday 2",
+   "license": "Original studio music",
+   "basis": "Instrumental made with OpenAI Sound for WeBuy.AD",
+   "from": 10.27
+  },
+  {
+   "id": "day_breakwater",
+   "title": "Breakwater",
+   "kind": "commercial",
+   "bpm": 110,
+   "beat": 0,
+   "source": "Sound · Everyday 3",
+   "license": "Original studio music",
+   "basis": "Instrumental made with OpenAI Sound for WeBuy.AD",
+   "from": 21.11
+  },
+  {
+   "id": "day_duet",
+   "title": "Duet",
+   "kind": "commercial",
+   "bpm": 128,
+   "beat": 0,
+   "source": "Sound · Everyday 4",
+   "license": "Original studio music",
+   "basis": "Instrumental made with OpenAI Sound for WeBuy.AD",
+   "from": 29.96
+  },
+  {
+   "id": "day_gloss",
+   "title": "Gloss",
+   "kind": "commercial",
+   "bpm": 102,
+   "beat": 0,
+   "source": "Sound · Everyday 5",
+   "license": "Original studio music",
+   "basis": "Instrumental made with OpenAI Sound for WeBuy.AD",
+   "from": 40
+  },
+  {
+   "id": "day_grid",
+   "title": "Grid",
+   "kind": "commercial",
+   "bpm": 120,
+   "beat": 0,
+   "source": "Sound · Everyday 6",
+   "license": "Original studio music",
+   "basis": "Instrumental made with OpenAI Sound for WeBuy.AD",
+   "from": 0
+  },
+  {
+   "id": "day_magnolia",
+   "title": "Magnolia",
+   "kind": "commercial",
+   "bpm": 96,
+   "beat": 0,
+   "source": "Sound · Everyday 7",
+   "license": "Original studio music",
+   "basis": "Instrumental made with OpenAI Sound for WeBuy.AD",
+   "from": 10
+  },
+  {
+   "id": "day_off_line",
+   "title": "Off Line",
+   "kind": "commercial",
+   "bpm": 125,
+   "beat": 0,
+   "source": "Sound · Everyday 8",
+   "license": "Original studio music",
+   "basis": "Instrumental made with OpenAI Sound for WeBuy.AD",
+   "from": 20
+  },
+  {
+   "id": "day_folds",
+   "title": "Folds",
+   "kind": "commercial",
+   "bpm": 115,
+   "beat": 0,
+   "source": "Sound · Everyday 9",
+   "license": "Original studio music",
+   "basis": "Instrumental made with OpenAI Sound for WeBuy.AD",
+   "from": 29.98
+  },
+  {
+   "id": "day_switch",
+   "title": "Switch",
+   "kind": "commercial",
+   "bpm": 136,
+   "beat": 0,
+   "source": "Sound · Everyday 10",
+   "license": "Original studio music",
+   "basis": "Instrumental made with OpenAI Sound for WeBuy.AD",
+   "from": 39.99
+  },
+  {
+   "id": "day_amber",
+   "title": "Amber",
+   "kind": "commercial",
+   "bpm": 100,
+   "beat": 0,
+   "source": "Sound · Everyday 11",
+   "license": "Original studio music",
+   "basis": "Instrumental made with OpenAI Sound for WeBuy.AD",
+   "from": 0.38
+  },
+  {
+   "id": "day_two_steps",
+   "title": "Two Steps",
+   "kind": "commercial",
+   "bpm": 110,
+   "beat": 0,
+   "source": "Sound · Everyday 12",
+   "license": "Original studio music",
+   "basis": "Instrumental made with OpenAI Sound for WeBuy.AD",
+   "from": 10.13
+  },
+  {
+   "id": "day_prototype",
+   "title": "Prototype",
+   "kind": "commercial",
+   "bpm": 132,
+   "beat": 0,
+   "source": "Sound · Everyday 13",
+   "license": "Original studio music",
+   "basis": "Instrumental made with OpenAI Sound for WeBuy.AD",
+   "from": 19.98
+  },
+  {
+   "id": "day_main_street",
+   "title": "Main Street",
+   "kind": "commercial",
+   "bpm": 125,
+   "beat": 0,
+   "source": "Sound · Everyday 14",
+   "license": "Original studio music",
+   "basis": "Instrumental made with OpenAI Sound for WeBuy.AD",
+   "from": 30.3
+  },
+  {
+   "id": "day_arch",
+   "title": "Arch",
+   "kind": "commercial",
+   "bpm": 84,
+   "beat": 0,
+   "source": "Sound · Everyday 15",
+   "license": "Original studio music",
+   "basis": "Instrumental made with OpenAI Sound for WeBuy.AD",
+   "from": 40
+  },
+  {
+   "id": "day_momentum",
+   "title": "Momentum",
+   "kind": "commercial",
+   "bpm": 112,
+   "beat": 0,
+   "source": "Sound · Everyday 16",
+   "license": "Original studio music",
+   "basis": "Instrumental made with OpenAI Sound for WeBuy.AD",
+   "from": 49.99
+  },
+  {
+   "id": "day_suite",
+   "title": "Suite",
+   "kind": "commercial",
+   "bpm": 104,
+   "beat": 0,
+   "source": "Sound · Everyday 17",
+   "license": "Original studio music",
+   "basis": "Instrumental made with OpenAI Sound for WeBuy.AD",
+   "from": 0
+  },
+  {
+   "id": "day_veranda",
+   "title": "Veranda",
+   "kind": "commercial",
+   "bpm": 98,
+   "beat": 0,
+   "source": "Sound · Everyday 18",
+   "license": "Original studio music",
+   "basis": "Instrumental made with OpenAI Sound for WeBuy.AD",
+   "from": 9.9
   }
  ]
 }

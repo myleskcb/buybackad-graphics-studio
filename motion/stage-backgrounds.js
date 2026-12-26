@@ -28,7 +28,7 @@ export function backgroundsFor(scene, st) {
     .map(oklchOf)
     .filter((k) => k.C >= 0.04)
     .map((k) => k.h);
-  return (cast[scene.id] || [])
+  return (scene.backgrounds || cast[scene.id] || [])
     .map((x) => "clip_" + x)
     .filter((id) => {
       const clip = CLIPS[id];
@@ -61,7 +61,7 @@ export function applyBackground(style, id) {
 export function scoreBackground(ad, id) {
   const scene = CLIPS[id].scene,
     cues = ad.cues;
-  const marks = [...cues.times, ...cues.fire].sort((a, b) => a - b);
+  const marks = [...cues.times, ...(cues.fire || [])].sort((a, b) => a - b);
   const gaps = marks
     .slice(1)
     .map((t, i) => [marks[i], t])

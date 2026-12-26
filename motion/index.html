@@ -225,6 +225,12 @@
             <button type="button" class="mo-link" id="scene-play">Play previews</button>
           </div>
           <div id="scene-cards"></div>
+          <div class="mo-row" id="day-tools" hidden>
+            <input type="file" id="day-file" accept=".json,application/json" hidden>
+            <button type="button" class="mo-link" id="day-import">Import ratings</button>
+            <button type="button" class="mo-link" id="day-save">Save ratings</button>
+          </div>
+          <p id="day-status" class="mo-note" role="status"></p>
         </details>
         <div class="mo-set mo-arrange"><label>Stage layout<select id="mix-stage-layout"></select></label>
           <button type="button" class="mo-link" id="stage-next">Next layout</button></div>
