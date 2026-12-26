@@ -9,14 +9,15 @@ import {chromium} from "playwright";
 import {inventory as models,catalogId,film,devices,modelTitle,finishTitle,swatch,portable,orbit,byId,family} from "../../motion/cinema/models.js";
 const root=resolve(process.argv[2] || "scratch_titanium"),dir=join(root,"out");
 const seventeen=process.argv.includes("--seventeen");
-const standard=process.argv.includes("--standard");
+const sixteen=process.argv.includes("--sixteen");
+const standard=sixteen||process.argv.includes("--standard");
 const eleven=process.argv.includes("--eleven"),mac=process.argv.includes("--mac");
 const studio=eleven||mac||process.argv.includes("--portable");
 const ids=studio?Object.keys(byId).filter(id=>{
   if(mac)return family(id)==="mac";
   if(eleven)return byId[id].model.endsWith("-11");
   return family(id)!=="iphone";
-}):devices.slice(1).filter(id=>standard?id.startsWith("iphone-"):
+}):devices.slice(1).filter(id=>standard?id.startsWith("iphone-")&&id.startsWith("iphone-16-")===sixteen:
     !id.startsWith("iphone-")&&id.startsWith("17-pro-")===seventeen);
 const bodies=[...new Set(ids.map(id=>byId[id].model))];
 if(studio){
@@ -50,7 +51,7 @@ async function proof(){
       ["Cameras",26,"iPad  /  Camera detail","ipad"],["Keys",26,"MacBook  /  Keyboard","mac"],
       ["Connectors",96,"iPad  /  USB-C","ipad"],["Ports",62,"MacBook  /  Ports","mac"],
       ["Controls",62,"iPad  /  Edges and buttons","ipad"],["Lids",96,"MacBook  /  Lid","mac"]
-    ]:[["Lineup",150,standard?"iPhone 17 &amp; Air":seventeen?"iPhone 17 Pro &amp; Pro Max":"Titanium collection"],["Lenses",standard?47:26,standard?"Camera detail":"Three lenses"],["Buttons",62,"Action and volume"],["Controls",96,"Side button  /  Camera Control"]];
+    ]:[["Lineup",150,sixteen?"iPhone 16 &amp; 16 Plus":standard?"iPhone 17 &amp; Air":seventeen?"iPhone 17 Pro &amp; Pro Max":"Titanium collection"],["Lenses",standard?47:26,standard?"Camera detail":"Three lenses"],["Buttons",62,"Action and volume"],["Controls",96,standard?"Camera Control":"Side button  /  Camera Control"]];
     for(const [file,frame,caption,group] of shots) {
       const still=id=>studio?join(movies(id),frame+".jpg"):join(plates(id),String(frame).padStart(4,"0")+".jpg");
       const list=bodies.filter(b=>(!group||family(b)===group)&&models[b].every(c=>existsSync(still(b+"-"+c))));
@@ -105,7 +106,7 @@ function collect(id) {
     if(standard){
       const air=id.startsWith("iphone-air-");
       assert.equal(profile.lenses.length,air?1:2);
-      assert.equal(profile.depth,air?5.64:7.95);
+      assert.equal(profile.depth,sixteen?7.80:air?5.64:7.95);
       assert.equal(profile.telephoto,null);
     }else{
       assert.equal(profile.lenses.length,3);
@@ -159,6 +160,7 @@ if(process.argv.includes("--build") || process.argv.includes("--page")){
     ["Lineup","Lenses","Buttons","Controls"];
   const links=sheets.filter(f=>existsSync(join(dir,f+".jpg"))).map(f=>`<a href="${f}.jpg">${f}</a>`);
   if((seventeen||standard)&&existsSync(join(dir,"Collection.mp4")))links.unshift('<a href="Collection.mp4">Collection film</a>');
+  if(existsSync(join(dir,"Studio.html")))links.unshift('<a href="Studio.html">Interactive studio</a>');
   if(mac||seventeen||standard)for(const id of ids){
     if(!existsSync(join(dir,id,"Custom.mp4")))continue;
     const {color,model}=byId[id];
@@ -169,7 +171,7 @@ if(process.argv.includes("--build") || process.argv.includes("--page")){
     colors:models[body].map(c=>({id:c,name:finishTitle(c,body),tint:swatch(body,c)}))
   }));
   write("Review.html",html.replace("/* typography */",css)
-    .replaceAll("{{title}}",standard?"iPhone 17 &amp; iPhone Air":seventeen?"iPhone 17 Pro &amp; Pro Max":mac?"MacBook collection":eleven?"11″ iPad Air &amp; Pro":studio?"iPad &amp; MacBook":"Titanium collection")
+    .replaceAll("{{title}}",sixteen?"iPhone 16 &amp; 16 Plus":standard?"iPhone 17 &amp; iPhone Air":seventeen?"iPhone 17 Pro &amp; Pro Max":mac?"MacBook collection":eleven?"11″ iPad Air &amp; Pro":studio?"iPad &amp; MacBook":"Titanium collection")
     .replace("{{compare}}","Compare all "+ids.length)
     .replace("{{links}}",links.join(""))
     .replace("/* catalogue */",JSON.stringify(catalogue)));

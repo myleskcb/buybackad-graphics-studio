@@ -26,6 +26,7 @@ parser.add_argument('--source-cache',type=Path)
 parser.add_argument('--save',action='store_true')
 parser.add_argument('--project',action='store_true')
 parser.add_argument('--score',type=Path)
+parser.add_argument('--sixteen',action='store_true',help='iPhone 16 and Plus, with the screens from their USDZ files')
 parser.add_argument('--standard-panels',type=Path,help='Build just iPhone 17 and Air with matching local panels')
 parser.add_argument('--panels',type=Path,help='Include iPhone 17 Pro with local display textures')
 args = parser.parse_args(sys.argv[sys.argv.index('--') + 1:])
@@ -347,9 +348,12 @@ def projection(sc,out,set_frame):
     (out/'cameras.json').write_text(json.dumps(matrices))
 
 def shoot(gen,large,color):
-    id=gen+'-'+color if args.standard_panels else f'{gen}-pro'+('-max' if large else '')+'-'+color
+    id=gen+'-'+color if args.standard_panels or args.sixteen else f'{gen}-pro'+('-max' if large else '')+'-'+color
     if args.only and id not in args.only.split(','): return
-    if args.standard_panels:
+    if args.sixteen:
+        path=args.models/'iphone-16/2024'/(id+'-no-sim.usdz')
+        sc,p=sixteen.build(path,gen,color,args.out.parent/'panels',bounds)
+    elif args.standard_panels:
         path=args.models/gen/'2025'/(gen+'-e-sim.usdz')
         sc,p=standard.build(path,gen,color,args.standard_panels,bounds)
     elif gen==17:
@@ -380,7 +384,11 @@ def shoot(gen,large,color):
             sc.render.filepath=str(out/f'{frame:04d}.jpg')
             bpy.ops.render.render(write_still=True)
 
-if args.standard_panels:
+if args.sixteen:
+    import sixteen
+    for color in sixteen.colors:
+        for model in sixteen.sizes:shoot(model,False,color)
+elif args.standard_panels:
     import standard
     for i in range(max(map(len,standard.colors.values()))):
         for model,palette in standard.colors.items():

@@ -1,8 +1,11 @@
 // Keys also identify the 120 turn frames and the two film resolutions.
+const sixteen={ultramarine:"#7d91d9",teal:"#99c2c2",pink:"#e89ccc",white:"#f4f5f2",black:"#3d3d3d"};
 export const models = {
   "14-pro-max":["gold"],
   "15-pro":["black","white","natural","blue"],
   "15-pro-max":["black","white","natural","blue"],
+  "iphone-16":Object.keys(sixteen),
+  "iphone-16-plus":Object.keys(sixteen),
   "16-pro":["black","white","natural","desert"],
   "16-pro-max":["black","white","natural","desert"],
   "17-pro":["cosmic-orange","deep-blue","silver"],
@@ -29,21 +32,23 @@ export const portable = {
 };
 export const products={iphone:"iPhones",ipad:"iPads",mac:"MacBooks"};
 export const family=key=>key.startsWith("book-")?"mac":key.startsWith("tab-")?"ipad":"iphone";
-const finishes25={
+const phoneFinishes={
+  "iphone-16":sixteen,"iphone-16-plus":sixteen,
   "iphone-17":{lavender:"#e1d4ec",sage:"#ced8c7","mist-blue":"#d2deef",white:"#f7f7f6",black:"#37383a"},
   "iphone-air":{"sky-blue":"#d7e6ee","light-gold":"#f2e8d5","cloud-white":"#f7f8f6","space-black":"#313133"}
 };
-// Preserve the three original video maker identifiers so previously saved ads keep their selection.
-export const catalogId=id=>id.replace(/^iphone-17-(lavender|sage|mist-blue)$/, "16-white-as-$1");
-export const cinemaId=id=>id?.replace(/^16-white-as-(lavender|sage|mist-blue)$/, "iphone-17-$1");
-export const swatch=(model,color)=>portable[model]?.[1][color] ?? finishes25[model]?.[color] ?? tints[color];
+export const swatch=(model,color)=>portable[model]?.[1][color] ?? phoneFinishes[model]?.[color] ?? tints[color];
 export const inventory={...models,...Object.fromEntries(Object.entries(portable).map(([id,[,colors]])=>[id,Object.keys(colors)]))};
 const entries=Object.entries(inventory).flatMap(([model,colors])=>colors.map(color=>[model+"-"+color,{model,color}]));
 export const byId=Object.fromEntries(entries);
 export const allDevices=Object.keys(byId);
+// Keep the original 16 catalog keys and the three older 17 aliases in saved ads.
+export const catalogId=id=>id.replace(/^iphone-16-/,"16-").replace(/^iphone-17-(lavender|sage|mist-blue)$/, "16-white-as-$1");
+const cinemaKeys=new Map(allDevices.map(id=>[catalogId(id),id]));
+export const cinemaId=id=>cinemaKeys.get(id)??id;
 export const orbit=id=>"films/"+id+"-turn.mp4";
 export const modelTitle = key=>portable[key]?.[0] ?? "iPhone "+key.replace(/^iphone-/,"").split("-").map(title).join(" ");
-export const finishTitle = (key,model)=>portable[model]||finishes25[model]||model?.startsWith("17-pro")?key.split("-").map(title).join(" "):key==="gold" ? "Gold" : title(key)+" Titanium";
+export const finishTitle = (key,model)=>portable[model]||phoneFinishes[model]||model?.startsWith("17-pro")?key.split("-").map(title).join(" "):key==="gold" ? "Gold" : title(key)+" Titanium";
 function title(word) { return word[0].toUpperCase()+word.slice(1); }
 export const devices = Object.entries(models).flatMap(([model,finishes])=>finishes.map(finish=>model+"-"+finish));
 export const film = (id,small=false)=>(id==="14-pro-max-gold"?"gold":"films/"+id)+(small?"-preview":"")+".mp4";

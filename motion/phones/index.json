@@ -351,6 +351,61 @@
    "ok": true
   },
   {
+   "id": "16-plus-ultramarine",
+   "model": "iPhone 16 Plus",
+   "finish": "Ultramarine",
+   "metal": "#7d91d9",
+   "w": 440,
+   "h": 900,
+   "repaint": false,
+   "ok": true,
+   "render": true
+  },
+  {
+   "id": "16-plus-teal",
+   "model": "iPhone 16 Plus",
+   "finish": "Teal",
+   "metal": "#99c2c2",
+   "w": 441,
+   "h": 900,
+   "repaint": false,
+   "ok": true,
+   "render": true
+  },
+  {
+   "id": "16-plus-pink",
+   "model": "iPhone 16 Plus",
+   "finish": "Pink",
+   "metal": "#e89ccc",
+   "w": 441,
+   "h": 900,
+   "repaint": false,
+   "ok": true,
+   "render": true
+  },
+  {
+   "id": "16-plus-white",
+   "model": "iPhone 16 Plus",
+   "finish": "White",
+   "metal": "#f4f5f2",
+   "w": 441,
+   "h": 900,
+   "repaint": false,
+   "ok": true,
+   "render": true
+  },
+  {
+   "id": "16-plus-black",
+   "model": "iPhone 16 Plus",
+   "finish": "Black",
+   "metal": "#3d3d3d",
+   "w": 440,
+   "h": 900,
+   "repaint": false,
+   "ok": true,
+   "render": true
+  },
+  {
    "id": "17e-soft-pink",
    "model": "iPhone 17e",
    "finish": "Soft Pink",

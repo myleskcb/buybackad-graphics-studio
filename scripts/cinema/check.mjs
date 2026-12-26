@@ -5,13 +5,14 @@ import {execFileSync} from "node:child_process";
 import {chromium} from "playwright";
 const base = (process.env.GFX_BASE || "http://127.0.0.1:8943").replace(/\/$/,"");
 assert(["localhost","127.0.0.1"].includes(new URL(base).hostname));
-const standard=process.argv.includes("--standard");
+const sixteen=process.argv.includes("--sixteen");
+const standard=sixteen||process.argv.includes("--standard");
 const seventeen=standard||process.argv.includes("--seventeen");
 const display=seventeen||process.argv.includes("--display");
 const mac=process.argv.includes("--mac");
 const subject=seventeen?"iphone":mac?"mac":display||process.argv.includes("--ipad")?"ipad":"iphone";
 const [model,finish,product,name]={
-  iphone:standard?["iphone-17","Lavender","iPhones","iPhone 17"]:seventeen?["17-pro","Cosmic Orange","iPhones","iPhone 17 Pro"]:["15-pro-max","Blue Titanium","iPhones","iPhone 15 Pro Max"],
+  iphone:sixteen?["iphone-16","Ultramarine","iPhones","iPhone 16"]:standard?["iphone-17","Lavender","iPhones","iPhone 17"]:seventeen?["17-pro","Cosmic Orange","iPhones","iPhone 17 Pro"]:["15-pro-max","Blue Titanium","iPhones","iPhone 15 Pro Max"],
   ipad:["tab-pro-13","Space Black","iPads","iPad Pro 13″"],
   mac:["book-pro-16","Space Black","MacBooks","MacBook Pro 16″"]
 }[subject];
@@ -64,7 +65,7 @@ try {
     assert.equal(await input("face"),"back");
     assert.equal(await page.locator("#bt-wall optgroup").nth(1).getAttribute("label"),
       mac?"macOS":seventeen?"iOS":"iPadOS");
-    if(seventeen)assert.equal(await page.locator('#bt-wall optgroup[label="iOS"] option').count(),21);
+    if(seventeen)assert.equal(await page.locator('#bt-wall optgroup[label="iOS"] option').count(),26);
     if(mac){
       assert(await page.isHidden("#bt-face"));
       assert.equal(await page.textContent("#bt-hide-text"),"Hide lid logo");
@@ -99,7 +100,7 @@ try {
     const front=await pixel();
     assert.notDeepEqual(front,rear);
     const wallpapers=await page.locator("#bt-wall option").evaluateAll(list=>list.map(item=>item.value));
-    assert.equal(wallpapers.length,49);
+    assert.equal(wallpapers.length,54);
     for (const option of wallpapers){
       await page.selectOption("#bt-wall",option);
       await ready();
@@ -107,11 +108,11 @@ try {
     await page.selectOption("#bt-wall",mac?"mac-tahoe":seventeen?"17-pro-deep-blue":"16-pro-desert");
     await ready();
     if(seventeen){
-      for(const key of standard?["iphone-air","iphone-17"]:["17-pro-max","17-pro"]){
+      for(const key of sixteen?["iphone-16-plus","iphone-16"]:standard?["iphone-air","iphone-17"]:["17-pro-max","17-pro"]){
         await page.selectOption("#bt-model",key);
         await ready();
         assert.equal(await input("wall"),"17-pro-deep-blue");
-        assert.equal(await page.textContent("#bt-finish"),standard?(key==="iphone-air"?"Sky Blue":"Lavender"):"Cosmic Orange");
+        assert.equal(await page.textContent("#bt-finish"),sixteen?"Ultramarine":standard?(key==="iphone-air"?"Sky Blue":"Lavender"):"Cosmic Orange");
       }
     }
     const swapped=await pixel();

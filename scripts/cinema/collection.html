@@ -24,6 +24,11 @@ h2{font-size:38px;margin:18px 0 22px}
 video,#shot img{width:100%;display:block}
 #turn{height:100%;width:100%;cursor:grab;touch-action:none;user-select:none;text-align:center;background:radial-gradient(ellipse at 42% 48%,#977246,#24160d 57%,#0a0705)}
 #turn img,#turn video{width:100%;height:87%;object-fit:contain;padding-top:4%;pointer-events:none}
+#sizes{height:86%;display:flex;align-items:flex-end;justify-content:center;gap:3%;padding:6% 5% 0}
+#sizes figure{height:100%;width:48%;margin:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2%}
+#sizes img{height:90%;padding:0;min-height:0}
+#sizes figure:first-child img{height:calc(90% * 147.6 / 160.9)}
+#sizes figcaption{font-size:clamp(12px,1.4vw,18px);letter-spacing:.02em;color:#ffe4bc}
 input{accent-color:#f3cc88;width:80%;display:block;margin:14px auto}
 #bodies,#colors{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #bodies button,#colors button{padding:13px 10px;border:1px solid #40362b;color:#ddcdb9;border-radius:8px;font-size:15px}
@@ -50,7 +55,7 @@ p{color:#b3a698;font-size:14px;line-height:1.55}
 <main>
 <div><div id="stage">
   <video playsinline preload="metadata" aria-label="Black tie, 8 seconds"></video>
-  <div id="turn" hidden><img draggable="false" alt=""><video playsinline muted preload="metadata" hidden></video><input type="range" aria-label="Rotation angle in degrees" min="0" max="357" step="3" value="162"></div>
+  <div id="turn" hidden><img draggable="false" alt=""><video playsinline muted preload="metadata" hidden></video><div id="sizes" hidden></div><input type="range" aria-label="Rotation angle in degrees" min="0" max="357" step="3" value="162"></div>
   <a id="shot" hidden target="_blank"><img alt=""></a>
 </div>
 <div id="transport">
@@ -82,6 +87,13 @@ const $=s=>document.querySelector(s);
 const video=$("video"),turn=$("#turn"),angle=$("#turn input"),shot=$("#shot");
 const studio=catalogue[0].family!=="iphone",orbit=$("#turn video");
 const titanium=catalogue[0].id==="15-pro";
+const pair=catalogue[0].id==="iphone-16",sizes=$("#sizes");
+if(pair)for(const [i,phone] of catalogue.entries()){
+  const figure=document.createElement("figure"),label=document.createElement("figcaption");
+  label.textContent=phone.title+" · "+(i?"6.7″":"6.1″");
+  figure.append(new Image(),label);
+  sizes.append(figure);
+}
 let model=titanium?2:0,finish=titanium?3:0,view=0,drag;
 if(studio)angle.value=345;
 function toggle(){if(video.paused)video.play();else video.pause();}
@@ -95,9 +107,17 @@ video.ontimeupdate=()=>{
 };
 const body=()=>catalogue[model],color=()=>body().colors[finish],id=()=>body().id+"-"+color().id;
 function spin(){
-  $("#turn img").hidden=studio;
+  const step="/turn/"+String(+angle.value/3).padStart(3,"0")+".webp";
+  $("#turn img").hidden=studio||!sizes.hidden;
+  if(!sizes.hidden){
+    sizes.querySelectorAll("img").forEach((img,i)=>{
+      img.alt=catalogue[i].title+" · "+color().name;
+      img.src=catalogue[i].id+"-"+color().id+step;
+    });
+    return;
+  }
   orbit.hidden=!studio;
-  if(!studio)$("#turn img").src=id()+"/turn/"+String(+angle.value/3).padStart(3,"0")+".webp";
+  if(!studio)$("#turn img").src=id()+step;
   else if(orbit.dataset.id!==id()){
     orbit.dataset.id=id();
     orbit.src=id()+"/turn.mp4";
@@ -135,6 +155,8 @@ function render(){
     studio?["Lens",body().id==="tab-mini"?"Edge":"Buttons","USB-C"]:[body().id==="iphone-air"?"Lens":"Lenses","Action",/^(1[67]-|iphone-)/.test(body().id)?"Camera Control":"Side button"];
   const views=["Film","360°",...macros,body().fronts?"Back":"Wide"];
   if(body().fronts)views.push("Front","No logo","Front film");
+  const compare=pair && view===views.length;
+  if(pair)views.push("Compare sizes");
   const movie=view===8?name+"/Front":file,playing=view===0||view===8;
   if(video.dataset.id!==movie){
     const at=video.currentTime||0;
@@ -149,16 +171,17 @@ function render(){
   }
   if(!playing)video.pause();
   video.hidden=$("#transport").hidden=!playing;
-  shot.hidden=playing||view===1;
-  turn.hidden=view!==1;
-  if(view===1)spin();
+  sizes.hidden=!compare;
+  turn.hidden=view!==1&&!compare;
+  shot.hidden=playing||!turn.hidden;
+  if(!turn.hidden)spin();
   if(!shot.hidden){
     shot.href=$("#shot img").src=name+"/"+["0026","0062","0096","0150","Native","Unbranded"][view-2]+".jpg";
     $("#shot img").alt=body().title+" · "+color().name+" · "+views[view];
   }
   $("#turn img").alt=body().title+" · "+color().name;
   $("#title").textContent=body().title;
-  $("#label").textContent=color().name+(studio?"   /   Aluminium":body().id==="iphone-air"?"   /   Titanium · 5.64\u00a0mm":body().id==="iphone-17"?"   /   Aluminum · 7.95\u00a0mm":body().id.startsWith("17-")?"   /   Aluminum · 4×":"   /   "+(model===0?"3×":"5×")+" telephoto");
+  $("#label").textContent=color().name+(studio?"   /   Aluminium":body().id.startsWith("iphone-16")?"   /   Aluminum · 7.80\u00a0mm":body().id==="iphone-air"?"   /   Titanium · 5.64\u00a0mm":body().id==="iphone-17"?"   /   Aluminum · 7.95\u00a0mm":body().id.startsWith("17-")?"   /   Aluminum · 4×":"   /   "+(model===0?"3×":"5×")+" telephoto");
   orbit.setAttribute("aria-label",body().title+" in "+color().name);
   buttons("#bodies",catalogue.map(b=>studio?b.title:b.title.slice(7)),model,i=>{
     const previous=color().id;
@@ -168,7 +191,7 @@ function render(){
   buttons("#colors",body().colors.map(c=>'<span class="dot" style="--tone:'+c.tint+'"></span>'+c.name),finish,i=>finish=i);
   buttons("#views",views,view,i=>view=i);
   if(!titanium)$("#scene-note").textContent="The Blender scene opens in "+color().name+" with the lighting, cameras and score packed in. Finishes are visual approximations.";
-  $("#note").textContent=playing?"8 seconds · After Hours · 2048 × 2048 · 24 fps. Pause to compare finishes at the same moment.":view===1?"Drag the product or use the slider to turn it. This inspection view stays out of the film.":"Open the photograph at 2K. Switch finishes to compare the same camera angle.";
+  $("#note").textContent=compare?"Drag to rotate both phones at the same scale. Pick a finish to see it on both sizes. Downloads follow the selected model.":playing?"8 seconds · After Hours · 2048 × 2048 · 24 fps. Pause to compare finishes at the same moment.":view===1?"Drag the product or use the slider to turn it. This inspection view stays out of the film.":"Open the photograph at 2K. Switch finishes to compare the same camera angle.";
 }
 render();
 </script>

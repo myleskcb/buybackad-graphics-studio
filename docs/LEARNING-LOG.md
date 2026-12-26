@@ -7581,3 +7581,15 @@ still flags White on Pink, Yellow on Red and Lime on Magenta, as on the starting
 **Changed** the two bodies, nine finishes, 1,080 turn frames and nine screen choices. Old Lavender, Sage and Mist Blue selections now open the 17 directly. Check each logo switch separately, then together at a grazing angle, in the closing photo and in the video. The maker's scene count now includes the Everyday films.
 
 **RESUME HERE** Use the private build in BLACK-TIE.md. For a new single-body model, inspect its axes, screen, inlay, glass overlap and button surrounds before matching a finish. Check the first macro, both side shots and a front screen swap at the closing pose. Keep the source panels and scenes outside the public site.
+
+### 2026-12-26 · iPhone 16 and iPhone 16 Plus in Black tie
+
+**Studied** both Apple specifications, the product photographs and ten separate 2024 eSIM assets. The two bodies share a vertical camera housing and aluminium rails. The imported material numbers vary within a size. Identify the enclosure, glass, inlay, controls and optics by position and dimensions.
+
+**Measured** the two lens centres about 17.72 mm apart on both sizes. The Action buttons sit about 34.1 mm from the top. Camera Control sits about 51.4 mm from the bottom. Match the frame to the published width and height after checking source scale within 0.5%. Measure the 7.80 mm depth from the display to the back, excluding the cameras. Each pair of native screen JPEGs matched byte for byte across sizes.
+
+**Rejected** enlarging the regular model into the Plus. It shifts the buttons and enlarges the camera assembly. A lens audit could pass a dual camera after detecting only one dark circle. Check the two expected positions and sizes independently, including on Black.
+
+**Changed** both sizes in all five finishes, 1,200 turn frames, five shared wallpaper choices and the mapping from saved maker selections. The local review can turn the two models together at the same scale. Check the film and the interactive turn separately, with and without the rear inlay and a transparent PNG over the screen.
+
+**RESUME HERE** Follow the 2024 build in BLACK-TIE.md. Check the first macro, Action and volume buttons, Camera Control, the rear inlay and the last front shot. Reopen the ten packed scenes and test the 16 and Plus selections in saved campaigns. Keep the source files, unpacked screens and review package private.

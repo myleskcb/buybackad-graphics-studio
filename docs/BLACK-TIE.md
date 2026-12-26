@@ -4,11 +4,11 @@ Open [the video maker](https://webuy.ad/motion/), choose a Full ad in English wi
 
 The campaign ZIP combines a video, the photo picked from the encoded closing shot, caption and posting notes. The regular maker also offers a campaign ZIP after a successful video download. Saving those same files again does not count a second download. Check the actual platform preview before posting.
 
-The film selector includes the gold 14 Pro Max and every titanium finish on the 15 Pro, 15 Pro Max, 16 Pro and 16 Pro Max. The regular 17 has all five finishes and the Air has all four. The 17 Pro and Pro Max each come in Cosmic Orange, Deep Blue and Silver. It follows a supported first phone from the maker. Switching finishes holds the current moment. Use **360°** to inspect a turn, then **Film** to return. Each rotation has 120 rendered views. The inspection angle stays out of the export. The maker loads a smaller preview when opened, then the clean 2K footage when preparing the download. The browser composites lettering, measures text fit and samples contrast on ten frames across the four shots, encodes at 24 fps and extracts a closing photo. Export uses the existing video plan check and count. No ad is posted. The studio's fixed shop offer queue is separate.
+The film selector includes the gold 14 Pro Max and every titanium finish on the 15 Pro, 15 Pro Max, 16 Pro and 16 Pro Max. The 16 and 16 Plus each come in Ultramarine, Teal, Pink, White and Black. The regular 17 has all five finishes and the Air has all four. The 17 Pro and Pro Max each come in Cosmic Orange, Deep Blue and Silver. It follows a supported first phone from the maker. Switching finishes holds the current moment. Use **360°** to inspect a turn, then **Film** to return. Each rotation has 120 rendered views. The inspection angle stays out of the export. The maker loads a smaller preview when opened, then the clean 2K footage when preparing the download. The browser composites lettering, measures text fit and samples contrast on ten frames across the four shots, encodes at 24 fps and extracts a closing photo. Export uses the existing video plan check and count. No ad is posted. The studio's fixed shop offer queue is separate.
 
 ## Screens and device logos
 
-**Closing shot** starts on the back for iPhones and iPads. Choose **Front** to show the matching screen, or choose a wallpaper to switch to the front. The picker has 21 iOS, 10 iPadOS and 14 macOS choices. Choose any of them, a studio design or a dark screen. The artwork crops to the new display. **Match this device** follows the finish, while a specific selection stays put. The mini has only the purple screen in this library.
+**Closing shot** starts on the back for iPhones and iPads. Choose **Front** to show the matching screen, or choose a wallpaper to switch to the front. The picker has 26 iOS, 10 iPadOS and 14 macOS choices. Choose any of them, a studio design or a dark screen. The artwork crops to the new display. **Match this device** follows the finish, while a specific selection stays put. The mini has only the purple screen in this library.
 
 MacBooks open with the display from the matching model file. Air and Neo have four finish-specific designs each. For the selected Pro files, the 14″ Space Black has light bars and the other three share the black artwork. The macOS group comes first on a MacBook. It also offers Lake Tahoe, Sonoma and two iMac colours. **Studio → Black tie · Ribbons** restores the original amber screen. The laptop always faces forward in the closing shot. Inspect the lid at four seconds or rotate the computer in **360°**.
 
@@ -84,6 +84,39 @@ node scripts/cinema/collection.mjs "$T" --proof --build
 ```
 
 Use REDO=1 for a new projection after changing the lighting, animation or brief. Review out/Review.html locally. Keep the review, contacts, USDZ files, Blender projects, meshes and all captioned material private. After approval of the clean plates, the collection script with --build --install copies just the text-free 2K masters and 720 previews to motion/cinema/films. Check scripts/turn3d_check.mjs and scripts/cinema/finishes_check.mjs, then run both full encodes above.
+
+## iPhone 16 and iPhone 16 Plus
+
+The [iPhone 16](https://support.apple.com/en-us/121029) is 71.6 × 147.6 mm. The [16 Plus](https://support.apple.com/en-us/121030) is 77.8 × 160.9 mm. Both bodies are 7.80 mm deep excluding the camera protrusion. Each size has its own files for Ultramarine, Teal, Pink, White and Black. The 48 MP Fusion and 12 MP Ultra Wide cameras sit vertically. The 2× framing comes from the Fusion sensor. Neither model has a separate telephoto module. See [Apple’s camera and control views](https://www.apple.com/newsroom/2024/09/apple-introduces-iphone-16-and-iphone-16-plus/).
+
+Use the ten separate no-SIM files. The files vary slightly in scale and material identifiers. Measure the enclosure and glass first, then normalise the assembly to its published dimensions. Preserve the actual camera collars, flash, microphone, Action button, volume controls, side button and Camera Control. Keep the satin aluminium, camera glass, back and inlay as distinct surfaces. The lighting response and inner optics are approximations. The native screens are static artwork embedded in the source models. Matching uses the complete view of each device. Both sizes share the same five wallpaper designs, so the manual iOS picker lists each design once.
+
+The maker still uses the original regular 16 photograph IDs. The Plus has orthographic backs from its own models. All ten turns are calibrated against the lower glass of the corresponding finish. The private review includes **Compare sizes**. Drag one slider to rotate the two phones at the same physical scale. Download links follow the selected size and finish.
+
+### Private build
+
+Use Bash, Blender 4.5, Swift, cwebp and the local files above. Start in the repository root with MODELS and BLENDER set. Keep the original models, packed projects and extracted panels private.
+
+```bash
+T=scratch_16pair
+mkdir -p "$T/work" "$T/plates"
+export MODELS SCORE="scratch_cycles/out/Music/After Hours.wav"
+swiftc -O scripts/render_usdz.swift -o "$T/work/render"
+node scripts/cinema/phone25_views.mjs "$T" --sixteen
+RENDER_USDZ="$PWD/$T/work/render" node scripts/build_turn3d.mjs 16-{ultramarine,teal,pink,white,black} 16-plus-{ultramarine,teal,pink,white,black}
+ids=()
+for colour in ultramarine teal pink white black; do
+  ids+=("iphone-16-$colour" "iphone-16-plus-$colour")
+done
+blender=("$BLENDER" -b --factory-startup --python-exit-code 1 -P)
+"${blender[@]}" scripts/cinema/titanium.py -- "$MODELS" "$T/plates" --sixteen --samples 4 --save --project --score "$SCORE" --frames 150,47,62,96,13,0,26,38,48,79,80,111,112,126,191
+"${blender[@]}" scripts/cinema/backdrop.py -- "$T/plates" iphone-16 iphone-16-plus
+node scripts/cinema/project.mjs "$T/plates" "$T/videos" scratch_cycles/brief.json "${ids[@]}"
+node scripts/cinema/collection.mjs "$T" --sixteen --build --proof
+"${blender[@]}" scripts/cinema/verify_scenes.py -- --sixteen "$T/out"
+```
+
+The original run encoded SceneKit turns directly from a downsampled 2120 px render into 460 × 950 WebPs. The rebuild passes through PNGs. Check the native screens, two camera apertures, button close-ups and rear logo at a grazing angle. Use --sixteen --build --install after reviewing the films. Adding Front.mp4, Front.jpg, Native.jpg and Unbranded.jpg for each finish enables the additional review tabs after --sixteen --page. Run scripts/cinema/check.mjs with --sixteen --encode and repeat with --square. Check the ten turns, both aspect ratios and the two controls in the actual editor.
 
 ## iPhone 17 and iPhone Air
 

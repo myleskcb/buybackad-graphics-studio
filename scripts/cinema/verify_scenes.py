@@ -6,8 +6,9 @@ import bpy
 root=Path(sys.argv[-1]).resolve()
 files=sorted(root.glob('*/*.blend'))
 seventeen='--seventeen' in sys.argv
-standard='--standard' in sys.argv
-assert len(files)==(9 if standard else 6 if seventeen else 16),len(files)
+sixteen='--sixteen' in sys.argv
+standard=sixteen or '--standard' in sys.argv
+assert len(files)==(10 if sixteen else 9 if standard else 6 if seventeen else 16),len(files)
 for path in files:
     bpy.ops.wm.open_mainfile(filepath=str(path))
     sc=bpy.context.scene
@@ -23,7 +24,7 @@ for path in files:
     optics=['Main','Flash','Microphone','Key','Strip']
     if standard:
         air=path.stem.startswith('iphone-air-')
-        assert air or path.stem.startswith('iphone-17-')
+        assert path.stem.startswith('iphone-16-') if sixteen else air or path.stem.startswith('iphone-17-')
         assert ('Ultra Wide' in sc.objects)==(not air)
         assert not any(key in sc.objects for key in ('Telephoto','LiDAR'))
         assert all(key in sc.objects for key in ('Action','Power','Volume up','Volume down','Camera Control','Rear inlay'))
@@ -32,10 +33,15 @@ for path in files:
         assert any(n.type=='TEX_IMAGE' and n.image.packed_file for n in bpy.data.materials['Native display'].node_tree.nodes)
         import json
         p=json.loads((path.parent/'profile.json').read_text())
-        assert abs(p['screen'][1]-p['inlay'][1]-(5.64 if air else 7.95))<.01
+        assert abs(p['screen'][1]-p['inlay'][1]-(7.80 if sixteen else 5.64 if air else 7.95))<.01
         assert p['lenses'][0][0]<p['mic'][0]<p['flash'][0]
         keys=p['buttons']
         assert keys['Volume up']>keys['Power']>keys['Volume down']>keys['Camera Control']
+        if sixteen:
+            assert p['model']==path.stem+'-no-sim.usdz'
+            assert (p['width'],p['height'])==((77.8,160.9) if '-plus-' in path.stem else (71.6,147.6))
+            assert len(p['lenses'])==2 and abs(p['lenses'][0][2]-p['lenses'][1][2]-17.72)<.1
+            assert set(p['spans'])==set(keys)
         if air: assert 'Camera Control surround' in sc.objects
     else:
         optics+=['Telephoto','Ultra Wide','LiDAR']

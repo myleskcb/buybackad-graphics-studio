@@ -668,6 +668,176 @@
    "photo": "#37393b",
    "swing": 0,
    "bytes": 1954128
+  },
+  "16-ultramarine": {
+   "n": 120,
+   "hDev": 900,
+   "w": 460,
+   "h": 950,
+   "rev": "9bbc35467d",
+   "gains": [
+    1.0417,
+    0.9864,
+    0.9274
+   ],
+   "model": "iphone-16-ultramarine-no-sim.usdz",
+   "render": "#7893ea",
+   "photo": "#7d91d9",
+   "swing": 0,
+   "bytes": 2186174
+  },
+  "16-plus-ultramarine": {
+   "n": 120,
+   "hDev": 900,
+   "w": 460,
+   "h": 950,
+   "rev": "86ccd57bdf",
+   "gains": [
+    1.0417,
+    0.9864,
+    0.9274
+   ],
+   "model": "iphone-16-plus-ultramarine-no-sim.usdz",
+   "render": "#7893ea",
+   "photo": "#7d91d9",
+   "swing": 0,
+   "bytes": 2094572
+  },
+  "16-teal": {
+   "n": 120,
+   "hDev": 900,
+   "w": 460,
+   "h": 950,
+   "rev": "7522c35eb2",
+   "gains": [
+    1.3784,
+    1.0543,
+    1.0543
+   ],
+   "model": "iphone-16-teal-no-sim.usdz",
+   "render": "#6fb8b8",
+   "photo": "#99c2c2",
+   "swing": -0.25,
+   "bytes": 2331716
+  },
+  "16-plus-teal": {
+   "n": 120,
+   "hDev": 900,
+   "w": 460,
+   "h": 950,
+   "rev": "da1d9a566e",
+   "gains": [
+    1.3784,
+    1.0543,
+    1.0543
+   ],
+   "model": "iphone-16-plus-teal-no-sim.usdz",
+   "render": "#6fb8b8",
+   "photo": "#99c2c2",
+   "swing": 0,
+   "bytes": 2244672
+  },
+  "16-pink": {
+   "n": 120,
+   "hDev": 900,
+   "w": 460,
+   "h": 950,
+   "rev": "69ae6d5c21",
+   "gains": [
+    1.0131,
+    1.1064,
+    1.0515
+   ],
+   "model": "iphone-16-pink-no-sim.usdz",
+   "render": "#e58dc2",
+   "photo": "#e89ccc",
+   "swing": 0,
+   "bytes": 2235032
+  },
+  "16-plus-pink": {
+   "n": 120,
+   "hDev": 900,
+   "w": 460,
+   "h": 950,
+   "rev": "9d78f2774e",
+   "gains": [
+    1.0131,
+    1.1064,
+    1.0515
+   ],
+   "model": "iphone-16-plus-pink-no-sim.usdz",
+   "render": "#e58dc2",
+   "photo": "#e89ccc",
+   "swing": 0,
+   "bytes": 2176240
+  },
+  "16-white": {
+   "n": 120,
+   "hDev": 900,
+   "w": 460,
+   "h": 950,
+   "rev": "eff93dd404",
+   "gains": [
+    1.1564,
+    1.1667,
+    1.1863
+   ],
+   "model": "iphone-16-white-no-sim.usdz",
+   "render": "#d3d2cc",
+   "photo": "#f4f5f2",
+   "swing": 0,
+   "bytes": 2132474
+  },
+  "16-plus-white": {
+   "n": 120,
+   "hDev": 900,
+   "w": 460,
+   "h": 950,
+   "rev": "8a69b40e69",
+   "gains": [
+    1.1564,
+    1.1667,
+    1.1863
+   ],
+   "model": "iphone-16-plus-white-no-sim.usdz",
+   "render": "#d3d2cc",
+   "photo": "#f4f5f2",
+   "swing": 0,
+   "bytes": 2071486
+  },
+  "16-black": {
+   "n": 120,
+   "hDev": 900,
+   "w": 460,
+   "h": 950,
+   "rev": "a848ddca7c",
+   "gains": [
+    0.9839,
+    0.9839,
+    0.9839
+   ],
+   "model": "iphone-16-black-no-sim.usdz",
+   "render": "#3e3e3e",
+   "photo": "#3d3d3d",
+   "swing": 0.25,
+   "bytes": 1545024
+  },
+  "16-plus-black": {
+   "n": 120,
+   "hDev": 900,
+   "w": 460,
+   "h": 950,
+   "rev": "2308304302",
+   "gains": [
+    0.9839,
+    0.9839,
+    0.9839
+   ],
+   "model": "iphone-16-plus-black-no-sim.usdz",
+   "render": "#3e3e3e",
+   "photo": "#3d3d3d",
+   "swing": 0,
+   "bytes": 1495956
   }
  }
 }

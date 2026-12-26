@@ -7,7 +7,7 @@ import bpy
 args=sys.argv[sys.argv.index('--')+1:]
 root=Path(args[0]).resolve()
 for model in args[1:] or ('15-pro','15-pro-max','16-pro','16-pro-max'):
-    suffix={'iphone-17':'-lavender','iphone-air':'-sky-blue'}
+    suffix={'iphone-16':'-ultramarine','iphone-16-plus':'-ultramarine','iphone-17':'-lavender','iphone-air':'-sky-blue'}
     slug=model+suffix.get(model,'-cosmic-orange' if model.startswith('17-pro') else '-black')
     src=root/slug/(slug+'.blend')
     for _ in range(900):

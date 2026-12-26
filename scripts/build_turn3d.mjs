@@ -78,6 +78,10 @@ const PHONES = {
       yaw:body==='17-pro'?180:0,
       panel:color==='cosmic-orange'?null:color
     }]))),
+  ...Object.fromEntries(['iphone-16','iphone-16-plus'].flatMap(body=>
+    models[body].map(color=>[catalogId(body+'-'+color),{
+      model:'iphone-16/2024/'+body+'-'+color+'-no-sim.usdz',method:4,box:[460,950]
+    }]))),
   ...Object.fromEntries(['iphone-17','iphone-air'].flatMap(body=>
     models[body].map(color=>[catalogId(body+'-'+color),{
       model:body+'/2025/'+body+'-e-sim.usdz',yaw:body==='iphone-air'?90:0,
@@ -167,7 +171,10 @@ for (const id of want) {
   const bc = (bb[0] + bb[1] + 1) / 2, fc = (front[0] + front[1] + 1) / 2, ax = (bc + fc) / 2, swing = bc - ax, cy = (bb[2] + bb[3] + 1) / 2;
   if (Math.abs(swing) > 1.5) console.log(`${id}: the body's middle is ${swing.toFixed(1)} px off the turn's axis: it would swing as it turns`);
   const hw = Math.ceil(Math.max(ax - all[0], all[1] + 1 - ax)) + 2, hh = Math.ceil(Math.max(cy - all[2], all[3] + 1 - cy)) + 2;
-  const crop = [Math.round(ax - hw), Math.round(cy - hh), 2 * hw, 2 * hh];
+  // Give the paired viewer matching margins. Both phones share the same turn axis.
+  if (spec.box && (2*hw>spec.box[0] || 2*hh>spec.box[1])) throw Error(id+" exceeds the comparison frame");
+  const [cw,ch]=spec.box || [2*hw,2*hh];
+  const crop = [Math.round(ax - cw/2), Math.round(cy - ch/2), cw, ch];
   if (crop[0] < 0 || crop[1] < 0 || crop[0] + crop[2] > SIZE || crop[1] + crop[3] > SIZE) throw new Error(`${id}: the turn does not fit the render (${crop})`);
   const dir = join(OUT, id); mkdirSync(dir, { recursive: true });
   const pack = promisify(execFile), names = Array.from({ length: n }, (_, i) => String(i).padStart(3, '0'));

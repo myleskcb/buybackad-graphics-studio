@@ -46,6 +46,7 @@ SPEC = {
     "iPhone 18 Pro": (71.9, 150.0), "iPhone 18 Pro Max": (78.0, 163.4),
     "iPhone 17 Pro": (71.9, 150.0), "iPhone 17 Pro Max": (78.0, 163.4), "iPhone 17": (71.5, 149.6),
     "iPhone 17e": (71.5, 146.7), "iPhone 16e": (71.5, 146.7),
+    "iPhone 16 Plus": (77.8, 160.9),
     "iPhone 16 Pro": (71.5, 149.6), "iPhone 16 Pro Max": (77.6, 163.0), "iPhone 16": (71.6, 147.6),
     "iPhone 15 Pro": (70.6, 146.6), "iPhone 15 Pro Max": (76.7, 159.9),
     "iPhone 15": (71.6, 147.6), "iPhone 15 Plus": (77.8, 160.9),
@@ -95,12 +96,17 @@ def edges(alpha, skip=None):
     return max(slope(rows, left), slope(rows, right)), max(slope(cols, top), slope(cols, bot))
 
 
-def lenses(a, alpha):
+def lenses(a, alpha, glass_limit=None):
     """Width/height of each lens: the dark, round blobs in the camera corner."""
     h, w = alpha.shape
     box = (slice(0, int(w * .75)), slice(0, int(w * .75)))
     L = luma(a.astype(float))[box]
-    lab, n = ndimage.label(ndimage.binary_opening((L < 40) & (alpha[box] > 200), iterations=2))
+    mask = ndimage.binary_opening((L < (glass_limit or 40)) & (alpha[box] > 200), iterations=2)
+    # A specular highlight can interrupt the centre of a rendered lens.
+    # Measure its outer edge, leaving gaps between the two collars intact.
+    if glass_limit:
+        mask = ndimage.binary_fill_holes(mask)
+    lab, n = ndimage.label(mask)
     out = []
     for i in range(1, n + 1):
         ys, xs = np.where(lab == i)
@@ -240,7 +246,11 @@ def main():
         if sw and abs(shape) > 1.5: bad.append("shape")
         vs, hs = edges(alpha, side_button(alpha))
         if max(vs, hs) > .006: bad.append("square")
-        ls = lenses(a, alpha)
+        # The black 16 Plus housing joins both lenses at the normal threshold.
+        limit = (25 if p["finish"] == "Black" else 40) if p["model"] == "iPhone 16 Plus" else None
+        ls = lenses(a, alpha, limit)
+        if p["model"] in ("iPhone 16", "iPhone 16 Plus") and len(ls) != 2:
+            bad.append("lens count")
         if any(abs(r - 1) > .08 for r in ls): bad.append("lens shape")
         g = sharp(a, alpha)
         if not 1.4 <= g <= 3.4: bad.append("grain")

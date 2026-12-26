@@ -13,6 +13,8 @@ const faces = {
   "14-pro-max":[77.6,160.7,7.85,71.4,154.6,12,10],
   "15-pro":[70.6,146.6,8.25,65,141,11.8,9.1],
   "15-pro-max":[76.7,159.9,8.25,71.2,154.4,12.8,10.2],
+  "iphone-16":[71.6,147.6,7.8,65.05,141.05,12.35,9.6],
+  "iphone-16-plus":[77.8,160.9,7.8,71.25,154.35,13.35,10.25],
   "16-pro":[71.5,149.6,8.25,66.8,144.9,12.45,10.1],
   "16-pro-max":[77.6,163,8.25,72.8,158.2,13,10.6],
   "iphone-17":[71.5,149.6,7.95,66.62,144.72,12.4,10],
@@ -55,6 +57,7 @@ export const choices=[
     ...["blue","pink","yellow","silver"].map(c=>["tab-a16-"+c,"iPad · "+finishTitle(c,"tab-a16")])
   ]],
   ["iOS",[
+    ...models["iphone-16"].map(c=>["iphone-16-"+c,"16 · "+finishTitle(c,"iphone-16")]),
     ...models["iphone-17"].map(c=>["iphone-17-"+c,"17 · "+finishTitle(c,"iphone-17")]),
     ...models["iphone-air"].map(c=>["iphone-air-"+c,"Air · "+finishTitle(c,"iphone-air")]),
     ...["cosmic-orange","deep-blue","silver"].map(c=>["17-pro-"+c,"17 Pro · "+finishTitle(c,"17-pro")]),
@@ -179,7 +182,7 @@ function camera(look,i,angle,aspect){
     // SceneKit phone turns use a 14° field of view. The tablet and
     // laptop turns from turn.js are orthographic.
     if(phone) dist=h*.59/Math.tan(7*Math.PI/180);
-    width=phone?(h+d*.5*h/dist)/.963:mac?2*w/1.33:2*h/1.75;
+    width=phone?(h+d*.5*h/dist)/(model.startsWith("iphone-16")?900/950:.963):mac?2*w/1.33:2*h/1.75;
     c=[0,0,h*.5];
   } else if(i<112) {
     const q=(i-80)/31;
@@ -196,14 +199,15 @@ function camera(look,i,angle,aspect){
       yaw=151+13*q;pitch=5+6*q;roll=15-7*q;dist=294;width=120-16*q;
     }else if(model.startsWith("iphone-") && i>=48){
       // The low side cameras can see a sliver of the rear inlay.
-      const air=model==="iphone-air";
+      const up={"iphone-16":99.38,"iphone-16-plus":112.66,"iphone-air":107.96,"iphone-17":101.37};
+      const camera={"iphone-16":51.39,"iphone-16-plus":51.41};
       if(i<80){
         const s=(i-48)/32;
-        c=[w/2,0,(air?107.96:101.37)+7-7*s];
+        c=[w/2,0,up[model]+7-7*s];
         yaw=72+17*s;pitch=10-9*s;roll=61+8*s;dist=145;width=54-7*s;
       }else{
         const s=(i-80)/32;
-        c=[-w/2,0,51.41-4+8*s];
+        c=[-w/2,0,(camera[model]??51.41)-4+8*s];
         yaw=-76-11*s;pitch=-8+8*s;roll=-58-6*s;dist=130;width=31+6*s;
       }
     }else if(phone){
@@ -239,7 +243,8 @@ function camera(look,i,angle,aspect){
   const facing=mac?(ca*cp+slope*sp)/Math.hypot(1,slope):ca;
   const show=orbit?(mac?facing>0:ca<0):mac?(i<80||i>=112):i>=112&&look.front;
   // On the 17 Pro and Pro Max the inlay moved down into the lower shield.
-  const offsetZ=model.startsWith("17-pro")?-20.30:model==="iphone-air"?.90:model==="iphone-17"?1.64:phone?0:2.7;
+  const offsetZ=model.startsWith("17-pro")?-20.30:(
+    {"iphone-16":1.63,"iphone-16-plus":1.73,"iphone-air":.90,"iphone-17":1.64}[model] ?? (phone?0:2.7));
   const rear=mac?plane(lid[7],lid[8],slope):plane(phone?-d/2:-d/2+.38,center+offsetZ);
   const screen=mac?plane(lid[2],lid[3],slope):plane(orbit?d/2:-d/2,center,0,orbit?-1:1);
   const edge=plane(d/2,center);

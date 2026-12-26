@@ -67,7 +67,6 @@ def build(path,model,color,panels,bounds):
     ring=surface('Lens collar',rail,.19,.86,.18)
     matte=surface('Mask',(.005,.006,.008),.24,.49,.1)
     button=surface('Camera Control glass',tuple(v*.61 for v in rail),.165,.37,.28)
-    opaque=surface('Light trap',(.0006,.0007,.0013),.21,.09)
     controls={}
     for o,k,(x,y,z,a,d,c) in parts:
         mat=None
@@ -105,20 +104,7 @@ def build(path,model,color,panels,bounds):
             o.location.x-=.000016
         elif k=='qctyujhTxZaVOMy':mat=ring
         elif k in ('iqSsZrznlbGUhNs','JYaVgRyCxtrmyCa'):
-            mat=surface('Native display',(.003,.003,.003),.17)
-            tree=mat.node_tree
-            tex=tree.nodes.new('ShaderNodeTexImage')
-            tex.image=bpy.data.images.load(str((panels/(model+'-'+color+'.jpg')).resolve()))
-            tex.image.pack()
-            uv=o.data.uv_layers.new(name='Display')
-            uv.active_render=True
-            for loop in o.data.loops:
-                p=(o.matrix_world@o.data.vertices[loop.vertex_index].co)*1000
-                uv.data[loop.index].uv=(.5-(p.x-x)/a,.5+(p.z-z)/c)
-            bs=tree.nodes.get('Principled BSDF')
-            tree.links.new(tex.outputs[0],bs.inputs['Emission Color'])
-            bs.inputs['Emission Strength'].default_value=1
-            o.location.y+=.000014
+            mat=display_surface(o,panels/(model+'-'+color+'.jpg'),x,z,a,c)
         elif k==lensKey or y>D/2-.38 or z<5:mat=matte
         if mat:
             o.data.materials.clear()
@@ -127,6 +113,31 @@ def build(path,model,color,panels,bounds):
     assert set(controls)=={'Action','Volume up','Volume down','Power','Camera Control'},controls
     assert controls['Action']>controls['Volume up']>controls['Volume down']
     assert controls['Volume up']>controls['Power']>controls['Volume down']>controls['Camera Control']
+    optics(lenses,air,matte,ring,mic,flash)
+    return sc,dict(model=path.name,body=model,width=W,height=H,depth=D,lenses=lenses,buttons=controls,
+                   flash=flash,mic=mic,inlay=inlay,screen=display,telephoto=None)
+
+
+def display_surface(o,panel,x,z,a,c):
+    mat=surface('Native display',(.003,.003,.003),.17)
+    tree=mat.node_tree
+    tex=tree.nodes.new('ShaderNodeTexImage')
+    tex.image=bpy.data.images.load(str(panel.resolve()))
+    tex.image.pack()
+    uv=o.data.uv_layers.new(name='Display')
+    uv.active_render=True
+    for loop in o.data.loops:
+        p=(o.matrix_world@o.data.vertices[loop.vertex_index].co)*1000
+        uv.data[loop.index].uv=(.5-(p.x-x)/a,.5+(p.z-z)/c)
+    bs=tree.nodes.get('Principled BSDF')
+    tree.links.new(tex.outputs[0],bs.inputs['Emission Color'])
+    bs.inputs['Emission Strength'].default_value=1
+    o.location.y+=.000014
+    return mat
+
+
+def optics(lenses,air,matte,ring,mic,flash):
+    opaque=surface('Light trap',(.0006,.0007,.0013),.21,.09)
     # Fit the optical surfaces inside the factory collars. Cover, baffles,
     # coating and entrance pupil receive distinct reflections.
     baffle=surface('Baffle',(.018,.020,.028),.28,.69)
@@ -160,5 +171,3 @@ def build(path,model,color,panels,bounds):
         if key=='Flash':
             disk('Fresnel',(x,y-.079,z),r*.65,.045,surface('Fresnel',(.62,.62,.58),.16,.21,.2))
             disk('Centre',(x,y-.108,z),r*.53,.03,opal)
-    return sc,dict(model=path.name,body=model,width=W,height=H,depth=D,lenses=lenses,buttons=controls,
-                   flash=flash,mic=mic,inlay=inlay,screen=display,telephoto=None)
