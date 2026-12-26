@@ -12,22 +12,23 @@ import { createHash } from "node:crypto";
 import { collection } from "./commercial_set.mjs";
 import { queue as scheduled, originals } from "./season_queue.mjs";
 const variety = process.argv.includes("--variety");
+const everyday = process.argv.includes("--everyday");
 const studies = process.argv.includes("--year-studies");
 const hailuo = process.argv.includes("--hailuo");
 const matrix = process.argv.includes("--matrix");
 if (matrix && (!hailuo || process.argv.includes("--encode"))) throw Error("Use --matrix on Hailuo proofs only");
 if (hailuo && !studies) throw Error("Use --hailuo with --year-studies only");
-const films = studies || process.argv.includes("--commercials");
-const queue = studies ? (await import("./year_campaign.mjs")).yearCampaign(hailuo,matrix) : films ? collection : variety ? originals : scheduled;
+const films = everyday || studies || process.argv.includes("--commercials");
+const queue = everyday ? (await import("./everyday_campaign.mjs")).everydayCampaign() : studies ? (await import("./year_campaign.mjs")).yearCampaign(hailuo,matrix) : films ? collection : variety ? originals : scheduled;
 const campaign = films || variety || process.argv.includes("--queue");
 const fixed = films || process.argv.includes("--queue");
-if ([variety, studies, process.argv.includes("--commercials"), process.argv.includes("--queue")].filter(Boolean).length > 1) throw Error("Choose a single campaign");
+if ([everyday, variety, studies, process.argv.includes("--commercials"), process.argv.includes("--queue")].filter(Boolean).length > 1) throw Error("Choose a single campaign");
 const verify = process.argv.includes("--verify");
 if (verify && (!fixed || process.argv.includes("--encode"))) throw Error("Verify against existing shop proofs without encoding");
 if (fixed) queue.forEach(checkPictures);
 const history = [];
 const base = process.env.GFX_BASE || "http://127.0.0.1:8899",
-  root = matrix ? ".render/year-matrix" : hailuo ? ".render/year-hailuo" : studies ? ".render/year-studies" : films ? ".render/house-commercials" : variety ? ".render/variety" : campaign ? ".render/queue" : ".render/stages";
+  root = everyday ? ".render/everyday" : matrix ? ".render/year-matrix" : hailuo ? ".render/year-hailuo" : studies ? ".render/year-studies" : films ? ".render/house-commercials" : variety ? ".render/variety" : campaign ? ".render/queue" : ".render/stages";
 fs.mkdirSync(root, { recursive: true });
 const shots = [
   [
@@ -157,6 +158,11 @@ try {
           current = false;
         }
       }
+      if (everyday && !fs.existsSync(file + ".plan.json")) throw Error("Run the proof pass before resuming "+id);
+      if (everyday && current) {
+        const plan = JSON.parse(fs.readFileSync(file + ".plan.json"));
+        current = ["entry","cues","products","texts"].every(k => JSON.stringify(plan[k]) === JSON.stringify(saved[k]));
+      }
       if (
         current &&
         campaign &&
@@ -221,7 +227,7 @@ try {
           throw Error("Seed changed recipe " + d.id);
         await F.fullGroundReady(st);
         await E.loadFonts(E.fontsFor(st));
-        if (key.startsWith("film-yr") && st.phones.some((id) => !E.TURN3D[id]?.frames.length))
+        if ((key.startsWith("film-yr") || (/^film-e\d/.test(key) && !products)) && st.phones.some((id) => !E.TURN3D[id]?.frames.length))
           throw Error("3D frames unavailable for " + d.id);
         const make = (style) => new F.FullAd({ ...style, claim_logo: mark }, { phones: products?.assets || phones }, size, size);
         const film = key.startsWith("film-");
@@ -240,6 +246,7 @@ try {
           return { failed: selection.rejected };
         }
         const ad = selection?.ad || make(st);
+        if (/^film-e\d/.test(key) && products && ad.stage?.turn?.length !== 120) throw Error("No matching Cinema turn for "+d.id);
         if (!ad.stage?.logo || ad.phones.length !== base.phones.length || st.track !== track)
           throw Error(
             JSON.stringify([
@@ -470,16 +477,12 @@ try {
       file + ".raw.mp4",
       "-t",
       "8",
-      "-vf",
-      "format=yuv420p",
-      "-c:v",
-      "libx264",
-      "-preset",
-      "fast",
-      "-crf",
-      "18",
-      "-threads",
-      "3",
+      // The Everyday export already contains the studio's 30 fps AVC.
+      // Preserve the original video stream while trimming the AAC padding.
+      ...(everyday ? ["-c:v", "copy"] : [
+        "-vf", "format=yuv420p", "-c:v", "libx264", "-preset", "fast",
+        "-crf", "18", "-threads", "3",
+      ]),
       "-movflags",
       "+faststart",
       "-c:a",

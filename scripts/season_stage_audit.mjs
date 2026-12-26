@@ -10,14 +10,15 @@ import { composition, distinct, STAGE_LAYOUTS } from "../motion/stage-layout.js"
 import { collection } from "./commercial_set.mjs";
 import { yearFilm, yearLayouts } from "../motion/year-studies.js";
 import { FILMS } from "../motion/commercial.js";
+const everyday = process.argv.includes("--everyday");
 const studies = process.argv.includes("--year-studies");
 const hailuo = process.argv.includes("--hailuo");
 if (hailuo && !studies) throw Error("Use --hailuo with --year-studies only");
-if (studies && ["--commercials", "--queue", "--variety"].some((flag) => process.argv.includes(flag)))
+if (["--everyday","--year-studies","--commercials", "--queue", "--variety"].filter((flag) => process.argv.includes(flag)).length > 1)
   throw Error("Choose a single campaign");
-const films = studies || process.argv.includes("--commercials");
+const films = everyday || studies || process.argv.includes("--commercials");
 const variety = process.argv.includes("--variety");
-const queue = studies ? (await import("./year_campaign.mjs")).yearCampaign(hailuo) : films ? collection : variety ? originals : scheduled;
+const queue = everyday ? (await import("./everyday_campaign.mjs")).everydayCampaign() : studies ? (await import("./year_campaign.mjs")).yearCampaign(hailuo) : films ? collection : variety ? originals : scheduled;
 const queued = process.argv.includes("--queue");
 const campaign = films || variety || queued;
 const history = [],
@@ -51,7 +52,7 @@ function midpoint(s) {
 }
 function soundAndVideo(s, src, idx) {
   const { id } = s,
-    scene = studies || queued ? sceneFor(s) : FILMS[idx],
+    scene = everyday || studies || queued ? sceneFor(s) : FILMS[idx],
     file = src + ".mp4";
   assert.equal(scene.key, s.key);
   assert(s.number === s.texts[4] && s.texts[3] === "TEXT US" && s.texts[6] === "LONG BEACH", id);
@@ -113,7 +114,7 @@ const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
 for (let i = 1; i <= (campaign ? queue.length : 12); i++) {
   const id = campaign ? queue[i - 1].id : "h" + String(i).padStart(2, "0"),
     dir =
-      (hailuo ? ".render/year-hailuo/" : studies ? ".render/year-studies/" : films ? ".render/house-commercials/" : variety ? ".render/variety/" : campaign ? ".render/queue/" : ".render/stages/") + id;
+      (everyday ? ".render/everyday/" : hailuo ? ".render/year-hailuo/" : studies ? ".render/year-studies/" : films ? ".render/house-commercials/" : variety ? ".render/variety/" : campaign ? ".render/queue/" : ".render/stages/") + id;
   const s = JSON.parse(fs.readFileSync(dir + ".json"));
   if (films || queued) checkRecipe(s, queue[i - 1]);
   const film = commercial(s);
@@ -133,7 +134,7 @@ for (let i = 1; i <= (campaign ? queue.length : 12); i++) {
       soundAndVideo(s, dir, i - 1);
       assert.deepEqual(s.cues, plan.cues);
     }
-    for (const prev of queued ? [] : studies ? history : films ? history.slice(history.length - ((i - 1) % 3)) : history.slice(-3)) {
+    for (const prev of queued ? [] : (everyday || studies) ? history : films ? history.slice(history.length - ((i - 1) % 3)) : history.slice(-3)) {
       assert(prev.layout !== layout && distinct(prev.positions, positions), id + " repeats " + prev.id);
     }
     history.push({ id, layout, positions });
@@ -254,12 +255,12 @@ for (let i = 1; i <= (campaign ? queue.length : 12); i++) {
     });
 }
 if (films) {
-  assert.equal(seenIds.size, hailuo ? 5 : studies ? 16 : 36);
-  assert.equal(counts.size, hailuo ? 5 : studies ? 16 : 7);
-  assert.equal(perProduct.size, studies ? 1 : 4);
+  assert.equal(seenIds.size, everyday ? 48 : hailuo ? 5 : studies ? 16 : 36);
+  assert.equal(counts.size, everyday ? 48 : hailuo ? 5 : studies ? 16 : 7);
+  assert.equal(perProduct.size, everyday ? 3 : studies ? 1 : 4);
   const rows = [Object.keys(report[0]), ...report.map((row) => Object.values(row))];
   const csv = rows.map((row) => row.map((cell) => '"' + String(cell).replaceAll('"', '""') + '"').join(",")).join("\r\n");
-  fs.writeFileSync(hailuo ? ".render/year-hailuo/audit.csv" : studies ? ".render/year-studies/audit.csv" : ".render/house-commercials/audit.csv", csv + "\r\n");
+  fs.writeFileSync(everyday ? ".render/everyday/audit.csv" : hailuo ? ".render/year-hailuo/audit.csv" : studies ? ".render/year-studies/audit.csv" : ".render/house-commercials/audit.csv", csv + "\r\n");
   console.log(queue.length, "commercials", Object.fromEntries(counts), Object.fromEntries([...signatures].map(([k, v]) => [k, v.size])));
 }
 if (variety) {

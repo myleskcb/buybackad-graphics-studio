@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Everyday 48 · iPhones LA · WeBuy.AD</title>
+<style>
+@font-face{font-family:Studio;src:url(studio.woff2)}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#101113;--fg:#f4f4f1;--dim:#b8babf;--hair:#35373b;--lime:#ddff64;--panel:#1b1d20}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px Studio,system-ui,sans-serif}
+main,.wrap,header{max-width:1328px;margin:auto;padding-inline:clamp(14px,3.6vw,60px)}
+header,.wrap,nav,.row,.title,.actions,.grade,.extras,.caption{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.wrap,.row,.title,.caption{justify-content:space-between}
+header{padding-top:24px;padding-bottom:22px}
+.logo{letter-spacing:-.06em;font-weight:900;font-size:22px}
+.logo span,.index,.lime{color:var(--lime)}
+.mono,.index{font:600 12px/1.4 ui-monospace,monospace;letter-spacing:.04em;text-transform:uppercase}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(35px,4vw,58px);line-height:1.02;letter-spacing:-.06em;margin:25px 0 9px}
+h1 span{font-weight:500;color:var(--dim)}
+p{line-height:1.45;color:var(--dim)}
+button,select,a,textarea,summary{font:inherit}
+button,select,a,summary{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button,select{background:var(--panel);font-weight:650;color:var(--fg);padding:9px 13px;border:1px solid var(--hair);border-radius:9px;font-size:14px;min-height:39px}
+select{padding-right:8px;max-width:100%}
+button:hover,select:hover{border-color:#858789}
+a{color:inherit;text-decoration-color:#71747b;text-underline-offset:4px}
+a:hover,summary:hover{color:var(--lime)}
+button.accent{background:var(--lime);border-color:var(--lime);color:#15161a}
+button.light{background:var(--fg);color:var(--bg)}
+:focus-visible{outline:3px solid #8dddf5;outline-offset:1px}
+.progress{margin-top:20px;display:flex;align-items:center;gap:14px;font-size:13px;font-weight:650}
+progress{appearance:none;width:198px;max-width:37vw;height:5px;border:0;background:#383b40;border-radius:5px;overflow:hidden}
+progress::-webkit-progress-bar{background:#383b40}
+progress::-webkit-progress-value{background:var(--lime)}
+#storage{color:var(--dim);font-weight:400}
+.bar{position:sticky;top:0;z-index:4;margin-top:22px;background:#101113f7;border-block:1px solid var(--hair)}
+.wrap{padding-block:13px}
+section{margin-top:31px;scroll-margin-top:100px;margin-bottom:56px}
+.title{justify-content:flex-start;gap:15px;margin-bottom:16px}
+.title h2{font-size:29px;letter-spacing:-.045em}
+.title p{font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:clamp(12px,1.6vw,24px)}
+article{overflow:hidden;background:var(--panel);border-radius:15px;border:1px solid var(--hair);min-width:0}
+article.playing{border-color:var(--lime)}
+.media{position:relative;background:#08090b;aspect-ratio:1}
+video{display:block;width:100%;aspect-ratio:1;cursor:pointer}
+article .body{padding:15px}
+.caption{font-size:12px;color:var(--dim)}
+h3{margin:7px 0 8px;font-size:22px;letter-spacing:-.04em}
+.row{gap:6px}
+.grade{gap:5px;margin-top:12px}
+.grade button{flex:1;padding:8px 6px;background:#25282c}
+button[aria-pressed=true]{color:#111419;border-color:transparent}
+[data-grade=good][aria-pressed=true]{background:#bdec8c}
+[data-grade=neutral][aria-pressed=true]{background:#f1cf83}
+[data-grade=bad][aria-pressed=true]{background:#ff9989}
+.track,.meta{color:var(--dim);font-size:13px;line-height:1.48}
+.track{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+summary{margin:15px 0 2px;font-size:13px;color:var(--dim)}
+.details{padding-top:8px}
+.details p{font-size:13px;margin:4px 0 12px}
+.axes{display:grid;gap:7px;grid-template-columns:repeat(2,1fr)}
+.axes label{font-size:13px}
+.axes select{display:block;width:100%;margin-top:3px;font-size:13px}
+textarea{resize:vertical;background:var(--bg);color:inherit;width:100%;margin-top:10px;min-height:65px;padding:9px;border-radius:7px;border:1px solid var(--hair)}
+.extras{border-top:1px solid var(--hair);padding-top:14px;margin-top:15px;font-weight:600;font-size:13px;gap:17px}
+.extras span{color:var(--dim);margin-left:auto;font-weight:400}
+[hidden]{display:none!important}
+#empty{margin:45px 0}
+footer{border-top:1px solid var(--hair);margin:40px 0;padding-top:18px;font-size:14px;line-height:1.6;color:var(--dim)}
+@media(max-width:920px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{gap:7px}nav{gap:6px}.title p{width:100%}.bar{position:static}}
+@media(max-width:595px){.grid{grid-template-columns:1fr}header{padding-bottom:8px}h1{margin-top:16px}.progress{flex-wrap:wrap;gap:8px}.title{gap:10px}.logo{font-size:20px}select,button{font-size:13px}section{margin-top:22px}h3{font-size:21px}}
+</style>
+<header><div class="logo">WeBuy<span>.AD</span></div><div class="mono">iPhones LA &nbsp; / &nbsp; OfferUp &nbsp; / &nbsp; Review</div></header>
+<main>
+<h1>Everyday <span>48</span></h1>
+<p>16 directions, three takes each. Play with sound, then rate what you’d run again.</p>
+<div class="progress"><progress max="48" value="0"></progress><span id="tally"></span><span id="storage" role="status"></span></div>
+</main>
+<div class="bar"><div class="wrap">
+<nav aria-label="Review filters">
+<button id="play" class="light">▶ Play all</button>
+<select id="family" aria-label="Direction"><option value="">All directions</option></select>
+<select id="subject" aria-label="Product"><option value="">All products</option><option>iPhone</option><option>MacBook</option><option>iPad</option></select>
+<select id="filter" aria-label="Rating"><option value="">All ratings</option><option value="unrated">Unrated</option><option value="good">Good</option><option value="neutral">Neutral</option><option value="bad">Bad</option><option value="top">Top 3</option></select>
+</nav>
+<div class="actions"><button id="load">Import</button><input hidden id="open" type="file" accept=".json,application/json"><button id="save" class="accent">Save ratings ↓</button></div>
+</div></div>
+<main><p id="empty" hidden>No ads match these filters. <button id="reset">Clear filters</button></p>
+<div id="grid"></div>
+<footer>Ratings stay in this browser. Save the JSON to keep a copy or import it under Commercial style → Preview commercial styles → Everyday in the video maker. A Bad vote takes that version out of suggestions. Neutral adds no preference. Good raises its rank. Ratings never approve or publish an ad. <a href="audit.csv">Download audit</a></footer>
+</main>
+<template id="card">
+<article>
+<div class="media"><video preload="none" playsinline></video></div>
+<div class="body">
+<div class="caption"><span class="index"></span><span class="subject"></span></div>
+<div class="row"><h3></h3><button class="toggle">▶ Play</button></div>
+<div class="track"></div>
+<div class="grade"></div>
+<details><summary>Notes, sound &amp; individual ratings</summary>
+<div class="details">
+<p class="cue"></p><p class="credit"></p>
+<div class="axes"></div><textarea maxlength="500" placeholder="What would you keep or change?" aria-label="Review notes"></textarea>
+</div></details>
+<div class="extras"><a class="movie" download>Video ↓</a><a class="photo" download>Exact photo ↓</a><span>1080 × 1080</span></div>
+</div></article>
+</template>
+<script>
+/*DATA*/
+/*DIRECTOR*/
+/*REVIEW*/
+</script>
+</html>

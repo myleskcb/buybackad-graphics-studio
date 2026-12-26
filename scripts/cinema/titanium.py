@@ -1,4 +1,4 @@
-"""Build local, editable Cycles scenes from sixteen independently sourced USDZs.
+"""Build local, editable Cycles scenes from the local iPhone models.
 Run with Blender -b -P scripts/cinema/titanium.py -- <asset root> <output>.
 Only finished photographs, films and turn frames belong in the app.
 """
@@ -26,6 +26,7 @@ parser.add_argument('--source-cache',type=Path)
 parser.add_argument('--save',action='store_true')
 parser.add_argument('--project',action='store_true')
 parser.add_argument('--score',type=Path)
+parser.add_argument('--panels',type=Path,help='Include iPhone 17 Pro with local display textures')
 args = parser.parse_args(sys.argv[sys.argv.index('--') + 1:])
 args.out = args.out.resolve()
 args.out.mkdir(parents=True, exist_ok=True)
@@ -35,6 +36,9 @@ finishes = {
     15:dict(black='363639',white='d2d1ce',natural='aaa69c',blue='404650'),
     16:dict(black='313133',white='d1cfcc',natural='a7a399',desert='b0967e')
 }
+if args.panels:
+    import seventeen
+    finishes[17]=seventeen.finishes
 # Reference width, height, depth and telephoto per Apple tech specs.
 sizes = {(15,False):(70.6,146.6,8.25,3), (15,True):(76.7,159.9,8.25,5),
          (16,False):(71.5,149.6,8.25,5), (16,True):(77.6,163,8.25,5)}
@@ -226,10 +230,17 @@ def scene(sc,p):
     blade=card('Strip',(0,-150,60),(0,0,100),16,275,.23,neutral,40)
     card('Horizon',(115,238,48),(135,365,75),145,60,2.8,amber)
     card('Bounce',(-95,198,98),(-65,365,125),115,110,.39,cream)
+    if 'plateau' in p:
+        # Cool strip and small warm kicker reflected by the convex lens coatings.
+        card('Optical strip',(54,-86,158),(-16,-7,132),6,39,.023,(.55,.68,1.),28)
+        card('Optical glint',(-78,-78,105),(-20,-6,132),14,5,.018,(.77,.6,1.),-19)
     H,W,B=p['height'],p['width'],p['buttons']
     def pose(f):
         if f<48:
             t=f/48
+            if 'plateau' in p:
+                x,y,z,r=p['lenses'][1]
+                return (x-10+15*t,y,z-2+2*t),-32+26*t,16-10*t,-24+20*t,142,41+46*t,30
             x,y,z,r=p['lenses'][1]
             return (x-13+4*t,y,z-5+7*t),-29+16*t,15-9*t,-31+12*t,119,37+12*t,28
         if f<80:
@@ -237,6 +248,8 @@ def scene(sc,p):
             return (W/2,0,B['Volume up']-4+11*t),69+15*t,17-14*t,57+10*t,132,45-6*t,18
         if f<112:
             t=(f-80)/32
+            if 'plateau' in p:
+                return (-W/2,0,B['Camera Control']-3+6*t),-48-5*t,-8+8*t,-59-5*t,122,30+1.5*t,21
             if 'Camera Control' in B:
                 return (-W/2,0,B['Camera Control']-5+10*t),-69-15*t,-10+8*t,-57-5*t,115,34+5*t,22
             return (-W/2+11,-3,B['Power']+10+5*t),-58+18*t,-9+12*t,-14+10*t,211,67+25*t,17
@@ -326,10 +339,14 @@ def projection(sc,out,set_frame):
 def shoot(gen,large,color):
     id=f'{gen}-pro'+('-max' if large else '')+'-'+color
     if args.only and id not in args.only.split(','): return
-    path=next((args.models/f'iphone-{gen}-pro').rglob(
-        id.replace('-','_').join(['iphone_','_titanium_5G.usdz']) if gen==15 else 'iphone-'+id.replace('-'+color,'-no-sim-'+color)+'-titanium.usdz'))
-    key=f'{gen}-{"max" if large else "pro"}-{color}'
-    sc,p=prepare(gen,large,color,path,key)
+    if gen==17:
+        path=args.models/'iphone-17-pro/2025/iphone-17-pro-e-sim.usdz'
+        sc,p=seventeen.build(path,large,color,args.panels,bounds)
+    else:
+        path=next((args.models/f'iphone-{gen}-pro').rglob(
+            id.replace('-','_').join(['iphone_','_titanium_5G.usdz']) if gen==15 else 'iphone-'+id.replace('-'+color,'-no-sim-'+color)+'-titanium.usdz'))
+        key=f'{gen}-{"max" if large else "pro"}-{color}'
+        sc,p=prepare(gen,large,color,path,key)
     print('PROFILE',id,p,flush=True)
     out=args.out/id
     out.mkdir(exist_ok=True)

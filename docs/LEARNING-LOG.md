@@ -7547,3 +7547,25 @@ still flags White on Pink, Yellow on Red and Lime on Magenta, as on the starting
 **Rejected** a closing-shot-only swap because the amber display was still visible above the keys and beside the ports. Those shots now use the same tilted display plane with softer focus. The original ribbons remain available, including with a PNG.
 
 **RESUME HERE** When adding a Mac, compare the first and last frames of the keyboard and port cuts, then turn past the edge of the lid and check the deck colour. Use the native panel from that model's file and keep the source files private.
+
+### 2026-12-26 · iPhone 17 Pro and Pro Max in Black tie
+
+**Studied** the two eSIM bodies in the supplied model, the back photographs in all three finishes, Apple’s product views and specifications, and the three static Pro wallpapers. The source poses face opposite ways. The file ships with the orange materials and screen. See [Black tie](BLACK-TIE.md) for sources and rebuild commands.
+
+**Measured** the plateau across its upper surface at roughly 61.84 mm on Pro and 67.95 mm on Pro Max. The three camera collars stay the same size. The flash, microphone and LiDAR line up to their right. The inlay sits 20.30 mm below the midpoint on both bodies. Checked 59 finishes in both aspect ratios and 3,480 frames in the phone turn catalog. The separate colour audit still flags White on Pink, Yellow on Red and Lime on Magenta.
+
+**Rejected** a centred logo patch and a shallow Camera Control angle. The former left the lower inlay visible during rotation and the latter let a soft reflection enter the macro. Kept the original plateau geometry and used a separate surface for the lower shield.
+
+**Changed** the selector, films, 360° views and display choices for both sizes. Cosmic Orange leads, followed by Deep Blue and Silver. The phone picker puts iOS first after Match. The logo switches stay independent. Verified the full screen and rear choices in the private review, packed scenes and a sample PNG in both 2K exports.
+
+**RESUME HERE** For the next dual-body file, isolate each device first and verify the camera order, inlay height and display orientation. Test a manual wallpaper across sizes, front and back at an oblique angle and the last frame of Camera Control. Check private turn copies against the finished manifest before packaging.
+
+## 2026-12-26 — Everyday commercial selection and review
+
+**Request** Build feedback and repeat protection into FullAd, then show 48 distinct everyday offers for review.
+
+**Changed** The square maker can take a named direction or suggest three from twelve, applying existing placement and motion checks to the customer's own words and products. The offline board and maker share a versioned JSON ballot. Good carries a bounded preference, Neutral is unweighted and Bad excludes the exact edition. Only previous choices count toward the 30-item history. Previewing a card leaves history untouched. Notes stay local. No review writes to an approval or posting queue.
+
+**Measured** The first pass caught cropped pairs, weak product contrast and two retired tracks. Comparing all placements together caught eight near repeats across families. After corrections, 48 distinct layouts, camera traces, recordings, cue timings and Foley orders passed. All 11,520 exported frames retained the offer. The smallest measured headline and number gaps were 2 and 3 px. All 48 JPEGs matched their own decoded MP4 frames byte for byte. Tested import, export, reload, product filtering, mobile width and a Bad vote changing the maker shortlist. Five Hailuo shots passed the moving-background test. Of 48 products, 40 are iPhone offers, five are MacBooks and three are iPads. The sitewide colour audit still flags White on Pink, Yellow on Red and Lime on Magenta, none used here.
+
+**RESUME HERE** Run node scripts/everyday_check.mjs. With GFX_BASE pointing to the local studio, run node scripts/season_stage_check.mjs --everyday for proofs, repeat with --encode, run node scripts/season_stage_audit.mjs --everyday, then node scripts/everyday_review.mjs. Set EVERYDAY_RATINGS to the saved JSON for every pass of a new selection. Keep each edition's proofs and media together. Retain the exact subject, CTA, buyer and location guards. Release of a shop ad still needs its separate existing approval.

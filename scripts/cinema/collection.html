@@ -28,6 +28,9 @@ input{accent-color:#f3cc88;width:80%;display:block;margin:14px auto}
 #bodies,#colors{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #bodies button,#colors button{padding:13px 10px;border:1px solid #40362b;color:#ddcdb9;border-radius:8px;font-size:15px}
 #colors{margin:12px 0 26px}
+#colors:has(>button:nth-child(3):last-child){grid-template-columns:repeat(3,1fr)}
+#colors:has(>button:nth-child(3):last-child) button{display:flex;align-items:center;flex-direction:column;gap:8px;padding-inline:3px}
+#colors:has(>button:nth-child(3):last-child) .dot{margin:0}
 #colors span.dot{height:19px;width:19px}
 #bodies [aria-pressed=true],#colors [aria-pressed=true],button:hover{background:#312519;border-color:#d5ad75;color:#fff8ea}
 #views{gap:6px 13px;margin-bottom:25px}
@@ -78,7 +81,8 @@ const catalogue=/* catalogue */;
 const $=s=>document.querySelector(s);
 const video=$("video"),turn=$("#turn"),angle=$("#turn input"),shot=$("#shot");
 const studio=catalogue[0].family!=="iphone",orbit=$("#turn video");
-let model=studio?0:2,finish=studio?0:3,view=0,drag;
+const titanium=catalogue[0].id==="15-pro";
+let model=titanium?2:0,finish=titanium?3:0,view=0,drag;
 if(studio)angle.value=345;
 function toggle(){if(video.paused)video.play();else video.pause();}
 $("#play").onclick=video.onclick=toggle;
@@ -128,7 +132,7 @@ function buttons(target,items,index,select){
 function render(){
   const name=id(),file=name+"/"+name;
   const macros=body().family==="mac"?["Keys","Ports","Lid"]:
-    studio?["Lens",body().id==="tab-mini"?"Edge":"Buttons","USB-C"]:["Lenses","Action",model>=2?"Camera Control":"Side button"];
+    studio?["Lens",body().id==="tab-mini"?"Edge":"Buttons","USB-C"]:["Lenses","Action",/^1[67]-/.test(body().id)?"Camera Control":"Side button"];
   const views=["Film","360°",...macros,body().fronts?"Back":"Wide"];
   if(body().fronts)views.push("Front","No logo","Front film");
   const movie=view===8?name+"/Front":file,playing=view===0||view===8;
@@ -154,7 +158,7 @@ function render(){
   }
   $("#turn img").alt=body().title+" · "+color().name;
   $("#title").textContent=body().title;
-  $("#label").textContent=color().name+(studio?"   /   Aluminium":"   /   "+(model===0?"3×":"5×")+" telephoto");
+  $("#label").textContent=color().name+(studio?"   /   Aluminium":body().id.startsWith("17-")?"   /   Aluminum · 4×":"   /   "+(model===0?"3×":"5×")+" telephoto");
   orbit.setAttribute("aria-label",body().title+" in "+color().name);
   buttons("#bodies",catalogue.map(b=>studio?b.title:b.title.slice(7)),model,i=>{
     const previous=color().id;
@@ -163,7 +167,7 @@ function render(){
   });
   buttons("#colors",body().colors.map(c=>'<span class="dot" style="--tone:'+c.tint+'"></span>'+c.name),finish,i=>finish=i);
   buttons("#views",views,view,i=>view=i);
-  if(studio)$("#scene-note").textContent="The Blender scene opens in "+color().name+" with the lighting, cameras and score packed in. Finishes are visual approximations.";
+  if(!titanium)$("#scene-note").textContent="The Blender scene opens in "+color().name+" with the lighting, cameras and score packed in. Finishes are visual approximations.";
   $("#note").textContent=playing?"8 seconds · After Hours · 2048 × 2048 · 24 fps. Pause to compare finishes at the same moment.":view===1?"Drag the product or use the slider to turn it. This inspection view stays out of the film.":"Open the photograph at 2K. Switch finishes to compare the same camera angle.";
 }
 render();

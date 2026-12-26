@@ -2516,7 +2516,7 @@ function shopStyle(st, stage) {
   if (!stage || !palette || !recording || (stage.track && stage.track !== st.track) ||
       (stage.season !== "off" && recording.kind !== stage.season) ||
       !st.phones?.length || st.phones.length > 2 || !st.phones.every(Boolean) ||
-      !st.offer_id || !/^[a-z0-9]+$/.test(st.offer_id) || !(Object.hasOwn(STAGE_LAYOUTS, st.stage_layout) || (stage.path && Object.hasOwn(yearLayouts,st.stage_layout))) || !st.headline || !st.feed_line || !st.points || contactError(st))
+      !st.offer_id || !/^[a-z0-9]+$/.test(st.offer_id) || !(Object.hasOwn(STAGE_LAYOUTS, st.stage_layout) || (stage.everyday && st.stage_layout===stage.layout) || (stage.path && Object.hasOwn(yearLayouts,st.stage_layout))) || !st.headline || !st.feed_line || !st.points || contactError(st))
     throw Error("Incomplete iPhones LA OfferUp recipe: " + st.offer_id);
   const seed = parseInt(st.offer_id, 36);
   if (!Number.isSafeInteger(seed)) throw Error("Invalid offer ID");
@@ -2824,7 +2824,7 @@ export function fullStyle(st, seed, phoneIndex = [], pick = {}, keep = [], opts 
     applyBackground(done, stage.clip);
     if (!done.stage_layout) done.stage_layout=stage.layout;
     if (!done.no_music) {
-      const rec=yearTrack(stage.track);
+      const rec=yearTrack(stage.track) || TRACKS.find(t=>t.id===stage.track);
       done.track=rec.id;
       done.bpm=rec.bpm>160 ? rec.bpm/2 : rec.bpm;
       done.sound_kit="pop";

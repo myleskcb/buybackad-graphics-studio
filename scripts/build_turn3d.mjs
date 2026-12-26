@@ -45,8 +45,8 @@ const STEP = 3, RENDER = 2120, SIZE = 1060, ENV = 1.6, ROOM = 0.2;
 
 /* The best sellers (the owner, 2026-11-22: the 16 Pro Max sells most, push the 17 Pro Max,
    the 18 Pro Max comes up), in every finish a model exists in. The 17 Pro's file is Cosmic Orange only (no
-   finishes in it), so its Deep Blue and Silver stay the slab. Two-size files hold the Pro beside the Pro
-   Max: `drop` leaves the Pro out. */
+   finishes in it), so use --pro17 and PRO17_PANELS for the two extra finishes. Two-size files hold the Pro beside the Pro
+   Max: `drop` leaves the other size out. */
 // 2022 and 2023 files open on the cameras. Turn them round before
 // sampling the glass or the screen gets treated as the back.
 const PHONES = {
@@ -70,7 +70,13 @@ const PHONES = {
   '16-pro-max-desert': { model: 'iphone-16-pro/2024/iphone-16-pro-max-no-sim-desert-titanium.usdz' },
   '16-pro-max-natural': { model: 'iphone-16-pro/2024/iphone-16-pro-max-no-sim-natural-titanium.usdz' },
   '16-pro-max-white': { model: 'iphone-16-pro/2024/iphone-16-pro-max-no-sim-white-titanium.usdz' },
-  '17-pro-max-cosmic-orange': { model: 'iphone-17-pro/2025/iphone-17-pro-e-sim.usdz', drop: 'RQNEPvSqUMnJxkk' },
+  ...Object.fromEntries(['17-pro','17-pro-max'].flatMap(body=>
+    ['cosmic-orange','deep-blue','silver'].map(color=>[body+'-'+color,{
+      model:'iphone-17-pro/2025/iphone-17-pro-e-sim.usdz',
+      drop:body==='17-pro'?'jqrLJsSCRSFSMip':'RQNEPvSqUMnJxkk',
+      yaw:body==='17-pro'?180:0,
+      panel:color==='cosmic-orange'?null:color
+    }]))),
   '18-pro-max-burgundy': { model: 'iphone-18-pro/2026/iphone-18-pro-e-sim.usdz', drop: 'UBGArkKGrAMRRnj', finish: 'Burgundy' },
   '18-pro-max-glacier': { model: 'iphone-18-pro/2026/iphone-18-pro-e-sim.usdz', drop: 'UBGArkKGrAMRRnj', finish: 'Glacier' },
   '18-pro-max-silver': { model: 'iphone-18-pro/2026/iphone-18-pro-e-sim.usdz', drop: 'UBGArkKGrAMRRnj', finish: 'Silver' },
@@ -113,6 +119,13 @@ function meanOf(file, b) {
 const hex = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
 
 const want = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(PHONES);
+const panels = process.env.PRO17_PANELS || join(ROOT, 'scratch_seventeen', 'panels');
+for (const id of want) {
+  const panel = PHONES[id]?.panel;
+  if (panel && !existsSync(join(panels, panel + '.jpg'))) {
+    throw Error('Missing ' + panel + '.jpg. Set PRO17_PANELS to the private 17 Pro panel folder first.');
+  }
+}
 const bin = renderer();
 const manifestFile = join(ROOT, 'motion/turn3d.json');
 const manifest = existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile, 'utf8')) : { step: STEP, phones: {} };
@@ -124,7 +137,8 @@ for (const id of want) {
   const t0 = Date.now(), tmp = mkdtempSync(join(tmpdir(), 'turn3d-' + id + '-'));
   const n = Math.round(360 / STEP), yaws = Array.from({ length: n }, (_, i) => i * STEP);
   run(bin, [join(MODELS, spec.model), join(tmp, 'f'), String(RENDER), ...yaws.map(y => `y${String(y).padStart(3, '0')}:${(y + (spec.yaw || 0)) % 360}:0:0`),
-    `--env=${ENV}`, `--room=${ROOM}`, ...(spec.drop ? [`--drop=${spec.drop}`] : []), ...(spec.finish ? [`--finish=${spec.finish}`] : [])]);
+    `--env=${ENV}`, `--room=${ROOM}`, ...(spec.drop ? [`--drop=${spec.drop}`] : []), ...(spec.finish ? [`--finish=${spec.finish}`] : []),
+    ...(spec.panel ? ["--pro17="+spec.panel,"--panel="+join(panels,spec.panel+".jpg")] : [])]);
   // the back, taken down, against the photograph: the gains that bring its glass to the photograph's colour
   const back = join(tmp, 'back.png');
   ff(['-i', join(tmp, 'f-y180.png'), '-vf', `scale=${SIZE}:${SIZE}:flags=lanczos`, back]);

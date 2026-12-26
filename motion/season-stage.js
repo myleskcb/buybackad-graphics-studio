@@ -2,6 +2,8 @@
 // All words, product IDs, marks and contact data belong to the calling style.
 import { canvas, drawPhone, formatNumber, inkSprite, loadFonts, lum, perksSprite, pointsOf, trim, turn3dReady } from "./engine.js";
 import { FONTS } from "./catalog.js";
+import { everydayFilm, everydayLayouts } from "./everyday/catalog.js";
+import { prepareTurn, turnFor, paintTurn } from "./everyday/portable.js";
 import { NEW_YEAR, bursts, fireworks } from "./season.js";
 import { fixedOffer } from "./shop-offer.js";
 import { ledge, ornament } from "./seasonal-art.js";
@@ -43,6 +45,8 @@ export const STAGES = [
 export const stageSubjects = ["iphone", "ipad", "mac", "macdesk"];
 export function stageFor(st) {
   if (!st?.season_stage || st.aspect !== "1:1" || (st.subject && !stageSubjects.includes(st.subject))) return;
+  const day=everydayFilm(st.season_stage);
+  if (day) return { ...day, clip:chosenBackground(day,st), ...(st.stage_type==="house"?{house:true,face:"barlow-cond"}:{}) };
   const year=yearFilm(st.season_stage);
   if (year) return {
     ...year, native: true,
@@ -98,6 +102,7 @@ export async function stageReady(st) {
     !s.native && art("trims"),
     ...(!s.native && ["ruby", "polar"].includes(s.ground) ? [art(s.ground)] : []),
     prepareFilm(s, st),
+    s.everyday && prepareTurn(st),
     loadFonts(faces),
     !st.subject || st.subject === "iphone" ? turn3dReady(st.phones) : null,
   ]);
@@ -552,7 +557,7 @@ export function planStage(ad, { numberPill, pin }) {
   // OfferUp fills a 652 × 728 gallery with the centre of our square.
   // Reserve the cropped sides plus breathing room. Art can still bleed.
   const offer = st.marketplace === "offerup";
-  const table = s.path ? {...STAGE_LAYOUTS,...yearLayouts}:STAGE_LAYOUTS;
+  const table = s.everyday ? {...STAGE_LAYOUTS,...everydayLayouts} : s.path ? {...STAGE_LAYOUTS,...yearLayouts}:STAGE_LAYOUTS;
   const layoutId = Object.hasOwn(table, st.stage_layout) ? st.stage_layout : s.layout || "classic";
   const baseLayout = table[layoutId];
   const layout = layoutId === "medallion" && phones.length > 1 ? { ...baseLayout, camera: [716, 192, 0.7] } : baseLayout;
@@ -712,6 +717,7 @@ export function planStage(ad, { numberPill, pin }) {
     ink,
     logo,
     tabletop,
+    turn: s.everyday && tabletop && turnFor(st),
     points,
     rows: chips.rows.map((r) => [cx + (r.x + r.w / 2 - chips.pad) * scale, cy + (r.y + r.h / 2 - chips.pad) * scale]),
     movingWords,
@@ -803,7 +809,16 @@ function frameSet(ad, t) {
   // Extend the wings behind centred scenes. The camera and all foreground
   // objects, including cutouts, stay at uniform scale.
   const w = layout.split || stub || layout.window ? 1000 * z : 1000;
-  c.drawImage(scene, x - w / 2, y, w, 1000 * z);
+  if (ad.stage.turn && layout.window && !ad.stage.s.clip) {
+    // Extend the studio lighting to the full aperture behind the turn.
+    const centre=y+282*z;
+    const g=c.createRadialGradient(x,centre,40,x,centre,266);
+    g.addColorStop(0,"#1c1008");
+    g.addColorStop(.62,"#1b100a");
+    g.addColorStop(1,"#060506");
+    c.fillStyle=g;
+    c.fillRect(0,0,1000,1000);
+  } else c.drawImage(scene, x - w / 2, y, w, 1000 * z);
   if (id === "marquee" || id === "premiere") {
     c.fillStyle = grad(c, 0, y + 456 * z, 0, y + 550 * z, [dark + "00", dark]);
     c.fillRect(0, y + 456 * z, 1000, 320);
@@ -963,9 +978,9 @@ function ground(ad, t) {
     halo(c, 500, 255, 500, s.kind ? hot + "55" : light + "82", 0.75);
   }
   const hang = hanging.bind(null, trimFor(s, t));
-  if (s.native && !s.clip && (["city", "midnight"].includes(s.kind) || s.key === "clock")) skyline(c, t, dark, hot, ad.stage.ink);
+  if (s.native && !s.everyday && !s.clip && (["city", "midnight"].includes(s.kind) || s.key === "clock")) skyline(c, t, dark, hot, ad.stage.ink);
   if (s.setArt) s.setArt(c, ad, movement(ad, t), { halo, oval, grad, lens, pedestal, garland, dial, bubbles });
-  if (s.kind) environment(c, ad, movement(ad, t), { halo, oval, grad, lens, pedestal, garland, hang, dial });
+  if (s.kind && !s.ownSet) environment(c, ad, movement(ad, t), { halo, oval, grad, lens, pedestal, garland, hang, dial });
   switch (s.key) {
     case "pine":
       garland(c, t, "#ffe09a", 64);
@@ -1032,6 +1047,13 @@ function ground(ad, t) {
       if (lum(phone.meta.metal) < 0.46) halo(c, ad.phones.length === 1 ? 500 : i ? 605 : 395, 265, 211, hot + "9a", 1.34);
     });
   }
+  if (s.everyday && !ad.stage.tabletop) halo(c,500,280,348,dark+"cb",0.92);
+  if (ad.stage.turn && !s.clip && !ad.stage.layout.window) {
+    const shade = c.createLinearGradient(0,0,1000,0);
+    for (const [stop, alpha] of [[0,"20"],[.17,"cf"],[.34,"ff"],[.66,"ff"],[.83,"cf"],[1,"20"]])
+      shade.addColorStop(stop,"#140d09"+alpha);
+    c.fillStyle=shade; c.fillRect(0,0,1000,700);
+  }
   if (s.key === "globe") flurry(c, t, 67);
   // Keep the launch inside a narrow picture window on either side of the product.
   for (const e of bursts(ad)) {
@@ -1039,7 +1061,7 @@ function ground(ad, t) {
     fireworks(c, { ...e, x: e.pan < 0 ? left : right, y: 0.38 + e.y * 0.37 }, t, 1000, 562, 900, hot);
   }
   // Rim light around dark notebook displays without changing the actual screen.
-  if (ad.st.subject === "mac")
+  if (ad.st.subject === "mac" && !ad.stage.turn)
     halo(
       c,
       500,
@@ -1172,7 +1194,9 @@ export function paintStage(c, ad, t) {
   };
   const m = s.kind && movement(ad, t);
   if (m) commercialProps(c, ad, m, false);
-  if (stage.tabletop) {
+  if (stage.turn) {
+    bounds = paintTurn(c,stage,phones[0],blocking(m,0,false),k);
+  } else if (stage.tabletop) {
     const globe = s.key === "globe";
     if (globe) glass(c, 500, 278, 234, false);
     // The full-size outer ring reaches y=547, inside the classic title

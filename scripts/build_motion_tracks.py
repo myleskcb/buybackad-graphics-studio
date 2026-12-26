@@ -210,6 +210,12 @@ def main():
                                                      "license": g("LicenseShortName"), "artist": g("Artist"), "date": g("DateTimeOriginal")}
         time.sleep(2)
     manifest, total = [], 0
+    # Commercial masters live in this repository. A refresh of the
+    # recording library must retain their catalog and attribution.
+    index = os.path.join(OUT, "index.json")
+    if os.path.isfile(index):
+        with open(index) as f:
+            manifest.extend(t for t in json.load(f)["tracks"] if t["kind"] == "commercial")
     for tid, (title, kind, src, how, basis) in {**TRACKS, **LOCAL}.items():
         if src.startswith("File:"):
             meta = info.get(src)

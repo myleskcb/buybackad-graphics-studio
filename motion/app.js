@@ -1,3 +1,4 @@
+import {everyday, everydayFilm, families} from "./everyday/catalog.js";
 import {STAGES,stageFor,stageSubjects} from "./season-stage.js";
 import { DIRECTIONS, FILMS } from "./commercial.js";
 import { TRACKS as RECORDINGS } from "./tracks.js";
@@ -148,11 +149,11 @@ const fullOf = st => {
   // A subject menu supplies a long, generic model list. Use the compact
   // seasonal line only for that default. Always measure a customer's own copy.
   const stage = stageFor(st);
-  if (stage && stage.season !== "off" && !R && st.feed_line == null) {
+  if (stage && (stage.season !== "off" || stage.everyday) && !R && st.feed_line == null) {
     const L = lineWords(S, st.lang);
     if (st.tag === L.models.toUpperCase()) {
       const ny = stage.season === "new_year";
-      extra.feed_line = st.lang === "es" ? (ny ? "FELIZ AÑO NUEVO" : "FELICES FIESTAS") : (ny ? "HAPPY NEW YEAR" : "HAPPY HOLIDAYS");
+      extra.feed_line = stage.everyday ? (st.lang==="es"?"PIDE UNA OFERTA":"GET A QUOTE") : st.lang === "es" ? (ny ? "FELIZ AÑO NUEVO" : "FELICES FIESTAS") : (ny ? "HAPPY NEW YEAR" : "HAPPY HOLIDAYS");
       if (st.headline === L.heads[0].toUpperCase()) extra.headline = L.heads[0];
     }
   }
@@ -371,20 +372,21 @@ function restore() {
 
 // Only remember placements, never the customer's text or artwork. Save the
 // chosen recipe on the style so preview, undo and export use the same shot.
+const directedFilm = key => everydayFilm(key) || yearFilm(key);
 const stageHistory = [];
 let updateGallery;
 // Directed layouts have their own pins. Keep a customer's ordinary stage
 // choices intact across preview, scene changes, history and saved projects.
 function setScene(style,key) {
   if (key && artOf(style)) toClassic(style);   // a stage is the classic ad's
-  const film=yearFilm(key);
+  const film=directedFilm(key);
   if (film) {
-    if (!yearFilm(style.season_stage))
+    if (!directedFilm(style.season_stage))
       style.previous_stage={stage_layout:style.stage_layout, stage_pinned:style.stage_pinned, stage_type:style.stage_type};
     style.stage_layout=film.layout;
     style.stage_type="";
     style.stage_pinned=true;
-  } else if (yearFilm(style.season_stage)) {
+  } else if (directedFilm(style.season_stage)) {
     delete style.stage_type;
     delete style.stage_layout;
     delete style.stage_pinned;
@@ -402,7 +404,7 @@ function setScene(style,key) {
 // proof. Try only checked placements in this scene. Do not replace their
 // product, background, number or copy just to make a template fit.
 async function fitDirection(st) {
-  const film = yearFilm(st.season_stage);
+  const film = directedFilm(st.season_stage);
   const check = (style, only) => selectLayout(style, s => adFor(s,1080,1080), [], {only, samples:12});
   const first = check(st, film.layout);
   if (first.entry) return first;
@@ -448,7 +450,7 @@ async function rebuild({ rotate = false, requested = "", directed = false } = {}
     if (id !== state.buildId) return;
     let fitNote="";
     if (st.full && stageFor(st) && (requested || rotate)) {
-      const autoFit = directed && yearFilm(st.season_stage) && !fixedOffer(st);
+      const autoFit = directed && directedFilm(st.season_stage) && !fixedOffer(st);
       const result = autoFit ? await fitDirection(st) : selectLayout(st, s => adFor(s,1080,1080), stageHistory, { only: requested });
       if (id !== state.buildId) return;
       if (result.entry) {
@@ -1167,8 +1169,12 @@ function buildPanel() {
     async make(key, width) {
       const st = settle(setScene({...state.style},key));
       await readyToDraw(st);
-      if (yearFilm(key) && !fixedOffer(st)) {
+      if (directedFilm(key) && !fixedOffer(st)) {
         const result=await fitDirection(st);
+        if (!result.entry && everydayFilm(key)) {
+          const draft=adFor(st,1080,1080);
+          throw Error(draft.stageNote || (!st.biz && !st.feed_claim ? "Add your shop name in Words to check the offer." : "Try a shorter headline or another direction."));
+        }
         if (result.entry) st.stage_layout=result.entry.id;
       } else if (!st.stage_pinned) {
         const result = selectLayout(st, s => adFor(s,1080,1080), stageHistory);
@@ -1183,6 +1189,8 @@ function buildPanel() {
     marks(ctx,w) { if (state.marks) drawMarks(ctx,w,w); },
   });
   fill("mix-stage", [["","Standard layout"]]);
+  for(const direction of families)
+    group("mix-stage","Everyday · "+direction,everyday.filter(f=>f.direction===direction).map(f=>[f.key,f.name]));
   group("mix-stage","New Year 2027",directors.map(s=>[s.key,s.id.toUpperCase()+" · "+s.name]));
   for (const [kind, title] of DIRECTIONS)
     group("mix-stage", title, FILMS.filter(s => s.kind === kind).map(s => [s.key, s.name]));
@@ -1211,7 +1219,7 @@ function buildPanel() {
       s.season=stage.season;s.festive=stage.festive;s.take=0;
       state.locked.add("season");
     }
-    save();rebuild({rotate:!s.stage_pinned, directed:true, requested:yearFilm(s.season_stage)?.layout});
+    save();rebuild({rotate:!s.stage_pinned, directed:true, requested:directedFilm(s.season_stage)?.layout});
   };
   fill("mix-season", OPTIONS.season.map(k=>[k,SOUND_NAMES.season[k]]));
   const ideas = [
@@ -1460,7 +1468,7 @@ function syncPanel(st) {
   $("shot-field").hidden = !!scene;
   $("mix-stage-type").value=st.stage_type || "";
   $("mix-stage-type").disabled=!stageFor(st);
-  const layouts=scene?.path ? {...STAGE_LAYOUTS,...yearLayouts} : STAGE_LAYOUTS;
+  const layouts=scene?.everyday ? {...STAGE_LAYOUTS,[scene.layout]:scene.slots} : scene?.path ? {...STAGE_LAYOUTS,...yearLayouts} : STAGE_LAYOUTS;
   $("mix-stage-layout").replaceChildren(...Object.entries(layouts).map(([id,l])=>new Option(l.name,id)));
   $("mix-stage-layout").value=state.ad?.stage?.layoutId || "classic";
   $("stage-set").hidden=!scene?.path || fixedOffer(st);
