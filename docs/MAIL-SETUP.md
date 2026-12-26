@@ -73,9 +73,16 @@ Under **Host Records**, press **Add New Record** three times:
 
 Press the green tick on each row to save. Namecheap says records take about 30 minutes.
 
-To check them from anywhere:
+To check them from anywhere, once they are saved:
 `https://dns.google/resolve?name=send.webuy.ad&type=CNAME` (and `resend._domainkey.webuy.ad`,
-`_dmarc.webuy.ad` with `type=TXT`).
+`_dmarc.webuy.ad` with `type=TXT`). Not before: a "not found" is remembered for up to 30 minutes.
+
+Saved, and still nothing? Ask for a name nobody has asked for, which Namecheap always answers live:
+`https://dns.google/resolve?name=any-new-word.webuy.ad&type=A`. The number after
+`hostmaster.registrar-servers.com.` is the domain's last save, in Unix seconds. `1795496205` is
+2026-11-24, before any of these rows: if it still says that, nothing was saved on Namecheap's page.
+The right page already lists `www` → `buybackad-finished-copy.netlify.app`, and a row that saved is
+still there after a refresh.
 
 ## 3. Verify in Resend
 

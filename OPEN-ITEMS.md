@@ -5201,6 +5201,11 @@ one is an MX. Free: 3,000 a month, 100 a day, across the account. `mail.mjs`, bo
 checks, the privacy policy and `docs/MAIL-SETUP.md` moved with it; mail_check passes 115 on Resend's fields
 and fails on the Postmark code. Nothing was ever sent through Postmark: its key was never set (`"mail":false`).
 
+**Parked 2026-12-26** (the owner: "Leave email off"). Where it stands: none of the three rows is saved at
+Namecheap (webuy.ad's last save there is 2026-11-24 04:56 UTC), the live site reads no Resend key, and whether
+webuy.ad was added at Resend is not known. To pick it up, start at step 1 of `docs/MAIL-SETUP.md`. The code
+and that guide are on claude/confident-bardeen-35mz2g; until it is merged, `main` still says Postmark.
+
 Done 2026-11-24: see DESIGN-LAW 182. The provider then was Postmark: Namecheap's free Email Forwarding owns
 the domain's MX records and cannot share the domain with another mail service, and Resend needed an MX on
 `send.webuy.ad` (Custom MX, which switches the forwarding off).
@@ -5243,6 +5248,11 @@ Open:
    still says a link is on its way and nothing arrives; Netlify's function log says `Resend: …`.
 7. **The words** were written here, plain and signed WeBuy.AD; the owner has not read them yet
    (`netlify/lib/mail.mjs` resetMail and confirmMail).
+8. **While mail is off, the owner has no way to let somebody back in** (found 2026-12-26). Forgot password?
+   says "Write to support@webuy.ad and we'll get you back in", and no admin route makes a reset link or sets a
+   password. What works today: Continue with Google opens the same account when its email is the person's
+   Google address (`/auth/google` finds the account by email). An admin-only "make a reset link", shown once
+   for the owner to send from their own mailbox, would need no mail provider.
 
 
 ## CL. 2026-11-25 — the brand card: one card for the logo, the kit and the card maker (DESIGN-LAW 185)
