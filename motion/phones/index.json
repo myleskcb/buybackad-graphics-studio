@@ -125,31 +125,100 @@
    "id": "16-white-as-lavender",
    "model": "iPhone 17",
    "finish": "Lavender",
-   "metal": "#cdc6ce",
-   "w": 427,
+   "metal": "#e1d4ec",
+   "w": 434,
    "h": 900,
-   "repaint": true,
-   "ok": true
+   "repaint": false,
+   "ok": true,
+   "render": true
   },
   {
    "id": "16-white-as-sage",
    "model": "iPhone 17",
    "finish": "Sage",
-   "metal": "#bfc6b9",
-   "w": 427,
+   "metal": "#ced8c7",
+   "w": 434,
    "h": 900,
-   "repaint": true,
-   "ok": true
+   "repaint": false,
+   "ok": true,
+   "render": true
   },
   {
    "id": "16-white-as-mist-blue",
    "model": "iPhone 17",
    "finish": "Mist Blue",
-   "metal": "#c5cdce",
-   "w": 427,
+   "metal": "#d2deef",
+   "w": 434,
    "h": 900,
-   "repaint": true,
-   "ok": true
+   "repaint": false,
+   "ok": true,
+   "render": true
+  },
+  {
+   "id": "iphone-17-white",
+   "model": "iPhone 17",
+   "finish": "White",
+   "metal": "#f7f7f6",
+   "w": 434,
+   "h": 900,
+   "repaint": false,
+   "ok": true,
+   "render": true
+  },
+  {
+   "id": "iphone-17-black",
+   "model": "iPhone 17",
+   "finish": "Black",
+   "metal": "#37383a",
+   "w": 434,
+   "h": 900,
+   "repaint": false,
+   "ok": true,
+   "render": true
+  },
+  {
+   "id": "iphone-air-sky-blue",
+   "model": "iPhone Air",
+   "finish": "Sky Blue",
+   "metal": "#d7e6ee",
+   "w": 435,
+   "h": 900,
+   "repaint": false,
+   "ok": true,
+   "render": true
+  },
+  {
+   "id": "iphone-air-light-gold",
+   "model": "iPhone Air",
+   "finish": "Light Gold",
+   "metal": "#f2e8d5",
+   "w": 435,
+   "h": 900,
+   "repaint": false,
+   "ok": true,
+   "render": true
+  },
+  {
+   "id": "iphone-air-cloud-white",
+   "model": "iPhone Air",
+   "finish": "Cloud White",
+   "metal": "#f7f8f6",
+   "w": 435,
+   "h": 900,
+   "repaint": false,
+   "ok": true,
+   "render": true
+  },
+  {
+   "id": "iphone-air-space-black",
+   "model": "iPhone Air",
+   "finish": "Space Black",
+   "metal": "#313133",
+   "w": 435,
+   "h": 900,
+   "repaint": false,
+   "ok": true,
+   "render": true
   },
   {
    "id": "16-pro-max-desert",

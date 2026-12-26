@@ -1,6 +1,6 @@
 // Crops are active display areas in our own complete on-device renders.
 // No source models, standalone Apple wallpaper downloads or shop details.
-import {byId, family, swatch, finishTitle} from "./models.js";
+import {byId, family, swatch, finishTitle, models} from "./models.js";
 
 const faces = {
   // Enclosure W, H, D, lit W, H, corner radius and screen radius (mm).
@@ -15,6 +15,8 @@ const faces = {
   "15-pro-max":[76.7,159.9,8.25,71.2,154.4,12.8,10.2],
   "16-pro":[71.5,149.6,8.25,66.8,144.9,12.45,10.1],
   "16-pro-max":[77.6,163,8.25,72.8,158.2,13,10.6],
+  "iphone-17":[71.5,149.6,7.95,66.62,144.72,12.4,10],
+  "iphone-air":[74.7,156.2,5.64,69.54,151.04,12.5,10],
   "17-pro":[71.9,150,8.75,66.62,144.72,12.5,9.9],
   "17-pro-max":[78,163.4,8.75,72.72,158.12,12.5,9.9]
 };
@@ -53,6 +55,8 @@ export const choices=[
     ...["blue","pink","yellow","silver"].map(c=>["tab-a16-"+c,"iPad · "+finishTitle(c,"tab-a16")])
   ]],
   ["iOS",[
+    ...models["iphone-17"].map(c=>["iphone-17-"+c,"17 · "+finishTitle(c,"iphone-17")]),
+    ...models["iphone-air"].map(c=>["iphone-air-"+c,"Air · "+finishTitle(c,"iphone-air")]),
     ...["cosmic-orange","deep-blue","silver"].map(c=>["17-pro-"+c,"17 Pro · "+finishTitle(c,"17-pro")]),
     ...["black","natural","blue","white"].map(c=>["15-pro-"+c,"15 Pro · "+finishTitle(c).split(" ")[0]]),
     ...["black","natural","desert","white"].map(c=>["16-pro-"+c,"16 Pro · "+finishTitle(c).split(" ")[0]]),
@@ -73,7 +77,7 @@ export function matching(id){
   return id;
 }
 export function sourceURL(key){
-  return wideSource(key)||key.startsWith("tab-")||key.startsWith("17-pro-")?"faces/"+key+".webp":"../turn3d/"+key+"/000.webp";
+  return wideSource(key)||key.startsWith("tab-")||key.startsWith("iphone-")||key.startsWith("17-pro-")?"faces/"+key+".webp":"../turn3d/"+key+"/000.webp";
 }
 export function loadImage(src){
   const im=new Image();
@@ -190,6 +194,18 @@ function camera(look,i,angle,aspect){
     }else if(mac){
       c=[9.75-16*q,lid[7],lid[8]-6];
       yaw=151+13*q;pitch=5+6*q;roll=15-7*q;dist=294;width=120-16*q;
+    }else if(model.startsWith("iphone-") && i>=48){
+      // The low side cameras can see a sliver of the rear inlay.
+      const air=model==="iphone-air";
+      if(i<80){
+        const s=(i-48)/32;
+        c=[w/2,0,(air?107.96:101.37)+7-7*s];
+        yaw=72+17*s;pitch=10-9*s;roll=61+8*s;dist=145;width=54-7*s;
+      }else{
+        const s=(i-80)/32;
+        c=[-w/2,0,51.41-4+8*s];
+        yaw=-76-11*s;pitch=-8+8*s;roll=-58-6*s;dist=130;width=31+6*s;
+      }
     }else if(phone){
       const s=(i-80)/32;
       if(gold){
@@ -223,7 +239,7 @@ function camera(look,i,angle,aspect){
   const facing=mac?(ca*cp+slope*sp)/Math.hypot(1,slope):ca;
   const show=orbit?(mac?facing>0:ca<0):mac?(i<80||i>=112):i>=112&&look.front;
   // On the 17 Pro and Pro Max the inlay moved down into the lower shield.
-  const offsetZ=model.startsWith("17-pro")?-20.30:phone?0:2.7;
+  const offsetZ=model.startsWith("17-pro")?-20.30:model==="iphone-air"?.90:model==="iphone-17"?1.64:phone?0:2.7;
   const rear=mac?plane(lid[7],lid[8],slope):plane(phone?-d/2:-d/2+.38,center+offsetZ);
   const screen=mac?plane(lid[2],lid[3],slope):plane(orbit?d/2:-d/2,center,0,orbit?-1:1);
   const edge=plane(d/2,center);
@@ -446,7 +462,9 @@ export function applyLook(plate,i,look,angle=null){
   if(!look)return plate;
   const orbit=angle!==null;
   if(!orbit && i<112){
-    if(i<80 ? !(look.lid&&look.replace) : !look.hide || /^1[67]-/.test(look.model))return plate;
+    if(look.model.startsWith("iphone-")){
+      if(i<48||!look.hide)return plate;
+    }else if(i<80 ? !(look.lid&&look.replace) : !look.hide || /^1[67]-/.test(look.model))return plate;
   }
   if(!look.front && !look.hide && !look.set && !(look.lid&&look.replace) &&
       !(orbit&&look.replace))return plate;

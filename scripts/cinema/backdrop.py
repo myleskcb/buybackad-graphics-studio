@@ -7,7 +7,8 @@ import bpy
 args=sys.argv[sys.argv.index('--')+1:]
 root=Path(args[0]).resolve()
 for model in args[1:] or ('15-pro','15-pro-max','16-pro','16-pro-max'):
-    slug=model+('-cosmic-orange' if model.startswith('17-pro') else '-black')
+    suffix={'iphone-17':'-lavender','iphone-air':'-sky-blue'}
+    slug=model+suffix.get(model,'-cosmic-orange' if model.startswith('17-pro') else '-black')
     src=root/slug/(slug+'.blend')
     for _ in range(900):
         if src.exists(): break
@@ -15,7 +16,14 @@ for model in args[1:] or ('15-pro','15-pro-max','16-pro','16-pro-max'):
     bpy.ops.wm.open_mainfile(filepath=str(src))
     sc=bpy.context.scene
     sc.cycles.device="CPU"
-    sc.cycles.denoising_use_gpu=False
+    if model in suffix:
+        prefs=bpy.context.preferences.addons['cycles'].preferences
+        prefs.compute_device_type='METAL'
+        prefs.refresh_devices()
+        if any(d.type=='METAL' for d in prefs.devices):
+            for d in prefs.devices:d.use=d.type=='METAL'
+            sc.cycles.device='GPU'
+    sc.cycles.denoising_use_gpu=sc.cycles.device=='GPU'
     sc.render.resolution_percentage=25
     sc.cycles.samples=3
     out=root/(model+'-background')

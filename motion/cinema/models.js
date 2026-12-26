@@ -6,7 +6,9 @@ export const models = {
   "16-pro":["black","white","natural","desert"],
   "16-pro-max":["black","white","natural","desert"],
   "17-pro":["cosmic-orange","deep-blue","silver"],
-  "17-pro-max":["cosmic-orange","deep-blue","silver"]
+  "17-pro-max":["cosmic-orange","deep-blue","silver"],
+  "iphone-17":["lavender","sage","mist-blue","white","black"],
+  "iphone-air":["sky-blue","light-gold","cloud-white","space-black"]
 };
 export const tints = {gold:"#dec794",black:"#363639",white:"#e5e4df",natural:"#aaa69c",blue:"#485572",desert:"#bd9e82",
   "cosmic-orange":"#ee793e","deep-blue":"#3d455c",silver:"#dededc"};
@@ -27,14 +29,21 @@ export const portable = {
 };
 export const products={iphone:"iPhones",ipad:"iPads",mac:"MacBooks"};
 export const family=key=>key.startsWith("book-")?"mac":key.startsWith("tab-")?"ipad":"iphone";
-export const swatch=(model,color)=>portable[model]?.[1][color] ?? tints[color];
+const finishes25={
+  "iphone-17":{lavender:"#e1d4ec",sage:"#ced8c7","mist-blue":"#d2deef",white:"#f7f7f6",black:"#37383a"},
+  "iphone-air":{"sky-blue":"#d7e6ee","light-gold":"#f2e8d5","cloud-white":"#f7f8f6","space-black":"#313133"}
+};
+// Preserve the three original video maker identifiers so previously saved ads keep their selection.
+export const catalogId=id=>id.replace(/^iphone-17-(lavender|sage|mist-blue)$/, "16-white-as-$1");
+export const cinemaId=id=>id?.replace(/^16-white-as-(lavender|sage|mist-blue)$/, "iphone-17-$1");
+export const swatch=(model,color)=>portable[model]?.[1][color] ?? finishes25[model]?.[color] ?? tints[color];
 export const inventory={...models,...Object.fromEntries(Object.entries(portable).map(([id,[,colors]])=>[id,Object.keys(colors)]))};
 const entries=Object.entries(inventory).flatMap(([model,colors])=>colors.map(color=>[model+"-"+color,{model,color}]));
 export const byId=Object.fromEntries(entries);
 export const allDevices=Object.keys(byId);
 export const orbit=id=>"films/"+id+"-turn.mp4";
-export const modelTitle = key=>portable[key]?.[0] ?? "iPhone "+key.split("-").map(title).join(" ");
-export const finishTitle = (key,model)=>portable[model]||model?.startsWith("17-pro")?key.split("-").map(title).join(" "):key==="gold" ? "Gold" : title(key)+" Titanium";
+export const modelTitle = key=>portable[key]?.[0] ?? "iPhone "+key.replace(/^iphone-/,"").split("-").map(title).join(" ");
+export const finishTitle = (key,model)=>portable[model]||finishes25[model]||model?.startsWith("17-pro")?key.split("-").map(title).join(" "):key==="gold" ? "Gold" : title(key)+" Titanium";
 function title(word) { return word[0].toUpperCase()+word.slice(1); }
 export const devices = Object.entries(models).flatMap(([model,finishes])=>finishes.map(finish=>model+"-"+finish));
 export const film = (id,small=false)=>(id==="14-pro-max-gold"?"gold":"films/"+id)+(small?"-preview":"")+".mp4";

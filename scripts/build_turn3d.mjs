@@ -37,6 +37,7 @@ import { tmpdir, homedir } from 'node:os';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 
+import {models, catalogId} from '../motion/cinema/models.js';
 const ROOT = new URL('..', import.meta.url).pathname;
 const OUT = join(ROOT, 'motion/turn3d');
 const MODELS = process.env.MODELS || join(homedir(), 'Library/Mobile Documents/com~apple~CloudDocs/webuy-3d-models');
@@ -76,6 +77,11 @@ const PHONES = {
       drop:body==='17-pro'?'jqrLJsSCRSFSMip':'RQNEPvSqUMnJxkk',
       yaw:body==='17-pro'?180:0,
       panel:color==='cosmic-orange'?null:color
+    }]))),
+  ...Object.fromEntries(['iphone-17','iphone-air'].flatMap(body=>
+    models[body].map(color=>[catalogId(body+'-'+color),{
+      model:body+'/2025/'+body+'-e-sim.usdz',yaw:body==='iphone-air'?90:0,
+      phone25:body+'-'+color,method:4
     }]))),
   '18-pro-max-burgundy': { model: 'iphone-18-pro/2026/iphone-18-pro-e-sim.usdz', drop: 'UBGArkKGrAMRRnj', finish: 'Burgundy' },
   '18-pro-max-glacier': { model: 'iphone-18-pro/2026/iphone-18-pro-e-sim.usdz', drop: 'UBGArkKGrAMRRnj', finish: 'Glacier' },
@@ -120,7 +126,12 @@ const hex = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).j
 
 const want = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(PHONES);
 const panels = process.env.PRO17_PANELS || join(ROOT, 'scratch_seventeen', 'panels');
+const panels25 = process.env.PHONE25_PANELS || join(ROOT,'scratch_air17','panels');
 for (const id of want) {
+  const phone = PHONES[id]?.phone25;
+  if (phone && !existsSync(join(panels25, phone+'.jpg'))) {
+    throw Error('Missing '+phone+'.jpg. Set PHONE25_PANELS to the private 17 and Air panel folder.');
+  }
   const panel = PHONES[id]?.panel;
   if (panel && !existsSync(join(panels, panel + '.jpg'))) {
     throw Error('Missing ' + panel + '.jpg. Set PRO17_PANELS to the private 17 Pro panel folder first.');
@@ -138,6 +149,7 @@ for (const id of want) {
   const n = Math.round(360 / STEP), yaws = Array.from({ length: n }, (_, i) => i * STEP);
   run(bin, [join(MODELS, spec.model), join(tmp, 'f'), String(RENDER), ...yaws.map(y => `y${String(y).padStart(3, '0')}:${(y + (spec.yaw || 0)) % 360}:0:0`),
     `--env=${ENV}`, `--room=${ROOM}`, ...(spec.drop ? [`--drop=${spec.drop}`] : []), ...(spec.finish ? [`--finish=${spec.finish}`] : []),
+    ...(spec.phone25 ? ["--phone25="+spec.phone25,"--panel="+join(panels25,spec.phone25+".jpg")] : []),
     ...(spec.panel ? ["--pro17="+spec.panel,"--panel="+join(panels,spec.panel+".jpg")] : [])]);
   // the back, taken down, against the photograph: the gains that bring its glass to the photograph's colour
   const back = join(tmp, 'back.png');

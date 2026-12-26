@@ -4,6 +4,7 @@ import { chromium } from "playwright";
 import { readFileSync, mkdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { FILMS } from "../motion/commercial.js";
+import { everyday } from "../motion/everyday/catalog.js";
 import { directors,yearTracks } from "../motion/year-studies.js";
 import { TRACKS } from "../motion/tracks.js";
 
@@ -36,7 +37,7 @@ try {
   await ready();
   await page.click("#start-continue");
   await page.click("#tab-media");
-  assert.equal(await page.locator("#mix-stage option[value^='film-']").count(), FILMS.length + directors.length);
+  assert.equal(await page.locator("#mix-stage option[value^='film-']").count(), FILMS.length + directors.length + everyday.length);
   assert.equal(await page.locator("#recording option").count(), TRACKS.length + yearTracks.length + 2); // Automatic, the original score and licensed tracks
   await page.locator("#step-media .mo-phone-only summary").first().click();
   await page.check("#model-phones");
@@ -85,7 +86,7 @@ try {
     assert.equal((await saved()).number,"(562) 999-4994");
     assert.equal(await page.textContent("#stage-note"),"", f.key);
   };
-  for (const f of all ? FILMS : [FILMS[0], FILMS[4]]) await choose(f);
+  for (const f of all ? [...everyday, ...FILMS] : [FILMS[0], FILMS[4]]) await choose(f);
   await choose(FILMS.find(f => f.key === "film-retail-2"));
   assert.equal((await saved()).stage_layout,"medallion");
   assert.equal((await saved()).stage_background,undefined);
@@ -168,5 +169,5 @@ try {
     console.log(mp4, jpg);
   }
   assert.deepEqual(errors,[]);
-  console.log(badges.length,"3D options,",all?FILMS.length+directors.length:process.argv.includes("--year-studies")?directors.length+3:4,"scenes tried,",TRACKS.length+yearTracks.length,"recordings, local beat selection, saved choice, mobile size menu passed");
+  console.log(badges.length,"3D options,",all?FILMS.length+directors.length+everyday.length:process.argv.includes("--year-studies")?directors.length+3:4,"scenes tried,",TRACKS.length+yearTracks.length,"recordings, local beat selection, saved choice, mobile size menu passed");
 } finally { await browser.close(); }

@@ -2,8 +2,8 @@
 the engine turns them (motion/phones). Every check is MEASURED off the pixels:
 
   size      900 tall, trimmed edge to edge, the width index.json says
-  shape     width/height against Apple's published dimensions (same 0.993 scale
-            the whole set sits on)
+  shape     width/height against Apple's published dimensions (0.993 scale
+            for the photo set, full scale between rails for orthographic renders)
   square    the silhouette is a true rectangle: left/right edges vertical,
             top/bottom level (a back shot at an angle is a keystone)
   lenses    the camera is seen straight on: every lens is round (a camera seen
@@ -42,6 +42,7 @@ PHONES = ROOT / "motion" / "phones"
 
 # Apple's published width x height (mm)
 SPEC = {
+    "iPhone Air": (74.7, 156.2),
     "iPhone 18 Pro": (71.9, 150.0), "iPhone 18 Pro Max": (78.0, 163.4),
     "iPhone 17 Pro": (71.9, 150.0), "iPhone 17 Pro Max": (78.0, 163.4), "iPhone 17": (71.5, 149.6),
     "iPhone 17e": (71.5, 146.7), "iPhone 16e": (71.5, 146.7),
@@ -60,6 +61,7 @@ SCALE = .993
 # the mute switch; the Action button came on the 15 Pro and on every 16. The 17e
 # and the 18 Pro are left out until their sheets are checked.
 FACTS = {
+    "iPhone Air": (False, "action", True),
     "iPhone 13 mini": (True, "mute", False), "iPhone 13": (True, "mute", False),
     "iPhone 13 Pro": (True, "mute", False), "iPhone 13 Pro Max": (True, "mute", False),
     "iPhone 14": (True, "mute", False), "iPhone 14 Plus": (True, "mute", False),
@@ -228,7 +230,13 @@ def main():
         size_ok = im.size == (p["w"], p["h"]) and p["h"] == 900 and xs.min() == 0 and xs.max() == p["w"] - 1 and ys.min() <= 2 and ys.max() == 899
         if not size_ok: bad.append("size")
         sw, sh = SPEC.get(p["model"], (None, None))
-        shape = (p["w"] / (900 * SCALE * sw / sh) - 1) * 100 if sw else float("nan")
+        # Orthographic images include both sets of buttons. Measure the case
+        # between them, at mid-height, against the nominal body width.
+        width = p["w"] / SCALE
+        if p.get("render"):
+            rail_pixels = np.flatnonzero(alpha[p["h"] // 2] > 128)
+            width = rail_pixels[-1] - rail_pixels[0] + 1
+        shape = (width / (900 * sw / sh) - 1) * 100 if sw else float("nan")
         if sw and abs(shape) > 1.5: bad.append("shape")
         vs, hs = edges(alpha, side_button(alpha))
         if max(vs, hs) > .006: bad.append("square")

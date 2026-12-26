@@ -7569,3 +7569,15 @@ still flags White on Pink, Yellow on Red and Lime on Magenta, as on the starting
 **Measured** The first pass caught cropped pairs, weak product contrast and two retired tracks. Comparing all placements together caught eight near repeats across families. After corrections, 48 distinct layouts, camera traces, recordings, cue timings and Foley orders passed. All 11,520 exported frames retained the offer. The smallest measured headline and number gaps were 2 and 3 px. All 48 JPEGs matched their own decoded MP4 frames byte for byte. Tested import, export, reload, product filtering, mobile width and a Bad vote changing the maker shortlist. Five Hailuo shots passed the moving-background test. Of 48 products, 40 are iPhone offers, five are MacBooks and three are iPads. The sitewide colour audit still flags White on Pink, Yellow on Red and Lime on Magenta, none used here.
 
 **RESUME HERE** Run node scripts/everyday_check.mjs. With GFX_BASE pointing to the local studio, run node scripts/season_stage_check.mjs --everyday for proofs, repeat with --encode, run node scripts/season_stage_audit.mjs --everyday, then node scripts/everyday_review.mjs. Set EVERYDAY_RATINGS to the saved JSON for every pass of a new selection. Keep each edition's proofs and media together. Retain the exact subject, CTA, buyer and location guards. Release of a shop ad still needs its separate existing approval.
+
+### 2026-12-26 · iPhone 17 and iPhone Air in Black tie
+
+**Studied** Apple's two specifications, the separate eSIM meshes, nine finish references and matching static screens. The Air and 17 arrive facing different axes. Set the rear plane first and preserve the antenna breaks, camera collars and controls.
+
+**Measured** the 17 at 7.95 mm and the Air at 5.64 mm between the screen and inlay, excluding the cameras. The 17 lens centres are 17.72 mm apart. The Air lens, microphone and flash are on a single horizontal line. The Air's Camera Control has a metal surround on the power-button side. Identify the two controls by height.
+
+**Rejected** a second layer of Air glass that shimmered under the camera platform. Width measured across the buttons was also misleading. For orthographic cutouts, measure the case at mid-height and check the full crop separately. Preserve the high-resolution artwork when matching the small back views to the catalogue grain.
+
+**Changed** the two bodies, nine finishes, 1,080 turn frames and nine screen choices. Old Lavender, Sage and Mist Blue selections now open the 17 directly. Check each logo switch separately, then together at a grazing angle, in the closing photo and in the video. The maker's scene count now includes the Everyday films.
+
+**RESUME HERE** Use the private build in BLACK-TIE.md. For a new single-body model, inspect its axes, screen, inlay, glass overlap and button surrounds before matching a finish. Check the first macro, both side shots and a front screen swap at the closing pose. Keep the source panels and scenes outside the public site.

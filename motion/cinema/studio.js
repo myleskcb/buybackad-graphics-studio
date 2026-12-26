@@ -1,4 +1,4 @@
-import {inventory as models, byId, allDevices, film, orbit, swatch, family, products, modelTitle, finishTitle} from "./models.js";
+import {inventory as models, byId, allDevices, film, orbit, swatch, family, products, modelTitle, finishTitle, catalogId, cinemaId} from "./models.js";
 import {blackTie, loadCinemaFonts} from "./black-tie.js";
 import {prepareLook,applyLook,loadImage,choices,sets} from "./displays.js";
 import {sampleBuffer} from "../music.js";
@@ -233,13 +233,14 @@ async function spin() {
     return;
   }
   const frame = String(Number(angle.value)/3).padStart(3,"0");
-  const phone = (await turn3dModels())[id];
+  const key=catalogId(id);
+  const phone = (await turn3dModels())[key];
   if (!inspecting || request!==wanted) return;
   if (!phone) { status("This turn is unavailable. The film still works."); return; }
   // Fetch the requested view only. Decoding all 120 angles of every colour
   // into the same tab can exhaust the memory of a phone.
   const img = new Image();
-  img.src = url("../turn3d/"+id+"/"+frame+".webp?v="+phone.rev);
+  img.src = url("../turn3d/"+key+"/"+frame+".webp?v="+phone.rev);
   try {
     await img.decode();
     if (inspecting && request===wanted) {
@@ -280,7 +281,7 @@ turn.onpointermove = e=>{
 $("model").onchange = ()=>{
   const model = $("model").value;
   const finish = byId[device].color;
-  choose(model+"-"+(models[model].includes(finish)?finish:models[model].at(family(model)==="iphone"&&!model.startsWith("17-")?-1:0)));
+  choose(model+"-"+(models[model].includes(finish)?finish:models[model].at(/^1[456]-/.test(model)?-1:0)));
 };
 
 async function choose(id, time=+$("time").value) {
@@ -325,7 +326,7 @@ async function choose(id, time=+$("time").value) {
   }));
   const shots = group==="mac" ? ["Keys","Ports","Lid"] :
     group==="ipad" ? ["Lens",model==="tab-mini"?"Edge":"Buttons","USB-C"] :
-    ["Lenses","Buttons",/^1[67]-/.test(model) ? "Camera Control" : color==="gold" ? "Turn" : "Side button"];
+    [model==="iphone-air"?"Lens":"Lenses","Buttons",/^(1[67]-|iphone-)/.test(model) ? "Camera Control" : color==="gold" ? "Turn" : "Side button"];
   ["first","second","side"].forEach((key,i)=>$(key).textContent=shots[i]);
   reel.setAttribute("aria-label",label);
   canvas.setAttribute("aria-label","Ad preview with "+label);
@@ -387,9 +388,10 @@ export async function openCinema(options) {
   $("set").value="amber";
   $("png").value="";
   $("hide-logo").checked=$("show-logo").checked=false;
-  const subject = options.subject || (allDevices.includes(options.device) && family(options.device)) || "iphone";
-  const selected = allDevices.includes(options.device) && family(options.device)===subject;
-  await choose(selected ? options.device : allDevices.find(id=>family(id)===subject) || allDevices[0],0);
+  const initial=cinemaId(options.device);
+  const subject = options.subject || (allDevices.includes(initial) && family(initial)) || "iphone";
+  const selected = allDevices.includes(initial) && family(initial)===subject;
+  await choose(selected ? initial : allDevices.find(id=>family(id)===subject) || allDevices[0],0);
 }
 
 function validate(words) {

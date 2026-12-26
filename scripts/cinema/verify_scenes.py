@@ -6,7 +6,8 @@ import bpy
 root=Path(sys.argv[-1]).resolve()
 files=sorted(root.glob('*/*.blend'))
 seventeen='--seventeen' in sys.argv
-assert len(files)==(6 if seventeen else 16),len(files)
+standard='--standard' in sys.argv
+assert len(files)==(9 if standard else 6 if seventeen else 16),len(files)
 for path in files:
     bpy.ops.wm.open_mainfile(filepath=str(path))
     sc=bpy.context.scene
@@ -15,12 +16,30 @@ for path in files:
     assert (sc.render.resolution_x,sc.render.resolution_y,sc.render.fps)==(2048,2048,24)
     assert (sc.frame_start,sc.frame_end)==(1,192)
     assert sorted(m.frame for m in sc.timeline_markers)==[1,49,81,113]
-    assert ('Camera Control' in sc.timeline_markers)==path.stem.startswith(('16','17'))
+    assert ('Camera Control' in sc.timeline_markers)==path.stem.startswith(('16','17','iphone-'))
     assert len(sc.sequence_editor.strips)==1
     sound=sc.sequence_editor.strips[0].sound
     assert sound.packed_file and sound.packed_file.size>1000000, (path,sound.filepath)
-    assert all(any(o.name==name and not o.hide_render for o in sc.objects)
-        for name in ['Telephoto','Ultra Wide','Main','Flash','Microphone','LiDAR','Key','Strip'])
+    optics=['Main','Flash','Microphone','Key','Strip']
+    if standard:
+        air=path.stem.startswith('iphone-air-')
+        assert air or path.stem.startswith('iphone-17-')
+        assert ('Ultra Wide' in sc.objects)==(not air)
+        assert not any(key in sc.objects for key in ('Telephoto','LiDAR'))
+        assert all(key in sc.objects for key in ('Action','Power','Volume up','Volume down','Camera Control','Rear inlay'))
+        assert ('Polished titanium' if air else 'Anodized aluminum') in bpy.data.materials
+        assert ('Air plateau' if air else 'Vertical camera housing') in sc.objects
+        assert any(n.type=='TEX_IMAGE' and n.image.packed_file for n in bpy.data.materials['Native display'].node_tree.nodes)
+        import json
+        p=json.loads((path.parent/'profile.json').read_text())
+        assert abs(p['screen'][1]-p['inlay'][1]-(5.64 if air else 7.95))<.01
+        assert p['lenses'][0][0]<p['mic'][0]<p['flash'][0]
+        keys=p['buttons']
+        assert keys['Volume up']>keys['Power']>keys['Volume down']>keys['Camera Control']
+        if air: assert 'Camera Control surround' in sc.objects
+    else:
+        optics+=['Telephoto','Ultra Wide','LiDAR']
+    assert all(name in sc.objects and not sc.objects[name].hide_render for name in optics)
     if seventeen:
         assert path.stem.startswith('17-')
         wide,tele,main=[sc.objects[name].location for name in ('Ultra Wide','Telephoto','Main')]
@@ -29,7 +48,7 @@ for path in files:
         assert any(n.type=='TEX_IMAGE' and n.image.packed_file for n in bpy.data.materials['Native display'].node_tree.nodes)
         assert sc.objects['Unibody and camera plateau'].active_material.name=='Brushed aluminium'
         assert sc.objects['Rear inlay'].active_material.name=='Mirror inlay'
-    else:
+    elif not standard:
         assert all(name in bpy.data.materials for name in ['Frosted glass','Brushed titanium','Optical coating'])
     positions=[]
     for frame in range(1,193):

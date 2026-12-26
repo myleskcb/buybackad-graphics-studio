@@ -6,16 +6,18 @@ import {resolve,join} from "node:path";
 import {pathToFileURL} from "node:url";
 import assert from "node:assert/strict";
 import {chromium} from "playwright";
-import {inventory as models,film,devices,modelTitle,finishTitle,swatch,portable,orbit,byId,family} from "../../motion/cinema/models.js";
+import {inventory as models,catalogId,film,devices,modelTitle,finishTitle,swatch,portable,orbit,byId,family} from "../../motion/cinema/models.js";
 const root=resolve(process.argv[2] || "scratch_titanium"),dir=join(root,"out");
 const seventeen=process.argv.includes("--seventeen");
+const standard=process.argv.includes("--standard");
 const eleven=process.argv.includes("--eleven"),mac=process.argv.includes("--mac");
 const studio=eleven||mac||process.argv.includes("--portable");
 const ids=studio?Object.keys(byId).filter(id=>{
   if(mac)return family(id)==="mac";
   if(eleven)return byId[id].model.endsWith("-11");
   return family(id)!=="iphone";
-}):devices.slice(1).filter(id=>id.startsWith("17-pro-")===seventeen);
+}):devices.slice(1).filter(id=>standard?id.startsWith("iphone-"):
+    !id.startsWith("iphone-")&&id.startsWith("17-pro-")===seventeen);
 const bodies=[...new Set(ids.map(id=>byId[id].model))];
 if(studio){
   const catalogue=JSON.parse(readFileSync(new URL("studio_devices.json",import.meta.url)));
@@ -26,7 +28,7 @@ if(studio){
     for(const [id,color] of Object.entries(colors))assert.equal(swatch(body,id),"#"+color);
   }
 }
-const plates=id=>join(root,"film",id),movies=id=>join(root,studio?"finished":"videos",id);
+const plates=id=>join(root,standard?"plates":"film",id),movies=id=>join(root,studio?"finished":"videos",id);
 mkdirSync(dir,{recursive:true});
 const write=(file,data)=>writeFileSync(join(dir,file),data);
 for(const font of ["gloock-400","satoshi-700"])copyFileSync("assets/fonts/"+font+".woff2",join(dir,font+".woff2"));
@@ -48,7 +50,7 @@ async function proof(){
       ["Cameras",26,"iPad  /  Camera detail","ipad"],["Keys",26,"MacBook  /  Keyboard","mac"],
       ["Connectors",96,"iPad  /  USB-C","ipad"],["Ports",62,"MacBook  /  Ports","mac"],
       ["Controls",62,"iPad  /  Edges and buttons","ipad"],["Lids",96,"MacBook  /  Lid","mac"]
-    ]:[["Lineup",150,seventeen?"iPhone 17 Pro &amp; Pro Max":"Titanium collection"],["Lenses",26,"Three lenses"],["Buttons",62,"Action and volume"],["Controls",96,"Side button  /  Camera Control"]];
+    ]:[["Lineup",150,standard?"iPhone 17 &amp; Air":seventeen?"iPhone 17 Pro &amp; Pro Max":"Titanium collection"],["Lenses",standard?47:26,standard?"Camera detail":"Three lenses"],["Buttons",62,"Action and volume"],["Controls",96,"Side button  /  Camera Control"]];
     for(const [file,frame,caption,group] of shots) {
       const still=id=>studio?join(movies(id),frame+".jpg"):join(plates(id),String(frame).padStart(4,"0")+".jpg");
       const list=bodies.filter(b=>(!group||family(b)===group)&&models[b].every(c=>existsSync(still(b+"-"+c))));
@@ -71,7 +73,7 @@ async function proof(){
       body{padding:44px 52px}header{padding-bottom:36px}h1{font-size:78px}
       header small{font-size:22px}section{border-top:1px solid #765c3d;padding-top:27px;margin-bottom:12px}
       h2{font:32px Label;letter-spacing:-.01em;margin-bottom:19px}
-      .rows,main{display:grid;grid-template-columns:repeat(${seventeen?3:4},1fr);gap:9px}
+      .rows,main{display:grid;grid-template-columns:repeat(${standard?5:seventeen?3:4},1fr);gap:9px}
       article div{position:relative;overflow:hidden;height:${frame===150?428:370}px}
       img{position:absolute;width:${frame===150?group==="mac"?"127%":"134%":"100%"};left:50%;top:${frame===150?"54%":"50%"};transform:translate(-50%,-50%)}
       p{font-size:25px;margin:16px 0 26px;text-align:center}
@@ -100,9 +102,16 @@ function collect(id) {
     checkFilm(join(dest,"turn.mp4"),720,false,120);
   } else {
     const profile=JSON.parse(readFileSync(join(src,"profile.json")));
-    assert.equal(profile.lenses.length,3);
-    assert.equal(profile.telephoto,seventeen?4:id.startsWith("15-pro-")&&!id.includes("max")?3:5);
-    assert.equal("Camera Control" in profile.buttons,/^1[67]-/.test(id));
+    if(standard){
+      const air=id.startsWith("iphone-air-");
+      assert.equal(profile.lenses.length,air?1:2);
+      assert.equal(profile.depth,air?5.64:7.95);
+      assert.equal(profile.telephoto,null);
+    }else{
+      assert.equal(profile.lenses.length,3);
+      assert.equal(profile.telephoto,seventeen?4:id.startsWith("15-pro-")&&!id.includes("max")?3:5);
+    }
+    assert.equal("Camera Control" in profile.buttons,/^(1[67]-|iphone-)/.test(id));
   }
   checkFilm(join(dest,"clean.mp4"),2048,false);
   checkFilm(join(dest,"preview.mp4"),720,true);
@@ -120,7 +129,7 @@ function collect(id) {
   }else for(const name of [id+".blend","profile.json","0026.jpg","0062.jpg","0096.jpg","0150.jpg"])copyFileSync(join(src,name),join(out,name));
   for(const ext of [".mp4",".jpg"])copyFileSync(join(dest,id+ext),join(out,id+ext));
   if(!studio){
-    const turn=join("motion/turn3d",id);
+    const turn=join("motion/turn3d",catalogId(id));
     if(existsSync(join(turn,"119.webp")))cpSync(turn,join(out,"turn"),{recursive:true});
     else if(!process.argv.includes("--only"))throw Error("Missing turn for "+id);
   }
@@ -136,31 +145,31 @@ if(process.argv.includes("--only")) {
 }
 if(process.argv.includes("--build") || process.argv.includes("--page")){
   const html=readFileSync(new URL("./collection.html",import.meta.url),"utf8");
-  const fronts=(eleven||seventeen) && ids.every(id=>existsSync(join(dir,id,"Front.mp4")));
+  const fronts=(eleven||seventeen||standard) && ids.every(id=>existsSync(join(dir,id,"Front.mp4")));
   if(fronts)for(const id of ids)checkFilm(join(dir,id,"Front.mp4"),2048,true);
-  if(mac||seventeen)for(const id of ids){
+  if(mac||seventeen||standard)for(const id of ids){
     checkFilm(join(dir,id,id+".mp4"),2048,true);
     if(mac)checkFilm(join(dir,id,"turn.mp4"),720,false,120);
     if(existsSync(join(dir,id,"Custom.mp4")))checkFilm(join(dir,id,"Custom.mp4"),2048,true);
   }
-  const sheets=seventeen?["Cosmic-Orange","Finishes","Detail","Compare","Lineup","Lenses","Buttons","Controls"]:
+  const sheets=standard?["Finishes","Detail","Compare","Profile","Lineup","Lenses","Buttons","Controls"]:seventeen?["Cosmic-Orange","Finishes","Detail","Compare","Lineup","Lenses","Buttons","Controls"]:
     mac?["Finishes","Compare","Wallpapers","Detail","MacBooks","Keys","Ports","Lids"]:
     eleven?["Finishes","Detail","Compare","Wallpapers","iPads","Cameras","Controls","Connectors"]:
     studio?["iPads","MacBooks","Cameras","Keys","Connectors","Ports","Controls","Lids"]:
     ["Lineup","Lenses","Buttons","Controls"];
   const links=sheets.filter(f=>existsSync(join(dir,f+".jpg"))).map(f=>`<a href="${f}.jpg">${f}</a>`);
-  if(seventeen&&existsSync(join(dir,"Collection.mp4")))links.unshift('<a href="Collection.mp4">Collection film</a>');
-  if(mac||seventeen)for(const id of ids){
+  if((seventeen||standard)&&existsSync(join(dir,"Collection.mp4")))links.unshift('<a href="Collection.mp4">Collection film</a>');
+  if(mac||seventeen||standard)for(const id of ids){
     if(!existsSync(join(dir,id,"Custom.mp4")))continue;
     const {color,model}=byId[id];
-    links.push(`<a href="${id}/Custom.mp4">Sample · ${seventeen?modelTitle(model):finishTitle(color,model)}</a>`);
+    links.push(`<a href="${id}/Custom.mp4">Sample · ${seventeen||standard?modelTitle(model):finishTitle(color,model)}</a>`);
   }
   const catalogue=bodies.map(body=>({
     id:body,title:modelTitle(body),family:family(body),fronts,
     colors:models[body].map(c=>({id:c,name:finishTitle(c,body),tint:swatch(body,c)}))
   }));
   write("Review.html",html.replace("/* typography */",css)
-    .replaceAll("{{title}}",seventeen?"iPhone 17 Pro &amp; Pro Max":mac?"MacBook collection":eleven?"11″ iPad Air &amp; Pro":studio?"iPad &amp; MacBook":"Titanium collection")
+    .replaceAll("{{title}}",standard?"iPhone 17 &amp; iPhone Air":seventeen?"iPhone 17 Pro &amp; Pro Max":mac?"MacBook collection":eleven?"11″ iPad Air &amp; Pro":studio?"iPad &amp; MacBook":"Titanium collection")
     .replace("{{compare}}","Compare all "+ids.length)
     .replace("{{links}}",links.join(""))
     .replace("/* catalogue */",JSON.stringify(catalogue)));

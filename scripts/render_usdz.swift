@@ -107,6 +107,57 @@ for a in args where a.hasPrefix("--drop=") {
   for name in a.dropFirst(7).split(separator: ",") { scene.rootNode.childNode(withName: String(name), recursively: true)?.removeFromParentNode() }
 }
 
+// The single-body 2025 files ship in one colour. Keep the actual camera,
+// antenna breaks and UVs, and replace the finish on each surface separately.
+if let option = args.first(where: { $0.hasPrefix("--phone25=") }) {
+  let finishes: [String:(Int,Int,Int,Int)] = [
+    // frame, rear shield, camera surround, inlay
+    "iphone-17-lavender":(0xc5b3d2,0xe1d4ec,0xd5c5df,0xc4afcf),
+    "iphone-17-sage":(0xa8b5a0,0xced8c7,0xbecbb6,0x9fae96),
+    "iphone-17-mist-blue":(0xb0bfd4,0xd2deef,0xc1cee2,0xa5b4cc),
+    "iphone-17-white":(0xdadadc,0xf7f7f6,0xe6e6e4,0xc8c8c7),
+    "iphone-17-black":(0x343538,0x37383a,0x2e2f32,0x131417),
+    "iphone-air-sky-blue":(0x9eb4c8,0xd7e6ee,0xcbdde9,0xa7bbc9),
+    "iphone-air-light-gold":(0xc6aa83,0xf2e8d5,0xe9d9c0,0xcbb692),
+    "iphone-air-cloud-white":(0xd2d3d4,0xf7f8f6,0xe9e9e6,0xbfc1c1),
+    "iphone-air-space-black":(0x303034,0x313133,0x29292b,0x0b0c0d)
+  ]
+  let id=String(option.dropFirst("--phone25=".count))
+  guard let (rail,back,bump,mark)=finishes[id],
+        let path=args.first(where: { $0.hasPrefix("--panel=") }),
+        let panel=NSImage(contentsOfFile:String(path.dropFirst("--panel=".count))) else {
+    fatalError("Give a 17 or Air finish with its matching display")
+  }
+  func paint(_ hex: Int) -> NSColor {
+    NSColor(srgbRed: CGFloat(hex >> 16)/255, green: CGFloat(hex >> 8 & 255)/255,
+            blue: CGFloat(hex & 255)/255, alpha: 1)
+  }
+  scene.rootNode.enumerateHierarchy { n, _ in
+    for m in n.geometry?.materials ?? [] {
+      let tone: Int
+      switch m.name {
+      case "iqSsZrznlbGUhNs","JYaVgRyCxtrmyCa":
+        m.emission.contents = panel
+        m.diffuse.contents = NSColor.black
+        continue
+      case "SSCOTROIPktOHPN","GSJgRpZoabPIkha","cdkzsMrKAIfdCgl","qzTeHyKNlzBPTRF":
+        tone=rail
+      case "NWVRqxSZYCCnuGM","KChxKESNhKjaHJY","AzVoGzmZGKrQkNn","EDOyiaPETeawpLH","bozFptYZktLMuie":
+        tone=back
+      case "botRksrkmicTufW","oKEipclYWPpUKiP","FVWIzbdaZVWwNoh":
+        tone=bump
+      case "EbFQbFEYKgUZRPQ","TeFnKcOBMBwAIln","OEfwEadFATlixvl","giFWuszLwQVarIk",
+           "ttTjynsjERFvYxa","lBQHEyACJPuljkC","qctyujhTxZaVOMy","aDgAKTFcrWYNURg","xsPKrMkyUgIlUIZ",
+           "RNSswMnydbGGsVm","sWPfdEwNBQxWmmj":
+        tone=mark
+      default: continue
+      }
+      m.diffuse.contents=paint(tone)
+      m.emission.contents=NSColor.black
+    }
+  }
+}
+
 // Apple's two-body 17 Pro file has one finish. Give the machined body,
 // the lower shield and the inlay their own colours. Leave optical glass,
 // ports, flash and sensors neutral. Keep the display texture on its own UVs.

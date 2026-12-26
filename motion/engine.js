@@ -628,12 +628,12 @@ export class Glare {
  *  Camera Control (16 on, not the e models); how deep the
  *  body is for its width, and where its edge controls sit. A phone we cannot
  *  place (an upload) gets the island, only volume and power, and the usual depth. */
-const MODEL = /iPhone (\d+)(e)?(?: (Pro Max|Pro|Plus|mini))?/;
+const MODEL = /iPhone (\d+|Air)(e)?(?: (Pro Max|Pro|Plus|mini))?/;
 const modelName = m => m && `iPhone ${m[1]}${m[2] || ""}${m[3] ? " " + m[3] : ""}`;
 export function designOf(model) {
   const m = MODEL.exec(model || "");
   if (!m) return { notch: false, left: null, camCtrl: false, depth: THICKNESS, controls: CONTROLS };
-  const gen = +m[1], e = !!m[2], pro = /Pro/.test(m[3] || "");
+  const gen = m[1] === "Air" ? 17 : +m[1], e = !!m[2], pro = /Pro/.test(m[3] || "");
   const name = modelName(m), body = BODY[name];
   return { notch: e || gen < 14 || (gen === 14 && !pro), left: gen < 15 || (gen === 15 && !pro) ? "mute" : "action", camCtrl: gen >= 16 && !e,
     depth: body ? body[1] / body[0] : THICKNESS, controls: { ...CONTROLS, ...MEASURED_CONTROLS[name] } };
@@ -648,6 +648,7 @@ const BODY = {
   "iPhone 14": [71.5, 7.80, 146.7], "iPhone 14 Plus": [78.1, 7.80, 160.8], "iPhone 14 Pro": [71.5, 7.85, 147.5], "iPhone 14 Pro Max": [77.6, 7.85, 160.7],
   "iPhone 15": [71.6, 7.80, 147.6], "iPhone 15 Plus": [77.8, 7.80, 160.9], "iPhone 15 Pro": [70.6, 8.25, 146.6], "iPhone 15 Pro Max": [76.7, 8.25, 159.9],
   "iPhone 16": [71.6, 7.80, 147.6], "iPhone 16 Plus": [77.8, 7.80, 160.9], "iPhone 16 Pro": [71.5, 8.25, 149.6], "iPhone 16 Pro Max": [77.6, 8.25, 163.0],
+  "iPhone Air": [74.7, 5.64, 156.2],
   "iPhone 16e": [71.5, 7.80, 146.7], "iPhone 17": [71.5, 7.95, 149.6], "iPhone 17e": [71.5, 7.80, 146.7],
   "iPhone 17 Pro": [71.9, 8.75, 150.0], "iPhone 17 Pro Max": [78.0, 8.75, 163.4], "iPhone 18 Pro": [71.9, 8.75, 150.0], "iPhone 18 Pro Max": [78.0, 8.75, 163.4],
 };
@@ -662,6 +663,9 @@ const CONTROLS = { mute: [.183, .213], action: [.176, .216], volUp: [.256, .33],
 // turned phone shows two side buttons. The 17 and 18 Pro's side button is 46.8 to
 // 64.4 mm from the top on both sizes (scripts/audit_phone_views.py measures it).
 const MEASURED_CONTROLS = {
+  // Button endpoints on the 2025 eSIM meshes, measured from the top.
+  "iPhone 17": { power: [.311, .429], action: [.205, .251], volUp: [.285, .360], volDown: [.380, .455], camCtrl: [.601, .712] },
+  "iPhone Air": { power: [.298, .411], action: [.196, .240], volUp: [.273, .345], volDown: [.364, .436], camCtrl: [.618, .724] },
   "iPhone 17 Pro": { power: [.311, .429] }, "iPhone 17 Pro Max": { power: [.287, .394] },
   "iPhone 18 Pro": { power: [.312, .429] }, "iPhone 18 Pro Max": { power: [.287, .393] },
 };

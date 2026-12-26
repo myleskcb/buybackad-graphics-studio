@@ -26,6 +26,7 @@ parser.add_argument('--source-cache',type=Path)
 parser.add_argument('--save',action='store_true')
 parser.add_argument('--project',action='store_true')
 parser.add_argument('--score',type=Path)
+parser.add_argument('--standard-panels',type=Path,help='Build just iPhone 17 and Air with matching local panels')
 parser.add_argument('--panels',type=Path,help='Include iPhone 17 Pro with local display textures')
 args = parser.parse_args(sys.argv[sys.argv.index('--') + 1:])
 args.out = args.out.resolve()
@@ -230,7 +231,7 @@ def scene(sc,p):
     blade=card('Strip',(0,-150,60),(0,0,100),16,275,.23,neutral,40)
     card('Horizon',(115,238,48),(135,365,75),145,60,2.8,amber)
     card('Bounce',(-95,198,98),(-65,365,125),115,110,.39,cream)
-    if 'plateau' in p:
+    if 'plateau' in p or 'body' in p:
         # Cool strip and small warm kicker reflected by the convex lens coatings.
         card('Optical strip',(54,-86,158),(-16,-7,132),6,39,.023,(.55,.68,1.),28)
         card('Optical glint',(-78,-78,105),(-20,-6,132),14,5,.018,(.77,.6,1.),-19)
@@ -238,6 +239,11 @@ def scene(sc,p):
     def pose(f):
         if f<48:
             t=f/48
+            if 'body' in p:
+                x,y,z,r=p['lenses'][0]
+                if p['body']=='iphone-air':
+                    return (x-2+23*t,y,z-2),-35+29*t,15-9*t,-21+17*t,149,29+54*t,31
+                return (x-5+12*t,y,z-1-10*t),-36+28*t,17-11*t,-25+20*t,136,28+32*t,31
             if 'plateau' in p:
                 x,y,z,r=p['lenses'][1]
                 return (x-10+15*t,y,z-2+2*t),-32+26*t,16-10*t,-24+20*t,142,41+46*t,30
@@ -245,9 +251,13 @@ def scene(sc,p):
             return (x-13+4*t,y,z-5+7*t),-29+16*t,15-9*t,-31+12*t,119,37+12*t,28
         if f<80:
             t=(f-48)/32
+            if 'body' in p:
+                return (W/2,0,B['Volume up']+7-7*t),72+17*t,10-9*t,61+8*t,145,54-7*t,20
             return (W/2,0,B['Volume up']-4+11*t),69+15*t,17-14*t,57+10*t,132,45-6*t,18
         if f<112:
             t=(f-80)/32
+            if 'body' in p:
+                return (-W/2,0,B['Camera Control']-4+8*t),-76-11*t,-8+8*t,-58-6*t,130,31+6*t,23
             if 'plateau' in p:
                 return (-W/2,0,B['Camera Control']-3+6*t),-48-5*t,-8+8*t,-59-5*t,122,30+1.5*t,21
             if 'Camera Control' in B:
@@ -337,9 +347,12 @@ def projection(sc,out,set_frame):
     (out/'cameras.json').write_text(json.dumps(matrices))
 
 def shoot(gen,large,color):
-    id=f'{gen}-pro'+('-max' if large else '')+'-'+color
+    id=gen+'-'+color if args.standard_panels else f'{gen}-pro'+('-max' if large else '')+'-'+color
     if args.only and id not in args.only.split(','): return
-    if gen==17:
+    if args.standard_panels:
+        path=args.models/gen/'2025'/(gen+'-e-sim.usdz')
+        sc,p=standard.build(path,gen,color,args.standard_panels,bounds)
+    elif gen==17:
         path=args.models/'iphone-17-pro/2025/iphone-17-pro-e-sim.usdz'
         sc,p=seventeen.build(path,large,color,args.panels,bounds)
     else:
@@ -367,7 +380,13 @@ def shoot(gen,large,color):
             sc.render.filepath=str(out/f'{frame:04d}.jpg')
             bpy.ops.render.render(write_still=True)
 
-for gen in finishes:
-    for color in finishes[gen]:
-        for large in (False,True):
-            shoot(gen,large,color)
+if args.standard_panels:
+    import standard
+    for i in range(max(map(len,standard.colors.values()))):
+        for model,palette in standard.colors.items():
+            if i<len(palette):shoot(model,False,list(palette)[i])
+else:
+    for gen in finishes:
+        for color in finishes[gen]:
+            for large in (False,True):
+                shoot(gen,large,color)

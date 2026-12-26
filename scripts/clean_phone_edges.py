@@ -1,6 +1,6 @@
 """Clean the speckled frame round the photographed phone backs (motion/phones).
 
-The iPhone 16, 16e and 17e backs, and the 17 finishes painted on the 16 White,
+The iPhone 16, 16e and 17e backs
 carry their frame's reflections as a band of dark dashes round the edge; the 17
 and 18 Pro backs do not and are left alone. Run before scripts/bake_extra_phones.py,
 which builds the 14 and 15 on the 16 White (and cleans every back it bakes).
@@ -15,8 +15,7 @@ from phone_rim import clean_rim
 
 OUT = Path(__file__).resolve().parent.parent / "motion" / "phones"
 IDS = ["16-white", "16-black", "16-pink", "16-teal", "16-ultramarine", "16e-white", "16e-black",
-       "17e-white", "17e-black", "17e-soft-pink",
-       "16-white-as-lavender", "16-white-as-sage", "16-white-as-mist-blue"]
+       "17e-white", "17e-black", "17e-soft-pink"]
 
 for pid in IDS:
     f = OUT / f"{pid}.webp"

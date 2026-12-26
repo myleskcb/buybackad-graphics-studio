@@ -9,6 +9,7 @@ import { once } from "node:events";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
+import {byId} from "../../motion/cinema/models.js";
 const args=process.argv.slice(2);
 const portable=args[0]==="--portable";
 if(portable)args.shift();
@@ -17,7 +18,7 @@ const catalogue=JSON.parse(readFileSync(new URL("studio_devices.json",import.met
 const finishes=new Map(Object.entries(catalogue).flatMap(([body,[,,colors]])=>
   Object.entries(colors).map(([name,hex])=>[body+"-"+name,{body,hex}])));
 if(portable && !ids.length)ids.push(...finishes.keys());
-if(!ids.length || !ids.every(id=>portable?finishes.has(id):/^1[56]-pro(-max)?-(black|white|natural|blue|desert)$/.test(id)||/^17-pro(-max)?-(cosmic-orange|deep-blue|silver)$/.test(id)))
+if(!ids.length || !ids.every(id=>portable?finishes.has(id):id.startsWith("iphone-")?!!byId[id]:/^1[56]-pro(-max)?-(black|white|natural|blue|desert)$/.test(id)||/^17-pro(-max)?-(cosmic-orange|deep-blue|silver)$/.test(id)))
   throw Error("Pass a render root, output folder, private brief JSON and the device IDs.");
 const keys=portable?[0,47,48,79,80,111,112,150,191]:[0,13,26,38,47,48,62,79,80,96,111,112,126,150,191];
 const words=JSON.parse(readFileSync(brief));
@@ -31,7 +32,7 @@ try {
   for (const id of ids) {
     const variant=finishes.get(id);
     const dir=join(src,variant?.body||id), out=join(dst,id);
-    const bg=join(src,id.replace(/-(cosmic-orange|deep-blue|[^-]+)$/,"-background"));
+    const bg=join(src,byId[id].model+"-background");
     if (existsSync(join(out,"done")) && !process.env.REDO) continue;
     let tries=0;
     while(!keys.every(f=>(portable || existsSync(join(bg,f+".jpg"))) && existsSync(join(dir,String(f).padStart(4,"0")+".jpg")))){
@@ -69,7 +70,7 @@ try {
       writeFileSync(join(out,name),Buffer.from(b64,"base64"));
     });
     await page.goto("http://127.0.0.1:"+server.address().port);
-    await page.evaluate(async({keys,matrices,words,data})=>{
+    await page.evaluate(async({keys,matrices,words,data,standard})=>{
       const {blackTie,loadCinemaFonts}=await import("/film.js");
       await loadCinemaFonts();
       const size=2048;
@@ -323,7 +324,7 @@ try {
         await turn({g,program,loc,setPlate,data,enc:encoder("turn",3200000,720),mini});
         g.viewport(0,0,size,size);
       }
-      const preview=data?encoder("preview",2550000,720):null;
+      const preview=data||standard?encoder("preview",2550000,720):null;
       const first=encoder("clean",9300000),second=encoder("spot",16000000);
       for(let i=0;i<192;i++){
         await render(i);
@@ -337,11 +338,11 @@ try {
         await first.push(c,i);await second.push(spot,i);
       }
       await first.finish();await second.finish();await preview?.finish();
-    },{keys,matrices,words,data});
+    },{keys,matrices,words,data,standard:id.startsWith("iphone-")});
     await page.close();
     ff(["-i",join(out,"spot.mp4"),"-i",music,"-c:v","copy","-c:a","aac","-b:a","224k","-movflags","+faststart",join(out,id+".mp4")]);
     ff(["-ss","6.25","-i",join(out,id+".mp4"),"-frames:v","1","-q:v","1",join(out,id+".jpg")]);
-    if(data) {
+    if(data||id.startsWith("iphone-")) {
       renameSync(join(out,"preview.mp4"),join(out,"small.mp4"));
       ff(["-i",join(out,"small.mp4"),"-i",music,"-c:v","copy","-c:a","aac","-b:a","160k","-movflags","+faststart",join(out,"preview.mp4")]);
     }else ff(["-i",join(out,"clean.mp4"),"-i",music,"-vf","scale=720:720:flags=lanczos","-c:v","libx264","-threads","2","-crf","17","-preset","veryfast","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",join(out,"preview.mp4")]);
