@@ -6,13 +6,14 @@ import {chromium} from "playwright";
 const base = (process.env.GFX_BASE || "http://127.0.0.1:8943").replace(/\/$/,"");
 assert(["localhost","127.0.0.1"].includes(new URL(base).hostname));
 const display=process.argv.includes("--display");
-const subject=display||process.argv.includes("--ipad")?"ipad":process.argv.includes("--mac")?"mac":"iphone";
+const mac=process.argv.includes("--mac");
+const subject=mac?"mac":display||process.argv.includes("--ipad")?"ipad":"iphone";
 const [model,finish,product,name]={
   iphone:["15-pro-max","Blue Titanium","iPhones","iPhone 15 Pro Max"],
   ipad:["tab-pro-13","Space Black","iPads","iPad Pro 13″"],
   mac:["book-pro-16","Space Black","MacBooks","MacBook Pro 16″"]
 }[subject];
-const dir = "scratch_cinema_check/"+(display?"display":subject);
+const dir = "scratch_cinema_check/"+(display?subject+"-display":subject);
 mkdirSync(dir,{recursive:true});
 const browser = await chromium.launch({channel:"chrome"});
 try {
@@ -22,6 +23,14 @@ try {
   page.on("console",m=>{if(m.type()==="warning" && !m.text().startsWith("Canvas2D"))console.log(m.text().slice(0,180));});
   await page.route("**/*",r=>r.request().url().startsWith(base+"/")? r.continue():r.abort());
   await page.addInitScript(()=>{
+    const create=document.createElement.bind(document);
+    document.createElement=(tag,...args)=>{
+      const el=create(tag,...args);
+      if(tag==="video")el.addEventListener("seeked",()=>{
+        if(el.src.endsWith("-preview.mp4"))window.paintedTime=el.currentTime;
+      });
+      return el;
+    };
     localStorage.setItem("pgfx_local_demo","1");
     localStorage.setItem("pgfx_motion_v1",JSON.stringify({full:true,style:{
       aspect:"1:1",duration:8,headline:"WE BUY iPHONES",feed_claim:"NORTH MOBILE",feed_where:"SEATTLE",
@@ -46,30 +55,45 @@ try {
     assert(await page.isHidden("#bt-png"));
     assert.equal(await input("wall"),"native");
     assert.equal(await input("face"),"back");
-    await page.selectOption("#bt-model","tab-air-11");
+    if(mac){
+      assert(await page.isHidden("#bt-face"));
+      assert.equal(await page.textContent("#bt-hide-text"),"Hide lid logo");
+      assert.equal(await page.locator("#bt-wall optgroup").nth(1).getAttribute("label"),"macOS");
+      assert.equal(await page.locator('#bt-wall optgroup[label="macOS"] option').count(),14);
+    }else await page.selectOption("#bt-model","tab-air-11");
     await page.waitForSelector("#bt-make:enabled");
-    await page.click('#bt-studio [data-time="6.25"]');
-    await page.waitForFunction(()=>+document.querySelector("#bt-time").value>=6);
-    const pixel=()=>page.locator("#bt-canvas").evaluate(c=>Array.from(c.getContext("2d").getImageData(360,331,1,1).data));
+    // The slider moves before the video decodes. Wait for a painted frame
+    // before sampling the inlay, including on a slow first seek.
+    const ready=()=>page.waitForSelector("#bt-make:enabled",{timeout:30000});
+    const shot=async time=>{
+      await page.locator("#bt-time").evaluate((el,time)=>{
+        el.value=time;
+        el.dispatchEvent(new Event("input"));
+      },time);
+      await page.waitForFunction(time=>window.paintedTime===time,time);
+    };
+    const pixel=()=>page.locator("#bt-canvas").evaluate((c,mac)=>Array.from(
+      c.getContext("2d").getImageData(mac?325:360,mac?308:331,1,1).data),mac);
+    await shot(mac?4:6.25);
     const rear=await pixel();
-    const ready=()=>page.waitForSelector("#bt-make:enabled",{timeout:15000});
     await page.check("#bt-hide-logo");
     await ready();
-    assert.notDeepEqual(await pixel(),rear);
+    assert((await pixel()).some((v,i)=>Math.abs(v-rear[i])>12));
     await page.uncheck("#bt-hide-logo");
     await ready();
-    assert.deepEqual(await pixel(),rear);
-    await page.selectOption("#bt-face","front");
+    assert((await pixel()).every((v,i)=>Math.abs(v-rear[i])<=2));
+    if(mac)await shot(6.25);
+    else await page.selectOption("#bt-face","front");
     await ready();
     const front=await pixel();
     assert.notDeepEqual(front,rear);
     const wallpapers=await page.locator("#bt-wall option").evaluateAll(list=>list.map(item=>item.value));
-    assert.equal(wallpapers.length,23);
+    assert.equal(wallpapers.length,37);
     for (const option of wallpapers){
       await page.selectOption("#bt-wall",option);
       await ready();
     }
-    await page.selectOption("#bt-wall","16-pro-desert");
+    await page.selectOption("#bt-wall",mac?"mac-tahoe":"16-pro-desert");
     await ready();
     const swapped=await pixel();
     assert.notDeepEqual(front,swapped);
@@ -98,17 +122,18 @@ try {
     await ready();
     await page.check("#bt-hide-logo");
     await ready();
-    assert.equal(await input("face"),"front");
+    if(mac)await page.click('#bt-studio [data-time="6.25"]');
+    else assert.equal(await input("face"),"front");
     await page.screenshot({path:dir+"/front.png"});
   }
   await page.click("#bt-inspect");
   await page.waitForFunction(subject=>subject==="iphone"?document.querySelector("#bt-phone").naturalWidth>0:document.querySelector("#bt-orbit").readyState>=2,subject);
   if(display) {
-    await page.locator("#bt-angle").evaluate(el=>{el.value=180; el.dispatchEvent(new Event("input"));});
-    await page.waitForFunction(()=>{
+    await page.locator("#bt-angle").evaluate((el,mac)=>{el.value=mac?0:180; el.dispatchEvent(new Event("input"));},mac);
+    await page.waitForFunction(mac=>{
       const view=document.querySelector("#bt-view");
-      return !view.hidden && view.width===720 && view.getContext("2d").getImageData(360,360,1,1).data[1]>240;
-    });
+      return !view.hidden && view.width===720 && view.getContext("2d").getImageData(360,mac?288:360,1,1).data[1]>240;
+    },mac);
   }
   const angle=await input("angle");
   const rect=await page.locator("#bt-turn").boundingBox();
@@ -172,7 +197,7 @@ try {
     assert(list.includes(film.replace(".mp4",".jpg")));
     const caption=execFileSync("unzip",["-p",zip,"Caption.txt"],{encoding:"utf8"});
     assert(caption.includes("(206) 555-0181") && caption.includes("We buy "+product));
-    assert(execFileSync("unzip",["-p",zip,"Posting notes.txt"],{encoding:"utf8"}).includes(display?"iPad Air 11″ · Blue":name+" · "+finish));
+    assert(execFileSync("unzip",["-p",zip,"Posting notes.txt"],{encoding:"utf8"}).includes(display&&!mac?"iPad Air 11″ · Blue":name+" · "+finish));
     execFileSync("unzip",["-o",zip,"-d",dir]);
     const streams = JSON.parse(execFileSync("ffprobe",["-v","error","-show_streams","-of","json",dir+"/"+film])).streams;
     const video=streams.find(t=>t.codec_type==="video");
@@ -181,7 +206,7 @@ try {
     if(display) {
       for (const path of [film,film.replace(".mp4",".jpg")]) {
         const rgb=execFileSync("ffmpeg",["-v","error",...(path.endsWith(".mp4")?["-ss","6.25"]:[]),
-          "-i",dir+"/"+path,"-frames:v","1","-vf","crop=16:16:iw*"+(square?".5":".48")+"-8:ih*.46-8",
+          "-i",dir+"/"+path,"-frames:v","1","-vf",mac?"crop=16:16:iw*"+(square?".455":".425")+"-8:ih*.43-8":"crop=16:16:iw*"+(square?".5":".48")+"-8:ih*.46-8",
           "-pix_fmt","rgb24","-f","rawvideo","-"]);
         assert(rgb[1]>200 && rgb[0]<80 && rgb[2]<80,path+" should contain the green PNG");
       }

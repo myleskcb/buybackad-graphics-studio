@@ -42,6 +42,7 @@ try {
     const matrices=data?data.poses:JSON.parse(readFileSync(join(dir,"cameras.json")));
     if(data){
       delete data.poses;
+      data.neo=variant.body==="book-neo";
       if(variant.body.endsWith("-11"))data.panel=id+(id.includes("air")?".jpg":".png");
       data.color=[...Buffer.from(variant.hex,"hex")].map(c=>c/255);
       words.product=data.mac?"MacBooks":"iPads";
@@ -208,7 +209,9 @@ try {
             float l=dot(finalColor,vec3(.2126,.7152,.0722));
             vec3 base=pow(tint/.82,vec3(.90));
             finalColor*=mix(base,vec3(1.),.5*smoothstep(.84,1.,l));
-          }else if(kind < -1.5) {
+          }${data.neo?`else if(kind==4.) {
+            finalColor*=mix(tint,vec3(1.),.31)/.93;
+          }`:""}else if(kind < -1.5) {
             float fade=max(smoothstep(.17,.54,yz.x),1.-smoothstep(.0,.012,wa+wb));
             finalColor=mix(finalColor,studio(gl_FragCoord.xy/2048.),fade);
           }`:`

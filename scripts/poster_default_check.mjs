@@ -32,7 +32,7 @@ const easy = async page => {
   await settle(page);
 };
 const settle = async page => { await page.waitForTimeout(350); await page.waitForFunction(() => { const i = document.getElementById("fa-preview"); return !!i && i.getAttribute("aria-busy") === "false" && i.complete && i.naturalWidth > 0; }); };
-const now = page => page.evaluate(async () => { const { st } = await FullAdStudio.build(540); return { art: st.art || "", product: st.art_product || "", scheme: st.art_scheme || "", subject: st.subject || "iphone", words: [st.headline, st.feed_line, st.feed_claim, st.points, st.feed_burst].filter(Boolean).join(" | "), on: FullAdStudio.isOn(), pressed: (document.querySelector('#fa-direction [aria-pressed="true"][data-art]') || { dataset: {} }).dataset.art }; });
+const now = page => page.evaluate(async () => { const { ad, st } = await FullAdStudio.build(540); const products = (await import("/motion/fullad.js")).renderedProducts(ad); return { products, art: st.art || "", product: st.art_product || "", scheme: st.art_scheme || "", subject: st.subject || "iphone", words: [st.headline, st.feed_line, st.feed_claim, st.points, st.feed_burst].filter(Boolean).join(" | "), on: FullAdStudio.isOn(), pressed: (document.querySelector('#fa-direction [aria-pressed="true"][data-art]') || { dataset: {} }).dataset.art }; });
 const press = async (page, sel) => { await page.click(sel); await settle(page); };
 const line = async (page, key) => { await page.evaluate(k => { const L = FullAdStudio.lines().find(s => s.key === k); if (currentCat !== L.cat) setCategory(L.cat); FullAdStudio.state.line[L.cat] = k; FullAdStudio.enter(); }, key); await settle(page); };
 
@@ -49,7 +49,7 @@ const newVisitor = async () => {
   await page.check("#fa-lock-product"); const kept = (await now(page)).product; await press(page, "#fa-shuffle"); a = await now(page);
   ok(a.product === kept, "Keep this product holds", a);
   await line(page, "mac"); a = await now(page);
-  ok(a.art === "poster" && /macbook/.test(a.product), "another line brings its own product, not the one kept on the last", a);
+  ok(a.art === "poster" && a.products.length > 0 && a.products.every(id => /macbook/.test(id)), "switching from a locked phone to MacBooks shows only MacBooks", a);
   const where = async a => { await page.evaluate(a => setArea(a), a); return page.evaluate(async () => (await FullAdStudio.build(540)).st.feed_where); }, spot = { home: "Long Beach, CA", zip: "90802", cover: ["Long Beach, CA", "Los Angeles, CA", "Anaheim, CA"] };
   const guess = await where(spot), said = await where({ ...spot, areaLine: "LONG BEACH • LOS ANGELES • ANAHEIM" });
   ok(guess === "Long Beach, CA" && said === "Long Beach · Los Angeles · Anaheim", "only the towns the shop saved are printed, never ones worked out from its ZIP code", [guess, said]);

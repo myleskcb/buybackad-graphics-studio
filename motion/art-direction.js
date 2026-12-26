@@ -14,6 +14,8 @@
 // An ad saved with a direction carries st.art (its name) and st.art_rev (the revision it was made with).
 import { canvas, fontCss, formatNumber, lum, clamp, rng, contrastOf } from "./engine.js";
 
+import { deviceMix, mixIds, mixPicture, mixReady } from "./device-mix.js";
+
 export const ART_REV = 1;
 export const ART = {
   portrait: { name: "Product portrait", why: "One lit object and a short statement" },
@@ -111,10 +113,13 @@ const srcOf = (id, art) => art === "portrait" && PLATE[id] ? here("./art/plates/
   : /^\d{2}e?(-|$)|^se/.test(id) ? here("./phones/" + id + ".webp") : here("../assets/cutouts/" + id.replace(/^sub-/, "").replace(/@.*$/, "") + ".webp");
 
 /** Whether a picture stands out on a colour set, as it was judged by eye. A set nobody limited takes anything. */
-const suitsOn = (art, id, key) => { if (art === "poster" && SUITS[id]) return SUITS[id].includes(key[0]); const s = (SCHEMES[art] || []).find(q => q.key === key); return !s || !s.suits || s.suits.includes(id); };
+const suitsOn = (art, id, key) => { if (art === "poster" && mixIds(id).length) return true; if (art === "poster" && SUITS[id]) return SUITS[id].includes(key[0]); const s = (SCHEMES[art] || []).find(q => q.key === key); return !s || !s.suits || s.suits.includes(id); };
 /** The product an ad with a direction shows: the one picked by hand, else one of the line's approved pictures. */
 export function artProduct(st, seed) {
   const picked = (st.phones || []).find(id => id && id !== "none"), L = LINES[st.subject || "iphone"];
+  const mix = deviceMix(st, seed, st.art_pick);
+  if (mix) return mix;
+  if (st.art_lock_product && st.art_product && !mixIds(st.art_product).length) return st.art_product;
   if (st.art_pick && picked) return picked;
   const pool = L ? L[st.art] || L.any : null;
   // colours held by hand: only the pictures that stand out on them, where there are any
@@ -125,10 +130,11 @@ export function artProduct(st, seed) {
 }
 
 /** Load what a direction draws, before FullAd is made: its product and its place. */
-export async function artReady(st) {
+export async function artReady(st, phones) {
   if (!artOf(st)) return;
   const jobs = [];
-  if (st.art_product && !/^upload-/.test(st.art_product)) jobs.push(picture(srcOf(st.art_product, st.art)).p);
+  if (mixIds(st.art_product).length) jobs.push(mixReady(st.art_product, phones));
+  else if (st.art_product && !/^upload-/.test(st.art_product)) jobs.push(picture(srcOf(st.art_product, st.art)).p);
   if (st.art_place) jobs.push(picture(/^(https?:|\/|data:|blob:)/.test(st.art_place) ? st.art_place : here("../" + st.art_place)).p);
   await Promise.allSettled(jobs);   // one that does not come is left out, and the pre-flight says so
 }
@@ -143,12 +149,13 @@ const sentence = s => String(s || "").trim().replace(/\s+/g, " ");
 export function artStyle(st, seed, { typed = {}, places = [] } = {}) {
   places = places.filter(p => !TOO_TALL.test(p));
   const art = artOf(st), es = st.lang === "es", L = LINES[st.subject || "iphone"] || {}, voice = L.voice || "base";
-  const product = st.art_product && st.art_lock_product ? st.art_product : artProduct(st, seed);   // a lock holds one thing while New look changes the rest
+  const head = sentence(typed.headline) || (es ? `Compramos ${L.goods_es || "lo que tienes"}` : `We buy ${L.goods || "what you have"}`);
+  const product = artProduct({ ...st, headline: head, feed_line: typed.line }, seed);   // a lock holds one thing while New look changes the rest
+  const members = mixIds(product);
   const sets = schemesFor(art, voice), fits = sets.filter(s => suitsOn(art, product, s.key)), suited = fits.length ? fits : sets;
   const r = rng((seed >>> 0) * 131 + 17), kept = st.art_lock_scheme && sets.find(s => s.key === st.art_scheme);
   const scheme = kept || suited[(seed >>> 0) % suited.length];
   const place = art === "storefront" ? places.includes(st.art_place) && st.art_lock_place ? st.art_place : places[Math.floor(r() * places.length)] || "" : "";
-  const head = sentence(typed.headline) || (es ? `Compramos ${L.goods_es || "lo que tienes"}` : `We buy ${L.goods || "what you have"}`);
   const why = [ART[art].why + ".", typed.product ? "The product is the one you picked." : product ? (artDraft(st.subject || "iphone", art) ? "The product is a picture of what you buy." : "The product is an approved picture of what you buy.") : "No approved picture of this product yet.",
     art === "storefront" ? (place ? "The photo is of your own area." : "No approved photo of your area, so the ground stays plain.") : `Colours: ${scheme.key}, chosen to set the product off.`];
   return {
@@ -157,7 +164,7 @@ export function artStyle(st, seed, { typed = {}, places = [] } = {}) {
     number_label: sentence(typed.label) || (es ? "Escribe" : "Text"), number_format: "parens",
     feed_claim: sentence(typed.claim), points: sentence(typed.points), feed_burst: sentence(typed.burst),
     feed_where: sentence(typed.where), feed_site: sentence(typed.site), biz: sentence(typed.biz),
-    phones: product ? [product] : ["none"], font: VOICES[art][voice] || VOICES[art].base, number_font: READ,
+    phones: members.length ? members : product ? [product] : ["none"], font: VOICES[art][voice] || VOICES[art].base, number_font: READ,
     colors: { ground: scheme.ground, ink: scheme.ink, accent: scheme.panel || scheme.ink, plate: scheme.panel || scheme.ink, plate_ink: scheme.panelInk || scheme.ground, light: scheme.glow || scheme.ground },
     background: "solid", decor: [], accents: 0, board: "none", urgency: "none", overlay: "none", outro: "settle", spot: false, feed: false, season: "none", festive: "",
     text_fx: "flat", case: "title", ground_photo: null, claim_logo: st.claim_logo, duration: st.duration || 6, full: true, seed,
@@ -320,7 +327,7 @@ function portrait(ad, S, C, product) {
     if (num) y = put(S, "number", num, m, y + u(.028), C.ink, .45)[3]; else F.left.push("number");
     column(S, m, y, wordsW, foot, [...more.map(f => [...f, READ, u(.036), u(.03), 1, C.quiet, .7, u(.034)]), ["footer", place, READ, u(.04), u(.027), 1, C.quiet, .7, u(.034)]]);
   } else {
-    const ink = C.panelInk, soft = C.panelQuiet || C.panelInk, pad = u(.042), y0 = floor + pad;
+    const ink = C.panelInk, soft = C.panelQuiet || C.panelInk, pad = u(S.wide ? .037 : .042), y0 = floor + pad;
     const lab = fit(st.number_label, READ, { w: W * .45, max: u(.044), min: u(.036) });
     if (lab) put(S, "call to action", lab, m, y0, ink, .4); else F.left.push("call to action");
     if (place) { const f = fit(place, READ, { w: W - m * 2 - (lab ? lab.w + u(.05) : 0), max: u(.044), min: u(.027) }); if (f) put(S, "footer", f, W - m, y0, soft, .6, "r"); else F.left.push("footer"); }
@@ -329,7 +336,7 @@ function portrait(ad, S, C, product) {
     else F.left.push("number");
   }
   if (!phone && product) {
-    const disc = Math.abs(product.ar - 1) < .06;   // a coin may run off the side and still be a coin; anything else is shown whole
+    const disc = !product.group && Math.abs(product.ar - 1) < .06;   // a coin may run off the side and still be a coin; anything else is shown whole
     const k = form === "wide" ? { x0: m * .4, x1: W - m * .4, y0: (tall ? S.safe.foot : y) + u(.03), y1: floor - u(tall ? .12 : .02) }
       : tall ? { x0: m, x1: W - m, y0: H * .69, y1: H * .97 } : { x0: over ? W * .47 : wordsW + m + u(.03), x1: disc ? W + u(.16) : W - m, y0: over ? headEnd + u(.03) : u(.05), y1: floor - u(.05) };
     const s = Math.min((k.x1 - k.x0) / product.w, (k.y1 - k.y0) / product.h), w = product.w * s, h = product.h * s;
@@ -403,7 +410,9 @@ function poster(ad, S, C, product) {
   // that loses what it is. In a story it rises from the foot instead, under everything that has to be read.
   const gw = gap[2] - gap[0], gh = gap[3] - gap[1], upright = product.ar < .72, rot = upright ? 12 : 0, a = rot * Math.PI / 180;
   const bw = product.w * Math.cos(a) + product.h * Math.sin(a), bh = product.h * Math.cos(a) + product.w * Math.sin(a);
-  const s = below ? (upright ? u(.56) / product.w : Math.min(u(product.ar > 1.25 ? 1.02 : .84) / product.w, gh * .98 / product.h))
+  // Groups need both ends and the top edge in view, even on the narrowest story.
+  const span = product.ar > 1.25 ? (product.group ? .94 : 1.02) : .84;
+  const s = below ? (upright ? u(.56) / product.w : Math.min(u(span) / product.w, gh * (product.group ? .90 : .98) / product.h))
     : Math.min((gw - u(product.ar > 1.25 ? .03 : .035)) / bw, (gh - (upright ? u(.02) : u(.045))) / bh);
   const bW = bw * s, bH = bh * s, cx = below ? W * (upright ? .6 : .5) : product.ar > 1.25 || S.wide ? gap[0] + gw / 2 : W - m - bW / 2, cy = below ? (upright ? gap[1] + bH / 2 : gap[1] + gh * .46) : (upright ? gap[3] - bH / 2 : gap[1] + u(.03) + (gh - u(.03)) / 2);
   return { x: cx - product.w * s / 2, y: cy - product.h * s / 2, w: product.w * s, h: product.h * s, rot, floor: product.ar > 1.25, rect: [Math.max(0, cx - bW / 2), Math.max(0, cy - bH / 2), Math.min(W, cx + bW / 2), Math.min(H, cy + bH / 2)] };
@@ -540,8 +549,9 @@ export function planArt(ad) {
   const st = ad.st, art = artOf(st); if (!art) return null;
   const L = LINES[st.subject || "iphone"] || {}, C = schemesFor(art, L.voice || "base").find(s => s.key === st.art_scheme) || SCHEMES[art][0];
   const own = ad.assets && ad.assets.phones && ad.assets.phones[st.art_product], id = st.art_product;
-  const plate = art === "portrait" && !!PLATE[id], img = id ? (PICS.get(srcOf(id, art)) || {}).img || (own && own.img) || null : null;
-  const pic = img ? { img, w: img.naturalWidth || img.width, h: img.naturalHeight || img.height, plate } : null; if (pic) pic.ar = pic.w / pic.h;
+  const members = mixIds(id);
+  const plate = art === "portrait" && !!PLATE[id], img = members.length ? mixPicture(id) : id ? (PICS.get(srcOf(id, art)) || {}).img || (own && own.img) || null : null;
+  const pic = img ? { img, w: img.naturalWidth || img.width, h: img.naturalHeight || img.height, plate, group: !!members.length } : null; if (pic) pic.ar = pic.w / pic.h;
   const placeSrc = st.art_place && (/^(https?:|\/|data:|blob:)/.test(st.art_place) ? st.art_place : here("../" + st.art_place));
   const place = placeSrc ? (PICS.get(placeSrc) || {}).img : null;
   ad.p = ad.pHead = { ...ad.p, ground: C.ground, ink: C.ink, accent: C.panel || C.ink, plate: C.panel || C.ground, plate_ink: C.panelInk || C.ink };
@@ -567,7 +577,7 @@ export function planArt(ad) {
   const n = S.blocks.find(q => q.key === "number");
   ad.num = { c: canvas(2, 2), w: n ? n.b.w : 0, h: n ? n.b.h : 0, pad: 0, inkH: n ? n.b.cap : 0, text: n ? n.b.text.replace(/\u00a0/g, " ") : "" };
   ad.numBox = R.number || [0, 0, 1, 1];
-  ad.phones = P ? [{ img: pic.img, meta: { id: /^\d{2}|^upload-/.test(id) ? id : "sub-" + id, flat: true }, w: P.rect[2] - P.rect[0], h: P.rect[3] - P.rect[1], size: 1, home: P.plate ? [P.x + P.side * .78, P.y + P.side * .52] : [(P.rect[0] + P.rect[2]) / 2, (P.rect[1] + P.rect[3]) / 2], tIn: 0, tLand: .3, order: 0 }] : [];
+  ad.phones = P ? [{ img: pic.img, meta: { id: /^\d{2}|^upload-/.test(id) ? id : "sub-" + id, flat: true, members }, w: P.rect[2] - P.rect[0], h: P.rect[3] - P.rect[1], size: 1, home: P.plate ? [P.x + P.side * .78, P.y + P.side * .52] : [(P.rect[0] + P.rect[2]) / 2, (P.rect[1] + P.rect[3]) / 2], tIn: 0, tLand: .3, order: 0 }] : [];
   ad.lines = [];
   ad.tl = { ...ad.tl, text: 0, hit: .3, lines: [0], tag: .3, number: .45, shine: 9e9, sparkle: 9e9, still: 1.8, revealEnd: 0, idle: null };
   ad.tLanded = .3; ad.tOutro = null; ad.photo = { number: .45, outro: null }; ad.cues = {}; ad.spot = null; ad.groundImg = null; ad.groundClip = null; ad.groundCredit = null; ad.liveGround = false;

@@ -17,9 +17,10 @@ export const portable = {
   "tab-mini":["iPad mini", {"purple": "#b9aec9", "blue": "#9fb9c9", "starlight": "#ded5c2", "space-gray": "#78797e"}],
   "tab-a16":["iPad (A16)", {"blue": "#75b4d9", "pink": "#ed7b9a", "yellow": "#f1cb54", "silver": "#d5d6d5"}],
   "book-pro-16":["MacBook Pro 16″", {"space-black": "#414144", "silver": "#d4d5d4"}],
-  "book-air-13":["MacBook Air 13″", {"sky-blue": "#b4c6d9", "midnight": "#303c4c", "starlight": "#d9ccba", "silver": "#d4d5d4"}],
   "book-pro-14":["MacBook Pro 14″", {"space-black": "#414144", "silver": "#d4d5d4"}],
+  "book-air-13":["MacBook Air 13″", {"sky-blue": "#b4c6d9", "midnight": "#303c4c", "starlight": "#d9ccba", "silver": "#d4d5d4"}],
   "book-air-15":["MacBook Air 15″", {"sky-blue": "#b4c6d9", "midnight": "#303c4c", "starlight": "#d9ccba", "silver": "#d4d5d4"}],
+  "book-neo":["MacBook Neo 13″", {"blush":"#eac4c4","indigo":"#354664","silver":"#d4d5d4","citrus":"#e1e581"}],
 };
 export const products={iphone:"iPhones",ipad:"iPads",mac:"MacBooks"};
 export const family=key=>key.startsWith("book-")?"mac":key.startsWith("tab-")?"ipad":"iphone";

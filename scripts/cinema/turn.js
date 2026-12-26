@@ -47,8 +47,8 @@ export async function turn({g,program,loc,setPlate,data,enc,mini}) {
       vec3 col=vec3(.025)+.05*bright+.14*light;
       if(kind==1.||kind==2.)col=tint*(bright+.03*uv.x)*(kind==2.?.91:1.)+.26*light+.18*edge;
       else if(kind==3.)col=.038+.35*light;
-      else if(kind==4.)col=vec3(.076)*bright+.10*edge;
-      else if(kind==5.)col=vec3(.88);
+      else if(kind==4.)col=${data.neo?"mix(tint,vec3(1.),.31)":"vec3(.076)"}*bright+.10*edge;
+      else if(kind==5.)col=vec3(${data.neo?".08":".88"});
       else if(kind==6.)col=${data.panel?"texture(panel,vec2(uv.y,uv.x)).rgb":"display()"}*(.56+.44*abs(N.z))+.09*light;
       else if(kind==7.)col=.43+.35*light;
       else if(kind==8.)col=vec3(.075,.13,.22)+.3*light;

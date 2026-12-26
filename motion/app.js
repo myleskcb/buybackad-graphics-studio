@@ -185,7 +185,7 @@ window.addEventListener("pgfx:logo-kit", () => { const b = $("full-logo-field");
 const logoGoesOut = noLogo => !noLogo && state.full && ONAD.readOpts().on && !!ONAD.kitDesign();
 /* fonts, and a full ad's photo ground: a still made before the photo arrives draws the house
    gradient in its place (fullad.js fullGroundReady); and its logo's badge */
-const readyToDraw = st => Promise.all([loadFonts(fontsFor(st)), st && st.full ? fullGroundReady(st).catch(() => null) : null, logoReady(st).catch(() => null)]);
+const readyToDraw = st => Promise.all([loadFonts(fontsFor(st)), st && st.full ? fullGroundReady(st, state.assets.phones).catch(() => null) : null, logoReady(st).catch(() => null)]);
 // The maker's explicit recording is a final choice, including on a scored
 // commercial. Keep the prepared score intact when returning to Automatic.
 function settle(st, locked = state.locked) {
@@ -321,6 +321,8 @@ function restore() {
         // studio handoff needs the layout and words shown in Easy Mode.
         for (const k of ["season_stage", "stage_layout", "stage_pinned", "stage_type", "stage_light", "stage_effect", "stage_background", "previous_stage", "recording", "song_start"]) delete s[k];
         if (h.subject && h.subject !== "iphone") { s.subject = h.subject; s.subject_set = h.subject_set | 0; } else { delete s.subject; delete s.subject_set; }
+        // Previous manual picks and Quick ad pins belong to the previous video.
+        if (h.subject === "iphone") { s.phones = DEFAULT_PHONES.slice(); delete s.pin_phones; }
         if (h.recipe) s.recipe = String(h.recipe); else delete s.recipe;   // a library design from the studio: the same recipe
         s.headline = String(h.headline || s.headline); s.tag = String(h.tag || ""); s.points = h.points == null ? null : String(h.points);
         for (const k of ["feed_claim", "feed_burst", "feed_where", "biz", "site", "number_label"]) { if (h[k]) s[k] = String(h[k]); else delete s[k]; }
@@ -572,7 +574,7 @@ async function strongSeed(base, locked, pool, content, post = st => st) {
     const st = state.full && !content ? { ...base, seed } : post(randomize(base, seed, locked, pool, content));
     if (state.full) await ensureSubject(st);           // the picture this seed draws, before it is judged
     const h = settle({ ...st }, locked);
-    if (h.full && stageFor(h)) await readyToDraw(h);
+    if (h.full && (stageFor(h) || h.device_mix || h.art_product)) await readyToDraw(h);
     else await loadFonts(fontsFor(h));
     const rep = await auditLook(h, state.assets, { size: 120, secs: 3.4, sound: false, AdClass: AdOf(h) });
     const ok = id => rep.checks.find(c => c.id === id)?.ok;

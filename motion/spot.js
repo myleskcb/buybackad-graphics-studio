@@ -1,6 +1,7 @@
 // A short product shot before the complete offer. The same models, ink, grade
 // and moving plate run through the cut. No image swaps, type drawn over lenses,
 // or changes to a saved ad's buying terms.
+import { mixPicture } from "./device-mix.js";
 import { ornament } from "./seasonal-art.js";
 import { drawPhone, fontCss, clamp, contrastOf } from "./engine.js";
 import { holidayGround, heroTrim } from "./season.js";
@@ -67,7 +68,13 @@ export function opening(ctx, ad, t) {
     });
   };
   const spin = Math.sin(q*Math.PI);
-  switch (shot) {
+  if (st.device_mix) {
+    // Keep every device under a shared headline, including during the opening shot.
+    const group = ad.spot.group ||= mixPicture(st.device_mix);
+    const scale = Math.min(W * (side ? .40 : .84) / group.width, H * (side ? .76 : .56) / group.height) * (.88 + .12 * ease);
+    const w = group.width * scale, h = group.height * scale;
+    ctx.drawImage(group, W * (side ? .75 : .5) - w / 2, H * (side ? cy : .39) - h / 2, w, h);
+  } else switch (shot) {
     case 0: product(0,right,cy+.41*(1-ease),.76+.83*(1-ease),-19+13*ease,-.38+.54*q); break;
     case 1: for(const d of [-1,1]) product(d===1?1:0,.5+d*(.14+.23*(1-ease)),.369,.50+q*.065,-d*(17-8*q),d*.34*(1-q));break;
     case 2: product(0,right,cy,.76,5-11*q,-1.38+1.64*ease);break;

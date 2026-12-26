@@ -148,7 +148,7 @@ async function changeLook(focus) {
   if(!mac && focus==="screen") $("face").value="front";
   const front=!mac && $("face").value==="front";
   const settings={front, hide:$("hide-logo").checked, wall:$("wall").value,
-    set:mac?"amber":$("set").value};
+    set:$("set").value};
   try {
     if(show && file) settings.logo=await readLogo(file);
     const next=await prepareLook(id,settings);
@@ -171,7 +171,8 @@ async function changeLook(focus) {
     if(inspecting) spin();
     paint();
     $("make").disabled=$("play").disabled;
-    if(focus==="logo" && front) status("The device logo is on the back. Turn the device in 360° to check it.");
+    if(focus==="logo" && mac) status(settings.hide?"Lid logo hidden. The screen logo is independent.":"The original lid logo is visible.");
+    else if(focus==="logo" && front) status("The device logo is on the back. Turn the device in 360° to check it.");
     else if(focus) status("Screen choices appear on the display in the closing shot and 360° view.");
   } catch(e) {
     if (token!==revision) return;
@@ -292,8 +293,17 @@ async function choose(id, time=+$("time").value) {
   look=null;
   turn.classList.remove("composite");
   $("view").hidden=true;
-  $("stage").hidden=group==="mac";
-  $("wall").options[0].textContent=group==="mac"?"Black tie · Original":model==="tab-mini"?"iPad mini · Purple":"Match this device";
+  const mac=group==="mac";
+  $("stage").classList.toggle("mac",mac);
+  $("face").closest("label").hidden=mac;
+  $("hide-text").textContent=mac?"Hide lid logo":"Hide device logo";
+  const picker=$("wall"),wall=picker.value;
+  // Put macOS first for notebooks. Moving an optgroup can change the
+  // selected option, so retain a manual wallpaper across model changes.
+  const macGroup=picker.querySelector('optgroup[label="macOS"]');
+  if(changedFamily)picker.insertBefore(macGroup,mac?picker.children[1]:picker.lastElementChild);
+  picker.value=wall;
+  picker.options[0].textContent=model==="tab-mini"?"iPad mini · Purple":"Match this device";
   revealShot();
   $("model").value = model;
   $("finish").textContent = finishTitle(color,model);

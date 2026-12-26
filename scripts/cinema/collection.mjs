@@ -8,8 +8,13 @@ import assert from "node:assert/strict";
 import {chromium} from "playwright";
 import {inventory as models,film,devices,modelTitle,finishTitle,swatch,portable,orbit,byId,family} from "../../motion/cinema/models.js";
 const root=resolve(process.argv[2] || "scratch_titanium"),dir=join(root,"out");
-const eleven=process.argv.includes("--eleven"),studio=eleven||process.argv.includes("--portable");
-const ids=studio?Object.keys(byId).filter(id=>family(id)!=="iphone" && (!eleven||byId[id].model.endsWith("-11"))):devices.slice(1);
+const eleven=process.argv.includes("--eleven"),mac=process.argv.includes("--mac");
+const studio=eleven||mac||process.argv.includes("--portable");
+const ids=studio?Object.keys(byId).filter(id=>{
+  if(mac)return family(id)==="mac";
+  if(eleven)return byId[id].model.endsWith("-11");
+  return family(id)!=="iphone";
+}):devices.slice(1);
 const bodies=[...new Set(ids.map(id=>byId[id].model))];
 if(studio){
   const catalogue=JSON.parse(readFileSync(new URL("studio_devices.json",import.meta.url)));
@@ -38,7 +43,7 @@ async function proof(){
     const page=await browser.newPage({viewport:{width:1920,height:1000}});
     page.setDefaultTimeout(180000);
     const shots=studio?[
-      ["iPads",150,"iPads  /  "+ids.filter(id=>family(id)==="ipad").length+" finishes","ipad"],["MacBooks",150,"MacBooks  /  12 finishes","mac"],
+      ["iPads",150,"iPads  /  "+ids.filter(id=>family(id)==="ipad").length+" finishes","ipad"],["MacBooks",150,"MacBooks  /  "+ids.filter(id=>family(id)==="mac").length+" finishes","mac"],
       ["Cameras",26,"iPad  /  Camera detail","ipad"],["Keys",26,"MacBook  /  Keyboard","mac"],
       ["Connectors",96,"iPad  /  USB-C","ipad"],["Ports",62,"MacBook  /  Ports","mac"],
       ["Controls",62,"iPad  /  Edges and buttons","ipad"],["Lids",96,"MacBook  /  Lid","mac"]
@@ -132,10 +137,28 @@ if(process.argv.includes("--build") || process.argv.includes("--page")){
   const html=readFileSync(new URL("./collection.html",import.meta.url),"utf8");
   const fronts=eleven && ids.every(id=>existsSync(join(dir,id,"Front.mp4")));
   if(fronts)for(const id of ids)checkFilm(join(dir,id,"Front.mp4"),2048,true);
-  const footer=eleven?["Finishes","Detail","Compare","Wallpapers","iPads","Cameras","Controls","Connectors"].filter(name=>existsSync(join(dir,name+".jpg"))):studio?["iPads","MacBooks","Cameras","Keys","Connectors","Ports","Controls","Lids"]:["Lineup","Lenses","Buttons","Controls"];
+  if(mac)for(const id of ids){
+    checkFilm(join(dir,id,id+".mp4"),2048,true);
+    checkFilm(join(dir,id,"turn.mp4"),720,false,120);
+    if(existsSync(join(dir,id,"Custom.mp4")))checkFilm(join(dir,id,"Custom.mp4"),2048,true);
+  }
+  const sheets=mac?["Finishes","Compare","Wallpapers","Detail","MacBooks","Keys","Ports","Lids"]:
+    eleven?["Finishes","Detail","Compare","Wallpapers","iPads","Cameras","Controls","Connectors"]:
+    studio?["iPads","MacBooks","Cameras","Keys","Connectors","Ports","Controls","Lids"]:
+    ["Lineup","Lenses","Buttons","Controls"];
+  const links=sheets.filter(f=>existsSync(join(dir,f+".jpg"))).map(f=>`<a href="${f}.jpg">${f}</a>`);
+  if(mac)for(const id of ids){
+    if(!existsSync(join(dir,id,"Custom.mp4")))continue;
+    const {color,model}=byId[id];
+    links.push(`<a href="${id}/Custom.mp4">Sample · ${finishTitle(color,model)}</a>`);
+  }
+  const catalogue=bodies.map(body=>({
+    id:body,title:modelTitle(body),family:family(body),fronts,
+    colors:models[body].map(c=>({id:c,name:finishTitle(c,body),tint:swatch(body,c)}))
+  }));
   write("Review.html",html.replace("/* typography */",css)
-    .replaceAll("{{title}}",eleven?"11″ iPad Air &amp; Pro":studio?"iPad &amp; MacBook":"Titanium collection")
-    .replace("{{compare}}","Compare all "+ids.length).replace("{{links}}",footer.map(f=>`<a href="${f}.jpg">${f}</a>`).join("")).replace("/* catalogue */",JSON.stringify(bodies.map(body=>({
-    id:body,title:modelTitle(body),family:family(body),fronts,colors:models[body].map(c=>({id:c,name:finishTitle(c,body),tint:swatch(body,c)}))
-  })))));
+    .replaceAll("{{title}}",mac?"MacBook collection":eleven?"11″ iPad Air &amp; Pro":studio?"iPad &amp; MacBook":"Titanium collection")
+    .replace("{{compare}}","Compare all "+ids.length)
+    .replace("{{links}}",links.join(""))
+    .replace("/* catalogue */",JSON.stringify(catalogue)));
 }

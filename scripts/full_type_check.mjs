@@ -48,6 +48,7 @@ await page.goto(BASE + 'motion/', { waitUntil: 'load', timeout: 120000 });
 await page.waitForFunction(() => document.getElementById('loading').hidden, null, { timeout: 120000 });
 const res = await page.evaluate(async ({ wantSheet }) => {
   const E = await import('/motion/engine.js'), C = await import('/motion/catalog.js'), A = await import('/motion/accents.js'), F = await import('/motion/fullad.js');
+  const { mixReady } = await import("/motion/device-mix.js");
   const { phones, index } = await E.loadPhones('/motion/phones/');
   const assets = { phones, index, accents: await A.loadAccents('/assets/cutouts/') };
   const WORDS = {
@@ -72,7 +73,7 @@ const res = await page.evaluate(async ({ wantSheet }) => {
     for (const [wname, words] of Object.entries(WORDS)) for (const aspect of ASPECTS) for (const palette of pairs) {
       const seed = 4001 + (n++) * 7919, st = draw(key, words, aspect, palette, seed);
       if (key && !st.full_pair) { row.why.push('the pair was not taken'); continue; }
-      await E.loadFonts([...E.fontsFor(st), 'franklin']);
+      await Promise.all([E.loadFonts([...E.fontsFor(st), 'franklin']), mixReady(st.device_mix)]);
       const [W0, H0] = E.ASPECTS[aspect], k = 1080 / Math.min(W0, H0);
       let ad; try { ad = new F.FullAd(st, assets, Math.round(W0 * k), Math.round(H0 * k)); } catch (e) { row.why.push(`${wname} ${aspect}: threw ${String(e).slice(0, 60)}`); continue; }
       row.cases++;

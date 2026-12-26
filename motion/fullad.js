@@ -4,6 +4,7 @@ import { TRACKS } from "./tracks.js";
 import {yearLayouts,yearTrack} from "./year-studies.js";
 import {applyBackground} from "./stage-backgrounds.js";
 import {stageFor, stageReady, planStage, paintStage} from "./season-stage.js";
+import { deviceMix, mixIds, mixReady, mixAssets, placeMix, namesBoth } from "./device-mix.js";
 import { artOf, artStyle, artReady, planArt, paintArt, artFindings } from "./art-direction.js";
 import { ledge } from "./seasonal-art.js";
 import { planSpot, opening } from "./spot.js";
@@ -467,8 +468,9 @@ export function loadGroundPhoto(src) {
 }
 const groundImage = src => (GROUND_IMG.get(src) || {}).img || null;
 /** Before a full ad is drawn for keeps (a download, a still for the library): its photograph loaded. */
-export async function fullGroundReady(st) {
-  if (artOf(st)) return artReady(st);
+export async function fullGroundReady(st, phones) {
+  if (artOf(st)) return artReady(st, phones);
+  if (st?.device_mix) await mixReady(st.device_mix, phones);
   if (stageFor(st)) await stageReady(st);
   const src = st && st.background === "photo" && st.ground_photo && st.ground_photo.src;
   if (src) { try { await loadGroundPhoto(src); } catch (e) { /* drawn on the house gradient */ } }
@@ -738,6 +740,10 @@ export { photoCredit };
 export function renderedProducts(ad) {
   const products = new Set();
   for (const p of ad.phones || []) {
+    if (p.meta?.members?.length) {
+      for (const id of p.meta.members) products.add(id.replace(/^sub-/, ""));
+      continue;
+    }
     const id = String(p?.meta?.id || "");
     if (!id || id === "none" || id.startsWith("upload-")) continue;
     const slug = id.startsWith("sub-") ? id.slice(4).split("@")[0] : /^\d{2}(?:-|$)/.test(id) ? "iphone-" + id : id;
@@ -1067,7 +1073,7 @@ const stackRows = (rows, gap, left = false) => {
 
 export class FullAd extends Ad {
   constructor(style, assets, width, height) {
-    super(style, assets, width, height, { plan: false });   // laid out at this size by the rules below, never from the plain engine's plan
+    super(style, mixAssets(style.device_mix, assets), width, height, { plan: false });   // laid out at this size by the rules below, never from the plain engine's plan
     // a video look's rays (rule 158) are laid into the ground once, at rest: drawn over it every frame, they ran
     // over the shade the small lines are given (_evenGround) and reached the frame's edges in the pre-flight
     if (["rays", "sunburst"].includes(this.st.background) && !this.groundImg) { super._drawRays(this.bg.getContext("2d"), 0); this._raysAtRest = true; }
@@ -1671,7 +1677,8 @@ export class FullAd extends Ad {
     // widths. A leaning neighbour may tuck a little behind the middle phone from the side, never from
     // above (the set's house rules, 2026-10-02).
     const flat = this.phones.some(q => q.meta && q.meta.flat);
-    if (hasPhones && flat) {
+    if (hasPhones && st.device_mix) placeMix(this);
+    else if (hasPhones && flat) {
       // a product's own pictures (a subject from the offer family): side by side as they are, the
       // second at its size beside the first, a tenth of the narrower's width between them, feet level
       const ps = this.phones, PH = Math.max(...ps.map(q => q.h * (q.meta.k || 1)));
@@ -1986,6 +1993,7 @@ export class FullAd extends Ad {
       const sh = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); sh.addColorStop(0, "rgba(0,0,0,.42)"); sh.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = sh; ctx.fillRect(-1, -1, 2, 2); ctx.restore();
       ctx.translate(q.home[0], q.home[1] + rise); ctx.scale(s, s);
+      if (this.st.device_mix) ctx.rotate(q.angle * Math.PI / 180);
       const pose = [0, 0, q.size, 0, 0, 0, 1];
       heroTrim(ctx, this.st, q, pose, t, false, this.p.accent);
       ctx.drawImage(q.img, -w / 2, -h / 2, w, h);
@@ -2567,6 +2575,10 @@ export function fullStyle(st, seed, phoneIndex = [], pick = {}, keep = [], opts 
   // picked by hand clears the pin. They still turn and stand as a drawn set does.
   const pinned = !subject && phonesUnpicked(st.phones) && Array.isArray(st.pin_phones) && st.pin_phones.length ? st.pin_phones.slice(0, most) : null;
   let have = drawnSub ? drawnSub.slice(0, most) : pinned ? pinned : !subject && phonesUnpicked(st.phones) && phoneIndex.length ? drawPhones(seed, st.aspect, phoneIndex, most) : picked0;
+  // Resolve before matching a product photo to the ground. Never carry a previous
+  // look's mix into a new line, a manual pick or a pinned listing.
+  const mix = deviceMix(st, seed, subject ? !!(st.subject_set | 0) : !!pinned || !phonesUnpicked(st.phones));
+  if (mix) have = mixIds(mix);
   const idx = Object.fromEntries(phoneIndex.map(m => [m.id, m]));
   const bold = subject ? [] : have.map(id => (idx[id] || {}).body).filter(b => b && b.C >= BOLD_C).map(b => b.h);
   // a photograph given with the ad whose colour is strong counts toward the two families, as a bold phone does
@@ -2621,7 +2633,7 @@ export function fullStyle(st, seed, phoneIndex = [], pick = {}, keep = [], opts 
   // is shown in another of its finishes that reads, a neutral one (no new colour family, rule 139)
   // (a phone that lands face up shows its lock screen, whose glass is chosen against the ground: FullAd)
   const view = subject ? {} : (({ pose, end_face }) => ({ pose, end_face }))(phoneView(seed, have.length, have === picked0));
-  if (!subject && have !== picked0 && view.end_face !== "front") have = readableFinishes(have, COLOUR_OF[key].colors, phoneIndex);
+  if (!mix && !subject && have !== picked0 && view.end_face !== "front") have = readableFinishes(have, COLOUR_OF[key].colors, phoneIndex);
   const look = { palette: "midnight", colors: { ...COLOUR_OF[key].colors }, full_colour: key, background: one(GROUNDS), arrangement: one(ARRANGEMENTS), feed_icon: one(ICONS), ...view, ...type, ...picked };
   if (lean && !("arrangement" in picked)) look.arrangement = lean.pick(ARRANGEMENTS, H.arrangement, "arrangement") || look.arrangement;
   // the ground: a photograph given with the ad as given; otherwise the seed's own draw (groundFor), unless one was picked by hand
@@ -2785,7 +2797,11 @@ export function fullStyle(st, seed, phoneIndex = [], pick = {}, keep = [], opts 
   // what it stands on, by kind, and a photograph's treatment: the maker's Background panel shows them (rule 161)
   const bgk = look.background, moving = clipOf(look.ground_photo), drawnGround = { full_clip: moving || "", full_ground: bgk === "photo" ? (moving ? "moving" : "photo") : /^pat_/.test(bgk) ? "pattern" : /^pair_/.test(bgk) ? "gradient" : GROUND_SCENES.includes(bgk) ? "scene" : GROUNDS.includes(bgk) ? "house" : FAMILY_OF[bgk] || "look",
     full_treat: (look.ground_photo && look.ground_photo.treat) || "grade" };
-  const done = { ...out, ...QUIET, ...look, ...words, ...quiet, ...drawnGround, full: true, phones: subject ? have : (out.phones || []).slice(0, most) };
+  const done = { ...out, ...QUIET, ...look, ...words, ...quiet, ...drawnGround, full: true, phones: mix || subject ? have : (out.phones || []).slice(0, most) };
+  if (mix) {
+    done.device_mix = mix;
+    if (stage) done.subject = "ipad"; // flat pair on the tabletop, even from the iPhone line
+  } else delete done.device_mix;
   // The scene kit above controls motion. Resolve the music last, after the
   // scene, to keep a seasonal arrangement even on a moving background.
   if (holiday) Object.assign(done, { season: st.season, festive: st.festive, overlay: "none",
@@ -3100,6 +3116,12 @@ export function fullPreflight(ad, frame) {
     else say("layout", "fix", "Two parts of the ad are too close together or outside the margin. Shorter words will fix it.");
   }
   if (ad.art) for (const [code, level, s] of artFindings(ad)) { checks.push({ id: code, ok: level !== "fix", value: s }); say(code, level, s); }
+  if (namesBoth([st.headline, st.feed_line ?? st.tag].join(" "))) {
+    const shown = renderedProducts(ad);
+    const ok = shown.some(id => /\biphone-/.test(id)) && shown.some(id => /\bipad-/.test(id));
+    checks.push({ id: "mixed-devices", ok, value: shown.join(", ") });
+    if (!ok) say("mixed-devices", "fix", "This ad names both an iPhone and an iPad. Both pictures must be present before export.");
+  }
   const words = fullWords(st);
   checks.push({ id: "words", ok: !words.length, value: words.length ? words[0].say : "no promise twice, nothing that needs proof" });
   findings.push(...words);
