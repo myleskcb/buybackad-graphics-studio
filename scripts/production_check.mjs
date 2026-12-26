@@ -5,7 +5,7 @@ import { readFileSync, mkdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { FILMS } from "../motion/commercial.js";
 import { everyday } from "../motion/everyday/catalog.js";
-import { directors,yearTracks } from "../motion/year-studies.js";
+import { directors } from "../motion/year-studies.js";
 import { TRACKS } from "../motion/tracks.js";
 
 const base = (process.env.GFX_BASE || "http://127.0.0.1:8899").replace(/\/$/, "");
@@ -38,7 +38,7 @@ try {
   await page.click("#start-continue");
   await page.click("#tab-media");
   assert.equal(await page.locator("#mix-stage option[value^='film-']").count(), FILMS.length + directors.length + everyday.length);
-  assert.equal(await page.locator("#recording option").count(), TRACKS.length + yearTracks.length + 2); // Automatic, the original score and licensed tracks
+  assert.equal(await page.locator("#recording option").count(), TRACKS.length + 2); // Automatic, the original score and licensed tracks
   await page.locator("#step-media .mo-phone-only summary").first().click();
   await page.check("#model-phones");
   const badges = await page.locator(".mo-model").evaluateAll(list => list.map(b=>b.parentElement.dataset.phone));
@@ -58,7 +58,8 @@ try {
   await page.locator("#scene-cards button:enabled").first().waitFor();
   assert.equal(await page.locator("#scene-cards button").first().getAttribute("aria-label"),"Use "+directors[0].name);
   await page.locator("#scene-cards button").first().click();
-  await page.waitForFunction(()=>document.querySelector("#mix-info").textContent.includes("2027 edit"));
+  await page.waitForFunction(title=>document.querySelector("#mix-info").textContent.includes(title),TRACKS.find(t=>t.id===directors[0].track).title);
+  assert.equal(await page.inputValue("#mix-sfx"),"0");   // its song plays alone, though the draft had effects at 36
   assert.equal(await page.inputValue("#stage-background"),"clip_city_gold");
   await page.waitForFunction(()=>[...document.querySelectorAll("video")].some(v=>v.src.includes("clip_city_gold.mp4")&&v.readyState>=2));
   await page.selectOption("#stage-background","studio");
@@ -67,7 +68,7 @@ try {
   if(all || process.argv.includes("--year-studies")) {
     for(const f of directors) {
       await page.selectOption("#mix-stage",f.key);
-      await page.waitForFunction(title=>document.querySelector("#mix-info").textContent.includes(title),yearTracks[f.index].title);
+      await page.waitForFunction(title=>document.querySelector("#mix-info").textContent.includes(title),TRACKS.find(t=>t.id===f.track).title);
       assert.equal(await page.textContent("#stage-note"),"",f.key);
       assert.equal(await page.inputValue("#mix-stage-layout"),f.layout,f.key);
       const style = await saved();
@@ -125,6 +126,21 @@ try {
   await page.click("#start-continue");
   assert.equal(await page.inputValue("#recording"),"km_smooth_lovin");
   assert.equal((await saved()).season_stage,"film-retail-2");
+  // a design saved with a retired score opens on the song that took its place, alone until its effects are turned up
+  await page.evaluate(()=>{
+    const d=JSON.parse(localStorage.getItem("pgfx_motion_v1"));
+    d.style.recording=d.style.track="day_gloss";
+    localStorage.setItem("pgfx_motion_v1",JSON.stringify(d));
+  });
+  await page.reload({waitUntil:"domcontentloaded"}); await ready();
+  await page.click("#start-continue");
+  assert.equal(await page.inputValue("#recording"),"song_werq");
+  assert.equal(await page.inputValue("#mix-sfx"),"0");
+  assert.equal((await saved()).season_stage,"film-retail-2");
+  await page.locator("#mix-sfx").evaluate(el=>{ el.value="40"; el.dispatchEvent(new Event("change",{bubbles:true})); });
+  assert.equal((await saved()).song_effects,.4);
+  await page.locator("#recording").evaluate(el=>{ el.value="km_smooth_lovin"; el.dispatchEvent(new Event("change",{bubbles:true})); });
+  await page.waitForFunction(()=>document.querySelector("#mix-sfx").value!=="40");
   await page.setViewportSize({width:390,height:844});
   await page.click("#dl-toggle");
   await page.selectOption("#video-size","master");
@@ -169,5 +185,5 @@ try {
     console.log(mp4, jpg);
   }
   assert.deepEqual(errors,[]);
-  console.log(badges.length,"3D options,",all?FILMS.length+directors.length+everyday.length:process.argv.includes("--year-studies")?directors.length+3:4,"scenes tried,",TRACKS.length+yearTracks.length,"recordings, local beat selection, saved choice, mobile size menu passed");
+  console.log(badges.length,"3D options,",all?FILMS.length+directors.length+everyday.length:process.argv.includes("--year-studies")?directors.length+3:4,"scenes tried,",TRACKS.length,"recordings, local beat selection, saved choice, mobile size menu passed");
 } finally { await browser.close(); }

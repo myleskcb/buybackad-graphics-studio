@@ -41,6 +41,15 @@ allows them to ship inside this app, go in the same way:
 Keep the signed licence with the business records; the note in `LOCAL` is what ends up
 in `index.json`.
 
+## Songs that play alone
+
+`python3 scripts/build_motion_tracks.py ffmpeg --add-songs` builds the eight `song_` files (needs `soxr`): one unbroken
+piece of each recording, from the first beat of a section, 16 seconds long and brought to 120 beats a minute by speed (4.4%
+at most). The start of each and the digest of its source are fixed in `SONGS`. An ad that plays one plays
+nothing else (`alone` in `motion/tracks.js`, DESIGN-LAW 204). They are CC BY 4.0 like the other Kevin MacLeod pieces, so
+the credit stays. The sixteen `studio_yr` files are not listed or heard any more: the New Year scenes' pictures move on
+their beats. The eighteen `day_` scores were taken out.
+
 ## Seasonal recordings
 
 Run `python3 scripts/build_motion_tracks.py ffmpeg --add-season` to rebuild the six Christmas and four New Year edits. The source list fixes the recordings and cue points. Keep the source links and credits with each edit in `index.json`. The motion maker selects an edit by season and direction and preserves a track chosen by the editor.

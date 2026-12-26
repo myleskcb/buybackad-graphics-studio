@@ -574,7 +574,7 @@ export default [
     "layout": "yr09",
     "stage_background": "clip_neon_street",
     "house": true,
-    "track": "studio_yr09",
+    "track": "song_galactic_rap",
     "products": [
       "iphone-16-pro-max-white",
       "iphone-15-pro-max-natural"
@@ -589,20 +589,20 @@ export default [
       "LONG BEACH",
       ""
     ],
-    "pair_id": "webuy-f74caf875e9e-5c66639d629b",
+    "pair_id": "webuy-37fd081683b5-b1453250f196",
     "image": {
-      "digest": "f74caf875e9ed4dddaaafde84d14ec5255d33d6c7e51041a0b6bb371f221398f",
-      "bytes": 149274,
+      "digest": "37fd081683b52fd65827d022556a0b00a335de6cc51c7bc19316c1b6f3322c4b",
+      "bytes": 159195,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-f74caf875e9e-5c66639d629b.jpg"
+      "filename": "webuy-37fd081683b5-b1453250f196.jpg"
     },
     "video": {
-      "digest": "5c66639d629bcd945426bdcbc716feec6a05bf12d18404fcce09f343bebb8dd3",
-      "bytes": 1935555,
+      "digest": "b1453250f19658ba0ecf7c3e528216eb2abf11637d615568a1b4422007c7959a",
+      "bytes": 2827631,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-f74caf875e9e-5c66639d629b.mp4",
+      "filename": "webuy-37fd081683b5-b1453250f196.mp4",
       "seconds": 8,
       "format": "mp4"
     },
@@ -616,7 +616,7 @@ export default [
     "stage": "film-yr10",
     "layout": "yr10",
     "house": true,
-    "track": "studio_yr10",
+    "track": "song_inspired",
     "products": [
       "iphone-15-pro-max-natural"
     ],
@@ -630,20 +630,20 @@ export default [
       "LONG BEACH",
       ""
     ],
-    "pair_id": "webuy-18ee4227dc96-2e656cb61d3c",
+    "pair_id": "webuy-a90625d629eb-9dc0d6545e81",
     "image": {
-      "digest": "18ee4227dc9658d7ed66d20ceebaa5e8f9191e9b8ae480ab525d25857af605cc",
-      "bytes": 147802,
+      "digest": "a90625d629eb97116305eb13305f73dd07da9259d92b067e3082136699924d90",
+      "bytes": 147352,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-18ee4227dc96-2e656cb61d3c.jpg"
+      "filename": "webuy-a90625d629eb-9dc0d6545e81.jpg"
     },
     "video": {
-      "digest": "2e656cb61d3cafa75502347a534411c867514c9b43dc4d7adebcfeb3dfea49d3",
-      "bytes": 969475,
+      "digest": "9dc0d6545e8198965e17ad904debc968befe766f303163575cffe6c64b35e904",
+      "bytes": 1427298,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-18ee4227dc96-2e656cb61d3c.mp4",
+      "filename": "webuy-a90625d629eb-9dc0d6545e81.mp4",
       "seconds": 8,
       "format": "mp4"
     },
@@ -902,7 +902,7 @@ export default [
     "layout": "yr08",
     "stage_background": "clip_phone_light",
     "house": true,
-    "track": "studio_yr08",
+    "track": "song_realizer",
     "products": [
       "iphone-14-pro-max-silver"
     ],
@@ -916,20 +916,20 @@ export default [
       "LONG BEACH",
       ""
     ],
-    "pair_id": "webuy-f2d399852f78-19a008fb1ade",
+    "pair_id": "webuy-1a9ff33e9c51-8f3a33b16eaa",
     "image": {
-      "digest": "f2d399852f782c94bcba57b2a16881e19d504de94a93a3e23e0bf2dbcc939f95",
-      "bytes": 142042,
+      "digest": "1a9ff33e9c51131c7f47f4efc103fc8f430d2bfd6b869177d0a2e9aa09e718a5",
+      "bytes": 142505,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-f2d399852f78-19a008fb1ade.jpg"
+      "filename": "webuy-1a9ff33e9c51-8f3a33b16eaa.jpg"
     },
     "video": {
-      "digest": "19a008fb1adeeb31127191a2c89b8c5f2fc74f64e9319418ac7d265bdf7316bd",
-      "bytes": 1303854,
+      "digest": "8f3a33b16eaaadb0fdb4d4c8ab6aa6c0fe384a5d3a1c9d5ef2f613fd2cc8c07b",
+      "bytes": 1730943,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-f2d399852f78-19a008fb1ade.mp4",
+      "filename": "webuy-1a9ff33e9c51-8f3a33b16eaa.mp4",
       "seconds": 8,
       "format": "mp4"
     },

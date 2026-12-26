@@ -2,6 +2,7 @@ import { soundPlan } from "./house_sound.mjs";
 import { checkRecipe } from "./shop_recipe.mjs";
 // The final media files, after H.264 and JPEG compression. Run after
 // node scripts/season_stage_check.mjs --encode. Checks all eight seconds.
+// ONLY=9,10 checks those numbers of the queue, for a release of a few ads.
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -11,6 +12,7 @@ import { composition, distinct, STAGE_LAYOUTS } from "../motion/stage-layout.js"
 import { collection } from "./commercial_set.mjs";
 import { yearFilm, yearLayouts } from "../motion/year-studies.js";
 import { FILMS } from "../motion/commercial.js";
+import { TRACKS } from "../motion/tracks.js";
 const everyday = process.argv.includes("--everyday");
 const { everydayJob, issued } = await import("./everyday_campaign.mjs");
 const dayJob = everydayJob(process.argv);
@@ -23,6 +25,8 @@ const films = everyday || studies || process.argv.includes("--commercials");
 const variety = process.argv.includes("--variety");
 const queue = everyday ? dayJob.queue : studies ? (await import("./year_campaign.mjs")).yearCampaign(hailuo) : films ? collection : variety ? originals : scheduled;
 const queued = process.argv.includes("--queue");
+const only = process.env.ONLY?.split(",").map(Number);
+if (only && !queued) throw Error("Use ONLY with --queue only");
 const campaign = films || variety || queued;
 const history = [],
   counts = new Map(),
@@ -53,6 +57,26 @@ function midpoint(s) {
   const [ground, accent] = s.colours.map(gray);
   return (ground + accent) / 2;
 }
+const playsAlone = (s) => TRACKS.find((t) => t.id === s.track && t.alone);
+function listen(src) {
+  const bytes = execFileSync("ffmpeg", ["-v", "error", "-i", src, "-map", "0:a:0", "-ar", "12000", "-ac", "1", "-f", "f32le", "-"]);
+  return [bytes, new Float32Array(bytes.buffer, bytes.byteOffset, bytes.length / 4)];
+}
+// A song that plays alone has nothing over it: what the finished file plays
+// is the recording, from its first beat to the end of the ad's last bar.
+function songOnly(s, file) {
+  const [, signal] = listen(file),
+    [, song] = listen("motion/sounds/tracks/" + s.track + ".mp3");
+  let xx = 0, xy = 0, yy = 0;
+  for (let i = 0; i < 7.9 * 12000; i++) {
+    xx += song[i] ** 2;
+    xy += song[i] * signal[i];
+    yy += signal[i] ** 2;
+  }
+  const same = xy / Math.sqrt(xx * yy);
+  assert(!s.effects.length && s.alone > 0.999 && same > 0.99, s.id + " plays something over its song " + same);
+  console.log(s.id, s.track, "alone", same.toFixed(4));
+}
 function soundAndVideo(s, src, idx) {
   const { id } = s,
     scene = everyday || studies || queued ? sceneFor(s) : FILMS[idx],
@@ -78,14 +102,16 @@ function soundAndVideo(s, src, idx) {
     assert.deepEqual(s.fire, s.cues.fire);
   }
   for (const t of [...s.cues.times, ...s.fire]) assert(Math.abs(t * 30 - Math.round(t * 30)) < 1e-6);
-  assert(
-    s.effects.length === 4 + s.fire.length + (s.clip ? 1 : 0) && s.effects.every((x) => Number.isFinite(x) && x > -47),
-    id + " quiet effect " + s.effects,
-  );
+  const song = playsAlone(s);
+  if (!song)
+    assert(
+      s.effects.length === 4 + s.fire.length + (s.clip ? 1 : 0) && s.effects.every((x) => Number.isFinite(x) && x > -47),
+      id + " quiet effect " + s.effects,
+    );
   if (everyday && !s.houseSet) {
     assert.equal(s.musicStart || 0, scene.musicStart);
     unique("recording and pickup", [s.track, scene.musicStart], id);
-  } else unique("track", s.track, id);
+  } else unique("track", song ? [s.track, s.date || id] : s.track, id); // a song can come back another day
   unique("timing", s.cues.times, id);
   unique("effects", sounds, id);
   const { streams } = JSON.parse(execFileSync("ffprobe", ["-v", "error", "-show_streams", "-of", "json", file]));
@@ -94,23 +120,8 @@ function soundAndVideo(s, src, idx) {
     v.codec_name === "h264" && v.width === 1080 && v.height === 1080 && v.r_frame_rate === "30/1" && Number(v.nb_frames) === 240,
   );
   assert(a.codec_name === "aac" && a.channels === 2 && Math.abs(+a.duration - 8) < 0.03);
-  const bytes = execFileSync("ffmpeg", [
-    "-v",
-    "error",
-    "-i",
-    file,
-    "-map",
-    "0:a:0",
-    "-ar",
-    "12000",
-    "-ac",
-    "1",
-    "-f",
-    "f32le",
-    "-",
-  ]);
-  unique("decoded audio", digest(bytes), id);
-  const signal = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.length / 4);
+  const [bytes, signal] = listen(file);
+  unique("decoded audio", song ? [digest(bytes), s.date || id] : digest(bytes), id);
   for (let i = 0; i < 8; i++) {
     const energy = signal.subarray(i * 12000, (i + 1) * 12000).reduce((a, x) => a + x * x, 0);
     assert(energy / 12000 > 1e-5, id + " quiet second " + i);
@@ -119,6 +130,7 @@ function soundAndVideo(s, src, idx) {
 
 const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
 for (let i = 1; i <= (campaign ? queue.length : 12); i++) {
+  if (only && !only.includes(i)) continue;
   const id = campaign ? queue[i - 1].id : "h" + String(i).padStart(2, "0"),
     dir =
       (everyday ? dayJob.root + "/" : hailuo ? ".render/year-hailuo/" : studies ? ".render/year-studies/" : films ? ".render/house-commercials/" : variety ? ".render/variety/" : campaign ? ".render/queue/" : ".render/stages/") + id;
@@ -182,6 +194,7 @@ for (let i = 1; i <= (campaign ? queue.length : 12); i++) {
   ]);
   assert.equal(digest(poster), s.image.digest);
   assert(s.motion.ok && s.motion.frames === 240 && Math.abs(s.level + 16) < 0.25);
+  if (playsAlone(s)) songOnly(s, dir + ".mp4");
   const w = 270,
     area = w * w;
   const a = execFileSync(

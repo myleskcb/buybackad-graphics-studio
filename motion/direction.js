@@ -2,6 +2,7 @@
 // the layout RNG. A music change must not change the product or the words.
 import { seasonOf, treatment } from "./season.js";
 import { TRACKS } from "./tracks.js";
+import { recordingOf } from "./catalog.js";
 
 const sessions = {
   editorial: { name: "Soft focus", songs: ["smooth_lovin", "cool_vibes", "vibing_over_venus", "chill_wave"], kit: "rnb", hit: "swell", number: "whoosh_boom" },
@@ -11,6 +12,13 @@ const sessions = {
   cinema: { name: "Big reveal", songs: ["volatile_reaction", "intrepid", "exhilarate"], kit: "trailer", hit: "riser", number: "whoosh_boom" },
 };
 export const mixes = Object.entries(sessions).map(([id, s]) => [id, s.name]);
+
+// How loud the effects are. A song marked `alone` (tracks.js) plays with nothing over it, whatever level an earlier
+// look was left at: only the slider, moved while that song plays, mixes them in (song_effects). With the music
+// turned off there is no song to spoil, and the look's own level is back.
+export const effectsKey = st => recordingOf(st.track)?.alone && (st.music_volume ?? .5) > 0 ? "song_effects" : "sfx_volume";
+export const effectsLevel = st => effectsKey(st) === "song_effects" ? st.song_effects ?? 0
+  : st.sfx_volume ?? (treatment(st) ? .53 : st.direction === "Soft focus" ? .65 : .9);
 
 function direction(st) {
   if (Object.hasOwn(sessions, st.mix)) return st.mix;

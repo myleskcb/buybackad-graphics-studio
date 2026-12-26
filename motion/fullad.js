@@ -4,7 +4,7 @@ import { mixPicture } from "./device-mix.js";
 import { STAGE_LAYOUTS } from "./stage-layout.js";
 import { fixedOffer, contactError } from "./shop-offer.js";
 import { TRACKS } from "./tracks.js";
-import {yearLayouts,yearTrack} from "./year-studies.js";
+import {cueTrack,yearLayouts,yearTrack} from "./year-studies.js";
 import {applyBackground} from "./stage-backgrounds.js";
 import {stageFor, stageReady, planStage, paintStage} from "./season-stage.js";
 import { CUTOUT_REV, deviceMix, mixIds, mixReady, mixAssets, placeMix, namesBoth } from "./device-mix.js";
@@ -2095,16 +2095,17 @@ export class FullAd extends Ad {
   }
 
   frame(ctx, t, quality, dt) {
+    const foot = this.st.marketplace === "offerup" && (this.creditPlate(ctx)?.x || true);   // the picture's credit, beside the music's
     if (this.art) {
       paintArt(ctx, this, t);
       const credit = creditLine(this.groundCredit, this.phones);
-      if (credit) photoCredit(ctx, this.W, this.H, credit, this.st.marketplace === "offerup", this.st.art === "poster" ? this.full.ink : "");
+      if (credit) photoCredit(ctx, this.W, this.H, credit, foot, this.st.art === "poster" ? this.full.ink : "");
       return;
     }
     if (this.stage) {
       paintStage(ctx, this, t);
       const credit = creditLine(this.groundCredit, this.phones);
-      if (credit) photoCredit(ctx, this.W, this.H, credit, this.st.marketplace === "offerup");
+      if (credit) photoCredit(ctx, this.W, this.H, credit, foot);
       return;
     }
     super.frame(ctx, t, quality, dt);
@@ -2543,10 +2544,12 @@ export function videoLookFor(st, seed, mode) {
 
 // A reviewed shop recipe supplies every choice. Skip the maker's look,
 // product, copy and score draws, even when a different seed is supplied.
+// The picture keeps the recording its scene was cut to (cueTrack) and that recording's tempo, whatever song plays.
 function shopStyle(st, stage) {
-  const palette = COLOUR_OF[stage?.palette], recording = yearTrack(st.track) || TRACKS.find(t => t.id === st.track);
-  if (!stage || !palette || !recording || (stage.track && stage.track !== st.track) ||
-      (stage.season !== "off" && recording.kind !== stage.season) ||
+  const find = id => yearTrack(id) || TRACKS.find(t => t.id === id);
+  const palette = COLOUR_OF[stage?.palette], recording = find(st.track), cue = find(cueTrack(stage, st));
+  if (!stage || !palette || !recording || !cue || (stage.track && ![st.track, cue.id].includes(stage.track) && cue.id !== stage.cue) ||
+      (stage.season !== "off" && cue.kind !== stage.season) ||
       !st.phones?.length || st.phones.length > 2 || !st.phones.every(Boolean) ||
       !st.offer_id || !/^[a-z0-9]+$/.test(st.offer_id) || !(Object.hasOwn(STAGE_LAYOUTS, st.stage_layout) || (stage.everyday && st.stage_layout===stage.layout) || (stage.path && Object.hasOwn(yearLayouts,st.stage_layout))) || !st.headline || !st.feed_line || !st.points || contactError(st))
     throw Error("Incomplete iPhones LA OfferUp recipe: " + st.offer_id);
@@ -2557,7 +2560,7 @@ function shopStyle(st, stage) {
     palette:stage.palette, full_colour:stage.palette, colors:{...palette.colors}, background:"radial",
     full_ground:"gradient", full_clip:"", ground_photo:null, number_style:stage.house?"box":"pill", plate_fill:"gradient",
     mix:"custom", tone:"studio", voice:"off", vo_clip:"", vo_text:"", no_music:false, sound_kit:"pop",
-    melody:"none", sting:"none", accent:"none", bpm:recording.bpm > 160 ? recording.bpm/2 : recording.bpm };
+    melody:"none", sting:"none", accent:"none", bpm:cue.bpm > 160 ? cue.bpm/2 : cue.bpm };
 }
 /** An ad in a composed direction: only what the customer typed is a claim on it, and the photographs are their area's. */
 function fullArtStyle(st, seed) {
@@ -2859,9 +2862,9 @@ export function fullStyle(st, seed, phoneIndex = [], pick = {}, keep = [], opts 
     applyBackground(done, stage.clip);
     if (!done.stage_layout) done.stage_layout=stage.layout;
     if (!done.no_music) {
-      const rec=yearTrack(stage.track) || TRACKS.find(t=>t.id===stage.track);
-      done.track=rec.id;
-      done.bpm=rec.bpm>160 ? rec.bpm/2 : rec.bpm;
+      const cue=yearTrack(stage.cue) || TRACKS.find(t=>t.id===stage.track);
+      done.track=stage.track;
+      done.bpm=cue.bpm>160 ? cue.bpm/2 : cue.bpm;
       done.sound_kit="pop";
       done.melody="none";
     }

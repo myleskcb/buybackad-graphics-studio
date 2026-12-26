@@ -4,352 +4,352 @@ export const originals = [
     "id": "yr01",
     "name": "Midnight vault",
     "stage": "film-yr01",
-    "track": "studio_yr01",
+    "track": "song_aurea_carmina",
     "layout": "premiere",
-    "pair_id": "webuy-94eeb73d18c1-0d985b9993fd",
+    "pair_id": "webuy-46dffffdecf5-ef9e66e591f2",
     "image": {
-      "digest": "94eeb73d18c1b80e424344ffd5257e65dd8ab65b2b6f0096f2cd8e92db97cd50",
-      "bytes": 142270,
+      "digest": "46dffffdecf5016943b722880a2e354db54e61625fc98c6885f222b24601e44a",
+      "bytes": 150348,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-94eeb73d18c1-0d985b9993fd.jpg"
+      "filename": "webuy-46dffffdecf5-ef9e66e591f2.jpg"
     },
     "video": {
-      "digest": "0d985b9993fdeb343fdf1780fab428f217f804677914c4e8575b61bfbf78c1eb",
-      "bytes": 1398391,
+      "digest": "ef9e66e591f27725f9f7de7ea4c299973759c625cd39f0457ee3eba51259fba8",
+      "bytes": 1991061,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-94eeb73d18c1-0d985b9993fd.mp4"
+      "filename": "webuy-46dffffdecf5-ef9e66e591f2.mp4"
     }
   },
   {
     "id": "yr02",
     "name": "Night edition",
     "stage": "film-yr02",
-    "track": "studio_yr02",
+    "track": "song_voltaic",
     "layout": "spread",
-    "pair_id": "webuy-2e1a37560877-3f63dc2fd46f",
+    "pair_id": "webuy-eb07c00b26eb-d52aee75fdfc",
     "image": {
-      "digest": "2e1a37560877634a1e3163a3f64a562b55744ec352360e65d8540b24ccc7bb8e",
-      "bytes": 109317,
+      "digest": "eb07c00b26ebf861f140085d5459014f9fa8bea6131aa3c9f2cce93a1d79c0ef",
+      "bytes": 116041,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-2e1a37560877-3f63dc2fd46f.jpg"
+      "filename": "webuy-eb07c00b26eb-d52aee75fdfc.jpg"
     },
     "video": {
-      "digest": "3f63dc2fd46f210fb0c3492abe9afa119eb330231178a9164564c6c7628c1665",
-      "bytes": 914757,
+      "digest": "d52aee75fdfc2c5801c5fe83ba5871b78c033654e57f19b83723fa4285dd4fa4",
+      "bytes": 1266181,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-2e1a37560877-3f63dc2fd46f.mp4"
+      "filename": "webuy-eb07c00b26eb-d52aee75fdfc.mp4"
     }
   },
   {
     "id": "yr03",
     "name": "The last three",
     "stage": "film-yr03",
-    "track": "studio_yr03",
+    "track": "song_raving_energy",
     "layout": "classic",
-    "pair_id": "webuy-b7f935d44999-bb8002c8dd9d",
+    "pair_id": "webuy-42f898072b8f-96a707d5bd16",
     "image": {
-      "digest": "b7f935d44999362a71a13cf22e9b287dd40852de0faedd441cd3cb0a535d3053",
-      "bytes": 178316,
+      "digest": "42f898072b8f928cbd52fc1cf3e090945a6ac21e85d33a3639a91804d38095b9",
+      "bytes": 188035,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-b7f935d44999-bb8002c8dd9d.jpg"
+      "filename": "webuy-42f898072b8f-96a707d5bd16.jpg"
     },
     "video": {
-      "digest": "bb8002c8dd9db3a31bf22fe11d521896518927486db90c654f0351dfe9558321",
-      "bytes": 1971079,
+      "digest": "96a707d5bd16032483ac54022834f25b8377eb95d753ede18aaa501c11279ec0",
+      "bytes": 2590319,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-b7f935d44999-bb8002c8dd9d.mp4"
+      "filename": "webuy-42f898072b8f-96a707d5bd16.mp4"
     }
   },
   {
     "id": "yr04",
     "name": "First class",
     "stage": "film-yr04",
-    "track": "studio_yr04",
+    "track": "song_inspired",
     "layout": "ticket",
-    "pair_id": "webuy-b1de945de7a8-4465e8786d9c",
+    "pair_id": "webuy-057363525499-f6ef84a92e54",
     "image": {
-      "digest": "b1de945de7a8e22be980784bd4b645ad74c9e5dff23db1928d29e90ebe2241a6",
-      "bytes": 147479,
+      "digest": "057363525499f8eda665404a0a8bf82fc05929eaffd7d42e020a2593351e009a",
+      "bytes": 155574,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-b1de945de7a8-4465e8786d9c.jpg"
+      "filename": "webuy-057363525499-f6ef84a92e54.jpg"
     },
     "video": {
-      "digest": "4465e8786d9c1cc55c20fb51f92e546c060b96cb6313b01817b1118d6b943166",
-      "bytes": 1061717,
+      "digest": "f6ef84a92e54a7050a1de1238b9649fae58b53a6bfbc8dd8f38feadc6657ae87",
+      "bytes": 1422336,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-b1de945de7a8-4465e8786d9c.mp4"
+      "filename": "webuy-057363525499-f6ef84a92e54.mp4"
     }
   },
   {
     "id": "yr05",
     "name": "Broadway lights",
     "stage": "film-yr05",
-    "track": "studio_yr05",
+    "track": "song_aurea_carmina",
     "layout": "marquee",
-    "pair_id": "webuy-97f6e76ef9f2-361c48d18c8e",
+    "pair_id": "webuy-4d0411a65f8c-73ff5bd0ae0a",
     "image": {
-      "digest": "97f6e76ef9f2d79800d915b0e891d4a4d38e09cc49bd6b6f3384cffdb1cbb080",
-      "bytes": 163437,
+      "digest": "4d0411a65f8c895ccc3411042b13beb908d824d725c2910019eb6a7513ceee9b",
+      "bytes": 171992,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-97f6e76ef9f2-361c48d18c8e.jpg"
+      "filename": "webuy-4d0411a65f8c-73ff5bd0ae0a.jpg"
     },
     "video": {
-      "digest": "361c48d18c8ef379059d05ed9191c52e472e5269dc82ac20c51264663100d618",
-      "bytes": 2378240,
+      "digest": "73ff5bd0ae0ae2effa9bfccb5ca2631def92faef813077b849cc9236fa22c17d",
+      "bytes": 3506287,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-97f6e76ef9f2-361c48d18c8e.mp4"
+      "filename": "webuy-4d0411a65f8c-73ff5bd0ae0a.mp4"
     }
   },
   {
     "id": "yr06",
     "name": "Polar aperture",
     "stage": "film-yr06",
-    "track": "studio_yr06",
+    "track": "song_voltaic",
     "layout": "medallion",
-    "pair_id": "webuy-c22e8be36d5d-88c13eb34fee",
+    "pair_id": "webuy-531caf4e5907-514f2a8de16c",
     "image": {
-      "digest": "c22e8be36d5d3184645408b6206b1bbb1c7bde1dec3cf47396b387dae3e2a8fd",
-      "bytes": 149532,
+      "digest": "531caf4e5907beb63e5332088a916c296a81c09951fb08a7abde4957ff9c4fab",
+      "bytes": 156825,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-c22e8be36d5d-88c13eb34fee.jpg"
+      "filename": "webuy-531caf4e5907-514f2a8de16c.jpg"
     },
     "video": {
-      "digest": "88c13eb34feecf46b80debf0d01abeb85db99eea88e722b6861e7a818922903c",
-      "bytes": 1075027,
+      "digest": "514f2a8de16cb5096476bfda3023fbb91c575a66a854227b436153ecdb37ce5b",
+      "bytes": 1633814,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-c22e8be36d5d-88c13eb34fee.mp4"
+      "filename": "webuy-531caf4e5907-514f2a8de16c.mp4"
     }
   },
   {
     "id": "yr07",
     "name": "Peppermint gala",
     "stage": "film-yr07",
-    "track": "studio_yr07",
+    "track": "song_enter_the_party",
     "layout": "crest",
-    "pair_id": "webuy-68bee77f4d24-392f6f6c83fb",
+    "pair_id": "webuy-5ff3e72fa2b9-d82fc200fb3a",
     "image": {
-      "digest": "68bee77f4d24f4432e75c0399c9d66696b7141660af76d8065dfc84ca12cadcc",
-      "bytes": 167280,
+      "digest": "5ff3e72fa2b91d2e99248f4b64ca3de9bd97b08f4828e14d0efa6611218d4720",
+      "bytes": 176636,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-68bee77f4d24-392f6f6c83fb.jpg"
+      "filename": "webuy-5ff3e72fa2b9-d82fc200fb3a.jpg"
     },
     "video": {
-      "digest": "392f6f6c83fbf68f9c1fe9c334438c2c1c68b11dd3fd547530a25ec6b72fe523",
-      "bytes": 1879009,
+      "digest": "d82fc200fb3ae7b7731a9daf36fcb36a918f8dfacc3d69c42953d1d1652d491f",
+      "bytes": 2467407,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-68bee77f4d24-392f6f6c83fb.mp4"
+      "filename": "webuy-5ff3e72fa2b9-d82fc200fb3a.mp4"
     }
   },
   {
     "id": "yr08",
     "name": "Comet sprint",
     "stage": "film-yr08",
-    "track": "studio_yr08",
+    "track": "song_realizer",
     "layout": "yr08",
-    "pair_id": "webuy-a60ef2e9de76-bf9836dfad02",
+    "pair_id": "webuy-deb2f5ed86c4-c1e734b7b743",
     "image": {
-      "digest": "a60ef2e9de76219d7fb002d97e18926a8af15fd6856d5b056fab1cb9bc872142",
-      "bytes": 146433,
+      "digest": "deb2f5ed86c44770c3a2c125a4b7f0b570b2eaa82a77c4a044f9ff06760225ac",
+      "bytes": 146943,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-a60ef2e9de76-bf9836dfad02.jpg"
+      "filename": "webuy-deb2f5ed86c4-c1e734b7b743.jpg"
     },
     "video": {
-      "digest": "bf9836dfad02c38a41cf0c95d81221b7f54c13b826d6aa7ff6b92762869b5bf4",
-      "bytes": 1404319,
+      "digest": "c1e734b7b743f0c86a4b42d75f33fbc5100df19bfd64a9d30a43643241573b04",
+      "bytes": 1851056,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-a60ef2e9de76-bf9836dfad02.mp4"
+      "filename": "webuy-deb2f5ed86c4-c1e734b7b743.mp4"
     }
   },
   {
     "id": "yr09",
     "name": "Two of a kind",
     "stage": "film-yr09",
-    "track": "studio_yr09",
+    "track": "song_galactic_rap",
     "layout": "yr09",
-    "pair_id": "webuy-79011e320499-0ae09d90f433",
+    "pair_id": "webuy-92020e20fcca-148018deda6f",
     "image": {
-      "digest": "79011e32049912aceb8d5bf008cfcbf5f7dadc9352e5c70414dce43e02de2470",
-      "bytes": 156148,
+      "digest": "92020e20fcca4a4b29e2d48bfa2b4a143aa07fb7c3e00953d586bc54eb2ac154",
+      "bytes": 164646,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-79011e320499-0ae09d90f433.jpg"
+      "filename": "webuy-92020e20fcca-148018deda6f.jpg"
     },
     "video": {
-      "digest": "0ae09d90f4339fa2e86019e7ea7e749d2aea1aea6d369e016e390640783ea274",
-      "bytes": 1769769,
+      "digest": "148018deda6ffacbf4e194e823c797a7909faa598205dcc66ebcc427cfa92a05",
+      "bytes": 2364887,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-79011e320499-0ae09d90f433.mp4"
+      "filename": "webuy-92020e20fcca-148018deda6f.mp4"
     }
   },
   {
     "id": "yr10",
     "name": "Pacific midnight",
     "stage": "film-yr10",
-    "track": "studio_yr10",
+    "track": "song_inspired",
     "layout": "yr10",
-    "pair_id": "webuy-ddbccb3089d8-6ff9ee69a4ea",
+    "pair_id": "webuy-0362b1d178b8-32fffa52107f",
     "image": {
-      "digest": "ddbccb3089d89f775e284f59a4509800075d3b364a945473ba5f293081bc7b06",
-      "bytes": 150082,
+      "digest": "0362b1d178b849dcbda2aa41595c3540db36f919d74d98602814897df75d4b4a",
+      "bytes": 149260,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-ddbccb3089d8-6ff9ee69a4ea.jpg"
+      "filename": "webuy-0362b1d178b8-32fffa52107f.jpg"
     },
     "video": {
-      "digest": "6ff9ee69a4eaf43dc605a298587d4d8a33a839e820683cb7fbae982b84914440",
-      "bytes": 1045216,
+      "digest": "32fffa52107f8445dc3bc167301fa16faffde02a526e9622027dd8f43972a34b",
+      "bytes": 1546961,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-ddbccb3089d8-6ff9ee69a4ea.mp4"
+      "filename": "webuy-0362b1d178b8-32fffa52107f.mp4"
     }
   },
   {
     "id": "yr11",
     "name": "Champagne fountain",
     "stage": "film-yr11",
-    "track": "studio_yr11",
+    "track": "song_realizer",
     "layout": "yr11",
-    "pair_id": "webuy-3478204c3d7f-54cdcca579f4",
+    "pair_id": "webuy-d815fb08fce5-f20e9b6d6394",
     "image": {
-      "digest": "3478204c3d7f822e877f4219074599d635daef8566eefc14d166211ad7fad57f",
-      "bytes": 133987,
+      "digest": "d815fb08fce53a361cd9469b3dbbc16b0973e798072a433c6c2827c1a259da55",
+      "bytes": 140749,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-3478204c3d7f-54cdcca579f4.jpg"
+      "filename": "webuy-d815fb08fce5-f20e9b6d6394.jpg"
     },
     "video": {
-      "digest": "54cdcca579f41a98c6dca46ac3cae70396e5d7a0bb130fd625bcc330ea1e1109",
-      "bytes": 1680788,
+      "digest": "f20e9b6d6394b2859d1988b91edc2a6f19644f6cb9c0c9ea9a8d1f5774a00b03",
+      "bytes": 2225311,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-3478204c3d7f-54cdcca579f4.mp4"
+      "filename": "webuy-d815fb08fce5-f20e9b6d6394.mp4"
     }
   },
   {
     "id": "yr12",
     "name": "Red carpet",
     "stage": "film-yr12",
-    "track": "studio_yr12",
+    "track": "song_galactic_rap",
     "layout": "yr12",
-    "pair_id": "webuy-f3ed7608a2c4-ad10e9d96b53",
+    "pair_id": "webuy-f9d833186ef7-a58a27bcf32c",
     "image": {
-      "digest": "f3ed7608a2c473b2ae09d8ce5e44d5b791c81b1fe9a377ec2eb9f54d84284fa0",
-      "bytes": 146657,
+      "digest": "f9d833186ef7cdc0aa03972f08037730c7fc95d43ef156c6f479d8161b9e1aaf",
+      "bytes": 146989,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-f3ed7608a2c4-ad10e9d96b53.jpg"
+      "filename": "webuy-f9d833186ef7-a58a27bcf32c.jpg"
     },
     "video": {
-      "digest": "ad10e9d96b53fd9f60b3dbc8671a37392aba4e0f351ac308f20253397eaddb68",
-      "bytes": 978831,
+      "digest": "a58a27bcf32c7f6ece079003b57ee2e54910effbee8a1d8dc81d6058d1f3a2c6",
+      "bytes": 1331562,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-f3ed7608a2c4-ad10e9d96b53.mp4"
+      "filename": "webuy-f9d833186ef7-a58a27bcf32c.mp4"
     }
   },
   {
     "id": "yr13",
     "name": "Crystal ball",
     "stage": "film-yr13",
-    "track": "studio_yr13",
+    "track": "song_werq",
     "layout": "yr13",
-    "pair_id": "webuy-478b9d8167b2-2a5b86a5849f",
+    "pair_id": "webuy-73e4671961e9-9d53cf127b52",
     "image": {
-      "digest": "478b9d8167b2d1ed9ae926aca61a5bc0a5406381c1967aec3c53722a8656b7ca",
-      "bytes": 145362,
+      "digest": "73e4671961e9b63f1e44dd7fd7981f56d403165fc50493764c0bcfc717e09eb9",
+      "bytes": 152679,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-478b9d8167b2-2a5b86a5849f.jpg"
+      "filename": "webuy-73e4671961e9-9d53cf127b52.jpg"
     },
     "video": {
-      "digest": "2a5b86a5849fe91df128517238e1a6afcf7c023fd0170a7efeceed1b280c06e6",
-      "bytes": 1554592,
+      "digest": "9d53cf127b526c926f6c8e6675e7ea5636be6d07bcca6ace078e1c02175926f2",
+      "bytes": 2146343,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-478b9d8167b2-2a5b86a5849f.mp4"
+      "filename": "webuy-73e4671961e9-9d53cf127b52.mp4"
     }
   },
   {
     "id": "yr14",
     "name": "The afterparty",
     "stage": "film-yr14",
-    "track": "studio_yr14",
+    "track": "song_enter_the_party",
     "layout": "yr14",
-    "pair_id": "webuy-1dc00af94c52-98b3faab55b1",
+    "pair_id": "webuy-cbe95c824ddc-555993bef00d",
     "image": {
-      "digest": "1dc00af94c52fa5cd71b40959e879401c984e9eebdca6e9b5578216638b09dea",
-      "bytes": 148780,
+      "digest": "cbe95c824ddc5454f7122bac9c8f933e32e8ab69b31f7ad661be6486bbefc170",
+      "bytes": 159666,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-1dc00af94c52-98b3faab55b1.jpg"
+      "filename": "webuy-cbe95c824ddc-555993bef00d.jpg"
     },
     "video": {
-      "digest": "98b3faab55b19137848e016c7623599b8871f566c7b305d034a7757fa6090f3d",
-      "bytes": 1054452,
+      "digest": "555993bef00d4b8a02047406370a84c7396b60bd649658e541a409e35df54aa6",
+      "bytes": 1503988,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-1dc00af94c52-98b3faab55b1.mp4"
+      "filename": "webuy-cbe95c824ddc-555993bef00d.mp4"
     }
   },
   {
     "id": "yr15",
     "name": "One more gift",
     "stage": "film-yr15",
-    "track": "studio_yr15",
+    "track": "song_werq",
     "layout": "yr15",
-    "pair_id": "webuy-143d097f1d8f-e7075c1a5fc4",
+    "pair_id": "webuy-1cbe72368795-ad7129de1df4",
     "image": {
-      "digest": "143d097f1d8f021c0a2778ecaa7a933d910fbfb555c3b866c470df4a8bc621b2",
-      "bytes": 161847,
+      "digest": "1cbe723687956ecfc85df6eb3e06d98d528a2f140c7c9b5025d3891c1af8b765",
+      "bytes": 169991,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-143d097f1d8f-e7075c1a5fc4.jpg"
+      "filename": "webuy-1cbe72368795-ad7129de1df4.jpg"
     },
     "video": {
-      "digest": "e7075c1a5fc4fda9324e2d72ae5bb3402db5b6346e07cf9113fd88ea2196297e",
-      "bytes": 1302689,
+      "digest": "ad7129de1df482dfd7fb62025adf25718b6e5fb022d23397b044955054ae0936",
+      "bytes": 1955961,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-143d097f1d8f-e7075c1a5fc4.mp4"
+      "filename": "webuy-1cbe72368795-ad7129de1df4.mp4"
     }
   },
   {
     "id": "yr16",
     "name": "Firework express",
     "stage": "film-yr16",
-    "track": "studio_yr16",
+    "track": "song_raving_energy",
     "layout": "yr16",
-    "pair_id": "webuy-bf4f0ff2a8a1-1e4c2f7bf480",
+    "pair_id": "webuy-fada51019b7b-b92062b7001b",
     "image": {
-      "digest": "bf4f0ff2a8a10b1645e3e5715153edbaa2eaa2bfaccc535427c408dc117cb62d",
-      "bytes": 151848,
+      "digest": "fada51019b7bd686184ed1dbd38c6dfd1ec3760dbd020bb868e1168baa80da18",
+      "bytes": 162347,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-bf4f0ff2a8a1-1e4c2f7bf480.jpg"
+      "filename": "webuy-fada51019b7b-b92062b7001b.jpg"
     },
     "video": {
-      "digest": "1e4c2f7bf480bf6cde8d3eb9c51f6f2b8f76bec45b9338eaa227e09392a18550",
-      "bytes": 1703107,
+      "digest": "b92062b7001bddea45ba343d94f4f377f0304560da2a504b33488e2cce8ce4af",
+      "bytes": 2293358,
       "width": 1080,
       "height": 1080,
-      "filename": "webuy-bf4f0ff2a8a1-1e4c2f7bf480.mp4"
+      "filename": "webuy-fada51019b7b-b92062b7001b.mp4"
     }
   }
 ];
@@ -793,161 +793,161 @@ export const media = [
   },
   {
     "id": "yr01",
-    "digest": "0d985b9993fdeb343fdf1780fab428f217f804677914c4e8575b61bfbf78c1eb",
+    "digest": "ef9e66e591f27725f9f7de7ea4c299973759c625cd39f0457ee3eba51259fba8",
     "stage": "film-yr01",
     "motion": "luxury",
     "layout": "premiere",
-    "track": "studio_yr01",
+    "track": "song_aurea_carmina",
     "effects": "air lens silk velvet",
     "product": "iphone"
   },
   {
     "id": "yr02",
-    "digest": "3f63dc2fd46f210fb0c3492abe9afa119eb330231178a9164564c6c7628c1665",
+    "digest": "d52aee75fdfc2c5801c5fe83ba5871b78c033654e57f19b83723fa4285dd4fa4",
     "stage": "film-yr02",
     "motion": "editorial",
     "layout": "spread",
-    "track": "studio_yr02",
+    "track": "song_voltaic",
     "effects": "shutter page shutter stamp",
     "product": "iphone"
   },
   {
     "id": "yr03",
-    "digest": "bb8002c8dd9db3a31bf22fe11d521896518927486db90c654f0351dfe9558321",
+    "digest": "96a707d5bd16032483ac54022834f25b8377eb95d753ede18aaa501c11279ec0",
     "stage": "film-yr03",
     "motion": "midnight",
     "layout": "classic",
-    "track": "studio_yr03",
+    "track": "song_raving_energy",
     "effects": "tick tick tick shimmer",
     "product": "iphone"
   },
   {
     "id": "yr04",
-    "digest": "4465e8786d9c1cc55c20fb51f92e546c060b96cb6313b01817b1118d6b943166",
+    "digest": "f6ef84a92e54a7050a1de1238b9649fae58b53a6bfbc8dd8f38feadc6657ae87",
     "stage": "film-yr04",
     "motion": "retail",
     "layout": "ticket",
-    "track": "studio_yr04",
+    "track": "song_inspired",
     "effects": "rail snap slide dock",
     "product": "iphone"
   },
   {
     "id": "yr05",
-    "digest": "361c48d18c8ef379059d05ed9191c52e472e5269dc82ac20c51264663100d618",
+    "digest": "73ff5bd0ae0ae2effa9bfccb5ca2631def92faef813077b849cc9236fa22c17d",
     "stage": "film-yr05",
     "motion": "kinetic",
     "layout": "marquee",
-    "track": "studio_yr05",
+    "track": "song_aurea_carmina",
     "effects": "rim key stamp snap",
     "product": "iphone"
   },
   {
     "id": "yr06",
-    "digest": "88c13eb34feecf46b80debf0d01abeb85db99eea88e722b6861e7a818922903c",
+    "digest": "514f2a8de16cb5096476bfda3023fbb91c575a66a854227b436153ecdb37ce5b",
     "stage": "film-yr06",
     "motion": "spotlight",
     "layout": "medallion",
-    "track": "studio_yr06",
+    "track": "song_voltaic",
     "effects": "switch iris lens glass",
     "product": "iphone"
   },
   {
     "id": "yr07",
-    "digest": "392f6f6c83fbf68f9c1fe9c334438c2c1c68b11dd3fd547530a25ec6b72fe523",
+    "digest": "d82fc200fb3ae7b7731a9daf36fcb36a918f8dfacc3d69c42953d1d1652d491f",
     "stage": "film-yr07",
     "motion": "gift",
     "layout": "crest",
-    "track": "studio_yr07",
+    "track": "song_enter_the_party",
     "effects": "brush open rustle sleigh",
     "product": "iphone"
   },
   {
     "id": "yr08",
-    "digest": "bf9836dfad02c38a41cf0c95d81221b7f54c13b826d6aa7ff6b92762869b5bf4",
+    "digest": "c1e734b7b743f0c86a4b42d75f33fbc5100df19bfd64a9d30a43643241573b04",
     "stage": "film-yr08",
     "motion": "energy",
     "layout": "yr08",
-    "track": "studio_yr08",
+    "track": "song_realizer",
     "effects": "zip kick rail slam",
     "product": "iphone"
   },
   {
     "id": "yr09",
-    "digest": "0ae09d90f4339fa2e86019e7ea7e749d2aea1aea6d369e016e390640783ea274",
+    "digest": "148018deda6ffacbf4e194e823c797a7909faa598205dcc66ebcc427cfa92a05",
     "stage": "film-yr09",
     "motion": "cascade",
     "layout": "yr09",
-    "track": "studio_yr09",
+    "track": "song_galactic_rap",
     "effects": "drop tap roll rim",
     "product": "iphone"
   },
   {
     "id": "yr10",
-    "digest": "6ff9ee69a4eaf43dc605a298587d4d8a33a839e820683cb7fbae982b84914440",
+    "digest": "32fffa52107f8445dc3bc167301fa16faffde02a526e9622027dd8f43972a34b",
     "stage": "film-yr10",
     "motion": "city",
     "layout": "yr10",
-    "track": "studio_yr10",
+    "track": "song_inspired",
     "effects": "pass wind rail lens",
     "product": "iphone"
   },
   {
     "id": "yr11",
-    "digest": "54cdcca579f41a98c6dca46ac3cae70396e5d7a0bb130fd625bcc330ea1e1109",
+    "digest": "f20e9b6d6394b2859d1988b91edc2a6f19644f6cb9c0c9ea9a8d1f5774a00b03",
     "stage": "film-yr11",
     "motion": "retail",
     "layout": "yr11",
-    "track": "studio_yr11",
+    "track": "song_realizer",
     "effects": "glass lift tick shimmer",
     "product": "iphone"
   },
   {
     "id": "yr12",
-    "digest": "ad10e9d96b53fd9f60b3dbc8671a37392aba4e0f351ac308f20253397eaddb68",
+    "digest": "a58a27bcf32c7f6ece079003b57ee2e54910effbee8a1d8dc81d6058d1f3a2c6",
     "stage": "film-yr12",
     "motion": "editorial",
     "layout": "yr12",
-    "track": "studio_yr12",
+    "track": "song_galactic_rap",
     "effects": "page shutter slide key",
     "product": "iphone"
   },
   {
     "id": "yr13",
-    "digest": "2a5b86a5849fe91df128517238e1a6afcf7c023fd0170a7efeceed1b280c06e6",
+    "digest": "9d53cf127b526c926f6c8e6675e7ea5636be6d07bcca6ace078e1c02175926f2",
     "stage": "film-yr13",
     "motion": "winter",
     "layout": "yr13",
-    "track": "studio_yr13",
+    "track": "song_werq",
     "effects": "wind ice snow glass",
     "product": "iphone"
   },
   {
     "id": "yr14",
-    "digest": "98b3faab55b19137848e016c7623599b8871f566c7b305d034a7757fa6090f3d",
+    "digest": "555993bef00d4b8a02047406370a84c7396b60bd649658e541a409e35df54aa6",
     "stage": "film-yr14",
     "motion": "spotlight",
     "layout": "yr14",
-    "track": "studio_yr14",
+    "track": "song_enter_the_party",
     "effects": "switch air snap velvet",
     "product": "iphone"
   },
   {
     "id": "yr15",
-    "digest": "e7075c1a5fc4fda9324e2d72ae5bb3402db5b6346e07cf9113fd88ea2196297e",
+    "digest": "ad7129de1df482dfd7fb62025adf25718b6e5fb022d23397b044955054ae0936",
     "stage": "film-yr15",
     "motion": "gift",
     "layout": "yr15",
-    "track": "studio_yr15",
+    "track": "song_werq",
     "effects": "tug open sleigh rustle",
     "product": "iphone"
   },
   {
     "id": "yr16",
-    "digest": "1e4c2f7bf480bf6cde8d3eb9c51f6f2b8f76bec45b9338eaa227e09392a18550",
+    "digest": "b92062b7001bddea45ba343d94f4f377f0304560da2a504b33488e2cce8ce4af",
     "stage": "film-yr16",
     "motion": "energy",
     "layout": "yr16",
-    "track": "studio_yr16",
+    "track": "song_raving_energy",
     "effects": "roll zip kick stamp",
     "product": "iphone"
   },
@@ -1173,124 +1173,124 @@ export const media = [
   },
   {
     "id": "ny01",
-    "digest": "6acce212b28ba108cf406dc2d95f383074de94faf785d2cdf042e190df640851",
+    "digest": "0e360abb3d1c7085036785638b231e975a7323e45f273605f83a19b9ca013d3c",
     "stage": "film-yr02",
     "motion": "editorial",
     "layout": "spread",
-    "track": "studio_yr02",
+    "track": "song_voltaic",
     "effects": "shutter page shutter stamp",
     "product": "iphone",
     "background": "clip_phone_light"
   },
   {
     "id": "ny02",
-    "digest": "8789cb42cff463203fd04ac38902a8a0941245c22bc3f41746345ba47a35ebb1",
+    "digest": "3235c5eadb5e1d02c2cd78f45f45adb0f23fc032cfb60ae0bd46c5da5a045524",
     "stage": "film-editorial-3",
     "motion": "editorial",
     "layout": "crest",
-    "track": "km_stay_the_course",
+    "track": "song_enter_the_party",
     "effects": "page shutter brush key",
     "product": "ipad"
   },
   {
     "id": "ny03",
-    "digest": "c81a7a5e8320eb46dcafad035bb881ba8b106b0cf0db65c20a0e64c4b0876365",
+    "digest": "effd0b575df24bb42716f919c0f9c3833e6947ba76401309b6dfde549a71e60b",
     "stage": "film-yr03",
     "motion": "midnight",
     "layout": "classic",
-    "track": "studio_yr03",
+    "track": "song_raving_energy",
     "effects": "tick tick tick shimmer",
     "product": "iphone",
     "background": "clip_city_aerial"
   },
   {
     "id": "ny04",
-    "digest": "d9eb52c873212ecf99fd4b6819b7bae3c17e8aca27b266b1f432defa58c75a76",
+    "digest": "4cbc129bd46ea70a85d801ecdadd0c025a68ee1239a6e1e383fe9a996e8d54e8",
     "stage": "film-yr11",
     "motion": "retail",
     "layout": "yr11",
-    "track": "studio_yr11",
+    "track": "song_realizer",
     "effects": "glass lift tick shimmer",
     "product": "iphone"
   },
   {
     "id": "ny05",
-    "digest": "1f128e7d7d1c1ed8bb7f8f5b095bf2f7e7703041b4a04ed26a7f60776d10f55c",
+    "digest": "1631ee64a9b70eacf9f71c1124885eb239d83970c1d9f3b775bbacc516a5b3e9",
     "stage": "film-luxury-2",
     "motion": "luxury",
     "layout": "classic",
-    "track": "vivaldi_winter",
+    "track": "song_inspired",
     "effects": "silk lens air brush",
     "product": "mac"
   },
   {
     "id": "ny06",
-    "digest": "27a9600403d64314422c4b305c953a5b16243d041b42541aba6d4e34bdf05a53",
+    "digest": "1d48843ea961013d1bddbab2b5c7dcb764bfc6816f4acca760fe9d4bbf82799c",
     "stage": "film-yr13",
     "motion": "winter",
     "layout": "yr13",
-    "track": "studio_yr13",
+    "track": "song_werq",
     "effects": "wind ice snow glass",
     "product": "iphone"
   },
   {
     "id": "ny07",
-    "digest": "38d97f5485f9cd745ca8fa361c7ea2c3d6cdf8759097f2e18ea8b54051fb63fa",
+    "digest": "b14408c01acf0ac8ca5b575cd7e84c745f40d51edad0a678c662b61aa2bd6d16",
     "stage": "film-assembly-2",
     "motion": "assembly",
     "layout": "premiere",
-    "track": "aero_groove",
+    "track": "song_galactic_rap",
     "effects": "rail key magnet dock",
     "product": "macdesk"
   },
   {
     "id": "ny08",
-    "digest": "81a0c2850c92a097092235c260a88b37f317410fac0c002d6790a28bdc3f18bf",
+    "digest": "1bad423cc26e3b855e33825985a669947eb2342b6dc0d0b4e5e6b61c7d94f116",
     "stage": "film-yr06",
     "motion": "spotlight",
     "layout": "medallion",
-    "track": "studio_yr06",
+    "track": "song_voltaic",
     "effects": "switch iris lens glass",
     "product": "iphone",
     "background": "clip_circuit"
   },
   {
     "id": "ny09",
-    "digest": "278242cd832b6da1d8b8c3f8c254ecf28dece3c83512f9629a6e577936f96faa",
+    "digest": "951435591633e05c38f5b9886ae1eb2565a465a00ca9925b98d5a5a732cdf950",
     "stage": "deco",
     "motion": "deco",
     "layout": "deco",
-    "track": "nye_finale",
+    "track": "song_aurea_carmina",
     "effects": "deco",
     "product": "ipad"
   },
   {
     "id": "ny10",
-    "digest": "2a5cd11565021e8755aa6734661e4b53101fbec64bc719d20c1ebb5aa16c907e",
+    "digest": "f2a420431beeaf9df0efe6c2cb11f703164f586eaffdf3c1dfb0158ff6e7eae7",
     "stage": "film-yr16",
     "motion": "energy",
     "layout": "yr16",
-    "track": "studio_yr16",
+    "track": "song_raving_energy",
     "effects": "roll zip kick stamp",
     "product": "iphone"
   },
   {
     "id": "ny11",
-    "digest": "2abdeb78c847e29e70e22facd1f3995d8957f1ec140d3decdfb418f3935c9344",
+    "digest": "3fff5822a27bfe160811eb432abc5929f011d63af8753dbb7e64824a58bbb112",
     "stage": "film-spotlight-2",
     "motion": "spotlight",
     "layout": "marquee",
-    "track": "eagle_eyes",
+    "track": "song_galactic_rap",
     "effects": "air switch silk tick",
     "product": "macdesk"
   },
   {
     "id": "ny12",
-    "digest": "0132e779b31cc1cbdb88d013b2438093768590fcfd24aba0f270eccf62150976",
+    "digest": "f169f6b2d452df7ecbcb68b052992ebb2fab0885b8b64c48abab54380527b7ac",
     "stage": "deco",
     "motion": "deco",
     "layout": "deco",
-    "track": "nye_flute",
+    "track": "song_inspired",
     "effects": "deco",
     "product": "mac"
   },
@@ -1317,43 +1317,43 @@ export const media = [
   },
   {
     "id": "ny15",
-    "digest": "a02fa0bf59dcee2a89c6007a1fde8bce4120ffc1fc676f81c33914215335bef2",
+    "digest": "4aedfc5f10a87a597dae9cd4065204f6e43c395406fd089c681722e5d613f8a8",
     "stage": "film-yr15",
     "motion": "gift",
     "layout": "yr15",
-    "track": "studio_yr15",
+    "track": "song_werq",
     "effects": "tug open sleigh rustle",
     "product": "iphone"
   },
   {
     "id": "ny16",
-    "digest": "1d01c8839fbbf1cce0533c7b5992ca0068d347d4bfd23b74fcc9ba1149b9e098",
+    "digest": "cc8dd00101415da5f69d3a87312679bfa9363f83e006dda31ae8b956e81fb1f0",
     "stage": "film-yr05",
     "motion": "kinetic",
     "layout": "marquee",
-    "track": "studio_yr05",
+    "track": "song_aurea_carmina",
     "effects": "rim key stamp snap",
     "product": "iphone",
     "background": "clip_neon_street"
   },
   {
     "id": "y151",
-    "digest": "5c66639d629bcd945426bdcbc716feec6a05bf12d18404fcce09f343bebb8dd3",
+    "digest": "b1453250f19658ba0ecf7c3e528216eb2abf11637d615568a1b4422007c7959a",
     "stage": "film-yr09",
     "motion": "cascade",
     "layout": "yr09",
-    "track": "studio_yr09",
+    "track": "song_galactic_rap",
     "effects": "drop tap roll rim",
     "product": "iphone",
     "background": "clip_neon_street"
   },
   {
     "id": "y156",
-    "digest": "2e656cb61d3cafa75502347a534411c867514c9b43dc4d7adebcfeb3dfea49d3",
+    "digest": "9dc0d6545e8198965e17ad904debc968befe766f303163575cffe6c64b35e904",
     "stage": "film-yr10",
     "motion": "city",
     "layout": "yr10",
-    "track": "studio_yr10",
+    "track": "song_inspired",
     "effects": "pass wind rail lens",
     "product": "iphone"
   },
@@ -1419,11 +1419,11 @@ export const media = [
   },
   {
     "id": "y154",
-    "digest": "19a008fb1adeeb31127191a2c89b8c5f2fc74f64e9319418ac7d265bdf7316bd",
+    "digest": "8f3a33b16eaaadb0fdb4d4c8ab6aa6c0fe384a5d3a1c9d5ef2f613fd2cc8c07b",
     "stage": "film-yr08",
     "motion": "energy",
     "layout": "yr08",
-    "track": "studio_yr08",
+    "track": "song_realizer",
     "effects": "zip kick rail slam",
     "product": "iphone",
     "background": "clip_phone_light"

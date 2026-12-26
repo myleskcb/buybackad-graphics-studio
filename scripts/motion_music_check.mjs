@@ -435,6 +435,8 @@ const GAME = {
     let made = 0, home = 0, ends = 0;
     const from = (t, hit, step) => { const x = (t - hit) / step; return Math.abs(x - Math.round(x)) * step; };
     for (let s = 1; s <= 2000; s++) {
+      // the browser frees the ads' canvases between tasks: in one go these 2000 need over 13 GB (2026-12-26)
+      if (s % 25 === 0) await new Promise(r => setTimeout(r, 20));
       const st = look(s), ad = new E.Ad(st, { phones }, 160, 160), tl = ad.tl, b = 60 / (st.bpm || 112);
       const c = A.bedChord(ad, tl.hit + .01);
       if (c) { made++; if (c[0] === 0) home++; else if (off.length < 6) off.push(`${s}: ${st.sound_kit} lands on ${c[0]} ${c[1]}`); }

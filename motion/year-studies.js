@@ -1,6 +1,7 @@
 // Hand-selected FullAd kit. The general shuffle and dated releases keep their own catalogues.
 import { FILMS } from "./commercial.js";
 import { TRACKS } from "./tracks.js";
+import { SOUND_ALIASES } from "./catalog.js";
 
 // Camera, title, second line, condition badges and action are in FullAd stage units.
 const pane = (camera, window, title, line, perks, action, extras) => ({
@@ -427,7 +428,9 @@ export const directors = treatments.map(
       headline,
       line,
       source,
-      track: "studio_" + id,
+      // the song it plays, and the mix its picture was cut to (2026-12-26: the song changed, the picture did not)
+      track: SOUND_ALIASES.track["studio_" + id],
+      cue: "studio_" + id,
       sounds: fx.split(" "),
       season: "new_year",
       festive,
@@ -445,10 +448,13 @@ export const yearLayouts = Object.fromEntries(
 export const yearTracks = directors.map((film) => {
   const master = TRACKS.find((t) => t.id === film.source);
   if (!master) throw Error("Missing studio master " + film.source);
-  return { ...master, id: film.track, kind: "new_year", title: master.title + " · 2027 edit" };
+  return { ...master, id: film.cue, kind: "new_year", title: master.title + " · 2027 edit" };
 });
 export const yearFilm = (key) => directors.find((s) => s.key === key);
+// The retired mixes, kept for their beats: nothing plays one (catalog.js SOUND_ALIASES).
 export const yearTrack = (id) => yearTracks.find((t) => t.id === id);
+/** The recording a scene's picture moves to: the one it was cut to, unless a song picked by hand times it. */
+export const cueTrack = (scene, st) => st.cue_track || (scene?.cue && st.track === scene.track ? scene.cue : st.track);
 // Draw inside the existing scene camera, below the product, crop and legibility pass.
 function yearSet(c, ad, m, { halo, lens, grad, bubbles, garland }) {
   const { s, ink, hot, dark } = ad.stage,

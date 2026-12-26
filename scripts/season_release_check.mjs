@@ -17,6 +17,11 @@ import {TRACKS} from "../motion/tracks.js";
 import {scoreStyle} from "../motion/direction.js";
 const origin="https://webuy.ad", digest=b=>createHash("sha256").update(b).digest("hex");
 const dir="assets/offerup-ny27/";
+const extract=(file,n)=>execFileSync("ffmpeg",["-v","error","-i",file,
+  "-vf","select=eq(n\\,"+n+")","-frames:v","1","-q:v","1","-f","image2pipe","-vcodec","mjpeg","-"]);
+const pixels=jpg=>execFileSync("ffmpeg",["-v","error","-f","image2pipe","-vcodec","mjpeg","-i","-",
+  "-f","rawvideo","-pix_fmt","yuvj420p","-"],{input:jpg,maxBuffer:8e6});
+const apart=(a,b)=>{let most=0;for(let i=0;i<a.length;i++)most=Math.max(most,Math.abs(a[i]-b[i]));return most;};
 assert.equal(releases.length,24);
 assert.equal(new Set(releases.map(x=>x.pair_id)).size,24);
 assert.equal(NEW_YEAR.filter(v=>v.winter).length,4);
@@ -75,11 +80,19 @@ for(const row of all) {
   assert(row.products.length>0 && shopCopy(row.texts),id+" shop contact or offer");
   assert(frame>90 && frame<=216);
   // Re-encode the precise frame with the release JPEG settings. On the
-  // release host the complete file, including every pixel, must be identical.
-  const extracted = execFileSync("ffmpeg",["-v","error","-i",dir+video.filename,
-    "-vf","select=eq(n\\,"+frame+")","-frames:v","1","-q:v","1","-f","image2pipe","-vcodec","mjpeg","-"]);
-  assert.equal(digest(extracted),image.digest,id+" does not match its encoded frame");
-  console.log(id,date,frame,"identical JPEG");
+  // computer that made the pair the complete file, including every pixel, is identical.
+  // Another one's FFmpeg rounds differently (Mac against Linux, all 49 pairs, 2026-12-26: at most 11 of
+  // 255 at any pixel, where the frames beside it are 58 or more away). There the photo must be this frame
+  // and neither one beside it. A changed or stale file has already failed its digest above.
+  const extracted=extract(dir+video.filename,frame);
+  let match="identical JPEG";
+  if(digest(extracted)!==image.digest){
+    const photo=pixels(fs.readFileSync(dir+image.filename)), off=apart(photo,pixels(extracted));
+    const beside=[frame-1,frame+1].map(n=>apart(photo,pixels(extract(dir+video.filename,n))));
+    assert(photo.length===1080*1080*1.5 && off<=16 && Math.min(...beside)>=40,id+" does not match its encoded frame "+[off,...beside]);
+    match="the same frame, made with another FFmpeg ("+off+" of 255 at most, beside it "+beside.join(" and ")+")";
+  }
+  console.log(id,date,frame,match);
 }
 for(const x of ["Holiday sale","Happy holidays","Feliz Navidad","Christmas cash"]) assert.equal(seasonOf({headline:x}),"christmas");
 assert.equal(seasonOf({headline:"Christmas",season:"off"}),"off");

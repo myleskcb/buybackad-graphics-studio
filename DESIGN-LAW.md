@@ -8632,3 +8632,29 @@ How each direction is judged: docs/ART-DIRECTION.md.
 **2026-12-22, a typed line stays (all full ads, beside 158).** A line typed under the headline that shared a word with
 the call to action was swapped for one from the iPhone's list, so a gold ad could say ANY CARRIER, CRACKED OK. Easy
 Mode now passes a typed line through as typed, and a line other than the iPhone keeps its own.
+
+## 204. A finished commercial plays one real song, and nothing over it
+
+The owner, 2026-12-26, of the New Year ads: "no more horrendous music?", "it's not jumbled nonsense?", "that was
+attrocious", "please make it real listenable music". They were hearing sixteen mixes, each a recording with a second
+tune played over it, and scene sounds, a number sound and fireworks over both. Eighteen more scores had been made by a
+computer.
+
+1. **Eight songs, as they were recorded**: the `motion/tracks.js` rows marked `alone` (Kevin MacLeod's Werq, Aurea
+   Carmina, Galactic Rap, Inspired, Voltaic, Enter the Party, Raving Energy and Realizer). Each is one unbroken piece
+   from the first beat of a section, 16 seconds, 120 beats a minute exactly, so a 7, 8, 10 or 12 second ad ends on a beat
+   (`build_motion_tracks.py --add-songs`).
+2. **Nothing over one.** It goes round the mixer (`audio.js` `songAlone`): no scene sound, hit, chime, firework, filter
+   or compressor. Only its level is set (-16 LUFS), and its last 35 ms ease out. The effects slider starts at 0 under one,
+   whatever the design was saved at. Only moving it brings effects in, for these songs alone (`direction.js`
+   `effectsLevel`). One that will not load stops the export; it is never swapped for music made here.
+3. **Each New Year scene has its song, and each song two scenes** (`catalog.js` `SOUND_ALIASES.track`). No day's releases
+   play a song twice (`season_publish.mjs`). The picture still moves on the beats of the recording it was cut to
+   (`year-studies.js` `cueTrack`), so changing the song moves nothing on screen.
+4. **Retired:** the eighteen `day_` scores and the sixteen `studio_yr` mixes, from every list and pick. A design saved
+   with one opens and plays the song that took its place, credited.
+5. **Shuffles are as they were.** These songs have no weight and no shuffle draws one: 4,300 looks compared, none changed.
+6. **Both credits read.** On an OfferUp ad the music's credit stands inside what the gallery shows of a square, and a
+   picture's own credit moves to its left (`creditPlate`). They had been drawn on top of each other.
+7. **A release whose music alone changes keeps its picture**: `season_stage_check.mjs --queue --encode --sound-only`
+   (`--year-studies` for the sixteen originals) takes the released frames and only the credit's corner from the new export.

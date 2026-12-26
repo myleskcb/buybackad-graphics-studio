@@ -17,7 +17,7 @@ const board = blank();
 const chosen = plan(board);
 assert.equal(chosen.length, 48);
 assert.equal(new Set(pool.map(({ recipe: { id, ...r } }) => JSON.stringify(r))).size, 192);
-for (const t of TRACKS.filter((t) => t.kind === "commercial")) assert.equal(WEIGHTS.track[t.id], 0);
+for (const t of TRACKS.filter((t) => t.alone)) assert.equal(WEIGHTS.track[t.id], 0);
 assert.deepEqual(plan(board), chosen);
 assert.deepEqual(board, blank());
 assert.equal(families.length, 16);

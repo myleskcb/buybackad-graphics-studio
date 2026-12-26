@@ -19,6 +19,7 @@ beat, measures its tempo, evens its loudness and encodes a small stereo MP3.
 
 usage: python3 scripts/build_motion_tracks.py <ffmpeg>   (needs network access to Wikimedia Commons)
        python3 scripts/build_motion_tracks.py <ffmpeg> --add-ccby   (only Kevin MacLeod's CC BY pieces, from incompetech.com)
+       python3 scripts/build_motion_tracks.py <ffmpeg> --add-songs  (only the eight songs that play alone; pip install soxr)
 A producer's beats (work-for-hire, owned outright) go in the same way: see LOCAL below.
 """
 import json, os, subprocess, sys, time, urllib.parse, urllib.request, urllib.error
@@ -210,12 +211,6 @@ def main():
                                                      "license": g("LicenseShortName"), "artist": g("Artist"), "date": g("DateTimeOriginal")}
         time.sleep(2)
     manifest, total = [], 0
-    # Commercial masters live in this repository. A refresh of the
-    # recording library must retain their catalog and attribution.
-    index = os.path.join(OUT, "index.json")
-    if os.path.isfile(index):
-        with open(index) as f:
-            manifest.extend(t for t in json.load(f)["tracks"] if t["kind"] == "commercial")
     for tid, (title, kind, src, how, basis) in {**TRACKS, **LOCAL}.items():
         if src.startswith("File:"):
             meta = info.get(src)
@@ -268,11 +263,12 @@ def write(manifest):
     # the page's own list (motion/tracks.js): what each track is called, what it is, its tempo, and
     # for a track that must be credited, the credit
     js = os.path.join(OUT, "..", "..", "tracks.js")
-    rows = [{k: t[k] for k in ("id", "title", "kind", "bpm", "beat", "credit") if k in t} for t in manifest]
+    rows = [{k: t[k] for k in ("id", "title", "kind", "bpm", "beat", "credit", "alone") if k in t} for t in manifest]
     with open(js, "w") as f:
         f.write("// Real recordings the video maker can play under an ad. Made by scripts/build_motion_tracks.py:\n"
                 "// the licence trail for each is in sounds/tracks/index.json. A track with `credit` is\n"
-                "// CC BY: the video and its listing carry that line.\n\nexport const TRACKS = " + json.dumps(rows, ensure_ascii=False, indent=1) + ";\n")
+                "// CC BY: the video and its listing carry that line. A track marked `alone` plays from the first\n"
+                "// frame in one piece, with nothing over it (audio.js songAlone).\n\nexport const TRACKS = " + json.dumps(rows, ensure_ascii=False, indent=1) + ";\n")
 
 def add_ccby():
     """Only the CC BY pieces, added to the tracks already built (nothing else is fetched again)."""
@@ -290,6 +286,57 @@ def add_ccby():
         manifest.append({"id": tid, "title": title, "kind": kind, "bpm": bpm, "beat": beat_conf, "from": round(t0, 2), "source": name,
                          "url": url, "license": "CC BY 4.0", "basis": CCBY_BASIS, "credit": credit_of(name)})
         print(f"{tid:24s} {kind:8s} from {t0:6.1f}s  {bpm:6.1f} bpm (beat {beat_conf:.2f})  {size // 1024} KB")
+    write(manifest)
+
+# Songs that play alone (owner, 2026-12-26: "no more horrendous music?", "please make it real listenable
+# music"). Each is one unbroken stretch of the recording, from the first beat of a section, played at exactly
+# 120 beats a minute (at most 4.4% off the speed it was recorded at): eight whole bars in 16 seconds,
+# so an ad of 7, 8, 10 or 12 seconds ends on a beat and an 8-second one starts again on its first. Nothing is
+# mixed over one (motion/audio.js songAlone). The start is a sample position in the file pinned here.
+SONGS = {   # id: the piece, where it starts (s), its own tempo, the file's sha256
+    "song_werq": ("Werq", 131.54188, 125, "e03bc2d89a1913ba68d120c806141952bea09d93cf11fcc0cac7c2d378014d13"),
+    "song_aurea_carmina": ("Aurea Carmina", 108.80288, 115, "042d981e68f149fb0e5c34a44be64f6775262f1c3c2cdbda69a401903bad49f9"),
+    "song_galactic_rap": ("Galactic Rap", 72.01989, 120, "dbf1de02e2a109c551eb9df55c79c7c6118fb297411a02eb07abca654b571863"),
+    "song_inspired": ("Inspired", 208.02288, 120, "40b1af74145cedac77814d060155ad4658e04efa14d1b649decedc98fbb25f69"),
+    "song_voltaic": ("Voltaic", 160.02088, 120, "98d6a79a8577c17648ffa533ab213f709005c3a3a51c32e2ad8bd38eb361b5df"),
+    "song_enter_the_party": ("Enter the Party", 56.01989, 120, "a89614fdca2512e20b9b5dc1b357a8ce740be3c88d1b0b31958e2a80bdb8292d"),
+    "song_raving_energy": ("Raving Energy", 78.72483, 122, "0aa9c5fc963d458a75df8760d67b5709465ba8badccd2cd356310ea856250b50"),
+    "song_realizer": ("Realizer", 185.29989, 125, "6ec41cbd5fef962ec258492693c6cc050c6b27403dbbca1f42dd48af8eba409e"),
+}
+SONG_BPM, SONG_SECONDS = 120, 16
+# The computer-made scores these replaced (2026-12-26). Their rows and files are gone; a design saved with
+# one plays the song named in catalog.js SOUND_ALIASES.
+RETIRED_SCORES = "commercial"
+
+def add_songs():
+    """python3 scripts/build_motion_tracks.py ffmpeg --add-songs"""
+    import hashlib, soxr
+    os.makedirs(CACHE, exist_ok=True)
+    with open(os.path.join(OUT, "index.json")) as f: old = json.load(f)["tracks"]
+    for t in old:
+        if t["kind"] == RETIRED_SCORES and os.path.exists(os.path.join(OUT, t["id"] + ".mp3")): os.remove(os.path.join(OUT, t["id"] + ".mp3"))
+    manifest = [t for t in old if t["id"] not in SONGS and t["kind"] != RETIRED_SCORES]
+    for tid, (name, start, bpm, digest) in SONGS.items():
+        url, path = INCOMPETECH + urllib.parse.quote(name) + ".mp3", os.path.join(CACHE, tid + ".mp3")
+        if not (os.path.exists(path) and os.path.getsize(path) > 0):
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r, open(path + ".part", "wb") as f: f.write(r.read())
+            os.replace(path + ".part", path)
+        with open(path, "rb") as f:
+            if hashlib.sha256(f.read()).hexdigest() != digest: raise ValueError("Recording changed: " + name)
+        a, n = round(start * SR), SONG_SECONDS * SR
+        take = decode(path)[a:a + round(n * SONG_BPM / bpm) + 400]
+        seg = soxr.resample(take, SR, SR * bpm / SONG_BPM, quality="VHQ")[:n]
+        if len(seg) != n: raise ValueError("Too short: " + name)
+        beat = tempo(seg)
+        seg *= min(10 ** (-15 / 20) / np.sqrt((seg ** 2).mean()), 10 ** (-1 / 20) / np.abs(seg).max())
+        fi, fo = int(.003 * SR), int(.035 * SR)              # no click at either end; the ad's own end is faded where it falls
+        seg[:fi] *= np.linspace(0, 1, fi)[:, None]; seg[-fo:] *= ((np.cos(np.linspace(0, np.pi, fo)) + 1) / 2)[:, None]
+        dest = os.path.join(OUT, tid + ".mp3")
+        subprocess.run([FF, "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "pipe:0", "-c:a", "libmp3lame", "-b:a", "256k", dest],
+                       input=seg.astype(np.float32).tobytes(), check=True)
+        manifest.append({"id": tid, "title": name + " · Kevin MacLeod", "kind": "song", "bpm": SONG_BPM, "beat": 1, "from": start, "speed": round(SONG_BPM / bpm, 4),
+                         "source": name, "url": url, "license": "CC BY 4.0", "basis": CCBY_BASIS, "credit": credit_of(name), "alone": True})
+        print(f"{tid:22s} from {start:7.2f}s  played at {SONG_BPM / bpm:.3f}  measured {beat}  {os.path.getsize(dest) // 1024} KB")
     write(manifest)
 
 # A holiday take is an edit into a specific passage, not a loudness search.
@@ -362,4 +409,5 @@ def add_season():
 if __name__=="__main__":
     if "--add-season" in sys.argv: add_season()
     elif "--add-ccby" in sys.argv: add_ccby()
+    elif "--add-songs" in sys.argv: add_songs()
     else: main()

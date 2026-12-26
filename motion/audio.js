@@ -36,14 +36,15 @@ import { excerpt, scoreCut } from "./song-cut.js";
 // (tracks.js) or the user's own track can play in place of the music made here: it comes
 // in on the headline hit, through the same bus (ducked under the hits and the voice,
 // levelled with the rest). One that will not load leaves the ad its music made here.
+// A song that plays alone (tracks.js `alone`; owner, 2026-12-26: "please make it real listenable music") is the
+// recording itself, from the first frame to the last in one piece, with nothing over it (songAlone, DESIGN-LAW 204).
 
 import { playMarks } from "./commercial.js";
 import { treatment, bursts } from "./season.js";
 import { rng, clamp } from "./engine.js";
+import { effectsKey, effectsLevel } from "./direction.js";
 import { fixedOffer } from "./shop-offer.js";
-import { SOUND_ALIASES } from "./catalog.js";
-import { TRACKS } from "./tracks.js";
-import {yearTrack} from "./year-studies.js";
+import { SOUND_ALIASES, recordingOf } from "./catalog.js";
 import { ORIGINAL, originalKey } from "./cinema/music.js";
 import { clipById, VO_START, voWindow } from "./voices.js";
 import { soundManifest, sampleBuffer, sampler, arrange, playTune, groove, KITS, SHAVE, LEADS, SYNTHS, STRINGS, QUAL as MQUAL, roman } from "./music.js";
@@ -100,6 +101,12 @@ export async function renderSoundtrack(ad, { solo = "" } = {}) {
     if (voice) layVoice(out, voice);
     return out;
   }
+  // a song that plays alone goes round the mixer: its own mix, at the house's level
+  if (!voice && effectsKey(st) === "song_effects" && !effectsLevel(st)) {
+    const out = songAlone((await recordingsFor(ad)).track, len);
+    applyLevel(out, levelGain(out, TARGET_LUFS));
+    return out;
+  }
   // The bed is levelled as it plays with no voice, and a voiced ad keeps that gain:
   // levelled with the voice in, the music either side of the words would drop, and a
   // voiced mix stays within 1 dB of the same mix without one.
@@ -114,6 +121,17 @@ export async function renderSoundtrack(ad, { solo = "" } = {}) {
   return out;
 }
 
+/** A song that plays alone: the recording from its first beat, eased out over the ad's last 35 ms. */
+function songAlone(song, length) {
+  const out = new AudioBuffer({ numberOfChannels: 2, length, sampleRate: SR }), ease = Math.round(.035 * SR);
+  for (let c = 0; c < 2; c++) {
+    const from = song.getChannelData(Math.min(c, song.numberOfChannels - 1)), to = out.getChannelData(c);
+    for (let i = 0; i < length; i++) to[i] = from[i % from.length];
+    for (let i = 0; i < ease; i++) to[length - ease + i] *= (1 + Math.cos(Math.PI * i / (ease - 1))) / 2;
+  }
+  return out;
+}
+
 /** The recordings the look plays (music.js), loaded, and its real recording or the user's
  *  own track (rec.track). Which samples it plays is learned by composing its bed once,
  *  unrendered and with no other cue built (rec.probe); a look that plays a recording needs
@@ -121,7 +139,7 @@ export async function renderSoundtrack(ad, { solo = "" } = {}) {
  *  instead. null where neither the sound library nor a recording can load. */
 async function recordingsFor(ad) {
   const [man, track] = await Promise.all([soundManifest(), trackFor(ad)]);
-  if ((ad.stage?.s.everyday || ad.st.requireRecording) && !ad.st.no_music && !track) throw Error("Recording unavailable. Retry or choose another song.");
+  if ((ad.stage?.s.everyday || ad.st.requireRecording || recordingOf(ad.st.track)?.alone) && !ad.st.no_music && !track) throw Error("Recording unavailable. Retry or choose another song.");
   if (fixedOffer(ad.st) && !track) throw Error("Missing shop recording: " + ad.st.track);
   if (!man && !track) return null;
   const bufs = new Map(), need = new Set();
@@ -140,7 +158,7 @@ async function trackFor(ad) {
   try {
     const buf = id === "upload" ? excerpt(ad.assets?.userTrack, ad.st)
       : id === ORIGINAL.id ? await sampleBuffer(originalKey(ad.st.duration))
-      : (yearTrack(id) || TRACKS.some(t => t.id === id)) ? await sampleBuffer("tracks/" + id) : null;
+      : recordingOf(id) ? await sampleBuffer("tracks/" + id) : null;
     return buf && typeof buf.getChannelData === "function" && buf.duration > .5 ? scoreCut(buf, ad.stage?.s, id, ad.st.duration) : null;
   } catch (e) { console.warn("recording", id, e); return null; }
 }
@@ -214,8 +232,9 @@ function compose(ad, ctx, voDur, rec) {
 
   // a real recording or the user's own track, where the look has one that loaded
   const hit = tl.hit, withMusic = hasMusic(kit), recording = (rec && rec.track) || null;
-  const liveSeason=recording && ["christmas","new_year"].includes(st.season) && st.track!=="upload";
-  const openAt = hit > .35 && !liveSeason && !ad.cues?.marks ? hit : 0;
+  const alone = !!recording && !!recordingOf(st.track)?.alone;   // under a voice or with its effects turned up, still from the first frame
+  const liveSeason=recording && !alone && ["christmas","new_year"].includes(st.season) && st.track!=="upload";
+  const openAt = hit > .35 && !liveSeason && !alone && !ad.cues?.marks ? hit : 0;
   const bus = (level, filtered, dest = master) => {
     const g = ctx.createGain(); g.gain.value = level;
     const v = ctx.createGain(); v.gain.value = 1;
@@ -236,7 +255,7 @@ function compose(ad, ctx, voDur, rec) {
     return { in: g, verb: v, duck };
   };
   // Keep the effects in proportion to the picture. Sends follow the dry fader.
-  const fxLevel = clamp(st.sfx_volume ?? (treatment(st) ? .53 : st.direction === "Soft focus" ? .65 : .9), 0, 1.5);
+  const fxLevel = clamp(effectsLevel(st), 0, 1.5);
   const sfx = bus(fxLevel, false);
   sfx.verb.gain.value = fxLevel;
   // the music's own character (the look's mix tone), on the music alone, before the levelling
@@ -458,7 +477,7 @@ function compose(ad, ctx, voDur, rec) {
       if (ad.spot) M.hit(Math.max(.01,ad.spot.end-.13),"sleigh",.14,.22);
     }
     if (rec.probe) recorded = true;                  // composed to learn the samples: a recording needs none
-    else try { playRecording(ctx, recording, music.in, liveSeason || cues.marks ? 0 : hit, T, st.track === ORIGINAL.id); recorded = true; } catch (e) { if (fixedOffer(st) || ad.stage?.s.everyday || st.requireRecording) throw e; console.warn("Recording skipped:", e); }
+    else try { playRecording(ctx, recording, music.in, alone || liveSeason || cues.marks ? 0 : hit, T, alone || st.track === ORIGINAL.id); recorded = true; } catch (e) { if (fixedOffer(st) || ad.stage?.s.everyday || st.requireRecording) throw e; console.warn("Recording skipped:", e); }
   }
   // A button ending (DESIGN-LAW 196): on the end card, which falls on a beat (engine.js _timeline), the music made here
   // stops on its home chord, as a commercial signs off. The groove, the chords and the tune end there and the room rings

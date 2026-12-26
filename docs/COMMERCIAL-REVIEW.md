@@ -34,7 +34,7 @@ The current iPhones LA board contains 24 dated ads and 25 versions for the shopâ
 
 The Dec 25 through Jan 3 calendar uses 12 New Year or crossover spots and four everyday ads. Each day includes a New Year design. Five dated offers and two existing schedules use selected Hailuo clips. The MacBook Air and iPad Pro schedules use everyday ads during this window. The shop keeps the dates, approvals and posting limits of those schedules. The calendar and the creative season are independent.
 
-The Christmas arrangements use recorded performances. The New Year cuts include the studio edits and four phrases of a big-band arrangement of Auld Lang Syne. A locked track takes priority. For the shop, a missing recording stops export. The general maker retains its fallback.
+The Christmas arrangements use recorded performances. The New Year cuts include the studio edits and four phrases of a big-band arrangement of Auld Lang Syne. Since December 31, 2026 the sixteen New Year 2027 scenes, and the dated ads still to post, each play one whole song with no effects over it (DESIGN-LAW 204). A locked track takes priority. For the shop, a missing recording stops export. The general maker retains its fallback.
 
 Aim for one clear action with a corresponding sound, enough quiet time to read the offer, and a stable ending. A title should still make sense with the sound off. Listen again on a small speaker before choosing the winners. Favor a repeatable idea over one lucky combination of colors and copy. After ratings, group the Good cuts by opening, type, palette and track. Try one change at a time on Neutral cuts. Keep Bad combinations out of the next round.
 

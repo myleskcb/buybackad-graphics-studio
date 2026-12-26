@@ -5,15 +5,15 @@ import { TRACKS as RECORDINGS } from "./tracks.js";
 import { ORIGINAL } from "./cinema/music.js";
 import { sceneGallery } from "./cinema/gallery.js";
 import { campaign } from "./cinema/campaign.js";
-import {directors,yearFilm,yearLayouts,yearTracks,yearTrack} from "./year-studies.js";
+import {cueTrack,directors,yearFilm,yearLayouts} from "./year-studies.js";
 import {backgroundsFor} from "./stage-backgrounds.js";
-const TRACKS = [ORIGINAL, ...RECORDINGS,...yearTracks];
+const TRACKS = [ORIGINAL, ...RECORDINGS];
 import { latestStart, strongBeat } from "./song-cut.js";
 import {STAGE_LAYOUTS, composition} from "./stage-layout.js";
 import {motionIssues, selectLayout} from "./stage-check.js";
 // Phone video ad maker: the page. Engine in engine.js, sound in audio.js, export in export.js.
 
-import { makerRecording, mixes } from "./direction.js";
+import { effectsKey, effectsLevel, makerRecording, mixes } from "./direction.js";
 import { calendarLook, winter } from "./seasonal-art.js";
 import { NEW_YEAR } from "./season.js";
 import { shots } from "./spot.js";
@@ -193,13 +193,13 @@ const readyToDraw = st => Promise.all([loadFonts(fontsFor(st)), st && st.full ? 
 // commercial. Keep the prepared score intact when returning to Automatic.
 function settle(st, locked = state.locked) {
   const result = state.full ? fullOf(st) : harmonise(st, locked, indexById());
-  const song = TRACKS.find(t => t.id === st.recording);
+  const song = TRACKS.find(t => t.id === (SOUND_ALIASES.track[st.recording] || st.recording));
   if (!fixedOffer(result) && !result.no_music && (song || (st.recording === "upload" && state.assets.userTrack))) {
     result.requireRecording = true;
-    result.track = st.recording;
+    result.track = song?.id || st.recording;
     result.tone = "studio";
     result.sting = result.accent = "none";
-    if (song?.beat >= .5 && !locked.has("bpm")) result.bpm = song.bpm > 160 ? song.bpm / 2 : song.bpm;
+    if (song?.beat >= .5 && !locked.has("bpm") && cueTrack(stageFor(result), result) === result.track) result.bpm = song.bpm > 160 ? song.bpm / 2 : song.bpm;
   }
   return fixedOffer(result) ? result : makerRecording(result, locked);
 }
@@ -290,6 +290,7 @@ function restore() {
     const s = JSON.parse(localStorage.getItem(STORE) || "null");
     if (s && s.style && typeof s.style === "object") { state.style = { ...state.style, ...s.style }; state.locked = new Set(Array.isArray(s.locked) ? s.locked : [...state.locked]); }
     for (const [k, map] of Object.entries(SOUND_ALIASES)) if (map[state.style[k]]) state.style[k] = map[state.style[k]];   // a retired sound shows as its stand-in
+    if (SOUND_ALIASES.track[state.style.recording]) state.style.recording = SOUND_ALIASES.track[state.style.recording];
     // the user's own music lives in the page's memory only: after a reload the ad plays its other music
     if (state.style.track === "upload") { state.style.track = "none"; state.locked.delete("track"); }
     if (state.style.recording === "upload") delete state.style.recording;
@@ -1230,7 +1231,7 @@ function buildPanel() {
   group("mix-stage", "Holiday stages", STAGES.map(s => [s.key, s.name]));
   fill("recording", [["", "Follow the design"]]);
   for (const kind of new Set(TRACKS.map(t => t.kind))) {
-    const label = { edm:"EDM", hiphop:"Hip-hop", rnb:"R&B", new_year:"New Year" }[kind] || kind[0].toUpperCase() + kind.slice(1);
+    const label = { song:"Songs, no effects", edm:"EDM", hiphop:"Hip-hop", rnb:"R&B", new_year:"New Year" }[kind] || kind[0].toUpperCase() + kind.slice(1);
     group("recording", label, TRACKS.filter(t => t.kind === kind).map(t => [t.id, t.title]));
   }
   $("stage-background").onchange=e=>{
@@ -1307,7 +1308,7 @@ function buildPanel() {
         if (k==="festive" && value) st.season="new_year";
         if (k==="season" && value!=="new_year") delete st.festive;
         state.locked.add("season");
-      } else st[k]=Number(value)/100;
+      } else st[k==="sfx_volume" && state.ad ? effectsKey(state.ad.st) : k]=Number(value)/100;
       save(); rebuild();
     };
   }
@@ -1528,8 +1529,8 @@ function syncPanel(st) {
   $("mix-shot").disabled=!!stageFor(st);
   $("mix-shot").value=st.spot ? String(st.shot ?? st.seed % shots.length) : "";
   $("mix-music").value=Math.round(100*(st.music_volume ?? .5));
-  $("mix-sfx").value=Math.round(100*(st.sfx_volume ?? (["christmas","new_year"].includes(st.season) ? .53 : st.direction === "Soft focus" ? .65 : .9)));
-  const song = st.track && st.track!=="none" ? (st.track === ORIGINAL.id ? ORIGINAL.title : yearTrack(st.track)?.title || SOUND_NAMES.track[st.track]) : st.melody && st.melody!=="none" ? labelFor("melody",st.melody) : labelFor("sound_kit",st.sound_kit);
+  $("mix-sfx").value=Math.round(100*effectsLevel(st));
+  const song = st.track && st.track!=="none" ? (st.track === ORIGINAL.id ? ORIGINAL.title : SOUND_NAMES.track[st.track]) : st.melody && st.melody!=="none" ? labelFor("melody",st.melody) : labelFor("sound_kit",st.sound_kit);
   $("mix-info").textContent = st.track === "upload" ? "Your song" + (state.assets.userTrack?.duration < st.duration ? " · Short clips loop." : "")
     : [scene?.direction || (!state.style.recording && st.direction),song].filter(Boolean).join(" · ");
   document.querySelectorAll("#design select").forEach(s => { const k = s.dataset.key; s.value = String(st[k]); });
@@ -2171,7 +2172,7 @@ async function download(opts = {}) {
     // No music (owner, 2026-12-10, of where the music should come from: "Trending sound in-app"; DESIGN-LAW 200): the
     // effects and the voice stay, the music and a recording's credit go, so the poster adds a trending sound in Reels or
     // TikTok. Set after the look is settled, so nothing the picture draws moves.
-    if (noMusic) Object.assign(st, { cue_track: st.track, sound_kit: "none", track: "none", melody: "none", no_music: true });
+    if (noMusic) Object.assign(st, { cue_track: cueTrack(stageFor(st), st), sound_kit: "none", track: "none", melody: "none", no_music: true });
     const size = opts.master ? MASTER_SIZE[st.aspect] || MASTER_SIZE["1:1"] : null;
     if (size && ((gate.maxPx && Math.max(...size) > gate.maxPx) || !await canEncode(...size))) {
       const message = "2K isn’t available for this account or browser. Choose Standard to download this ad.";

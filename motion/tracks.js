@@ -1,6 +1,7 @@
 // Real recordings the video maker can play under an ad. Made by scripts/build_motion_tracks.py:
 // the licence trail for each is in sounds/tracks/index.json. A track with `credit` is
-// CC BY: the video and its listing carry that line.
+// CC BY: the video and its listing carry that line. A track marked `alone` plays from the first
+// frame in one piece, with nothing over it (audio.js songAlone).
 
 export const TRACKS = [
  {
@@ -338,129 +339,75 @@ export const TRACKS = [
   "beat": 0.52
  },
  {
-  "id": "day_black_satin",
-  "title": "Black Satin",
-  "kind": "commercial",
-  "bpm": 96,
-  "beat": 0
- },
- {
-  "id": "day_alloy",
-  "title": "Alloy",
-  "kind": "commercial",
-  "bpm": 122,
-  "beat": 0
- },
- {
-  "id": "day_breakwater",
-  "title": "Breakwater",
-  "kind": "commercial",
-  "bpm": 110,
-  "beat": 0
- },
- {
-  "id": "day_duet",
-  "title": "Duet",
-  "kind": "commercial",
-  "bpm": 128,
-  "beat": 0
- },
- {
-  "id": "day_gloss",
-  "title": "Gloss",
-  "kind": "commercial",
-  "bpm": 102,
-  "beat": 0
- },
- {
-  "id": "day_grid",
-  "title": "Grid",
-  "kind": "commercial",
+  "id": "song_werq",
+  "title": "Werq · Kevin MacLeod",
+  "kind": "song",
   "bpm": 120,
-  "beat": 0
+  "beat": 1,
+  "credit": "Music: \"Werq\" by Kevin MacLeod (incompetech), CC BY 4.0",
+  "alone": true
  },
  {
-  "id": "day_magnolia",
-  "title": "Magnolia",
-  "kind": "commercial",
-  "bpm": 96,
-  "beat": 0
+  "id": "song_aurea_carmina",
+  "title": "Aurea Carmina · Kevin MacLeod",
+  "kind": "song",
+  "bpm": 120,
+  "beat": 1,
+  "credit": "Music: \"Aurea Carmina\" by Kevin MacLeod (incompetech), CC BY 4.0",
+  "alone": true
  },
  {
-  "id": "day_off_line",
-  "title": "Off Line",
-  "kind": "commercial",
-  "bpm": 125,
-  "beat": 0
+  "id": "song_galactic_rap",
+  "title": "Galactic Rap · Kevin MacLeod",
+  "kind": "song",
+  "bpm": 120,
+  "beat": 1,
+  "credit": "Music: \"Galactic Rap\" by Kevin MacLeod (incompetech), CC BY 4.0",
+  "alone": true
  },
  {
-  "id": "day_folds",
-  "title": "Folds",
-  "kind": "commercial",
-  "bpm": 115,
-  "beat": 0
+  "id": "song_inspired",
+  "title": "Inspired · Kevin MacLeod",
+  "kind": "song",
+  "bpm": 120,
+  "beat": 1,
+  "credit": "Music: \"Inspired\" by Kevin MacLeod (incompetech), CC BY 4.0",
+  "alone": true
  },
  {
-  "id": "day_switch",
-  "title": "Switch",
-  "kind": "commercial",
-  "bpm": 136,
-  "beat": 0
+  "id": "song_voltaic",
+  "title": "Voltaic · Kevin MacLeod",
+  "kind": "song",
+  "bpm": 120,
+  "beat": 1,
+  "credit": "Music: \"Voltaic\" by Kevin MacLeod (incompetech), CC BY 4.0",
+  "alone": true
  },
  {
-  "id": "day_amber",
-  "title": "Amber",
-  "kind": "commercial",
-  "bpm": 100,
-  "beat": 0
+  "id": "song_enter_the_party",
+  "title": "Enter the Party · Kevin MacLeod",
+  "kind": "song",
+  "bpm": 120,
+  "beat": 1,
+  "credit": "Music: \"Enter the Party\" by Kevin MacLeod (incompetech), CC BY 4.0",
+  "alone": true
  },
  {
-  "id": "day_two_steps",
-  "title": "Two Steps",
-  "kind": "commercial",
-  "bpm": 110,
-  "beat": 0
+  "id": "song_raving_energy",
+  "title": "Raving Energy · Kevin MacLeod",
+  "kind": "song",
+  "bpm": 120,
+  "beat": 1,
+  "credit": "Music: \"Raving Energy\" by Kevin MacLeod (incompetech), CC BY 4.0",
+  "alone": true
  },
  {
-  "id": "day_prototype",
-  "title": "Prototype",
-  "kind": "commercial",
-  "bpm": 132,
-  "beat": 0
- },
- {
-  "id": "day_main_street",
-  "title": "Main Street",
-  "kind": "commercial",
-  "bpm": 125,
-  "beat": 0
- },
- {
-  "id": "day_arch",
-  "title": "Arch",
-  "kind": "commercial",
-  "bpm": 84,
-  "beat": 0
- },
- {
-  "id": "day_momentum",
-  "title": "Momentum",
-  "kind": "commercial",
-  "bpm": 112,
-  "beat": 0
- },
- {
-  "id": "day_suite",
-  "title": "Suite",
-  "kind": "commercial",
-  "bpm": 104,
-  "beat": 0
- },
- {
-  "id": "day_veranda",
-  "title": "Veranda",
-  "kind": "commercial",
-  "bpm": 98,
-  "beat": 0
+  "id": "song_realizer",
+  "title": "Realizer · Kevin MacLeod",
+  "kind": "song",
+  "bpm": 120,
+  "beat": 1,
+  "credit": "Music: \"Realizer\" by Kevin MacLeod (incompetech), CC BY 4.0",
+  "alone": true
  }
 ];

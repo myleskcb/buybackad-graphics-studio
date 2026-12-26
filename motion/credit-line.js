@@ -21,21 +21,23 @@ export function creditLine(groundCredit, files = []) {
 }
 
 /* Small, up the ad's right edge, inside the margin the layouts keep clear of words and products,
-   light with a soft dark edge so it reads on any picture without drawing the eye. */
+   light with a soft dark edge so it reads on any picture without drawing the eye.
+   bottom: along the foot, centred (OfferUp's gallery cuts the edges off a square); a number where the
+   music's credit shares the foot (engine.js creditPlate): from the left, up to that x. */
 export function photoCredit(ctx, W, H, text, bottom = false, ink = "") {
-  const S = Math.min(W, H), px = Math.max(9, Math.round(S * .0115));
+  const S = Math.min(W, H), px = Math.max(9, Math.round(S * .0115)), upTo = typeof bottom === "number" ? bottom : 0;
   ctx.save();
   // Keep the whole credit inside the 1.6% pre-flight margin, including the shadow.
-  if (bottom) ctx.translate(W * .5, H - S * .021);
+  if (bottom) ctx.translate(upTo ? W * .06 : W * .5, H - S * .021);
   else {
     ctx.translate(W - S * .02, H - S * .025);
     ctx.rotate(-Math.PI / 2);
   }
   ctx.font = `500 ${px}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
-  ctx.textAlign = bottom ? "center" : "left"; ctx.textBaseline = "bottom";
+  ctx.textAlign = bottom && !upTo ? "center" : "left"; ctx.textBaseline = "bottom";
   // on a flat ground (a composed direction) the line is set in the ad's own ink: white vanished on cream
   if (!ink) { ctx.shadowColor = "rgba(0,0,0,.6)"; ctx.shadowBlur = Math.max(2, px * .35); }
   ctx.fillStyle = ink || "rgba(255,255,255,.85)";
-  ctx.fillText(String(text), 0, 0, bottom ? W * .82 : H * .92);
+  ctx.fillText(String(text), 0, 0, upTo ? upTo - W * .06 - px : bottom ? W * .82 : H * .92);
   ctx.restore();
 }

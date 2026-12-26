@@ -74,7 +74,8 @@ export function checkRecipe(m, recipe) {
   const colors = HOUSE_COLOURS.find((c) => c.key === scene.palette).colors;
   for (const [k, v] of Object.entries(recipe)) assert.deepEqual(m[k], v, id + " stale " + k);
   checkProducts(m, recipe);
-  assert.equal(m.makerCredit, true, id + " needs a new credited export");
+  // A released picture that only gets another song (--sound-only) stays as it was released.
+  assert(m.makerCredit === true || (m.keeps && m.makerCredit === false), id + " needs a new credited export");
   assert.equal(m.renderRevision, renderRevision, id + " needs a fresh render");
   if (scene.everyday) {
     assert.equal(m.release, recipe.release, id + " belongs to another release");

@@ -2,6 +2,7 @@
 // the latter never create a feed item or a second posting opportunity.
 import { collection } from "./commercial_set.mjs";
 import { trials, yearRecipes } from "./year_campaign.mjs";
+import { yearFilm } from "../motion/year-studies.js";
 const products = {
   studio: ["macdesk", "photo-mac-studio-angle", "MACS"],
   imac: ["macdesk", "qs-imac-24-m4--blue", "iMACS"],
@@ -137,9 +138,33 @@ const carry = ["x159", "x167"].map((id) => ({
   ...originals.find((slot) => slot.id === id), id: "y" + id.slice(1),
 }));
 const motion = { ...trials, yr09: "clip_neon_street", yr08: "clip_phone_light" };
+// Owner, 2026-12-26: "please make it real listenable music" (DESIGN-LAW 204). Every dated ad that had not gone up
+// plays one whole song, alone, and no song twice on a day. So do the three repeating ads that are New Year scenes, each
+// its scene's song. Only the sound changed: the picture stays on the beats of the recording it was cut to (cue_track; a
+// New Year scene names its own, year-studies.js).
+export const songs = {
+  ny15: "werq", // Dec 27
+  ny11: "galactic_rap", ny16: "aurea_carmina",
+  ny12: "inspired",
+  ny01: "voltaic", ny02: "enter_the_party",
+  ny03: "raving_energy", ny04: "realizer",
+  ny05: "inspired", ny06: "werq", // Jan 1
+  ny07: "galactic_rap", ny08: "voltaic",
+  ny09: "aurea_carmina", ny10: "raving_energy",
+  y151: "galactic_rap", y154: "realizer", y156: "inspired", // the shop's own schedules
+};
+// A finished file that went out with its scene's old mix, and keeps it. To remake it, take it out of here.
+const finished = ["ny13"];
+function scored(recipe) {
+  const { id, key, track } = recipe, scene = yearFilm(key);
+  if (finished.includes(id)) return { ...recipe, track: scene.cue, effectsLevel: 0.59 };
+  if (!songs[id]) return recipe;
+  const song = "song_" + songs[id];
+  return scene?.track === song ? recipe : { ...recipe, track: song, cue_track: scene?.cue || track, effectsLevel: 0 };
+}
 export const queue = [...originals, ...carry].map((slot) => {
   const { id, date } = slot;
-  if (!treatments[id]) return slot;
+  if (!treatments[id]) return scored(slot);
   const source = sources.find((r) => r.id === treatments[id]);
   // The premiere countdown has a different tempo from NY03. Recast it
   // with the same blue iMac and copy as the approved shop listing.
@@ -157,5 +182,5 @@ export const queue = [...originals, ...carry].map((slot) => {
     recipe.points = slot.points;
     if (id === "y154") Object.assign(recipe, { headline: slot.headline, line: slot.line });
   }
-  return recipe;
+  return scored(recipe);
 });

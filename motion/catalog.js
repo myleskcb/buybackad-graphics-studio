@@ -742,9 +742,6 @@ export const WEIGHTS = {
   // by hand, a holiday's only in a holiday ad, the user's own only when they add one. Since
   // 2026-11-19 the jazz is a stand-in's (STAND_INS): a trailer's bed, or the look's own music.
   track: { none: 10, upload: 0, ...Object.fromEntries(TRACKS.map(t => [t.id,
-    // Commissioned eight-second scores follow a chosen commercial. Keep
-    // them available by hand without changing the ordinary shuffle.
-    t.kind === "commercial" ? 0 :
     // a credited (CC BY) piece is drawn through the jazz's stand-in below, so no other draw moves
     ["gladiators", "can_can", "william_tell", "mountain_king"].includes(t.id) || ["christmas", "new_year", "halloween"].includes(t.kind) || t.credit ? 0
       : t.kind === "jazz" ? 2.5 : t.id === "fur_elise" ? .4 : 1])) },
@@ -802,9 +799,25 @@ export const SOUND_ALIASES = {
   // Deck the Halls, retired (owner, 2026-12-21: "Swap Deck the Halls"): its Commons source names no
   // arranger for the track and comes from a band-and-choir album, so its two edits are gone and a look
   // saved with one plays an Air Force edit of another carol (scripts/build_motion_tracks.py RETIRED_SEASON).
-  track: { moonlight: "sousa_funk", gymnopedie: "aero_groove", fur_elise: "small_note_boogaloo", halls_brass: "kings_horns", halls_answer: "king_swing" },
+  // The eighteen computer-made scores and the sixteen New Year mixes cut from other recordings, retired (owner, 2026-12-26:
+  // "no more horrendous music?", "it's not jumbled nonsense?", "please make it real listenable music"; DESIGN-LAW 204):
+  // a design saved with one plays a whole recording instead, and each New Year scene's own song is the one named here
+  // (year-studies.js). The mixes' files stay: the scenes' pictures were cut to them, and still move on their beats.
+  track: { moonlight: "sousa_funk", gymnopedie: "aero_groove", fur_elise: "small_note_boogaloo", halls_brass: "kings_horns", halls_answer: "king_swing",
+    day_black_satin: "song_aurea_carmina", day_alloy: "song_voltaic", day_breakwater: "song_inspired", day_duet: "song_raving_energy",
+    day_gloss: "song_werq", day_grid: "song_galactic_rap", day_magnolia: "song_inspired", day_off_line: "song_werq", day_folds: "song_aurea_carmina",
+    day_switch: "song_realizer", day_amber: "song_enter_the_party", day_two_steps: "song_enter_the_party", day_prototype: "song_realizer",
+    day_main_street: "song_voltaic", day_arch: "song_galactic_rap", day_momentum: "song_raving_energy", day_suite: "song_inspired",
+    day_veranda: "song_enter_the_party",
+    studio_yr01: "song_aurea_carmina", studio_yr02: "song_voltaic", studio_yr03: "song_raving_energy", studio_yr04: "song_inspired",
+    studio_yr05: "song_aurea_carmina", studio_yr06: "song_voltaic", studio_yr07: "song_enter_the_party", studio_yr08: "song_realizer",
+    studio_yr09: "song_galactic_rap", studio_yr10: "song_inspired", studio_yr11: "song_realizer", studio_yr12: "song_galactic_rap",
+    studio_yr13: "song_werq", studio_yr14: "song_enter_the_party", studio_yr15: "song_werq", studio_yr16: "song_raving_energy" },
   melody: { moonlight: "ode_to_joy", gymnopedie: "entertainer", fur_elise: "eine_kleine", greensleeves: "spring" },
 };
+
+/** The recording a look's track plays (tracks.js), a retired one as its stand-in; undefined for none, an upload or the original score. */
+export const recordingOf = id => TRACKS.find(t => t.id === (SOUND_ALIASES.track[id] || id));
 
 // The original hooks' modes and their twins of the other mode (music.js HOOKS), and the mode
 // each bed is in where it has one (a jazz or lush progression can be either): a shuffled hook
@@ -828,6 +841,9 @@ export const KIT_MODE = { uplift: "major", lofi: "major", house: "minor", hiphop
 // Every sound in `gone` is still offered by hand, and a holiday ad keeps its own tunes and
 // opening sound.
 const JAZZ = TRACKS.filter(t => t.kind === "jazz").map(t => t.id);
+// The credited pieces a shuffle draws from. The songs that play alone belong to their scenes and to a hand pick, so
+// every look number keeps the music it had (2026-12-26).
+const SHUFFLED = TRACKS.filter(t => t.credit && !t.alone);
 export const STAND_INS = {
   sound_kit: [
     // the circus march, and the groove with a referee's whistle on the bar
@@ -854,13 +870,13 @@ export const STAND_INS = {
   // five that drew the jazz plays one of Kevin MacLeod's modern pieces instead (CC BY: the video and the
   // listing credit him, engine.js musicCredit); the rest the music made here, as before.
   track: [{ gone: TRACKS.filter(t => JAZZ.includes(t.id) || JAZZ.includes(SOUND_ALIASES.track[t.id])).map(t => t.id),
-    to: { none: 4, ...Object.fromEntries(TRACKS.filter(t => t.credit).map(t => [t.id, 1 / TRACKS.filter(x => x.credit).length])) },
+    to: { none: 4, ...Object.fromEntries(SHUFFLED.map(t => [t.id, 1 / SHUFFLED.length])) },
     kit: { trailer: 2, pop: .5, deep_house: .4, rnb: .3, future_bass: .3, reggaeton: .2, synthwave: .2, nu_disco: .1 } },
     // The classical recordings, modern instead (owner, 2026-12-09, asked whether Morning Mood and Mozart's 40th should
     // stay in the shuffle: "modern"; DESIGN-LAW 196, continued): a look that drew one plays one of the modern credited
     // pieces, each as likely. Still offered by hand; a holiday's own stay.
     { gone: TRACKS.filter(t => t.kind === "classical" && !SOUND_ALIASES.track[t.id]).map(t => t.id),
-      to: Object.fromEntries(TRACKS.filter(t => t.credit).map(t => [t.id, 1])) }],
+      to: Object.fromEntries(SHUFFLED.map(t => [t.id, 1])) }],
 };
 // The axes whose retired sounds a shuffle never leaves in place (standIns plays the stand-in)
 export const RETIRED_AXES = ["accent", "lead", "number_sfx", "hit"];
@@ -886,7 +902,7 @@ export const MODERN = {
   // CC BY: the video and the listing credit him), each as likely; its strongest stretch, cut on a strong beat
   // (scripts/build_motion_tracks.py). Not a holiday ad, a moving scene (its own bed, rule 179) or a look whose music
   // was picked by hand (engine.js standIns).
-  track: [{ gone: ["none"], to: { none: 1, ...Object.fromEntries(TRACKS.filter(t => t.credit).map(t => [t.id, 3 / TRACKS.filter(x => x.credit).length])) } }],
+  track: [{ gone: ["none"], to: { none: 1, ...Object.fromEntries(SHUFFLED.map(t => [t.id, 3 / SHUFFLED.length])) } }],
   // and no lo-fi mix: the vinyl's crackle and its dark top, the tape's and the warm tone's, on the music and on a
   // recording alike, give way to the studio's, bright or club
   tone: [{ gone: ["vinyl", "tape", "warm"], to: { studio: 2, bright: 1, club: 1 } }],

@@ -7786,3 +7786,17 @@ The separate CVD report is byte-identical to 97e4581c4. White on Pink, Yellow on
 **Changed** the product artwork, picker, automatic selections, Black tie controls, preflight coverage and offer previews. The regular maker loads a short arc of rendered views and keeps a 2K still for print. The glossy iPhones have three extra lighting samples in the close and feathered visibility at the rails. The 12 in Black uses its own measured glass plane. Studio screen artwork is original.
 
 **RESUME HERE** Rebuild from [Black tie](BLACK-TIE.md) and [Android 3D](ANDROID-3D.md). Check a new model through the actual offer opening and export. Retain the saved picture mappings and keep the rear manufacturer mark.
+
+### 2026-12-26 · Real songs in the New Year ads
+
+**Request** "no more horrendous music?", "it's not jumbled nonsense?", "that was attrocious", "please make it real listenable music."
+
+**Found** Each New Year scene played a recording with a second tune over it, then a sound on every cut and fireworks on top. Against a steady beat the finished sounds scored 0.06 to 0.59. The eight songs that replace them score 0.39 to 0.86. Eighteen more scores in the maker were made by a computer.
+
+**Changed** Eight Kevin MacLeod songs, one unbroken piece each, 120 beats a minute, nothing over them. Every scene has one. So do the 14 dated ads from December 27 to January 3 and the three repeating ads that are New Year scenes (Y151, Y154, Y156), and the 16 originals on the rating board (YR01 to YR16). The old mixes and the computer scores are out of every list, and a design saved with one plays a song. The picture keeps the beats it was cut to (`cueTrack`).
+
+**Measured** In all 33 finished videos the song starts on its first sample and matches the recording at 0.99 or better. All 7,920 frames were compared with the released ones: the only difference is at the credits along the foot (46.9 dB or better everywhere else). 4,300 shuffled looks are unchanged.
+
+**Rejected** Rendering the pictures again. Another computer draws the same type a pixel or two apart, so the released frames stay and only the credit's corner is new. The first try drew the music's credit over the Mac Studio photo's credit. The picture's credit now stands to its left, and both are inside OfferUp's crop.
+
+**RESUME HERE** NY13 posted on December 25 and keeps its old mix (`finished` in `scripts/season_queue.mjs`). The other eight repeating New Year ads each play one real recording with their scene's sounds over it. To give one a song, add it to `songs` there and follow the commands in IPHONESLA-CONNECTION.md. Listen to the finished file, not the source, before release.

@@ -4,6 +4,10 @@ import { SHOP_OFFER, shopCopy } from "../motion/shop-offer.js";
 // Default generates three moments for inspection. --encode exports exact pairs.
 // For a new design review run --variety on the whole collection first, then
 // --variety --encode. Keep the scheduled --queue recipes and files separate.
+// When only the music of a released ad changes: --queue --encode --sound-only, before season_publish.mjs (the 16 New
+// Year originals: --year-studies --encode --sound-only, then the audit, then season_board.mjs --build). The released
+// picture stays, frame by frame (another computer draws the same type a pixel or two apart). Only the area of the
+// music credit comes from the new export, for the last three seconds (with a photo's credit, the whole foot throughout).
 import assert from "node:assert/strict";
 import puppeteer from "puppeteer-core";
 import fs from "node:fs";
@@ -11,6 +15,8 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { collection } from "./commercial_set.mjs";
 import { queue as scheduled, originals } from "./season_queue.mjs";
+import { TRACKS } from "../motion/tracks.js";
+import { yearTrack } from "../motion/year-studies.js";
 const variety = process.argv.includes("--variety");
 const everyday = process.argv.includes("--everyday");
 const dayJob = (await import("./everyday_campaign.mjs")).everydayJob(process.argv);
@@ -28,6 +34,11 @@ if ([everyday, variety, studies, process.argv.includes("--commercials"), process
 const verify = process.argv.includes("--verify");
 if (verify && (!fixed || process.argv.includes("--encode"))) throw Error("Verify against existing shop proofs without encoding");
 if (fixed) queue.forEach(checkPictures);
+const soundOnly = process.argv.includes("--sound-only");
+if (soundOnly && (hailuo || !(process.argv.includes("--encode") && (studies || process.argv.includes("--queue")))))
+  throw Error("Use --sound-only with --queue --encode or --year-studies --encode");
+const released = !soundOnly ? [] : studies ? (await import("../netlify/lib/review-assets.mjs")).originals
+  : [...(await import("../netlify/lib/seasonal-feed.mjs")).releases, ...(await import("../netlify/lib/shop-rotation.mjs")).default];
 const history = [];
 const base = process.env.GFX_BASE || "http://127.0.0.1:8899",
   root = everyday ? dayJob.root : matrix ? ".render/year-matrix" : hailuo ? ".render/year-hailuo" : studies ? ".render/year-studies" : films ? ".render/house-commercials" : variety ? ".render/variety" : campaign ? ".render/queue" : ".render/stages";
@@ -86,6 +97,17 @@ const chrome = await puppeteer.launch({
   ],
 });
 const encode = process.argv.includes("--encode");
+// The board's records of the originals hold no report. Their photo is one frame of their own video, so the new
+// export has to choose that same frame (a few levels apart when another FFmpeg wrote the JPEG).
+function samePhoto({ id, pair_id }, frame) {
+  const file = "assets/offerup-ny27/" + pair_id;
+  const gray = (src, ...filter) => execFileSync("ffmpeg", ["-v", "error", "-i", src, ...filter, "-frames:v", "1", "-pix_fmt", "gray", "-f", "rawvideo", "-"],
+    { maxBuffer: 2e6 });
+  const photo = gray(file + ".jpg");
+  const apart = (n) => gray(file + ".mp4", "-vf", "select=eq(n\\," + n + ")").reduce((most, v, i) => Math.max(most, Math.abs(v - photo[i])), 0);
+  const off = apart(frame), beside = [frame - 1, frame + 1].map(apart);
+  assert(off <= 24 && beside.every((n) => n > 2 * off), id + " chose another photo " + [off, beside]);
+}
 try {
   const page = await chrome.newPage();
   page.on("pageerror", (e) => {
@@ -151,6 +173,14 @@ try {
     const d = campaign ? { n, ...queue[i] } : { n, key, idea, headline, line, track, id };
     if (fixed) d.layout ??= "classic";
     if (films || (fixed && d.key.startsWith("film-"))) d.recent = [];
+    const keep = soundOnly && released.find((r) => r.id === id);
+    if (soundOnly) {
+      const song = TRACKS.find((t) => t.id === d.track);
+      assert(song?.alone, id + " still plays the sound it was released with");
+      assert(keep && keep.track !== d.track, id + " already plays " + d.track + ". Export it in full, or restore the release it replaces");
+      d.replaces = (yearTrack(keep.track) || TRACKS.find((t) => t.id === keep.track))?.credit || "";
+      d.unmarked = !keep.makerCredit; // the released picture stays as it is, without the maker's credit too
+    }
     if (variety) {
       d.recent = history;
       if (encode) d.layout = JSON.parse(fs.readFileSync(file + ".plan.json")).entry.id;
@@ -231,6 +261,7 @@ try {
           music_volume: 0.81,
           sfx_volume: d.effectsLevel ?? 0.37,
           track,
+          ...(d.cue_track ? { cue_track: d.cue_track } : {}),
           seed,
         };
         const sound = d.houseSet ? await import("/scripts/house_sound.mjs") : null;
@@ -253,7 +284,7 @@ try {
         const make = (style) => {
           const ad = window.dressShopAd(
             new F.FullAd({ ...style, claim_logo: mark }, { phones: products?.assets || phones }, size, size),
-            d, window.PgfxMark,
+            d, d.unmarked ? { draw() {} } : window.PgfxMark,
           );
           if (d.houseSet && ad.stage) ad.stage.s.houseSet.returnLight = returnLight;
           if (design && ad.stage) {
@@ -310,7 +341,7 @@ try {
           ad.num.text !== shop.number ||
           st.number_label !== shop.number_label
         )
-          throw Error("Retired track or wrong contact for " + key);
+          throw Error("Retired track or wrong contact for " + d.id + " " + key);
         if (ad.stage.s.clip && ad.groundClip !== ad.stage.s.clip) throw Error("Missing clip " + key);
         if (!encode && !d.season) {
           const alt = {
@@ -358,7 +389,7 @@ try {
           plateDigest = Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, "0")).join("");
         }
         const info = {
-          makerCredit: true,
+          makerCredit: !d.unmarked,
           ...(d.houseSet ? { plateDigest, returnLight } : {}),
           profile: st.offer_profile,
           face: ad.stage.s.face,
@@ -449,7 +480,23 @@ try {
         if (!check.ok || (!design && !(await (await import("/motion/music.js")).sampleBuffer("tracks/" + track))))
           throw Error(JSON.stringify([key, check]));
         const audioBuf = design ? sound.houseMix(d.id) : await A.renderSoundtrack(ad);
-        if (film) {
+        // A song that plays alone (tracks.js) is the recording and nothing else, from its first beat to the ad's end.
+        const alone = !design && !!K.recordingOf(track)?.alone;
+        if (alone) {
+          const song = await (await import("/motion/music.js")).sampleBuffer("tracks/" + track);
+          let xx = 0, xy = 0, yy = 0;
+          for (let ch = 0; ch < 2; ch++) {
+            const x = song.getChannelData(ch), y = audioBuf.getChannelData(ch);
+            for (let j = 0; j < audioBuf.length - 1600; j++) {
+              xx += x[j] * x[j];
+              xy += x[j] * y[j];
+              yy += y[j] * y[j];
+            }
+          }
+          info.alone = +(xy / Math.sqrt(xx * yy)).toFixed(5);
+          if (!(info.alone > 0.999)) throw Error("Something plays over the song in " + d.id + ": " + info.alone);
+          info.effects = [];
+        } else if (film) {
           // Compare to the same score with the effects bus closed. Remove the
           // level difference between the two renders for each transient.
           const music = design ? sound.houseMix(d.id, false) : await A.renderSoundtrack({ ...ad, st: { ...ad.st, sfx_volume: 0 } });
@@ -476,9 +523,9 @@ try {
           });
         }
         // Preserve the mix before browser AAC introduces its encoder
-        // delay. Only the fixed Everyday renderer passes PCM to ffmpeg.
+        // delay. The Everyday renderer and a song that plays alone pass PCM to ffmpeg.
         let pcm;
-        if (ad.stage.s.everyday) {
+        if (ad.stage.s.everyday || alone) {
           const l = audioBuf.getChannelData(0), r = audioBuf.getChannelData(1);
           const samples = new Float32Array(2 * audioBuf.length);
           if (audioBuf.sampleRate !== 44100) throw Error("Unexpected master rate");
@@ -495,6 +542,17 @@ try {
         }
         const out = await X.exportMp4(ad, () => {}, { fps: 30, audioBuf });
         if (!out.audio) throw Error("Missing audio");
+        if (alone) {
+          // The credit's corner, with room for a longer credit it replaces (drawn in another computer's type).
+          // A picture's own credit makes way for it, on every frame.
+          const pen = E.canvas(1, 1).getContext("2d"), plate = ad.creditPlate(pen);
+          pen.font = plate.font;
+          const old = d.replaces ? pen.measureText(d.replaces).width * 1.06 + 40 : 0;
+          const { creditLine } = await import("/motion/credit-line.js");
+          const photo = creditLine(ad.groundCredit, info.products);
+          const [x, y] = [photo ? 4 : Math.min(plate.x, size - old), plate.y].map((v) => 2 * Math.floor(v / 2 - 2));
+          info.corner = { x, y, w: size - x, h: size - y, from: photo ? 0 : 150 };
+        }
         return {
           ...info,
           pcm,
@@ -510,6 +568,8 @@ try {
       { d, models: d.file ? [] : phoneIds(d.hand || hand, d.key), encode, shop: SHOP_OFFER, fixed },
     );
     delete d.recent;
+    delete d.replaces;
+    delete d.unmarked;
     if (result.failed) {
       if (result.sample) fs.writeFileSync(file + ".failed.jpg", Buffer.from(result.sample.split(",")[1], "base64"));
       console.error("FAILED", id, result.failed);
@@ -518,6 +578,7 @@ try {
     }
     const { data, pcm, ...meta } = result;
     meta.renderRevision = renderRevision;
+    if (keep) meta.keeps = keep.pair_id;
     if (d.houseSet) checkProducts(meta, d);
     assert(shopCopy(meta.texts), id + " missing offer copy");
     const output = Buffer.from(data.split(",")[1], "base64");
@@ -553,16 +614,31 @@ try {
     const run = (...args) => execFileSync("ffmpeg", ["-loglevel", "error", "-y", ...args], {
       input: pcm && args.includes("pipe:0") ? Buffer.from(pcm, "base64") : undefined,
     });
-    if (everyday) assert.equal(Buffer.byteLength(pcm, "base64"), 8 * 44100 * 2 * 4);
+    if (pcm) assert.equal(Buffer.byteLength(pcm, "base64"), 8 * 44100 * 2 * 4);
+    const master = pcm ? ["-f", "f32le", "-ar", "44100", "-ac", "2", "-i", "pipe:0"] : [];
+    let picture = ["-i", file + ".raw.mp4", ...master, ...(pcm ? ["-map", "0:v:0", "-map", "1:a:0"] : [])];
+    if (keep) {
+      // The same ad, moment for moment: only its song and the credit's corner are new.
+      if (studies) samePhoto(keep, meta.frame);
+      else {
+        assert.equal(meta.frame, keep.frame, id + " chose another photo");
+        assert.deepEqual([meta.products, meta.texts], [keep.products, keep.texts], id + " is another ad");
+      }
+      assert.deepEqual([d.key, d.layout, d.stage_background || ""], [keep.stage, keep.layout || "classic", keep.stage_background || ""]);
+      const { x, y, w, h, from } = meta.corner;
+      picture = ["-i", "assets/offerup-ny27/" + keep.video.filename, "-i", file + ".raw.mp4", ...master, "-filter_complex",
+        `[1:v]crop=${w}:${h}:${x}:${y}[corner];[0:v][corner]overlay=${x}:${y}:enable='gte(n,${from})',format=yuv420p[v]`,
+        "-map", "[v]", "-map", "2:a:0"];
+    }
     run(
-      "-i",
-      file + ".raw.mp4",
-      ...(everyday ? ["-f", "f32le", "-ar", "44100", "-ac", "2", "-i", "pipe:0", "-map", "0:v:0", "-map", "1:a:0"] : []),
+      ...picture,
       "-t",
       "8",
       // The Everyday export already contains the studio's 30 fps AVC.
       // Keep that stream and encode the aligned audio only once.
-      ...(everyday ? ["-c:v", "copy"] : [
+      ...(everyday ? ["-c:v", "copy"] : keep ? [
+        "-c:v", "libx264", "-preset", "slow", "-crf", "13", "-threads", "3", // a second generation, so finer
+      ] : [
         "-vf", "format=yuv420p", "-c:v", "libx264", "-preset", "fast",
         "-crf", "18", "-threads", "3",
       ]),

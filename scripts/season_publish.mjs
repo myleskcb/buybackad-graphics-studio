@@ -1,5 +1,6 @@
 // After season_stage_check.mjs --queue --encode and season_stage_audit.mjs --queue.
 // Keep older named assets available to readers of an earlier release.
+// An ad with no new export in .render/queue keeps the release it has, if that still follows its recipe.
 import fs from "node:fs";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
@@ -7,19 +8,32 @@ import { yearFilm } from "../motion/year-studies.js";
 import { checkRecipe } from "./shop_recipe.mjs";
 import { queue, MOVED } from "./season_queue.mjs";
 import { releases } from "../netlify/lib/seasonal-feed.mjs";
+import rotation from "../netlify/lib/shop-rotation.mjs";
 const from = ".render/queue/",
   to = "assets/offerup-ny27/";
-const files = [];
+const files = [],
+  kept = [];
 const rows = queue.map((recipe) => {
   const { id, date, season, house, track, key } = recipe;
+  const old = [...releases, ...rotation].find((x) => x.id === id);
+  if (!fs.existsSync(from + id + ".json")) {
+    assert.deepEqual(
+      [old?.date, old?.stage, old?.season, old?.track, old?.layout, old?.stage_background, old?.texts.slice(0, 3)],
+      [date, key, season, track, recipe.layout, recipe.stage_background, [recipe.headline, recipe.line, recipe.points]],
+      id + " needs a new export",
+    );
+    kept.push(id);
+    return old;
+  }
   const m = JSON.parse(fs.readFileSync(from + id + ".json"));
   checkRecipe(m, recipe);
   const { image, video, pair_id, frame, name, products, texts } = m;
   assert(Math.abs(m.level + 16) < 0.25);
   if (season === "new_year") {
-    assert(m.fire.length > 0 && (track.startsWith("nye_") || yearFilm(key)?.track === track));
+    // the picture stays on the recording it was cut to, whichever song plays
+    const cue = recipe.cue_track || track, scene = yearFilm(key);
+    assert(m.fire.length > 0 && (cue.startsWith("nye_") || [scene?.track, scene?.cue].includes(cue)));
   }
-  const old = releases.find((x) => x.id === id);
   if (date) assert(old.date === date || MOVED[id] === old.date, id + " moved without a reason in MOVED");
   for (const [asset, suffix] of [
     [image, ".poster.jpg"],
@@ -49,7 +63,11 @@ const rows = queue.map((recipe) => {
   };
 });
 assert.equal(new Set(rows.map((r) => r.pair_id)).size, rows.length);
+// No song twice on one day.
+const days = rows.filter((r) => r.date).map((r) => r.date + " " + r.track);
+assert.equal(new Set(days).size, days.length, "One day plays a song twice");
 for (const [a, b] of files) fs.copyFileSync(a, b);
+console.log(files.length / 2, "new pairs.", kept.length, "ads keep their release.");
 for (const [name, pick] of [
   ["christmas26", (x) => x.id.startsWith("xm")],
   ["ny27", (x) => x.id.startsWith("ny")],

@@ -1,8 +1,7 @@
 import { SHOP_OFFER } from "../motion/shop-offer.js";
 import { backgroundsFor } from "../motion/stage-backgrounds.js";
-import { directors, yearTrack, yearLayouts } from "../motion/year-studies.js";
+import { directors, yearLayouts } from "../motion/year-studies.js";
 import { FILMS } from "../motion/commercial.js";
-import { TRACKS } from "../motion/tracks.js";
 import { STAGE_LAYOUTS } from "../motion/stage-layout.js";
 
 // Only the isolated campaign CLI needs to extend its original audit tables.
@@ -10,7 +9,6 @@ function registerYear() {
   for (const film of directors) {
     if (FILMS.some((f) => f.key === film.key)) continue;
     FILMS.push(film);
-    TRACKS.push(yearTrack(film.track));
     if (yearLayouts[film.layout]) STAGE_LAYOUTS[film.layout] = yearLayouts[film.layout];
   }
 }
@@ -26,7 +24,7 @@ export function yearRecipes() {
     house,
     headline,
     line,
-    effectsLevel: 0.59,
+    effectsLevel: 0, // the song plays alone (DESIGN-LAW 204)
     points: ["New, Used, Sealed", "New, Used, Damaged", "Sealed, Open Box, Used"][index % 3],
   }));
 }

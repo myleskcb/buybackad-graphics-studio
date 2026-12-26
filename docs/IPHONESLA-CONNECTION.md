@@ -277,6 +277,25 @@ When no private library is connected, the enabled shop reads the same dated entr
 
 Since 2026-12-21 every release carries the shop's number, (562) 999-4994, beside TEXT US (DESIGN-LAW 202); until then they said "MESSAGE US", which the owner called a critical flaw. XM01 to XM04 first went out Dec 19 to 21 saying "MESSAGE US" and were remade and moved to Dec 22 and 23 (`MOVED` in `scripts/season_queue.mjs`). Both the photo and the video carry the same call to action. The shop takes a remade set with `scripts/sync_holiday_ads.py`. On the shop’s Ads page, an admin selects **Approve for auto-post** on each dated draft. The feed can place that ad on its eligible day at the next ten-minute check with capacity. Do not create an additional recurring schedule for the same creative. Creative ratings have no posting effect.
 
+On December 31, 2026 the dated ads from December 27 to January 3 took new music (DESIGN-LAW 204): one whole song each, credited, and never the same one twice on a day. So did the three repeating ads that are New Year scenes (Y151, Y154 and Y156). Only the sound and the small credits at the foot changed. The dates, slots, words, products and photo moments are the same, so a draft, an approval, a price or a post still waiting on the shop side stays and takes the new files. NY13 and NY14 keep the pair they were posted or drafted with, and so does any ad that had gone up before the new files arrived. `scripts/season_queue.mjs` lists the songs. To change only the music of a released ad again, run:
+
+```sh
+ONLY=<numbers> node scripts/season_stage_check.mjs --queue
+ONLY=<numbers> node scripts/season_stage_check.mjs --queue --encode --sound-only
+ONLY=<numbers> node scripts/season_stage_audit.mjs --queue
+node scripts/season_publish.mjs
+node scripts/season_release_check.mjs
+```
+
+The sixteen New Year originals (YR01 to YR16) took the same songs, because the shop can use one rated Good in place of a rejected ad. The shop's `app/offerup_rated.json` lists the same files, so change both repositories together:
+
+```sh
+node scripts/season_stage_check.mjs --year-studies
+node scripts/season_stage_check.mjs --year-studies --encode --sound-only
+node scripts/season_stage_audit.mjs --year-studies
+node scripts/season_board.mjs --build
+```
+
 The two repositories share this contract through `netlify/lib/seasonal-feed.mjs`, `netlify/lib/christmas26.mjs`, `netlify/lib/ny27.mjs`, `app/buyback_ad_feed.py` and `app/studio_pairs.py`. Run `node scripts/season_release_check.mjs` before release. Add `--live` after the studio deployment to compare the published bytes. The shop tests in `tests/test_buyback_ad_feed.py` cover approval, the dates, bad downloads and late claims.
 
 The shop’s existing schedules use a separate set of media from `netlify/lib/shop-rotation.mjs`. The 14 Christmas pairs and nine New Year pairs map to existing approved offers in the shop’s `app/offerup_rotation.json`. They create no studio slots. Keep the original schedule, family and media identifiers on the shop side. On the first refresh, preserve the previous pair ID of each dated draft for an in-place update. Keep previous files available for already issued links.

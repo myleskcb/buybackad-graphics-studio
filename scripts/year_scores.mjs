@@ -1,5 +1,7 @@
 // Build short New Year arrangements from the studio's recordings and its
 // acoustic instrument library. Keep original recording credits on every edit.
+// Nothing plays these since 2026-12-26 (DESIGN-LAW 204): each scene plays a whole song, and its picture
+// keeps the beats of the edit it was cut to.
 import fs from "node:fs";
 import { execFileSync } from "node:child_process";
 import { directors } from "../motion/year-studies.js";
@@ -146,7 +148,7 @@ for (const s of directors) {
       "libmp3lame",
       "-b:a",
       "224k",
-      root + "tracks/" + s.track + ".mp3",
+      root + "tracks/" + s.cue + ".mp3",
     ],
     { input: Buffer.from(audio.buffer) },
   );

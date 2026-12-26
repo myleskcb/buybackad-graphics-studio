@@ -39,7 +39,7 @@ const group = [
 ];
 const cards = [],
   positions = [],
-  songs = new Set(),
+  songs = new Map(),
   paths = new Set();
 const strokes = [
   "Gold reveal",
@@ -78,10 +78,10 @@ for (const [i, recipe] of queue.entries()) {
     reference="media/"+studio.video.filename;
     write(reference,video);
   }
-  const song = TRACKS.find((t) => t.id === film.source),
+  const song = TRACKS.find((t) => t.id === film.track),
     burst = NEW_YEAR.find((t) => t.id === film.festive).burst;
-  assert(!songs.has(song.id));
-  songs.add(song.id);
+  songs.set(song.id, (songs.get(song.id) || 0) + 1);
+  assert(songs.get(song.id) <= 2, song.title + " in a third scene");
   assert(!paths.has(JSON.stringify(film.path)));
   paths.add(JSON.stringify(film.path));
   for (const other of positions) assert(distinct(data.entry.positions, other));

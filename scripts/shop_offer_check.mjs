@@ -82,6 +82,7 @@ try {
       stage_type: row.house ? "house" : "",
       phones: row.file ? [row.file, row.file2].filter(Boolean) : phoneIds(row.hand, row.key),
       track: row.track,
+      ...(row.cue_track ? { cue_track: row.cue_track } : {}),
       headline: row.headline,
       feed_line: row.line,
       points: row.points,

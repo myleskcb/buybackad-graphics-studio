@@ -14,7 +14,7 @@ import { HOUSE_COLOURS } from "./house-colours.js";
 import { sampleBuffer } from "./music.js";
 import { excerpt, scoreCut, scoreStart } from "./song-cut.js";
 import { TRACKS } from "./tracks.js";
-import {yearFilm,yearLayouts,yearTrack} from "./year-studies.js";
+import {cueTrack,yearFilm,yearLayouts,yearTrack} from "./year-studies.js";
 import {chosenBackground,scoreBackground} from "./stage-backgrounds.js";
 
 export const STAGES = [
@@ -74,7 +74,7 @@ async function prepareFilm(s, st) {
     const directory = "../assets/cutouts/";
     await Promise.all([art(s.accessory, directory), art(s.companion, directory)]);
   }
-  const track = st.cue_track || st.track;
+  const track = cueTrack(s, st);
   const key = attackKey(s, st, track);
   if (!attacks.has(key) && (yearTrack(track) || TRACKS.some(t => t.id === track))) {
     const audio = await sampleBuffer("tracks/" + track);
@@ -764,7 +764,7 @@ export function planStage(ad, { numberPill, pin }) {
   ad.spot = { end, shot: s.shot, b: beat };
   ad.cues = { cut: end, points: points.map((_, i) => end + (1 + i) * beat * 0.5), pulse: st.duration - 1.1 };
   if (s.kind) {
-    const track = st.cue_track || st.track;
+    const track = cueTrack(s, st);
     const own = track === "upload" && excerpt(ad.assets?.userTrack, st);
     ad.cues = directCues(s, st, own ? accents(own) : attacks.get(attackKey(s, st, track)) || []);
     ad.spot.end = ad.cues.times[1];
