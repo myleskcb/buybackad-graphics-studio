@@ -422,10 +422,29 @@ try {
             return +db.toFixed(2);
           });
         }
+        // Preserve the mix before browser AAC introduces its encoder
+        // delay. Only the fixed Everyday renderer passes PCM to ffmpeg.
+        let pcm;
+        if (ad.stage.s.everyday) {
+          const l = audioBuf.getChannelData(0), r = audioBuf.getChannelData(1);
+          const samples = new Float32Array(2 * audioBuf.length);
+          if (audioBuf.sampleRate !== 44100) throw Error("Unexpected master rate");
+          for (let i = 0; i < l.length; i++) {
+            samples[2*i] = l[i];
+            samples[2*i + 1] = r[i];
+          }
+          pcm = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result.split(",")[1]);
+            reader.onerror = reject;
+            reader.readAsDataURL(new Blob([samples]));
+          });
+        }
         const out = await X.exportMp4(ad, () => {}, { fps: 30, audioBuf });
         if (!out.audio) throw Error("Missing audio");
         return {
           ...info,
+          pcm,
           level: A.loudness(audioBuf),
           motion: out.motion,
           data: await new Promise((res) => {
@@ -444,7 +463,7 @@ try {
       process.exitCode = 1;
       continue;
     }
-    const { data, ...meta } = result;
+    const { data, pcm, ...meta } = result;
     assert(shopCopy(meta.texts), id + " missing offer copy");
     const output = Buffer.from(data.split(",")[1], "base64");
     if (verify) assert(fs.readFileSync(file + ".jpg").equals(output), id + " changed at the opening, middle or closing frame");
@@ -471,14 +490,18 @@ try {
     assert(meta.motion.ok && meta.motion.frames === 240);
     assert(Math.abs(meta.level + 16) < 0.25);
     if (fixed) checkRecipe({ ...d, ...meta }, queue[i]);
-    const run = (...args) => execFileSync("ffmpeg", ["-loglevel", "error", "-y", ...args]);
+    const run = (...args) => execFileSync("ffmpeg", ["-loglevel", "error", "-y", ...args], {
+      input: pcm && args.includes("pipe:0") ? Buffer.from(pcm, "base64") : undefined,
+    });
+    if (everyday) assert.equal(Buffer.byteLength(pcm, "base64"), 8 * 44100 * 2 * 4);
     run(
       "-i",
       file + ".raw.mp4",
+      ...(everyday ? ["-f", "f32le", "-ar", "44100", "-ac", "2", "-i", "pipe:0", "-map", "0:v:0", "-map", "1:a:0"] : []),
       "-t",
       "8",
       // The Everyday export already contains the studio's 30 fps AVC.
-      // Preserve the original video stream while trimming the AAC padding.
+      // Keep that stream and encode the aligned audio only once.
       ...(everyday ? ["-c:v", "copy"] : [
         "-vf", "format=yuv420p", "-c:v", "libx264", "-preset", "fast",
         "-crf", "18", "-threads", "3",

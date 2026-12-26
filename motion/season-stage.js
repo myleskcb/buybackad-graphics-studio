@@ -12,7 +12,7 @@ import { FILMS, accents, directCues } from "./commercial.js";
 import { movement, blocking, environment, animateWords, wordBoxes } from "./commercial-motion.js";
 import { HOUSE_COLOURS } from "./house-colours.js";
 import { sampleBuffer } from "./music.js";
-import { excerpt } from "./song-cut.js";
+import { excerpt, scoreCut, scoreStart } from "./song-cut.js";
 import { TRACKS } from "./tracks.js";
 import {yearFilm,yearLayouts,yearTrack} from "./year-studies.js";
 import {chosenBackground,scoreBackground} from "./stage-backgrounds.js";
@@ -67,6 +67,7 @@ const label = "schibsted",
   pending = {},
   ready = new Set(),
   attacks = new Map();
+const attackKey = (s, st, track) => scoreStart(s, track) ? [track, s.musicStart, st.duration].join(":") : track;
 async function prepareFilm(s, st) {
   if (!s.kind) return;
   if (s.accessory) {
@@ -74,9 +75,10 @@ async function prepareFilm(s, st) {
     await Promise.all([art(s.accessory, directory), art(s.companion, directory)]);
   }
   const track = st.cue_track || st.track;
-  if (!attacks.has(track) && (yearTrack(track) || TRACKS.some(t => t.id === track))) {
+  const key = attackKey(s, st, track);
+  if (!attacks.has(key) && (yearTrack(track) || TRACKS.some(t => t.id === track))) {
     const audio = await sampleBuffer("tracks/" + track);
-    if (audio) attacks.set(track, accents(audio));
+    if (audio) attacks.set(key, accents(scoreCut(audio, s, track, st.duration)));
   }
 }
 async function art(key, directory = "./stage-art/") {
@@ -567,9 +569,14 @@ export function planStage(ad, { numberPill, pin }) {
   const fitWidth = (width) => (offer ? Math.min(width, 1000 - 2 * inset) : width);
   const logo = !!(img?.width && img.height);
   const w = logo ? Math.min(215, (98 * img.width) / img.height) : 0;
-  const claim = logo
+  let claim = logo
     ? { c: img, w, h: (w * img.height) / img.width, px: 36 }
     : type(st.feed_claim || st.biz || "", label, ink, 216, 32, 0.024);
+  // Everyday reserves an entire brand row. If the text does not fit a
+  // logo-sized slot, use the available row before rejecting the design.
+  // The right-hand block is at most 241 wide, including the location pin.
+  if (s.everyday && !logo && claim.text && claim.px < 30)
+    claim = type(claim.text, label, ink, right - inset - 241 - 48, 32, 0.024);
   c.save();
   c.shadowColor = "#00000099";
   c.shadowBlur = 9 * k;
@@ -756,7 +763,7 @@ export function planStage(ad, { numberPill, pin }) {
   if (s.kind) {
     const track = st.cue_track || st.track;
     const own = track === "upload" && excerpt(ad.assets?.userTrack, st);
-    ad.cues = directCues(s, st, own ? accents(own) : attacks.get(track) || []);
+    ad.cues = directCues(s, st, own ? accents(own) : attacks.get(attackKey(s, st, track)) || []);
     ad.spot.end = ad.cues.times[1];
     ad.stage.wordTimes = ad.cues.times;
     if (s.path && s.clip) scoreBackground(ad,s.clip);

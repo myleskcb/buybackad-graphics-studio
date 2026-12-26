@@ -23,7 +23,19 @@ assert.deepEqual(board, blank());
 assert.equal(families.length, 16);
 assert.equal(pool.length, 192);
 assert.equal(new Set(pool.map((x) => x.id)).size, 192);
-for (const key of ["track", "id", "path", "sounds", "slots"]) {
+const source = JSON.parse(readFileSync("motion/sounds/tracks/index.json")).tracks;
+const music = everyday.map((x) => x.track);
+assert.equal(new Set(everyday.map((x) => x.track + "@" + x.musicStart)).size, 48);
+assert(new Set(music).size >= 23);
+for (const cut of everyday) {
+  const record = source.find((x) => x.id === cut.track);
+  assert(
+    record && /^(public domain|CC BY 4.0)$/i.test(record.license) && record.source && !cut.track.startsWith("day_"),
+  );
+  assert(cut.musicStart >= 0 && cut.musicStart <= 4);
+  assert(music.filter((t) => t === cut.track).length <= 3);
+}
+for (const key of ["id", "path", "sounds", "slots"]) {
   const unique = new Set(everyday.map((x) => JSON.stringify(key === "slots" ? { ...x.slots, name: "" } : x[key])));
   assert.equal(unique.size, 48, key);
 }
@@ -97,4 +109,34 @@ assert.deepEqual(readBoard({ version: 1, votes: { "wrong-key": { grade: "bad" } 
 assert.equal(readBoard({ ...board, recent: Array(50).fill(b.id) }, pool).recent.length, 30);
 console.log(
   "Everyday · 16 families, 192 candidates, 48 independent takes. Ratings, exclusions, history, customer and stock controls passed.",
+);
+
+const { makerRecording } = await import("../motion/direction.js");
+const ordinary = { sound_kit: "pop", track: "none", seed: 18, season: "off" };
+for (let i = 0; i < 1000; i++) {
+  const st = makerRecording({
+    ...ordinary,
+    seed: i,
+    mix: ["auto", "editorial", "rhythm", "bright", "kinetic", "cinema"][i % 6],
+  });
+  assert(st.requireRecording && TRACKS.find((t) => t.id === st.track)?.credit);
+  assert.equal(st.tone, "studio");
+  assert.deepEqual(makerRecording({ ...st }), st);
+}
+for (const pref of [
+  { mix: "custom" },
+  { season: "christmas" },
+  { season: "new_year" },
+  { no_music: true },
+  { track: "upload" },
+  { recording: "km_exhilarate" },
+  { season_stage: "film-e05" },
+  { sound_kit: "none" },
+]) {
+  const spec = { ...ordinary, ...pref };
+  assert.deepEqual(makerRecording({ ...spec }), spec);
+}
+assert.deepEqual(makerRecording({ ...ordinary }, new Set(["track"])), ordinary);
+console.log(
+  "Ordinary automatic maker scores use library recordings. Music overrides, seasons and directed cuts retained.",
 );

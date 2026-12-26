@@ -13,7 +13,7 @@ import {STAGE_LAYOUTS, composition} from "./stage-layout.js";
 import {motionIssues, selectLayout} from "./stage-check.js";
 // Phone video ad maker: the page. Engine in engine.js, sound in audio.js, export in export.js.
 
-import { mixes } from "./direction.js";
+import { makerRecording, mixes } from "./direction.js";
 import { calendarLook, winter } from "./seasonal-art.js";
 import { NEW_YEAR } from "./season.js";
 import { shots } from "./spot.js";
@@ -193,12 +193,13 @@ function settle(st, locked = state.locked) {
   const result = state.full ? fullOf(st) : harmonise(st, locked, indexById());
   const song = TRACKS.find(t => t.id === st.recording);
   if (!fixedOffer(result) && !result.no_music && (song || (st.recording === "upload" && state.assets.userTrack))) {
+    result.requireRecording = true;
     result.track = st.recording;
     result.tone = "studio";
     result.sting = result.accent = "none";
     if (song?.beat >= .5 && !locked.has("bpm")) result.bpm = song.bpm > 160 ? song.bpm / 2 : song.bpm;
   }
-  return result;
+  return fixedOffer(result) ? result : makerRecording(result, locked);
 }
 const AdOf = st => st && st.full ? FullAd : Ad;
 const adFor = (st, w, h) => new (AdOf(st))(withLogo(st), state.assets, w, h);
@@ -3000,6 +3001,15 @@ async function openFeedView() {
   syncMarks(); syncListingGate(); syncLogoPlan();
   if (window.pgfxAccount) window.pgfxAccount.onChange(() => { syncMarks(); syncListingGate(); syncLogoPlan(); });
   await start();
+  if (new URLSearchParams(location.search).get("everyday") === "picks") {
+    $("main").dataset.view = "edit";
+    $("tab-media").click();
+    $("commercial-panel").open = true;
+    $("scene-direction").value = "day-picks";
+    $("scene-gallery").open = true;
+    $("scene-direction").dispatchEvent(new Event("change"));
+    $("commercial-panel").scrollIntoView({block:"start"});
+  }
 })();
 
 /* The player carries the WeBuy.AD mark while a download of it would (watermark.js): signed out

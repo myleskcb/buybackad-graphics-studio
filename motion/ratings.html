@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Rate Everyday ads · WeBuy.AD</title>
+<link rel="icon" href="../assets/brand/icon-32.png">
+<link rel="stylesheet" href="../pages.css">
+<link rel="stylesheet" href="everyday/board.css">
+<script defer src="../account.js"></script>
+<script type="module" src="everyday/board.js"></script>
+</head>
+<body class="review">
+<a href="#main" class="skip">Skip to ads</a>
+<header class="top">
+  <a class="brand" href="../">webuy<em>.ad</em></a>
+  <a class="back" href="./">Video maker</a>
+  <div class="account"><span id="sync" role="status">Loading ratings…</span><button id="signin" hidden>Sign in to sync</button></div>
+</header>
+<main id="main">
+  <div class="intro">
+    <div>
+      <div class="eyebrow">Everyday collection <span> / </span> iPhones LA</div>
+      <h1>Rate your ads</h1>
+      <p>Good moves a style up. Neutral leaves it in the mix. Bad hides it from suggestions.</p>
+    </div>
+    <div class="progress">
+      <div><strong id="tally">0 of 48 rated</strong><a href="./?full=1&amp;everyday=picks">My suggestions →</a></div>
+      <progress max="48" value="0" aria-label="Ads rated"></progress>
+    </div>
+  </div>
+  <div class="tools">
+    <nav aria-label="Filter by rating">
+      <button data-filter="all" aria-pressed="true">All <span>48</span></button>
+      <button data-filter="unrated">Unrated <span></span></button>
+      <button data-filter="good">Good <span></span></button>
+      <button data-filter="neutral">Neutral <span></span></button>
+      <button data-filter="bad">Bad <span></span></button>
+      <button data-filter="top">Top 3</button>
+    </nav>
+    <div class="actions">
+      <select id="subject" aria-label="Product"><option value="">All products</option><option>iPhone</option><option>MacBook</option><option>iPad</option></select>
+      <select id="family" aria-label="Direction"><option value="">All styles</option></select>
+      <button id="play" class="play" disabled>Play all</button>
+    </div>
+  </div>
+  <p id="alert" role="alert" hidden></p>
+  <div id="grid" aria-label="Everyday commercials"></div>
+  <div id="empty" hidden><p>No ads match these filters.</p><button id="reset">Show all 48</button></div>
+  <footer>Your ratings and recent picks shape your suggestions. Notes are for your own reference. Rating an ad never approves or posts it. <a href="../privacy.html">Privacy</a></footer>
+</main>
+<template id="card">
+  <article>
+    <button class="media" type="button">
+      <img alt="" width="540" height="540" loading="lazy" decoding="async">
+      <video playsinline preload="none" aria-hidden="true" width="540" height="540"></video>
+      <span class="scrub"></span>
+    </button>
+    <div class="body">
+      <div class="caption"><span class="direction"></span><span class="product"></span></div>
+      <div class="heading"><h2></h2><button class="toggle">▶ Play</button></div>
+      <div class="song"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18V5l12-2v13M9 9l12-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="16" rx="3" ry="2.5"/></svg><span></span></div>
+      <div class="grades" role="group"></div>
+      <details>
+        <summary>Rate music, motion &amp; more</summary>
+        <div class="axes"></div>
+        <label class="note">Notes<textarea rows="2" maxlength="500" placeholder="What should we keep or change?"></textarea></label>
+        <p class="credit"></p>
+        <div class="downloads"><a class="movie" download>Video ↓</a><a class="photo" download>Matching photo ↓</a></div>
+      </details>
+    </div>
+  </article>
+</template>
+</body>
+</html>

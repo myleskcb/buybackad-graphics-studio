@@ -386,6 +386,8 @@ a.mo-btn{display:inline-flex;align-items:center;text-decoration:none}
 #scene-cards button:hover {border-color:var(--accent)}
 #scene-cards canvas {display:block;width:100%;border-radius:9px 9px 0 0;margin-bottom:6px}
 #scene-cards > div {min-width:0}
+#scene-cards > p {grid-column:1/-1}
+#commercial-panel {scroll-margin-top:84px}
 #scene-cards > div button,#scene-cards > div select {width:100%;min-width:0}
 #scene-cards > div select {margin-top:6px;padding:4px;font-size:12px}
 #day-tools[hidden] {display:none}

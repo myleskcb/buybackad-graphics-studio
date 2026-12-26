@@ -24,7 +24,11 @@ export function sceneGallery({ make, apply, marks }) {
   const play = document.getElementById("scene-play");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   for (const [id, name] of [...DIRECTIONS,["day-picks","Everyday · Suggested for you"],...days,...years]) picker.add(new Option(name, id));
-  const preferences=everydayPicker(render);
+  let selected = false;
+  const preferences=everydayPicker(() => {
+    if (!selected && preferences.rated) picker.value = "day-picks";
+    render();
+  });
   let run = 0, raf, active = false, moving = !reduce.matches, buildId;
   const button = () => { play.textContent = moving ? "Pause previews" : "Play previews"; };
   function stop() {
@@ -41,6 +45,8 @@ export function sceneGallery({ make, apply, marks }) {
     button();
     const suggested=picker.value==="day-picks";
     document.getElementById("day-tools").hidden=!picker.value.startsWith("day-");
+    document.getElementById("day-status").hidden=!picker.value.startsWith("day-");
+    if (suggested && !preferences.ready) return;
     for (const f of suggested ? preferences.suggested() : rows.get(picker.value) || []) {
       if(cards.length===3 && suggested) break;
       const b = document.createElement("button");
@@ -71,8 +77,12 @@ export function sceneGallery({ make, apply, marks }) {
         else b.append(document.createTextNode(" · unavailable"));
       }
     }
-    if(suggested && !cards.length)
-      grid.textContent="No suggestions fit this offer. "+(reason||"Try another direction.");
+    if (suggested && !cards.length) {
+      const note = document.createElement("p");
+      note.className = "mo-note";
+      note.textContent = "No suggestions fit this offer. " + (reason || "Try another direction.");
+      grid.replaceChildren(note);
+    }
     if (!moving) return;
     const start = performance.now();
     let last = -100;
@@ -100,7 +110,7 @@ export function sceneGallery({ make, apply, marks }) {
     if (moving) render();
     else cancelAnimationFrame(raf);
   };
-  picker.onchange = render;
+  picker.onchange = () => { selected = true; render(); };
   box.ontoggle = render;
   document.addEventListener("visibilitychange",render);
   return (id, disabled) => {
