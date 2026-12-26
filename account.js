@@ -56,7 +56,7 @@
     if (opts.raw !== undefined){ headers['Content-Type'] = 'application/octet-stream'; data = opts.raw; }
     else if (body !== undefined){ headers['Content-Type'] = 'application/json'; data = JSON.stringify(body); }
     let r;
-    try { r = await fetch(API + path, { method: opts.method || (data !== undefined ? 'POST' : 'GET'), headers, body: data }); }
+    try { r = await fetch(API + path, { keepalive: !!opts.keepalive, method: opts.method || (data !== undefined ? 'POST' : 'GET'), headers, body: data }); }
     catch (e){ throw new Error('The server did not answer. Check the connection and try again.'); }
     const j = await r.json().catch(() => ({}));
     if (!r.ok){ const err = new Error(j.error || ('HTTP ' + r.status)); err.status = r.status; err.data = j; throw err; }

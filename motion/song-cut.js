@@ -21,6 +21,17 @@ export function excerpt(song, st) {
   return buffer;
 }
 
+// A stage can direct a different pickup for the same recording. Apply it
+// before both accent detection and mixing. A manual song keeps its own edit.
+export function scoreStart(scene, id) {
+  return scene?.everyday && scene.track === id ? scene.musicStart : 0;
+}
+
+export function scoreCut(buffer, scene, id, duration) {
+  const song_start = scoreStart(scene, id);
+  return song_start ? excerpt(buffer, { duration, song_start }) : buffer;
+}
+
 // Look for a distinct attack followed by sustained energy, so a lone pop
 // in a silent intro doesn't win. Leave 20 ms for the mixer's opening fade.
 export function strongBeat(song, seconds) {

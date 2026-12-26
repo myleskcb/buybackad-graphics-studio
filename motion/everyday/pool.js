@@ -34,6 +34,7 @@ export const pool = everyday.flatMap((s) => {
       season: "off",
       festive: "",
       track: s.track,
+      ...(s.musicStart ? { musicStart: s.musicStart } : {}),
       house: s.house,
       hand: product,
       effectsLevel: 0.84,

@@ -33,6 +33,7 @@
   <nav aria-label="Site">
     <a href="../index.html#lp-templates">Image ads</a>
     <a href="./" aria-current="page">Video ads</a>
+    <a href="ratings.html">Rate ads</a>
     <a href="../cards/">Business cards</a>
     <a href="../looks.html">Look Book</a>
     <a href="../master-library.html" id="mo-adlib" style="display:none" title="The ads you saved, and their public link">📚 Library</a>
@@ -53,7 +54,7 @@
   <section class="mo-start" id="start" aria-labelledby="start-h">
     <div class="mo-start-head">
       <h2 id="start-h">Pick a template</h2>
-      <span class="mo-start-actions"><button class="mo-btn" id="start-video" type="button">Video looks</button>
+      <span class="mo-start-actions"><a class="mo-btn" href="ratings.html">Rate 48 ads</a><button class="mo-btn" id="start-video" type="button">Video looks</button>
         <button class="mo-btn primary" id="start-continue" type="button" hidden>Continue your ad &rarr;</button></span>
     </div>
     <div class="mo-start-grid" id="start-grid"></div>
@@ -208,6 +209,7 @@
         </label>
       <details open class="mo-sec mo-full-only" id="commercial-panel">
         <summary>Commercial style</summary>
+        <a class="mo-link" href="ratings.html">Rate all 48 Everyday ads with sound &rarr;</a>
         <button type="button" class="mo-btn bt-launch" id="bt-launch" aria-haspopup="dialog">
           <span>Black tie <small>Blender Cycles</small></span>
           <span>iPhone, iPad &amp; MacBook · 3D</span>
@@ -228,7 +230,7 @@
           <div class="mo-row" id="day-tools" hidden>
             <input type="file" id="day-file" accept=".json,application/json" hidden>
             <button type="button" class="mo-link" id="day-import">Import ratings</button>
-            <button type="button" class="mo-link" id="day-save">Save ratings</button>
+            <button type="button" class="mo-link" id="day-save">Backup</button>
           </div>
           <p id="day-status" class="mo-note" role="status"></p>
         </details>

@@ -78,7 +78,10 @@ function soundAndVideo(s, src, idx) {
     s.effects.length === 4 + s.fire.length + (s.clip ? 1 : 0) && s.effects.every((x) => Number.isFinite(x) && x > -47),
     id + " quiet effect " + s.effects,
   );
-  unique("track", s.track, id);
+  if (everyday) {
+    assert.equal(s.musicStart || 0, scene.musicStart);
+    unique("recording and pickup", [s.track, scene.musicStart], id);
+  } else unique("track", s.track, id);
   unique("timing", s.cues.times, id);
   unique("effects", scene.sounds, id);
   const { streams } = JSON.parse(execFileSync("ffprobe", ["-v", "error", "-show_streams", "-of", "json", file]));
@@ -245,6 +248,7 @@ for (let i = 1; i <= (campaign ? queue.length : 12); i++) {
       "Smallest number gap (px)": gaps.number,
       "Minimum text contrast": s.check.checks.find((row) => row.id === "reads").value,
       "Music ID": s.track,
+      ...(everyday ? { "Recording start (s)": s.musicStart || 0 } : {}),
       "Sound effects (seconds)": s.cues.marks.map((m) => m.t.toFixed(2) + " " + m.sound).join(" / "),
       "Fireworks (seconds)": s.fire.map((t) => t.toFixed(2)).join(" / "),
       "Mix before AAC (LUFS)": s.level.toFixed(2),

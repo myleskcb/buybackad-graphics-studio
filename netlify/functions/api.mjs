@@ -65,6 +65,7 @@
  * RL_GLOBAL_DAILY (the old daily AI caps) are retired: credits replace them.
  */
 import { getStore } from '@netlify/blobs';
+import { everydayRatings } from '../lib/everyday.mjs';
 import { libraryRoute } from '../lib/library.mjs';
 import { adLibraryRoute, ownerKey, phonePick } from '../lib/adlibrary.mjs';
 import { placePhotosRoute } from '../lib/places.mjs';
@@ -361,6 +362,13 @@ export default async (req, context) => {
       return json({ ok: store === 'ok' && !!env.JWT_SECRET, accounts: !!env.JWT_SECRET, store, ai: !!(env.GEMINI_KEY || env.FAL_KEY), google: !!env.GOOGLE_CLIENT_ID, billing: billingOn(env), mail: mailOn(env) });
     }
     if (!env.JWT_SECRET) return json({ error: 'Backend not configured (JWT_SECRET missing)' }, 500);
+
+    if (p === '/everyday-ratings') {
+      const em = await readToken(req, env);
+      if (!em || !(await seenUser(req, em))) return json({ error: 'Sign in to sync ratings.' }, 401);
+      const store = getStore({ name: 'pgfx-everyday', consistency: 'strong' });
+      return await everydayRatings(req, store, await ownerKey(em));
+    }
 
     /* AI backgrounds, the customer generator: its choices and price, a run of
        images charged in the plans' credits (plans.mjs), the pictures, and the

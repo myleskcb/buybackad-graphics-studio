@@ -76,3 +76,24 @@ export function scoreStyle(st, locks = new Set()) {
   }
   return st;
 }
+
+// For automatic, non-seasonal editor previews and their downloads. Keep a
+// hand-picked track, directed scene, upload, silent export or locked kit.
+export function makerRecording(st, locks = new Set()) {
+  if (st.no_music || st.mix === "custom" || st.recording || st.track === "upload" ||
+      st.season_stage || (st.season && !["off", "none"].includes(st.season)) ||
+      st.sound_kit === "none" || ["melody","track","sound_kit"].some(k => locks.has(k))) return st;
+  const group = direction(st);
+  const songs = sessions[group].songs.filter(id => !["dub_feral", "raving_energy", "hyperfun", "chill_wave"].includes(id));
+  const n = (Math.imul(st.seed >>> 0, 2654435761) >>> 8) + (st.take || 0);
+  const current = songs.find(id => "km_" + id === st.track);
+  const chosen = "km_" + (current || songs[n % songs.length]);
+  const song = TRACKS.find(t => t.id === chosen);
+  if (!song) return st;
+  st.track = chosen;
+  st.requireRecording = true;
+  if (!locks.has("bpm") && song.beat >= .5) st.bpm = song.bpm > 160 ? song.bpm / 2 : song.bpm;
+  for (const [key,value] of [["tone","studio"],["sting","none"],["accent","none"]])
+    if (!locks.has(key)) st[key] = value;
+  return st;
+}
