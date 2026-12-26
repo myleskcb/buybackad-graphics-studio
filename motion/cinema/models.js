@@ -1,3 +1,4 @@
+import {captures} from "./captures.js";
 // Keys also identify the 120 turn frames and the two film resolutions.
 export const models = {
   "14-pro-max":["gold"],
@@ -10,7 +11,7 @@ export const models = {
   "iphone-17":["lavender","sage","mist-blue","white","black"],
   "iphone-air":["sky-blue","light-gold","cloud-white","space-black"]
 };
-export const tints = {gold:"#dec794",black:"#363639",white:"#e5e4df",natural:"#aaa69c",blue:"#485572",desert:"#bd9e82",
+export const tints = {gold:"#b99a88",black:"#363639",white:"#e5e4df",natural:"#aaa69c",blue:"#485572",desert:"#b59080",
   "cosmic-orange":"#ee793e","deep-blue":"#3d455c",silver:"#dededc"};
 // Private production sources stay outside the maker. Only the title and
 // finish swatches are needed to identify each baked film and orbit.
@@ -36,14 +37,16 @@ const finishes25={
 // Preserve the three original video maker identifiers so previously saved ads keep their selection.
 export const catalogId=id=>id.replace(/^iphone-17-(lavender|sage|mist-blue)$/, "16-white-as-$1");
 export const cinemaId=id=>id?.replace(/^16-white-as-(lavender|sage|mist-blue)$/, "iphone-17-$1");
-export const swatch=(model,color)=>portable[model]?.[1][color] ?? finishes25[model]?.[color] ?? tints[color];
-export const inventory={...models,...Object.fromEntries(Object.entries(portable).map(([id,[,colors]])=>[id,Object.keys(colors)]))};
+export const captured=id=>!!captures[byId[id]?.model] && id!=="14-pro-max-gold";
+export const swatch=(model,color)=>captures[model]?.finishes[color]?.[1] ?? portable[model]?.[1][color] ?? finishes25[model]?.[color] ?? tints[color];
+const recorded=Object.fromEntries(Object.entries(captures).map(([model,{finishes}])=>[model,Object.keys(finishes)]));
+export const inventory={...models,...recorded,...Object.fromEntries(Object.entries(portable).map(([id,[,colors]])=>[id,Object.keys(colors)]))};
 const entries=Object.entries(inventory).flatMap(([model,colors])=>colors.map(color=>[model+"-"+color,{model,color}]));
 export const byId=Object.fromEntries(entries);
-export const allDevices=Object.keys(byId);
+export const allDevices=["14-pro-max-gold",...Object.keys(byId).filter(k=>k!=="14-pro-max-gold")];
 export const orbit=id=>"films/"+id+"-turn.mp4";
-export const modelTitle = key=>portable[key]?.[0] ?? "iPhone "+key.replace(/^iphone-/,"").split("-").map(title).join(" ");
-export const finishTitle = (key,model)=>portable[model]||finishes25[model]||model?.startsWith("17-pro")?key.split("-").map(title).join(" "):key==="gold" ? "Gold" : title(key)+" Titanium";
+export const modelTitle = key=>captures[key]?.name ?? portable[key]?.[0] ?? "iPhone "+key.replace(/^iphone-/,"").split("-").map(title).join(" ");
+export const finishTitle = (key,model)=>captures[model]?.finishes[key]?.[0] ?? (portable[model]||finishes25[model]||model?.startsWith("17-pro")?key.replace(/^iphone-/,"").split("-").map(title).join(" "):key==="gold" ? "Gold" : title(key)+" Titanium");
 function title(word) { return word[0].toUpperCase()+word.slice(1); }
 export const devices = Object.entries(models).flatMap(([model,finishes])=>finishes.map(finish=>model+"-"+finish));
 export const film = (id,small=false)=>(id==="14-pro-max-gold"?"gold":"films/"+id)+(small?"-preview":"")+".mp4";

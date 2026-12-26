@@ -4,13 +4,13 @@ Open [the video maker](https://webuy.ad/motion/), choose a Full ad in English wi
 
 The campaign ZIP combines a video, the photo picked from the encoded closing shot, caption and posting notes. The regular maker also offers a campaign ZIP after a successful video download. Saving those same files again does not count a second download. Check the actual platform preview before posting.
 
-The film selector includes the gold 14 Pro Max and every titanium finish on the 15 Pro, 15 Pro Max, 16 Pro and 16 Pro Max. The regular 17 has all five finishes and the Air has all four. The 17 Pro and Pro Max each come in Cosmic Orange, Deep Blue and Silver. It follows a supported first phone from the maker. Switching finishes holds the current moment. Use **360°** to inspect a turn, then **Film** to return. Each rotation has 120 rendered views. The inspection angle stays out of the export. The maker loads a smaller preview when opened, then the clean 2K footage when preparing the download. The browser composites lettering, measures text fit and samples contrast on ten frames across the four shots, encodes at 24 fps and extracts a closing photo. Export uses the existing video plan check and count. No ad is posted. The studio's fixed shop offer queue is separate.
+The film selector includes 115 iPhone, 20 iPad and 16 MacBook finishes. Open [a specific finish](https://webuy.ad/motion/?device=book-pro-16-space-black) using the id in `/motion/cinema/catalog.json`. The same catalog supplies the iPhones.LA viewer. Each finish has an eight-second film and a 360° view. It follows a supported first phone from the maker. Switching finishes holds the current moment. Use **360°** to inspect a turn, then **Film** to return. Each rotation has 120 rendered views. The inspection angle stays out of the export. The maker loads a smaller preview when opened, then the clean 2K footage when preparing the download. The browser composites lettering, measures text fit and samples contrast on ten frames across the four shots, encodes at 24 fps and extracts a closing photo. Export uses the existing video plan check and count. No ad is posted. The studio's fixed shop offer queue is separate.
 
 ## Screens and device logos
 
 **Closing shot** starts on the back for iPhones and iPads. Choose **Front** to show the matching screen, or choose a wallpaper to switch to the front. The picker has 21 iOS, 10 iPadOS and 14 macOS choices. Choose any of them, a studio design or a dark screen. The artwork crops to the new display. **Match this device** follows the finish, while a specific selection stays put. The mini has only the purple screen in this library.
 
-MacBooks open with the display from the matching model file. Air and Neo have four finish-specific designs each. For the selected Pro files, the 14″ Space Black has light bars and the other three share the black artwork. The macOS group comes first on a MacBook. It also offers Lake Tahoe, Sonoma and two iMac colours. **Studio → Black tie · Ribbons** restores the original amber screen. The laptop always faces forward in the closing shot. Inspect the lid at four seconds or rotate the computer in **360°**.
+MacBooks open with the display from the matching model file. Air and Neo have four finish-specific designs each. For the selected Pro files, the 14″ Space Black has light bars and the other three share the black artwork. The macOS group comes first on a MacBook. It also offers Lake Tahoe, Sonoma and two iMac colours. **Studio → Solstice · Dusk** and **Solstice · Glacier** use warm and cool variants of the same curved, layered artwork. The display aspect ratio determines its composition. The laptop always faces forward in the closing shot. Inspect the lid at four seconds or rotate the computer in **360°**.
 
 **Backdrop** sets the colour of the closing set independently for all three families. Choose Black tie, Moonlight, Rose or Graphite. The opening macro sequence keeps its original lights. **Hide device logo** (**Hide lid logo** on MacBooks) blends the surrounding metal across the rear inlay in the film and during rotation. **Show my PNG** puts an image over the wallpaper, aligned with the screen. Use a transparent PNG up to 8 MB and 4096 × 4096 pixels. Both switches start off each time the editor opens. The file is read locally. The campaign includes the composited picture and video. The account watermark is separate.
 
@@ -215,3 +215,29 @@ node scripts/cinema/check.mjs --display --square --encode
 node scripts/cinema/check.mjs --mac --display --encode
 node scripts/cinema/check.mjs --mac --display --square --encode
 ```
+
+## Shared catalog and additional phone films
+
+The maker and storefront share rendered views. Keep the USDZ library, scene files and build directories private. For a phone without a dedicated Cycles sequence, use a clean temporary directory, macOS with SceneKit, libwebp, Chrome ffmpeg and the maker dependencies. Run from the repository root. For example, rebuild the blue 12 mini with these commands.
+
+```sh
+work=$(mktemp -d)
+export RENDER_USDZ="$work/render" GRADE="$work/grade" ORBIT_OUT="$work/source"
+swiftc -O scripts/render_usdz.swift -o "$RENDER_USDZ"
+clang++ -O3 -std=c++17 -I/opt/homebrew/include -L/opt/homebrew/lib scripts/cinema/orbit-grade.cpp -lwebp -o "$GRADE"
+id=12-mini-blue
+node scripts/cinema/phone-catalog.mjs "$id"
+node scripts/cinema/grade-catalog.mjs "$ORBIT_OUT" "$work/finished" "$id"
+node scripts/cinema/orbit-film.mjs "$work/finished" "$work/cuts" "$id"
+node scripts/cinema/install-orbits.mjs "$ORBIT_OUT/manifest.json" "$work/finished" "$work/cuts"
+node scripts/cinema/capture-index.mjs
+node scripts/cinema/catalog.mjs
+node scripts/cinema/capture-index.mjs --check
+node scripts/cinema/catalog.mjs --check
+node scripts/cinema/verify-media.mjs --closing
+node scripts/turn3d_check.mjs
+```
+
+For a batch, pass the same space-separated list of capture ids to each of the first three Node scripts. The private library defaults to the iCloud webuy-3d-models folder. Set MODELS for a different location with CATALOGUE.jsonl. Use pristine captures for grading. The new cuts use real yaw samples with four compositions on a 2048-pixel canvas. The 14 and 14 Plus Yellow share the Starlight mesh with a yellow grade. Gold 14 Pro Max and both Desert 16 Pro sizes retain dedicated hero films. Match those separately to their straight rear views. Keep previously authored Cycles bodies and the 18 Pro Max captures on their dedicated paths.
+
+Rebuild the catalog after any film, preview or turn changes. Verify every published revision, then compare a side view and the final frame at phone width. The portable camera uses 0.52 radians of elevation for the laptop turn. Keep its screen projection in sync. For the 17 Pro family, check the slope and both outside gaps at the square closing pose. Measure at the same height on both edges.

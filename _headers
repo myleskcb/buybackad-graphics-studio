@@ -132,3 +132,7 @@
 # for good; a new version gets a new name.
 /vendor/*
   Cache-Control: public, max-age=31536000, immutable
+
+/motion/cinema/catalog.json
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=0, must-revalidate

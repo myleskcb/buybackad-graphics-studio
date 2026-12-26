@@ -224,21 +224,23 @@
    "id": "16-pro-max-desert",
    "model": "iPhone 16 Pro Max",
    "finish": "Desert Titanium",
-   "metal": "#c2a78f",
-   "w": 425,
-   "h": 900,
-   "repaint": true,
-   "ok": true
+   "metal": "#b59180",
+   "w": 440,
+   "h": 916,
+   "repaint": false,
+   "ok": true,
+   "rendered": true
   },
   {
    "id": "16-pro-desert",
    "model": "iPhone 16 Pro",
    "finish": "Desert Titanium",
-   "metal": "#c2a78f",
-   "w": 427,
-   "h": 900,
-   "repaint": true,
-   "ok": true
+   "metal": "#b5917f",
+   "w": 442,
+   "h": 916,
+   "repaint": false,
+   "ok": true,
+   "rendered": true
   },
   {
    "id": "16-pro-max-natural",
@@ -584,21 +586,23 @@
    "id": "14-pro-max-gold",
    "model": "iPhone 14 Pro Max",
    "finish": "Gold",
-   "metal": "#efe2c6",
-   "w": 432,
-   "h": 900,
-   "repaint": true,
-   "ok": true
+   "metal": "#ba9b88",
+   "w": 417,
+   "h": 858,
+   "repaint": false,
+   "ok": true,
+   "rendered": true
   },
   {
    "id": "14-pro-gold",
    "model": "iPhone 14 Pro",
    "finish": "Gold",
-   "metal": "#efe2c6",
-   "w": 433,
-   "h": 900,
-   "repaint": true,
-   "ok": true
+   "metal": "#ba9b88",
+   "w": 414,
+   "h": 842,
+   "repaint": false,
+   "ok": true,
+   "rendered": true
   },
   {
    "id": "14-pro-max-silver",
@@ -764,21 +768,23 @@
    "id": "13-pro-max-gold",
    "model": "iPhone 13 Pro Max",
    "finish": "Gold",
-   "metal": "#f4e2c8",
-   "w": 434,
-   "h": 900,
-   "repaint": true,
-   "ok": true
+   "metal": "#d2b49a",
+   "w": 450,
+   "h": 918,
+   "repaint": false,
+   "ok": true,
+   "rendered": true
   },
   {
    "id": "13-pro-gold",
    "model": "iPhone 13 Pro",
    "finish": "Gold",
-   "metal": "#f4e2c8",
-   "w": 435,
-   "h": 900,
-   "repaint": true,
-   "ok": true
+   "metal": "#d2b49a",
+   "w": 415,
+   "h": 841,
+   "repaint": false,
+   "ok": true,
+   "rendered": true
   },
   {
    "id": "13-pro-max-silver",
@@ -959,6 +965,226 @@
    "h": 900,
    "repaint": true,
    "ok": true
+  },
+  {
+   "id": "12-pro-max-graphite",
+   "model": "iPhone 12 Pro Max",
+   "finish": "Graphite",
+   "ok": true,
+   "w": 447,
+   "h": 911,
+   "metal": "#525152",
+   "repaint": false,
+   "rendered": true
+  },
+  {
+   "id": "12-pro-max-pacific-blue",
+   "model": "iPhone 12 Pro Max",
+   "finish": "Pacific Blue",
+   "ok": true,
+   "w": 447,
+   "h": 911,
+   "metal": "#3c5663",
+   "repaint": false,
+   "rendered": true
+  },
+  {
+   "id": "12-pro-max-silver",
+   "model": "iPhone 12 Pro Max",
+   "finish": "Silver",
+   "ok": true,
+   "w": 447,
+   "h": 911,
+   "metal": "#e3e3e1",
+   "repaint": false,
+   "rendered": true
+  },
+  {
+   "id": "12-pro-pacific-blue",
+   "model": "iPhone 12 Pro",
+   "finish": "Pacific Blue",
+   "ok": true,
+   "w": 418,
+   "h": 846,
+   "metal": "#3c5563",
+   "repaint": false,
+   "rendered": true
+  },
+  {
+   "id": "12-pro-silver",
+   "model": "iPhone 12 Pro",
+   "finish": "Silver",
+   "ok": true,
+   "w": 418,
+   "h": 846,
+   "metal": "#e3e3e1",
+   "repaint": false,
+   "rendered": true
+  },
+  {
+   "id": "12-purple",
+   "model": "iPhone 12",
+   "finish": "Purple",
+   "ok": true,
+   "w": 421,
+   "h": 864,
+   "metal": "#bcb3db",
+   "repaint": false,
+   "rendered": true
+  },
+  {
+   "id": "12-mini-blue",
+   "model": "iPhone 12 mini",
+   "finish": "Blue",
+   "ok": true,
+   "w": 378,
+   "h": 766,
+   "metal": "#2f4d69",
+   "repaint": false,
+   "rendered": true
+  },
+  {
+   "id": "12-mini-green",
+   "model": "iPhone 12 mini",
+   "finish": "Green",
+   "ok": true,
+   "w": 378,
+   "h": 766,
+   "metal": "#aad6c5",
+   "repaint": false,
+   "rendered": true
+  },
+  {
+   "id": "12-mini-purple",
+   "model": "iPhone 12 mini",
+   "finish": "Purple",
+   "ok": true,
+   "w": 378,
+   "h": 766,
+   "metal": "#bcb3db",
+   "repaint": false,
+   "rendered": true
+  },
+  {
+   "id": "12-mini-red",
+   "model": "iPhone 12 mini",
+   "finish": "(PRODUCT)RED",
+   "ok": true,
+   "w": 378,
+   "h": 766,
+   "metal": "#e6343c",
+   "repaint": false,
+   "rendered": true
+  },
+  {
+   "id": "12-mini-white",
+   "model": "iPhone 12 mini",
+   "finish": "White",
+   "ok": true,
+   "w": 378,
+   "h": 766,
+   "metal": "#e4dfd7",
+   "repaint": false,
+   "rendered": true
+  },
+  {
+   "id": "12-pro-gold",
+   "model": "iPhone 12 Pro",
+   "finish": "Gold",
+   "ok": true,
+   "w": 418,
+   "h": 846,
+   "metal": "#cfb497",
+   "repaint": false,
+   "rendered": true
+  },
+  {
+   "id": "12-pro-graphite",
+   "model": "iPhone 12 Pro",
+   "finish": "Graphite",
+   "ok": true,
+   "w": 418,
+   "h": 846,
+   "metal": "#525152",
+   "repaint": false,
+   "rendered": true
+  },
+  {
+   "id": "12-pro-max-gold",
+   "model": "iPhone 12 Pro Max",
+   "finish": "Gold",
+   "ok": true,
+   "w": 447,
+   "h": 911,
+   "metal": "#cfb497",
+   "repaint": false,
+   "rendered": true
+  },
+  {
+   "id": "12-red",
+   "model": "iPhone 12",
+   "finish": "(PRODUCT)RED",
+   "ok": true,
+   "w": 421,
+   "h": 864,
+   "metal": "#e6343c",
+   "repaint": false,
+   "rendered": true
+  },
+  {
+   "id": "12-white",
+   "model": "iPhone 12",
+   "finish": "White",
+   "ok": true,
+   "w": 421,
+   "h": 864,
+   "metal": "#e4dfd7",
+   "repaint": false,
+   "rendered": true
+  },
+  {
+   "id": "12-black",
+   "model": "iPhone 12",
+   "finish": "Black",
+   "ok": true,
+   "w": 421,
+   "h": 864,
+   "metal": "#373439",
+   "repaint": false,
+   "rendered": true
+  },
+  {
+   "id": "12-blue",
+   "model": "iPhone 12",
+   "finish": "Blue",
+   "ok": true,
+   "w": 421,
+   "h": 864,
+   "metal": "#2f4d69",
+   "repaint": false,
+   "rendered": true
+  },
+  {
+   "id": "12-green",
+   "model": "iPhone 12",
+   "finish": "Green",
+   "ok": true,
+   "w": 421,
+   "h": 864,
+   "metal": "#aad6c5",
+   "repaint": false,
+   "rendered": true
+  },
+  {
+   "id": "12-mini-black",
+   "model": "iPhone 12 mini",
+   "finish": "Black",
+   "ok": true,
+   "w": 378,
+   "h": 766,
+   "metal": "#37343a",
+   "repaint": false,
+   "rendered": true
   }
  ]
 }

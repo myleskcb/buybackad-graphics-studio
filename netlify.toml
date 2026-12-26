@@ -437,3 +437,10 @@
   for = "/vendor/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+# Public product metadata only. No account or pricing API is shared.
+[[headers]]
+  for = "/motion/cinema/catalog.json"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Cache-Control = "public, max-age=0, must-revalidate"

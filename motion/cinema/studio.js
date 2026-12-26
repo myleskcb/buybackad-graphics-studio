@@ -1,4 +1,4 @@
-import {inventory as models, byId, allDevices, film, orbit, swatch, family, products, modelTitle, finishTitle, catalogId, cinemaId} from "./models.js";
+import {captured, inventory as models, byId, allDevices, film, orbit, swatch, family, products, modelTitle, finishTitle, catalogId, cinemaId} from "./models.js";
 import {blackTie, loadCinemaFonts} from "./black-tie.js";
 import {prepareLook,applyLook,loadImage,choices,sets} from "./displays.js";
 import {sampleBuffer} from "../music.js";
@@ -326,7 +326,7 @@ async function choose(id, time=+$("time").value) {
   }));
   const shots = group==="mac" ? ["Keys","Ports","Lid"] :
     group==="ipad" ? ["Lens",model==="tab-mini"?"Edge":"Buttons","USB-C"] :
-    [model==="iphone-air"?"Lens":"Lenses","Buttons",/^(1[67]-|iphone-)/.test(model) ? "Camera Control" : color==="gold" ? "Turn" : "Side button"];
+    [model==="iphone-air"?"Lens":"Lenses","Buttons",captured(id)?"Turn":/^(1[67]-|iphone-)/.test(model) ? "Camera Control" : color==="gold" ? "Turn" : "Side button"];
   ["first","second","side"].forEach((key,i)=>$(key).textContent=shots[i]);
   reel.setAttribute("aria-label",label);
   canvas.setAttribute("aria-label","Ad preview with "+label);

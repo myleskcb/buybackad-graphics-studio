@@ -1,6 +1,9 @@
+import {framing} from "./framing.js";
+import {wallpaper} from "./wallpaper.js";
+import {elevation,shelfPose} from "./orbit.js";
 // Crops are active display areas in our own complete on-device renders.
 // No source models, standalone Apple wallpaper downloads or shop details.
-import {byId, family, swatch, finishTitle, models} from "./models.js";
+import {captured, byId, family, swatch, finishTitle, models} from "./models.js";
 
 const faces = {
   // Enclosure W, H, D, lit W, H, corner radius and screen radius (mm).
@@ -10,6 +13,24 @@ const faces = {
   "tab-pro-13":[215.45,281.2,5.1,198.07,263.46,12,6.5],
   "tab-mini":[134.61,195.72,6.3,115.94,176.64,11,5],
   "tab-a16":[179.39,248.78,7,157.34,226.34,12,5],
+  "12-mini":[64.2,131.5,7.4,57.6,124.9,10,7.5],
+  "12":[71.5,146.7,7.4,64.5,139.7,11,8.4],
+  "12-pro":[71.5,146.7,7.4,64.5,139.7,11,8.4],
+  "12-pro-max":[78.1,160.8,7.4,71,153.7,12,9],
+  "13-mini":[64.2,131.5,7.65,57.6,124.9,10,7.5],
+  "13":[71.5,146.7,7.65,64.5,139.7,11,8.4],
+  "13-pro":[71.5,146.7,7.65,64.5,139.7,11,8.4],
+  "13-pro-max":[78.1,160.8,7.65,71,153.7,12,9],
+  "14":[71.5,146.7,7.8,64.5,139.7,11,8.4],
+  "14-plus":[78.1,160.8,7.8,71,153.7,12,9],
+  "14-pro":[71.5,147.5,7.85,64.9,140.9,11,8.4],
+  "15":[71.6,147.6,7.8,65,141,11.8,9],
+  "15-plus":[77.8,160.9,7.8,71.4,154.6,12,10],
+  "16":[71.6,147.6,7.8,65,141,11.8,9],
+  "16e":[71.5,146.7,7.8,64.5,139.7,11,8.4],
+  "17e":[71.5,146.7,7.8,64.5,139.7,11,8.4],
+  "18-pro":[71.9,150,8.75,66.62,144.72,12.5,9.9],
+  "18-pro-max":[78,163.4,8.75,72.72,158.12,12.5,9.9],
   "14-pro-max":[77.6,160.7,7.85,71.4,154.6,12,10],
   "15-pro":[70.6,146.6,8.25,65,141,11.8,9.1],
   "15-pro-max":[76.7,159.9,8.25,71.2,154.4,12.8,10.2],
@@ -63,7 +84,7 @@ export const choices=[
     ["14-pro-max-gold","14 Pro Max · Gold"]
   ]],
   ["macOS",macWalls],
-  ["Studio",[["ribbons","Black tie · Ribbons"],["eclipse","Blue hour"],["off","Display off"]]]
+  ["Studio",[["ribbons","Solstice · Dusk"],["eclipse","Solstice · Glacier"],["off","Display off"]]]
 ];
 export const sets=[["amber","Black tie"],["ice","Moonlight"],["rose","Rose"],["graphite","Graphite"]];
 export function matching(id){
@@ -98,7 +119,7 @@ function drawScreen(ctx,key,image,logo){
   }else if(image){
     const v=faces[byId[key].model];
     const tablet=key.startsWith("tab-");
-    const size=tablet?.97:.962;
+    const size=tablet?.97:(framing[key]?.fill??.962);
     const dx=tablet?size*v[3]/v[0]:size*v[3]/v[1]*image.height/image.width;
     const dy=size*v[4]/v[1];
     // Map the two dimensional panel onto the display. Phone designs
@@ -109,23 +130,7 @@ function drawScreen(ctx,key,image,logo){
     if(ratio>w/h*1.22)sw*=w/h/ratio;
     ctx.drawImage(image,(image.width-sw)/2,(image.height-sh)/2,sw,sh,0,0,w,h);
   }else if(key!=="off"&&key!=="overlay"){
-    // Six original illuminated ribbons. They are optional on iOS devices.
-    const cool=key==="eclipse";
-    for(let i=0;i<6;i++){
-      const y=h*(.29+i*.137);
-      const g=ctx.createLinearGradient(0,y-h*.2,0,y+h*.24);
-      const ink=cool?"90,169,255":"244,151,64";
-      g.addColorStop(0,"rgba("+ink+",.72)");
-      g.addColorStop(.4,"rgba("+ink+",.29)");
-      g.addColorStop(1,"rgba(0,0,0,.94)");
-      ctx.beginPath();ctx.moveTo(-w*.2,y);
-      ctx.bezierCurveTo(.15*w,y-h*.49,.53*w,y+h*.22,1.2*w,y-h*.24);
-      ctx.strokeStyle=cool?"#cceaff":"#ffe5b7";
-      ctx.lineWidth=h*.004;
-      ctx.shadowColor="rgb("+ink+")";ctx.shadowBlur=w*.034;
-      ctx.stroke();ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();
-      ctx.fillStyle=g;ctx.fill();ctx.shadowBlur=0;
-    }
+    wallpaper(ctx,key==="eclipse");
   }
   if(logo){
     const scale=Math.min(w*.57/logo.width,h*.35/logo.height);
@@ -141,14 +146,11 @@ export async function prepareLook(id,opts={},loader=getDefault){
   const native=matching(id);
   const key=opts.wall==="native"||!opts.wall?native:opts.wall;
   const device=family(id);
-  // Mac masters have the original ribbons in the reflections. In that
-  // specific mode retain the full plate, including its depth of field.
+  // Keep the baked studio wallpaper under a custom mark.
   const overlay=!!lid&&key==="ribbons"&&!!opts.logo;
   const replace=!!opts.logo||(lid?key!=="ribbons":key!==native);
   // Native phone turns and the new iPad turns already include the panel.
-  // The original tablet turns used ribbons, so reproject their screens.
-  const restore=device==="ipad" && !model.endsWith("-11");
-  const needPanel=replace || restore || opts.front;
+  const needPanel=replace || opts.front;
   const [image,onyx]=await Promise.all([
     needPanel && (byId[key]||wideSource(key))?loader(key):null,opts.front&&!lid?loader("onyx"):null
   ]);
@@ -159,7 +161,7 @@ export async function prepareLook(id,opts={},loader=getDefault){
   if(needPanel) drawScreen(panel.getContext("2d",{alpha:overlay}),overlay?"overlay":key,image,opts.logo);
   const tint=swatch(model,color).slice(1).match(/../g).map(n=>parseInt(n,16)/255);
   return {id,model,device,dims,lid,tint,panel,onyx,front:!lid&&opts.front,hide:!!opts.hide,
-    overlay,replace:replace||restore,set:Math.max(0,sets.findIndex(([k])=>k===opts.set))};
+    overlay,replace,set:Math.max(0,sets.findIndex(([k])=>k===opts.set))};
 }
 
 // Match the studio camera in portable.py and titanium.py. A surface carries
@@ -173,15 +175,29 @@ function camera(look,i,angle,aspect){
   let pitch=mac?17:6,dist=phone?585:mac?1140:948;
   let width=phone?(gold?286+24*u:289+22*u):mac?w*(1.7+.14*u):h*(1.91+.12*u);
   let c=[0,0,gold?61:h*(phone?.379:mac?.505:.44)],roll=0;
+  if(!orbit && captured(look.id) && (!look.front||i<112)){
+    const j=i-112,fill=1240-112*(1-(1-j/79)**3);
+    yaw=(Math.min(j,52)-52)*3;
+    pitch=0;dist=h*.59/Math.tan(7*Math.PI/180);
+    width=h*2048/fill;
+    c=[0,0,h*(396/fill)];
+    if(i<112){
+      const u=(i-80)/31;
+      yaw=(i-111)*3;roll=8.02*(1-u);
+      width=h*2048/(2000-480*u);
+      c=[0,0,h*.5-width*199/2048];
+    }
+  }
+  if(!orbit && i>=112 && model.startsWith("17-pro")) ({yaw,pitch}=shelfPose(i));
   if(orbit) {
     yaw=phone?180-angle:angle;
-    pitch=phone?0:(mac?.32:.085)*180/Math.PI;
+    pitch=phone?0:elevation(mac)*180/Math.PI;
     // SceneKit phone turns use a 14° field of view. The tablet and
     // laptop turns from turn.js are orthographic.
     if(phone) dist=h*.59/Math.tan(7*Math.PI/180);
-    width=phone?(h+d*.5*h/dist)/.963:mac?2*w/1.33:2*h/1.75;
+    width=phone?(h+d*.5*h/dist)/(framing[look.id]?.fill??.963):mac?2*w/1.33:2*h/1.75;
     c=[0,0,h*.5];
-  } else if(i<112) {
+  } else if(i<112 && !captured(look.id)) {
     const q=(i-80)/31;
     if(mac && i<48){
       const s=i/47,[,,,ky,kz]=decks[model];
@@ -289,7 +305,8 @@ const shader=`
     vec4 sampleColor=mac&&macro?textureLod(panel,clamp(st,0.,1.),2.6):texture(panel,clamp(st,0.,1.));
     if(overlay)return mix(original,sampleColor.rgb,sampleColor.a);
     vec3 col=sampleColor.rgb;
-    if(phone && roundBox(p-vec2(0.,glass.y*.5-5.5),vec2(10.1,2.87),2.87)<0.){
+    if(phone && notch>0. && roundBox(p-vec2(0.,glass.y*.5),vec2(notch,5.5),2.4)<0.)col=vec3(.008);
+    if(phone && notch==0. && roundBox(p-vec2(0.,glass.y*.5-5.5),vec2(10.1,2.87),2.87)<0.){
       col=vec3(.008)+vec3(.04,.055,.10)*exp(-2.*length(p-vec2(7.,glass.y*.5-5.5)));
     }
     if(mac&&notch>0. && roundBox(p-vec2(0.,glass.y*.5),vec2(17.3,notch),2.1)<0.)col=vec3(.015);
@@ -439,6 +456,8 @@ function renderer(){
     gl.uniform3f(loc("body"),W,H,D);
     gl.uniform4f(loc("glass"),sw,sh,r,sr);
     gl.uniform3fv(loc("metal"),look.tint);
+    const oldNotch=/^(12|13|14$|14-plus|16e|17e)/.test(look.model);
+    gl.uniform1f(loc("notch"),oldNotch?(look.model.startsWith("12")?17.4:13.3):0);
     if(look.lid){
       const [near,far,,,,notch]=decks[look.model];
       gl.uniformMatrix3fv(loc("deck"),false,view.deck);

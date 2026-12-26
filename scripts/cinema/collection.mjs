@@ -1,3 +1,4 @@
+import {turnSize} from "../../motion/cinema/orbit.js";
 // Assemble the movable, private review and inspect both encodes before
 // installing only the clean product footage in the video maker.
 import {readFileSync,writeFileSync,copyFileSync,existsSync,mkdirSync,cpSync} from "node:fs";
@@ -99,7 +100,7 @@ function collect(id) {
   const out=join(dir,id),src=plates(id),dest=movies(id);
   assert.equal(readFileSync(join(dest,"done"),"utf8"),id);
   if(studio){
-    checkFilm(join(dest,"turn.mp4"),720,false,120);
+    checkFilm(join(dest,"turn.mp4"),turnSize,false,120);
   } else {
     const profile=JSON.parse(readFileSync(join(src,"profile.json")));
     if(standard){
@@ -149,7 +150,7 @@ if(process.argv.includes("--build") || process.argv.includes("--page")){
   if(fronts)for(const id of ids)checkFilm(join(dir,id,"Front.mp4"),2048,true);
   if(mac||seventeen||standard)for(const id of ids){
     checkFilm(join(dir,id,id+".mp4"),2048,true);
-    if(mac)checkFilm(join(dir,id,"turn.mp4"),720,false,120);
+    if(mac)checkFilm(join(dir,id,"turn.mp4"),turnSize,false,120);
     if(existsSync(join(dir,id,"Custom.mp4")))checkFilm(join(dir,id,"Custom.mp4"),2048,true);
   }
   const sheets=standard?["Finishes","Detail","Compare","Profile","Lineup","Lenses","Buttons","Controls"]:seventeen?["Cosmic-Orange","Finishes","Detail","Compare","Lineup","Lenses","Buttons","Controls"]:

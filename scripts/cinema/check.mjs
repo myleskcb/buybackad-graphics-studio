@@ -1,5 +1,6 @@
 // Local-only browser integration check. No account, purchase or posting.
 import assert from "node:assert/strict";
+import {elevation} from "../../motion/cinema/orbit.js";
 import {mkdirSync} from "node:fs";
 import {execFileSync} from "node:child_process";
 import {chromium} from "playwright";
@@ -149,10 +150,14 @@ try {
   await page.waitForFunction(subject=>subject==="iphone"?document.querySelector("#bt-phone").naturalWidth>0:document.querySelector("#bt-orbit").readyState>=2,subject);
   if(display) {
     await page.locator("#bt-angle").evaluate((el,front)=>{el.value=front?0:180; el.dispatchEvent(new Event("input"));},mac||seventeen);
-    await page.waitForFunction(mac=>{
+    // Project the 16-inch screen centre using the same elevation as the
+    // turn. Pixel 288 used to assume a fixed 720px orbit and lower camera.
+    const e=elevation(true);
+    const center=mac?.5-1.33*((128.12-237.87/2)*Math.cos(e)+144.69*Math.sin(e))/(2*356.07):.5;
+    await page.waitForFunction(center=>{
       const view=document.querySelector("#bt-view");
-      return !view.hidden && view.width>400 && view.getContext("2d").getImageData(view.width/2,mac?288:view.height/2,1,1).data[1]>240;
-    },mac);
+      return !view.hidden && view.width>400 && view.getContext("2d").getImageData(view.width/2,center*view.height,1,1).data[1]>240;
+    },center);
   }
   const angle=await input("angle");
   const rect=await page.locator("#bt-turn").boundingBox();
