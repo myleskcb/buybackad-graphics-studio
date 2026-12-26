@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Let a customer back in | WeBuy.AD</title>
+<!-- the owner's page (DESIGN-LAW 182): it shows a link that can open an account, so no search, no Referer and no analytics -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="assets/brand/icon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/brand/icon-180.png">
+<link rel="stylesheet" href="pages.css">
+</head>
+<body data-page="reset-link">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="index.html">webuy<em>.ad</em></a>
+  <nav aria-label="Site">
+    <a class="btn" href="index.html">Open the studio</a>
+  </nav>
+</header>
+<main id="main" class="acct-page">
+  <h1 id="rl-title">Let a customer back in</h1>
+  <p class="lead" id="rl-lead">One moment…</p>
+
+  <div class="acct-card" id="rl-gate" hidden>
+    <p class="acct-ok" id="rl-gate-words" role="status"></p>
+    <button type="button" class="btn" id="rl-signin">Sign in</button>
+  </div>
+
+  <form class="acct-card" id="rl-form" hidden novalidate>
+    <label for="rl-email">Their account's email</label>
+    <div class="acct-field"><input type="email" id="rl-email" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="customer@example.com"></div>
+    <p class="acct-msg" id="rl-msg" role="alert"></p>
+    <button type="submit" class="btn" id="rl-make">Make the link</button>
+  </form>
+
+  <section class="acct-card" id="rl-done" hidden aria-labelledby="rl-title">
+    <p class="acct-ok" id="rl-done-words" role="status" tabindex="-1"></p>
+    <p id="rl-easier" hidden></p>
+    <label for="rl-text">Message to send</label>
+    <div class="acct-field"><textarea id="rl-text" rows="16" readonly autocomplete="off" spellcheck="false"></textarea></div>
+    <div class="acct-acts">
+      <a class="btn" id="rl-write" target="_blank" rel="noopener noreferrer">Open in Gmail</a>
+      <button type="button" class="btn ghost" id="rl-copy">Copy message</button>
+    </div>
+    <p class="acct-msg" id="rl-copy-msg" role="status"></p>
+    <p class="acct-warn">Only send it to <b id="rl-to"></b>. Whoever opens the link can choose a new password for that account.</p>
+    <button type="button" class="btn ghost" id="rl-again">Make another</button>
+  </section>
+</main>
+<footer class="bottom">
+  <a href="index.html">WeBuy.AD</a>
+  <a href="about.html">About</a>
+  <a href="terms.html">Terms</a>
+  <a href="privacy.html">Privacy</a>
+  <span>&copy; 2026 WeBuy.AD</span>
+</footer>
+<script src="config.js"></script>
+<script src="account.js"></script>
+<script src="reset-link.js"></script>
+</body>
+</html>

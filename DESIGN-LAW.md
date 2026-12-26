@@ -7765,6 +7765,16 @@ back in. Asked for by another session for the owner.
   reset links 3 an hour for an address and 10 from an IP; confirmation links 3 an hour for an account and
   10 from an IP, sign-ups included (the 11th account is still made, without mail); tries at a link 30 an
   hour from an IP.
+- **The owner can let somebody back in by hand** (2026-12-26, the owner: "Build reset button"). While mail is
+  off, Forgot password? sends people to support@webuy.ad, and nothing let the owner act on it. `reset-link.html`
+  (both account menus, an operator's only) asks for the account's email and shows the mail above, worded for
+  somebody who wrote in, with a link of the same kind: once, the newest only, kept as its hash, for 24 hours,
+  because a person has to read it. It is sent from the owner's own mailbox, in a Gmail message already
+  addressed to **the account's address, never to whoever wrote**. `POST /api/admin/reset-link` opens accounts,
+  so it asks more than the other admin routes: an operator whose address Google, Apple or a mailed link vouched
+  for, **signed in within the last hour** (the page opens the sign-in window and then goes on), 20 an hour, and
+  never an operator's own account, so a borrowed session cannot be made into a lasting one. A link sent by hand
+  confirms no address. Where Google or Apple opens the account already, the page says so first.
 - **The address check never locks anyone out.** A sign-up with a password mails a confirmation link and
   works at once. Until it is opened, both account menus carry one gentle line, "Confirm your email so we
   can always help you back in", with Send the link; nothing is gated on it. Google and Apple vouch for

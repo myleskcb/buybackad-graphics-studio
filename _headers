@@ -111,6 +111,9 @@
 /approve.html
   X-Robots-Tag: noindex, nofollow
 
+/reset-link.html
+  X-Robots-Tag: noindex, nofollow
+
 /library.html
   X-Robots-Tag: noindex, nofollow
 

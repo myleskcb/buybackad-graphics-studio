@@ -390,6 +390,11 @@
     X-Robots-Tag = "noindex, nofollow"
 
 [[headers]]
+  for = "/reset-link.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
   for = "/library.html"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"

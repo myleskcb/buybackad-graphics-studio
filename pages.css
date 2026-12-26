@@ -169,6 +169,13 @@ main.acct-page{max-width:560px}
 .acct-ok{margin:0 0 16px;padding:13px 15px;border-radius:14px;background:color-mix(in srgb,var(--deal) 14%,transparent);border:1px solid color-mix(in srgb,var(--deal) 45%,transparent);color:var(--text);font-size:15.5px;line-height:1.5}
 .acct-card .btn{border:0;cursor:pointer;font-family:inherit}
 .acct-card .btn:disabled{opacity:.55;cursor:default}
+/* reset-link.html: the message to send, and the two ways to send it */
+.acct-field textarea{display:block;width:100%;min-height:300px;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);font:500 16px/1.5 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;resize:vertical}
+.acct-field textarea:focus{outline:none;border-color:var(--btn);box-shadow:0 0 0 4px color-mix(in srgb,var(--btn) 22%,transparent)}
+.acct-acts{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 4px}
+.acct-acts .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;line-height:1.2}
+.acct-warn{margin:4px 0 18px;font-size:15.5px;line-height:1.5;overflow-wrap:anywhere}
+#rl-copy-msg{color:var(--text)}
 /* WCAG 2.2 AA (scripts/a11y_audit.mjs, 2026-12-09): a focused video shows it, and a wide table scrolls inside its own box at 320 px, never the page */
 video:focus-visible,video:focus-within{outline:3px solid var(--accent);outline-offset:3px}   /* Tab lands in the player's own controls */
 .table-scroll{overflow-x:auto;max-width:100%}

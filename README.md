@@ -145,6 +145,8 @@ costs at most $0.22 a month (`plan_economics.mjs` prints it).
 - Test first with Stripe **test keys** + card 4242 4242 4242 4242.
 - Password reset and the email address check are built (DESIGN-LAW 182, OPEN-ITEMS §CJ) and
   switch on with `RESEND_API_KEY` (`docs/MAIL-SETUP.md`). Unconfirmed accounts keep working.
+  With or without it, an operator can make a reset link to send by hand at `/reset-link.html`
+  (`POST /api/admin/reset-link`; `docs/OPERATIONS.md`, "Somebody writes that they cannot get in").
 - The money side, measured against the market and the model's price:
   `docs/SAAS-AUDIT-2026-10-05.md`.
 

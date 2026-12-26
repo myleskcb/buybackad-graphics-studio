@@ -7047,6 +7047,8 @@ function syncAcctUI(){
   if (adm) adm.style.display = isAdmin() ? '' : 'none';
   const pk = $('ez-pack');
   if (pk) pk.style.display = isAdmin() ? '' : 'none';
+  /* the owner's way to let a customer back in (reset-link.html, rule 182), in both account menus */
+  for (const id of ['am-reset', 'lpam-reset']){ const el = $(id); if (el) el.style.display = isAdmin() ? '' : 'none'; }
   refreshTplLocks();   // admin bypass changes lock badges live
   /* the plans page can open before the account has loaded (?plans=1, the
      video maker's See plans): build it again for whoever is signed in */

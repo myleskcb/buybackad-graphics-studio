@@ -38,7 +38,7 @@ const SCHEME = arg('--scheme', 'light');   // light or dark: the pages follow th
 /* what a visitor opens with a click: the studio from the landing, and the sign-in and sign-up dialogs */
 const STATES = { 'state:studio': ['', '#lp-open-studio'], 'state:editor': ['', '#lp-open-studio', 'openAdvancedFromEz'], 'state:login': ['', '#lp-login'], 'state:signup': ['', '#lp-signup'] };
 const PAGES = arg('--pages') ? arg('--pages').split(',') : ['state:studio', 'state:editor', 'state:login', 'state:signup', '', 'motion/', 'cards/', 'logo/', 'learn.html', 'about.html', 'privacy.html', 'terms.html',
-  'master-library.html', 'library.html', 'looks.html', 'pick.html', 'approve.html', 'confirm.html', 'reset.html', 'included.html', '404.html', ...SEO];
+  'master-library.html', 'library.html', 'looks.html', 'pick.html', 'approve.html', 'confirm.html', 'reset.html', 'reset-link.html', 'included.html', '404.html', ...SEO];
 
 /* ---------- in the page: everything the DOM can tell ---------- */
 function inPage() {

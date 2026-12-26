@@ -25,6 +25,8 @@
       no link, a good link (the hash leaves the address bar, the password is saved, the visitor is
       signed in) and a used one, confirm.html, no sideways scroll and nothing under 12px from 320 to
       1280, no CSP or page errors.
+   The owner lets a customer back in by hand (reset-link.html, /api/admin/reset-link): who may, how
+      fresh the sign-in, what it refuses, how long the link lives, and the whole way in Chromium.
    6. Sign in with Apple and Google still pass scripts/social_signin_check.mjs, served from this
       worktree on a port of its own (skip with --no-social).
 
@@ -67,6 +69,7 @@ let resendFails = 0;
 const others = [];
 const reply = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 const realFetch = globalThis.fetch;
+const googleSays = {};
 globalThis.fetch = async (input, init = {}) => {
   const u = new URL(typeof input === 'string' ? input : input.url);
   if (u.hostname === 'api.resend.com') {
@@ -78,6 +81,8 @@ globalThis.fetch = async (input, init = {}) => {
     if (!/^Bearer \S+$/.test(h.Authorization || '')) return reply(401, { statusCode: 401, name: 'missing_api_key', message: 'Missing API key in the authorization header' });
     return reply(200, { id: 'rs-' + sent.length });
   }
+  /* Google's word on an access token (googleid.mjs), for the test that signs an owner in with it */
+  if (u.hostname === 'oauth2.googleapis.com' && googleSays[u.searchParams.get('access_token')]) return reply(200, googleSays[u.searchParams.get('access_token')]);
   others.push(u.href);
   return realFetch(input, init);
 };
@@ -106,7 +111,7 @@ const hit = async (method, path, body, o = {}) => {
   }), o.ctx);
   const text = await res.text();
   let json = null; try { json = JSON.parse(text); } catch (e) { /* text */ }
-  return { status: res.status, json, text, type: res.headers.get('content-type') };
+  return { status: res.status, json, text, type: res.headers.get('content-type'), cache: res.headers.get('cache-control') || '' };
 };
 const b64u = (b) => Buffer.from(b).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const tokenFor = (email) => { const body = b64u(JSON.stringify({ email, exp: Date.now() + 86400e3 })); return body + '.' + b64u(createHmac('sha256', env.JWT_SECRET).update(body).digest()); };
@@ -341,6 +346,102 @@ ok(others.length === 0, 'the function fetched nothing but Resend' + (others.leng
   ok(!/click here|!{2}|URGENT|act now/i.test(r.text + mail.confirmMail({ link: 'L' }).text), 'words: plain, no "click here", no shouting');
 }
 
+/* ---------- the owner lets a customer back in, by hand (reset-link.html, rule 182) ---------- */
+const BOSS = 'boss@owner.example', HOUR = 3600e3;
+/* a sign-in made `ago` milliseconds back; null is a token from before tokens said when */
+const signedIn = (email, ago = 0) => { const now = Date.now(), body = b64u(JSON.stringify(Object.assign({ email, exp: now + 86400e3 }, ago === null ? {} : { iat: now - ago }))); return body + '.' + b64u(createHmac('sha256', env.JWT_SECRET).update(body).digest()); };
+const byHand = (email, token, o) => hit('POST', '/admin/reset-link', { email }, Object.assign({ token }, o));
+const linksKept = () => [...usersStore().keys()].filter((k) => k.startsWith('mt:'));
+const handLink = (r) => linkIn({ body: { text: r.json && r.json.text } });
+const shopper = (email, more) => setUser(Object.assign({ email, salt: 's', hash: 'h', plan: 'pro', exports: { period: '', count: 0 }, created: Date.now() }, more));
+{
+  const mailKey = env.RESEND_API_KEY;
+  delete env.RESEND_API_KEY;                       // the whole of it works with mail off
+  env.ADMIN_EMAILS = BOSS + ', second@owner.example';
+  const n0 = sent.length;
+  shopper('locked@shop.example');
+  shopper(BOSS, { plan: 'free' });                 // an owner's address nobody has vouched for
+  let k0 = linksKept().length;
+  const none = await byHand('locked@shop.example'), plain = await byHand('locked@shop.example', signedIn('locked@shop.example'));
+  const forged = await byHand('locked@shop.example', signedIn(BOSS).replace(/\..*/, '.' + 'A'.repeat(43)));
+  ok(none.status === 403 && plain.status === 403 && forged.status === 403, 'by hand: nobody signed out, no customer and no made-up token gets a link (' + [none.status, plain.status, forged.status] + ')');
+  const un = await byHand('locked@shop.example', signedIn(BOSS));
+  ok(un.status === 401 && un.json.needs === 'signin' && /Google or Apple/.test(un.json.error) && linksKept().length === k0, "by hand: an owner's address taken with only a password is not believed (" + un.text + ')');
+  /* ... until Google vouches for it: the same account, signed in with Google, is believed at once */
+  env.GOOGLE_CLIENT_ID = 'x.apps.googleusercontent.com';
+  googleSays['ya29.boss'] = { aud: env.GOOGLE_CLIENT_ID, email: BOSS, email_verified: 'true', exp: String(Math.floor(Date.now() / 1000) + 3000) };
+  const viaG = await hit('POST', '/auth/google', { access_token: 'ya29.boss' });
+  const believed = await byHand('locked@shop.example', viaG.json.token);
+  delete env.GOOGLE_CLIENT_ID;
+  ok(viaG.status === 200 && believed.status === 200 && !!userBlob(BOSS).hash, 'by hand: an owner who began with a password signs in with Google once, and it works (' + [viaG.status, believed.status] + ')');
+  ok(/no-store/.test(believed.cache), 'by hand: the reply with the link in it is never kept by a browser');
+  k0 = linksKept().length;
+  shopper(BOSS, { plan: 'free', confirmed: Date.now() });
+  const old = await byHand('locked@shop.example', signedIn(BOSS, HOUR + 60e3)), undated = await byHand('locked@shop.example', signedIn(BOSS, null));
+  ok(old.status === 401 && old.json.needs === 'signin' && undated.status === 401 && undated.json.needs === 'signin', 'by hand: a sign-in over an hour old, or one that does not say when, has to sign in again');
+  ok(linksKept().length === k0, 'by hand: none of those left a link behind');
+  const r = await byHand(' Locked@Shop.example ', signedIn(BOSS, 59 * 60e3)), l = handLink(r) || {};
+  ok(r.status === 200 && r.json.email === 'locked@shop.example' && l.base === 'https://webuy.ad/reset.html', "by hand: the owner, signed in 59 minutes ago, gets a link on the site's own address (" + r.status + ')');
+  ok(r.json.subject === 'Reset your WeBuy.AD password' && /^Hi,\n\nYou asked for help getting back into/.test(r.json.text) && /works once, for the next 24 hours/.test(r.json.text) && !/60 minutes|Someone asked/.test(r.json.text) && /\n\nWeBuy\.AD\nhttps:\/\/webuy\.ad\n$/.test(r.json.text), 'by hand: the words are for somebody who wrote in, and say 24 hours');
+  ok(Math.abs(r.json.until - Date.now() - 24 * HOUR) < 60e3 && r.json.easier === '', 'by hand: it says until when, and names no quicker way where there is none');
+  ok(sent.length === n0, 'by hand: nothing is mailed by the site');
+  const kept = usersStore().get('mt:' + sha(l.token || ''));
+  ok(!!kept && JSON.parse(kept).by === BOSS && ![...usersStore().values()].some((v) => String(v).includes(l.token)), 'by hand: the link is kept only as its hash, with who made it');
+  /* it works for a day, once, and proves nothing about the address */
+  clock += 23.9 * HOUR;
+  const chk = await hit('POST', '/auth/reset/check', { token: l.token });
+  ok(chk.status === 200 && chk.json.email === 'locked@shop.example', 'by hand: still good after 23.9 hours');
+  const before = signedIn('locked@shop.example');
+  clock += 1000;
+  const done = await hit('POST', '/auth/reset', { token: l.token, password: 'a-new-password-1' });
+  ok(done.status === 200 && done.json.user.plan === 'pro' && (await hit('POST', '/auth/login', { email: 'locked@shop.example', password: 'a-new-password-1' })).status === 200, 'by hand: the customer chooses a password and is back in, plan and all');
+  ok((await hit('GET', '/me', undefined, { token: before })).status === 401, 'by hand: every other sign-in of that account ends');
+  ok(!userBlob('locked@shop.example').confirmed && done.json.user.confirmed === false, 'by hand: the address is not taken as confirmed, a link can be handed on');
+  const twice = await hit('POST', '/auth/reset', { token: l.token, password: 'a-new-password-2' });
+  ok(twice.status === 400 && twice.json.link === 'used', 'by hand: the link works once');
+  const e1 = handLink(await byHand('locked@shop.example', signedIn(BOSS)));
+  clock += 24 * HOUR + 1000;
+  const late = await hit('POST', '/auth/reset/check', { token: e1.token });
+  ok(late.status === 400 && late.json.link === 'expired' && /worked for 24 hours\. Reply to the email/.test(late.json.error), 'by hand: after a day it has expired, and says to reply to that email (' + late.text + ')');
+  /* only the newest, whichever way it was made */
+  const a = handLink(await byHand('locked@shop.example', signedIn(BOSS))), b = handLink(await byHand('locked@shop.example', signedIn(BOSS)));
+  ok((await hit('POST', '/auth/reset/check', { token: a.token })).json.link === 'used' && (await hit('POST', '/auth/reset/check', { token: b.token })).status === 200, 'by hand: making another stops the first');
+  env.RESEND_API_KEY = mailKey;
+  await hit('POST', '/auth/forgot', { email: 'locked@shop.example' });
+  const mailed = linkIn(mailsTo('locked@shop.example').pop());
+  ok((await hit('POST', '/auth/reset/check', { token: b.token })).json.link === 'used' && (await hit('POST', '/auth/reset/check', { token: mailed.token })).status === 200, 'by hand: a mailed link stops one made by hand');
+  clock += 61 * 60e3;
+  ok(/works for 60 minutes/.test((await hit('POST', '/auth/reset/check', { token: mailed.token })).json.error), 'by hand: a mailed link still has its hour');
+  delete env.RESEND_API_KEY;
+  /* what it refuses */
+  const k1 = linksKept().length;
+  const nobody = await byHand('nobody-here@shop.example', signedIn(BOSS)), typo = await byHand('not an address', signedIn(BOSS));
+  ok(nobody.status === 404 && /No account uses nobody-here@shop\.example/.test(nobody.json.error) && !userBlob('nobody-here@shop.example') && typo.status === 400, 'by hand: an address with no account says so, makes no account, and a typo is refused');
+  shopper('second@owner.example', { plan: 'free', confirmed: Date.now() });
+  shopper('myleskcb@gmail.com', { plan: 'free', confirmed: Date.now() });
+  const own = await byHand(BOSS, signedIn(BOSS)), other = await byHand('second@owner.example', signedIn(BOSS)), built = await byHand('myleskcb@gmail.com', signedIn(BOSS));
+  ok(own.status === 400 && other.status === 400 && built.status === 400 && linksKept().length === k1, "by hand: never a link for an owner's account, so a borrowed session cannot be made to last");
+  ok((await byHand('locked@shop.example', signedIn('myleskcb@gmail.com'))).status === 200, 'by hand: the built-in owner can too');
+  ok((await hit('GET', '/admin/reset-link', undefined, { token: signedIn(BOSS) })).status === 404, 'by hand: only asked for with a POST');
+  /* the quicker way in, where there is one */
+  shopper('gia2@shop.example', { provider: 'google', hash: undefined, salt: undefined });
+  shopper('pat.smith@gmail.com');
+  shopper('pat.smith+ads@gmail.com');
+  const g = await byHand('gia2@shop.example', signedIn(BOSS)), off = await byHand('pat.smith@gmail.com', signedIn(BOSS));
+  env.GOOGLE_CLIENT_ID = 'x.apps.googleusercontent.com';
+  const gm = await byHand('pat.smith@gmail.com', signedIn(BOSS)), notG = await byHand('locked@shop.example', signedIn(BOSS)), tag = await byHand('pat.smith+ads@gmail.com', signedIn(BOSS));
+  delete env.GOOGLE_CLIENT_ID;
+  ok(g.json.easier === 'Google' && /also signs in with Google/.test(g.json.text) && gm.json.easier === 'Google' && off.json.easier === '' && notG.json.easier === '' && tag.status === 200 && tag.json.easier === '', 'by hand: a Google account or a Gmail address is offered Continue with Google, only where the site has it and never for a name+tag address');
+  /* 20 an hour */
+  clock += 2 * HOUR;
+  const codes = [];
+  for (let i = 0; i < 21; i++) codes.push((await byHand('locked@shop.example', signedIn(BOSS))).status);
+  ok(codes.slice(0, 20).every((c) => c === 200) && codes[20] === 429 && (await byHand('locked@shop.example', signedIn('second@owner.example'))).status === 200, 'by hand: 20 links an hour for an owner, counted for each (' + codes.slice(18) + ')');
+  clock += HOUR + 1000;
+  ok((await byHand('locked@shop.example', signedIn(BOSS))).status === 200, 'by hand: and again an hour later');
+  env.RESEND_API_KEY = mailKey;
+}
+
 /* ---------- 5. in Chromium ---------- */
 let chromium = null;
 if (!process.argv.includes('--no-browser') || !process.argv.includes('--no-social')) chromium = await loadChromium();
@@ -487,8 +588,93 @@ async function browserPart(chromium) {
       ok(/not complete/.test(await text(b.page, '#ap-lead')), 'confirm.html: a broken link says so');
       await b.ctx.close();
     }
+    /* reset-link.html: the owner's page, from the menu to the customer signed in */
+    {
+      const rl = async (o) => { const x = await open('reset-link.html', o); await x.page.waitForFunction(() => document.getElementById('rl-lead').textContent !== 'One moment…', null, { timeout: 20000 }).catch(() => {}); return x; };
+      const out = await rl({ width: 390 });
+      ok(await vis(out.page, '#rl-gate') && !(await vis(out.page, '#rl-form')) && (await text(out.page, '#rl-signin')) === 'Sign in', 'reset-link.html: signed out, it asks for a sign-in and nothing else');
+      await out.ctx.close();
+      const cust = await rl({ width: 390, token: signedIn('locked@shop.example') });
+      ok(await vis(cust.page, '#rl-gate') && !(await vis(cust.page, '#rl-form')) && /not the owner's account/.test(await text(cust.page, '#rl-gate-words')), "reset-link.html: a customer is told it is the owner's page, and gets no form");
+      await cust.ctx.close();
+      shopper('web2@shop.example');
+      const { ctx, page } = await rl({ width: 1280, token: signedIn(BOSS) });
+      await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: BASE.replace(/\/$/, '') });
+      ok(await vis(page, '#rl-form') && !(await vis(page, '#rl-done')) && /forgot their password/.test(await text(page, '#rl-lead')), 'reset-link.html: the owner gets the form');
+      await page.fill('#rl-email', 'web2@shop.exmaple');
+      await page.click('#rl-make');
+      await page.waitForFunction(() => document.getElementById('rl-msg').textContent, null, { timeout: 15000 }).catch(() => {});
+      ok(/No account uses web2@shop\.exmaple/.test(await text(page, '#rl-msg')) && await vis(page, '#rl-form'), 'reset-link.html: a misspelt address says no account uses it');
+      await page.fill('#rl-email', 'Web2@shop.example');
+      await page.press('#rl-email', 'Enter');
+      await page.waitForFunction(() => !document.getElementById('rl-done').hidden, null, { timeout: 15000 }).catch(() => {});
+      const d = await page.evaluate(() => { const u = new URL(document.getElementById('rl-write').href); return { words: document.getElementById('rl-done-words').textContent, to: document.getElementById('rl-to').textContent, msg: document.getElementById('rl-text').value, host: u.host, q: Object.fromEntries(u.searchParams), btn: document.getElementById('rl-write').textContent, rel: document.getElementById('rl-write').rel, easier: !document.getElementById('rl-easier').hidden }; });
+      ok(await page.evaluate(() => document.activeElement.id === 'rl-done-words'), 'reset-link.html: the keyboard and a screen reader go on from what happened');
+      ok(/The link for web2@shop\.example is ready\. It works once, until \w+day/.test(d.words) && d.to === 'web2@shop.example' && !d.easier, 'reset-link.html: says whose link it is, that it works once and until when (' + d.words + ')');
+      ok(d.btn === 'Open in Gmail' && d.host === 'mail.google.com' && d.q.view === 'cm' && d.q.to === 'web2@shop.example' && d.q.authuser === BOSS && d.q.su === 'Reset your WeBuy.AD password' && d.q.body === d.msg && /noreferrer/.test(d.rel), "reset-link.html: Open in Gmail writes the whole message to the account's own address, from the owner's");
+      await page.click('#rl-copy');
+      await page.waitForFunction(() => document.getElementById('rl-copy-msg').textContent, null, { timeout: 8000 }).catch(() => {});
+      ok((await page.evaluate(() => navigator.clipboard.readText())).replace(/\r/g, '') === d.msg && /^Copied/.test(await text(page, '#rl-copy-msg')), 'reset-link.html: Copy message copies all of it');
+      const link = (d.msg.match(/https:\/\/webuy\.ad\/(reset\.html#t=\S+)/) || [])[1];
+      const c = await open(link, { width: 390 });
+      await c.page.waitForFunction(() => !document.getElementById('ap-new').hidden, null, { timeout: 15000 }).catch(() => {});
+      ok(/For web2@shop\.example/.test(await text(c.page, '#ap-lead')), 'reset-link.html: the customer opens the link and is asked for a new password');
+      await c.page.fill('#ap-pass', 'customer-password-1');
+      await c.page.click('#ap-save');
+      await c.page.waitForFunction(() => !document.getElementById('ap-done').hidden, null, { timeout: 15000 }).catch(() => {});
+      ok((await text(c.page, '#ap-title')) === 'Your new password is saved' && (await hit('POST', '/auth/login', { email: 'web2@shop.example', password: 'customer-password-1' })).status === 200, 'reset-link.html: and is back in');
+      await c.ctx.close();
+      /* a Gmail address: the quicker way is said first */
+      shopper('gus@gmail.com'); env.GOOGLE_CLIENT_ID = 'x.apps.googleusercontent.com';
+      await page.click('#rl-again'); await page.fill('#rl-email', 'gus@gmail.com'); await page.click('#rl-make');
+      await page.waitForFunction(() => !document.getElementById('rl-done').hidden, null, { timeout: 15000 }).catch(() => {});
+      delete env.GOOGLE_CLIENT_ID;
+      ok(await vis(page, '#rl-easier') && /Continue with Google and pick this address\. It opens this same account/.test(await text(page, '#rl-easier')), 'reset-link.html: a Gmail address is told of Continue with Google first');
+      await page.click('#rl-again');
+      ok(await vis(page, '#rl-form') && await page.evaluate(() => document.getElementById('rl-text').value === '' && document.getElementById('rl-email').value === '' && !document.getElementById('rl-write').hasAttribute('href')), 'reset-link.html: Make another starts clean, the last link off the page');
+      await page.fill('#rl-email', 'web2@shop.example'); await page.click('#rl-make');
+      await page.waitForFunction(() => !document.getElementById('rl-done').hidden, null, { timeout: 15000 }).catch(() => {});
+      await page.goto(BASE + 'about.html'); await page.goBack(); await page.waitForTimeout(600);
+      ok(await page.evaluate(() => document.getElementById('rl-text').value === '' && document.getElementById('rl-done').hidden), "reset-link.html: the back button does not bring somebody's link back");
+      await ctx.close();
+      /* signed in for longer than an hour: it asks for a sign-in, then makes the link that was asked for */
+      await hit('POST', '/auth/signup', { email: 'third@owner.example', password: 'owner-password-1' });
+      setUser(Object.assign(userBlob('third@owner.example'), { confirmed: Date.now() }));
+      env.ADMIN_EMAILS += ',third@owner.example';
+      const st = await rl({ width: 390, token: signedIn('third@owner.example', 3 * HOUR) });
+      await st.page.fill('#rl-email', 'web2@shop.example'); await st.page.click('#rl-make');
+      await st.page.waitForFunction(() => { const o = document.getElementById('acct-overlay'); return o && o.classList.contains('show'); }, null, { timeout: 15000 }).catch(() => {});
+      ok(/Sign in again first\. This can open a customer's account/.test(await text(st.page, '#acct-sub')) && !(await vis(st.page, '#rl-done')), 'reset-link.html: an older sign-in opens the sign-in window and says why');
+      await st.page.fill('#acct-email', 'third@owner.example'); await st.page.fill('#acct-pass', 'owner-password-1'); await st.page.click('#acct-go');
+      await st.page.waitForFunction(() => !document.getElementById('rl-done').hidden, null, { timeout: 15000 }).catch(() => {});
+      ok(await vis(st.page, '#rl-done') && (await text(st.page, '#rl-to')) === 'web2@shop.example' && (await text(st.page, '#rl-msg')) === '', 'reset-link.html: signed in again, it goes on and makes the link, nothing typed twice');
+      await st.ctx.close();
+      /* on a phone the message opens in its mail app */
+      const pc = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+      await pc.addInitScript((t) => localStorage.setItem('pgfx_token', JSON.stringify(t)), signedIn(BOSS));
+      const ph = await pc.newPage();
+      ph.on('pageerror', (e) => errors.push('reset-link.html on a phone: ' + e.message));
+      await ph.goto(BASE + 'reset-link.html'); await ph.waitForSelector('#rl-form:not([hidden])', { timeout: 15000 });
+      await ph.fill('#rl-email', 'web2@shop.example'); await ph.tap('#rl-make');
+      await ph.waitForSelector('#rl-done:not([hidden])', { timeout: 15000 });
+      const m = await ph.evaluate(() => { const a = document.getElementById('rl-write'), u = new URL(a.href); return { p: u.protocol, at: a.href.startsWith('mailto:web2@shop.example?'), to: decodeURIComponent(u.pathname), body: u.searchParams.get('body') === document.getElementById('rl-text').value.replace(/\n/g, '\r\n'), all: (() => { const b = document.getElementById('rl-text'); return b.scrollHeight <= b.clientHeight; })(), seen: (() => { const r = document.getElementById('rl-done-words').getBoundingClientRect(); return r.top >= 64 && r.bottom <= innerHeight; })(), even: new Set([...document.querySelectorAll('.acct-acts .btn')].map((e) => Math.round(e.getBoundingClientRect().height))).size === 1, words: a.textContent, small: [...document.querySelectorAll('.acct-page .btn,.acct-page input,.acct-page textarea')].filter((e) => e.offsetParent && e.getBoundingClientRect().height < 44).map((e) => e.id) }; });
+      ok(m.all && m.seen && m.even, 'reset-link.html: the whole message shows, no scrolling inside the box, what happened is in view and the two buttons match (' + JSON.stringify(m) + ')');
+      ok(m.p === 'mailto:' && m.at && m.to === 'web2@shop.example' && m.body && m.words === 'Open in Mail', "reset-link.html: on a phone it opens the mail app, addressed to the account (" + JSON.stringify(m) + ')');
+      ok(!m.small.length, 'reset-link.html: every control is 44px or taller on a phone (' + m.small + ')');
+      if (process.env.SHOTS) { mkdirSync(process.env.SHOTS, { recursive: true }); await ph.screenshot({ path: join(process.env.SHOTS, 'reset-link-phone.png'), fullPage: true }); }
+      await pc.close();
+      /* the way to it: both account menus, an owner's only */
+      for (const [who, sees] of [[BOSS, true], ['web2@shop.example', false]]) {
+        const w = await open('', { token: signedIn(who) });
+        await w.page.waitForFunction(() => typeof account === 'object' && account && account.email, null, { timeout: 90000 }).catch(() => {});
+        await w.page.waitForTimeout(300);
+        const menus = await w.page.evaluate(() => ['am-reset', 'lpam-reset'].map((id) => { const e = document.getElementById(id); return { on: getComputedStyle(e).display !== 'none', to: new URL(e.href).pathname, words: e.textContent.trim() }; }));
+        ok(menus.every((x) => x.on === sees && x.to === '/reset-link.html' && /Let a customer back in$/.test(x.words)), 'menus: ' + (sees ? 'the owner has' : 'a customer never sees') + ' Let a customer back in (' + JSON.stringify(menus.map((x) => x.on)) + ')');
+        await w.ctx.close();
+      }
+    }
     /* 320 to 1280: no sideways scroll, nothing under 12px */
-    for (const [path, width] of [['reset.html', 320], ['reset.html', 1280], ['confirm.html', 320], ['reset.html#t=' + l.token, 320]]) {
+    for (const [path, width] of [['reset.html', 320], ['reset.html', 1280], ['confirm.html', 320], ['reset.html#t=' + l.token, 320], ['reset-link.html', 320], ['reset-link.html', 1280]]) {
       const { ctx, page } = await open(path, { width });
       await page.waitForTimeout(700);
       const m = await page.evaluate(() => {

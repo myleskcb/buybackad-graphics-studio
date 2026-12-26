@@ -5248,11 +5248,12 @@ Open:
    still says a link is on its way and nothing arrives; Netlify's function log says `Resend: …`.
 7. **The words** were written here, plain and signed WeBuy.AD; the owner has not read them yet
    (`netlify/lib/mail.mjs` resetMail and confirmMail).
-8. **While mail is off, the owner has no way to let somebody back in** (found 2026-12-26). Forgot password?
-   says "Write to support@webuy.ad and we'll get you back in", and no admin route makes a reset link or sets a
-   password. What works today: Continue with Google opens the same account when its email is the person's
-   Google address (`/auth/google` finds the account by email). An admin-only "make a reset link", shown once
-   for the owner to send from their own mailbox, would need no mail provider.
+8. ~~While mail is off, the owner has no way to let somebody back in.~~ **Built 2026-12-26** (the owner:
+   "Build reset button"): Forgot password? says "Write to support@webuy.ad and we'll get you back in", and
+   nothing let the owner do it. Now `reset-link.html` ("Let a customer back in", in both account menus for an
+   operator) makes the one-time link to send by hand (rule 182). It needs no mail provider, so it works while
+   mail is off and stays useful after. Continue with Google also opens the same account when its email is the
+   person's Google address, and the page says so.
 
 
 ## CL. 2026-11-25 — the brand card: one card for the logo, the kit and the card maker (DESIGN-LAW 185)

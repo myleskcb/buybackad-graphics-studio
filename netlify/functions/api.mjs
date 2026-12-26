@@ -48,6 +48,8 @@
  * /auth/reset/check, /auth/reset, /auth/confirm, /auth/confirm/send. A
  * reset link and an address check from support@webuy.ad through Resend;
  * off until RESEND_API_KEY is set (the routes say so, nobody is locked out).
+ * POST /api/admin/reset-link makes a reset link for the owner to send by hand
+ * (reset-link.html), which needs no mail provider.
  *
  * Env vars: JWT_SECRET (required), RESEND_API_KEY (mail out), FAL_KEY and/or GEMINI_KEY (AI backgrounds:
  * fal Seedream first when FAL_KEY is set, the other the fallback), ADMIN_EMAILS
@@ -78,7 +80,7 @@ import { bggenRoute, generateImage, loadRecipe, dataUrlOf } from '../lib/bggen.m
 import { verifyAppleIdToken } from '../lib/appleid.mjs';
 import { dashboardShop, rsusOn, readLinkToken, grantFrom, recheckDue, askPlan, applyAnswer, includedView } from '../lib/rsus.mjs';
 import { verifyGoogleToken, googleProfileName } from '../lib/googleid.mjs';
-import { mailOn, sendMail, resetMail, confirmMail, newToken, tokenShape, sha256, siteOf, windowLimit, LIMITS, RESET_MINUTES, CONFIRM_DAYS } from '../lib/mail.mjs';
+import { mailOn, sendMail, resetMail, confirmMail, newToken, tokenShape, sha256, siteOf, windowLimit, LIMITS, RESET_MINUTES, CONFIRM_DAYS, HAND_HOURS } from '../lib/mail.mjs';
 
 export const config = { path: '/api/*' };
 
@@ -108,6 +110,10 @@ async function makeToken(email, env) {
 /* the account read while checking a token, kept for the rest of that request
    so the route that follows does not read it a second time */
 const TOKEN_USER = new WeakMap();
+/* when that token was made: every token comes from a sign-in, so this is how long ago the
+   caller proved who they are (a token lasts 30 days) */
+const TOKEN_IAT = new WeakMap();
+const signedInWithin = (req, ms) => Date.now() - (TOKEN_IAT.get(req) || 0) < ms;
 async function readToken(req, env) {
   const h = req.headers.get('Authorization') || '';
   const t = h.startsWith('Bearer ') ? h.slice(7) : null;
@@ -119,6 +125,7 @@ async function readToken(req, env) {
   const user = await getUser(data.email);
   if (user && user.passwordAt && !(data.iat >= user.passwordAt)) return null;
   if (user) TOKEN_USER.set(req, user);
+  TOKEN_IAT.set(req, data.iat);
   return data.email;
 }
 /* the signed-in account: the one readToken just read for this request, or a fresh read */
@@ -241,11 +248,12 @@ const ipOf = (req, context) => String((context && context.ip) || req.headers.get
 const limited = async (key, [max, ms]) => windowLimit(users(), key, max, ms);
 const LINK_FIELD = { reset: 'resetLink', confirm: 'confirmLink' };
 /* A new link of one kind for an account: the older one of that kind stops
-   working, the new one is kept only as its hash, then mailed. */
-async function mailLink(user, kind, env, origin) {
+   working, the new one is kept only as its hash. `by` is the operator who asked
+   for a reset link to send by hand; that link has a day (rule 182). */
+async function makeLink(user, kind, env, origin, by) {
   const token = newToken(), h = await sha256(token), field = LINK_FIELD[kind], store = users();
-  const exp = Date.now() + (kind === 'reset' ? RESET_MINUTES * 60e3 : CONFIRM_DAYS * 86400e3);
-  await store.set('mt:' + h, JSON.stringify({ kind, email: user.email, exp }));
+  const exp = Date.now() + (kind === 'confirm' ? CONFIRM_DAYS * 86400e3 : by ? HAND_HOURS * 3600e3 : RESET_MINUTES * 60e3);
+  await store.set('mt:' + h, JSON.stringify(by ? { kind, email: user.email, exp, by } : { kind, email: user.email, exp }));
   /* the account as it is now (this can run after the reply, beside the next request) */
   const cur = (await getUser(user.email)) || user;
   if (cur[field]) await store.delete('mt:' + cur[field]).catch(() => {});
@@ -253,6 +261,11 @@ async function mailLink(user, kind, env, origin) {
   await putUser(cur);
   const link = siteOf(env, origin) + (kind === 'reset' ? '/reset.html' : '/confirm.html') + '#t=' + token;
   const social = user.provider === 'google' || user.provider === 'apple' ? (user.provider === 'google' ? 'Google' : 'Apple') : user.appleSub ? 'Apple' : '';
+  return { link, social, exp };
+}
+/* ... and mailed */
+async function mailLink(user, kind, env, origin) {
+  const { link, social } = await makeLink(user, kind, env, origin);
   const m = kind === 'reset' ? resetMail({ link, social }) : confirmMail({ link });
   return sendMail(env, { to: user.email, ...m });
 }
@@ -265,8 +278,9 @@ async function readLink(token, kind) {
   if (!rec || rec.kind !== kind) return { error: 'used' };
   const user = await getUser(rec.email);
   if (!user || user[LINK_FIELD[kind]] !== h) { await store.delete('mt:' + h).catch(() => {}); return { error: 'used' }; }
-  if (!(rec.exp > Date.now())) return { error: 'expired' };
-  return { h, user };
+  const byHand = !!rec.by;
+  if (!(rec.exp > Date.now())) return { error: 'expired', byHand };
+  return { h, user, byHand };
 }
 async function spendLink(user, kind) {
   const field = LINK_FIELD[kind];
@@ -276,7 +290,8 @@ async function spendLink(user, kind) {
 const LINK_SAYS = {
   reset: { bad: 'This link is not complete. Open it from the email again, or ask for a new one.',
     used: 'This link has already been used, or a newer one was sent. Ask for a new one.',
-    expired: 'This link has expired: a reset link works for ' + RESET_MINUTES + ' minutes. Ask for a new one.' },
+    expired: 'This link has expired: a reset link works for ' + RESET_MINUTES + ' minutes. Ask for a new one.',
+    expiredByHand: 'This link has expired: it worked for ' + HAND_HOURS + ' hours. Reply to the email it came in and ask for a new one.' },
   confirm: { bad: 'This link is not complete. Open it from the email again.',
     used: 'This link has already been used, or a newer one was sent. Sign in and send a new one from your account menu.',
     expired: 'This link has expired: a confirmation link works for ' + CONFIRM_DAYS + ' days. Sign in and send a new one from your account menu.' },
@@ -424,7 +439,7 @@ export default async (req, context) => {
       const lim = await limited('rl:li:' + (await sha256(ipOf(req, context))), LIMITS.linkIp);
       if (!lim.ok) return json({ error: 'Too many tries. Try again in ' + lim.retry + ' minutes.' }, 429);
       const got = await readLink(token, 'reset');
-      if (got.error) return json({ error: LINK_SAYS.reset[got.error], link: got.error }, 400);
+      if (got.error) return json({ error: LINK_SAYS.reset[got.byHand ? 'expiredByHand' : got.error], link: got.error }, 400);
       if (p === '/auth/reset/check') return json({ ok: true, email: got.user.email });
       if (!password || String(password).length < 8) return json({ error: 'Password needs at least 8 characters' }, 400);
       const user = got.user;
@@ -432,8 +447,9 @@ export default async (req, context) => {
       user.hash = await pbkdf2(String(password), user.salt);
       user.passwordAt = Date.now();
       await spendLink(user, 'reset');
-      /* the link came to this inbox, so the address is confirmed too */
-      if (!user.confirmed) { user.confirmed = Date.now(); await spendLink(user, 'confirm'); }
+      /* the link came to this inbox, so the address is confirmed too; one sent by hand could
+         have reached somebody another way, so it says nothing about the address */
+      if (!user.confirmed && !got.byHand) { user.confirmed = Date.now(); await spendLink(user, 'confirm'); }
       await putUser(user);
       return json({ token: await makeToken(user.email, env), user: publicUser(user, env) });
     }
@@ -832,6 +848,37 @@ export default async (req, context) => {
       if (m[2].length > 12 * 1024 * 1024) return json({ error: 'Image too large' }, 400);
       await bgStore().set('bg/' + filename, JSON.stringify({ mime: 'image/' + m[1], b64: m[2], by: em, ts: Date.now() }));
       return json({ ok: true, filename, url: '/api/bg/' + filename });
+    }
+
+    // ---------- the owner lets a customer back in (reset-link.html, rule 182) ----------
+    // Forgot password? sends people to support@webuy.ad while mail is off, so the owner
+    // needs the link it would have mailed, to send from their own mailbox. This opens an
+    // account, so it asks more than the other admin routes: an operator whose address
+    // Google, Apple or a mailed link vouched for (a password sign-up proves nothing about
+    // its address), signed in within the last hour, 20 links an hour, and never one for an
+    // operator's own account, so a borrowed session cannot be made into a lasting one.
+    if (p === '/admin/reset-link' && req.method === 'POST') {
+      const em = await readToken(req, env);
+      if (!em || roleFor(em, env) !== 'admin') return json({ error: 'Not authorized' }, 403);
+      const operator = await seenUser(req, em);
+      if (!operator || !confirmedOf(operator)) return json({ error: 'Sign in with Google or Apple for this, so we know it is really you.', needs: 'signin' }, 401);
+      if (!signedInWithin(req, 3600e3)) return json({ error: "Sign in again first. This can open a customer's account, so it needs a sign-in from the last hour.", needs: 'signin' }, 401);
+      const { email } = await req.json().catch(() => ({}));
+      const who = String(email || '').trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(who)) return json({ error: 'Enter a valid email address' }, 400);
+      const lim = await limited('rl:ho:' + (await sha256(em)), LIMITS.handOperator);
+      if (!lim.ok) return json({ error: 'That is a lot of links. Try again in ' + lim.retry + ' minute' + (lim.retry === 1 ? '' : 's') + '.', retry: lim.retry }, 429);
+      if (roleFor(who, env) === 'admin') return json({ error: 'That is an owner account, so no link is made for it here. Sign in to it with Google.' }, 400);
+      const user = await getUser(who);
+      if (!user) return json({ error: 'No account uses ' + who + '. Check the spelling, or ask which email they signed up with.' }, 404);
+      const { link, social, exp } = await makeLink(user, 'reset', env, url.origin, em);
+      const m = resetMail({ link, social, byHand: true });
+      /* the way in that needs no link: the button they signed up with, or Google for a Gmail
+         address (not name+tag@, which Google never offers as an account to pick) */
+      const easier = social || (env.GOOGLE_CLIENT_ID && /^[^+]+@gmail\.com$/.test(user.email) ? 'Google' : '');
+      const res = json({ ok: true, email: user.email, until: exp, easier, subject: m.subject, text: m.text });
+      res.headers.set('Cache-Control', 'private, no-store');
+      return res;
     }
 
     // ---------- the owner's approvals (approve.html) ----------

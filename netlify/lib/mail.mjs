@@ -25,6 +25,9 @@ export const FROM = 'WeBuy.AD <support@webuy.ad>';
 export const REPLY_TO = 'support@webuy.ad';
 export const RESEND_URL = 'https://api.resend.com/emails';
 export const RESET_MINUTES = 60;
+/* a reset link the owner makes and sends from their own mailbox (/api/admin/reset-link) waits for
+   a person to read it, so it has a day */
+export const HAND_HOURS = 24;
 export const CONFIRM_DAYS = 7;
 
 export const mailOn = (env) => !!String(env.RESEND_API_KEY || '').trim();
@@ -78,11 +81,13 @@ function html(paras, link, button) {
 }
 const text = (paras, link) => [...paras[0], link, ...paras[1], 'WeBuy.AD\nhttps://webuy.ad'].join('\n\n') + '\n';
 
-/** the password reset mail; `social` names Google or Apple when the account also signs in with one */
-export function resetMail({ link, social }) {
+/** the password reset mail; `social` names Google or Apple when the account also signs in with one;
+    `byHand` is the same mail for a link the owner sends to somebody who wrote in */
+export function resetMail({ link, social, byHand }) {
   const paras = [
-    ['Hi,', 'Someone asked to reset the password for your WeBuy.AD account, the one for this email address. To choose a new password, open this link:'],
-    ['The link works once, for the next ' + RESET_MINUTES + ' minutes. A new password signs you out on every other phone or computer.'
+    ['Hi,', (byHand ? 'You asked for help getting back into your WeBuy.AD account, the one for this email address.'
+      : 'Someone asked to reset the password for your WeBuy.AD account, the one for this email address.') + ' To choose a new password, open this link:'],
+    ['The link works once, for the next ' + (byHand ? HAND_HOURS + ' hours' : RESET_MINUTES + ' minutes') + '. A new password signs you out on every other phone or computer.'
       + (social ? ' Your account also signs in with ' + social + ', and that keeps working either way.' : ''),
     "If you didn't ask for this, you can ignore this email. Your password stays as it is.",
     'Questions? Just reply to this email.'],
@@ -119,7 +124,8 @@ export async function windowLimit(store, key, max, ms) {
 /* the limits (DESIGN-LAW 182): reset links 3 an hour for an address, 10 an
    hour from an IP; confirmation links 3 an hour for an account and 10 an hour
    from an IP (sign-ups included); tries at a link 30 an hour from an IP; a password
-   changed while signed in, 10 tries an hour for an account (OPEN-ITEMS §CJ 3) */
+   changed while signed in, 10 tries an hour for an account (OPEN-ITEMS §CJ 3); reset
+   links made by hand, 20 an hour for an operator */
 export const LIMITS = {
   forgotAddress: [3, 3600e3],
   forgotIp: [10, 3600e3],
@@ -127,4 +133,5 @@ export const LIMITS = {
   confirmIp: [10, 3600e3],
   linkIp: [30, 3600e3],
   passwordAccount: [10, 3600e3],
+  handOperator: [20, 3600e3],
 };

@@ -46,6 +46,20 @@ the Return-Path is `send.webuy.ad`, which the CNAME hands to Resend. The key goe
 once the domain is verified. `/api/health` says `"mail":true` once it is in. Resend's free
 plan is 3,000 emails a month and 100 a day for the whole account, reselling.us included.
 
+### Somebody writes that they cannot get in
+
+While mail is off, Forgot password? tells people to write to support@webuy.ad.
+
+1. On webuy.ad, signed in with Google as myleskcb@gmail.com, open the account menu and press **Let a customer
+   back in** (`/reset-link.html`). It asks for a fresh sign-in when the last one is over an hour old.
+2. Type the email **of their account** and press **Make the link**.
+3. Press **Open in Gmail**: the message is written and addressed to that account. Send it, or press **Copy
+   message** and paste it into a reply **to that same address**. Never send it anywhere else: whoever opens the
+   link can choose the account's password.
+
+The link works once, for 24 hours; making another stops it. Somebody with a Gmail address can also press
+**Continue with Google** and pick that address, which opens the same account with no link.
+
 ### Accounts that hold the site
 
 | What | Where | Login |
