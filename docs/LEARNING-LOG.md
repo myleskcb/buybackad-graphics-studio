@@ -7591,3 +7591,11 @@ still flags White on Pink, Yellow on Red and Lime on Magenta, as on the starting
 **Checked** 13,800 phone views and 338 videos. Inspected the closing frame, screen and logo alignment, mobile selector and a 2K campaign ZIP. The two Yellow 14 sizes use graded Starlight geometry.
 
 **RESUME HERE** Follow the shared catalog section of BLACK-TIE.md after changing media. Check both modes through a direct device link, including the storefront on a narrow screen. Inspect the slopes while rotating and the screen at a grazing angle before exporting.
+
+## 2026-12-26 — Silver opening shot
+
+**Found** One square opening on the silver 18 Pro Max left too little contrast behind the gold shop name. The original check caught it. The moving reflection crossed part of the lettering.
+
+**Changed** The square phone opening now reaches the dark end of its gradient 100 pixels earlier. The clean film, portrait framing and contrast threshold stay the same. Both formats passed for that silver and six more finishes, including white, gold and Desert Titanium.
+
+**RESUME HERE** Run the square and vertical checks for new bright finishes. Compare the shop name at the beginning, middle and end of the opening pan.

@@ -97,6 +97,8 @@ export function blackTie(ctx, plate, frame, {shop, city, number, product="iPhone
     const start = frame < 48 ? 0 : frame < 80 ? 48 : 80;
     const rise = 29*(1-ease((frame-start)/12));
     if(portable) shade(840,portrait ? 1540 : 1770,.985);
+    // Give the gold signature enough contrast even on a silver macro.
+    else if (!portrait && !start) shade(1060,1860,.985);
     else shade(portrait ? 950 : 1060,portrait ? 1605 : 1960,.985);
     if (!start) {
       signature((portrait ? 1370 : 1617)+rise);
