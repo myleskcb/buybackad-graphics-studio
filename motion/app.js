@@ -1149,7 +1149,7 @@ function buildPanel() {
     for (const [key, title] of rows) g.append(new Option(title, key));
     $(id).append(g);
   }
-  $("bt-launch").onclick = async () => {
+  const launchCinema = async requested => {
     landTyping();
     if (state.playing) togglePlay();
     try {
@@ -1157,7 +1157,7 @@ function buildPanel() {
       const st = state.style;
       await openCinema({
         words:{shop:st.biz,city:st.feed_where || st.area?.split(",")[0],number:st.number},
-        subject:st.subject, device:st.phones?.[0], story:st.aspect==="9:16",
+        subject:requested?undefined:st.subject, device:requested||st.phones?.[0], story:st.aspect==="9:16",
         marks:()=>state.marks, drawMarks, save:saveVideo, preflightGate,
         gate:retry=>{
           if (!window.pgfxAccount) throw Error("Reload to check your account.");
@@ -1166,6 +1166,9 @@ function buildPanel() {
       });
     } catch { VH().toast("Couldn’t open Black tie. Reload and try again."); }
   };
+  $("bt-launch").onclick = () => launchCinema();
+  const requested=new URLSearchParams(location.search).get("device");
+  if(requested && /^[a-z0-9-]{3,65}$/.test(requested))launchCinema(requested);
   updateGallery = sceneGallery({
     async make(key, width) {
       const st = settle(setScene({...state.style},key));

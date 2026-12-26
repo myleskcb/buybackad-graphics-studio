@@ -7582,6 +7582,24 @@ still flags White on Pink, Yellow on Red and Lime on Magenta, as on the starting
 
 **RESUME HERE** Use the private build in BLACK-TIE.md. For a new single-body model, inspect its axes, screen, inlay, glass overlap and button surrounds before matching a finish. Check the first macro, both side shots and a front screen swap at the closing pose. Keep the source panels and scenes outside the public site.
 
+## 2026-12-26 — Device finishes, turns and shared studio films
+
+**Measured** The keyboard rows stay straight in the mesh. Raising the turn camera opened the gaps between keys. Splitting normals along cutouts removed the triangular reflections near the iPad microphone and trackpad. The 17 Pro Max camera crown measures about 67.95 mm across a 78 mm body. Its off-axis closing pose exaggerated one margin.
+
+**Changed** All 36 portable finishes have fresh turns and studio films. Dusk and Glacier use related screen artwork. The 17 Pro closing shot settles square. Gold and Desert use darker rose tones. The public catalog pairs 151 films with 151 turns. The storefront and video maker read the same finish ids. Scene files stay private.
+
+**Checked** 13,800 phone views and 338 videos. Inspected the closing frame, screen and logo alignment, mobile selector and a 2K campaign ZIP. The two Yellow 14 sizes use graded Starlight geometry.
+
+**RESUME HERE** Follow the shared catalog section of BLACK-TIE.md after changing media. Check both modes through a direct device link, including the storefront on a narrow screen. Inspect the slopes while rotating and the screen at a grazing angle before exporting.
+
+## 2026-12-26 — Silver opening shot
+
+**Found** One square opening on the silver 18 Pro Max left too little contrast behind the gold shop name. The original check caught it. The moving reflection crossed part of the lettering.
+
+**Changed** The square phone opening now reaches the dark end of its gradient 100 pixels earlier. The clean film, portrait framing and contrast threshold stay the same. Both formats passed for that silver and six more finishes, including white, gold and Desert Titanium.
+
+**RESUME HERE** Run the square and vertical checks for new bright finishes. Compare the shop name at the beginning, middle and end of the opening pan.
+
 ### 2026-12-26 · iPhone 16 and iPhone 16 Plus in Black tie
 
 **Studied** both Apple specifications, the product photographs and ten separate 2024 eSIM assets. The two bodies share a vertical camera housing and aluminium rails. The imported material numbers vary within a size. Identify the enclosure, glass, inlay, controls and optics by position and dimensions.

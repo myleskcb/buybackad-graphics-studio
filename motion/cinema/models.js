@@ -1,3 +1,4 @@
+import {captures} from "./captures.js";
 // Keys also identify the 120 turn frames and the two film resolutions.
 const sixteen={ultramarine:"#7d91d9",teal:"#99c2c2",pink:"#e89ccc",white:"#f4f5f2",black:"#3d3d3d"};
 export const models = {
@@ -13,7 +14,7 @@ export const models = {
   "iphone-17":["lavender","sage","mist-blue","white","black"],
   "iphone-air":["sky-blue","light-gold","cloud-white","space-black"]
 };
-export const tints = {gold:"#dec794",black:"#363639",white:"#e5e4df",natural:"#aaa69c",blue:"#485572",desert:"#bd9e82",
+export const tints = {gold:"#b99a88",black:"#363639",white:"#e5e4df",natural:"#aaa69c",blue:"#485572",desert:"#b59080",
   "cosmic-orange":"#ee793e","deep-blue":"#3d455c",silver:"#dededc"};
 // Private production sources stay outside the maker. Only the title and
 // finish swatches are needed to identify each baked film and orbit.
@@ -37,18 +38,20 @@ const phoneFinishes={
   "iphone-17":{lavender:"#e1d4ec",sage:"#ced8c7","mist-blue":"#d2deef",white:"#f7f7f6",black:"#37383a"},
   "iphone-air":{"sky-blue":"#d7e6ee","light-gold":"#f2e8d5","cloud-white":"#f7f8f6","space-black":"#313133"}
 };
-export const swatch=(model,color)=>portable[model]?.[1][color] ?? phoneFinishes[model]?.[color] ?? tints[color];
-export const inventory={...models,...Object.fromEntries(Object.entries(portable).map(([id,[,colors]])=>[id,Object.keys(colors)]))};
+export const captured=id=>!!captures[byId[id]?.model] && id!=="14-pro-max-gold";
+export const swatch=(model,color)=>captures[model]?.finishes[color]?.[1] ?? portable[model]?.[1][color] ?? phoneFinishes[model]?.[color] ?? tints[color];
+const recorded=Object.fromEntries(Object.entries(captures).map(([model,{finishes}])=>[model,Object.keys(finishes)]));
+export const inventory={...models,...recorded,...Object.fromEntries(Object.entries(portable).map(([id,[,colors]])=>[id,Object.keys(colors)]))};
 const entries=Object.entries(inventory).flatMap(([model,colors])=>colors.map(color=>[model+"-"+color,{model,color}]));
 export const byId=Object.fromEntries(entries);
-export const allDevices=Object.keys(byId);
+export const allDevices=["14-pro-max-gold",...Object.keys(byId).filter(k=>k!=="14-pro-max-gold")];
 // Keep the original 16 catalog keys and the three older 17 aliases in saved ads.
 export const catalogId=id=>id.replace(/^iphone-16-/,"16-").replace(/^iphone-17-(lavender|sage|mist-blue)$/, "16-white-as-$1");
 const cinemaKeys=new Map(allDevices.map(id=>[catalogId(id),id]));
 export const cinemaId=id=>cinemaKeys.get(id)??id;
 export const orbit=id=>"films/"+id+"-turn.mp4";
-export const modelTitle = key=>portable[key]?.[0] ?? "iPhone "+key.replace(/^iphone-/,"").split("-").map(title).join(" ");
-export const finishTitle = (key,model)=>portable[model]||phoneFinishes[model]||model?.startsWith("17-pro")?key.split("-").map(title).join(" "):key==="gold" ? "Gold" : title(key)+" Titanium";
+export const modelTitle = key=>captures[key]?.name ?? portable[key]?.[0] ?? "iPhone "+key.replace(/^iphone-/,"").split("-").map(title).join(" ");
+export const finishTitle = (key,model)=>captures[model]?.finishes[key]?.[0] ?? (portable[model]||phoneFinishes[model]||model?.startsWith("17-pro")?key.replace(/^iphone-/,"").split("-").map(title).join(" "):key==="gold" ? "Gold" : title(key)+" Titanium");
 function title(word) { return word[0].toUpperCase()+word.slice(1); }
 export const devices = Object.entries(models).flatMap(([model,finishes])=>finishes.map(finish=>model+"-"+finish));
 export const film = (id,small=false)=>(id==="14-pro-max-gold"?"gold":"films/"+id)+(small?"-preview":"")+".mp4";

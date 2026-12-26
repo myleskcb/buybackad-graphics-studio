@@ -281,6 +281,72 @@ guard let device = MTLCreateSystemDefaultDevice() else { print("no Metal device"
 let renderer = SCNRenderer(device: device, options: nil)
 renderer.scene = scene; renderer.pointOfView = camNode; renderer.autoenablesDefaultLighting = false
 
+// Batch mode for the ad catalog. Keep the native screen and optical blacks,
+// and grade the back against a physical finish rather than tinting the LCD.
+// Output one fixed frame about the same pivot for the entire revolution.
+if let arg = args.first(where: { $0.hasPrefix("--orbit=") }) {
+  typealias Encode = @convention(c) (UnsafePointer<UInt8>, Int32, Int32, Int32, Float, UnsafeMutablePointer<UnsafeMutablePointer<UInt8>?>) -> Int
+  typealias Release = @convention(c) (UnsafeMutableRawPointer) -> Void
+  let handle = dlopen(ProcessInfo.processInfo.environment["WEBP_LIB"] ?? "/opt/homebrew/lib/libwebp.dylib", RTLD_NOW)!
+  let encode = unsafeBitCast(dlsym(handle,"WebPEncodeRGBA"), to: Encode.self)
+  let release = unsafeBitCast(dlsym(handle,"WebPFree"), to: Release.self)
+  let options = arg.dropFirst(8).split(separator:",").map { Int($0)! }
+  let side = Int(size), w = Int(size * 0.5) / 2 * 2
+  let space = CGColorSpace(name: CGColorSpace.sRGB)!
+  var gain = [Double](repeating:1,count:3)
+  var sample = [Double](repeating:0,count:3)
+  var body = 0
+  func orbit(_ i: Int) {
+    holder.eulerAngles = SCNVector3(0, CGFloat(i * 3 + options[0]) * .pi / 180, 0)
+    let image = renderer.snapshot(atTime: 0, with: CGSize(width: size, height: size), antialiasingMode: .multisampling4X)
+    var pixels = [UInt8](repeating:0,count:side*w*4)
+    let ctx = CGContext(data:&pixels,width:w,height:side,bitsPerComponent:8,bytesPerRow:w*4,space:space,bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue)!
+    ctx.draw(image.cgImage(forProposedRect:nil,context:nil,hints:nil)!,in:CGRect(x:(w-side)/2,y:0,width:side,height:side))
+    if i == 60 {
+      let rows = (0..<side).filter { pixels[($0*w+w/2)*4+3] > 8 }
+      body = rows.last! - rows.first! + 1
+      var total = 0
+      for y in side*68/100..<side*83/100 {
+        for x in w/4..<w*3/4 {
+          let j = (y*w+x)*4
+          if pixels[j+3]>250 {
+            total += 1
+            for c in 0..<3 { sample[c] += Double(pixels[j+c]) }
+          }
+        }
+      }
+      for c in 0..<3 {
+        sample[c] /= Double(total)
+        if options.count == 4 { gain[c] = min(2.4,max(0.32,Double(options[c+1])/max(1,sample[c]))) }
+      }
+    }
+    let k = min(1,max(0,0.50-cos(Double(i) * .pi / 60)*1.6))
+    var table = [UInt8](repeating:0,count:768)
+    for t in 0..<256 {
+      let strength = k * min(1,Double(t)/45)
+      for c in 0..<3 {
+        table[c*256+t] = UInt8(clamping:Int((Double(t)*(1+strength*(gain[c]-1))).rounded()))
+      }
+    }
+    for j in stride(from:0,to:pixels.count,by:4) {
+      let a = Int(pixels[j+3])
+      if a == 0 {continue}
+      precondition(j % (4*w) >= 4 && j % (4*w) < 4*(w-1),"orbit clipped")
+      for c in 0..<3 { pixels[j+c] = table[c*256+min(255,Int(pixels[j+c])*255/a)] }
+    }
+    var output:UnsafeMutablePointer<UInt8>?
+    let length = encode(pixels,Int32(w),Int32(side),Int32(w*4),91,&output)
+    precondition(length>0)
+    defer { release(output!) }
+    try! Data(bytes:output!,count:length).write(to:URL(fileURLWithPath:prefix+"/"+String(format:"%03d.webp",i)))
+  }
+  let order = [60] + (0..<120).filter { $0 != 60 }
+  for i in order { autoreleasepool { orbit(i) } }
+  let info:[String:Any] = ["render":sample,"gains":gain,"hDev":body,"w":w,"h":side]
+  print(String(decoding:try! JSONSerialization.data(withJSONObject:info),as:UTF8.self))
+  exit(0)
+}
+
 func render(_ spec: String) {
   let p = spec.split(separator: ":").map(String.init)
   let name = p[0], yaw = Double(p.count > 1 ? p[1] : "0") ?? 0, pitch = Double(p.count > 2 ? p[2] : "0") ?? 0, roll = Double(p.count > 3 ? p[3] : "0") ?? 0

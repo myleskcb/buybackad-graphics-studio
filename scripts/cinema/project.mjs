@@ -1,3 +1,4 @@
+import {elevation,turnSize,shelfPose} from "../../motion/cinema/orbit.js";
 // Private, local 3D compositor. The GPU draws every pose from its own
 // perspective matrix, using the two neighbouring Cycles lighting samples
 // projected onto the actual triangles, with depth-tested visibility.
@@ -21,7 +22,8 @@ if(portable && !ids.length)ids.push(...finishes.keys());
 if(!ids.length || !ids.every(id=>portable?finishes.has(id):id.startsWith("iphone-")?!!byId[id]:/^1[56]-pro(-max)?-(black|white|natural|blue|desert)$/.test(id)||/^17-pro(-max)?-(cosmic-orange|deep-blue|silver)$/.test(id)))
   throw Error("Pass a render root, output folder, private brief JSON and the device IDs.");
 const keys=portable?[0,47,48,79,80,111,112,150,191]:[0,13,26,38,47,48,62,79,80,96,111,112,126,150,191];
-const words=JSON.parse(readFileSync(brief));
+const cleanOnly= brief==="--clean";
+const words=cleanOnly?{}:JSON.parse(readFileSync(brief));
 const music=process.env.SCORE || "motion/sounds/cinema/after-hours-8.mp3";
 const ff = args=>execFileSync("ffmpeg",["-v","error","-y","-threads","2","-filter_threads","1",...args]);
 const server=createServer();
@@ -41,9 +43,28 @@ try {
     }
     const data=portable?JSON.parse(readFileSync(join(dir,"camera.json"))):null;
     const matrices=data?data.poses:JSON.parse(readFileSync(join(dir,"cameras.json")));
+    // Reproject only the viewing camera. Keep both original sampling
+    // cameras for visibility, shadows, optical coatings and the studio key.
+    const shelf=id.startsWith("17-pro-");
+    const views=shelf?matrices.map((original,i)=>{
+      if(i<112)return original;
+      const {yaw,pitch}=shelfPose(i),rad=Math.PI/180;
+      const ca=Math.cos(yaw*rad),sa=Math.sin(yaw*rad),cp=Math.cos(pitch*rad),sp=Math.sin(pitch*rad);
+      const f=Math.hypot(original[0],original[4]);
+      const center=(id.includes("-max-")?.1634:.150)*.379;
+      const z=.585+sp*center;
+      return [f*ca,-f*sa*sp,-1.02*sa*cp,-sa*cp,
+              f*sa, f*ca*sp, 1.02*ca*cp, ca*cp,
+              0,f*cp,-1.02*sp,-sp,0,-f*cp*center,1.02*z-.0606,z];
+    }):matrices;
     if(data){
       delete data.poses;
+      data.pitch=elevation(data.mac);data.turnSize=turnSize;
       data.neo=variant.body==="book-neo";
+      data.cool=/blue|indigo|midnight|purple|silver/.test(id);
+      if(!data.mac)data.panel=variant.body.startsWith("tab-pro")?"tab-pro-11-space-black.png":
+        variant.body.startsWith("tab-air")?id.replace("-13-","-11-")+".jpg":
+        variant.body==="tab-mini"?"tab-mini-purple.png":id+".png";
       if(variant.body.endsWith("-11"))data.panel=id+(id.includes("air")?".jpg":".png");
       data.color=[...Buffer.from(variant.hex,"hex")].map(c=>c/255);
       words.product=data.mac?"MacBooks":"iPads";
@@ -51,7 +72,7 @@ try {
     mkdirSync(out,{recursive:true});
     const files=new Map([["/mux.js","motion/vendor/mp4-muxer.min.js"],["/film.js","motion/cinema/black-tie.js"],
      ...["gloock-400","satoshi-700","satoshi-900"].map(f=>["/assets/fonts/"+f+".woff2","assets/fonts/"+f+".woff2"]),
-     ["/spin.js","scripts/cinema/turn.js"],["/mesh",join(dir,data?"studio.bin":"stage.bin")],...keys.map(f=>["/empty"+f,join(bg,f+".jpg")]),...keys.map(f=>["/"+f,join(dir,String(f).padStart(4,"0")+".jpg")])]);
+     ["/spin.js","scripts/cinema/turn.js"],["/wallpaper.js","motion/cinema/wallpaper.js"],["/mesh",join(dir,data?"studio.bin":"stage.bin")],...keys.map(f=>["/empty"+f,join(bg,f+".jpg")]),...keys.map(f=>["/"+f,join(dir,String(f).padStart(4,"0")+".jpg")])]);
     if(data?.panel)files.set("/panel",join(src,"..","panels",data.panel));
     server.removeAllListeners("request");
     server.on("request",(req,res)=>{
@@ -70,9 +91,9 @@ try {
       writeFileSync(join(out,name),Buffer.from(b64,"base64"));
     });
     await page.goto("http://127.0.0.1:"+server.address().port);
-    await page.evaluate(async({keys,matrices,words,data,standard})=>{
+    await page.evaluate(async({keys,matrices,words,data,cleanOnly,views,shelf,id,standard})=>{
       const {blackTie,loadCinemaFonts}=await import("/film.js");
-      await loadCinemaFonts();
+      if(!cleanOnly)await loadCinemaFonts();
       const size=2048;
       function canvas() {
         const c=document.createElement("canvas");
@@ -84,6 +105,8 @@ try {
       const g=c.getContext("webgl2",{alpha:false,preserveDrawingBuffer:true,antialias:true});
       if(!g)throw Error("WebGL 2 is required");
       const mesh = new Float32Array(await (await fetch("/mesh")).arrayBuffer());
+      const lighting=data?await import("/spin.js"):null;
+      if(data)lighting.prepareMesh(mesh,data);
       const buffer=g.createBuffer();
       g.bindBuffer(g.ARRAY_BUFFER,buffer);
       let count;
@@ -163,16 +186,22 @@ try {
         uniform mat4 C,A,B;
         out vec4 a,b;
         out vec2 yz;
+        out vec3 pos;
         void main(){
           vec4 p=vec4(xyz,1.0);
           kind=material;
-          yz=xyz.yz; a=A*p; b=B*p; gl_Position=C*p;
+          pos=xyz*1000.;yz=xyz.yz; a=A*p; b=B*p; gl_Position=C*p;
         }`,`
         in vec4 a,b;
         flat in float kind;
         uniform vec3 tint;
+        uniform float settle;
+        uniform sampler2D desktop;
+        uniform vec4 displayBounds;
         ${wash}
         in vec2 yz;
+        in vec3 pos;
+        ${data?lighting.finishGLSL:""}
         uniform sampler2D imageA,imageB,emptyA,emptyB;
         uniform highp sampler2D depthA,depthB;
         uniform float u;
@@ -202,20 +231,38 @@ try {
           }`:""}
           vec3 ca=texture(imageA,p.xy).rgb;
           vec3 cb=texture(imageB,q.xy).rgb;
+          // Let the softbox travel across the shelf, but hold a darker
+          // optical reflection in the lenses at the end of the move.
+          ${shelf?`if(pos.y < -7.5 && pos.z > 90.) k*=1.-.79*settle;`:""}
           vec3 finalColor=mix(ca,cb,k);
           // The back of the floor, briefly obscured in both samples, must
           // reveal the bare set. Keep the contact shadow and front reflection.
           ${data?`
-          if(kind==1. || kind==2.) {
+          if(kind==6.){
+            vec2 st=(pos.xz-displayBounds.xy)/displayBounds.zw+.5;
+            vec3 panel=texture(desktop,${data.mac?"st":"st.yx"}).rgb;
+            finalColor=panel*.94+min(finalColor,vec3(.3))*.06;
+          }else if(kind==1. || kind==2.) {
             float l=dot(finalColor,vec3(.2126,.7152,.0722));
             vec3 base=pow(tint/.82,vec3(.90));
-            finalColor*=mix(base,vec3(1.),.5*smoothstep(.84,1.,l));
+            // Retain the Cycles light field but roll off hotspots before
+            // applying fine, object-locked grain to aluminium only.
+            finalColor*=mix(base,vec3(1.),.27*smoothstep(.84,1.,l));
+            finalColor=shoulder(finalColor)+satin(pos)*(kind==1.?1.:.25);
           }${data.neo?`else if(kind==4.) {
             finalColor*=mix(tint,vec3(1.),.31)/.93;
           }`:""}else if(kind < -1.5) {
             float fade=max(smoothstep(.17,.54,yz.x),1.-smoothstep(.0,.012,wa+wb));
             finalColor=mix(finalColor,studio(gl_FragCoord.xy/2048.),fade);
           }`:`
+          ${shelf?`
+          if(pos.z>90. && pos.y< -4.3 && pos.y> -6.8){
+            // The unibody rolls into the shelf. Keep a broad response on
+            // the ramp so the key does not read as a second parallel rim.
+            float bevel=smoothstep(4.32,4.9,-pos.y)*(1.-smoothstep(6.12,6.78,-pos.y));
+            float hot=smoothstep(.62,.98,dot(finalColor,vec3(.2126,.7152,.0722)));
+            finalColor*=1.-.135*hot*bevel;
+          }`:""}
           if(yz.y < -.01795) {
             vec2 uv=gl_FragCoord.xy/2048.;
             vec3 clean=mix(texture(emptyA,uv).rgb,texture(emptyB,uv).rgb,u);
@@ -273,7 +320,10 @@ try {
         return {color,depth,empty};
       }
       async function render(i) {
-        const l=keys.findLast(k=>k<=i),r=keys.find(k=>k>=i);
+        // The shelf shader still needs the previous lighting sample at
+        // the final pose. Binding frame 191 twice flashes the lens white.
+        const l=shelf && i===191 ? 150 : keys.findLast(k=>k<=i);
+        const r=keys.find(k=>k>=i);
         for (const [k,s] of cache)if(k!==l && k!==r){
           g.deleteTexture(s.empty);g.deleteTexture(s.depth);g.deleteTexture(s.color);cache.delete(k);
         }
@@ -291,8 +341,9 @@ try {
         g.useProgram(view);
         if(data)g.uniform1f(loc(view,"intensity"),1);
         [a.color,b.color,a.depth,b.depth,a.empty,b.empty].forEach((t,i)=>{g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,t);});
-        set(view,"A",l);set(view,"B",r);set(view,"C",i);
+        set(view,"A",l);set(view,"B",r);g.uniformMatrix4fv(loc(view,"C"),false,views[i]);
         g.uniform1f(loc(view,"u"),u);
+        g.uniform1f(loc(view,"settle"),i>150?1:0);
         g.drawArrays(g.TRIANGLES,0,count(i));
         if(g.getError()!==g.NO_ERROR)throw Error("Failed to draw frame "+i);
       }
@@ -320,26 +371,39 @@ try {
       small.width=small.height=720;
       const mini=small.getContext("2d",{alpha:false});
       if(data){
-        const {turn}=await import("/spin.js");
-        await turn({g,program,loc,setPlate,data,enc:encoder("turn",3200000,720),mini});
+        const orbit=canvas();
+        orbit.width=orbit.height=data.turnSize;
+        const source=await lighting.turn({g,program,loc,data,pitch:data.pitch,
+          enc:encoder("turn",6400000,data.turnSize),mini:orbit.getContext("2d",{alpha:false})});
+        g.useProgram(view);
+        g.activeTexture(g.TEXTURE6);
+        g.bindTexture(g.TEXTURE_2D,source);
+        g.uniform1i(loc(view,"desktop"),6);
+        const [x,,z,w,,h]=data.screen;
+        g.uniform4f(loc(view,"displayBounds"),x,z,w,h);
         g.viewport(0,0,size,size);
       }
-      const preview=data||standard?encoder("preview",2550000,720):null;
-      const first=encoder("clean",9300000),second=encoder("spot",16000000);
+      const preview=(data||standard||cleanOnly)?encoder("preview",2550000,720):null;
+      const first=encoder("clean",9300000),second=cleanOnly?null:encoder("spot",16000000);
       for(let i=0;i<192;i++){
         await render(i);
-        blackTie(ctx,c,i,words);
+        if(second)blackTie(ctx,c,i,words);
         if(preview){
           mini.drawImage(c,0,0,720,720);
           await preview.push(small,i);
         }
         if((data?[26,62,96,150]:[6,26,55,62,96,118,150]).includes(i))
           await save(i+".jpg",await new Promise(r=>c.toBlob(r,"image/jpeg",.97)));
-        await first.push(c,i);await second.push(spot,i);
+        await first.push(c,i);await second?.push(spot,i);
       }
-      await first.finish();await second.finish();await preview?.finish();
-    },{keys,matrices,words,data,standard:id.startsWith("iphone-")});
+      await first.finish();await second?.finish();await preview?.finish();
+    },{keys,matrices,words,data,cleanOnly,views,shelf,id,standard:id.startsWith("iphone-")});
     await page.close();
+    if(cleanOnly){
+      renameSync(join(out,"preview.mp4"),join(out,"small.mp4"));
+      writeFileSync(join(out,"done"),id);
+      continue;
+    }
     ff(["-i",join(out,"spot.mp4"),"-i",music,"-c:v","copy","-c:a","aac","-b:a","224k","-movflags","+faststart",join(out,id+".mp4")]);
     ff(["-ss","6.25","-i",join(out,id+".mp4"),"-frames:v","1","-q:v","1",join(out,id+".jpg")]);
     if(data||id.startsWith("iphone-")) {
