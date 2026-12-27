@@ -7662,3 +7662,13 @@ repository. Never package the launch kit into the website.
 **Changed** the two Ultramarine Cycles scenes and masters, the live iPhone controls and phone review. The optional screen PNG belongs to the shop. Use the supplied iPhones.LA wordmark in private shop proofs. Leave iPad and MacBook controls independent.
 
 **RESUME HERE** Review the actual encoded closing frame and the turn. Compare the regular and Plus shots under the same key, then check the phone screen with branding off and on. Run the cinema checks for both shapes, an iPad and a MacBook before deploying a shared control change.
+
+### 2026-12-27 · Private box selector and phone camera review
+
+**Studied** 15 Pro Max, 15 Pro and regular 15 screen art, 16 Plus rear artwork and the prior Black, Silver and Ultramarine close-ups. Re-rendered from the local models. The 18 Pro and Max use opposite poses and independent lens centers. The old regular 16 graphic already contained the soft rectangle near the upper right. The matching phone and lid now share the same rear render for each size.
+
+**Measured** 18 new single boxes and 13 arrangements, with nine previous scenes refreshed. Verified 150 placements across 64 packed box files, eight standalone phone scenes and 27 new alternatives on nine original Good votes. The neutral regular 16 and Plus patches at 65% across and 46% down were (131,148,221) and (131,148,220). The angled Apple image read (134,152,216) at 28% across and 57% down. These different viewing conditions make this a visual reference only.
+
+**Checked** all 51 ads in both sets, prior selections in isolated browser storage, the filter, separate CSV exports and mobile fit. Indexed all 72 scenes in the private product library. No product code or public assets changed.
+
+**RESUME HERE** Open the existing iPhone colors selector. Review #10 and #17, then use Cameras and lighting to check the new glass under all three simulated lights. Earlier marks are retained even on revised imagery. Review them again before any selection for paid distribution.
