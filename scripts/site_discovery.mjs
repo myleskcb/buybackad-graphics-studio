@@ -67,6 +67,19 @@ export function discovery(site, categories, read) {
   section('Guides that use your own photo');
   categories.filter(c => c.soon).forEach(guide);
 
+  // Publish the same official profiles for readers and crawlers. Only local
+  // canonical pages belong in the sitemap, so leave these out of link().
+  const home = read('index.html');
+  const graph = [...home.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)]
+    .flatMap(match => JSON.parse(match[1])['@graph'] || []);
+  const profiles = graph.find(node => node['@id'] === site + '/#organization')?.sameAs;
+  section('Official WeBuy.AD profiles');
+  for (const platform of ['Instagram', 'Facebook']) {
+    const url = profiles?.find(href => new URL(href).origin === 'https://www.' + platform.toLowerCase() + '.com');
+    if (!url || !home.includes('href="' + url + '"')) throw new Error('Missing or mismatched profile for ' + platform);
+    entries.push(`- [WeBuy.AD on ${platform}](${url})`);
+  }
+
   section('Support and policies');
   link('Contact support', '/terms.html#contact', 'Email support@webuy.ad for account, billing or data requests.');
   link('Privacy policy', '/privacy.html', 'Drafts stay in the browser. Saved library ads are stored on the account. Anyone with a shared library link can view those ads.');
