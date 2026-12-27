@@ -7611,3 +7611,42 @@ still flags White on Pink, Yellow on Red and Lime on Magenta, as on the starting
 **Changed** both sizes in all five finishes, 1,200 turn frames, five shared wallpaper choices and the mapping from saved maker selections. The local review can turn the two models together at the same scale. Check the film and the interactive turn separately, with and without the rear inlay and a transparent PNG over the screen.
 
 **RESUME HERE** Follow the 2024 build in BLACK-TIE.md. Check the first macro, Action and volume buttons, Camera Control, the rear inlay and the last front shot. Reopen the ten packed scenes and test the 16 and Plus selections in saved campaigns. Keep the source files, unpacked screens and review package private.
+
+### 2026-12-27 · Search, checkout and the first private Everyday release
+
+**Changed** Public pages and the two text guides use the same plan table as
+checkout. The sitemap has 29 URLs, including 19 buying guides. The camera
+guide also covers drones. A checkout shows the interval, renewal and any
+single purchase before confirmation. Failed embedded forms can continue
+on Stripe. The webhook and return route both wait for settlement.
+
+Free previews and exports carry a faint staggered “Made with www.webuy.ad”
+credit. So do linked shop admins, Social Studio and the local shop renderer.
+Keep the shop credit separate from the Free hold. Paid customer exports stay
+clean. The local Everyday renderer selects iPhones LA 1.1 before customer 1.0.
+Private backgrounds and synthesized audio have no gallery clip or recording
+dependency. Both editions retain product assets and the layout engine.
+
+**Measured** The SEO build, plan check, 227 billing assertions with simulated
+payments, mobile and desktop logo flows, 69 link assertions, library checks,
+Social Studio and the six ad and typography checks passed. The crop test
+kept a full credit in all 15,876 placements. Repeated 48 private still proofs.
+Checked all 144 eligible audio designs and all 48 existing gallery pairs.
+Only e01b, e02b and e03b were encoded for private review. The three pairs
+passed frame, sound, lettering and poster checks. Nothing was marked issued.
+
+**Baseline limits** The 64-theme CVD report is byte-identical to 1f828c5b.
+White on Pink, Yellow on Red and Lime on Magenta still fail simulated deutan
+contrast. The private image picker at that commit also rejects the orange
+iPhone 17 Pro Max mix on r-bubblePop-io03-15. Its public credits still match.
+The existing holiday queue was unchanged. FFmpeg 4.4 here uses a different
+JPEG encoder from the releases. Its re-encoded xm01 fails byte equality.
+Verified both original hashes and the selected decoded frame of all 49 pairs
+separately, with the lowest frame comparison at 47.03 dB. Leave the original
+release-host equality test intact.
+
+**RESUME HERE** See COMMERCIAL-REVIEW.md for proof, audit and issue steps.
+Complete and audit the batch before recording issued IDs. A change to the
+artist, sound or credit requires fresh proofs. Verify real wallet availability
+and delivery on a real purchase. Public campaign drafts stay outside this
+repository. Never package the launch kit into the website.
