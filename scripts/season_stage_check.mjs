@@ -14,6 +14,7 @@ import { queue as scheduled, originals } from "./season_queue.mjs";
 const variety = process.argv.includes("--variety");
 const everyday = process.argv.includes("--everyday");
 const dayJob = (await import("./everyday_campaign.mjs")).everydayJob(process.argv);
+const houseAudio = !!dayJob?.queue[0]?.houseSet;
 const studies = process.argv.includes("--year-studies");
 const hailuo = process.argv.includes("--hailuo");
 const matrix = process.argv.includes("--matrix");
@@ -99,7 +100,8 @@ try {
     await page.setRequestInterception(true);
     page.on("request", (request) => {
       const { origin, pathname } = new URL(request.url());
-      if ((origin !== "null" && origin !== studio) || /^\/(api|motion\/stage-art)\//.test(pathname) || (pathname.startsWith("/motion/clips/") && !clips.has(pathname))) {
+      if ((houseAudio && (pathname.startsWith("/motion/sounds/") || /\.(mp3|wav|ogg|aac|m4a)$/i.test(pathname))) ||
+          (origin !== "null" && origin !== studio) || /^\/(api|motion\/stage-art)\//.test(pathname) || (pathname.startsWith("/motion/clips/") && !clips.has(pathname))) {
         console.error("Unexpected remote asset, API call or background", pathname);
         process.exitCode = 1;
         return request.abort();
@@ -231,17 +233,35 @@ try {
           track,
           seed,
         };
+        const sound = d.houseSet ? await import("/scripts/house_sound.mjs") : null;
+        const design = sound?.soundPlan(d.id);
+        // The fixed style validator expects the template's original catalog
+        // entry. Validate its layout, then bind our own cues before any load.
+        if (design) {
+          if (track !== design.track) throw Error("Wrong private soundtrack " + d.id);
+          base.track = D.stageFor(base).track;
+        }
         const st = F.fullStyle(base, seed, index, {}, ["duration", "lang", "voice", "season", "track"], { moving: true });
         if (fixed && JSON.stringify(st) !== JSON.stringify(F.fullStyle({ ...base, seed: 1 }, 1, index)))
           throw Error("Seed changed recipe " + d.id);
+        if (design) Object.assign(st, { track, cue_track: track, bpm: design.bpm });
         await F.fullGroundReady(st);
         await E.loadFonts(E.fontsFor(st));
         if ((key.startsWith("film-yr") || (/^film-e\d/.test(key) && !products)) && st.phones.some((id) => !E.TURN3D[id]?.frames.length))
           throw Error("3D frames unavailable for " + d.id);
-        const make = (style) => window.dressShopAd(
-          new F.FullAd({ ...style, claim_logo: mark }, { phones: products?.assets || phones }, size, size),
-          d, window.PgfxMark,
-        );
+        const make = (style) => {
+          const ad = window.dressShopAd(
+            new F.FullAd({ ...style, claim_logo: mark }, { phones: products?.assets || phones }, size, size),
+            d, window.PgfxMark,
+          );
+          if (design && ad.stage) {
+            ad.cues = design.cues;
+            ad.stage.wordTimes = ad.cues.times;
+            ad.spot.end = ad.cues.times[1];
+            Object.assign(ad.stage.s, { track, musicStart: 0, sounds: ad.cues.marks.map((m) => m.sound) });
+          }
+          return ad;
+        };
         const film = key.startsWith("film-");
         const selection =
           d.recent &&
@@ -417,13 +437,13 @@ try {
           if (d.stage_background) ad.endExport();
           return { ...info, data: c.toDataURL("image/jpeg", 0.95) };
         }
-        if (!check.ok || !(await (await import("/motion/music.js")).sampleBuffer("tracks/" + track)))
+        if (!check.ok || (!design && !(await (await import("/motion/music.js")).sampleBuffer("tracks/" + track))))
           throw Error(JSON.stringify([key, check]));
-        const audioBuf = await A.renderSoundtrack(ad);
+        const audioBuf = design ? sound.houseMix(d.id) : await A.renderSoundtrack(ad);
         if (film) {
           // Compare to the same score with the effects bus closed. Remove the
           // level difference between the two renders for each transient.
-          const music = await A.renderSoundtrack({ ...ad, st: { ...ad.st, sfx_volume: 0 } });
+          const music = design ? sound.houseMix(d.id, false) : await A.renderSoundtrack({ ...ad, st: { ...ad.st, sfx_volume: 0 } });
           info.effects = [...ad.cues.times, ...info.fire, ...(d.stage_background ? [ad.cues.scene.t] : [])].map((t) => {
             let xx = 0,
               xy = 0,

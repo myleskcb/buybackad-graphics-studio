@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { soundPlan } from "./house_sound.mjs";
 import { FILMS } from "../motion/commercial.js";
 import { STAGE_LAYOUTS } from "../motion/stage-layout.js";
 import { everyday, everydayLayouts } from "../motion/everyday/catalog.js";
@@ -61,8 +62,8 @@ export function housePlan(board, history = issued) {
 export function houseRecipe(id) {
   const row = pool.find((r) => r.id === id);
   if (!row || id in pairs) throw Error("Expected a private shop edition, got " + id);
-  const { stage_background, ...draft } = row.recipe;
-  return { ...draft, release: candidate, houseSet: houseSet(id).key };
+  const { stage_background, track, musicStart, ...draft } = row.recipe;
+  return { ...draft, track: soundPlan(id).track, release: candidate, houseSet: houseSet(id).key };
 }
 
 // --everyday always goes to private review. Explicit gallery rebuilds ignore

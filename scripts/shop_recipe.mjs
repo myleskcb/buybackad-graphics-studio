@@ -7,11 +7,12 @@ import { stageFor } from "../motion/season-stage.js";
 import { HOUSE_COLOURS } from "../motion/house-colours.js";
 import { SHOP_OFFER, shopCopy } from "../motion/shop-offer.js";
 import { pictureVerdict } from "./picture_gate.mjs";
+import { soundPlan } from "./house_sound.mjs";
 import { stable, candidate, houseSet } from "./house_stage.mjs";
 
 // Read once per invocation. A stale --resume file, proof or private review
 // must never silently keep the old credit or the previous scenery painter.
-const renderSource = ["watermark.js", "scripts/house_stage.mjs", "scripts/season_stage_check.mjs",
+const renderSource = ["watermark.js", "scripts/house_sound.mjs", "scripts/house_stage.mjs", "scripts/season_stage_check.mjs",
   "scripts/brands/iphones-la.png", "motion/season-stage.js", "motion/fullad.js", "motion/engine.js",
   "motion/commercial-motion.js", "motion/everyday/catalog.js", "motion/everyday/scenery.js"];
 export const renderRevision = renderSource.reduce(
@@ -78,6 +79,10 @@ export function checkRecipe(m, recipe) {
     else {
       assert.equal(recipe.release, candidate);
       assert.equal(m.houseSet, houseSet(id).key);
+      const sound = soundPlan(id);
+      assert.equal(m.track, sound.track);
+      assert.deepEqual(m.cues, sound.cues);
+      assert(!m.musicStart && !m.credit, id + " public recording on shop mix");
       assert.match(m.plateDigest, /^[0-9a-f]{64}$/);
       assert(!m.stage_background && !m.clip, id + " uses a shared clip");
     }

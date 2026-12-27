@@ -125,6 +125,16 @@ set. A change to the credit, artist or renderer invalidates previous
 exports. Run fresh proofs before resuming. The same WeBuy.AD credit
 goes on the preview and every frame, and the poster comes from the video.
 
+Each private edition has a deterministic stereo sound design in
+`scripts/house_sound.mjs`. Its edition ID sets the motion cues, filtered air,
+motor resonance and four impacts. The renderer blocks recording requests
+and synthesizes the complete eight seconds from scratch at 44.1 kHz. The
+customer gallery retains its approved songs. The shop check compares track
+IDs against that catalog and measures waveform uniqueness, loudness and
+headroom for every private alternate. The pre-encode target is −16 LUFS.
+The release audit checks decoded AAC for repeats and silent seconds.
+Changes to the synthesizer also require fresh proofs and exports.
+
 The shop selection ranks unrated and preferred takes with the existing
 ratings engine. It excludes Bad votes, recent editions, the public gallery
 and the issued editions in `spec/house-history.json`. Review and export keep
@@ -143,8 +153,8 @@ and shop editions still use the same product library and layout system.
 
 To advance the customer release, first review the completed shop set and
 decide which techniques are stable. Implement those techniques in the
-customer painter with separate customer artwork. Keep the shop sets and
-released edition IDs reserved. Add the new experimental art direction in
+customer painter with separate customer artwork and audio. Keep the shop
+sets, sound designs and released edition IDs reserved. Add the new experimental art direction in
 `scripts/house_stage.mjs` and advance `stableMinor` by one in that file.
 The candidate number follows automatically. Test both channels. Run the
 proof, verification, encode and audit steps above again with `--gallery`

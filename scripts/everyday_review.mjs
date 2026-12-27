@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { families, everyday } from "../motion/everyday/catalog.js";
 import { pool } from "../motion/everyday/pool.js";
-import { TRACKS } from "../motion/tracks.js";
+import { soundPlan } from "./house_sound.mjs";
 import { everydayCampaign } from "./everyday_campaign.mjs";
 import { privateDir, candidate, houseSet } from "./house_stage.mjs";
 import { checkRecipe } from "./shop_recipe.mjs";
@@ -23,7 +23,7 @@ const items = queue.map((r) => {
   const item = pool.find((x) => x.id === r.id);
   const { recipe, ...traits } = item;
   const film = everyday.find((f) => f.key === r.key);
-  const record = TRACKS.find((t) => t.id === r.track);
+  const sound = soundPlan(r.id);
   const meta = JSON.parse(load(src + r.id + ".json"));
   checkRecipe(meta, r);
   for (const [key, suffix] of [
@@ -44,12 +44,14 @@ const items = queue.map((r) => {
     take: "ABC"[film.take],
     subject: !r.file ? "iPhone" : r.subject === "mac" ? "MacBook" : "iPad",
     live: !!r.stage_background,
-    title: record.title.split(" · ")[0],
-    fullTitle: record.title,
+    title: "Studio sound " + r.id,
+    fullTitle: "Original sound design for iPhones LA",
+    music: sound.track,
+    effects: sound.cues.marks.map((m) => m.sound).join(" "),
     credit: meta.credit,
     file: meta.pair_id,
     yaw: film.path.map((p) => p[0]),
-    sounds: film.sounds,
+    sounds: sound.cues.marks.map((m) => m.sound),
     cues: meta.cues.times,
     scene: meta.cues.scene,
   };
