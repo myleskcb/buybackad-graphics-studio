@@ -7395,7 +7395,7 @@ function buildPlansGrid(){
   packs.className = 'plans-packs';
   const each = aiCost + ' credit' + (aiCost === 1 ? '' : 's');
   const monthly = Object.values(PLANS).map(p => p.label + ' ' + fmtN(p.credits)).join(', ');
-  packs.innerHTML = '<div class="plans-packs-head"><h3>AI credits</h3><p>Credits pay for one thing: AI backgrounds. Each background is ' + each + '.' +
+  packs.innerHTML = '<div class="plans-packs-head"><h3>AI credits</h3><p>Use credits for AI backgrounds or for name ideas in the logo maker. Each background is ' + each + '.' +
     (c ? (c.unlimited ? ' As an admin, yours are <b>unlimited</b>.' : ' You have <b>' + fmtN(c.total) + '</b>' + (c.bought ? ' (' + fmtN(c.left) + ' this month + ' + fmtN(c.bought) + ' bought)' : '') + '.') : '') + '</p></div>' +
     '<ul class="packs-facts">' +
       '<li><b>What you get</b>A new photo made for your ad, shaped to fit it, from Square to Story to Wide. Pick up to 4 products from our own photos (iPhones, Samsung, iPads, Macs, cars, gold, coins, cards and more), a style, a colour scheme and where your words go, or just describe what you want. It is made to leave out text, logos and people, so your headline and number sit on top.</li>' +
@@ -7426,7 +7426,7 @@ function plansTrust(){
   const t = document.createElement('div');
   t.className = 'plans-trust';
   const facts = [
-    ['Secure checkout', 'You pay through Stripe. Your card number goes to Stripe, never to us.'],
+    ['Secure checkout', 'Pay by card through Stripe. Apple Pay, Google Pay and Link appear when available.'],
     ['Cancel any time', 'Online, in Plan & billing. No contract, no call. Your plan stays on until the end of the period you paid for.'],
     ['Change plans any time', 'Move up, down, or between monthly and yearly. The difference is worked out to the day.'],
     ['Your photos stay with you', 'Your drafts, your number and the photos you upload stay in your browser. They are not sent to us.'],
@@ -7500,9 +7500,10 @@ async function startCheckout(what){
   if (billingLive === false){ notOpenYet(); return; }
   const p = what.plan ? PLANS[what.plan] : null, k = what.pack ? PACKS[what.pack] : null;
   const iv = what.interval === 'year' ? 'year' : 'month';
-  const terms = p
-    ? 'Renews automatically every ' + iv + ' at ' + usd(p.price[iv]) + ' (plus any applicable tax) until you cancel. Cancel any time in Plan & billing, then Manage billing; your plan stays on until the end of the period you paid for. Charges for a period already started are not refunded.'
+  const termsFor = (period) => p
+    ? 'Renews automatically every ' + period + ' at ' + usd(p.price[period]) + ' plus any tax until you cancel. Cancel in Plan & billing under Manage billing. Your plan lasts through the paid period. Charges for a period already started are not refunded.'
     : 'One-time payment of ' + usd(k.price) + ' (plus any applicable tax). Bought credits never expire while your account exists and are used after your plan\'s monthly credits. Credits already used are not refunded.';
+  const terms = termsFor(iv);
   /* the function answers 503 "Billing is not enabled yet" until the Stripe
      key is set, 409 when the account already has a plan; said in words a
      customer can act on */
@@ -7529,14 +7530,23 @@ async function startCheckout(what){
   if (window.PGFX_CHECKOUT){
     window.PGFX_CHECKOUT.open({
       title: p ? 'WeBuy.AD ' + p.label : k.label,
-      price: p ? usd(p.price[iv]) + (iv === 'year' ? ' a year' : ' a month') : usd(k.price),
-      note: p ? 'Cancel any time.' : 'Once. Never expires.',
-      features: p ? planFeats(what.plan) : [fmtN(k.credits) + ' AI credits for AI backgrounds', 'Never expire while your account exists', "Used after your plan's monthly credits"],
-      terms, plan: !!p,
+      features: p ? planFeats(what.plan) : [fmtN(k.credits) + ' AI credits for backgrounds or name ideas', 'Never expire while your account exists', "Used after your plan's monthly credits"],
+      plan: !!p, interval: iv,
+      periods: p && p.price.year ? { month: 'Monthly', year: 'Yearly · Save ' + usd(yearSaving(p)) } : null,
       /* Starter's add-on (DESIGN-LAW 180): a brand kit for KIT_ADDON_OFF less, on the plan's first payment.
          Pro and Business include Complete, so only Starter is offered it. */
       addons: what.plan === 'basic' && typeof KITS !== 'undefined' ? Object.entries(KITS).reverse().map(([key, k]) => ({ key, label: k.label.replace(/^Brand kit: /, '') + ' brand kit, ' + k.files + ' files', price: usd(k.price - KIT_ADDON_OFF), was: usd(k.price) })) : null,
-      onAddon: (key) => { if (key) what.addKit = key; else delete what.addKit; },
+      // Update the reviewed price and the request together, before collecting consent.
+      review: (period, key) => {
+        if (p) what.interval = period;
+        if (key) what.addKit = key; else delete what.addKit;
+        const cents = p ? p.price[period] : k.price;
+        return {
+          price: usd(cents) + (p ? ' a ' + period : ' once'),
+          note: key ? 'First payment with kit ' + usd(cents + KITS[key].price - KIT_ADDON_OFF) + ' before tax or discounts.' : p ? 'Cancel any time.' : 'No subscription.',
+          terms: termsFor(period),
+        };
+      },
       start: () => ask(true),
       hosted: async () => (await ask(false)).url,
       onDone: (sid) => finishCheckout(sid),
@@ -7581,18 +7591,15 @@ function doneMark(el, state){
 }
 function showPayResult(ok, planId, kind){
   $('page-plans').classList.remove('active');
-  /* paid, but the account still reads Free: Stripe has not told the
-     function yet (handleCheckoutReturn asked). Say that, never "You are now
-     on the Free plan" to someone who just paid. */
   const credits = kind === 'credits';
-  const pending = ok && !credits && (!planId || planId === 'free');
+  const pending = kind === 'pending' || (ok && !credits && (!planId || planId === 'free'));
   doneMark($('pay-ico'), ok ? (pending ? 'wait' : 'ok') : 'back');
-  $('pay-title').textContent = ok ? (pending ? 'Payment received' : credits ? 'Credits added' : 'Payment successful!') : 'Checkout cancelled';
+  $('pay-title').textContent = ok ? (pending ? 'Payment not yet confirmed' : credits ? 'Credits added' : 'Payment successful!') : 'Checkout cancelled';
   const c = creditsOf();
   $('pay-sub').textContent = ok
     ? (credits ? 'You have ' + (c ? c.total : 'more') + ' AI credits now. Bought credits never expire.'
       : pending
-        ? 'Your plan is switching on. It usually takes a few seconds; if your account still says Free in a minute, reload the page.'
+        ? 'Check your account again in a few minutes before paying again. If you were charged and the purchase is missing, contact support@webuy.ad.'
         : 'You are now on ' + (PLANS[planId] ? PLANS[planId].label : 'your new plan') + ': every design, no watermark, full size' + (PLANS[planId] && PLANS[planId].video ? ', video ads (' + videosWord(PLANS[planId]).toLowerCase() + ')' : '') + ' and ' + (PLANS[planId] ? PLANS[planId].credits : '') + ' AI credits a month.')
     : 'No charge was made. You are still on your previous plan.';
   $('pay-overlay').classList.add('show');
@@ -7612,7 +7619,7 @@ async function handleCheckoutReturn(){
   /* Safari, after paying from the app: nobody is signed in on this browser */
   if (q.get('checkout') === 'success' && !getToken() && !DEMO){
     history.replaceState(null, '', location.pathname);
-    toast('Payment received. Go back to the WeBuy.AD app to use your plan, or sign in here.', 'success');
+    toast('Return to the WeBuy.AD app or sign in here to check your purchase.');
     return;
   }
   if (q.get('billing') === 'back'){ history.replaceState(null, '', location.pathname); loadAccount(); return; }
@@ -7624,24 +7631,24 @@ async function handleCheckoutReturn(){
   if (st !== 'success'){ showPayResult(false); return; }
   await finishCheckout(sid);
 }
-/* A paid session, from the hosted page's return or the embedded form's
-   onComplete (checkout-embed.js): the plan goes on from Stripe's own record
-   of the session (/checkout/confirm), so it does not wait for the webhook. If
-   that fails, ask /me again for a few seconds before announcing anything. */
+/* A URL or an existing subscription cannot confirm a new purchase. Check the
+   exact session, including when the buyer already has a plan and buys credits. */
 async function finishCheckout(sid){
-  await loadAccount();
-  if (sid && !DEMO && account){
+  for (let i = 0; sid && getToken() && !DEMO && i < 4; i++){
+    if (i) await new Promise(r => setTimeout(r, 1500));
     try {
       const j = await api('/checkout/confirm', { session_id: sid });
+      if (j.pending) continue;
+      if (!j.user || !['credits', 'plan'].includes(j.kind)) break;
       account = j.user; syncAcctUI();
-      if (j.kind === 'credits'){ showPayResult(true, account.plan, 'credits'); return; }
-    } catch (e){ console.warn('checkout confirm:', e); }
+      showPayResult(true, account.plan, j.kind);
+      return;
+    } catch (e){
+      if (e.status >= 400 && e.status < 500) break;
+    }
   }
-  for (let i = 0; i < 8 && account && (account.plan || 'free') === 'free'; i++){
-    await new Promise(r => setTimeout(r, 1500));
-    await loadAccount();
-  }
-  showPayResult(true, account && account.plan);
+  await loadAccount();
+  showPayResult(true, null, 'pending');
 }
 
 // ── export gate + watermark ──
@@ -7912,8 +7919,9 @@ function bindSaasUI(){
   bindIf('lpf-signout', (e) => { e.preventDefault(); signOut(); });
   $('plans-close').onclick = () => $('page-plans').classList.remove('active');
   $('pay-ok').onclick = () => $('pay-overlay').classList.remove('show');
-  loadAccount();
-  handleCheckoutReturn();
+  // A slow initial /me must not overwrite the updated account from /checkout/confirm.
+  if (new URLSearchParams(location.search).get('checkout') === 'success') loadAccount().then(handleCheckoutReturn);
+  else { loadAccount(); handleCheckoutReturn(); }
 }
 
 // ═══════════════ HEIC SUPPORT ═══════════════

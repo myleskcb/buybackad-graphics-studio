@@ -75,7 +75,7 @@ import { aiNameIdeas, namesOn, NAMES_COST_KEY } from '../lib/names.mjs';
 import {
   billingOn, stripeMode, stripe, priceFor, catalog, subState, applySub, applySession, customerOf, kitsOf, kitCredits, refundKit,
   syncDue, syncSub, ensureWebhook, verifyEvent, webhookSecretKey, ensurePortalConfig, portalConfigKey, TERMS_VERSION,
-  ensurePaymentDomain, paymentDomainKey, STATEMENT_SUFFIX, ownSession, ownSubscription,
+  ensurePaymentDomain, paymentDomainKey, STATEMENT_SUFFIX, ownSession, ownSubscription, sessionReady,
 } from '../lib/billing.mjs';
 import { bggenRoute, generateImage, loadRecipe, dataUrlOf } from '../lib/bggen.mjs';
 import { verifyAppleIdToken } from '../lib/appleid.mjs';
@@ -1124,11 +1124,16 @@ export default async (req, context) => {
       const cs = await stripe(env, 'GET', '/checkout/sessions/' + sid, { expand: ['subscription'] }).catch((e) => ({ error: e.message }));
       if (cs.error) return json({ error: cs.error }, 502);
       const owner = String((cs.metadata || {}).email || cs.client_reference_id || '').toLowerCase();
-      if (owner !== em) return json({ error: 'That checkout belongs to another account' }, 403);
+      if (owner !== em || !ownSession(cs)) return json({ error: 'That checkout belongs to another account' }, 403);
       const user = await getUser(em);
       if (!user) return json({ error: 'Account not found' }, 404);
-      if (cs.status !== 'complete') return json({ pending: true, user: publicUser(user, env) });
-      const got = applySession(user, cs, typeof cs.subscription === 'object' ? cs.subscription : null, env);
+      // Redirects and embedded onComplete can precede settlement. A confirmed
+      // plan also needs a live subscription, even if the buyer has other benefits.
+      const sub = typeof cs.subscription === 'object' ? cs.subscription : null;
+      if (!sessionReady(cs, sub, env)) {
+        return json({ pending: true, user: publicUser(user, env) });
+      }
+      const got = applySession(user, cs, sub, env);
       if (got) await putUser(user);
       return json({ applied: got, kind: (cs.metadata || {}).pack ? 'credits' : cs.mode === 'payment' ? 'kit' : 'plan', user: publicUser(user, env) });
     }

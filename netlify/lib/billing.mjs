@@ -193,17 +193,30 @@ export function applySub(user, s, env) {
 /** a stored customer is only good in the mode it was made in (test or live) */
 export const customerOf = (user, env) => (user.stripeCustomer && (user.stripeMode || 'live') === stripeMode(env) ? user.stripeCustomer : null);
 
+/** A completed Checkout can still be awaiting payment. The webhook, return
+ *  and recovery on a later checkout must agree about what can be delivered. */
+export function sessionReady(session, sub, env) {
+  if (session.status !== 'complete' || !ownSession(session)) return false;
+  const paid = session.payment_status === 'paid';
+  if (!paid && session.payment_status !== 'no_payment_required') return false;
+  if (session.mode === 'subscription') return !!sub && subState(sub, env).plan !== 'free';
+  // Promotion codes can cover the full cost of a kit. Packs always require payment.
+  const md = session.metadata || {};
+  return session.mode === 'payment' && !!((paid && PACKS[md.pack]) || KITS[md.kit] || md.kit === 'upgrade');
+}
+
 /** A paid Checkout session onto the account: the plan, or a pack's credits
  *  once. `sub` is the session's subscription, expanded. Returns what changed. */
 export function applySession(user, session, sub, env) {
   const md = session.metadata || {};
+  if (!sessionReady(session, sub, env)) return null;
   if (session.mode === 'subscription' && sub) {
     applySub(user, subState(sub, env), env);
     // the brand kit added at a Starter plan's checkout rides on its first invoice
-    if (KITS[md.kit] && (session.payment_status === 'paid' || session.payment_status === 'no_payment_required')) grantKit(user, session.id, md.kit);
+    if (KITS[md.kit]) grantKit(user, session.id, md.kit);
     return 'plan';
   }
-  if (session.mode === 'payment' && session.payment_status === 'paid' && (KITS[md.kit] || md.kit === 'upgrade')) {
+  if (session.mode === 'payment' && (KITS[md.kit] || md.kit === 'upgrade')) {
     if (!grantKit(user, session.id, md.kit, md.kit_id)) return null;
     if (session.customer) { user.stripeCustomer = typeof session.customer === 'string' ? session.customer : session.customer.id; user.stripeMode = stripeMode(env); }
     return 'kit';

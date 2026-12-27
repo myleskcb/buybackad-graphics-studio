@@ -484,6 +484,10 @@ let csPro;
     'a pack is a one-off payment of $9, a customer made, no promotion codes');
   ok(cs.payment_intent_data && cs.payment_intent_data.statement_descriptor_suffix === 'WEBUY.AD', 'a pack\'s card statement ends WEBUY.AD');
   ok((await hit('POST', '/checkout/confirm', { session_id: cs.id }, t)).json.pending === true, 'an unpaid session confirms nothing');
+  cs.status = 'complete';  // delayed payment method, before the money arrives
+  const waiting = await hit('POST', '/checkout/confirm', { session_id: cs.id }, t);
+  ok(waiting.json.pending === true && !waiting.json.kind && !userBlob('packs@x.example').creditsBought,
+    'a completed, unpaid credit order is pending and adds nothing');
   pay(cs.id);
   const c1 = await hit('POST', '/checkout/confirm', { session_id: cs.id }, t);
   const c2 = await hit('POST', '/checkout/confirm', { session_id: cs.id }, t);
@@ -522,6 +526,13 @@ let csPro;
   await hit('POST', '/checkout', { consent: true, plan: 'pro', interval: 'month', addKit: 'complete' }, await signup('kitpro@x.example'));
   ok([...S.sessions.values()].pop().line_items.length === 1, 'Pro: no add-on line (it includes Complete)');
   ok((await hit('POST', '/checkout', { consent: true, kit: 'upgrade', kitId: 'nope' }, t)).status === 400, 'an upgrade needs an Essentials kit on the account');
+  const promo = await signup('promo@x.example');
+  await hit('POST', '/checkout', { consent: true, kit: 'essentials' }, promo);
+  const freeKit = [...S.sessions.values()].pop();
+  freeKit.status = 'complete'; freeKit.payment_status = 'no_payment_required';
+  const awarded = await hit('POST', '/checkout/confirm', { session_id: freeKit.id }, promo);
+  ok(awarded.json.applied === 'kit' && (await hit('GET', '/kits', undefined, promo)).json.credits.essentials === 1,
+    'a fully discounted, completed brand kit is delivered');
 }
 
 /* the checkout audit (2026-10-11) */
@@ -586,6 +597,37 @@ let csPro;
   await hit('POST', '/stripe-webhook', rp2, null, rh2);
   ok(before === 100 && userBlob('tax@x.example').creditsBought === 0, 'audit: a refunded pack takes its 100 credits back, once (' + before + ' to ' + userBlob('tax@x.example').creditsBought + ')');
   ok(billing.WEBHOOK_EVENTS.includes('charge.refunded'), 'audit: the webhook listens for refunds');
+}
+
+/* The tab closed before settlement. No browser confirmation is issued. */
+{
+  const secret = JSON.parse(store.get('pgfx-users').get('stripe:whsec:test')).secret;
+  async function notify(type, session) {
+    const payload = JSON.stringify({ type, data: { object: session } });
+    const ts = Math.floor(Date.now() / 1000);
+    const signature = createHmac('sha256', secret).update(ts + '.' + payload).digest('hex');
+    const r = await hit('POST', '/stripe-webhook', payload, null, { 'Stripe-Signature': 't=' + ts + ',v1=' + signature });
+    ok(r.status === 200, 'webhook accepted ' + type);
+  }
+  ok(billing.WEBHOOK_EVENTS.includes('checkout.session.async_payment_succeeded'), 'the site registers for delayed payment success');
+  for (const [name, choice] of [['pack', { pack: 'credits300' }], ['kit', { kit: 'complete' }],
+    ['plan', { plan: 'basic', interval: 'year', addKit: 'essentials' }]]) {
+    const email = 'delayed-' + name + '@x.example', token = await signup(email);
+    const r = await hit('POST', '/checkout', { consent: true, ...choice }, token);
+    const cs = pay(r.json.sessionId);
+    const unpaid = { ...cs, payment_status: 'unpaid' };
+    await notify('checkout.session.completed', unpaid);
+    const before = userBlob(email);
+    ok(before.plan === 'free' && !before.creditsBought && !billing.kitsOf(before).bought.length,
+      'an unpaid completion alone grants no ' + name);
+    await notify('checkout.session.async_payment_succeeded', cs);
+    await notify('checkout.session.async_payment_succeeded', cs);
+    await notify('checkout.session.completed', unpaid);  // delivered out of order
+    const after = userBlob(email), kits = billing.kitCredits(after);
+    ok(name === 'pack' ? after.creditsBought === 300 : name === 'kit' ? kits.complete === 1
+      : after.plan === 'basic' && after.sub.interval === 'year' && kits.essentials === 1,
+      'a delayed ' + name + ' arrives once without the browser, including replay');
+  }
 }
 
 /* a new price in plans.mjs */
@@ -822,6 +864,10 @@ async function browserPart() {
       await page.waitForSelector('#co-overlay.show #co-agree');
       ok((await page.textContent('#co-title')) === 'WeBuy.AD Pro' && /every month at \$60/.test(await page.textContent('#co-terms'))
         && await page.isDisabled('#co-go') && S.sessions.size === before, 'signup from landing resumes Pro monthly, consent required');
+      await page.check('#co-agree');
+      await page.click('#co-period button[value=year]');
+      ok((await page.textContent('#co-price')) === '$600 a year' && /every year at \$600/.test(await page.textContent('#co-terms'))
+        && await page.isDisabled('#co-go') && S.sessions.size === before, 'a monthly landing choice can change to yearly and needs new consent');
       await page.context().close();
 
       const again = await newPage(1280);
@@ -832,6 +878,13 @@ async function browserPart() {
       await again.waitForSelector('#co-overlay.show #co-agree');
       ok((await again.textContent('#co-title')) === 'WeBuy.AD Starter' && /every year at \$250/.test(await again.textContent('#co-terms'))
         && await again.isDisabled('#co-go') && S.sessions.size === before, 'login from plans preserves Starter yearly, consent required');
+      await again.check('#co-agree');
+      await again.check('input[name=co-addon][value=complete]');
+      ok((await again.textContent('#co-note')).includes('$264.99') && await again.isDisabled('#co-go'),
+        'Starter yearly shows the one-time kit in the first payment and requires new consent');
+      await again.click('#co-period button[value=month]');
+      ok((await again.textContent('#co-note')).includes('$39.99') && (await again.textContent('#co-terms')).includes('every month at $25'),
+        'changing the interval keeps the kit and updates the first payment separately from renewal');
       await again.context().close();
 
       const inc = userBlob(email);
@@ -944,6 +997,7 @@ async function browserPart() {
       await page.click('.pack-btn');
       await page.waitForSelector('#co-overlay.show #co-agree');
       ok(/^One-time payment of \$9/.test(await page.locator('#co-terms').textContent()), 'checkout: a pack says one-time, no renewal');
+      ok(!await page.isVisible('#co-period') && !await page.isVisible('#co-addons'), 'a credit pack never offers recurring billing or a kit');
       await page.check('#co-agree');
       await Promise.all([page.waitForURL(/checkout=success/, { timeout: 15000 }).catch(() => {}), page.click('#co-go')]);
       await page.waitForSelector('#pay-overlay.show', { timeout: 15000 }).catch(() => {});
@@ -953,6 +1007,9 @@ async function browserPart() {
       /* the AI hint: the sidebar's line (the generator dialog shows the same count in its footer, bggen.js) */
       const hint = await page.evaluate(() => { syncCreditsUI(); return document.getElementById('bg-credits').textContent; });
       ok(/Uses 1 AI credit\. You have 600 \(500 this month \+ 100 bought\)/.test(hint), `the AI hint counts credits (${hint})`);
+      await page.evaluate(() => finishCheckout(null));
+      ok((await page.textContent('#pay-title')) === 'Payment not yet confirmed',
+        'a missing session cannot report successful payment based on an existing plan');
       await page.context().close();
     }
     /* an operator billed on Free: the studio and the plans page say Admin and
@@ -1007,15 +1064,33 @@ async function browserPart() {
       await phone.waitForSelector('#page-plans.active .plan-card');
       await phone.click('#plans-grid .plan-card:nth-child(2) .plan-btn');
       await phone.waitForSelector('#co-overlay.show #co-agree');
+      await phone.check('input[name=co-addon][value=essentials]');
+      await phone.click('#co-period button[value=year]');
       await shot(phone, 'checkout-consent-390');
       await phone.check('#co-agree');
       await phone.click('#co-go');
       await phone.waitForSelector('#co-overlay.show #fake-stripe-pay', { timeout: 15000 }).catch(() => {});
       const fit = await phone.evaluate(() => { const r = document.querySelector('#co-overlay .modal').getBoundingClientRect(); return { over: document.documentElement.scrollWidth - innerWidth, w: Math.round(r.width), bottom: Math.round(r.bottom), h: innerHeight }; });
       ok(fit.over <= 0 && fit.w <= 390 && fit.bottom <= fit.h, `embedded checkout at 390 px: no sideways scroll, on screen (${JSON.stringify(fit)})`);
+      const mobileSession = [...S.sessions.values()].pop();
+      ok(mobileSession.metadata.interval === 'year' && mobileSession.metadata.kit === 'essentials'
+        && mobileSession.line_items.length === 2 && (await phone.textContent('#co-note')).includes('$259.99'),
+        'the phone sends exactly the yearly plan and optional Essentials kit that were reviewed');
       await shot(phone, 'checkout-embedded-390');
       await phone.click('#co-x');
       ok(await phone.evaluate(() => !document.getElementById('co-overlay').classList.contains('show') && !document.querySelector('#co-mount #fake-stripe-pay')), 'embedded checkout: Close takes the form down, nothing charged');
+      await phone.evaluate(() => { window.Stripe = () => ({ createEmbeddedCheckoutPage: async () => { throw new Error('blocked'); } }); });
+      await phone.click('#plans-grid .plan-card:nth-child(2) .plan-btn');
+      await phone.check('#co-agree');
+      await phone.click('#co-go');
+      await phone.waitForFunction(() => document.getElementById('co-go').textContent.includes('Stripe'));
+      await phone.uncheck('#co-agree');
+      ok(await phone.isDisabled('#co-go'), 'the hosted fallback keeps the agreement mandatory');
+      await phone.check('#co-agree');
+      await phone.click('#co-go');
+      await phone.waitForSelector('#pay-overlay.show');
+      ok((await phone.textContent('#pay-title')) === 'Payment successful!' && userBlob('onsite-phone@x.example').plan === 'basic',
+        'a blocked payment form can finish through hosted Stripe');
       await phone.context().close();
       delete env.STRIPE_PUBLISHABLE_KEY;
     }

@@ -23,6 +23,7 @@ import * as E from "./engine.js";
 import * as KIT from "./kit.js";
 import { nameIdeas } from "./names.js";
 import { cardPdf, imagePdf, printLinks } from "./pdf.js";
+import "../checkout-embed.js"; // same Stripe.js release and load timeout as the plans dialog
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -407,6 +408,8 @@ const sizeOf = F => F.w ? F.w + " × " + F.h : "Vector and picture";
 
 /** the purchase panel: what this account can do with this kit now */
 function buyUI() {
+  // A tier or business-name change replaces the purchase the customer reviewed.
+  closeKitPayment();
   const acct = window.pgfxAccount, P = PRICES(), t = state.tier, T = KIT.KIT_TIERS[t], el = $("kit-buy"), sk = savedKit();
   const n = KIT.COUNTS[t], btn = (id, label, cls = "primary") => `<button class="lg-btn ${cls}" id="${id}" type="button">${label}</button>`;
   let html;
@@ -415,13 +418,17 @@ function buyUI() {
   else if (sk) html = `<p>You have Essentials for this kit. Complete adds ${KIT.COUNTS.complete - KIT.COUNTS.essentials} more files: highlights, stories, posts, more platforms, signs and a brand guide.</p>${btn("kit-up", "Upgrade to Complete for " + usd(P.upgrade))}${btn("kit-dl", "Download Essentials", "")}`;
   else if (acctKits && acctKits.included) html = `<p><b>Your plan includes the Complete kit.</b> It saves to your account when you download it.</p>${btn("kit-dl", "Download my brand kit (" + KIT.COUNTS.complete + " files)")}`;
   else if (acctKits && (acctKits.credits[t] || acctKits.credits.complete)) html = `<p><b>You have a brand kit to use.</b> It's kept for this business name, and you can download it again any time.</p>${btn("kit-dl", "Use it for " + esc(state.picked.name) + " and download")}`;
-  else html = `<div class="kit-buy-box"><div><b>${esc(T.name)}: ${n} files, ${usd(P[t])} once</b><p>Yours to keep and download again any time, saved to your account. No subscription. With Starter, a kit is ${usd(P.addonOff)} less.</p></div>
-    <label class="kit-agree"><input type="checkbox" id="kit-agree"> I agree to the <a href="../terms.html" target="_blank" rel="noopener">Terms of Service</a> and have read the <a href="../privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</label>
+  else html = `<div class="kit-buy-box"><div><b>${esc(T.name)}: ${n} files, ${usd(P[t])} once</b><p>Saved to your account. Download again any time. No subscription. Save ${usd(P.addonOff)} when you add a kit at Starter checkout.</p></div>
     ${btn("kit-pay-go", "Buy " + T.name + " for " + usd(P[t]))}<a class="lg-link" href="../?plans=1">Or get a plan: Pro includes Complete</a></div>`;
   el.innerHTML = html;
   const dl = $("kit-dl"); if (dl) { dl.before(formatPicker()); dl.onclick = () => getAndDownload(dl); }
-  const up = $("kit-up"); if (up) up.onclick = () => pay("upgrade", up, { kitId: sk.id });
-  const go = $("kit-pay-go"); if (go) { go.disabled = true; $("kit-agree").onchange = e => { go.disabled = !e.target.checked; }; go.onclick = () => pay(t, go); }
+  const go = $("kit-up") || $("kit-pay-go");
+  if (go) {
+    go.insertAdjacentHTML("beforebegin", '<label class="kit-agree"><input type="checkbox" id="kit-agree"><span>I agree to the <a href="../terms.html" target="_blank" rel="noopener">Terms of Service</a> and have read the <a href="../privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>');
+    go.disabled = true;
+    $("kit-agree").onchange = e => { go.disabled = !e.target.checked; if (go.disabled) closeKitPayment(); };
+    go.onclick = () => sk ? pay("upgrade", go, { kitId: sk.id }) : pay(t, go);
+  }
 }
 /** the file types: the same designs as PNG, JPG, SVG, PDF or all of them, downloaded again any time */
 function formatPicker() {
@@ -513,16 +520,20 @@ async function busy(btn, fn) {
 }
 
 /* ---------- paying for a kit, on the page (Stripe's embedded form; its hosted page if that cannot load) ---------- */
-let stripeLoad = null;
-function loadStripe() {
-  if (window.Stripe) return Promise.resolve(window.Stripe);
-  return stripeLoad ||= new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://js.stripe.com/dahlia/stripe.js"; s.async = true; s.onload = () => window.Stripe ? res(window.Stripe) : rej(new Error("Stripe did not load")); s.onerror = () => { stripeLoad = null; rej(new Error("Stripe did not load")); }; document.head.appendChild(s); });
-}
 let embedded = null;
+function closeKitPayment() {
+  if (embedded) { try { embedded.destroy(); } catch (e) { /* gone */ } }
+  embedded = null;
+  $("kit-pay").replaceChildren();
+}
 async function pay(kit, btn, extra = {}) {
   const acct = window.pgfxAccount;
   if (!acct || !acct.signedIn()) { acct && acct.openAuth({ message: "Create a free account, or sign in, so your brand kit is kept for you.", next: () => loadKits().then(() => drawReview()) }); return; }
+  if (embedded) { $("kit-pay").scrollIntoView({ block: "start" }); return; }
+  const consent = $("kit-agree");
+  if (!consent?.checked || btn.disabled) return;
   keep();
+  consent.disabled = true;
   await busy(btn, async () => {
     let j;
     try { j = await acct.api("/checkout", { kit, consent: true, embedded: true, ...extra }); }
@@ -531,28 +542,53 @@ async function pay(kit, btn, extra = {}) {
       if (e.status === 409 && e.data && e.data.included) { await loadKits(); drawReview(); return; }
       throw e;
     }
+    if (!btn.isConnected) return;
     if (!j.clientSecret) { location.href = j.url; return; }
-    const Stripe = await loadStripe().catch(() => null);
-    if (!Stripe) { const h = await acct.api("/checkout", { kit, consent: true, ...extra }); location.href = h.url; return; }
-    if (embedded) { try { embedded.destroy(); } catch (e) { /* gone */ } }
-    const stripe = Stripe(j.publishableKey), create = stripe.createEmbeddedCheckoutPage ? "createEmbeddedCheckoutPage" : "initEmbeddedCheckout";
-    embedded = await stripe[create]({ fetchClientSecret: () => Promise.resolve(j.clientSecret), onComplete: () => { try { embedded.destroy(); } catch (e) { /* gone */ } embedded = null; $("kit-pay").innerHTML = ""; afterPaid(j.sessionId); } });
-    $("kit-pay").innerHTML = `<div class="kit-pay-box"><div id="kit-pay-mount"></div></div>`;
-    embedded.mount("#kit-pay-mount");
+    try {
+      const Stripe = await window.PGFX_CHECKOUT.loadStripe();
+      if (!btn.isConnected) return;
+      const stripe = Stripe(j.publishableKey), create = stripe.createEmbeddedCheckoutPage || stripe.initEmbeddedCheckout;
+      const form = await create.call(stripe, {
+        fetchClientSecret: () => Promise.resolve(j.clientSecret),
+        onComplete: () => {
+          if (!btn.isConnected) return;
+          closeKitPayment();
+          btn.disabled = consent.disabled = true;
+          afterPaid(j.sessionId);
+        },
+      });
+      if (!btn.isConnected) { form.destroy(); return; }
+      embedded = form;
+      $("kit-pay").innerHTML = '<div class="kit-pay-box"><div id="kit-pay-mount"></div></div>';
+      embedded.mount("#kit-pay-mount");
+    } catch (e) {
+      if (!btn.isConnected) return;
+      closeKitPayment();
+      const h = await acct.api("/checkout", { kit, consent: true, ...extra });
+      if (btn.isConnected && h.url) location.href = h.url;
+      return;
+    }
     $("kit-pay").scrollIntoView({ behavior: "smooth", block: "start" });
   });
+  consent.disabled = false;
 }
 /** back from paying (the embedded form, or Stripe's page): the kit goes on from Stripe's own record, is
  *  saved for this logo, and downloads */
 async function afterPaid(sid) {
   const acct = window.pgfxAccount;
-  note("Payment received. Getting your kit ready…");
+  note("Checking your payment…");
   try {
-    for (let i = 0; i < 4; i++) { const r = await acct.api("/checkout/confirm", { session_id: sid }); if (!r.pending) break; await new Promise(res => setTimeout(res, 1500)); }
+    let r;
+    for (let i = 0; i < 4; i++) {
+      if (i) await new Promise(res => setTimeout(res, 1500));
+      r = await acct.api("/checkout/confirm", { session_id: sid });
+      if (!r.pending) break;
+    }
+    if (r.pending || r.kind !== "kit") { note("Payment not yet confirmed. Check your kits again in a few minutes before paying again.", true); return; }
     await loadKits();
     drawReview(); drawPicked();
     const b = $("kit-dl"); if (b) { note("Paid. Your kit is yours: download it now, or any time from this page."); b.focus(); }
-  } catch (e) { note("Your payment went through, but the kit did not load: reload this page. " + (e.message || ""), true); }
+  } catch (e) { note("We could not verify this purchase. Check your kits before paying again. " + (e.message || ""), true); }
 }
 
 /* ---------- a zip, stored (the PNGs are compressed already) ---------- */
