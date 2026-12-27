@@ -25,7 +25,7 @@
      to reach the shop from the picture alone, so the number is welcome and the
      templates set it big (owner's call, 2026-09-26; before that a number was
      refused). A website, a QR code, a street address or a social handle is
-     still not sent, and a watermarked export is no use to the shop. The note
+     still not sent, and Free exports stay held. The shop credit is drawn separately. The note
      says why in plain words rather than refusing quietly.
    - This source is public (the site is a folder upload). It holds no secret.
    ═══════════════════════════════════════════════════════ */
@@ -232,7 +232,7 @@
         // Said up front, not after the fact: the number is what lets people reach
         // the shop, and the other contact lines are what a WE BUY picture cannot carry.
         card.appendChild(el('p', '', 'Your phone number goes on the picture, big enough to read in a feed. No website, QR code, street address or social handle. Checks are best-effort; review the finished picture, including text in images.'));
-        card.appendChild(el('p', '', 'Sign in as an admin. Watermarked exports are not sent.'));
+        card.appendChild(el('p', '', 'Admin downloads carry a light “Made with www.webuy.ad” credit while connected. Free downloads stay out of the shop library.'));
       }
       if (state.note) card.appendChild(el('p', state.noteKind === 'error' ? 'bad' : state.noteKind === 'success' ? 'ok' : '', state.note));
       if (state.queue.length) card.appendChild(el('p', '', state.queue.length === 1 ? '1 picture waiting to send.' : state.queue.length + ' pictures waiting to send.'));
@@ -317,6 +317,7 @@
       if (r.ok && j && typeof j.token === 'string' && TOKEN_RE.test(j.token)){
         state.link = { token: j.token, connectedAt: new Date().toISOString() };
         writeJson(local, LINK_KEY, state.link);
+        window.refreshPreviewMarks?.();
         state.brief = brief;
         if (brief) writeJson(session, BRIEF_KEY, brief);
         ok = true;
@@ -387,6 +388,7 @@
     state.connectVersion++; state.connecting = false; clearBrief();
     state.link = null;
     drop(local, LINK_KEY);
+    window.refreshPreviewMarks?.();
     state.queue.length = 0;
     try { clearTimeout(state.timer); } catch (e){}
     state.timer = null;
@@ -396,6 +398,7 @@
     state.connectVersion++; state.connecting = false; clearBrief();
     state.link = null;
     drop(local, LINK_KEY);
+    window.refreshPreviewMarks?.();
     state.queue.length = 0;
     try { clearTimeout(state.timer); } catch (e){}
     state.timer = null;
@@ -409,7 +412,7 @@
     let acct;
     try { acct = account; } catch (e){ return false; }        // cannot tell
     if (!acct) return false;                                  // cannot tell
-    if (acct.role === 'admin') return false;                  // gateExport: operators get no watermark
+    if (acct.role === 'admin') return false;                  // The shop credit is separate from Free.
     try { return !!planOf().watermark; } catch (e){ return false; }
   }
   function templateById(id){
@@ -735,6 +738,7 @@
       if (e && e.key === LINK_KEY){
         state.connectVersion++; state.connecting = false; clearBrief();
         state.link = readLink();
+        window.refreshPreviewMarks?.();
         if (!state.link) state.queue.length = 0;
         render();
       }
@@ -773,4 +777,5 @@
     refusal,
     shareLibrary,
   };
+  window.refreshPreviewMarks?.();
 })();

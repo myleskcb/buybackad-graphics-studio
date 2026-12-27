@@ -75,7 +75,7 @@ const serverFor = (plan, role = 'user', opts = {}) => (p, body = {}) => {
   return null;
 };
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined });
 const fabricJs = process.env.FABRIC_JS ? readFileSync(process.env.FABRIC_JS) : null;
 const open = async ({ demo = true, token = null, server = null, path = '' } = {}) => {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 }), page = await ctx.newPage(), errors = [];
@@ -248,6 +248,22 @@ console.log('the studio with a backend (a stand-in answering as api.mjs)');
   await page.waitForFunction(() => window.__dl.length > 0, null, { timeout: 30000 }).catch(() => {});
   const file = await page.evaluate(async () => { const d = window.__dl[0]; if (!d) return null; const b = await createImageBitmap(await (await fetch(d.href)).blob()); return { name: d.name, w: b.width, aw: window.__aw }; });
   ok(!!file && file.w === 1080 && file.aw.length === 1 && file.aw[0][0] === 1080, 'the full ad downloads at 1080, marked, on the server\'s word', JSON.stringify(file));
+  // A linked operator adds the credit without losing admin access,
+  // and without tagging the artwork as a Free download in the feed.
+  ctx.server = serverFor('free', 'admin');
+  const linked = await page.evaluate(async () => {
+    const saved = window.iplaLink;
+    try {
+      let connected = true;
+      window.iplaLink = { state: () => ({ connected }) };
+      const g = await gateExport(2160, 'video'), on = previewMarks();
+      connected = false;
+      const off = await gateExport(2160);
+      return { g, on, off, clean: !previewMarks() };
+    } finally { window.iplaLink = saved; }
+  });
+  ok(linked.g?.watermark && linked.g.house && linked.g.video && linked.g.px === 2160 && linked.on &&
+    linked.clean && linked.off?.watermark === false, 'iPhones LA credit follows the link, with full operator size and video', JSON.stringify(linked));
   /* the server's other answers */
   ctx.server = serverFor('free', 'user', { noField: true });
   const noField = await page.evaluate(() => gateExport(2160));

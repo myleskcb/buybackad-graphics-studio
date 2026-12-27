@@ -203,6 +203,26 @@ A manual posting calendar on Reselling.US is independent of this feed.
 Open items include using a Studio listing as an optional draft and checking
 for duplicates when a picture is both directly exported and saved.
 
+### December 27 · WeBuy.AD credit
+
+A signed-in administrator with an active iPhones LA connection gets a light
+“Made with www.webuy.ad” credit on new Studio and Video Ads previews, photos
+and videos. Disconnecting restores clean operator exports. A connected browser
+alone cannot grant admin features. The account response still controls access,
+sizes and quotas.
+
+The credit is drawn on the canvas after composing the ad. It does not put the
+shop's own site into the copy. Continue to hold Free exports and check other
+contact fields before sending. Check the destination's rules for visible
+links before posting artwork. The existing review and posting steps remain in
+place. Earlier files keep their original pixels.
+
+Social Studio and the local Everyday shop renderer add the same credit
+independently. See [Social Studio](social-studio.md) and the
+[Everyday release steps](COMMERCIAL-REVIEW.md#everyday-releases-for-iphones-la).
+Run `node scripts/credit_crops.mjs` to check common crops and
+`node scripts/watermark_check.mjs` with a local Studio for rendered coverage.
+
 ## How to test the link end to end
 
 1. Here: `node --test tests-iphonesla-link.mjs` (68 pass on 2026-11-10) and

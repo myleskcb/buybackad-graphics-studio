@@ -7691,6 +7691,11 @@ function logoAdsUpsell(){
 function signInToDownload(message){
   return new Promise(resolve => openAuth(message, () => resolve(true), () => resolve(false)));
 }
+// The shop's own credit is added after the account check. Keep it
+// separate from a Free watermark, which still holds an ad from posting.
+function shopCredit(role){
+  return role === 'admin' && !!window.iplaLink?.state().connected;
+}
 async function gateExport(pxWanted, kind, opts){
   opts = opts || {};
   await creditReady();   // every download carries the credit its pictures ask for (PICTURE CREDITS)
@@ -7698,7 +7703,10 @@ async function gateExport(pxWanted, kind, opts){
   if (!account && !await signInToDownload('Sign in to download your ad. Free accounts get 3 photo downloads a week.')) return null;
   const video = kind === 'video';
   if (DEMO){
-    if (account.role === 'admin') return { px: pxWanted, watermark: false, video: true }; // operators: full res, no watermark, no caps
+    if (account.role === 'admin'){
+      const house = shopCredit(account.role);
+      return { px: pxWanted, watermark: house, house, video: true };
+    }
     const p = planOf();
     if (opts.logo && !p.logoAds){ logoAdsUpsell(); return null; }
     if (video){
@@ -7727,8 +7735,9 @@ async function gateExport(pxWanted, kind, opts){
     return null;
   }
   if (g.user){ account = g.user; syncQuotaUI(); }
-  const operator = !!(g.user && g.user.role === 'admin');   // full res, no marks, no caps: the server says so
-  const out = { px: operator ? pxWanted : Math.min(pxWanted, g.maxPx || 1080), watermark: g.watermark !== false, video: operator || !!planOf().video };
+  const operator = !!(g.user && g.user.role === 'admin');
+  const house = shopCredit(g.user?.role) && g.watermark === false;
+  const out = { px: operator ? pxWanted : Math.min(pxWanted, g.maxPx || 1080), watermark: house || g.watermark !== false, house, video: operator || !!planOf().video };
   if (video) out.videosLeft = g.remaining === undefined ? null : g.remaining;
   return out;
 }
@@ -7745,13 +7754,13 @@ function applyWatermark(dataUrl, w, h){
       catch (e){ toast(e.message, 'error'); rej(e); return; }
       res(cv.toDataURL('image/png'));
     };
-    im.onerror = () => res(dataUrl);
+    im.onerror = () => rej(new Error('The picture could not be marked. Reload and try again.'));
     im.src = dataUrl;
   });
 }
 
 /* Every preview carries what its download would (watermark.js): signed out
-   or Free, the mark; a paid plan or an operator, none. A screenshot, or a
+   or Free, the mark. A linked iPhones LA operator also gets the credit. A screenshot, or a
    preview saved with a right-click or a long press, is then no cleaner than
    the Free download. Until 2026-11-17 every preview was clean (the Easy Mode
    preview 560, the full ad's 900, the studio's video a full-size MP4 the
@@ -7762,7 +7771,7 @@ function applyWatermark(dataUrl, w, h){
 function previewMarks(){
   if (!window.PgfxMark) return false;
   if (!account) return true;
-  return account.role !== 'admin' && !!planOf().watermark;
+  return shopCredit(account.role) || (account.role !== 'admin' && !!planOf().watermark);
 }
 var previewMarked = null;                   // the answer the previews on screen were drawn under (var: read before this line runs)
 /* a preview's canvas out as a JPEG, marked when previewMarks says so */
@@ -14486,17 +14495,17 @@ function previewVideo(o, v, then){
   };
   const actions = {
     mp4: async b => {
-      const actx = o.watermark && motionSoundOn() ? motionAudioContext() : null;   // inside the click, for a video made again below
+      const actx = motionSoundOn() ? motionAudioContext() : null;   // inside the click, for a video made again below
       const g = await gate('Sign in to download your video. Video downloads come with Pro and Business.', 'mp4');
       if (!g || !g.video){ if (actx) try { actx.close(); } catch (e){} if (g){ VH.close(); openPlans(VIDEO_UPSELL); } return; }
-      // no plan downloads video with the marks today; one that does gets a video made with them
-      if (g.watermark){ if (actx) try { actx.close(); } catch (e){} VH.close(); lastVideo = null; return runVideoExport(Object.assign({}, o, { preview: false, watermark: true, actx: null })); }
-      /* the preview was made with the marks (signed out or Free when it was made) and this plan
-         downloads it clean: the clean video is made now, with its sound, and counted as it goes */
-      if (o.watermark){ VH.close(); lastVideo = null; return runVideoExport(Object.assign({}, o, { preview: false, watermark: false, actx })); }
+      // The operator may have connected or disconnected since the preview.
+      if (!!g.watermark !== !!o.watermark){
+        VH.close(); lastVideo = null;
+        return runVideoExport(Object.assign({}, o, { preview: false, watermark: !!g.watermark, actx }));
+      }
       if (actx) try { actx.close(); } catch (e){}
       b.textContent = 'Choosing the photo…';
-      const photo = await photoFor(false, motionPhotoCap());
+      const photo = await photoFor(!!g.watermark, motionPhotoCap());
       b.textContent = 'Saving…';
       if (await giveVideo(o, v, photo)) say('Downloaded ' + v.name + (photo ? ' and its photo, ' + photo.name : '') + '.');
     },

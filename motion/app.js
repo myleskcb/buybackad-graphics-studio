@@ -2018,8 +2018,9 @@ async function planGate(next, message, kind = "video", { logo = false, without =
   const refused = (e) => { if (e.status === 403) { if (e.data && e.data.needs === "logoAds") logoUpsell(); else upsell(); return true; } if (e.status === 402) { limit(e); return true; } return false; };
   try {
     const g = await acct.api("/export/check", body);
+    const house = g.watermark === false && !!window.PgfxMark?.shop(g.user?.role);
     return {
-      watermark: !!g.watermark, maxPx: g.maxPx || null,
+      house, watermark: house || g.watermark !== false, maxPx: g.maxPx || null,
       count: async () => { try { await acct.api("/export", body); return true; } catch (e) { if (refused(e)) return false; throw e; } },
     };
   } catch (e) {
@@ -2290,7 +2291,7 @@ async function saveLook(stRaw, btn) {
     if (!await gate.count()) { note("Not saved: this plan's downloads are used up."); return null; }
     prog(0, "Saving to your library");
     const meta = lookMeta(st, made.ad);
-    if (gate.watermark) meta.hold = "the watermark";   // held from auto-post, as the studio holds a Free save
+    if (gate.watermark && !gate.house) meta.hold = "the watermark";   // held from auto-post, as the studio holds a Free save
     item = await lib.saveVideoAd({
       blob: made.out.blob, name, photo: { blob: photo.blob, name: photo.name, w: photo.w, h: photo.h },
       meta, video: { w: made.ad.W, h: made.ad.H, seconds: st.duration },
@@ -3002,6 +3003,7 @@ async function openFeedView() {
   try { buildQuick(); } catch (e) { console.error("Quick ad could not be set up:", e); const q = $("quick"); if (q) q.hidden = true; }
   try { buildTool(); } catch (e) { console.error("The editor's steps could not be set up:", e); $("main").dataset.view = "edit"; }
   syncMarks(); syncListingGate(); syncLogoPlan();
+  window.addEventListener("storage", e => { if (e.key === "ipla_link") syncMarks(); });
   if (window.pgfxAccount) window.pgfxAccount.onChange(() => { syncMarks(); syncListingGate(); syncLogoPlan(); });
   await start();
   if (new URLSearchParams(location.search).get("everyday") === "picks") {
@@ -3028,7 +3030,7 @@ async function syncMarks() {
   say(true);                                        // until the account says otherwise
   let me = null;
   try { me = await acct.me(); } catch (e) { /* stays marked */ }
-  say(!me || window.PgfxMark.marked(me.plan, me.role));
+  say(!me || window.PgfxMark.marked(me.plan, me.role) || window.PgfxMark.shop(me.role));
 }
 
 /* The phones come over the network, so a dropped connection is retried

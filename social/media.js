@@ -165,6 +165,12 @@ class CampaignAd extends Ad {
   }
 
   frame(ctx, t, quality = EXPORT_QUALITY, dt = 1 / 30) {
+    this.composeFrame(ctx, t, quality, dt);
+    if (!window.PgfxMark) throw new Error("The WeBuy.AD credit did not load. Reload Social Studio.");
+    window.PgfxMark.draw(ctx, this.W, this.H);
+  }
+
+  composeFrame(ctx, t, quality, dt) {
     // Story UI covers the very top and bottom. Inset the entire shared
     // composition, preserving its proportions and collisions at every size.
     // The surrounding ground is the same palette, never a cropped picture.

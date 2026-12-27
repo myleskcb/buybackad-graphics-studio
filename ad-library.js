@@ -501,7 +501,7 @@
     if (web){ if (site) st.vals[tpl.id] = { [web.name]: site }; else st.hidden[tpl.id] = [web.name]; }
     const proj = { kind: 'ez', st };
     const h0 = hold(proj);
-    const held = gate.watermark ? 'the watermark' : (web && site) ? 'a website' : (h0 === 'a website' ? '' : h0);
+    const held = gate.watermark && !gate.house ? 'the watermark' : (web && site) ? 'a website' : (h0 === 'a website' ? '' : h0);
     const name = String(tpl.name || tplId).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-ad-' + gate.px + '.jpg';
     const item = await save({ name, data: url, proj, meta: { hold: held, source: 'studio' } }, true);
     if (item && !opts.quiet) app.toast(item.hold ? 'Saved to your library. ' + heldLine(item.hold) : 'Saved to your library ⭐' + (app.admin() ? '' : ' (1 download used)'), 'success');
@@ -558,7 +558,7 @@
     const title = tidy(made.words.headline) || 'Full ad';
     const name = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-full-ad-' + (ez.format && ez.format !== 'square' ? ez.format + '-' : '') + gate.px + '.png';
     const meta = { title: title.slice(0, 80), category: made.cat || '', template: made.ref, texts, products: made.products || [],
-      hold: gate.watermark ? 'the watermark' : tidy(made.site) ? 'a website' : '', source: 'studio' };
+      hold: gate.watermark && !gate.house ? 'the watermark' : tidy(made.site) ? 'a website' : '', source: 'studio' };
     const item = await save({ name, data: url, proj: null, meta }, true);
     if (item) app.toast(item.hold ? 'Saved to your library. ' + heldLine(item.hold) : 'Saved to your library ⭐' + (app.admin() ? '' : ' (1 download used)'), 'success');
     paint();

@@ -23,6 +23,13 @@ shared attention audit and layout checks; failed copy and contrast checks
 block downloads. The UI uses the same preview as the export. Review the
 actual picture: an attention score is not a verification of inventory facts.
 
+The shop's “Made with www.webuy.ad” credit appears in the preview, the JPG and
+every frame of the MP4. The shared `watermark.js` draws it at staggered positions
+so the domain survives common crops. Check the offer, phone number and any
+platform rules on visible web addresses before posting. The separate
+[Everyday release steps](COMMERCIAL-REVIEW.md#everyday-releases-for-iphones-la)
+cover private experimental backgrounds and the record of issued ads.
+
 Drafts, including their photos, are saved in a separate IndexedDB database in
 the current browser. JSON recipes contain words and design choices only.
 Loading an imported inventory recipe requires attaching its photo again.

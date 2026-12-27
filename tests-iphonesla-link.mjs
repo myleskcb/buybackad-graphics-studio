@@ -397,7 +397,7 @@ test('with a brief active the note says up front that the number goes on and the
   assert.match(words, /Your phone number goes on the picture, big enough to read in a feed/);
   assert.match(words, /No website, QR code, street address or social handle/);
   assert.ok(!/No phone number/.test(words), 'the note no longer forbids the number');
-  assert.match(words, /Sign in as an admin\. Watermarked exports are not sent/);
+  assert.match(words, /Admin downloads carry a light “Made with www\.webuy\.ad” credit while connected\. Free downloads stay out of the shop library/);
 });
 
 // ───────────── the hook ─────────────
@@ -774,7 +774,7 @@ test('index.html loads the link after app.js, before the ad library, and gains n
   assert.ok(at('app.js') > 0 && at('iphonesla-link.js') > at('app.js') && at('ad-library.js') > at('iphonesla-link.js'));
   assert.equal((html.match(/iphonesla-link\.js/g) || []).length, 1);
   // Structured data (application/ld+json) never runs, so the CSP needs no hash for it.
-  assert.equal((html.match(/<script(?![^>]*\bsrc=)(?![^>]*application\/ld\+json)[^>]*>/gi) || []).length, 2, 'the CSP carries exactly two inline hashes');
+  assert.equal((html.match(/<script(?![^>]*\bsrc=)(?![^>]*application\/ld\+json)[^>]*>/gi) || []).length, 3, 'only initial theme, theme toggle and analytics run inline');
 });
 
 test('both copies of the CSP allow the shop in connect-src, identically, and only the apex', () => {
