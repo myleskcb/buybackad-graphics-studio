@@ -1,0 +1,62 @@
+# WeBuy.AD
+
+> WeBuy.AD is a browser-based buyback ad maker for resellers, repair shops and local businesses. It helps a shop tell sellers what it buys, where it operates and how to ask for a quote.
+
+The shop sets its own offer and handles the transaction. WeBuy.AD provides the design tools. A seller looking for a quote should contact the business named in the ad.
+
+You can design and preview without an account. Sign in to download. Start with a photo for a business page, a vertical story or a printable flyer. Check that the channel allows buyback ads before sharing.
+
+## Make an ad
+
+- [Buyback ad maker](https://webuy.ad/) — Start a design in your browser. Add a headline, a phone number and a ZIP code or city. Review the contact details at phone size.
+- [Template gallery](https://webuy.ad/#lp-templates) — Filter by what you buy, then choose a design. The advanced editor gives you control over layers, colours, fonts and your own photos.
+- [Look Book](https://webuy.ad/looks.html) — Browse backgrounds, layouts and video styles that open in the editor.
+- [Video ad maker](https://webuy.ad/motion/) — Choose English, Spanish or both. Preview free. A video download includes a matching photo at no extra download cost.
+- [Business cards](https://webuy.ad/cards/) — Design a two-sided card. Pro and Business include print-ready downloads.
+- [Logo maker](https://webuy.ad/logo/) — Preview your business name on a logo, profile pictures and other brand assets. Choose a one-time kit or a plan that includes it.
+- [Video tutorials](https://webuy.ad/learn.html) — See how the editor works. For current screens, prices and limits, use the studio and plan comparison.
+
+## Plans and downloads
+
+- [Compare plans in USD](https://webuy.ad/#pricing) — Photo and video downloads have separate limits. Annual billing leaves the monthly allowances unchanged.
+- Free (no payment card needed) includes 3 photos a week, video previews only and 5 AI credits a month. Photos are up to 1080 pixels on the short side with a WeBuy.AD watermark.
+- Starter ($25 a month or $250 a year) includes 100 photos a month, video previews only and 50 AI credits a month. Photos are up to 2160 pixels on the short side without a watermark.
+- Pro ($60 a month or $600 a year) includes 500 photos a month, 30 videos a month and 200 AI credits a month. Photos are up to 2160 pixels on the short side without a watermark.
+- Business ($100 a month or $1,000 a year) includes unlimited photos, unlimited videos for your own business and 500 AI credits a month. Photos are up to 2160 pixels on the short side without a watermark.
+- [What each plan includes](https://webuy.ad/about.html) — Free includes every Phones design and the top three in other categories. All paid plans include every design. Business supports your logo on downloaded ads and videos.
+- [AI credits](https://webuy.ad/terms.html#credits) — Monthly credits reset. Extra packs stay available while the account remains open. 100 credits for $9 or 300 credits for $25.
+- [Brand kits](https://webuy.ad/terms.html#kits) — A one-time purchase for one business name. Essentials has 20 files for $14.99. Complete has 50 for $19.99. Save $5 with Starter at checkout. Pro and Business include Complete.
+- [Billing and cancellation](https://webuy.ad/terms.html#billing) — Subscriptions renew automatically. Open Plan & billing and select Manage billing to stop the next renewal.
+- [Common questions](https://webuy.ad/#faq) — Download counts, file sizes, editable details, languages, service areas and saved designs.
+
+## Buyback ad templates by product
+
+- [We Buy Apple ad templates](https://webuy.ad/ads/we-buy-apple.html) — Show sellers which Apple devices your shop buys. Build a flyer for iPhones, iPads, Macs, Apple Watch or AirPods with your area and contact number.
+- [We Buy iPhones ad templates](https://webuy.ad/ads/we-buy-iphones.html) — Make a We Buy iPhones ad for the models and conditions you accept. Ask sellers to text the storage, carrier and condition for a quote.
+- [We Buy iPads ad templates](https://webuy.ad/ads/we-buy-ipads.html) — Create an iPad buyback flyer for mini, Air or Pro models. List screen sizes, Wi-Fi or cellular options, and how sellers can reach your shop.
+- [We Buy MacBooks ad templates](https://webuy.ad/ads/we-buy-macbooks.html) — Build a MacBook Air or Pro buyback ad. Tell sellers which chips, model years and screen conditions you accept and where to send photos.
+- [We Buy Apple Watch ad templates](https://webuy.ad/ads/we-buy-apple-watch.html) — Make an Apple Watch buyback ad for Series, SE or Ultra models. Ask sellers for the case size, connectivity and included accessories.
+- [We Buy AirPods ad templates](https://webuy.ad/ads/we-buy-airpods.html) — Create an AirPods buyback ad for earbuds, charging cases and AirPods Max. Show sellers which models and accessories you take.
+- [We Buy Phones ad templates](https://webuy.ad/ads/we-buy-phones.html) — Make a We Buy Phones flyer for iPhone, Samsung Galaxy and Google Pixel. Add the conditions you accept, your service area and a number for quotes.
+- [We Buy Consoles ad templates](https://webuy.ad/ads/we-buy-consoles.html) — Design a console buyback ad for PlayStation, Xbox and Switch. Let sellers know if you need a controller, dock or cables with the console.
+- [We Buy Computers ad templates](https://webuy.ad/ads/we-buy-computers.html) — Make a computer buyback flyer for laptops, mini PCs, monitors or SSDs. Ask sellers for the specs your shop needs to quote a price.
+- [We Buy Cameras and Drones ad templates](https://webuy.ad/ads/we-buy-cameras.html) — Build a camera or drone buyback flyer. Tell sellers whether to include lenses, batteries and controllers and what photos to send for a quote.
+- [We Buy Gold ad templates](https://webuy.ad/ads/we-buy-gold.html) — Create a We Buy Gold flyer for scrap gold and jewelry. List the karats and items you accept, where to meet and how to request a quote.
+- [We Buy Silver ad templates](https://webuy.ad/ads/we-buy-silver.html) — Design a We Buy Silver ad for sterling flatware, bars and coins. Explain which markings to photograph and how to contact your shop.
+- [We Buy Coins ad templates](https://webuy.ad/ads/we-buy-coins.html) — Make a coin collection buyback ad. Tell sellers whether you buy single coins, graded sets or entire collections and how to request an appraisal.
+- [We Buy Cars ad templates](https://webuy.ad/ads/we-buy-cars.html) — Create a We Buy Cars ad for cars and trucks. Show your pickup area and ask sellers for the year, make, mileage and condition.
+- [We Buy Pokémon Cards ad templates](https://webuy.ad/ads/we-buy-pokemon-cards.html) — Design a Pokémon card buyback ad for graded cards, binders or sealed products. Tell collectors how to send photos and request a quote.
+- [We Buy Sports Cards ad templates](https://webuy.ad/ads/we-buy-sports-cards.html) — Create a sports card buyback ad for rookies, vintage cards and graded slabs. Let sellers know if you buy singles or entire collections.
+- [We Buy Diabetic Test Strips ad templates](https://webuy.ad/ads/we-buy-test-strips.html) — Preview a diabetic supplies ad. Check local requirements and restrictions on advertising medical supplies before using it.
+
+## Guides that use your own photo
+
+- [How to make a sneaker buyback ad](https://webuy.ad/ads/we-buy-sneakers.html) — Make a sneaker buyback ad with your own photo. List sizes, wear and proof of purchase so sellers know which pairs to bring in.
+- [How to make a retro game buyback ad](https://webuy.ad/ads/we-buy-retro-games.html) — Adapt a console design with your own photo for a retro game buyback ad. Specify loose cartridges, boxed games and complete systems.
+
+## Support and policies
+
+- [Contact support](https://webuy.ad/terms.html#contact) — Email support@webuy.ad for account, billing or data requests.
+- [Privacy policy](https://webuy.ad/privacy.html) — Drafts stay in the browser. Saved library ads are stored on the account. Anyone with a shared library link can view those ads.
+- [Terms of service](https://webuy.ad/terms.html) — Subscription terms, refunds, usage rights and acceptable use.
+- [Product photo credits](https://webuy.ad/credits.html) — Photographers, original files, licenses and changes to product photos.

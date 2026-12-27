@@ -2,11 +2,19 @@
 # canonical URL name that address: move them together if it ever changes.
 User-agent: *
 Allow: /
+Allow: /llms.txt
+Allow: /llm.txt
 Disallow: /api/
 Disallow: /pick.html
 Disallow: /approve.html
 Disallow: /library.html
 Disallow: /phonegfx-studio.html
 Disallow: /admin-ads/
+Disallow: /social/
+Disallow: /master-library
+Disallow: /image-picks
+Disallow: /motion/ratings
+Disallow: /motion/views-sheet
+Disallow: /motion/audit-sweep
 
 Sitemap: https://webuy.ad/sitemap.xml

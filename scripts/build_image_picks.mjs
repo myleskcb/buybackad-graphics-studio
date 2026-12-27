@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { basename } from 'node:path';
 import assert from 'node:assert/strict';
+import { photoCredits } from './photo_credits.mjs';
 const root = new URL('../', import.meta.url);
 const read = file => readFileSync(new URL(file, root), 'utf8');
 const json = file => JSON.parse(read(file));
@@ -108,16 +109,5 @@ function write(file, body) {
   else writeFileSync(new URL(file, root), body);
 }
 write('assets/image-picks.json', JSON.stringify({names, items}) + '\n');
-const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
-const credits = Object.entries(catalog).map(([id, v]) => {
-  const src = v.reference || sources[id];
-  return `<article><h2>${esc(v.label)}</h2><a href="${esc(src.page)}">${esc(src.title)}</a> · ${esc(src.artist)} · ${src.terms ? '<a href="' + esc(src.terms) + '">' + esc(src.license) + '</a>' : esc(src.license)}<p>${esc(src.note)}</p></article>`;
-});
-write('credits.html', `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Product photo credits · WeBuy.ad</title><link rel="stylesheet" href="/image-picks.css"></head>
-<body><main class="credits"><a href="/">WeBuy.ad</a><h1>Product photo credits</h1>
-<p>Source images, photographers and licenses for the latest photo collection. Cropped versions of ShareAlike photos are available under the same license as the original. Photographers do not endorse these ads.</p>
-${credits.join('\n')}
-</main></body></html>\n`);
+write('credits.html', photoCredits(catalog, sources));
 console.log(items.length, 'unique images,', new Set(items.flatMap(i => i.groups)).size, 'groups,', Object.keys(previews).length, 'previews.');

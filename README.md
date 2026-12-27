@@ -101,9 +101,12 @@ the lookup key to it; people already subscribed keep theirs.
 each paid model's price and the margin targets. `PLANS`/`PACKS` in the SaaS
 section of `app.js` (between `PLANS:BEGIN` and `PLANS:END`) is what the plans
 page shows. The same numbers are written out in `index.html` (#pricing, the
-FAQ, the sign-up chooser), `about.html`, `terms.html` and `COMMON_FAQ` in
-`scripts/build_seo_pages.mjs`; run that script after editing the FAQ, it
-rebuilds the ld-faq JSON-LD and the category pages. **`node
+FAQ, the sign-up chooser), `about.html` and `terms.html`.
+After editing the plans, public pages or FAQ, run `node scripts/build_seo_pages.mjs`.
+It refreshes the FAQ and offer metadata, category guides, sitemap and matching
+`llms.txt` and `llm.txt` product guides. Run `node scripts/csp_hashes.mjs` after
+changing homepage JSON-LD. Use `node scripts/build_seo_pages.mjs --check` to
+verify those generated files without rewriting them. **`node
 scripts/plan_economics.mjs` fails if any plan or pack can lose its margin at
 worst, or if a copy says a different number.** `scripts/billing_check.mjs`
 walks credits, downloads and the whole Stripe loop against a stand-in Stripe,

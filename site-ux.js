@@ -3,7 +3,7 @@
    Site UX helpers. One additive file, loaded after app.js; nothing in app.js
    is edited for it and it only uses what the page already exposes in the DOM.
 
-   1. ?cat=<category> opens the landing gallery on that category. The category
+   1. ?cat=<category>&line=<optional device> opens the landing gallery on that category. The category
       pages under ads/ link here ("See every gold design"), and before this the
       gallery could not be reached filtered from a URL at all. It clicks the
       same chip a visitor would, so the filter, counts and paging are the
@@ -13,24 +13,33 @@
       that same click, so it can only do what clicking outside already does.
    ═══════════════════════════════════════════════════════ */
 (() => {
-  const CATS = ['phones', 'gold', 'silver', 'coins', 'cars', 'strips', 'pokemon', 'sports',
-    'gaming', 'audio', 'computers', 'wearables', 'cameras', 'offer', 'classics'];
-
-  let cat = '';
-  try { cat = new URLSearchParams(location.search).get('cat') || ''; } catch (e) {}
-  if (CATS.indexOf(cat) >= 0) {
-    let tries = 0;
-    const tick = () => {
-      const chip = document.querySelector('#lp-chips .chip[data-cat="' + cat + '"]');
-      if (chip) {
-        chip.click();
-        const sec = document.getElementById('lp-templates');
-        if (sec) sec.scrollIntoView({ block: 'start' });
-        return;
+  const params = new URLSearchParams(location.search);
+  const cat = params.get('cat'), line = params.get('line');
+  const chips = document.getElementById('lp-chips');
+  if (cat && chips) {
+    // Wait for the actual gallery, even on a slow connection. Only select
+    // existing buttons and never insert query strings into a selector.
+    const select = () => {
+      const chip = Array.from(chips.querySelectorAll('[data-cat]')).find(b => b.dataset.cat === cat);
+      if (!chip) return;
+      chip.click();
+      // The category click builds its own sub-chips synchronously.
+      if (line) {
+        const sub = Array.from(document.querySelectorAll('#lp-subchips [data-line]')).find(b => b.dataset.line === line);
+        if (sub) sub.click();
       }
-      if (++tries < 60) setTimeout(tick, 250);   // the gallery builds after fonts and the index load
+      const sec = document.getElementById('lp-templates');
+      if (sec) sec.scrollIntoView({ block: 'start' });
     };
-    tick();
+    if (chips.querySelector('[data-cat]')) select();
+    else {
+      const observer = new MutationObserver(() => {
+        if (!chips.querySelector('[data-cat]')) return;
+        observer.disconnect();
+        select();
+      });
+      observer.observe(chips, { childList: true });
+    }
   }
 
   document.addEventListener('keydown', (e) => {
