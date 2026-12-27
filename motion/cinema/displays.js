@@ -162,7 +162,8 @@ export async function prepareLook(id,opts={},loader=getDefault){
   panel.height=needPanel?Math.round(1700*Math.min(1,1/ratio)):1;
   if(needPanel) drawScreen(panel.getContext("2d",{alpha:overlay}),overlay?"overlay":key,image,opts.logo);
   const tint=swatch(model,color).slice(1).match(/../g).map(n=>parseInt(n,16)/255);
-  return {id,model,device,dims,lid,tint,panel,onyx,front:!lid&&opts.front,hide:!!opts.hide,
+  // Keep the original iPhone inlay even when an older saved look requests a bare back.
+  return {id,model,device,dims,lid,tint,panel,onyx,front:!lid&&opts.front,hide:device!=="iphone"&&!!opts.hide,
     overlay,replace,set:Math.max(0,sets.findIndex(([k])=>k===opts.set))};
 }
 
@@ -392,7 +393,7 @@ const shader=`
       if(front && swap && abs(facing)>(mac?.015:.085) && border<aa){
         col=mix(finish(p,col),col,smoothstep(-aa,aa,border));
       }
-      if(!front && hide && abs(facing)>.085)col=cleanMetal(q,col);
+      if(!phone && !front && hide && abs(facing)>.085)col=cleanMetal(q,col);
     }
     outColor=vec4(col,base.a);
   }`;

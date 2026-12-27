@@ -12,7 +12,7 @@ The film selector includes 120 iPhone, 20 iPad and 16 MacBook finishes. The 16 a
 
 MacBooks open with the display from the matching model file. Air and Neo have four finish-specific designs each. For the selected Pro files, the 14″ Space Black has light bars and the other three share the black artwork. The macOS group comes first on a MacBook. It also offers Lake Tahoe, Sonoma and two iMac colours. **Studio → Solstice · Dusk** and **Solstice · Glacier** use warm and cool variants of the same curved, layered artwork. The display aspect ratio determines its composition. The laptop always faces forward in the closing shot. Inspect the lid at four seconds or rotate the computer in **360°**.
 
-**Backdrop** sets the colour of the closing set independently for all three families. Choose Black tie, Moonlight, Rose or Graphite. The opening macro sequence keeps its original lights. **Hide device logo** (**Hide lid logo** on MacBooks) blends the surrounding metal across the rear inlay in the film and during rotation. **Show my PNG** puts an image over the wallpaper, aligned with the screen. Use a transparent PNG up to 8 MB and 4096 × 4096 pixels. Both switches start off each time the editor opens. The file is read locally. The campaign includes the composited picture and video. The account watermark is separate.
+**Backdrop** sets the colour of the closing set independently for all three families. Choose Black tie, Moonlight, Rose or Graphite. The opening macro sequence keeps its original lights. Every iPhone retains the Apple logo in the film, photo and rotation. The rear logo switch is available only on iPad and MacBook. **Show my PNG** puts an image over the wallpaper, aligned with the screen. Use a transparent PNG up to 8 MB and 4096 × 4096 pixels. The screen logo starts off each time the editor opens. The file is read locally. The campaign includes the composited picture and video. The account watermark is separate.
 
 The front shot uses WebGL 2 for the moving screen, rails, reflections and glass over a Cycles render of the empty plinth. The turn uses the device geometry rendered at 120 angles. Keep the source panels and private projects outside the site. The maker samples displays from full device renders. If the dimensions, camera rig or turn framing change, recheck the transforms in `motion/cinema/displays.js` at oblique angles and during each macro cut.
 
@@ -91,6 +91,8 @@ The [iPhone 16](https://support.apple.com/en-us/121029) is 71.6 × 147.6 mm. The
 
 Use the ten separate no-SIM files. The files vary slightly in scale and material identifiers. Measure the enclosure and glass first, then normalise the assembly to its published dimensions. Preserve the actual camera collars, flash, microphone, Action button, volume controls, side button and Camera Control. Keep the satin aluminium, camera glass, back and inlay as distinct surfaces. The lighting response and inner optics are approximations. The native screens are static artwork embedded in the source models. Matching uses the complete view of each device. Both sizes share the same five wallpaper designs, so the manual iOS picker lists each design once.
 
+For Ultramarine, compare the lit glass, rim and camera housing with [Apple’s side view](https://www.apple.com/newsroom/images/2024/09/apple-introduces-iphone-16-and-iphone-16-plus/article/Apple-iPhone-16-lineup-240909_big.jpg.large_2x.jpg) and [angled view](https://www.apple.com/newsroom/images/2024/09/apple-introduces-iphone-16-and-iphone-16-plus/article/Apple-iPhone-16-hero-240909_inline.jpg.large_2x.jpg). Check the rendered output at frame 150 under the moving key. Use eight Cycles samples for these two finishes. The material input is specific to AgX and this studio. The turn swatch has its own lighting.
+
 The maker still uses the original regular 16 photograph IDs. Both [the 16](https://webuy.ad/motion/?device=iphone-16-ultramarine) and [the 16 Plus](https://webuy.ad/motion/?device=iphone-16-plus-ultramarine) now use the Cycles build below. Keep these devices out of the generic orbit film generator. Run the capture index, catalog and verification commands in the shared catalog section after installing the films. The Plus has orthographic backs from its own models. All ten turns are calibrated against the lower glass of the corresponding finish. The private review includes **Compare sizes**. Drag one slider to rotate the two phones at the same physical scale. Download links follow the selected size and finish.
 
 ### Private build
@@ -116,7 +118,7 @@ node scripts/cinema/collection.mjs "$T" --sixteen --build --proof
 "${blender[@]}" scripts/cinema/verify_scenes.py -- --sixteen "$T/out"
 ```
 
-The original run encoded SceneKit turns directly from a downsampled 2120 px render into 460 × 950 WebPs. The rebuild passes through PNGs. Check the native screens, two camera apertures, button close-ups and rear logo at a grazing angle. Use --sixteen --build --install after reviewing the films. Adding Front.mp4, Front.jpg, Native.jpg and Unbranded.jpg for each finish enables the additional review tabs after --sixteen --page. Run scripts/cinema/check.mjs with --sixteen --encode and repeat with --square. Check the ten turns, both aspect ratios and the two controls in the actual editor.
+The original run encoded SceneKit turns directly from a downsampled 2120 px render into 460 × 950 WebPs. The rebuild passes through PNGs. Check the native screens, two camera apertures, button close-ups and rear logo at a grazing angle. Use --sixteen --build --install after reviewing the films. Adding Front.mp4, Front.jpg and Native.jpg for each finish enables the additional review tabs after --sixteen --page. Run scripts/cinema/check.mjs with --sixteen --encode and repeat with --square. Check the ten turns, both aspect ratios and the optional screen PNG in the actual editor.
 
 ## iPhone 17 and iPhone Air
 
@@ -146,7 +148,7 @@ node scripts/cinema/collection.mjs "$T" --standard --build
 
 Cycles lights 15 key views per finish. The local compositor projects those views onto the moving triangles at 192 camera poses with a depth test. The 360° controls use separate SceneKit frames. For the original run seven turns went straight from Core Graphics to WebP with the same geometry and angles. The command above encodes through intermediate PNG files.
 
-Inspect the wide shot, both sides and the camera macro. Check the Air for overlapping glass below the platform, and hide the inlay at grazing angles. To install the inspected films locally, add --install to the collection build. With the local server running, use scripts/cinema/check.mjs --standard --encode and repeat with --square. Check all finishes, scripts/turn3d_check.mjs and scripts/audit_phone_views.py. Add Front.mp4, Front.jpg, Native.jpg and Unbranded.jpg to each private folder, then use --standard --page to refresh the review.
+Inspect the wide shot, both sides and the camera macro. Check the Air for overlapping glass below the platform, and check that the inlay stays visible at grazing angles. To install the inspected films locally, add --install to the collection build. With the local server running, use scripts/cinema/check.mjs --standard --encode and repeat with --square. Check all finishes, scripts/turn3d_check.mjs and scripts/audit_phone_views.py. Add Front.mp4, Front.jpg and Native.jpg to each private folder, then use --standard --page to refresh the review.
 
 ## iPhone 17 Pro and Pro Max
 
@@ -184,7 +186,7 @@ node scripts/cinema/collection.mjs "$T" --seventeen --build
 "${blender[@]}" scripts/cinema/verify_scenes.py -- --seventeen "$T/out"
 ```
 
-Check the three full device screens from work before copying the WebPs to motion/cinema/faces. With the inspected plates installed using --seventeen --build --install, run scripts/cinema/check.mjs twice with --seventeen --encode, adding --square the second time. Check all finishes and turns as above. The private review also recognises Front.mp4, Front.jpg, Native.jpg and Unbranded.jpg alongside each film. Rebuild just the page with --seventeen --page after adding those proofs.
+Check the three full device screens from work before copying the WebPs to motion/cinema/faces. With the inspected plates installed using --seventeen --build --install, run scripts/cinema/check.mjs twice with --seventeen --encode, adding --square the second time. Check all finishes and turns as above. The private review also recognises Front.mp4, Front.jpg and Native.jpg alongside each film. Rebuild just the page with --seventeen --page after adding those proofs.
 
 ## iPads and MacBooks
 

@@ -162,10 +162,12 @@ if(process.argv.includes("--build") || process.argv.includes("--page")){
   const links=sheets.filter(f=>existsSync(join(dir,f+".jpg"))).map(f=>`<a href="${f}.jpg">${f}</a>`);
   if((seventeen||standard)&&existsSync(join(dir,"Collection.mp4")))links.unshift('<a href="Collection.mp4">Collection film</a>');
   if(existsSync(join(dir,"Studio.html")))links.unshift('<a href="Studio.html">Interactive studio</a>');
+  if(existsSync(join(dir,"Color.jpg")))links.push('<a href="Color.jpg">Finish comparison</a>');
+  if(existsSync(join(dir,"Screen-logo.png")))links.push('<a href="Screen-logo.png" download>Screen logo PNG</a>');
   if(mac||seventeen||standard)for(const id of ids){
     if(!existsSync(join(dir,id,"Custom.mp4")))continue;
     const {color,model}=byId[id];
-    links.push(`<a href="${id}/Custom.mp4">Sample · ${seventeen||standard?modelTitle(model):finishTitle(color,model)}</a>`);
+    links.push(`<a href="${id}/Custom.mp4">PNG film · ${seventeen||standard?modelTitle(model):finishTitle(color,model)}</a>`);
   }
   const catalogue=bodies.map(body=>({
     id:body,title:modelTitle(body),family:family(body),fronts,

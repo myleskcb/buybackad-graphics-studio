@@ -7650,3 +7650,15 @@ Complete and audit the batch before recording issued IDs. A change to the
 artist, sound or credit requires fresh proofs. Verify real wallet availability
 and delivery on a real purchase. Public campaign drafts stay outside this
 repository. Never package the launch kit into the website.
+
+### 2026-12-27 · Ultramarine and the rear Apple logo
+
+**Studied** Apple’s angled and side views of the 16 and 16 Plus. The earlier calibration checked the 360° frames against a catalogue photograph. The Cycles film uses a different light and view transform, and the diffuse blue was too pale under the moving key.
+
+**Measured** an sRGB patch at 44% across and 45% down the full frame of the regular 16 at pose 150. The old result was (162, 179, 219). The revised one is (132, 151, 227). A midtone on the angled Apple photograph at 28% across and 57% down was (135, 152, 216). The light and angle differ. Use several patches to check how the colour changes across the glass.
+
+**Rejected** one flat tint on every surface and any proof of a bare iPhone back. Preserve the device mark in the 360° view and exports, including when a stored selection requests removal.
+
+**Changed** the two Ultramarine Cycles scenes and masters, the live iPhone controls and phone review. The optional screen PNG belongs to the shop. Use the supplied iPhones.LA wordmark in private shop proofs. Leave iPad and MacBook controls independent.
+
+**RESUME HERE** Review the actual encoded closing frame and the turn. Compare the regular and Plus shots under the same key, then check the phone screen with branding off and on. Run the cinema checks for both shapes, an iPad and a MacBook before deploying a shared control change.

@@ -8,7 +8,7 @@ from standard import optics, display_surface
 
 # Rail, lower glass, camera glass, inlay. Calibrated against the five 16 backs.
 colors={
-    'ultramarine':('6a76dc','798ee0','3844bd','475ab7'),
+    'ultramarine':('555abb','5b61ea','3a2dbe','6163af'),
     'teal':('509296','8fc1bf','327978','498887'),
     'pink':('da74ab','ef99c8','c74689','c45190'),
     'white':('cfcfd1','f1f2ee','dfdfdf','b9baba'),
@@ -43,10 +43,15 @@ def build(path,model,color,panels,bounds):
     bpy.context.view_layer.update()
     rail,glass,shelf,mark=map(linear,colors[color])
     metal=surface('Anodized aluminum',rail,.32,.76,.045)
-    back=surface('White glass' if color=='white' else 'Color-infused glass',glass,.41,.055,.105)
+    ultra=color=='ultramarine'
+    back=surface('White glass' if color=='white' else 'Color-infused glass',glass,.41,.055,.08 if ultra else .105)
+    if ultra:
+        # The neutral key washes out the blue-violet glass under AgX.
+        # Match the lit face and the falloff separately from the metal inlay.
+        back.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value=.33
     bump=surface('Camera glass',shelf,.28,.16,.18)
     band=surface('Radio breaks',tuple(v*.60 for v in rail),.51,.02)
-    logo=surface('Mirror inlay',mark,.23,.60,.12)
+    logo=surface('Mirror inlay',mark,.29 if ultra else .23,.45 if ultra else .60,.12)
     ring=surface('Lens collar',rail,.175,.86,.18)
     matte=surface('Mask',(.005,.006,.008),.24,.49,.1)
     control=surface('Camera Control glass',tuple(v*.35 for v in rail),.16,.36,.32)

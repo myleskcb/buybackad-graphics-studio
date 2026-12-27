@@ -147,7 +147,7 @@ async function changeLook(focus) {
   const file=$("png").files[0];
   if(!mac && focus==="screen") $("face").value="front";
   const front=!mac && $("face").value==="front";
-  const settings={front, hide:$("hide-logo").checked, wall:$("wall").value,
+  const settings={front, hide:!$("hide-logo").disabled && $("hide-logo").checked, wall:$("wall").value,
     set:$("set").value};
   try {
     if(show && file) settings.logo=await readLogo(file);
@@ -297,6 +297,9 @@ async function choose(id, time=+$("time").value) {
   const mac=group==="mac";
   $("stage").classList.toggle("mac",mac);
   $("face").closest("label").hidden=mac;
+  const hideLogo=$("hide-logo");
+  hideLogo.closest("label").hidden=hideLogo.disabled=group==="iphone";
+  if(hideLogo.disabled)hideLogo.checked=false;
   $("hide-text").textContent=mac?"Hide lid logo":"Hide device logo";
   const picker=$("wall"),wall=picker.value;
   // Keep the device's own OS first after Match. Moving an optgroup can

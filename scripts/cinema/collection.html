@@ -154,10 +154,15 @@ function render(){
   const macros=body().family==="mac"?["Keys","Ports","Lid"]:
     studio?["Lens",body().id==="tab-mini"?"Edge":"Buttons","USB-C"]:[body().id==="iphone-air"?"Lens":"Lenses","Action",/^(1[67]-|iphone-)/.test(body().id)?"Camera Control":"Side button"];
   const views=["Film","360°",...macros,body().fronts?"Back":"Wide"];
-  if(body().fronts)views.push("Front","No logo","Front film");
+  if(body().fronts){
+    views.push("Front");
+    if(studio)views.push("No logo");
+    views.push("Front film");
+  }
   const compare=pair && view===views.length;
   if(pair)views.push("Compare sizes");
-  const movie=view===8?name+"/Front":file,playing=view===0||view===8;
+  const frontFilm=views[view]==="Front film";
+  const movie=frontFilm?name+"/Front":file,playing=view===0||frontFilm;
   if(video.dataset.id!==movie){
     const at=video.currentTime||0;
     video.dataset.id=movie;

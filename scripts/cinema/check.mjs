@@ -89,11 +89,19 @@ try {
     },[mac,seventeen,standard]);
     await shot(mac?4:6.25);
     const rear=await pixel();
-    await page.check("#bt-hide-logo");
-    await ready();
-    assert((await pixel()).some((v,i)=>Math.abs(v-rear[i])>12));
-    await page.uncheck("#bt-hide-logo");
-    await ready();
+    if(subject==="iphone"){
+      assert(await page.isHidden("#bt-hide-logo") && await page.isDisabled("#bt-hide-logo"));
+      assert.equal(await page.evaluate(async id=>{
+        const {prepareLook}=await import("./cinema/displays.js");
+        return (await prepareLook(id,{hide:true})).hide;
+      },model+"-"+finish.toLowerCase().replaceAll(" ","-")),false);
+    }else{
+      await page.check("#bt-hide-logo");
+      await ready();
+      assert((await pixel()).some((v,i)=>Math.abs(v-rear[i])>12));
+      await page.uncheck("#bt-hide-logo");
+      await ready();
+    }
     assert((await pixel()).every((v,i)=>Math.abs(v-rear[i])<=2));
     if(mac)await shot(6.25);
     else await page.selectOption("#bt-face","front");
@@ -141,7 +149,7 @@ try {
     assert.deepEqual(await pixel(),swapped);
     await page.check("#bt-show-logo");
     await ready();
-    await page.check("#bt-hide-logo");
+    if(subject!=="iphone")await page.check("#bt-hide-logo");
     await ready();
     if(mac)await page.click('#bt-studio [data-time="6.25"]');
     else assert.equal(await input("face"),"front");
