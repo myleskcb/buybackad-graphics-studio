@@ -7662,3 +7662,13 @@ repository. Never package the launch kit into the website.
 **Changed** the two Ultramarine Cycles scenes and masters, the live iPhone controls and phone review. The optional screen PNG belongs to the shop. Use the supplied iPhones.LA wordmark in private shop proofs. Leave iPad and MacBook controls independent.
 
 **RESUME HERE** Review the actual encoded closing frame and the turn. Compare the regular and Plus shots under the same key, then check the phone screen with branding off and on. Run the cinema checks for both shapes, an iPad and a MacBook before deploying a shared control change.
+
+### 2026-12-27 · Ultramarine in the private iPhone box selector
+
+**Studied** ten real-world photos including daylight, a retail display and a phone beside its lid. The previous warm view drifted toward violet. The local Proofs/Ultramarine checks.json records the ten source pages and the sample values. No reference photography went into the artwork.
+
+**Measured** HSV hue from 9 × 9 pixel median RGB patches of the glass. The ten photo samples ranged from 216.5° to 225.1° with a median of 219.5°. At 65% across and 46% down the regular 16, the warm preview moved from 247.5° to 220°. After reducing red in the finish and adjusting the simulated warm light, both sizes measured 219.7° to 222.4° across the three setups. Web photos have different white balances. These samples guide the look and cannot establish a physical match.
+
+**Checked** the local selector after installation. Twelve box scenes and twelve ad previews changed. All nine Good originals, the other 39 alternatives and the box positions stayed byte-identical. Verified the offline picker and both sizes, then refreshed the shared library and found all 72 editable scenes. No public artwork or app code changed.
+
+**RESUME HERE** Open Phone audit.html in the private iPhone colors folder and follow the Ultramarine comparison link. Check New #17 option 2 and New #22 option 2 for the Plus and regular phone beside the lid. Keep the public film and private selector separate pending review.
