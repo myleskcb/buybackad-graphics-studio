@@ -4,7 +4,7 @@ import { TRACKS } from "./tracks.js";
 import {yearLayouts,yearTrack} from "./year-studies.js";
 import {applyBackground} from "./stage-backgrounds.js";
 import {stageFor, stageReady, planStage, paintStage} from "./season-stage.js";
-import { deviceMix, mixIds, mixReady, mixAssets, placeMix, namesBoth } from "./device-mix.js";
+import { CUTOUT_REV, deviceMix, mixIds, mixReady, mixAssets, placeMix, namesBoth } from "./device-mix.js";
 import { artOf, artStyle, artReady, planArt, paintArt, artFindings } from "./art-direction.js";
 import { ledge } from "./seasonal-art.js";
 import { planSpot, opening } from "./spot.js";
@@ -2874,7 +2874,7 @@ export function fullMeasure(ad) {
    picture replaced under its own name stayed stale for a returning visitor for up to a month; the relit
    Camry (rule 188) would not have reached the owner's own browser. Every picture loadSubjectSet asks for
    carries it, as app.js's ASSET_REV does for the studio's: bump both whenever assets/cutouts changes. */
-export const CUTOUT_REV = "20261125a";
+export { CUTOUT_REV };
 export async function loadSubjectSet(subject, setIndex = 0, base = "../assets/cutouts/", opts = {}) {
   const sets = subject.sets || [], pool = subject.pool || [];
   // the first set is the line's pool when it has one, and each seed draws one entry of it

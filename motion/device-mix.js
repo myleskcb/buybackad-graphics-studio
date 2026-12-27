@@ -125,13 +125,16 @@ export function deviceMix(st, seed, picked = false) {
   return choice || "";
 }
 
+// Mixed compositions and individual pictures share the same 30-day cache.
+// Bump with ASSET_REV in app.js whenever a cutout is replaced in place.
+export const CUTOUT_REV = "20261227a";
 const images = new Map();
 export async function mixReady(key, phones) {
   if (!Object.hasOwn(groups, key)) return;
   await Promise.all(groups[key].slice(1).map(([name]) => {
     if (!images.has(name)) {
       const [file, model, finish] = views[name], img = new Image();
-      img.src = new URL("../assets/cutouts/" + file + ".webp", import.meta.url).href;
+      img.src = new URL("../assets/cutouts/" + file + ".webp?v=" + CUTOUT_REV, import.meta.url).href;
       const item = { img, meta: { id: "sub-" + file, model, finish, flat: true, metal: "#888888" } };
       item.ready = img.decode().then(() => {
         item.meta.w = img.naturalWidth;

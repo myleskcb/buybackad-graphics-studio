@@ -7676,3 +7676,11 @@ The owner preferred the sunlight iPhone 16 Ultramarine to the darker studio lid.
 **Result** All 156 finishes checked, 79 phone stills and 94 phone turns updated, 137 film pairs regenerated. Existing audio preserved. The median across finishes of the mean absolute per-channel gap to the sampled reference went from 18.7 to 6.3 in turns and 18.7 to 7.0 at the closing pose. The preview and master samples differed by at most four levels per channel at 6.25 seconds. These are comparisons of lit screen pixels. The values depend on camera and exposure.
 
 **RESUME HERE** Open Device finishes.html in the private iPhone colors review folder. Start with the annotated high-reflection finishes. Check both light and dark backgrounds before adjusting a target. Preserve the original designs, ballots and sunlight print maps.
+
+### Refresh saved cutouts on returning browsers
+
+After the color audit, the mixed-device loader still used unversioned URLs with a 30-day browser lifetime. It now shares CUTOUT_REV with the individual subject loader. Keep app.js ASSET_REV in step. The browser test in scripts/device_mix_check.mjs verifies both cutout URLs in the mixed Ultramarine phone and tablet pair. In the private box collection, 27 scenes and 25 ad options changed across the two passes. The 64 projections and all nine original vote images are unchanged.
+
+The separate CVD report is byte-identical to 97e4581c4. White on Pink, Yellow on Red and Lime on Magenta still fall below the simulated deutan text threshold. The ad palettes are unchanged.
+
+**RESUME HERE** Compare Retail finishes.jpg and the live still and video makers before approving future palette changes. Recheck the versioned URLs with GFX_BASE pointing to the local studio.

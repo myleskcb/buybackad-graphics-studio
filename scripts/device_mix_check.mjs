@@ -18,6 +18,15 @@ try {
   page.on("pageerror", e => errors.push(e.message));
   await page.goto(new URL("?demo=1", base).href);
   await page.waitForFunction(() => window.FullAdStudio);
+  const rev = readFileSync(new URL("../app.js", import.meta.url), "utf8").match(/const ASSET_REV = ['"]([^'"]+)/)[1];
+  const versions = await page.evaluate(async () => {
+    const { mixReady } = await import("/motion/device-mix.js");
+    const { CUTOUT_REV } = await import("/motion/fullad.js");
+    const photos = {};
+    await mixReady("mix-blue-lemon", photos);
+    return [CUTOUT_REV, ...Object.values(photos).map(p => new URL(p.img.src).searchParams.get("v"))];
+  });
+  assert.deepEqual(versions, [rev, rev, rev], "Stale mixed-product artwork");
   const stats = await page.evaluate(async ids => {
     const M = await import("/motion/fullad.js"), E = await import("/motion/engine.js");
     const { deviceMix, mixIds } = await import("/motion/device-mix.js");
