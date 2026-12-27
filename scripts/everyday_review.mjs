@@ -7,30 +7,16 @@ import { families, everyday } from "../motion/everyday/catalog.js";
 import { pool } from "../motion/everyday/pool.js";
 import { TRACKS } from "../motion/tracks.js";
 import { everydayCampaign } from "./everyday_campaign.mjs";
+import { privateDir, candidate, houseSet } from "./house_stage.mjs";
 import { checkRecipe } from "./shop_recipe.mjs";
 const queue = everydayCampaign();
-const src = ".render/everyday/",
-  out = ".render/everyday-48/";
+const src = privateDir + "/",
+  out = privateDir + "/review/";
 const load = (f) => fs.readFileSync(f, "utf8");
-const ideas = [
-  "Gold edges and measured turns under soft studio light.",
-  "Watch the camera rail catch the light as the finish turns.",
-  "A low sun moves across the water behind the offer.",
-  "Two devices trade depth and tilt in counterpoint.",
-  "A magazine cover built around the buying headline.",
-  "Frosted panels move behind the product at different speeds.",
-  "Watch and earbuds lock into place around the phone.",
-  "Hailuo city footage with a sound cue for the change in light.",
-  "Brass lines and green paint take their cues from motorsport.",
-  "Light follows the product around a turntable.",
-  "Layers of cut paper shift on the musical accents.",
-  "Hard turns and bold type hit the drums.",
-  "The studio warms up as the sun drops over the horizon.",
-  "Two generations trade places in the spotlight.",
-  "A scanning light measures the product as it turns.",
-  "The buying offer and real phone number lead the composition.",
-];
-const data = families.map((name, i) => [name, ideas[i]]);
+const data = families.map((name, i) => {
+  const sets = queue.slice(i * 3, i * 3 + 3).map((r) => houseSet(r.id).shape);
+  return [name, "Compare the " + sets[0] + ", " + sets[1] + " and " + sets[2] + " backgrounds."];
+});
 const report = load(src + "audit.csv");
 fs.mkdirSync(out + "media", { recursive: true });
 const items = queue.map((r) => {
@@ -52,6 +38,8 @@ const items = queue.map((r) => {
   }
   return {
     ...traits,
+    release: candidate,
+    background: r.houseSet,
     name: film.name,
     take: "ABC"[film.take],
     subject: !r.file ? "iPhone" : r.subject === "mac" ? "MacBook" : "iPad",

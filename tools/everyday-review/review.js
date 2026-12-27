@@ -1,4 +1,6 @@
 const $ = (id) => document.getElementById(id);
+$("release").textContent = items[0].release;
+const reviewKey = storageKey + ".ipla." + items[0].release;
 const label = (s) => s[0].toUpperCase() + s.slice(1);
 const elements = new Map(),
   sections = new Map();
@@ -10,7 +12,7 @@ function announce(message) {
   $("storage").textContent = message;
 }
 try {
-  state = readBoard(JSON.parse(localStorage.getItem(storageKey) || "null") || blank(), items);
+  state = readBoard(JSON.parse(localStorage.getItem(reviewKey) || "null") || blank(), items);
   announce("Saved in this browser");
 } catch {
   announce("Use Save ratings to keep a copy.");
@@ -23,7 +25,7 @@ function refreshProgress() {
 function persist() {
   refreshProgress();
   try {
-    localStorage.setItem(storageKey, JSON.stringify(state));
+    localStorage.setItem(reviewKey, JSON.stringify(state));
     announce("Saved in this browser");
   } catch {
     announce("Browser storage unavailable. Save ratings to a file.");
@@ -108,7 +110,7 @@ function create(d) {
   const url = "media/" + d.file;
   get("video").poster = get(".photo").href = url + ".jpg";
   get("video").src = get(".movie").href = url + ".mp4";
-  get(".index").textContent = d.design + "  /  " + d.take;
+  get(".index").textContent = d.id + "  /  " + d.take;
   get(".subject").textContent = d.subject + " · 8s" + (d.live ? " · Hailuo" : "");
   get("h3").textContent = d.name;
   get(".track").textContent = "♫  " + d.title + "  ·  " + d.sounds.slice(0, 2).join(" + ");

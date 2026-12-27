@@ -816,7 +816,7 @@ function frameSet(ad, t) {
   // Extend the wings behind centred scenes. The camera and all foreground
   // objects, including cutouts, stay at uniform scale.
   const w = layout.split || stub || layout.window ? 1000 * z : 1000;
-  if (ad.stage.turn && layout.window && !ad.stage.s.clip) {
+  if (ad.stage.turn && layout.window && !ad.stage.s.clip && !ad.stage.s.houseSet) {
     // Extend the studio lighting to the full aperture behind the turn.
     const centre=y+282*z;
     const g=c.createRadialGradient(x,centre,40,x,centre,266);

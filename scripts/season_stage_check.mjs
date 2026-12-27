@@ -1,4 +1,4 @@
-import { checkPictures, checkRecipe, phoneIds } from "./shop_recipe.mjs";
+import { checkPictures, checkRecipe, phoneIds, renderRevision } from "./shop_recipe.mjs";
 import { SHOP_OFFER, shopCopy } from "../motion/shop-offer.js";
 // Start the studio locally on port 8899 (or set GFX_BASE).
 // Default generates three moments for inspection. --encode exports exact pairs.
@@ -13,13 +13,14 @@ import { collection } from "./commercial_set.mjs";
 import { queue as scheduled, originals } from "./season_queue.mjs";
 const variety = process.argv.includes("--variety");
 const everyday = process.argv.includes("--everyday");
+const dayJob = (await import("./everyday_campaign.mjs")).everydayJob(process.argv);
 const studies = process.argv.includes("--year-studies");
 const hailuo = process.argv.includes("--hailuo");
 const matrix = process.argv.includes("--matrix");
 if (matrix && (!hailuo || process.argv.includes("--encode"))) throw Error("Use --matrix on Hailuo proofs only");
 if (hailuo && !studies) throw Error("Use --hailuo with --year-studies only");
 const films = everyday || studies || process.argv.includes("--commercials");
-const queue = everyday ? (await import("./everyday_campaign.mjs")).everydayCampaign() : studies ? (await import("./year_campaign.mjs")).yearCampaign(hailuo,matrix) : films ? collection : variety ? originals : scheduled;
+const queue = everyday ? dayJob.queue : studies ? (await import("./year_campaign.mjs")).yearCampaign(hailuo,matrix) : films ? collection : variety ? originals : scheduled;
 const campaign = films || variety || process.argv.includes("--queue");
 const fixed = films || process.argv.includes("--queue");
 if ([everyday, variety, studies, process.argv.includes("--commercials"), process.argv.includes("--queue")].filter(Boolean).length > 1) throw Error("Choose a single campaign");
@@ -28,7 +29,7 @@ if (verify && (!fixed || process.argv.includes("--encode"))) throw Error("Verify
 if (fixed) queue.forEach(checkPictures);
 const history = [];
 const base = process.env.GFX_BASE || "http://127.0.0.1:8899",
-  root = everyday ? ".render/everyday" : matrix ? ".render/year-matrix" : hailuo ? ".render/year-hailuo" : studies ? ".render/year-studies" : films ? ".render/house-commercials" : variety ? ".render/variety" : campaign ? ".render/queue" : ".render/stages";
+  root = everyday ? dayJob.root : matrix ? ".render/year-matrix" : hailuo ? ".render/year-hailuo" : studies ? ".render/year-studies" : films ? ".render/house-commercials" : variety ? ".render/variety" : campaign ? ".render/queue" : ".render/stages";
 fs.mkdirSync(root, { recursive: true });
 const shots = [
   [
@@ -116,12 +117,16 @@ try {
   // the same clip in the dated and schedule batches must match a single
   // render with ONLY, including Chrome's downsampling of cached sources.
   async function openStudio() {
-    await page.goto(base + "/tools/feed-stills/");
+    await page.goto(base + "/tools/feed-stills/", { timeout: 120000 });
+    // The stage compiler runs locally. The production site blocks scripts/.
+    await page.addScriptTag({ url: new URL("/watermark.js", base).href });
     await page.evaluate(
       async (logo, fixed) => {
         const [E, F, K, A, X, S, D] = await Promise.all(
           ["engine", "fullad", "catalog", "audio", "export", "season", "season-stage"].map((n) => import("/motion/" + n + ".js")),
         );
+        const { dressShopAd } = await import("/scripts/house_stage.mjs");
+        window.dressShopAd = dressShopAd;
         const source = new Image();
         source.src = logo;
         await source.decode();
@@ -148,6 +153,10 @@ try {
       d.recent = history;
       if (encode) d.layout = JSON.parse(fs.readFileSync(file + ".plan.json")).entry.id;
     }
+    if (everyday && encode) {
+      const plan = JSON.parse(fs.readFileSync(file + ".plan.json"));
+      assert.equal(plan.renderRevision, renderRevision, "Run fresh proofs before encoding " + id);
+    }
     if (encode && process.argv.includes("--resume") && fs.existsSync(file + ".json")) {
       const saved = JSON.parse(fs.readFileSync(file + ".json"));
       let current = true;
@@ -161,7 +170,7 @@ try {
       if (everyday && !fs.existsSync(file + ".plan.json")) throw Error("Run the proof pass before resuming "+id);
       if (everyday && current) {
         const plan = JSON.parse(fs.readFileSync(file + ".plan.json"));
-        current = ["entry","cues","products","texts"].every(k => JSON.stringify(plan[k]) === JSON.stringify(saved[k]));
+        current = ["entry","cues","products","texts","plateDigest","makerCredit"].every(k => JSON.stringify(plan[k]) === JSON.stringify(saved[k]));
       }
       if (
         current &&
@@ -229,7 +238,10 @@ try {
         await E.loadFonts(E.fontsFor(st));
         if ((key.startsWith("film-yr") || (/^film-e\d/.test(key) && !products)) && st.phones.some((id) => !E.TURN3D[id]?.frames.length))
           throw Error("3D frames unavailable for " + d.id);
-        const make = (style) => new F.FullAd({ ...style, claim_logo: mark }, { phones: products?.assets || phones }, size, size);
+        const make = (style) => window.dressShopAd(
+          new F.FullAd({ ...style, claim_logo: mark }, { phones: products?.assets || phones }, size, size),
+          d, window.PgfxMark,
+        );
         const film = key.startsWith("film-");
         const selection =
           d.recent &&
@@ -306,7 +318,19 @@ try {
         const fire = S.bursts(ad),
           posterDelay = key.startsWith("film-yr") ? 0.32 : 0.37,
           frame = fire.length ? Math.min(216, Math.round((fire.at(-1).t + posterDelay) * 30)) : 166;
+        // Hash actual scenery pixels before the product, lettering and credit.
+        // A new name for an old backdrop is still a repeat.
+        let plateDigest;
+        if (d.houseSet) {
+          const sample = E.canvas(96, 96).getContext("2d");
+          sample.drawImage(ad.stage.bg, 0, 0, 96, 96);
+          const pixels = sample.getImageData(0, 0, 96, 96).data;
+          const hash = await crypto.subtle.digest("SHA-256", pixels);
+          plateDigest = Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, "0")).join("");
+        }
         const info = {
+          makerCredit: true,
+          ...(d.houseSet ? { plateDigest } : {}),
           profile: st.offer_profile,
           face: ad.stage.s.face,
           palette: ad.stage.s.palette,
@@ -464,6 +488,7 @@ try {
       continue;
     }
     const { data, pcm, ...meta } = result;
+    meta.renderRevision = renderRevision;
     assert(shopCopy(meta.texts), id + " missing offer copy");
     const output = Buffer.from(data.split(",")[1], "base64");
     if (verify) assert(fs.readFileSync(file + ".jpg").equals(output), id + " changed at the opening, middle or closing frame");
@@ -482,6 +507,10 @@ try {
       fs.writeFileSync(file + ".plan.json", JSON.stringify(meta, null, 2));
     }
     if (!encode) continue;
+    if (d.houseSet) {
+      const plan = JSON.parse(fs.readFileSync(file + ".plan.json"));
+      assert.equal(plan.plateDigest, meta.plateDigest, id + " changed set after proof");
+    }
     if (films && (!meta.motion.ok || meta.motion.frames !== 240)) {
       console.error("FAILED", id, meta.motion);
       process.exitCode = 1;

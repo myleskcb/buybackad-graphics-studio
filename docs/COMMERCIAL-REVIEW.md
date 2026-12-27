@@ -95,3 +95,61 @@ the mixer. Each poster comes from the encoded video, so a new encode needs
 a new pair and audit. Use `--resume` only for an interrupted run of unchanged
 code and assets. Open `.render/house-review/index.html` with its media
 directory alongside it. Use Export ratings to share the decisions.
+
+## Everyday releases for iPhones LA
+
+The local shop renderer runs one minor release ahead. The customer gallery
+keeps version 1.0. Version 1.1 is for private review. These numbers apply to
+Everyday art direction. Accounts, checkout, product models and safety fixes
+stay on the same build. The existing holiday queue keeps its dates and
+approved pairs.
+
+Start the studio on localhost with byte range support for MP4s. Set
+`GFX_BASE` to that origin, with Chrome, FFmpeg and FFprobe available.
+Use the same optional `EVERYDAY_RATINGS` JSON on every pass. Run from the repo root.
+
+```sh
+node scripts/house_check.mjs
+node scripts/everyday_check.mjs
+node scripts/season_stage_check.mjs --everyday
+node scripts/season_stage_check.mjs --everyday --verify
+node scripts/season_stage_check.mjs --everyday --encode
+node scripts/season_stage_audit.mjs --everyday
+node scripts/everyday_review.mjs
+```
+
+Inspect the proofs in `.render/iphones-la-1.1/` before encoding. The offline
+review opens at `review/index.html` inside that folder. For one take, prefix
+the proof and encode commands with `ONLY=1`. A release audit needs the whole
+set. A change to the credit, artist or renderer invalidates previous
+exports. Run fresh proofs before resuming. The same WeBuy.AD credit
+goes on the preview and every frame, and the poster comes from the video.
+
+The shop selection ranks unrated and preferred takes with the existing
+ratings engine. It excludes Bad votes, recent editions, the public gallery
+and the issued editions in `spec/house-history.json`. Review and export keep
+the selection repeatable. Once an approved edition actually enters circulation, record
+its ID with `node scripts/house_issued.mjs --record e01b` (replace the example
+ID with the issued IDs, separated by spaces). The command checks both files,
+the artist and credit revision, audit results and duplicate records before
+replacing the ledger. Commit `spec/house-history.json` before the next batch.
+Keep the approved release and its audit together until the IDs are recorded. If there are no eligible takes for a design, add a fresh
+edition. The compiler stops instead of filling a slot with a repeat.
+Each private edition has its own moving background. The audit compares
+actual rendered backgrounds with one another and the recorded releases.
+The compiler also compares the underlying motif and placement independently
+of its spacing, angle, colour and motion. The customer
+and shop editions still use the same product library and layout system.
+
+To advance the customer release, first review the completed shop set and
+decide which techniques are stable. Implement those techniques in the
+customer painter with separate customer artwork. Keep the shop sets and
+released edition IDs reserved. Add the new experimental art direction in
+`scripts/house_stage.mjs` and advance `stableMinor` by one in that file.
+The candidate number follows automatically. Test both channels. Run the
+proof, verification, encode and audit steps above again with `--gallery`
+after `--everyday` for the customer edition. Only the explicit gallery job
+uses `.render/everyday/`. Rebuild the approved gallery from those files
+with `node scripts/everyday_board.mjs --build` and check it with
+`node scripts/everyday_board.mjs`. A private review, rating or render
+cannot approve an ad, update a posting queue or publish to the gallery.

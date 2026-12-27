@@ -11,6 +11,8 @@ import { collection } from "./commercial_set.mjs";
 import { yearFilm, yearLayouts } from "../motion/year-studies.js";
 import { FILMS } from "../motion/commercial.js";
 const everyday = process.argv.includes("--everyday");
+const { everydayJob, issued } = await import("./everyday_campaign.mjs");
+const dayJob = everydayJob(process.argv);
 const studies = process.argv.includes("--year-studies");
 const hailuo = process.argv.includes("--hailuo");
 if (hailuo && !studies) throw Error("Use --hailuo with --year-studies only");
@@ -18,7 +20,7 @@ if (["--everyday","--year-studies","--commercials", "--queue", "--variety"].filt
   throw Error("Choose a single campaign");
 const films = everyday || studies || process.argv.includes("--commercials");
 const variety = process.argv.includes("--variety");
-const queue = everyday ? (await import("./everyday_campaign.mjs")).everydayCampaign() : studies ? (await import("./year_campaign.mjs")).yearCampaign(hailuo) : films ? collection : variety ? originals : scheduled;
+const queue = everyday ? dayJob.queue : studies ? (await import("./year_campaign.mjs")).yearCampaign(hailuo) : films ? collection : variety ? originals : scheduled;
 const queued = process.argv.includes("--queue");
 const campaign = films || variety || queued;
 const history = [],
@@ -117,7 +119,7 @@ const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
 for (let i = 1; i <= (campaign ? queue.length : 12); i++) {
   const id = campaign ? queue[i - 1].id : "h" + String(i).padStart(2, "0"),
     dir =
-      (everyday ? ".render/everyday/" : hailuo ? ".render/year-hailuo/" : studies ? ".render/year-studies/" : films ? ".render/house-commercials/" : variety ? ".render/variety/" : campaign ? ".render/queue/" : ".render/stages/") + id;
+      (everyday ? dayJob.root + "/" : hailuo ? ".render/year-hailuo/" : studies ? ".render/year-studies/" : films ? ".render/house-commercials/" : variety ? ".render/variety/" : campaign ? ".render/queue/" : ".render/stages/") + id;
   const s = JSON.parse(fs.readFileSync(dir + ".json"));
   if (films || queued) checkRecipe(s, queue[i - 1]);
   const film = commercial(s);
@@ -125,6 +127,13 @@ for (let i = 1; i <= (campaign ? queue.length : 12); i++) {
     for (const [key, value] of Object.entries(queue[i - 1])) assert.equal(s[key], value, id + " stale " + key);
     const plan = JSON.parse(fs.readFileSync(dir + ".plan.json"));
     assert.deepEqual(s.entry, plan.entry, id + " changed after selection");
+    if (everyday) assert.equal(s.renderRevision, plan.renderRevision, id + " stale proof");
+    if (s.houseSet) {
+      unique("shop background", s.houseSet, id);
+      unique("rendered background", s.plateDigest, id);
+      assert(!issued.some((r) => r.plateDigest === s.plateDigest || r.pair === s.pair_id), id + " reuses an issued ad");
+      assert.equal(s.plateDigest, plan.plateDigest, id + " changed set after proof");
+    }
     const { id: layout } = s.entry;
     assert.equal(layout, s.layout);
     assert.deepEqual(s.texts, plan.texts);
@@ -264,7 +273,7 @@ if (films) {
   assert.equal(perProduct.size, everyday ? 3 : studies ? 1 : 4);
   const rows = [Object.keys(report[0]), ...report.map((row) => Object.values(row))];
   const csv = rows.map((row) => row.map((cell) => '"' + String(cell).replaceAll('"', '""') + '"').join(",")).join("\r\n");
-  fs.writeFileSync(everyday ? ".render/everyday/audit.csv" : hailuo ? ".render/year-hailuo/audit.csv" : studies ? ".render/year-studies/audit.csv" : ".render/house-commercials/audit.csv", csv + "\r\n");
+  fs.writeFileSync(everyday ? dayJob.root + "/audit.csv" : hailuo ? ".render/year-hailuo/audit.csv" : studies ? ".render/year-studies/audit.csv" : ".render/house-commercials/audit.csv", csv + "\r\n");
   console.log(queue.length, "commercials", Object.fromEntries(counts), Object.fromEntries([...signatures].map(([k, v]) => [k, v.size])));
 }
 if (variety) {

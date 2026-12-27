@@ -1,11 +1,22 @@
 // The same recipe is checked at selection, after encoding and at publication.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { FILMS } from "../motion/commercial.js";
 import { stageFor } from "../motion/season-stage.js";
 import { HOUSE_COLOURS } from "../motion/house-colours.js";
 import { SHOP_OFFER, shopCopy } from "../motion/shop-offer.js";
 import { pictureVerdict } from "./picture_gate.mjs";
+import { stable, candidate, houseSet } from "./house_stage.mjs";
+
+// Read once per invocation. A stale --resume file, proof or private review
+// must never silently keep the old credit or the previous scenery painter.
+const renderSource = ["watermark.js", "scripts/house_stage.mjs", "scripts/season_stage_check.mjs",
+  "scripts/brands/iphones-la.png", "motion/season-stage.js", "motion/fullad.js", "motion/engine.js",
+  "motion/commercial-motion.js", "motion/everyday/catalog.js", "motion/everyday/scenery.js"];
+export const renderRevision = renderSource.reduce(
+  (hash, path) => hash.update(path).update(readFileSync(path)), createHash("sha256"),
+).digest("hex");
 
 const ids = [
   "17-pro-max-silver",
@@ -59,6 +70,18 @@ export function checkRecipe(m, recipe) {
   const colors = HOUSE_COLOURS.find((c) => c.key === scene.palette).colors;
   for (const [k, v] of Object.entries(recipe)) assert.deepEqual(m[k], v, id + " stale " + k);
   checkProducts(m, recipe);
+  assert.equal(m.makerCredit, true, id + " needs a new credited export");
+  assert.equal(m.renderRevision, renderRevision, id + " needs a fresh render");
+  if (scene.everyday) {
+    assert.equal(m.release, recipe.release, id + " belongs to another release");
+    if (recipe.release === stable) assert(!m.houseSet && !m.plateDigest, id + " private commercial in customer gallery");
+    else {
+      assert.equal(recipe.release, candidate);
+      assert.equal(m.houseSet, houseSet(id).key);
+      assert.match(m.plateDigest, /^[0-9a-f]{64}$/);
+      assert(!m.stage_background && !m.clip, id + " uses a shared clip");
+    }
+  }
   assert.equal(m.profile, SHOP_OFFER.offer_profile, id + " requires a fresh shop export");
   assert.equal(m.seed, parseInt(id, 36));
   assert.equal(m.layout, layout);

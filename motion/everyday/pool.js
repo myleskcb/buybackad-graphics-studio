@@ -61,10 +61,10 @@ export const pool = everyday.flatMap((s) => {
   });
 });
 
-export function plan(board) {
+export function plan(board, eligible = () => true) {
   const history = { ...board, recent: board.recent.slice() };
   return families.flatMap((direction) => {
-    const { winners } = shortlist(pool, history, { eligible: (x) => x.direction === direction });
+    const { winners } = shortlist(pool, history, { eligible: (x) => x.direction === direction && eligible(x) });
     const items = winners.map((x) => x.item).sort((a, b) => a.design.localeCompare(b.design));
     for (const item of items) remember(history, item);
     return items;

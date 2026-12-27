@@ -3,11 +3,12 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
-import { everydayCampaign } from "./everyday_campaign.mjs";
+import { galleryCampaign } from "./everyday_campaign.mjs";
+import { publicDir } from "./house_stage.mjs";
 import { checkRecipe } from "./shop_recipe.mjs";
 import { TRACKS } from "../motion/tracks.js";
 import { pairs } from "../motion/everyday/pairs.js";
-const queue = everydayCampaign(null);
+const queue = galleryCampaign();
 const out = "assets/everyday/";
 const write = process.argv.includes("--build");
 const digest = (data) => createHash("sha256").update(data).digest("hex");
@@ -15,7 +16,7 @@ const actual = {};
 const files = new Set();
 if (write) fs.mkdirSync(out, { recursive: true });
 for (const recipe of queue) {
-  const dir = ".render/everyday/" + recipe.id;
+  const dir = publicDir + "/" + recipe.id;
   const meta = write && JSON.parse(fs.readFileSync(dir + ".json"));
   if (meta) {
     checkRecipe(meta, recipe);
