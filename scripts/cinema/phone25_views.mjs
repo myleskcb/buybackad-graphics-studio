@@ -22,6 +22,13 @@ for(const id of allDevices.filter(id=>id.startsWith("iphone-")&&id.startsWith("i
   copyFileSync(f+".webp","motion/cinema/faces/"+id+".webp");
   // Preserve the existing straight-on photographs at the five regular IDs.
   if(model==="iphone-16")continue;
+  // Both Ultramarine backs come from the daylight camera in the box study.
+  if(sixteen && color==="ultramarine"){
+    const prior=data.phones.find(p=>p.id===key);
+    if(!prior?.render || !existsSync("motion/phones/"+key+".webp"))throw Error("Missing daylight view "+key);
+    rows.push(prior);
+    continue;
+  }
   const ff=(...args)=>execFileSync("ffmpeg",["-y","-v","error","-threads","2","-i",back,...args],{maxBuffer:1<<24});
   const raw=ff("-vf","alphaextract","-f","rawvideo","-");
   let l=2560,r=0,t=2560,b=0;
@@ -35,7 +42,7 @@ for(const id of allDevices.filter(id=>id.startsWith("iphone-")&&id.startsWith("i
   const grain=color.endsWith("black")?"":",format=gbrap,gblur=sigma="+(model==="iphone-air"?.82:.5)+":steps=3:planes=7,format=rgba";
   // Ratios between the lower glass of the 16 photographs and the same
   // finish on the Plus under the soft room lights used for the turns.
-  const gains={ultramarine:[125/120,145/147,217/234],teal:[153/111,194/184,194/184],
+  const gains={teal:[153/111,194/184,194/184],
     pink:[232/229,156/141,204/194],white:[244/211,245/210,242/204],black:[61/62,61/62,61/62]};
   const grade=sixteen?",colorchannelmixer=rr="+gains[color][0]+":gg="+gains[color][1]+":bb="+gains[color][2]:"";
   ff("-vf","format=rgba,crop="+[r-l+1,b-t+1,l,t].join(":")+",scale="+width+":900:flags=lanczos"+grade+grain,

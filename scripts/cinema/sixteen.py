@@ -8,7 +8,7 @@ from standard import optics, display_surface
 
 # Rail, lower glass, camera glass, inlay. Calibrated against the five 16 backs.
 colors={
-    'ultramarine':('555abb','5b61ea','3a2dbe','6163af'),
+    'ultramarine':('4155c2','5378ff','242cbb','3058b8'),
     'teal':('509296','8fc1bf','327978','498887'),
     'pink':('da74ab','ef99c8','c74689','c45190'),
     'white':('cfcfd1','f1f2ee','dfdfdf','b9baba'),
@@ -46,7 +46,7 @@ def build(path,model,color,panels,bounds):
     ultra=color=='ultramarine'
     back=surface('White glass' if color=='white' else 'Color-infused glass',glass,.41,.055,.08 if ultra else .105)
     if ultra:
-        # The neutral key washes out the blue-violet glass under AgX.
+        # Match the approved daylight rear view at the closing pose under AgX.
         # Match the lit face and the falloff separately from the metal inlay.
         back.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value=.33
     bump=surface('Camera glass',shelf,.28,.16,.18)

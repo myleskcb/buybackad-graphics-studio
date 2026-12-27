@@ -211,7 +211,7 @@ export const framing={
   "fill": 0.947368
  },
  "16-ultramarine": {
-  "fill": 0.947368
+  "fill": 0.951579
  },
  "16e-black": {
   "fill": 0.85
@@ -346,7 +346,7 @@ export const framing={
   "fill": 0.787037
  },
  "16-plus-ultramarine": {
-  "fill": 0.947368
+  "fill": 0.951579
  },
  "16-plus-teal": {
   "fill": 0.947368

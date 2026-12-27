@@ -70,7 +70,7 @@ def surface(name, rgb, rough=.2, metal=0, coat=0):
     return mat
 
 gold = surface("Polished gold", (.95, .664, .33), .105, 1)
-satin = surface("Satin glass", (.825, .665, .46), .36, .39, .17)
+satin = surface("Satin glass", (1., .925, .731), .36, .21, .17)
 mirror = surface("Inlay", (.81, .59, .33), .07, 1)
 island = surface("Plateau", (.505, .395, .246), .185, .47, .68)
 ceramic = surface("Raised seats", (.77, .56, .33), .23, .27)
@@ -175,7 +175,8 @@ card('Rim',(-120,60,163),(0,0,90),40,260,1.15,cream)
 card('Silver',(96,60,135),(0,0,110),12,275,.56,ice)
 card('Overhead',(-65,-28,273),(0,0,90),160,48,.23,neutral)
 card('Edge',(220,-100,70),(0,0,95),27,350,.62,amber)
-key=card('Key',(-140,-140,170),(0,0,110),45,275,.33,neutral,20)
+key=card('Key',(-140,-140,170),(0,0,110),45,275,.55,neutral,20)
+card('Soft fill',(80,-290,123),(0,0,92),320,350,.49,(1,.97,.92))
 blade=card('Strip',(0,-150,60),(0,0,100),14,278,.13,cream,40)
 card('Horizon',(115,238,48),(135,365,75),145,60,2.8,amber)
 card('Bounce',(-95,198,98),(-65,365,125),115,110,.39,cream)

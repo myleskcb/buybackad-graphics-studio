@@ -6,10 +6,10 @@
    "type": "iphone",
    "name": "iPhone 14 Pro Max",
    "finish": "Gold",
-   "color": "#ba9b88",
-   "rev": "a147c176f38e",
+   "color": "#ebdfc5",
+   "rev": "72ae0a5787e7",
    "frames": "14-pro-max-gold",
-   "turnRev": "1ad725dff8"
+   "turnRev": "ffb9131a68"
   },
   {
    "id": "12-purple",
@@ -17,7 +17,7 @@
    "type": "iphone",
    "name": "iPhone 12",
    "finish": "Purple",
-   "color": "#bcb3db",
+   "color": "#b9b1e1",
    "rev": "6fcad8e56485",
    "frames": "12-purple",
    "turnRev": "c39954fe5f"
@@ -28,7 +28,7 @@
    "type": "iphone",
    "name": "iPhone 12",
    "finish": "(PRODUCT)RED",
-   "color": "#e6343c",
+   "color": "#df3438",
    "rev": "e9dea04edc3c",
    "frames": "12-red",
    "turnRev": "6ea48750c7"
@@ -39,10 +39,10 @@
    "type": "iphone",
    "name": "iPhone 12",
    "finish": "White",
-   "color": "#e4dfd7",
-   "rev": "fc3fe53d6212",
+   "color": "#f3f0ed",
+   "rev": "01bd8e489be9",
    "frames": "12-white",
-   "turnRev": "85c575a202"
+   "turnRev": "7310ce1794"
   },
   {
    "id": "12-black",
@@ -50,10 +50,10 @@
    "type": "iphone",
    "name": "iPhone 12",
    "finish": "Black",
-   "color": "#373439",
-   "rev": "5c9fa8a54f1e",
+   "color": "#26262e",
+   "rev": "5b5b3d220de5",
    "frames": "12-black",
-   "turnRev": "cf8adc93d6"
+   "turnRev": "372f4648a1"
   },
   {
    "id": "12-blue",
@@ -61,10 +61,10 @@
    "type": "iphone",
    "name": "iPhone 12",
    "finish": "Blue",
-   "color": "#2f4d69",
-   "rev": "f0215107b2be",
+   "color": "#183e68",
+   "rev": "a2e0142944e4",
    "frames": "12-blue",
-   "turnRev": "51aeaf885b"
+   "turnRev": "e58a70680f"
   },
   {
    "id": "12-green",
@@ -72,10 +72,10 @@
    "type": "iphone",
    "name": "iPhone 12",
    "finish": "Green",
-   "color": "#aad6c5",
-   "rev": "dbe38ee6155f",
+   "color": "#cdebd8",
+   "rev": "f9087df3e5d4",
    "frames": "12-green",
-   "turnRev": "58ffdb01b2"
+   "turnRev": "bbb60a07bc"
   },
   {
    "id": "13-midnight",
@@ -83,7 +83,7 @@
    "type": "iphone",
    "name": "iPhone 13",
    "finish": "Midnight",
-   "color": "#1f272d",
+   "color": "#1c232c",
    "rev": "ba52d8abb789",
    "frames": "13-midnight",
    "turnRev": "12013f645f"
@@ -94,10 +94,10 @@
    "type": "iphone",
    "name": "iPhone 13",
    "finish": "Starlight",
-   "color": "#dfdcd4",
-   "rev": "490803f0cc3e",
+   "color": "#f6f2ea",
+   "rev": "e32508a388d6",
    "frames": "13-starlight",
-   "turnRev": "be05d36b97"
+   "turnRev": "1cfbd1c830"
   },
   {
    "id": "13-blue",
@@ -105,10 +105,10 @@
    "type": "iphone",
    "name": "iPhone 13",
    "finish": "Blue",
-   "color": "#14678d",
-   "rev": "4a6b55309595",
+   "color": "#205f7c",
+   "rev": "55352175571c",
    "frames": "13-blue",
-   "turnRev": "096a0faf2c"
+   "turnRev": "ef02789962"
   },
   {
    "id": "13-pink",
@@ -116,10 +116,10 @@
    "type": "iphone",
    "name": "iPhone 13",
    "finish": "Pink",
-   "color": "#e5c9c2",
-   "rev": "27442022aaf7",
+   "color": "#f5dcd5",
+   "rev": "45fc1539ed96",
    "frames": "13-pink",
-   "turnRev": "2f7bb48846"
+   "turnRev": "b07f788f0b"
   },
   {
    "id": "13-green",
@@ -127,7 +127,7 @@
    "type": "iphone",
    "name": "iPhone 13",
    "finish": "Green",
-   "color": "#314931",
+   "color": "#354635",
    "rev": "bc155c559ec7",
    "frames": "13-green",
    "turnRev": "545b93c2ba"
@@ -138,10 +138,10 @@
    "type": "iphone",
    "name": "iPhone 13",
    "finish": "(PRODUCT)RED",
-   "color": "#cb011a",
-   "rev": "38932573e24a",
+   "color": "#ae0c1c",
+   "rev": "11b8e5e97625",
    "frames": "13-red",
-   "turnRev": "42a42b6e5a"
+   "turnRev": "bdf6bb8056"
   },
   {
    "id": "14-blue",
@@ -149,10 +149,10 @@
    "type": "iphone",
    "name": "iPhone 14",
    "finish": "Blue",
-   "color": "#96b6d2",
-   "rev": "3d2b974d5ecb",
+   "color": "#a2b8cc",
+   "rev": "25bc6e780eea",
    "frames": "14-blue",
-   "turnRev": "d5af19bc28"
+   "turnRev": "9b49721ddc"
   },
   {
    "id": "14-yellow",
@@ -160,10 +160,10 @@
    "type": "iphone",
    "name": "iPhone 14",
    "finish": "Yellow",
-   "color": "#ddcb7a",
-   "rev": "9a62430147e8",
+   "color": "#f5e477",
+   "rev": "2922299345c6",
    "frames": "14-yellow",
-   "turnRev": "4e2aaea2a1"
+   "turnRev": "a1f39ddb19"
   },
   {
    "id": "14-purple",
@@ -171,10 +171,10 @@
    "type": "iphone",
    "name": "iPhone 14",
    "finish": "Purple",
-   "color": "#cec4d8",
-   "rev": "c6ba692fcf6d",
+   "color": "#e3d7ea",
+   "rev": "e530528fcf94",
    "frames": "14-purple",
-   "turnRev": "15994f2756"
+   "turnRev": "3eee017a47"
   },
   {
    "id": "14-midnight",
@@ -182,10 +182,10 @@
    "type": "iphone",
    "name": "iPhone 14",
    "finish": "Midnight",
-   "color": "#222c34",
-   "rev": "c8b53dfff385",
+   "color": "#1c242c",
+   "rev": "15ff0eb7cb98",
    "frames": "14-midnight",
-   "turnRev": "d8911e25f7"
+   "turnRev": "b6916c5273"
   },
   {
    "id": "14-starlight",
@@ -193,10 +193,10 @@
    "type": "iphone",
    "name": "iPhone 14",
    "finish": "Starlight",
-   "color": "#e3ded4",
-   "rev": "1c284769b275",
+   "color": "#f6f3ed",
+   "rev": "feae660bdd61",
    "frames": "14-starlight",
-   "turnRev": "294a442619"
+   "turnRev": "bf80713184"
   },
   {
    "id": "14-red",
@@ -204,10 +204,10 @@
    "type": "iphone",
    "name": "iPhone 14",
    "finish": "(PRODUCT)RED",
-   "color": "#d20118",
-   "rev": "bcf7a4625a3a",
+   "color": "#e5102c",
+   "rev": "1e06b6100bd8",
    "frames": "14-red",
-   "turnRev": "58fe5d1855"
+   "turnRev": "e570de15ec"
   },
   {
    "id": "15-pink",
@@ -215,10 +215,10 @@
    "type": "iphone",
    "name": "iPhone 15",
    "finish": "Pink",
-   "color": "#edcbd3",
-   "rev": "64a50d05e68f",
+   "color": "#f7dfe2",
+   "rev": "5f680e49dc97",
    "frames": "15-pink",
-   "turnRev": "42f21989ea"
+   "turnRev": "b4f0261641"
   },
   {
    "id": "15-blue",
@@ -226,10 +226,10 @@
    "type": "iphone",
    "name": "iPhone 15",
    "finish": "Blue",
-   "color": "#c7d9df",
-   "rev": "9c63bce88922",
+   "color": "#e3eef3",
+   "rev": "f3796d65ee22",
    "frames": "15-blue",
-   "turnRev": "b7dfa6a8f4"
+   "turnRev": "f02424648b"
   },
   {
    "id": "15-green",
@@ -237,10 +237,10 @@
    "type": "iphone",
    "name": "iPhone 15",
    "finish": "Green",
-   "color": "#cedec4",
-   "rev": "9c3104bf43e2",
+   "color": "#e6f0de",
+   "rev": "d8f79985a69c",
    "frames": "15-green",
-   "turnRev": "a4d10e4a82"
+   "turnRev": "f3cc0a5911"
   },
   {
    "id": "14-pro-max-purple",
@@ -248,10 +248,10 @@
    "type": "iphone",
    "name": "iPhone 14 Pro Max",
    "finish": "Deep Purple",
-   "color": "#60526a",
-   "rev": "e0a84cb4e33a",
+   "color": "#514b5b",
+   "rev": "72742348540b",
    "frames": "14-pro-max-purple",
-   "turnRev": "71a1c03229"
+   "turnRev": "19e25a7626"
   },
   {
    "id": "14-pro-max-black",
@@ -270,10 +270,10 @@
    "type": "iphone",
    "name": "iPhone 14 Pro Max",
    "finish": "Silver",
-   "color": "#e7e5e3",
-   "rev": "5b5a3a95dec3",
+   "color": "#ebebea",
+   "rev": "479735e19ad4",
    "frames": "14-pro-max-silver",
-   "turnRev": "585b4d39cf"
+   "turnRev": "a573cacdfb"
   },
   {
    "id": "15-pro-black",
@@ -281,10 +281,10 @@
    "type": "iphone",
    "name": "iPhone 15 Pro",
    "finish": "Black Titanium",
-   "color": "#363639",
-   "rev": "33cf0d202e4b",
+   "color": "#414144",
+   "rev": "09138319b39f",
    "frames": "15-pro-black",
-   "turnRev": "84177c6739"
+   "turnRev": "1266e79f7c"
   },
   {
    "id": "15-pro-white",
@@ -292,10 +292,10 @@
    "type": "iphone",
    "name": "iPhone 15 Pro",
    "finish": "White Titanium",
-   "color": "#e5e4df",
-   "rev": "c8048ac42514",
+   "color": "#e7e6df",
+   "rev": "abb1ef3abefb",
    "frames": "15-pro-white",
-   "turnRev": "60b2e7681f"
+   "turnRev": "530e7c5f33"
   },
   {
    "id": "15-pro-natural",
@@ -303,8 +303,8 @@
    "type": "iphone",
    "name": "iPhone 15 Pro",
    "finish": "Natural Titanium",
-   "color": "#aaa69c",
-   "rev": "effd44e27e98",
+   "color": "#aba79f",
+   "rev": "60d780d22106",
    "frames": "15-pro-natural",
    "turnRev": "287c5731cd"
   },
@@ -314,10 +314,10 @@
    "type": "iphone",
    "name": "iPhone 15 Pro",
    "finish": "Blue Titanium",
-   "color": "#485572",
-   "rev": "cb81c46bf917",
+   "color": "#464c58",
+   "rev": "eeb5ca0d4d1c",
    "frames": "15-pro-blue",
-   "turnRev": "e010e8d633"
+   "turnRev": "bc30f42c05"
   },
   {
    "id": "15-pro-max-black",
@@ -325,10 +325,10 @@
    "type": "iphone",
    "name": "iPhone 15 Pro Max",
    "finish": "Black Titanium",
-   "color": "#363639",
-   "rev": "5a226fc1bb59",
+   "color": "#414144",
+   "rev": "413746e14965",
    "frames": "15-pro-max-black",
-   "turnRev": "60e85c07c7"
+   "turnRev": "74dce03091"
   },
   {
    "id": "15-pro-max-white",
@@ -336,10 +336,10 @@
    "type": "iphone",
    "name": "iPhone 15 Pro Max",
    "finish": "White Titanium",
-   "color": "#e5e4df",
-   "rev": "54950b0e7989",
+   "color": "#e7e6df",
+   "rev": "49f1569d07a9",
    "frames": "15-pro-max-white",
-   "turnRev": "ef66a226fe"
+   "turnRev": "156fb0bea9"
   },
   {
    "id": "15-pro-max-natural",
@@ -347,8 +347,8 @@
    "type": "iphone",
    "name": "iPhone 15 Pro Max",
    "finish": "Natural Titanium",
-   "color": "#aaa69c",
-   "rev": "9c6dd8acc9ce",
+   "color": "#aba79f",
+   "rev": "a914ebb225b7",
    "frames": "15-pro-max-natural",
    "turnRev": "58074f240e"
   },
@@ -358,10 +358,10 @@
    "type": "iphone",
    "name": "iPhone 15 Pro Max",
    "finish": "Blue Titanium",
-   "color": "#485572",
-   "rev": "2e446db20e9f",
+   "color": "#464c58",
+   "rev": "79df75295431",
    "frames": "15-pro-max-blue",
-   "turnRev": "5beea44080"
+   "turnRev": "aaf102d02d"
   },
   {
    "id": "iphone-16-ultramarine",
@@ -369,10 +369,10 @@
    "type": "iphone",
    "name": "iPhone 16",
    "finish": "Ultramarine",
-   "color": "#7d91d9",
-   "rev": "f7e782788e16",
+   "color": "#8ba8ee",
+   "rev": "7f435f72dcda",
    "frames": "16-ultramarine",
-   "turnRev": "9bbc35467d"
+   "turnRev": "b7f42e8913"
   },
   {
    "id": "iphone-16-teal",
@@ -380,10 +380,10 @@
    "type": "iphone",
    "name": "iPhone 16",
    "finish": "Teal",
-   "color": "#99c2c2",
-   "rev": "3da0beec5d4c",
+   "color": "#a4cfcc",
+   "rev": "69514d295358",
    "frames": "16-teal",
-   "turnRev": "7522c35eb2"
+   "turnRev": "701608da70"
   },
   {
    "id": "iphone-16-pink",
@@ -391,10 +391,10 @@
    "type": "iphone",
    "name": "iPhone 16",
    "finish": "Pink",
-   "color": "#e89ccc",
-   "rev": "2393d03c9dcf",
+   "color": "#efa6d5",
+   "rev": "ad754e8fc797",
    "frames": "16-pink",
-   "turnRev": "69ae6d5c21"
+   "turnRev": "e7f2455769"
   },
   {
    "id": "iphone-16-white",
@@ -402,8 +402,8 @@
    "type": "iphone",
    "name": "iPhone 16",
    "finish": "White",
-   "color": "#f4f5f2",
-   "rev": "9b94b5393294",
+   "color": "#f6f6f4",
+   "rev": "78ff9b6e8b21",
    "frames": "16-white",
    "turnRev": "eff93dd404"
   },
@@ -413,8 +413,8 @@
    "type": "iphone",
    "name": "iPhone 16",
    "finish": "Black",
-   "color": "#3d3d3d",
-   "rev": "c39b29179569",
+   "color": "#414243",
+   "rev": "ee6e3d8a17c4",
    "frames": "16-black",
    "turnRev": "a848ddca7c"
   },
@@ -424,10 +424,10 @@
    "type": "iphone",
    "name": "iPhone 16 Plus",
    "finish": "Ultramarine",
-   "color": "#7d91d9",
-   "rev": "b6da86b3d6f5",
+   "color": "#8ba8ee",
+   "rev": "f665b3b1f254",
    "frames": "16-plus-ultramarine",
-   "turnRev": "86ccd57bdf"
+   "turnRev": "2f83ad6f63"
   },
   {
    "id": "iphone-16-plus-teal",
@@ -435,10 +435,10 @@
    "type": "iphone",
    "name": "iPhone 16 Plus",
    "finish": "Teal",
-   "color": "#99c2c2",
-   "rev": "ae57411a4459",
+   "color": "#a4cfcc",
+   "rev": "58935efd865a",
    "frames": "16-plus-teal",
-   "turnRev": "da1d9a566e"
+   "turnRev": "a32d345d6b"
   },
   {
    "id": "iphone-16-plus-pink",
@@ -446,10 +446,10 @@
    "type": "iphone",
    "name": "iPhone 16 Plus",
    "finish": "Pink",
-   "color": "#e89ccc",
-   "rev": "439cbf11bd84",
+   "color": "#efa6d5",
+   "rev": "989c3199eefc",
    "frames": "16-plus-pink",
-   "turnRev": "9d78f2774e"
+   "turnRev": "f03570ef2f"
   },
   {
    "id": "iphone-16-plus-white",
@@ -457,8 +457,8 @@
    "type": "iphone",
    "name": "iPhone 16 Plus",
    "finish": "White",
-   "color": "#f4f5f2",
-   "rev": "8b84dd439bb0",
+   "color": "#f6f6f4",
+   "rev": "9e857058cd38",
    "frames": "16-plus-white",
    "turnRev": "8a69b40e69"
   },
@@ -468,8 +468,8 @@
    "type": "iphone",
    "name": "iPhone 16 Plus",
    "finish": "Black",
-   "color": "#3d3d3d",
-   "rev": "1694672d17a0",
+   "color": "#414243",
+   "rev": "d6d2329cdad7",
    "frames": "16-plus-black",
    "turnRev": "2308304302"
   },
@@ -479,10 +479,10 @@
    "type": "iphone",
    "name": "iPhone 16 Pro",
    "finish": "Black Titanium",
-   "color": "#363639",
-   "rev": "c7d71cfc07bc",
+   "color": "#424245",
+   "rev": "3675cebc5ebe",
    "frames": "16-pro-black",
-   "turnRev": "6904a36294"
+   "turnRev": "e74eae08b2"
   },
   {
    "id": "16-pro-white",
@@ -490,10 +490,10 @@
    "type": "iphone",
    "name": "iPhone 16 Pro",
    "finish": "White Titanium",
-   "color": "#e5e4df",
-   "rev": "a148edb2e50d",
+   "color": "#e7e6e3",
+   "rev": "fad87c13ec51",
    "frames": "16-pro-white",
-   "turnRev": "9edb15adb6"
+   "turnRev": "e6cbf4ad60"
   },
   {
    "id": "16-pro-natural",
@@ -501,10 +501,10 @@
    "type": "iphone",
    "name": "iPhone 16 Pro",
    "finish": "Natural Titanium",
-   "color": "#aaa69c",
-   "rev": "2aae04bcd373",
+   "color": "#bbb7af",
+   "rev": "a469ee7c9b25",
    "frames": "16-pro-natural",
-   "turnRev": "e84ef7a9c8"
+   "turnRev": "77d5d50e19"
   },
   {
    "id": "16-pro-desert",
@@ -512,10 +512,10 @@
    "type": "iphone",
    "name": "iPhone 16 Pro",
    "finish": "Desert Titanium",
-   "color": "#b59080",
-   "rev": "c81a20e8ad7b",
+   "color": "#d8bdab",
+   "rev": "a9eb5e9bcffb",
    "frames": "16-pro-desert",
-   "turnRev": "abb3cfbbd2"
+   "turnRev": "31b6467338"
   },
   {
    "id": "16-pro-max-black",
@@ -523,10 +523,10 @@
    "type": "iphone",
    "name": "iPhone 16 Pro Max",
    "finish": "Black Titanium",
-   "color": "#363639",
-   "rev": "94701f613951",
+   "color": "#424245",
+   "rev": "ce360cfb7fc5",
    "frames": "16-pro-max-black",
-   "turnRev": "a7686b7c2c"
+   "turnRev": "d4ab4872f1"
   },
   {
    "id": "16-pro-max-white",
@@ -534,10 +534,10 @@
    "type": "iphone",
    "name": "iPhone 16 Pro Max",
    "finish": "White Titanium",
-   "color": "#e5e4df",
-   "rev": "e9d9e634ce93",
+   "color": "#e7e6e3",
+   "rev": "ae8dea9f9b02",
    "frames": "16-pro-max-white",
-   "turnRev": "7412d916ef"
+   "turnRev": "45801997c6"
   },
   {
    "id": "16-pro-max-natural",
@@ -545,10 +545,10 @@
    "type": "iphone",
    "name": "iPhone 16 Pro Max",
    "finish": "Natural Titanium",
-   "color": "#aaa69c",
-   "rev": "829aec4dd15e",
+   "color": "#bbb7af",
+   "rev": "77a3a0ac23be",
    "frames": "16-pro-max-natural",
-   "turnRev": "1ca20b1b77"
+   "turnRev": "b34d1a0154"
   },
   {
    "id": "16-pro-max-desert",
@@ -556,10 +556,10 @@
    "type": "iphone",
    "name": "iPhone 16 Pro Max",
    "finish": "Desert Titanium",
-   "color": "#b59080",
-   "rev": "e6dc99e2a899",
+   "color": "#d8bdab",
+   "rev": "836da8d5b353",
    "frames": "16-pro-max-desert",
-   "turnRev": "7677bbc414"
+   "turnRev": "7e412344a1"
   },
   {
    "id": "17-pro-cosmic-orange",
@@ -567,10 +567,10 @@
    "type": "iphone",
    "name": "iPhone 17 Pro",
    "finish": "Cosmic Orange",
-   "color": "#ee793e",
-   "rev": "d845c2439be7",
+   "color": "#f78643",
+   "rev": "25b2ca3f35ce",
    "frames": "17-pro-cosmic-orange",
-   "turnRev": "73edc7b3f2"
+   "turnRev": "299f504b1c"
   },
   {
    "id": "17-pro-deep-blue",
@@ -578,10 +578,10 @@
    "type": "iphone",
    "name": "iPhone 17 Pro",
    "finish": "Deep Blue",
-   "color": "#3d455c",
-   "rev": "9d0c1fb55f3d",
+   "color": "#3e4354",
+   "rev": "f50b21f8622a",
    "frames": "17-pro-deep-blue",
-   "turnRev": "d0f1420d63"
+   "turnRev": "b175f51d75"
   },
   {
    "id": "17-pro-silver",
@@ -589,10 +589,10 @@
    "type": "iphone",
    "name": "iPhone 17 Pro",
    "finish": "Silver",
-   "color": "#dededc",
-   "rev": "b9887c9f2a33",
+   "color": "#ededeb",
+   "rev": "03dac75caa0c",
    "frames": "17-pro-silver",
-   "turnRev": "cbea97dad7"
+   "turnRev": "25a2686405"
   },
   {
    "id": "17-pro-max-cosmic-orange",
@@ -600,10 +600,10 @@
    "type": "iphone",
    "name": "iPhone 17 Pro Max",
    "finish": "Cosmic Orange",
-   "color": "#ee793e",
-   "rev": "a974116fb5af",
+   "color": "#f78643",
+   "rev": "4e3a8964cf97",
    "frames": "17-pro-max-cosmic-orange",
-   "turnRev": "bd948463b7"
+   "turnRev": "75d9512d8b"
   },
   {
    "id": "17-pro-max-deep-blue",
@@ -611,10 +611,10 @@
    "type": "iphone",
    "name": "iPhone 17 Pro Max",
    "finish": "Deep Blue",
-   "color": "#3d455c",
-   "rev": "adb765eb4f2f",
+   "color": "#3e4354",
+   "rev": "9ea023fb0024",
    "frames": "17-pro-max-deep-blue",
-   "turnRev": "0ade166878"
+   "turnRev": "3ac0fba3f6"
   },
   {
    "id": "17-pro-max-silver",
@@ -622,10 +622,10 @@
    "type": "iphone",
    "name": "iPhone 17 Pro Max",
    "finish": "Silver",
-   "color": "#dededc",
-   "rev": "acd6ac60d3b6",
+   "color": "#ededeb",
+   "rev": "66bf8c196b08",
    "frames": "17-pro-max-silver",
-   "turnRev": "c2a26b50f0"
+   "turnRev": "133ae0330c"
   },
   {
    "id": "iphone-17-lavender",
@@ -633,10 +633,10 @@
    "type": "iphone",
    "name": "iPhone 17",
    "finish": "Lavender",
-   "color": "#e1d4ec",
-   "rev": "e01afd907019",
+   "color": "#e7dced",
+   "rev": "2406fccd7047",
    "frames": "16-white-as-lavender",
-   "turnRev": "bde0ae709d"
+   "turnRev": "56c9c1c9be"
   },
   {
    "id": "iphone-17-sage",
@@ -644,10 +644,10 @@
    "type": "iphone",
    "name": "iPhone 17",
    "finish": "Sage",
-   "color": "#ced8c7",
-   "rev": "40955c7c4431",
+   "color": "#bbc7a5",
+   "rev": "040c9cf9b380",
    "frames": "16-white-as-sage",
-   "turnRev": "b47c6b5322"
+   "turnRev": "8b81dc5e1a"
   },
   {
    "id": "iphone-17-mist-blue",
@@ -655,10 +655,10 @@
    "type": "iphone",
    "name": "iPhone 17",
    "finish": "Mist Blue",
-   "color": "#d2deef",
-   "rev": "fd40f9884ead",
+   "color": "#b5c7df",
+   "rev": "569e31f1531c",
    "frames": "16-white-as-mist-blue",
-   "turnRev": "96ba8b701c"
+   "turnRev": "15d10b2b24"
   },
   {
    "id": "iphone-17-white",
@@ -666,10 +666,10 @@
    "type": "iphone",
    "name": "iPhone 17",
    "finish": "White",
-   "color": "#f7f7f6",
-   "rev": "81b1ac4bedee",
+   "color": "#f5f5f3",
+   "rev": "b6b6157239d8",
    "frames": "iphone-17-white",
-   "turnRev": "91abaa69dd"
+   "turnRev": "1ebc358cfe"
   },
   {
    "id": "iphone-17-black",
@@ -677,10 +677,10 @@
    "type": "iphone",
    "name": "iPhone 17",
    "finish": "Black",
-   "color": "#37383a",
-   "rev": "4fcaa9547b16",
+   "color": "#47494a",
+   "rev": "344d3889aca8",
    "frames": "iphone-17-black",
-   "turnRev": "84412ca5a8"
+   "turnRev": "e61d92f8b9"
   },
   {
    "id": "iphone-air-sky-blue",
@@ -688,10 +688,10 @@
    "type": "iphone",
    "name": "iPhone Air",
    "finish": "Sky Blue",
-   "color": "#d7e6ee",
-   "rev": "6594fcd98b12",
+   "color": "#dfeaf2",
+   "rev": "68a8d77da933",
    "frames": "iphone-air-sky-blue",
-   "turnRev": "6c7a90faab"
+   "turnRev": "d6fc070b69"
   },
   {
    "id": "iphone-air-light-gold",
@@ -699,10 +699,10 @@
    "type": "iphone",
    "name": "iPhone Air",
    "finish": "Light Gold",
-   "color": "#f2e8d5",
-   "rev": "fda49ba3ca88",
+   "color": "#f4ecdc",
+   "rev": "fd054c00da44",
    "frames": "iphone-air-light-gold",
-   "turnRev": "958e2c4084"
+   "turnRev": "9253a2e902"
   },
   {
    "id": "iphone-air-cloud-white",
@@ -710,10 +710,10 @@
    "type": "iphone",
    "name": "iPhone Air",
    "finish": "Cloud White",
-   "color": "#f7f8f6",
-   "rev": "2ac82f2aa6d4",
+   "color": "#f5f6f4",
+   "rev": "f394be795d9d",
    "frames": "iphone-air-cloud-white",
-   "turnRev": "67f427ea0f"
+   "turnRev": "1d4a2aa2df"
   },
   {
    "id": "iphone-air-space-black",
@@ -721,8 +721,8 @@
    "type": "iphone",
    "name": "iPhone Air",
    "finish": "Space Black",
-   "color": "#313133",
-   "rev": "a53b5c9a8b09",
+   "color": "#38383a",
+   "rev": "1831ff34eba3",
    "frames": "iphone-air-space-black",
    "turnRev": "3c64235620"
   },
@@ -732,10 +732,10 @@
    "type": "iphone",
    "name": "iPhone 18 Pro Max",
    "finish": "Burgundy",
-   "color": "#41222a",
-   "rev": "70b68ce344e5",
+   "color": "#4a2932",
+   "rev": "5d065adda302",
    "frames": "18-pro-max-burgundy",
-   "turnRev": "2bb16c60ff"
+   "turnRev": "63cbab2001"
   },
   {
    "id": "18-pro-max-glacier",
@@ -743,10 +743,10 @@
    "type": "iphone",
    "name": "iPhone 18 Pro Max",
    "finish": "Glacier",
-   "color": "#94a3b5",
-   "rev": "3a03e6bc8632",
+   "color": "#aab8cc",
+   "rev": "769e1a071130",
    "frames": "18-pro-max-glacier",
-   "turnRev": "624bf0fe49"
+   "turnRev": "03f2d27195"
   },
   {
    "id": "18-pro-max-silver",
@@ -754,10 +754,10 @@
    "type": "iphone",
    "name": "iPhone 18 Pro Max",
    "finish": "Silver",
-   "color": "#cdcdcc",
-   "rev": "0b9c3c7ffe57",
+   "color": "#dcdddc",
+   "rev": "0b0643b85023",
    "frames": "18-pro-max-silver",
-   "turnRev": "b566efc9a5"
+   "turnRev": "2e960df849"
   },
   {
    "id": "18-pro-burgundy",
@@ -765,10 +765,10 @@
    "type": "iphone",
    "name": "iPhone 18 Pro",
    "finish": "Burgundy",
-   "color": "#39272a",
-   "rev": "4ef91920ed93",
+   "color": "#4a2932",
+   "rev": "bc7a51f095de",
    "frames": "18-pro-burgundy",
-   "turnRev": "f9088bbec0"
+   "turnRev": "2d0551b845"
   },
   {
    "id": "18-pro-glacier",
@@ -776,10 +776,10 @@
    "type": "iphone",
    "name": "iPhone 18 Pro",
    "finish": "Glacier",
-   "color": "#8d98b2",
-   "rev": "9239c5308191",
+   "color": "#aab8cc",
+   "rev": "2dcd25c425bc",
    "frames": "18-pro-glacier",
-   "turnRev": "2f792368b6"
+   "turnRev": "a152d56c6b"
   },
   {
    "id": "18-pro-black",
@@ -787,10 +787,10 @@
    "type": "iphone",
    "name": "iPhone 18 Pro",
    "finish": "Black",
-   "color": "#1b1b1b",
-   "rev": "c9ceb37c1935",
+   "color": "#212123",
+   "rev": "65ae9eb28c61",
    "frames": "18-pro-black",
-   "turnRev": "92af362d33"
+   "turnRev": "1118a6f915"
   },
   {
    "id": "17e-soft-pink",
@@ -798,10 +798,10 @@
    "type": "iphone",
    "name": "iPhone 17e",
    "finish": "Soft Pink",
-   "color": "#f2d4d5",
-   "rev": "169d8b1a7841",
+   "color": "#fce9e9",
+   "rev": "ec4b5efbde25",
    "frames": "17e-soft-pink",
-   "turnRev": "101bfddaec"
+   "turnRev": "daaec6c318"
   },
   {
    "id": "17e-white",
@@ -809,10 +809,10 @@
    "type": "iphone",
    "name": "iPhone 17e",
    "finish": "White",
-   "color": "#e3e3e1",
-   "rev": "0e837503acef",
+   "color": "#f6f6f4",
+   "rev": "d9bfc9c7e9e7",
    "frames": "17e-white",
-   "turnRev": "a4c10f83d4"
+   "turnRev": "8b2f01e132"
   },
   {
    "id": "17e-black",
@@ -820,10 +820,10 @@
    "type": "iphone",
    "name": "iPhone 17e",
    "finish": "Black",
-   "color": "#343434",
-   "rev": "af71d7b04cc7",
+   "color": "#404040",
+   "rev": "0706222fec22",
    "frames": "17e-black",
-   "turnRev": "96c413c69c"
+   "turnRev": "c5cce338f5"
   },
   {
    "id": "16e-white",
@@ -831,10 +831,10 @@
    "type": "iphone",
    "name": "iPhone 16e",
    "finish": "White",
-   "color": "#e1e1df",
-   "rev": "1db233953403",
+   "color": "#f6f6f4",
+   "rev": "1de3b450750c",
    "frames": "16e-white",
-   "turnRev": "111b25e3ce"
+   "turnRev": "2bc03923d7"
   },
   {
    "id": "16e-black",
@@ -842,10 +842,10 @@
    "type": "iphone",
    "name": "iPhone 16e",
    "finish": "Black",
-   "color": "#373737",
-   "rev": "0837ff8c45fa",
+   "color": "#404040",
+   "rev": "6b6db0f887bd",
    "frames": "16e-black",
-   "turnRev": "f1ca4e93a9"
+   "turnRev": "9fe589b1fe"
   },
   {
    "id": "15-plus-pink",
@@ -853,10 +853,10 @@
    "type": "iphone",
    "name": "iPhone 15 Plus",
    "finish": "Pink",
-   "color": "#edcbd3",
-   "rev": "14a62d36b485",
+   "color": "#f7dfe2",
+   "rev": "322c8c780cd0",
    "frames": "15-plus-pink",
-   "turnRev": "137e0265fc"
+   "turnRev": "f4171409df"
   },
   {
    "id": "15-plus-blue",
@@ -864,10 +864,10 @@
    "type": "iphone",
    "name": "iPhone 15 Plus",
    "finish": "Blue",
-   "color": "#c7d9df",
-   "rev": "94d8e3e77a9e",
+   "color": "#e3eef3",
+   "rev": "7136ea45fdbf",
    "frames": "15-plus-blue",
-   "turnRev": "09c1a83114"
+   "turnRev": "77300bcfe7"
   },
   {
    "id": "15-plus-green",
@@ -875,10 +875,10 @@
    "type": "iphone",
    "name": "iPhone 15 Plus",
    "finish": "Green",
-   "color": "#cedec4",
-   "rev": "3115b8be507d",
+   "color": "#e6f0de",
+   "rev": "cb487062007d",
    "frames": "15-plus-green",
-   "turnRev": "ea67b11882"
+   "turnRev": "0fb5c66aa2"
   },
   {
    "id": "14-pro-purple",
@@ -886,10 +886,10 @@
    "type": "iphone",
    "name": "iPhone 14 Pro",
    "finish": "Deep Purple",
-   "color": "#60566a",
-   "rev": "18180901b76a",
+   "color": "#514b5b",
+   "rev": "1594083382aa",
    "frames": "14-pro-purple",
-   "turnRev": "0f66a5bffb"
+   "turnRev": "6fa3cc0dcd"
   },
   {
    "id": "14-pro-black",
@@ -897,10 +897,10 @@
    "type": "iphone",
    "name": "iPhone 14 Pro",
    "finish": "Space Black",
-   "color": "#454246",
-   "rev": "e0275d9b8200",
+   "color": "#3a3a3c",
+   "rev": "ad2cafbd96d1",
    "frames": "14-pro-black",
-   "turnRev": "6db0c2e49a"
+   "turnRev": "ddcc29836a"
   },
   {
    "id": "14-pro-gold",
@@ -908,10 +908,10 @@
    "type": "iphone",
    "name": "iPhone 14 Pro",
    "finish": "Gold",
-   "color": "#ba9b88",
-   "rev": "9b4aa4637d4b",
+   "color": "#ebdfc5",
+   "rev": "61b4834d1972",
    "frames": "14-pro-gold",
-   "turnRev": "147365fc82"
+   "turnRev": "f59f61e783"
   },
   {
    "id": "14-pro-silver",
@@ -919,10 +919,10 @@
    "type": "iphone",
    "name": "iPhone 14 Pro",
    "finish": "Silver",
-   "color": "#e7e5e3",
-   "rev": "12f795c01f44",
+   "color": "#ebebea",
+   "rev": "0791005133fc",
    "frames": "14-pro-silver",
-   "turnRev": "e0bc47794f"
+   "turnRev": "73302c5d18"
   },
   {
    "id": "14-plus-blue",
@@ -930,10 +930,10 @@
    "type": "iphone",
    "name": "iPhone 14 Plus",
    "finish": "Blue",
-   "color": "#96b6d2",
-   "rev": "3c618d0577b9",
+   "color": "#a2b8cc",
+   "rev": "d98e9ad4a33a",
    "frames": "14-plus-blue",
-   "turnRev": "da9d434355"
+   "turnRev": "0013729d40"
   },
   {
    "id": "14-plus-yellow",
@@ -941,10 +941,10 @@
    "type": "iphone",
    "name": "iPhone 14 Plus",
    "finish": "Yellow",
-   "color": "#ddcb7a",
-   "rev": "99e5261906b3",
+   "color": "#f5e477",
+   "rev": "61761eaaa0d5",
    "frames": "14-plus-yellow",
-   "turnRev": "ae1b453e1b"
+   "turnRev": "0ab9d686d0"
   },
   {
    "id": "14-plus-purple",
@@ -952,10 +952,10 @@
    "type": "iphone",
    "name": "iPhone 14 Plus",
    "finish": "Purple",
-   "color": "#cec4d8",
-   "rev": "ccd3b23e65a9",
+   "color": "#e3d7ea",
+   "rev": "3c6d55ab4d59",
    "frames": "14-plus-purple",
-   "turnRev": "8625e8d583"
+   "turnRev": "17f68c4a51"
   },
   {
    "id": "14-plus-midnight",
@@ -963,10 +963,10 @@
    "type": "iphone",
    "name": "iPhone 14 Plus",
    "finish": "Midnight",
-   "color": "#222c34",
-   "rev": "877269b9efbd",
+   "color": "#1c242c",
+   "rev": "59e37d12c9d3",
    "frames": "14-plus-midnight",
-   "turnRev": "5857b2c762"
+   "turnRev": "2c4588dd26"
   },
   {
    "id": "14-plus-starlight",
@@ -974,10 +974,10 @@
    "type": "iphone",
    "name": "iPhone 14 Plus",
    "finish": "Starlight",
-   "color": "#e3ded4",
-   "rev": "c904153abfd5",
+   "color": "#f6f3ed",
+   "rev": "5dc79e7a32b8",
    "frames": "14-plus-starlight",
-   "turnRev": "56fbbf646e"
+   "turnRev": "4a00a81d08"
   },
   {
    "id": "14-plus-red",
@@ -985,10 +985,10 @@
    "type": "iphone",
    "name": "iPhone 14 Plus",
    "finish": "(PRODUCT)RED",
-   "color": "#d20118",
-   "rev": "028b2b750cf7",
+   "color": "#e5102c",
+   "rev": "775f29824edf",
    "frames": "14-plus-red",
-   "turnRev": "ebb239e0e1"
+   "turnRev": "4ac5bad931"
   },
   {
    "id": "13-pro-max-graphite",
@@ -996,7 +996,7 @@
    "type": "iphone",
    "name": "iPhone 13 Pro Max",
    "finish": "Graphite",
-   "color": "#555553",
+   "color": "#555452",
    "rev": "92fcee4ac512",
    "frames": "13-pro-max-graphite",
    "turnRev": "996f40dcf6"
@@ -1007,10 +1007,10 @@
    "type": "iphone",
    "name": "iPhone 13 Pro Max",
    "finish": "Gold",
-   "color": "#d2b49a",
-   "rev": "06ade6774c4c",
+   "color": "#efdbc2",
+   "rev": "b4d06bbae474",
    "frames": "13-pro-max-gold",
-   "turnRev": "8529639399"
+   "turnRev": "e8b99ebff1"
   },
   {
    "id": "13-pro-max-silver",
@@ -1018,7 +1018,7 @@
    "type": "iphone",
    "name": "iPhone 13 Pro Max",
    "finish": "Silver",
-   "color": "#e3e3e3",
+   "color": "#e8e8e6",
    "rev": "4a7b00a952a9",
    "frames": "13-pro-max-silver",
    "turnRev": "e62c26a1b3"
@@ -1029,7 +1029,7 @@
    "type": "iphone",
    "name": "iPhone 13 Pro Max",
    "finish": "Sierra Blue",
-   "color": "#9bb1c3",
+   "color": "#95acc3",
    "rev": "e2f83af29ffa",
    "frames": "13-pro-max-sierra-blue",
    "turnRev": "09bdc6c0e5"
@@ -1040,7 +1040,7 @@
    "type": "iphone",
    "name": "iPhone 13 Pro Max",
    "finish": "Alpine Green",
-   "color": "#495b4d",
+   "color": "#485948",
    "rev": "df4ce8d22a82",
    "frames": "13-pro-max-alpine-green",
    "turnRev": "cfba572776"
@@ -1051,7 +1051,7 @@
    "type": "iphone",
    "name": "iPhone 13 Pro",
    "finish": "Graphite",
-   "color": "#555553",
+   "color": "#555452",
    "rev": "187ca98c06eb",
    "frames": "13-pro-graphite",
    "turnRev": "9120a58601"
@@ -1062,10 +1062,10 @@
    "type": "iphone",
    "name": "iPhone 13 Pro",
    "finish": "Gold",
-   "color": "#d2b49a",
-   "rev": "530119a851cc",
+   "color": "#efdbc2",
+   "rev": "5b6c40ec5230",
    "frames": "13-pro-gold",
-   "turnRev": "1db03667ae"
+   "turnRev": "e613a44dd9"
   },
   {
    "id": "13-pro-silver",
@@ -1073,7 +1073,7 @@
    "type": "iphone",
    "name": "iPhone 13 Pro",
    "finish": "Silver",
-   "color": "#e3e3e3",
+   "color": "#e8e8e6",
    "rev": "777f67bb9e25",
    "frames": "13-pro-silver",
    "turnRev": "23c1109343"
@@ -1084,7 +1084,7 @@
    "type": "iphone",
    "name": "iPhone 13 Pro",
    "finish": "Sierra Blue",
-   "color": "#9bb1c3",
+   "color": "#95acc3",
    "rev": "4e073714fd13",
    "frames": "13-pro-sierra-blue",
    "turnRev": "54f4a805a3"
@@ -1095,7 +1095,7 @@
    "type": "iphone",
    "name": "iPhone 13 Pro",
    "finish": "Alpine Green",
-   "color": "#495b4d",
+   "color": "#485948",
    "rev": "2addf5fe28e9",
    "frames": "13-pro-alpine-green",
    "turnRev": "b238dcd6fc"
@@ -1106,7 +1106,7 @@
    "type": "iphone",
    "name": "iPhone 13 mini",
    "finish": "Midnight",
-   "color": "#1f272d",
+   "color": "#1c232c",
    "rev": "c7182a2ecbbc",
    "frames": "13-mini-midnight",
    "turnRev": "17526dc10f"
@@ -1117,10 +1117,10 @@
    "type": "iphone",
    "name": "iPhone 13 mini",
    "finish": "Starlight",
-   "color": "#dfdcd4",
-   "rev": "6808a6a54165",
+   "color": "#f6f2ea",
+   "rev": "16bbfccb25d8",
    "frames": "13-mini-starlight",
-   "turnRev": "7db1cd515a"
+   "turnRev": "3dc648a4d1"
   },
   {
    "id": "13-mini-blue",
@@ -1128,10 +1128,10 @@
    "type": "iphone",
    "name": "iPhone 13 mini",
    "finish": "Blue",
-   "color": "#14678d",
-   "rev": "070b5a0950ab",
+   "color": "#205f7c",
+   "rev": "dc1bdb3c252b",
    "frames": "13-mini-blue",
-   "turnRev": "b0782fe1bf"
+   "turnRev": "a50579ce36"
   },
   {
    "id": "13-mini-pink",
@@ -1139,10 +1139,10 @@
    "type": "iphone",
    "name": "iPhone 13 mini",
    "finish": "Pink",
-   "color": "#e5c9c2",
-   "rev": "6917a498aa3f",
+   "color": "#f5dcd5",
+   "rev": "6cb3bc83c8c5",
    "frames": "13-mini-pink",
-   "turnRev": "8e1baefa87"
+   "turnRev": "bcedfe52c7"
   },
   {
    "id": "13-mini-green",
@@ -1150,7 +1150,7 @@
    "type": "iphone",
    "name": "iPhone 13 mini",
    "finish": "Green",
-   "color": "#314931",
+   "color": "#354635",
    "rev": "79097d904b78",
    "frames": "13-mini-green",
    "turnRev": "eaf98f6420"
@@ -1161,10 +1161,10 @@
    "type": "iphone",
    "name": "iPhone 13 mini",
    "finish": "(PRODUCT)RED",
-   "color": "#cb011a",
-   "rev": "a6a9a9b06259",
+   "color": "#ae0c1c",
+   "rev": "237422bf3d13",
    "frames": "13-mini-red",
-   "turnRev": "cd36455b14"
+   "turnRev": "c40632e998"
   },
   {
    "id": "12-pro-max-graphite",
@@ -1172,10 +1172,10 @@
    "type": "iphone",
    "name": "iPhone 12 Pro Max",
    "finish": "Graphite",
-   "color": "#525152",
-   "rev": "6acf2ac347cb",
+   "color": "#4c4b49",
+   "rev": "b859e3b38ffa",
    "frames": "12-pro-max-graphite",
-   "turnRev": "7decddd42c"
+   "turnRev": "e167bf9faa"
   },
   {
    "id": "12-pro-max-pacific-blue",
@@ -1183,10 +1183,10 @@
    "type": "iphone",
    "name": "iPhone 12 Pro Max",
    "finish": "Pacific Blue",
-   "color": "#3c5663",
-   "rev": "09cd20939d8a",
+   "color": "#314956",
+   "rev": "8796da7a6aba",
    "frames": "12-pro-max-pacific-blue",
-   "turnRev": "2988567414"
+   "turnRev": "b3de864127"
   },
   {
    "id": "12-pro-max-silver",
@@ -1194,7 +1194,7 @@
    "type": "iphone",
    "name": "iPhone 12 Pro Max",
    "finish": "Silver",
-   "color": "#e3e3e1",
+   "color": "#e9e9e6",
    "rev": "193a23fecb11",
    "frames": "12-pro-max-silver",
    "turnRev": "292623f6f1"
@@ -1205,10 +1205,10 @@
    "type": "iphone",
    "name": "iPhone 12 Pro Max",
    "finish": "Gold",
-   "color": "#cfb497",
-   "rev": "c254b74ada7f",
+   "color": "#f3e1c9",
+   "rev": "0d458f9d2a9a",
    "frames": "12-pro-max-gold",
-   "turnRev": "66be0bbeb8"
+   "turnRev": "aeff96b195"
   },
   {
    "id": "12-pro-pacific-blue",
@@ -1216,10 +1216,10 @@
    "type": "iphone",
    "name": "iPhone 12 Pro",
    "finish": "Pacific Blue",
-   "color": "#3c5563",
-   "rev": "5fee39278fd2",
+   "color": "#314956",
+   "rev": "fc6673bd12df",
    "frames": "12-pro-pacific-blue",
-   "turnRev": "e8069516c7"
+   "turnRev": "18fe4a9ba5"
   },
   {
    "id": "12-pro-silver",
@@ -1227,7 +1227,7 @@
    "type": "iphone",
    "name": "iPhone 12 Pro",
    "finish": "Silver",
-   "color": "#e3e3e1",
+   "color": "#e9e9e6",
    "rev": "439c45a5a1bc",
    "frames": "12-pro-silver",
    "turnRev": "6669192319"
@@ -1238,10 +1238,10 @@
    "type": "iphone",
    "name": "iPhone 12 Pro",
    "finish": "Gold",
-   "color": "#cfb497",
-   "rev": "69ee62ef0e84",
+   "color": "#f3e1c9",
+   "rev": "fcf3e92944e0",
    "frames": "12-pro-gold",
-   "turnRev": "e0b62c84c3"
+   "turnRev": "9600f14a9c"
   },
   {
    "id": "12-pro-graphite",
@@ -1249,10 +1249,10 @@
    "type": "iphone",
    "name": "iPhone 12 Pro",
    "finish": "Graphite",
-   "color": "#525152",
-   "rev": "3c5e893f50a9",
+   "color": "#4c4b49",
+   "rev": "bc990b3b33f4",
    "frames": "12-pro-graphite",
-   "turnRev": "801931531e"
+   "turnRev": "41a756ee02"
   },
   {
    "id": "12-mini-blue",
@@ -1260,10 +1260,10 @@
    "type": "iphone",
    "name": "iPhone 12 mini",
    "finish": "Blue",
-   "color": "#2f4d69",
-   "rev": "f3c1f8e82374",
+   "color": "#183e68",
+   "rev": "dfbb1086c827",
    "frames": "12-mini-blue",
-   "turnRev": "70870ccc40"
+   "turnRev": "97daebaabb"
   },
   {
    "id": "12-mini-green",
@@ -1271,10 +1271,10 @@
    "type": "iphone",
    "name": "iPhone 12 mini",
    "finish": "Green",
-   "color": "#aad6c5",
-   "rev": "069946f19639",
+   "color": "#cdebd8",
+   "rev": "f9f7b0c0f71f",
    "frames": "12-mini-green",
-   "turnRev": "e5a59e7cfd"
+   "turnRev": "8e04220cb7"
   },
   {
    "id": "12-mini-purple",
@@ -1282,7 +1282,7 @@
    "type": "iphone",
    "name": "iPhone 12 mini",
    "finish": "Purple",
-   "color": "#bcb3db",
+   "color": "#b9b1e1",
    "rev": "a1f46c872a22",
    "frames": "12-mini-purple",
    "turnRev": "2e0a1302fa"
@@ -1293,7 +1293,7 @@
    "type": "iphone",
    "name": "iPhone 12 mini",
    "finish": "(PRODUCT)RED",
-   "color": "#e6343c",
+   "color": "#df3438",
    "rev": "e9aa6db2fa35",
    "frames": "12-mini-red",
    "turnRev": "b95899affa"
@@ -1304,10 +1304,10 @@
    "type": "iphone",
    "name": "iPhone 12 mini",
    "finish": "White",
-   "color": "#e4dfd7",
-   "rev": "b6db3b08e062",
+   "color": "#f3f0ed",
+   "rev": "7fd866c27d23",
    "frames": "12-mini-white",
-   "turnRev": "80009bac89"
+   "turnRev": "1e9f6863a5"
   },
   {
    "id": "12-mini-black",
@@ -1315,10 +1315,10 @@
    "type": "iphone",
    "name": "iPhone 12 mini",
    "finish": "Black",
-   "color": "#37343a",
-   "rev": "d285c2eeb426",
+   "color": "#26262e",
+   "rev": "de8da62b0595",
    "frames": "12-mini-black",
-   "turnRev": "e2e2b025ba"
+   "turnRev": "70fb445cdc"
   },
   {
    "id": "tab-pro-13-space-black",
@@ -1326,8 +1326,8 @@
    "type": "ipad",
    "name": "iPad Pro 13″",
    "finish": "Space Black",
-   "color": "#414144",
-   "rev": "bf654b24447a"
+   "color": "#424044",
+   "rev": "8a47a5af5815"
   },
   {
    "id": "tab-pro-13-silver",
@@ -1335,8 +1335,8 @@
    "type": "ipad",
    "name": "iPad Pro 13″",
    "finish": "Silver",
-   "color": "#d2d2d0",
-   "rev": "cb4b5dbe0bba"
+   "color": "#dadbdc",
+   "rev": "0ef0debec9f7"
   },
   {
    "id": "tab-pro-11-space-black",
@@ -1344,8 +1344,8 @@
    "type": "ipad",
    "name": "iPad Pro 11″",
    "finish": "Space Black",
-   "color": "#414144",
-   "rev": "16ea4af494de"
+   "color": "#424044",
+   "rev": "e1f9d327bacc"
   },
   {
    "id": "tab-pro-11-silver",
@@ -1353,8 +1353,8 @@
    "type": "ipad",
    "name": "iPad Pro 11″",
    "finish": "Silver",
-   "color": "#d2d2d0",
-   "rev": "b1c0f6219185"
+   "color": "#dadbdc",
+   "rev": "2ee713683201"
   },
   {
    "id": "tab-air-11-blue",
@@ -1362,8 +1362,8 @@
    "type": "ipad",
    "name": "iPad Air 11″",
    "finish": "Blue",
-   "color": "#a0b8c6",
-   "rev": "6cfc4569e052"
+   "color": "#b8cdd3",
+   "rev": "cb1d6b2496bf"
   },
   {
    "id": "tab-air-11-purple",
@@ -1371,8 +1371,8 @@
    "type": "ipad",
    "name": "iPad Air 11″",
    "finish": "Purple",
-   "color": "#bdb4d0",
-   "rev": "d807119ce16a"
+   "color": "#cdc3d3",
+   "rev": "b2936267bfdc"
   },
   {
    "id": "tab-air-11-starlight",
@@ -1380,8 +1380,8 @@
    "type": "ipad",
    "name": "iPad Air 11″",
    "finish": "Starlight",
-   "color": "#dbd1bf",
-   "rev": "eaa410248941"
+   "color": "#dbd3c7",
+   "rev": "84bab45a27a5"
   },
   {
    "id": "tab-air-11-space-gray",
@@ -1389,8 +1389,8 @@
    "type": "ipad",
    "name": "iPad Air 11″",
    "finish": "Space Gray",
-   "color": "#78797e",
-   "rev": "15c03194987b"
+   "color": "#6b696d",
+   "rev": "ebc0d3e24e00"
   },
   {
    "id": "tab-air-13-blue",
@@ -1398,8 +1398,8 @@
    "type": "ipad",
    "name": "iPad Air 13″",
    "finish": "Blue",
-   "color": "#a0b8c6",
-   "rev": "cf616d7d4127"
+   "color": "#b8cdd3",
+   "rev": "c8b71a3fc90f"
   },
   {
    "id": "tab-air-13-purple",
@@ -1407,8 +1407,8 @@
    "type": "ipad",
    "name": "iPad Air 13″",
    "finish": "Purple",
-   "color": "#bdb4d0",
-   "rev": "b2bb39e0e62d"
+   "color": "#cdc3d3",
+   "rev": "5a0baa74df0f"
   },
   {
    "id": "tab-air-13-starlight",
@@ -1416,8 +1416,8 @@
    "type": "ipad",
    "name": "iPad Air 13″",
    "finish": "Starlight",
-   "color": "#dbd1bf",
-   "rev": "a0f48a32a0d8"
+   "color": "#dbd3c7",
+   "rev": "5471932bdddb"
   },
   {
    "id": "tab-air-13-space-gray",
@@ -1425,8 +1425,8 @@
    "type": "ipad",
    "name": "iPad Air 13″",
    "finish": "Space Gray",
-   "color": "#78797e",
-   "rev": "5955d3b256d2"
+   "color": "#6b696d",
+   "rev": "6fca8aeb0439"
   },
   {
    "id": "tab-mini-purple",
@@ -1434,8 +1434,8 @@
    "type": "ipad",
    "name": "iPad mini",
    "finish": "Purple",
-   "color": "#b9aec9",
-   "rev": "c0e9b40d3c89"
+   "color": "#cdc3d3",
+   "rev": "1c78d373ac80"
   },
   {
    "id": "tab-mini-blue",
@@ -1443,8 +1443,8 @@
    "type": "ipad",
    "name": "iPad mini",
    "finish": "Blue",
-   "color": "#9fb9c9",
-   "rev": "0af69c1280ac"
+   "color": "#b8cdd3",
+   "rev": "12d01754f1f8"
   },
   {
    "id": "tab-mini-starlight",
@@ -1452,8 +1452,8 @@
    "type": "ipad",
    "name": "iPad mini",
    "finish": "Starlight",
-   "color": "#ded5c2",
-   "rev": "f45ccdd59c1b"
+   "color": "#dbd3c7",
+   "rev": "52911fbba873"
   },
   {
    "id": "tab-mini-space-gray",
@@ -1461,8 +1461,8 @@
    "type": "ipad",
    "name": "iPad mini",
    "finish": "Space Gray",
-   "color": "#78797e",
-   "rev": "87bcd58feec5"
+   "color": "#6e6d70",
+   "rev": "8aa22541da7b"
   },
   {
    "id": "tab-a16-blue",
@@ -1470,8 +1470,8 @@
    "type": "ipad",
    "name": "iPad (A16)",
    "finish": "Blue",
-   "color": "#75b4d9",
-   "rev": "413701e44253"
+   "color": "#7595bb",
+   "rev": "a7ad192423fd"
   },
   {
    "id": "tab-a16-pink",
@@ -1479,8 +1479,8 @@
    "type": "ipad",
    "name": "iPad (A16)",
    "finish": "Pink",
-   "color": "#ed7b9a",
-   "rev": "409671d01926"
+   "color": "#e6778c",
+   "rev": "eb987b4378f7"
   },
   {
    "id": "tab-a16-yellow",
@@ -1488,8 +1488,8 @@
    "type": "ipad",
    "name": "iPad (A16)",
    "finish": "Yellow",
-   "color": "#f1cb54",
-   "rev": "583fa1c20ecd"
+   "color": "#f3d65e",
+   "rev": "cb353a05e7f5"
   },
   {
    "id": "tab-a16-silver",
@@ -1497,8 +1497,8 @@
    "type": "ipad",
    "name": "iPad (A16)",
    "finish": "Silver",
-   "color": "#d5d6d5",
-   "rev": "2084701c28ab"
+   "color": "#d9dadc",
+   "rev": "3c2aa99266cb"
   },
   {
    "id": "book-pro-16-space-black",
@@ -1506,8 +1506,8 @@
    "type": "mac",
    "name": "MacBook Pro 16″",
    "finish": "Space Black",
-   "color": "#414144",
-   "rev": "db39730f39f4"
+   "color": "#3b393c",
+   "rev": "acd4f188e18e"
   },
   {
    "id": "book-pro-16-silver",
@@ -1515,8 +1515,8 @@
    "type": "mac",
    "name": "MacBook Pro 16″",
    "finish": "Silver",
-   "color": "#d4d5d4",
-   "rev": "bd401c543e7f"
+   "color": "#d3d4d6",
+   "rev": "08f60c136904"
   },
   {
    "id": "book-pro-14-space-black",
@@ -1524,8 +1524,8 @@
    "type": "mac",
    "name": "MacBook Pro 14″",
    "finish": "Space Black",
-   "color": "#414144",
-   "rev": "4e349400d189"
+   "color": "#3b393c",
+   "rev": "9baeb5c5c9cc"
   },
   {
    "id": "book-pro-14-silver",
@@ -1533,8 +1533,8 @@
    "type": "mac",
    "name": "MacBook Pro 14″",
    "finish": "Silver",
-   "color": "#d4d5d4",
-   "rev": "6b76faa1f223"
+   "color": "#d3d4d6",
+   "rev": "1b20a1fa20c1"
   },
   {
    "id": "book-air-13-sky-blue",
@@ -1542,8 +1542,8 @@
    "type": "mac",
    "name": "MacBook Air 13″",
    "finish": "Sky Blue",
-   "color": "#b4c6d9",
-   "rev": "e9bfd9cec678"
+   "color": "#bbcbd8",
+   "rev": "e64937c5395c"
   },
   {
    "id": "book-air-13-midnight",
@@ -1551,8 +1551,8 @@
    "type": "mac",
    "name": "MacBook Air 13″",
    "finish": "Midnight",
-   "color": "#303c4c",
-   "rev": "395227ca3a16"
+   "color": "#343c49",
+   "rev": "e66161d5d558"
   },
   {
    "id": "book-air-13-starlight",
@@ -1560,8 +1560,8 @@
    "type": "mac",
    "name": "MacBook Air 13″",
    "finish": "Starlight",
-   "color": "#d9ccba",
-   "rev": "2ad342672d57"
+   "color": "#d7cec0",
+   "rev": "4caae46e9d4e"
   },
   {
    "id": "book-air-13-silver",
@@ -1569,8 +1569,8 @@
    "type": "mac",
    "name": "MacBook Air 13″",
    "finish": "Silver",
-   "color": "#d4d5d4",
-   "rev": "1c4b4167f535"
+   "color": "#d0d1d3",
+   "rev": "787354b83d7d"
   },
   {
    "id": "book-air-15-sky-blue",
@@ -1578,8 +1578,8 @@
    "type": "mac",
    "name": "MacBook Air 15″",
    "finish": "Sky Blue",
-   "color": "#b4c6d9",
-   "rev": "9109f5046bc9"
+   "color": "#bbcbd8",
+   "rev": "a488daec0b1a"
   },
   {
    "id": "book-air-15-midnight",
@@ -1587,8 +1587,8 @@
    "type": "mac",
    "name": "MacBook Air 15″",
    "finish": "Midnight",
-   "color": "#303c4c",
-   "rev": "7d05bdb2e8b1"
+   "color": "#343c49",
+   "rev": "1ba6b0f7b458"
   },
   {
    "id": "book-air-15-starlight",
@@ -1596,8 +1596,8 @@
    "type": "mac",
    "name": "MacBook Air 15″",
    "finish": "Starlight",
-   "color": "#d9ccba",
-   "rev": "5aa9d72c3567"
+   "color": "#d7cec0",
+   "rev": "ff294d30b07c"
   },
   {
    "id": "book-air-15-silver",
@@ -1605,8 +1605,8 @@
    "type": "mac",
    "name": "MacBook Air 15″",
    "finish": "Silver",
-   "color": "#d4d5d4",
-   "rev": "f4aa787c8973"
+   "color": "#d0d1d3",
+   "rev": "215673baddbd"
   },
   {
    "id": "book-neo-blush",
@@ -1614,8 +1614,8 @@
    "type": "mac",
    "name": "MacBook Neo 13″",
    "finish": "Blush",
-   "color": "#eac4c4",
-   "rev": "bd1b32e1d94c"
+   "color": "#e9cbcc",
+   "rev": "da1495cf99e8"
   },
   {
    "id": "book-neo-indigo",
@@ -1623,8 +1623,8 @@
    "type": "mac",
    "name": "MacBook Neo 13″",
    "finish": "Indigo",
-   "color": "#354664",
-   "rev": "560ff6696b5c"
+   "color": "#414e69",
+   "rev": "4e8770609808"
   },
   {
    "id": "book-neo-silver",
@@ -1632,8 +1632,8 @@
    "type": "mac",
    "name": "MacBook Neo 13″",
    "finish": "Silver",
-   "color": "#d4d5d4",
-   "rev": "495fe04fd5ba"
+   "color": "#d2d2d2",
+   "rev": "9fff98ad36b5"
   },
   {
    "id": "book-neo-citrus",
@@ -1641,8 +1641,8 @@
    "type": "mac",
    "name": "MacBook Neo 13″",
    "finish": "Citrus",
-   "color": "#e1e581",
-   "rev": "b9ee5ff2ab1a"
+   "color": "#e7e48b",
+   "rev": "a6fe680f6224"
   }
  ]
 }

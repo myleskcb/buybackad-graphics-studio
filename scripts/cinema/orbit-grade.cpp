@@ -18,7 +18,7 @@ struct Frame {
   vector<unsigned char> bytes;
   int w=0,h=0,l=0,r=0,t=0,b=0;
   unsigned char *pixels;
-  Frame(const fs::path &file){
+  Frame(const fs::path &file, bool tight=false){
     ifstream in(file,ios::binary);
     if(!in)throw runtime_error(file.string());
     bytes.resize(fs::file_size(file));
@@ -30,7 +30,7 @@ struct Frame {
       if(at(x,y)[3]<8)continue;
       t=min(t,y);b=max(b,y);l=min(l,x);r=max(r,x);
     }
-    if(l>=r||b<=t||b-t<.64*h||l<1||r>=w-1)throw runtime_error("invalid bounds "+file.string());
+    if(l>=r||b<=t||(!tight && (b-t<.64*h||l<1||r>=w-1)))throw runtime_error("invalid bounds "+file.string());
   }
   Frame(const Frame&)=delete;
   ~Frame(){ WebPFree(pixels); }
@@ -59,7 +59,48 @@ struct Frame {
     WebPFree(data);if(!out)throw runtime_error(file.string());
   }
 };
+// A finish match takes a separate output tree. Keep the white point, the
+// entrance pupils and the original screen. Never grade an encoded film.
+static int matchFinish(const fs::path& src,const fs::path& dest, int target){
+  if(fs::equivalent(src.parent_path(),dest.parent_path()))throw runtime_error("use separate trees");
+  bool still=fs::is_regular_file(src);
+  auto file=[&](const fs::path& root,int n){
+    char s[16];snprintf(s,sizeof(s),"%03d.webp",n);
+    return still ? root : root/s;
+  };
+  Frame rear(file(src,60),still);
+  auto rgb=rear.sample();
+  double delta=0;
+  for(int c=0;c<3;c++)delta=max(delta,abs(rgb[c]-((target>>(16-8*c))&255)));
+  if(delta<7.)return 0;
+  fs::create_directories(still?dest.parent_path():dest);
+  for(int i=still?60:0;i<(still?61:120);i++){
+    auto path=file(src,i),out=file(dest,i);
+    // The display is visible over the front half. Ease in behind the rail.
+    double k=clamp(cos((i-60)*M_PI/60)*3.2,0.,1.);
+    if(k<=.001){fs::copy_file(path,out,fs::copy_options::overwrite_existing);continue;}
+    Frame frame(path,still);
+    unsigned char curve[3][256];
+    for(int c=0;c<3;c++){
+      double from=clamp(rgb[c],1.,254.),to=(target>>(16-8*c))&255;
+      for(int j=0;j<256;j++){
+        double w=j<from ? j/from : (255.-j)/(255.-from);
+        curve[c][j]=clamp(int(round(j+(to-from)*w*k)),0,255);
+      }
+    }
+    for(int j=0;j<frame.w*frame.h;j++){
+      auto p=frame.pixels+j*4;
+      if(!p[3])continue;
+      double w=clamp((max({p[0],p[1],p[2]})-13.)/19.,0.,1.);
+      for(int c=0;c<3;c++)p[c]=round(p[c]+w*(curve[c][p[c]]-p[c]));
+    }
+    frame.write(out);
+  }
+  return 0;
+}
 int main(int argc,char **argv) {
+  if(argc==5 && string(argv[1])=="--match")
+    return matchFinish(argv[2],argv[3],stoi(argv[4],nullptr,16));
   if(argc!=4) return 1;
   const fs::path src=argv[1],out=argv[2];
   const string id=src.filename();

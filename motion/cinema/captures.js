@@ -5,27 +5,27 @@ export const captures={
   "finishes": {
    "purple": [
     "Purple",
-    "#bcb3db"
+    "#b9b1e1"
    ],
    "red": [
     "(PRODUCT)RED",
-    "#e6343c"
+    "#df3438"
    ],
    "white": [
     "White",
-    "#e4dfd7"
+    "#f3f0ed"
    ],
    "black": [
     "Black",
-    "#373439"
+    "#26262e"
    ],
    "blue": [
     "Blue",
-    "#2f4d69"
+    "#183e68"
    ],
    "green": [
     "Green",
-    "#aad6c5"
+    "#cdebd8"
    ]
   }
  },
@@ -34,27 +34,27 @@ export const captures={
   "finishes": {
    "midnight": [
     "Midnight",
-    "#1f272d"
+    "#1c232c"
    ],
    "starlight": [
     "Starlight",
-    "#dfdcd4"
+    "#f6f2ea"
    ],
    "blue": [
     "Blue",
-    "#14678d"
+    "#205f7c"
    ],
    "pink": [
     "Pink",
-    "#e5c9c2"
+    "#f5dcd5"
    ],
    "green": [
     "Green",
-    "#314931"
+    "#354635"
    ],
    "red": [
     "(PRODUCT)RED",
-    "#cb011a"
+    "#ae0c1c"
    ]
   }
  },
@@ -63,27 +63,27 @@ export const captures={
   "finishes": {
    "blue": [
     "Blue",
-    "#96b6d2"
+    "#a2b8cc"
    ],
    "yellow": [
     "Yellow",
-    "#ddcb7a"
+    "#f5e477"
    ],
    "purple": [
     "Purple",
-    "#cec4d8"
+    "#e3d7ea"
    ],
    "midnight": [
     "Midnight",
-    "#222c34"
+    "#1c242c"
    ],
    "starlight": [
     "Starlight",
-    "#e3ded4"
+    "#f6f3ed"
    ],
    "red": [
     "(PRODUCT)RED",
-    "#d20118"
+    "#e5102c"
    ]
   }
  },
@@ -92,15 +92,15 @@ export const captures={
   "finishes": {
    "pink": [
     "Pink",
-    "#edcbd3"
+    "#f7dfe2"
    ],
    "blue": [
     "Blue",
-    "#c7d9df"
+    "#e3eef3"
    ],
    "green": [
     "Green",
-    "#cedec4"
+    "#e6f0de"
    ]
   }
  },
@@ -109,15 +109,15 @@ export const captures={
   "finishes": {
    "burgundy": [
     "Burgundy",
-    "#41222a"
+    "#4a2932"
    ],
    "glacier": [
     "Glacier",
-    "#94a3b5"
+    "#aab8cc"
    ],
    "silver": [
     "Silver",
-    "#cdcdcc"
+    "#dcdddc"
    ]
   }
  },
@@ -126,15 +126,15 @@ export const captures={
   "finishes": {
    "burgundy": [
     "Burgundy",
-    "#39272a"
+    "#4a2932"
    ],
    "glacier": [
     "Glacier",
-    "#8d98b2"
+    "#aab8cc"
    ],
    "black": [
     "Black",
-    "#1b1b1b"
+    "#212123"
    ]
   }
  },
@@ -143,15 +143,15 @@ export const captures={
   "finishes": {
    "soft-pink": [
     "Soft Pink",
-    "#f2d4d5"
+    "#fce9e9"
    ],
    "white": [
     "White",
-    "#e3e3e1"
+    "#f6f6f4"
    ],
    "black": [
     "Black",
-    "#343434"
+    "#404040"
    ]
   }
  },
@@ -160,11 +160,11 @@ export const captures={
   "finishes": {
    "white": [
     "White",
-    "#e1e1df"
+    "#f6f6f4"
    ],
    "black": [
     "Black",
-    "#373737"
+    "#404040"
    ]
   }
  },
@@ -173,15 +173,15 @@ export const captures={
   "finishes": {
    "pink": [
     "Pink",
-    "#edcbd3"
+    "#f7dfe2"
    ],
    "blue": [
     "Blue",
-    "#c7d9df"
+    "#e3eef3"
    ],
    "green": [
     "Green",
-    "#cedec4"
+    "#e6f0de"
    ]
   }
  },
@@ -190,7 +190,7 @@ export const captures={
   "finishes": {
    "purple": [
     "Deep Purple",
-    "#60526a"
+    "#514b5b"
    ],
    "black": [
     "Space Black",
@@ -198,11 +198,11 @@ export const captures={
    ],
    "gold": [
     "Gold",
-    "#ba9b88"
+    "#ebdfc5"
    ],
    "silver": [
     "Silver",
-    "#e7e5e3"
+    "#ebebea"
    ]
   }
  },
@@ -211,19 +211,19 @@ export const captures={
   "finishes": {
    "purple": [
     "Deep Purple",
-    "#60566a"
+    "#514b5b"
    ],
    "black": [
     "Space Black",
-    "#454246"
+    "#3a3a3c"
    ],
    "gold": [
     "Gold",
-    "#ba9b88"
+    "#ebdfc5"
    ],
    "silver": [
     "Silver",
-    "#e7e5e3"
+    "#ebebea"
    ]
   }
  },
@@ -232,27 +232,27 @@ export const captures={
   "finishes": {
    "blue": [
     "Blue",
-    "#96b6d2"
+    "#a2b8cc"
    ],
    "yellow": [
     "Yellow",
-    "#ddcb7a"
+    "#f5e477"
    ],
    "purple": [
     "Purple",
-    "#cec4d8"
+    "#e3d7ea"
    ],
    "midnight": [
     "Midnight",
-    "#222c34"
+    "#1c242c"
    ],
    "starlight": [
     "Starlight",
-    "#e3ded4"
+    "#f6f3ed"
    ],
    "red": [
     "(PRODUCT)RED",
-    "#d20118"
+    "#e5102c"
    ]
   }
  },
@@ -261,23 +261,23 @@ export const captures={
   "finishes": {
    "graphite": [
     "Graphite",
-    "#555553"
+    "#555452"
    ],
    "gold": [
     "Gold",
-    "#d2b49a"
+    "#efdbc2"
    ],
    "silver": [
     "Silver",
-    "#e3e3e3"
+    "#e8e8e6"
    ],
    "sierra-blue": [
     "Sierra Blue",
-    "#9bb1c3"
+    "#95acc3"
    ],
    "alpine-green": [
     "Alpine Green",
-    "#495b4d"
+    "#485948"
    ]
   }
  },
@@ -286,23 +286,23 @@ export const captures={
   "finishes": {
    "graphite": [
     "Graphite",
-    "#555553"
+    "#555452"
    ],
    "gold": [
     "Gold",
-    "#d2b49a"
+    "#efdbc2"
    ],
    "silver": [
     "Silver",
-    "#e3e3e3"
+    "#e8e8e6"
    ],
    "sierra-blue": [
     "Sierra Blue",
-    "#9bb1c3"
+    "#95acc3"
    ],
    "alpine-green": [
     "Alpine Green",
-    "#495b4d"
+    "#485948"
    ]
   }
  },
@@ -311,27 +311,27 @@ export const captures={
   "finishes": {
    "midnight": [
     "Midnight",
-    "#1f272d"
+    "#1c232c"
    ],
    "starlight": [
     "Starlight",
-    "#dfdcd4"
+    "#f6f2ea"
    ],
    "blue": [
     "Blue",
-    "#14678d"
+    "#205f7c"
    ],
    "pink": [
     "Pink",
-    "#e5c9c2"
+    "#f5dcd5"
    ],
    "green": [
     "Green",
-    "#314931"
+    "#354635"
    ],
    "red": [
     "(PRODUCT)RED",
-    "#cb011a"
+    "#ae0c1c"
    ]
   }
  },
@@ -340,19 +340,19 @@ export const captures={
   "finishes": {
    "graphite": [
     "Graphite",
-    "#525152"
+    "#4c4b49"
    ],
    "pacific-blue": [
     "Pacific Blue",
-    "#3c5663"
+    "#314956"
    ],
    "silver": [
     "Silver",
-    "#e3e3e1"
+    "#e9e9e6"
    ],
    "gold": [
     "Gold",
-    "#cfb497"
+    "#f3e1c9"
    ]
   }
  },
@@ -361,19 +361,19 @@ export const captures={
   "finishes": {
    "pacific-blue": [
     "Pacific Blue",
-    "#3c5563"
+    "#314956"
    ],
    "silver": [
     "Silver",
-    "#e3e3e1"
+    "#e9e9e6"
    ],
    "gold": [
     "Gold",
-    "#cfb497"
+    "#f3e1c9"
    ],
    "graphite": [
     "Graphite",
-    "#525152"
+    "#4c4b49"
    ]
   }
  },
@@ -382,28 +382,107 @@ export const captures={
   "finishes": {
    "blue": [
     "Blue",
-    "#2f4d69"
+    "#183e68"
    ],
    "green": [
     "Green",
-    "#aad6c5"
+    "#cdebd8"
    ],
    "purple": [
     "Purple",
-    "#bcb3db"
+    "#b9b1e1"
    ],
    "red": [
     "(PRODUCT)RED",
-    "#e6343c"
+    "#df3438"
    ],
    "white": [
     "White",
-    "#e4dfd7"
+    "#f3f0ed"
    ],
    "black": [
     "Black",
-    "#37343a"
+    "#26262e"
    ]
   }
  }
+};
+export const studioColors={
+ "15-pro-black": "#414144",
+ "15-pro-white": "#e7e6df",
+ "15-pro-natural": "#aba79f",
+ "15-pro-blue": "#464c58",
+ "15-pro-max-black": "#414144",
+ "15-pro-max-white": "#e7e6df",
+ "15-pro-max-natural": "#aba79f",
+ "15-pro-max-blue": "#464c58",
+ "iphone-16-ultramarine": "#8ba8ee",
+ "iphone-16-teal": "#a4cfcc",
+ "iphone-16-pink": "#efa6d5",
+ "iphone-16-white": "#f6f6f4",
+ "iphone-16-black": "#414243",
+ "iphone-16-plus-ultramarine": "#8ba8ee",
+ "iphone-16-plus-teal": "#a4cfcc",
+ "iphone-16-plus-pink": "#efa6d5",
+ "iphone-16-plus-white": "#f6f6f4",
+ "iphone-16-plus-black": "#414243",
+ "16-pro-black": "#424245",
+ "16-pro-white": "#e7e6e3",
+ "16-pro-natural": "#bbb7af",
+ "16-pro-desert": "#d8bdab",
+ "16-pro-max-black": "#424245",
+ "16-pro-max-white": "#e7e6e3",
+ "16-pro-max-natural": "#bbb7af",
+ "16-pro-max-desert": "#d8bdab",
+ "17-pro-cosmic-orange": "#f78643",
+ "17-pro-deep-blue": "#3e4354",
+ "17-pro-silver": "#ededeb",
+ "17-pro-max-cosmic-orange": "#f78643",
+ "17-pro-max-deep-blue": "#3e4354",
+ "17-pro-max-silver": "#ededeb",
+ "iphone-17-lavender": "#e7dced",
+ "iphone-17-sage": "#bbc7a5",
+ "iphone-17-mist-blue": "#b5c7df",
+ "iphone-17-white": "#f5f5f3",
+ "iphone-17-black": "#47494a",
+ "iphone-air-sky-blue": "#dfeaf2",
+ "iphone-air-light-gold": "#f4ecdc",
+ "iphone-air-cloud-white": "#f5f6f4",
+ "iphone-air-space-black": "#38383a",
+ "tab-pro-13-space-black": "#424044",
+ "tab-pro-13-silver": "#dadbdc",
+ "tab-pro-11-space-black": "#424044",
+ "tab-pro-11-silver": "#dadbdc",
+ "tab-air-11-blue": "#b8cdd3",
+ "tab-air-11-purple": "#cdc3d3",
+ "tab-air-11-starlight": "#dbd3c7",
+ "tab-air-11-space-gray": "#6b696d",
+ "tab-air-13-blue": "#b8cdd3",
+ "tab-air-13-purple": "#cdc3d3",
+ "tab-air-13-starlight": "#dbd3c7",
+ "tab-air-13-space-gray": "#6b696d",
+ "tab-mini-purple": "#cdc3d3",
+ "tab-mini-blue": "#b8cdd3",
+ "tab-mini-starlight": "#dbd3c7",
+ "tab-mini-space-gray": "#6e6d70",
+ "tab-a16-blue": "#7595bb",
+ "tab-a16-pink": "#e6778c",
+ "tab-a16-yellow": "#f3d65e",
+ "tab-a16-silver": "#d9dadc",
+ "book-pro-16-space-black": "#3b393c",
+ "book-pro-16-silver": "#d3d4d6",
+ "book-pro-14-space-black": "#3b393c",
+ "book-pro-14-silver": "#d3d4d6",
+ "book-air-13-sky-blue": "#bbcbd8",
+ "book-air-13-midnight": "#343c49",
+ "book-air-13-starlight": "#d7cec0",
+ "book-air-13-silver": "#d0d1d3",
+ "book-air-15-sky-blue": "#bbcbd8",
+ "book-air-15-midnight": "#343c49",
+ "book-air-15-starlight": "#d7cec0",
+ "book-air-15-silver": "#d0d1d3",
+ "book-neo-blush": "#e9cbcc",
+ "book-neo-indigo": "#414e69",
+ "book-neo-silver": "#d2d2d2",
+ "book-neo-citrus": "#e7e48b"
 };

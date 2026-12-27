@@ -12,6 +12,8 @@ import { execFileSync } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 import {byId} from "../../motion/cinema/models.js";
 const args=process.argv.slice(2);
+const finishesById=JSON.parse(readFileSync(new URL("finishes.json",import.meta.url)));
+const channels=hex=>Array.from(Buffer.from(hex,"hex"),n=>n/255);
 const portable=args[0]==="--portable";
 if(portable)args.shift();
 const [src,dst,brief,...ids]=args;
@@ -33,6 +35,11 @@ const browser=await chromium.launch({channel:"chrome",args:["--enable-gpu","--us
 try {
   for (const id of ids) {
     const variant=finishes.get(id);
+    const profile=finishesById[id];
+    // The lit Cycles key and flat rear photo have different white points.
+    // Keep the final shot a little below daylight so the moving strip reads.
+    const balance=profile?.key ? channels(profile.day).map((v,c)=>
+      Math.max(-.14,Math.min(.19,(profile.exposure??.955)*v-channels(profile.key)[c]))) : null;
     const dir=join(src,variant?.body||id), out=join(dst,id);
     const bg=join(src,byId[id].model+"-background");
     if (existsSync(join(out,"done")) && !process.env.REDO) continue;
@@ -91,7 +98,7 @@ try {
       writeFileSync(join(out,name),Buffer.from(b64,"base64"));
     });
     await page.goto("http://127.0.0.1:"+server.address().port);
-    await page.evaluate(async({keys,matrices,words,data,cleanOnly,views,shelf,id,standard})=>{
+    await page.evaluate(async({keys,matrices,words,data,cleanOnly,views,shelf,id,balance,standard})=>{
       const {blackTie,loadCinemaFonts}=await import("/film.js");
       if(!cleanOnly)await loadCinemaFonts();
       const size=2048;
@@ -203,6 +210,7 @@ try {
         in vec3 pos;
         ${data?lighting.finishGLSL:""}
         uniform sampler2D imageA,imageB,emptyA,emptyB;
+        uniform vec3 balance;
         uniform highp sampler2D depthA,depthB;
         uniform float u;
         out vec4 Color;
@@ -244,7 +252,9 @@ try {
             finalColor=panel*.94+min(finalColor,vec3(.3))*.06;
           }else if(kind==1. || kind==2.) {
             float l=dot(finalColor,vec3(.2126,.7152,.0722));
-            vec3 base=pow(tint/.82,vec3(.90));
+            vec3 base=pow(tint/.82,vec3(.96));
+            // Diffuse fill on the iPad housing. Preserve the upper roll-off.
+            ${data.mac?"":"base *= 1.17;"}
             // Retain the Cycles light field but roll off hotspots before
             // applying fine, object-locked grain to aluminium only.
             finalColor*=mix(base,vec3(1.),.27*smoothstep(.84,1.,l));
@@ -263,6 +273,13 @@ try {
             float hot=smoothstep(.62,.98,dot(finalColor,vec3(.2126,.7152,.0722)));
             finalColor*=1.-.135*hot*bevel;
           }`:""}
+          // Model space in millimetres. Stay off the floor, LCD, black
+          // optics and specular glints. The same correction follows all poses.
+          if(pos.z>0. && pos.y<3. && abs(pos.x)<43.) {
+            float level=max(finalColor.r,max(finalColor.g,finalColor.b));
+            float body=smoothstep(.055,.20,level)*(1.-smoothstep(.84,1.,level));
+            finalColor=clamp(finalColor+balance*body,0.,1.);
+          }
           if(yz.y < -.01795) {
             vec2 uv=gl_FragCoord.xy/2048.;
             vec3 clean=mix(texture(emptyA,uv).rgb,texture(emptyB,uv).rgb,u);
@@ -275,6 +292,7 @@ try {
       const set=(p,name,i)=>g.uniformMatrix4fv(loc(p,name),false,matrices[i]);
       g.useProgram(view);
       if(data)g.uniform3fv(loc(view,"tint"),data.color);
+      else if(balance)g.uniform3fv(loc(view,"balance"),balance);
       ["imageA","imageB","depthA","depthB","emptyA","emptyB"].forEach((name,i)=>g.uniform1i(loc(view,name),i));
       g.enable(g.DEPTH_TEST);
       g.clearColor(.015,.013,.019,1);
@@ -397,7 +415,7 @@ try {
         await first.push(c,i);await second?.push(spot,i);
       }
       await first.finish();await second?.finish();await preview?.finish();
-    },{keys,matrices,words,data,cleanOnly,views,shelf,id,standard:id.startsWith("iphone-")});
+    },{keys,matrices,words,data,cleanOnly,views,shelf,id,balance,standard:id.startsWith("iphone-")});
     await page.close();
     if(cleanOnly){
       renameSync(join(out,"preview.mp4"),join(out,"small.mp4"));

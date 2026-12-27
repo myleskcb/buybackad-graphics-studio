@@ -6,7 +6,7 @@
    "hDev": 916,
    "w": 540,
    "h": 1080,
-   "rev": "7677bbc414",
+   "rev": "7e412344a1",
    "gains": [
     0.938,
     0.8129,
@@ -15,8 +15,8 @@
    "model": "iphone-16-pro-max-no-sim-desert-titanium.usdz",
    "yaw": 0,
    "render": "#c1b1a6",
-   "grade": "#b59180",
-   "bytes": 2084784,
+   "grade": "#d8bdab",
+   "bytes": 2173028,
    "swing": 0
   },
   "16-pro-max-black": {
@@ -24,7 +24,7 @@
    "hDev": 903,
    "w": 444,
    "h": 938,
-   "rev": "a7686b7c2c",
+   "rev": "d4ab4872f1",
    "gains": [
     1.0667,
     1.0667,
@@ -34,14 +34,15 @@
    "render": "#2d2d2d",
    "photo": "#303032",
    "swing": 0.3,
-   "bytes": 1701384
+   "bytes": 1866656,
+   "grade": "#424245"
   },
   "16-pro-max-natural": {
    "n": 120,
    "hDev": 903,
    "w": 444,
    "h": 938,
-   "rev": "1ca20b1b77",
+   "rev": "b34d1a0154",
    "gains": [
     1.1528,
     1.15,
@@ -51,14 +52,15 @@
    "render": "#908c87",
    "photo": "#a6a197",
    "swing": 0.5,
-   "bytes": 2047962
+   "bytes": 2241934,
+   "grade": "#bbb7af"
   },
   "16-pro-max-white": {
    "n": 120,
    "hDev": 903,
    "w": 442,
    "h": 938,
-   "rev": "7412d916ef",
+   "rev": "45801997c6",
    "gains": [
     0.8734,
     0.8655,
@@ -68,14 +70,15 @@
    "render": "#edeeeb",
    "photo": "#cfceca",
    "swing": 0,
-   "bytes": 1807886
+   "bytes": 1995896,
+   "grade": "#e7e6e3"
   },
   "17-pro-max-cosmic-orange": {
    "n": 120,
    "hDev": 902,
    "w": 446,
    "h": 936,
-   "rev": "bd948463b7",
+   "rev": "75d9512d8b",
    "gains": [
     1.2051,
     1.1359,
@@ -85,14 +88,15 @@
    "render": "#c3673e",
    "photo": "#eb7535",
    "swing": 0,
-   "bytes": 3207818
+   "bytes": 3516358,
+   "grade": "#f78643"
   },
   "18-pro-max-burgundy": {
    "n": 120,
    "hDev": 902,
    "w": 444,
    "h": 936,
-   "rev": "2bb16c60ff",
+   "rev": "63cbab2001",
    "gains": [
     1.125,
     0.8718,
@@ -103,15 +107,15 @@
    "render": "#38272a",
    "photo": "#3f222a",
    "swing": 0,
-   "bytes": 2698190,
-   "grade": "#41222a"
+   "bytes": 2908768,
+   "grade": "#4a2932"
   },
   "18-pro-max-glacier": {
    "n": 120,
    "hDev": 902,
    "w": 444,
    "h": 936,
-   "rev": "624bf0fe49",
+   "rev": "03f2d27195",
    "gains": [
     1.0507,
     1.0671,
@@ -122,15 +126,15 @@
    "render": "#8a95ae",
    "photo": "#919fb1",
    "swing": 0,
-   "bytes": 3122998,
-   "grade": "#94a3b5"
+   "bytes": 3398936,
+   "grade": "#aab8cc"
   },
   "18-pro-max-silver": {
    "n": 120,
    "hDev": 902,
    "w": 444,
    "h": 936,
-   "rev": "b566efc9a5",
+   "rev": "2e960df849",
    "gains": [
     1.1299,
     1.1299,
@@ -141,15 +145,15 @@
    "render": "#b1b1b1",
    "photo": "#c8c8c8",
    "swing": 0,
-   "bytes": 2677952,
-   "grade": "#cdcdcc"
+   "bytes": 2859518,
+   "grade": "#dcdddc"
   },
   "15-pro-max-blue": {
    "n": 120,
    "hDev": 904,
    "w": 450,
    "h": 938,
-   "rev": "5beea44080",
+   "rev": "aaf102d02d",
    "gains": [
     1.0159,
     0.9583,
@@ -160,14 +164,15 @@
    "render": "#3f4857",
    "photo": "#40454f",
    "swing": 0,
-   "bytes": 4544966
+   "bytes": 4727640,
+   "grade": "#464c58"
   },
   "14-pro-max-purple": {
    "n": 120,
    "hDev": 834,
    "w": 424,
    "h": 866,
-   "rev": "71a1c03229",
+   "rev": "19e25a7626",
    "gains": [
     0.7879,
     0.764,
@@ -178,8 +183,8 @@
    "render": "#63596e",
    "photo": "#4e4457",
    "swing": 0,
-   "bytes": 1780012,
-   "grade": "#60526a"
+   "bytes": 1794982,
+   "grade": "#514b5b"
   },
   "15-pro-max-natural": {
    "n": 120,
@@ -204,7 +209,7 @@
    "hDev": 845,
    "w": 424,
    "h": 878,
-   "rev": "585b4d39cf",
+   "rev": "a573cacdfb",
    "gains": [
     0.8314,
     0.8314,
@@ -215,15 +220,15 @@
    "render": "#ffffff",
    "photo": "#d4d4d2",
    "swing": 0,
-   "bytes": 1820028,
-   "grade": "#e7e5e3"
+   "bytes": 1850396,
+   "grade": "#ebebea"
   },
   "15-pro-max-white": {
    "n": 120,
    "hDev": 904,
    "w": 446,
    "h": 938,
-   "rev": "ef66a226fe",
+   "rev": "156fb0bea9",
    "gains": [
     0.8196,
     0.8157,
@@ -234,14 +239,15 @@
    "render": "#ffffff",
    "photo": "#d1d0cc",
    "swing": 0,
-   "bytes": 5152944
+   "bytes": 5335446,
+   "grade": "#e7e6df"
   },
   "14-pro-max-gold": {
    "n": 120,
    "hDev": 858,
    "w": 540,
    "h": 1080,
-   "rev": "1ad725dff8",
+   "rev": "ffb9131a68",
    "gains": [
     0.7255,
     0.6039,
@@ -250,8 +256,8 @@
    "model": "iphone_14_pro_max_gold_5G.usdz",
    "yaw": 180,
    "render": "#ffffe0",
-   "grade": "#ba9b88",
-   "bytes": 2335448,
+   "grade": "#ebdfc5",
+   "bytes": 2445866,
    "swing": 0
   },
   "15-pro-max-black": {
@@ -259,7 +265,7 @@
    "hDev": 904,
    "w": 450,
    "h": 938,
-   "rev": "60e85c07c7",
+   "rev": "74dce03091",
    "gains": [
     0.9153,
     0.9153,
@@ -270,7 +276,8 @@
    "render": "#3b3b3d",
    "photo": "#363638",
    "swing": 0.5,
-   "bytes": 3702756
+   "bytes": 3848696,
+   "grade": "#414144"
   },
   "14-pro-max-black": {
    "n": 120,
@@ -296,7 +303,7 @@
    "hDev": 904,
    "w": 446,
    "h": 936,
-   "rev": "e010e8d633",
+   "rev": "bc30f42c05",
    "gains": [
     1.0159,
     0.9583,
@@ -307,14 +314,15 @@
    "render": "#3f4857",
    "photo": "#40454f",
    "swing": 0,
-   "bytes": 4545178
+   "bytes": 4742622,
+   "grade": "#464c58"
   },
   "15-pro-black": {
    "n": 120,
    "hDev": 904,
    "w": 444,
    "h": 936,
-   "rev": "84177c6739",
+   "rev": "1266e79f7c",
    "gains": [
     0.9153,
     0.9153,
@@ -325,7 +333,8 @@
    "render": "#3b3b3d",
    "photo": "#363638",
    "swing": 0,
-   "bytes": 3682122
+   "bytes": 3839740,
+   "grade": "#414144"
   },
   "15-pro-natural": {
    "n": 120,
@@ -350,7 +359,7 @@
    "hDev": 904,
    "w": 450,
    "h": 938,
-   "rev": "60b2e7681f",
+   "rev": "530e7c5f33",
    "gains": [
     0.8196,
     0.8157,
@@ -361,14 +370,15 @@
    "render": "#ffffff",
    "photo": "#d1d0cc",
    "swing": 0,
-   "bytes": 5197394
+   "bytes": 5396930,
+   "grade": "#e7e6df"
   },
   "16-pro-desert": {
    "n": 120,
    "hDev": 916,
    "w": 540,
    "h": 1080,
-   "rev": "abb3cfbbd2",
+   "rev": "31b6467338",
    "gains": [
     0.939,
     0.8134,
@@ -377,8 +387,8 @@
    "model": "iphone-16-pro-no-sim-desert-titanium.usdz",
    "yaw": 0,
    "render": "#c1b1a6",
-   "grade": "#b5917f",
-   "bytes": 2177732,
+   "grade": "#d8bdab",
+   "bytes": 2268186,
    "swing": 0
   },
   "16-pro-black": {
@@ -386,7 +396,7 @@
    "hDev": 903,
    "w": 446,
    "h": 938,
-   "rev": "6904a36294",
+   "rev": "e74eae08b2",
    "gains": [
     1.0667,
     1.0667,
@@ -396,14 +406,15 @@
    "render": "#2d2d2d",
    "photo": "#303032",
    "swing": 0.3,
-   "bytes": 1768376
+   "bytes": 1949910,
+   "grade": "#424245"
   },
   "16-pro-natural": {
    "n": 120,
    "hDev": 903,
    "w": 444,
    "h": 938,
-   "rev": "e84ef7a9c8",
+   "rev": "77d5d50e19",
    "gains": [
     1.1528,
     1.15,
@@ -413,14 +424,15 @@
    "render": "#908c87",
    "photo": "#a6a197",
    "swing": 0,
-   "bytes": 2143314
+   "bytes": 2357726,
+   "grade": "#bbb7af"
   },
   "16-pro-white": {
    "n": 120,
    "hDev": 903,
    "w": 444,
    "h": 938,
-   "rev": "9edb15adb6",
+   "rev": "e6cbf4ad60",
    "gains": [
     0.8734,
     0.8655,
@@ -430,14 +442,15 @@
    "render": "#edeeeb",
    "photo": "#cfceca",
    "swing": 0,
-   "bytes": 1897714
+   "bytes": 2092782,
+   "grade": "#e7e6e3"
   },
   "17-pro-cosmic-orange": {
    "n": 120,
    "hDev": 902,
    "w": 450,
    "h": 936,
-   "rev": "73edc7b3f2",
+   "rev": "299f504b1c",
    "gains": [
     1.1692,
     1.1132,
@@ -448,14 +461,15 @@
    "render": "#c96a41",
    "photo": "#eb7636",
    "swing": -0.5,
-   "bytes": 3312620
+   "bytes": 3638524,
+   "grade": "#f78643"
   },
   "17-pro-deep-blue": {
    "n": 120,
    "hDev": 902,
    "w": 450,
    "h": 936,
-   "rev": "d0f1420d63",
+   "rev": "b175f51d75",
    "gains": [
     0.7143,
     0.7143,
@@ -466,14 +480,15 @@
    "render": "#464d5f",
    "photo": "#323743",
    "swing": -0.5,
-   "bytes": 2057466
+   "bytes": 2309276,
+   "grade": "#3e4354"
   },
   "17-pro-max-deep-blue": {
    "n": 120,
    "hDev": 902,
    "w": 446,
    "h": 936,
-   "rev": "0ade166878",
+   "rev": "3ac0fba3f6",
    "gains": [
     0.7206,
     0.7297,
@@ -483,14 +498,15 @@
    "render": "#444a5d",
    "photo": "#313642",
    "swing": 0,
-   "bytes": 2000014
+   "bytes": 2239592,
+   "grade": "#3e4354"
   },
   "17-pro-silver": {
    "n": 120,
    "hDev": 902,
    "w": 450,
    "h": 936,
-   "rev": "cbea97dad7",
+   "rev": "25a2686405",
    "gains": [
     0.978,
     0.978,
@@ -501,14 +517,15 @@
    "render": "#e3e3e3",
    "photo": "#dededb",
    "swing": -0.5,
-   "bytes": 2655936
+   "bytes": 2880620,
+   "grade": "#ededeb"
   },
   "17-pro-max-silver": {
    "n": 120,
    "hDev": 902,
    "w": 446,
    "h": 936,
-   "rev": "c2a26b50f0",
+   "rev": "133ae0330c",
    "gains": [
     0.9955,
     1,
@@ -518,14 +535,15 @@
    "render": "#dedede",
    "photo": "#dddedb",
    "swing": 0,
-   "bytes": 2595640
+   "bytes": 2790762,
+   "grade": "#ededeb"
   },
   "16-white-as-lavender": {
    "n": 120,
    "hDev": 904,
    "w": 444,
    "h": 936,
-   "rev": "bde0ae709d",
+   "rev": "56c9c1c9be",
    "gains": [
     0.9907,
     0.995,
@@ -535,14 +553,15 @@
    "render": "#d6c9df",
    "photo": "#d4c8de",
    "swing": 0,
-   "bytes": 2196782
+   "bytes": 2358126,
+   "grade": "#e7dced"
   },
   "iphone-air-sky-blue": {
    "n": 120,
    "hDev": 900,
    "w": 446,
    "h": 936,
-   "rev": "6c7a90faab",
+   "rev": "d6fc070b69",
    "gains": [
     1.0049,
     1,
@@ -553,14 +572,15 @@
    "render": "#cbdae0",
    "photo": "#ccdae3",
    "swing": 0,
-   "bytes": 1937418
+   "bytes": 2120652,
+   "grade": "#dfeaf2"
   },
   "iphone-air-light-gold": {
    "n": 120,
    "hDev": 900,
    "w": 446,
    "h": 936,
-   "rev": "958e2c4084",
+   "rev": "9253a2e902",
    "gains": [
     1,
     1,
@@ -571,14 +591,15 @@
    "render": "#e4dcca",
    "photo": "#e4dcca",
    "swing": 0,
-   "bytes": 1832114
+   "bytes": 1994390,
+   "grade": "#f4ecdc"
   },
   "16-white-as-sage": {
    "n": 120,
    "hDev": 904,
    "w": 444,
    "h": 936,
-   "rev": "b47c6b5322",
+   "rev": "8b81dc5e1a",
    "gains": [
     1,
     1,
@@ -588,14 +609,15 @@
    "render": "#c2ccbb",
    "photo": "#c1cbba",
    "swing": 0,
-   "bytes": 2163622
+   "bytes": 2318722,
+   "grade": "#bbc7a5"
   },
   "iphone-air-cloud-white": {
    "n": 120,
    "hDev": 900,
    "w": 446,
    "h": 936,
-   "rev": "67f427ea0f",
+   "rev": "1d4a2aa2df",
    "gains": [
     1,
     1,
@@ -606,14 +628,15 @@
    "render": "#e9e9e7",
    "photo": "#e9e9e7",
    "swing": 0,
-   "bytes": 1587644
+   "bytes": 1694158,
+   "grade": "#f5f6f4"
   },
   "16-white-as-mist-blue": {
    "n": 120,
    "hDev": 904,
    "w": 444,
    "h": 936,
-   "rev": "96ba8b701c",
+   "rev": "15d10b2b24",
    "gains": [
     1,
     1,
@@ -623,7 +646,8 @@
    "render": "#c6d1e1",
    "photo": "#c5d0e0",
    "swing": 0,
-   "bytes": 2249624
+   "bytes": 2417602,
+   "grade": "#b5c7df"
   },
   "iphone-air-space-black": {
    "n": 120,
@@ -648,7 +672,7 @@
    "hDev": 904,
    "w": 444,
    "h": 936,
-   "rev": "91abaa69dd",
+   "rev": "1ebc358cfe",
    "gains": [
     1,
     1,
@@ -658,14 +682,15 @@
    "render": "#eaeaea",
    "photo": "#e8e8e8",
    "swing": 0,
-   "bytes": 1926978
+   "bytes": 2030584,
+   "grade": "#f5f5f3"
   },
   "iphone-17-black": {
    "n": 120,
    "hDev": 904,
    "w": 444,
    "h": 936,
-   "rev": "84412ca5a8",
+   "rev": "e61d92f8b9",
    "gains": [
     1,
     1,
@@ -675,7 +700,8 @@
    "render": "#393a3c",
    "photo": "#37393b",
    "swing": 0,
-   "bytes": 1954128
+   "bytes": 2053712,
+   "grade": "#47494a"
   },
   "13-pro-max-graphite": {
    "n": 120,
@@ -700,7 +726,7 @@
    "hDev": 854,
    "w": 540,
    "h": 1080,
-   "rev": "d5af19bc28",
+   "rev": "9b49721ddc",
    "gains": [
     1,
     1,
@@ -709,8 +735,8 @@
    "model": "iphone_14_blue_5G.usdz",
    "yaw": 180,
    "render": "#95b6d2",
-   "grade": "#96b6d2",
-   "bytes": 1858250,
+   "grade": "#a2b8cc",
+   "bytes": 1890510,
    "swing": 0
   },
   "14-midnight": {
@@ -718,7 +744,7 @@
    "hDev": 852,
    "w": 540,
    "h": 1080,
-   "rev": "d8911e25f7",
+   "rev": "b6916c5273",
    "gains": [
     1,
     1,
@@ -727,8 +753,8 @@
    "model": "iphone_14_midnight_5G.usdz",
    "yaw": 180,
    "render": "#232c34",
-   "grade": "#222c34",
-   "bytes": 1509448,
+   "grade": "#1c242c",
+   "bytes": 1553798,
    "swing": 0
   },
   "14-plus-blue": {
@@ -736,7 +762,7 @@
    "hDev": 861,
    "w": 540,
    "h": 1080,
-   "rev": "da9d434355",
+   "rev": "0013729d40",
    "gains": [
     1,
     1,
@@ -745,8 +771,8 @@
    "model": "iphone_14_plus_blue_5G.usdz",
    "yaw": 180,
    "render": "#95b6d2",
-   "grade": "#96b6d2",
-   "bytes": 1816068,
+   "grade": "#a2b8cc",
+   "bytes": 1847094,
    "swing": 0
   },
   "14-plus-midnight": {
@@ -754,7 +780,7 @@
    "hDev": 857,
    "w": 540,
    "h": 1080,
-   "rev": "5857b2c762",
+   "rev": "2c4588dd26",
    "gains": [
     1,
     1,
@@ -763,8 +789,8 @@
    "model": "iphone_14_plus_midnight_5G.usdz",
    "yaw": 180,
    "render": "#232c34",
-   "grade": "#222c34",
-   "bytes": 1491028,
+   "grade": "#1c242c",
+   "bytes": 1534764,
    "swing": 0
   },
   "14-plus-purple": {
@@ -772,7 +798,7 @@
    "hDev": 857,
    "w": 540,
    "h": 1080,
-   "rev": "8625e8d583",
+   "rev": "17f68c4a51",
    "gains": [
     1,
     1,
@@ -781,8 +807,8 @@
    "model": "iphone_14_plus_purple_5G.usdz",
    "yaw": 180,
    "render": "#ffefff",
-   "grade": "#cec4d8",
-   "bytes": 1774076,
+   "grade": "#e3d7ea",
+   "bytes": 1804376,
    "swing": 0
   },
   "14-plus-red": {
@@ -790,7 +816,7 @@
    "hDev": 857,
    "w": 540,
    "h": 1080,
-   "rev": "ebb239e0e1",
+   "rev": "4ac5bad931",
    "gains": [
     1,
     1,
@@ -799,8 +825,8 @@
    "model": "iphone_14_plus_product_red_5G.usdz",
    "yaw": 180,
    "render": "#fe0117",
-   "grade": "#d20118",
-   "bytes": 2135634,
+   "grade": "#e5102c",
+   "bytes": 2155134,
    "swing": 0
   },
   "14-plus-starlight": {
@@ -808,7 +834,7 @@
    "hDev": 857,
    "w": 540,
    "h": 1080,
-   "rev": "56fbbf646e",
+   "rev": "4a00a81d08",
    "gains": [
     1,
     1,
@@ -817,8 +843,8 @@
    "model": "iphone_14_plus_starlight_5G.usdz",
    "yaw": 180,
    "render": "#ffffff",
-   "grade": "#e3ded4",
-   "bytes": 1731596,
+   "grade": "#f6f3ed",
+   "bytes": 1751068,
    "swing": 0
   },
   "14-plus-yellow": {
@@ -826,7 +852,7 @@
    "hDev": 857,
    "w": 540,
    "h": 1080,
-   "rev": "ae1b453e1b",
+   "rev": "0ab9d686d0",
    "gains": [
     0.8667,
     0.7922,
@@ -835,8 +861,8 @@
    "model": "iphone_14_plus_starlight_5G.usdz",
    "yaw": 180,
    "render": "#ffffff",
-   "grade": "#ddcb7a",
-   "bytes": 1701638,
+   "grade": "#f5e477",
+   "bytes": 1772424,
    "swing": 0
   },
   "14-pro-black": {
@@ -844,7 +870,7 @@
    "hDev": 842,
    "w": 540,
    "h": 1080,
-   "rev": "6db0c2e49a",
+   "rev": "ddcc29836a",
    "gains": [
     1,
     1,
@@ -853,8 +879,8 @@
    "model": "iphone_14_pro_space_black_5G.usdz",
    "yaw": 180,
    "render": "#565350",
-   "grade": "#454246",
-   "bytes": 1639500,
+   "grade": "#3a3a3c",
+   "bytes": 1650114,
    "swing": 0
   },
   "15-blue": {
@@ -862,7 +888,7 @@
    "hDev": 916,
    "w": 540,
    "h": 1080,
-   "rev": "b7dfa6a8f4",
+   "rev": "f02424648b",
    "gains": [
     1,
     1,
@@ -871,8 +897,8 @@
    "model": "iphone_15_blue_5G.usdz",
    "yaw": 180,
    "render": "#f0f7fe",
-   "grade": "#c7d9df",
-   "bytes": 3243186,
+   "grade": "#e3eef3",
+   "bytes": 3273926,
    "swing": 0.5
   },
   "12-pro-max-graphite": {
@@ -880,7 +906,7 @@
    "hDev": 911,
    "w": 540,
    "h": 1080,
-   "rev": "7decddd42c",
+   "rev": "e167bf9faa",
    "gains": [
     1,
     1,
@@ -889,8 +915,8 @@
    "model": "iphone_12_pro_max_graphite_5G_ios14.usdz",
    "yaw": 180,
    "render": "#5c5b55",
-   "grade": "#525152",
-   "bytes": 1844238,
+   "grade": "#4c4b49",
+   "bytes": 1866582,
    "swing": 0
   },
   "12-pro-max-pacific-blue": {
@@ -898,7 +924,7 @@
    "hDev": 911,
    "w": 540,
    "h": 1080,
-   "rev": "2988567414",
+   "rev": "b3de864127",
    "gains": [
     1,
     1,
@@ -907,8 +933,8 @@
    "model": "iphone_12_pro_max_pacific_blue_5G_ios14.usdz",
    "yaw": 180,
    "render": "#3d5865",
-   "grade": "#3c5663",
-   "bytes": 2131548,
+   "grade": "#314956",
+   "bytes": 2154952,
    "swing": 0
   },
   "12-pro-max-silver": {
@@ -934,7 +960,7 @@
    "hDev": 846,
    "w": 540,
    "h": 1080,
-   "rev": "e8069516c7",
+   "rev": "18fe4a9ba5",
    "gains": [
     1,
     1,
@@ -943,8 +969,8 @@
    "model": "iphone_12_pro_pacific_blue_5G_ios14.usdz",
    "yaw": 180,
    "render": "#3d5865",
-   "grade": "#3c5563",
-   "bytes": 1981916,
+   "grade": "#314956",
+   "bytes": 2002612,
    "swing": 0
   },
   "12-pro-silver": {
@@ -988,7 +1014,7 @@
    "hDev": 842,
    "w": 540,
    "h": 1080,
-   "rev": "147365fc82",
+   "rev": "f59f61e783",
    "gains": [
     0.7255,
     0.6039,
@@ -997,8 +1023,8 @@
    "model": "iphone_14_pro_gold_5G.usdz",
    "yaw": 180,
    "render": "#ffffe0",
-   "grade": "#ba9b88",
-   "bytes": 1941968,
+   "grade": "#ebdfc5",
+   "bytes": 2065690,
    "swing": 0
   },
   "14-pro-purple": {
@@ -1006,7 +1032,7 @@
    "hDev": 790,
    "w": 540,
    "h": 1080,
-   "rev": "0f66a5bffb",
+   "rev": "6fa3cc0dcd",
    "gains": [
     1,
     1,
@@ -1015,8 +1041,8 @@
    "model": "iphone_14_pro_deep_purple_5G.usdz",
    "yaw": 180,
    "render": "#64596e",
-   "grade": "#60566a",
-   "bytes": 1701034,
+   "grade": "#514b5b",
+   "bytes": 1718012,
    "swing": 0
   },
   "14-pro-silver": {
@@ -1024,7 +1050,7 @@
    "hDev": 842,
    "w": 540,
    "h": 1080,
-   "rev": "e0bc47794f",
+   "rev": "73302c5d18",
    "gains": [
     1,
     1,
@@ -1033,8 +1059,8 @@
    "model": "iphone_14_pro_silver_5G.usdz",
    "yaw": 180,
    "render": "#ffffff",
-   "grade": "#e7e5e3",
-   "bytes": 1799948,
+   "grade": "#ebebea",
+   "bytes": 1830434,
    "swing": 0
   },
   "14-purple": {
@@ -1042,7 +1068,7 @@
    "hDev": 852,
    "w": 540,
    "h": 1080,
-   "rev": "15994f2756",
+   "rev": "3eee017a47",
    "gains": [
     1,
     1,
@@ -1051,8 +1077,8 @@
    "model": "iphone_14_purple_5G.usdz",
    "yaw": 180,
    "render": "#ffefff",
-   "grade": "#cec4d8",
-   "bytes": 1812912,
+   "grade": "#e3d7ea",
+   "bytes": 1844216,
    "swing": 0
   },
   "14-red": {
@@ -1060,7 +1086,7 @@
    "hDev": 852,
    "w": 540,
    "h": 1080,
-   "rev": "58fe5d1855",
+   "rev": "e570de15ec",
    "gains": [
     1,
     1,
@@ -1069,8 +1095,8 @@
    "model": "iphone_14_product_red_5G.usdz",
    "yaw": 180,
    "render": "#fe0117",
-   "grade": "#d20118",
-   "bytes": 2178884,
+   "grade": "#e5102c",
+   "bytes": 2195386,
    "swing": 0
   },
   "14-starlight": {
@@ -1078,7 +1104,7 @@
    "hDev": 852,
    "w": 540,
    "h": 1080,
-   "rev": "294a442619",
+   "rev": "bf80713184",
    "gains": [
     1,
     1,
@@ -1087,8 +1113,8 @@
    "model": "iphone_14_starlight_5G.usdz",
    "yaw": 180,
    "render": "#ffffff",
-   "grade": "#e3ded4",
-   "bytes": 1767764,
+   "grade": "#f6f3ed",
+   "bytes": 1791022,
    "swing": 0
   },
   "14-yellow": {
@@ -1096,7 +1122,7 @@
    "hDev": 852,
    "w": 540,
    "h": 1080,
-   "rev": "4e2aaea2a1",
+   "rev": "a1f39ddb19",
    "gains": [
     0.8667,
     0.7922,
@@ -1105,8 +1131,8 @@
    "model": "iphone_14_starlight_5G.usdz",
    "yaw": 180,
    "render": "#ffffff",
-   "grade": "#ddcb7a",
-   "bytes": 1736396,
+   "grade": "#f5e477",
+   "bytes": 1808526,
    "swing": 0
   },
   "15-green": {
@@ -1114,7 +1140,7 @@
    "hDev": 916,
    "w": 540,
    "h": 1080,
-   "rev": "a4d10e4a82",
+   "rev": "f3cc0a5911",
    "gains": [
     1,
     1,
@@ -1123,8 +1149,8 @@
    "model": "iphone_15_green_5G.usdz",
    "yaw": 180,
    "render": "#f4fce3",
-   "grade": "#cedec4",
-   "bytes": 3125820,
+   "grade": "#e6f0de",
+   "bytes": 3152460,
    "swing": 0.5
   },
   "15-pink": {
@@ -1132,7 +1158,7 @@
    "hDev": 916,
    "w": 540,
    "h": 1080,
-   "rev": "42f21989ea",
+   "rev": "b4f0261641",
    "gains": [
     1,
     1,
@@ -1141,8 +1167,8 @@
    "model": "iphone_15_pink_5G.usdz",
    "yaw": 180,
    "render": "#ffe7ea",
-   "grade": "#edcbd3",
-   "bytes": 3328696,
+   "grade": "#f7dfe2",
+   "bytes": 3346686,
    "swing": 0.5
   },
   "15-plus-blue": {
@@ -1150,7 +1176,7 @@
    "hDev": 916,
    "w": 540,
    "h": 1080,
-   "rev": "09c1a83114",
+   "rev": "77300bcfe7",
    "gains": [
     1,
     1,
@@ -1159,8 +1185,8 @@
    "model": "iphone_15_plus_blue_5G.usdz",
    "yaw": 180,
    "render": "#f0f7fe",
-   "grade": "#c7d9df",
-   "bytes": 3198578,
+   "grade": "#e3eef3",
+   "bytes": 3224700,
    "swing": 0.5
   },
   "15-plus-green": {
@@ -1168,7 +1194,7 @@
    "hDev": 916,
    "w": 540,
    "h": 1080,
-   "rev": "ea67b11882",
+   "rev": "0fb5c66aa2",
    "gains": [
     1,
     1,
@@ -1177,8 +1203,8 @@
    "model": "iphone_15_plus_green_5G.usdz",
    "yaw": 180,
    "render": "#f4fce3",
-   "grade": "#cedec4",
-   "bytes": 3103742,
+   "grade": "#e6f0de",
+   "bytes": 3130288,
    "swing": 0.5
   },
   "15-plus-pink": {
@@ -1186,7 +1212,7 @@
    "hDev": 916,
    "w": 540,
    "h": 1080,
-   "rev": "137e0265fc",
+   "rev": "f4171409df",
    "gains": [
     1,
     1,
@@ -1195,8 +1221,8 @@
    "model": "iphone_15_plus_pink_5G.usdz",
    "yaw": 180,
    "render": "#ffe7ea",
-   "grade": "#edcbd3",
-   "bytes": 3265372,
+   "grade": "#f7dfe2",
+   "bytes": 3283984,
    "swing": 0.5
   },
   "16-black": {
@@ -1221,7 +1247,7 @@
    "hDev": 900,
    "w": 460,
    "h": 950,
-   "rev": "69ae6d5c21",
+   "rev": "e7f2455769",
    "gains": [
     1.0131,
     1.1064,
@@ -1231,14 +1257,15 @@
    "render": "#e58dc2",
    "photo": "#e89ccc",
    "swing": 0,
-   "bytes": 2235032
+   "bytes": 2378522,
+   "grade": "#efa6d5"
   },
   "16-teal": {
    "n": 120,
    "hDev": 900,
    "w": 460,
    "h": 950,
-   "rev": "7522c35eb2",
+   "rev": "701608da70",
    "gains": [
     1.3784,
     1.0543,
@@ -1248,31 +1275,32 @@
    "render": "#6fb8b8",
    "photo": "#99c2c2",
    "swing": -0.25,
-   "bytes": 2331716
+   "bytes": 2485764,
+   "grade": "#a4cfcc"
   },
   "16-ultramarine": {
    "n": 120,
-   "hDev": 900,
+   "hDev": 904,
    "w": 460,
    "h": 950,
-   "rev": "9bbc35467d",
+   "rev": "b7f42e8913",
    "gains": [
-    1.0417,
-    0.9864,
-    0.9274
+    1.0083,
+    1.0544,
+    0.9915
    ],
    "model": "iphone-16-ultramarine-no-sim.usdz",
    "render": "#7893ea",
-   "photo": "#7d91d9",
+   "photo": "#799be8",
    "swing": 0,
-   "bytes": 2186174
+   "bytes": 2328378
   },
   "16e-black": {
    "n": 120,
    "hDev": 918,
    "w": 540,
    "h": 1080,
-   "rev": "f1ca4e93a9",
+   "rev": "9fe589b1fe",
    "gains": [
     1,
     1,
@@ -1281,8 +1309,8 @@
    "model": "iphone16_e_black.usdz",
    "yaw": 0,
    "render": "#373737",
-   "grade": "#373737",
-   "bytes": 1546108,
+   "grade": "#404040",
+   "bytes": 1606974,
    "swing": 0
   },
   "16e-white": {
@@ -1290,7 +1318,7 @@
    "hDev": 918,
    "w": 540,
    "h": 1080,
-   "rev": "111b25e3ce",
+   "rev": "2bc03923d7",
    "gains": [
     1,
     1,
@@ -1299,8 +1327,8 @@
    "model": "iphone16_e_white.usdz",
    "yaw": 0,
    "render": "#e1e1de",
-   "grade": "#e1e1df",
-   "bytes": 1653892,
+   "grade": "#f6f6f4",
+   "bytes": 1727950,
    "swing": 0
   },
   "17e-black": {
@@ -1308,7 +1336,7 @@
    "hDev": 918,
    "w": 540,
    "h": 1080,
-   "rev": "96c413c69c",
+   "rev": "c5cce338f5",
    "gains": [
     1,
     1,
@@ -1317,8 +1345,8 @@
    "model": "iphone-17e-e-sim-black.usdz",
    "yaw": 0,
    "render": "#333333",
-   "grade": "#343434",
-   "bytes": 1375022,
+   "grade": "#404040",
+   "bytes": 1436660,
    "swing": 0
   },
   "17e-soft-pink": {
@@ -1326,7 +1354,7 @@
    "hDev": 918,
    "w": 540,
    "h": 1080,
-   "rev": "101bfddaec",
+   "rev": "daaec6c318",
    "gains": [
     1,
     1,
@@ -1335,8 +1363,8 @@
    "model": "iphone-17e-e-sim-soft-pink.usdz",
    "yaw": 0,
    "render": "#f2d4d4",
-   "grade": "#f2d4d5",
-   "bytes": 1829332,
+   "grade": "#fce9e9",
+   "bytes": 1945176,
    "swing": 0
   },
   "17e-white": {
@@ -1344,7 +1372,7 @@
    "hDev": 918,
    "w": 540,
    "h": 1080,
-   "rev": "a4c10f83d4",
+   "rev": "8b2f01e132",
    "gains": [
     1,
     1,
@@ -1353,8 +1381,8 @@
    "model": "iphone-17e-e-sim-white.usdz",
    "yaw": 0,
    "render": "#e2e2e0",
-   "grade": "#e3e3e1",
-   "bytes": 1609048,
+   "grade": "#f6f6f4",
+   "bytes": 1681942,
    "swing": 0
   },
   "18-pro-black": {
@@ -1362,7 +1390,7 @@
    "hDev": 916,
    "w": 540,
    "h": 1080,
-   "rev": "92af362d33",
+   "rev": "1118a6f915",
    "gains": [
     1,
     1,
@@ -1372,8 +1400,8 @@
    "finish": "Black",
    "yaw": 180,
    "render": "#1b1b1b",
-   "grade": "#1b1b1b",
-   "bytes": 1955518,
+   "grade": "#212123",
+   "bytes": 2108548,
    "swing": 0
   },
   "18-pro-burgundy": {
@@ -1381,7 +1409,7 @@
    "hDev": 916,
    "w": 540,
    "h": 1080,
-   "rev": "f9088bbec0",
+   "rev": "2d0551b845",
    "gains": [
     1,
     1,
@@ -1391,8 +1419,8 @@
    "finish": "Burgundy",
    "yaw": 180,
    "render": "#382729",
-   "grade": "#39272a",
-   "bytes": 2968486,
+   "grade": "#4a2932",
+   "bytes": 3199220,
    "swing": 0
   },
   "18-pro-glacier": {
@@ -1400,7 +1428,7 @@
    "hDev": 916,
    "w": 540,
    "h": 1080,
-   "rev": "2f792368b6",
+   "rev": "a152d56c6b",
    "gains": [
     1,
     1,
@@ -1410,8 +1438,8 @@
    "finish": "Glacier",
    "yaw": 180,
    "render": "#8a95ae",
-   "grade": "#8d98b2",
-   "bytes": 3364978,
+   "grade": "#aab8cc",
+   "bytes": 3571126,
    "swing": 0
   },
   "12-mini-blue": {
@@ -1419,7 +1447,7 @@
    "hDev": 766,
    "w": 540,
    "h": 1080,
-   "rev": "70870ccc40",
+   "rev": "97daebaabb",
    "gains": [
     1,
     1,
@@ -1428,8 +1456,8 @@
    "model": "iphone_12_mini_blue_5G_ios14.usdz",
    "yaw": 180,
    "render": "#2f4d6a",
-   "grade": "#2f4d69",
-   "bytes": 1664068,
+   "grade": "#183e68",
+   "bytes": 1701482,
    "swing": 0.5
   },
   "12-mini-green": {
@@ -1437,7 +1465,7 @@
    "hDev": 766,
    "w": 540,
    "h": 1080,
-   "rev": "e5a59e7cfd",
+   "rev": "8e04220cb7",
    "gains": [
     1,
     1,
@@ -1446,8 +1474,8 @@
    "model": "iphone_12_mini_green_5G_ios14.usdz",
    "yaw": 180,
    "render": "#ebfce4",
-   "grade": "#aad6c5",
-   "bytes": 1641274,
+   "grade": "#cdebd8",
+   "bytes": 1649818,
    "swing": 0.5
   },
   "12-mini-purple": {
@@ -1491,7 +1519,7 @@
    "hDev": 766,
    "w": 540,
    "h": 1080,
-   "rev": "80009bac89",
+   "rev": "1e9f6863a5",
    "gains": [
     1,
     1,
@@ -1500,8 +1528,8 @@
    "model": "iphone_12_mini_white_5G_ios14.usdz",
    "yaw": 180,
    "render": "#ffffff",
-   "grade": "#e4dfd7",
-   "bytes": 1522348,
+   "grade": "#f3f0ed",
+   "bytes": 1546418,
    "swing": 0.5
   },
   "12-pro-gold": {
@@ -1509,7 +1537,7 @@
    "hDev": 846,
    "w": 540,
    "h": 1080,
-   "rev": "e0b62c84c3",
+   "rev": "9600f14a9c",
    "gains": [
     1,
     1,
@@ -1518,8 +1546,8 @@
    "model": "iphone_12_pro_gold_5G_ios14.usdz",
    "yaw": 180,
    "render": "#fff0d0",
-   "grade": "#cfb497",
-   "bytes": 1977466,
+   "grade": "#f3e1c9",
+   "bytes": 2024690,
    "swing": 0
   },
   "12-pro-graphite": {
@@ -1527,7 +1555,7 @@
    "hDev": 846,
    "w": 540,
    "h": 1080,
-   "rev": "801931531e",
+   "rev": "41a756ee02",
    "gains": [
     1,
     1,
@@ -1536,8 +1564,8 @@
    "model": "iphone_12_pro_graphite_5G_ios14.usdz",
    "yaw": 180,
    "render": "#5c5b55",
-   "grade": "#525152",
-   "bytes": 1719816,
+   "grade": "#4c4b49",
+   "bytes": 1738866,
    "swing": 0
   },
   "12-pro-max-gold": {
@@ -1545,7 +1573,7 @@
    "hDev": 911,
    "w": 540,
    "h": 1080,
-   "rev": "66be0bbeb8",
+   "rev": "aeff96b195",
    "gains": [
     1,
     1,
@@ -1554,8 +1582,8 @@
    "model": "iphone_12_pro_max_gold_5G_ios14.usdz",
    "yaw": 180,
    "render": "#fff0d0",
-   "grade": "#cfb497",
-   "bytes": 2130146,
+   "grade": "#f3e1c9",
+   "bytes": 2180782,
    "swing": 0
   },
   "12-red": {
@@ -1581,7 +1609,7 @@
    "hDev": 864,
    "w": 540,
    "h": 1080,
-   "rev": "85c575a202",
+   "rev": "7310ce1794",
    "gains": [
     1,
     1,
@@ -1590,8 +1618,8 @@
    "model": "iphone_12_white_5G_ios14.usdz",
    "yaw": 180,
    "render": "#ffffff",
-   "grade": "#e4dfd7",
-   "bytes": 1693870,
+   "grade": "#f3f0ed",
+   "bytes": 1722480,
    "swing": 1
   },
   "13-blue": {
@@ -1599,7 +1627,7 @@
    "hDev": 850,
    "w": 540,
    "h": 1080,
-   "rev": "096a0faf2c",
+   "rev": "ef02789962",
    "gains": [
     1,
     1,
@@ -1608,8 +1636,8 @@
    "model": "iphone_13_blue_5G_ios15.usdz",
    "yaw": 180,
    "render": "#15678e",
-   "grade": "#14678d",
-   "bytes": 2051806,
+   "grade": "#205f7c",
+   "bytes": 2084134,
    "swing": 0
   },
   "13-green": {
@@ -1653,7 +1681,7 @@
    "hDev": 847,
    "w": 540,
    "h": 1080,
-   "rev": "b0782fe1bf",
+   "rev": "a50579ce36",
    "gains": [
     1,
     1,
@@ -1662,8 +1690,8 @@
    "model": "iphone_13_mini_blue_5G_ios15.usdz",
    "yaw": 180,
    "render": "#15678e",
-   "grade": "#14678d",
-   "bytes": 2099160,
+   "grade": "#205f7c",
+   "bytes": 2132548,
    "swing": 0
   },
   "13-mini-green": {
@@ -1707,7 +1735,7 @@
    "hDev": 847,
    "w": 540,
    "h": 1080,
-   "rev": "8e1baefa87",
+   "rev": "bcedfe52c7",
    "gains": [
     1,
     1,
@@ -1716,8 +1744,8 @@
    "model": "iphone_13_mini_pink_5G_ios15.usdz",
    "yaw": 180,
    "render": "#ffeae2",
-   "grade": "#e5c9c2",
-   "bytes": 1957256,
+   "grade": "#f5dcd5",
+   "bytes": 1987368,
    "swing": 0
   },
   "13-mini-red": {
@@ -1725,7 +1753,7 @@
    "hDev": 847,
    "w": 540,
    "h": 1080,
-   "rev": "cd36455b14",
+   "rev": "c40632e998",
    "gains": [
     1,
     1,
@@ -1734,8 +1762,8 @@
    "model": "iphone_13_mini_product_red_5G_ios15.usdz",
    "yaw": 180,
    "render": "#cb021a",
-   "grade": "#cb011a",
-   "bytes": 2014900,
+   "grade": "#ae0c1c",
+   "bytes": 2099074,
    "swing": 0
   },
   "13-pro-alpine-green": {
@@ -1761,7 +1789,7 @@
    "hDev": 841,
    "w": 540,
    "h": 1080,
-   "rev": "1db03667ae",
+   "rev": "e613a44dd9",
    "gains": [
     1,
     1,
@@ -1770,8 +1798,8 @@
    "model": "iphone_13_pro_gold_5G_ios15.usdz",
    "yaw": 180,
    "render": "#ffe9bd",
-   "grade": "#d2b49a",
-   "bytes": 2038830,
+   "grade": "#efdbc2",
+   "bytes": 2077258,
    "swing": 0.5
   },
   "13-pro-graphite": {
@@ -1815,7 +1843,7 @@
    "hDev": 918,
    "w": 540,
    "h": 1080,
-   "rev": "8529639399",
+   "rev": "e8b99ebff1",
    "gains": [
     1,
     1,
@@ -1824,8 +1852,8 @@
    "model": "iphone_13_pro_max_gold_5G_ios15.usdz",
    "yaw": 180,
    "render": "#ffe9bd",
-   "grade": "#d2b49a",
-   "bytes": 2189790,
+   "grade": "#efdbc2",
+   "bytes": 2228434,
    "swing": 0.5
   },
   "13-pro-max-sierra-blue": {
@@ -1905,7 +1933,7 @@
    "hDev": 850,
    "w": 540,
    "h": 1080,
-   "rev": "be05d36b97",
+   "rev": "1cfbd1c830",
    "gains": [
     1,
     1,
@@ -1914,8 +1942,8 @@
    "model": "iphone_13_starlight_5G_ios15.usdz",
    "yaw": 180,
    "render": "#fffef5",
-   "grade": "#dfdcd4",
-   "bytes": 1849422,
+   "grade": "#f6f2ea",
+   "bytes": 1884424,
    "swing": 0
   },
   "16-white": {
@@ -1940,7 +1968,7 @@
    "hDev": 864,
    "w": 540,
    "h": 1080,
-   "rev": "cf8adc93d6",
+   "rev": "372f4648a1",
    "gains": [
     1,
     1,
@@ -1949,8 +1977,8 @@
    "model": "iphone_12_black_5G_ios14.usdz",
    "yaw": 180,
    "render": "#373538",
-   "grade": "#373439",
-   "bytes": 1451270,
+   "grade": "#26262e",
+   "bytes": 1524324,
    "swing": 1
   },
   "12-blue": {
@@ -1958,7 +1986,7 @@
    "hDev": 864,
    "w": 540,
    "h": 1080,
-   "rev": "51aeaf885b",
+   "rev": "e58a70680f",
    "gains": [
     1,
     1,
@@ -1967,8 +1995,8 @@
    "model": "iphone_12_blue_5G_ios14.usdz",
    "yaw": 180,
    "render": "#2f4d6a",
-   "grade": "#2f4d69",
-   "bytes": 1842274,
+   "grade": "#183e68",
+   "bytes": 1885870,
    "swing": 1
   },
   "12-green": {
@@ -1976,7 +2004,7 @@
    "hDev": 864,
    "w": 540,
    "h": 1080,
-   "rev": "58ffdb01b2",
+   "rev": "bbb60a07bc",
    "gains": [
     1,
     1,
@@ -1985,8 +2013,8 @@
    "model": "iphone_12_green_5G_ios14.usdz",
    "yaw": 180,
    "render": "#ebfce4",
-   "grade": "#aad6c5",
-   "bytes": 1811104,
+   "grade": "#cdebd8",
+   "bytes": 1818262,
    "swing": 1
   },
   "12-mini-black": {
@@ -1994,7 +2022,7 @@
    "hDev": 766,
    "w": 540,
    "h": 1080,
-   "rev": "e2e2b025ba",
+   "rev": "70fb445cdc",
    "gains": [
     1,
     1,
@@ -2003,8 +2031,8 @@
    "model": "iphone_12_mini_black_5G_ios14.usdz",
    "yaw": 180,
    "render": "#373538",
-   "grade": "#37343a",
-   "bytes": 1287686,
+   "grade": "#26262e",
+   "bytes": 1348010,
    "swing": 0.5
   },
   "13-mini-starlight": {
@@ -2012,7 +2040,7 @@
    "hDev": 847,
    "w": 540,
    "h": 1080,
-   "rev": "7db1cd515a",
+   "rev": "3dc648a4d1",
    "gains": [
     1,
     1,
@@ -2021,8 +2049,8 @@
    "model": "iphone_13_mini_starlight_5G_ios15.usdz",
    "yaw": 180,
    "render": "#fffef5",
-   "grade": "#dfdcd4",
-   "bytes": 1898682,
+   "grade": "#f6f2ea",
+   "bytes": 1937696,
    "swing": 0
   },
   "13-pink": {
@@ -2030,7 +2058,7 @@
    "hDev": 850,
    "w": 540,
    "h": 1080,
-   "rev": "2f7bb48846",
+   "rev": "b07f788f0b",
    "gains": [
     1,
     1,
@@ -2039,8 +2067,8 @@
    "model": "iphone_13_pink_5G_ios15.usdz",
    "yaw": 180,
    "render": "#ffeae2",
-   "grade": "#e5c9c2",
-   "bytes": 1898112,
+   "grade": "#f5dcd5",
+   "bytes": 1928310,
    "swing": 0
   },
   "13-red": {
@@ -2048,7 +2076,7 @@
    "hDev": 850,
    "w": 540,
    "h": 1080,
-   "rev": "42a42b6e5a",
+   "rev": "bdf6bb8056",
    "gains": [
     1,
     1,
@@ -2057,33 +2085,33 @@
    "model": "iphone_13_product_red_5G_ios15.usdz",
    "yaw": 180,
    "render": "#cb011a",
-   "grade": "#cb011a",
-   "bytes": 1964976,
+   "grade": "#ae0c1c",
+   "bytes": 2050748,
    "swing": 0
   },
   "16-plus-ultramarine": {
    "n": 120,
-   "hDev": 900,
+   "hDev": 904,
    "w": 460,
    "h": 950,
-   "rev": "86ccd57bdf",
+   "rev": "2f83ad6f63",
    "gains": [
-    1.0417,
-    0.9864,
-    0.9274
+    0.9917,
+    1.0476,
+    0.9872
    ],
    "model": "iphone-16-plus-ultramarine-no-sim.usdz",
    "render": "#7893ea",
-   "photo": "#7d91d9",
+   "photo": "#779ae7",
    "swing": 0,
-   "bytes": 2094572
+   "bytes": 2218364
   },
   "16-plus-teal": {
    "n": 120,
    "hDev": 900,
    "w": 460,
    "h": 950,
-   "rev": "da1d9a566e",
+   "rev": "a32d345d6b",
    "gains": [
     1.3784,
     1.0543,
@@ -2093,14 +2121,15 @@
    "render": "#6fb8b8",
    "photo": "#99c2c2",
    "swing": 0,
-   "bytes": 2244672
+   "bytes": 2387938,
+   "grade": "#a4cfcc"
   },
   "16-plus-pink": {
    "n": 120,
    "hDev": 900,
    "w": 460,
    "h": 950,
-   "rev": "9d78f2774e",
+   "rev": "f03570ef2f",
    "gains": [
     1.0131,
     1.1064,
@@ -2110,7 +2139,8 @@
    "render": "#e58dc2",
    "photo": "#e89ccc",
    "swing": 0,
-   "bytes": 2176240
+   "bytes": 2322246,
+   "grade": "#efa6d5"
   },
   "16-plus-white": {
    "n": 120,

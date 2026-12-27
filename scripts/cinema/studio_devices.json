@@ -1,13 +1,13 @@
 {
- "tab-pro-13":   ["iPad Pro 13″", "ipad-pro/2025/ipad-pro-space-black.usdz", {"space-black":"414144","silver":"d2d2d0"}],
- "book-pro-16":  ["MacBook Pro 16″", "macbook-pro/2024/macbook-pro-16in-space-black.usdz", {"space-black":"414144","silver":"d4d5d4"}],
- "tab-air-13":   ["iPad Air 13″", "ipad-air/2025/ipad-air-blue-with-accessories.usdz", {"blue":"a0b8c6","purple":"bdb4d0","starlight":"dbd1bf","space-gray":"78797e"}],
- "book-air-13":  ["MacBook Air 13″", "macbook-air/2026/macbook-air-13in-sky-blue.usdz", {"sky-blue":"b4c6d9","midnight":"303c4c","starlight":"d9ccba","silver":"d4d5d4"}],
- "tab-mini":     ["iPad mini", "ipad-mini/2024/ipad-mini-purple.usdz", {"purple":"b9aec9","blue":"9fb9c9","starlight":"ded5c2","space-gray":"78797e"}],
- "tab-a16":      ["iPad (A16)", "ipad-11/2025/ipad-11-yellow.usdz", {"blue":"75b4d9","pink":"ed7b9a","yellow":"f1cb54","silver":"d5d6d5"}],
- "book-pro-14":  ["MacBook Pro 14″", "macbook-pro/2026/macbook-pro-14-in-silver-variant.usdz", {"space-black":"414144","silver":"d4d5d4"}],
- "book-air-15":  ["MacBook Air 15″", "macbook-air/2026/macbook-air-15in-sky-blue.usdz", {"sky-blue":"b4c6d9","midnight":"303c4c","starlight":"d9ccba","silver":"d4d5d4"}],
- "book-neo":     ["MacBook Neo 13″", "macbook-neo/2026/macbook-neo.usdz", {"blush":"eac4c4","indigo":"354664","silver":"d4d5d4","citrus":"e1e581"}],
- "tab-pro-11":   ["iPad Pro 11″", "ipad-pro/2025/ipad-pro-space-black.usdz", {"space-black":"414144","silver":"d2d2d0"}],
- "tab-air-11":   ["iPad Air 11″", "ipad-air/2025/ipad-air-blue-with-accessories.usdz", {"blue":"a0b8c6","purple":"bdb4d0","starlight":"dbd1bf","space-gray":"78797e"}]
+ "tab-pro-13":   ["iPad Pro 13″", "ipad-pro/2025/ipad-pro-space-black.usdz", {"space-black":"424044","silver":"dadbdc"}],
+ "book-pro-16":  ["MacBook Pro 16″", "macbook-pro/2024/macbook-pro-16in-space-black.usdz", {"space-black":"3b393c","silver":"d3d4d6"}],
+ "tab-air-13":   ["iPad Air 13″", "ipad-air/2025/ipad-air-blue-with-accessories.usdz", {"blue":"b8cdd3","purple":"cdc3d3","starlight":"dbd3c7","space-gray":"6b696d"}],
+ "book-air-13":  ["MacBook Air 13″", "macbook-air/2026/macbook-air-13in-sky-blue.usdz", {"sky-blue":"bbcbd8","midnight":"343c49","starlight":"d7cec0","silver":"d0d1d3"}],
+ "tab-mini":     ["iPad mini", "ipad-mini/2024/ipad-mini-purple.usdz", {"purple":"cdc3d3","blue":"b8cdd3","starlight":"dbd3c7","space-gray":"6e6d70"}],
+ "tab-a16":      ["iPad (A16)", "ipad-11/2025/ipad-11-yellow.usdz", {"blue":"7595bb","pink":"e6778c","yellow":"f3d65e","silver":"d9dadc"}],
+ "book-pro-14":  ["MacBook Pro 14″", "macbook-pro/2026/macbook-pro-14-in-silver-variant.usdz", {"space-black":"3b393c","silver":"d3d4d6"}],
+ "book-air-15":  ["MacBook Air 15″", "macbook-air/2026/macbook-air-15in-sky-blue.usdz", {"sky-blue":"bbcbd8","midnight":"343c49","starlight":"d7cec0","silver":"d0d1d3"}],
+ "book-neo":     ["MacBook Neo 13″", "macbook-neo/2026/macbook-neo.usdz", {"blush":"e9cbcc","indigo":"414e69","silver":"d2d2d2","citrus":"e7e48b"}],
+ "tab-pro-11":   ["iPad Pro 11″", "ipad-pro/2025/ipad-pro-space-black.usdz", {"space-black":"424044","silver":"dadbdc"}],
+ "tab-air-11":   ["iPad Air 11″", "ipad-air/2025/ipad-air-blue-with-accessories.usdz", {"blue":"b8cdd3","purple":"cdc3d3","starlight":"dbd3c7","space-gray":"6b696d"}]
 }

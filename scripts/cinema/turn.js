@@ -123,7 +123,9 @@ export async function turn({g,program,loc,data,enc,mini,pitch}) {
       float grain=satin(mm);
       vec3 col=vec3(.027+.035*incidence)+.04*light;
       if(kind==1.||kind==2.){
-        float level=.615+.275*incidence+.056*pos.y-.062*pos.x;
+        // Fill the back of the open lid, which faces away from the key.
+        float fillLevel=${mac?".19":".085"};
+        float level=.615+fillLevel*(1.-incidence*.55)+.275*incidence+.056*pos.y-.062*pos.x;
         vec3 metal=tint*(level+.082*strip+.058*fill)+light*fresnel+.047*edge;
         if(kind==2.)metal=metal*.881+.011;
         ${mac?`
