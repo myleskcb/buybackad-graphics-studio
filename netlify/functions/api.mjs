@@ -65,7 +65,8 @@
  * RL_GLOBAL_DAILY (the old daily AI caps) are retired: credits replace them.
  */
 import { getStore } from '@netlify/blobs';
-import { everydayRatings } from '../lib/everyday.mjs';
+import { selection, selectionVersion, shopReader } from '../lib/offerup-selection.mjs';
+import { everydayRatings, readRatings } from '../lib/everyday.mjs';
 import { libraryRoute } from '../lib/library.mjs';
 import { adLibraryRoute, ownerKey, phonePick } from '../lib/adlibrary.mjs';
 import { placePhotosRoute } from '../lib/places.mjs';
@@ -363,11 +364,20 @@ export default async (req, context) => {
     }
     if (!env.JWT_SECRET) return json({ error: 'Backend not configured (JWT_SECRET missing)' }, 500);
 
+    if (p === '/offerup-selection') {
+      if (!(await shopReader(req))) return json({ error: 'Shop reader required.' }, 401);
+      const shop = await getUser(OWNER_EMAILS[0]);
+      if (!shop || !confirmedOf(shop)) return json({ error: 'Verified owner required.' }, 403);
+      const store = getStore({ name: 'pgfx-everyday', consistency: 'strong' });
+      const board = await readRatings(store, await ownerKey(OWNER_EMAILS[0]), req.headers.get('X-Selection-Version'), selectionVersion);
+      const result = board.unchanged ? { version: 1, unchanged: true } : selection(board.votes);
+      return Response.json({ ...result, revision: board.revision }, { headers: { 'Cache-Control': 'private, no-store' } });
+    }
     if (p === '/everyday-ratings') {
       const em = await readToken(req, env);
       if (!em || !(await seenUser(req, em))) return json({ error: 'Sign in to sync ratings.' }, 401);
       const store = getStore({ name: 'pgfx-everyday', consistency: 'strong' });
-      return await everydayRatings(req, store, await ownerKey(em));
+      return await everydayRatings(req, store, await ownerKey(em), em === OWNER_EMAILS[0] && confirmedOf(await seenUser(req, em)));
     }
 
     /* AI backgrounds, the customer generator: its choices and price, a run of

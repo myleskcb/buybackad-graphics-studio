@@ -41,7 +41,7 @@ export function everydayPicker(refresh) {
       return ratings.ready;
     },
     get rated() {
-      return Object.keys(ratings.board.votes).length > 0;
+      return editions.some((item) => ratings.board.votes[item.id]);
     },
     suggested() {
       return shortlist(editions, ratings.board, { count: 12 }).winners.map((x) => everydayFilm(x.item.recipe.key));

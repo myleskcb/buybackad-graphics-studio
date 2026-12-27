@@ -163,3 +163,24 @@ uses `.render/everyday/`. Rebuild the approved gallery from those files
 with `node scripts/everyday_board.mjs --build` and check it with
 `node scripts/everyday_board.mjs`. A private review, rating or render
 cannot approve an ad, update a posting queue or publish to the gallery.
+
+## One live rating board
+
+Open /motion/ratings.html. The collection links use ?set=everyday, ?set=new-year,
+?set=holiday and ?set=mix. The 16 YR directions are the original New Year
+studies. The 16 NY dates and 11 Y rotations are distinct shop edits, including
+standard cuts. Holiday has eight XM dates and 14 X rotations.
+
+The shop worker reads only the verified owner's preferences. An exact shop
+rating takes precedence over a YR direction, including Neutral. Bad excludes
+the corresponding cut from new automatic choices. Good gives it priority.
+An unrated cut can benefit from shared movement and matching detail votes.
+Notes never leave the ratings service. Rating a study cannot publish it,
+add a slot, grant approval, or change a placement already written.
+
+After changing the queue or publishing Everyday pairs, run
+`node scripts/season_board.mjs --refresh`. For a new set of 16 studies use
+`--build` with YEAR_SOURCE pointing at the audited year-studies directory.
+Run the script without options to verify every JPEG and MP4 and both catalogs.
+Run `node scripts/everyday_ratings_check.mjs` to test the account, shop
+reader, cross-device votes, playback and maker in isolation.

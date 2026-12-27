@@ -2,7 +2,21 @@
 // gets a separate board. Signed-in votes are patches, never full snapshots.
 import { blank, readBoard, remember, storageKey } from "./director.js";
 import { plan, pool } from "./pool.js";
+import { seasonal } from "./seasonal.js";
 export const editions = plan(blank());
+// The maker still suggests only its own reusable Everyday layouts.
+export const reviews = [
+  ...editions,
+  ...seasonal.map((r) => ({
+    ...r,
+    design: r.id,
+    fit: 98,
+    music: r.track,
+    recipe: { subject: r.subject, stage_background: r.background },
+    product: r.subject,
+  })),
+];
+const known = [...pool, ...seasonal];
 const api = "/everyday-ratings";
 const stored = (key) => {
   try {
@@ -85,7 +99,7 @@ export function preferences(change, status) {
       const value = stored(storageKey);
       if (value) {
         try {
-          s.board = readBoard(value, pool);
+          s.board = readBoard(value, known);
           change();
         } catch {}
       }
@@ -103,24 +117,27 @@ export function preferences(change, status) {
     s.reload = false;
     const initial = !s.owner;
     try {
-      const data = await account.api(api, undefined, { headers: s.revision ? { "X-Board-Version": s.revision } : {} });
+      const data = await account.api(api, undefined, {
+        headers: s.revision ? { "X-Board-Version": s.revision } : {},
+      });
       if (!active(s) || s.pending.size || !data.owner) return;
       if (s.owner && s.owner !== data.owner) return reset();
       if (!data.unchanged) {
-        const board = readBoard(data, pool);
+        const board = readBoard(data, known);
         // A vote may have been acknowledged while this GET was in flight.
         if (s.dirty) {
           s.reload = true;
           return;
         }
+        s.shop = data.shop;
         s.owner = data.owner;
         s.revision = data.revision;
-        board.recent = readBoard({ ...blank(), recent: stored(storageKey + ".recent." + s.owner) }, pool).recent;
+        board.recent = readBoard({ ...blank(), recent: stored(storageKey + ".recent." + s.owner) }, known).recent;
         s.board = board;
         s.ready = true;
         if (initial) {
           const draft = {};
-          for (const item of editions) {
+          for (const item of reviews) {
             const saved = stored(pendingKey(s, item.id)) || carry?.votes[item.id];
             if (saved) draft[item.id] = saved;
           }
@@ -151,7 +168,7 @@ export function preferences(change, status) {
     } else {
       carry = null;
       try {
-        s.board = readBoard(stored(storageKey) || blank(), pool);
+        s.board = readBoard(stored(storageKey) || blank(), known);
       } catch {}
       status("Saved in this browser", "guest");
     }
@@ -160,7 +177,7 @@ export function preferences(change, status) {
   function update(votes, wait = 0) {
     const s = session;
     if (!active(s) || !s.ready) return;
-    const safe = readBoard({ ...blank(), votes }, editions).votes;
+    const safe = readBoard({ ...blank(), votes }, reviews).votes;
     for (const [id, v] of Object.entries(safe)) {
       if (v.grade || v.note || Object.keys(v.details).length) s.board.votes[id] = v;
       else delete s.board.votes[id];
@@ -204,13 +221,19 @@ export function preferences(change, status) {
     get board() {
       return session.board;
     },
+    get shop() {
+      return !!session.shop;
+    },
     get ready() {
       return session.ready;
     },
     sync,
     signIn() {
       if (!session.token) carry = session.board;
-      account?.openAuth({ mode: "in", message: "Sign in to sync this board and personalize your video suggestions." });
+      account?.openAuth({
+        mode: "in",
+        message: "Sign in to sync this board and personalize your video suggestions.",
+      });
     },
     change(id, field, value) {
       const vote = { ...(session.board.votes[id] || emptyVote()) };

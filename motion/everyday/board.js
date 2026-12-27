@@ -1,6 +1,6 @@
-import { everydayFilm, families } from "./catalog.js";
+import { everydayFilm } from "./catalog.js";
 import { grades, aspects, shortlist } from "./director.js";
-import { editions, preferences } from "./ratings.js";
+import { reviews as editions, preferences } from "./ratings.js";
 import { pairs } from "./pairs.js";
 import { TRACKS } from "../tracks.js";
 
@@ -8,8 +8,12 @@ const $ = (id) => document.getElementById(id);
 const cards = new Map();
 const filters = Array.from(document.querySelectorAll("[data-filter]"));
 const title = (value) => value[0].toUpperCase() + value.slice(1);
-const product = (item) => ({ mac: "MacBook", ipad: "iPad" })[item.recipe.subject] || "iPhone";
-let filter = "all",
+const product = (item) =>
+  ({ mac: "MacBook", ipad: "iPad", macdesk: "Mac desktop" })[item.recipe.subject] || "iPhone";
+const sets = [...document.querySelectorAll("[data-set]")];
+const collection = (item) => item.set || "everyday";
+let set = "",
+  filter = "all",
   visible = [],
   playing,
   queue = [];
@@ -68,13 +72,21 @@ document.addEventListener("visibilitychange", () => {
 });
 function create(item) {
   const { id, recipe } = item;
-  const film = everydayFilm(recipe.key);
-  const song = TRACKS.find((t) => t.id === item.music);
+
+  const song = item.pair ? item : TRACKS.find((t) => t.id === item.music);
   const card = $("card").content.firstElementChild.cloneNode(true);
   const el = (selector) => card.querySelector(selector);
-  const name = film.name;
-  const url = "../assets/everyday/" + pairs[id];
-  const c = { name, card, url, media: el(".media"), video: el("video"), toggle: el(".toggle"), scrub: el(".scrub") };
+  const name = item.name || everydayFilm(recipe.key).name;
+  const url = item.pair ? "../assets/offerup-ny27/" + item.pair : "../assets/everyday/" + pairs[id];
+  const c = {
+    name,
+    card,
+    url,
+    media: el(".media"),
+    video: el("video"),
+    toggle: el(".toggle"),
+    scrub: el(".scrub"),
+  };
   cards.set(id, c);
   card.dataset.id = id;
   el("img").src = el(".photo").href = url + ".jpg";
@@ -143,14 +155,18 @@ function create(item) {
   $("grid").append(card);
 }
 function refresh() {
+  $("shop").hidden = !ratings.shop;
   const board = ratings.board;
   const match = (item) =>
+    (!set || collection(item) === set) &&
     (!$("subject").value || product(item) === $("subject").value) &&
     (!$("family").value || item.direction === $("family").value);
   const grade = (item) => board.votes[item.id]?.grade || "unrated";
-  const count = editions.filter((item) => grade(item) !== "unrated").length;
+  const scope = editions.filter((item) => !set || collection(item) === set);
+  const count = scope.filter((item) => grade(item) !== "unrated").length;
+  document.querySelector("progress").max = scope.length;
   document.querySelector("progress").value = count;
-  $("tally").textContent = count + " of " + editions.length + " rated";
+  $("tally").textContent = count + " of " + scope.length + " rated";
   for (const button of filters) {
     const f = button.dataset.filter;
     button.setAttribute("aria-pressed", String(f === filter));
@@ -194,11 +210,45 @@ function choose(value) {
   refresh();
   document.querySelector(".tools").scrollIntoView({ block: "nearest" });
 }
-for (const name of families) $("family").add(new Option(name, name));
+function selectSet(value) {
+  set = sets.some((b) => b.dataset.set === value) ? value : "";
+  const group = editions.filter((item) => !set || collection(item) === set);
+  for (const button of sets) {
+    const id = button.dataset.set;
+    button.setAttribute("aria-pressed", String(id === set));
+    button.querySelector("span").textContent = editions.filter((item) => !id || collection(item) === id).length;
+  }
+  $("scope").textContent =
+    {
+      "new-year":
+        "The 16 original New Year designs. Rate a specific OfferUp cut in the mix to override its design rating.",
+      holiday: "Eight dated holiday ads and 14 versions for recurring schedules.",
+      mix: "The 16 dated ads and 11 recurring versions for December 25 through January 3, including standard styles.",
+      everyday: "The 48 Everyday designs used for your video maker suggestions.",
+    }[set] || "";
+  $("scope").hidden = !set;
+  $("family").length = 1;
+  for (const name of new Set(group.map((x) => x.direction))) $("family").add(new Option(name, name));
+  $("family").hidden = $("family").length === 2;
+  $("subject").value = "";
+  for (const opt of $("subject").options)
+    opt.disabled = !!opt.value && !group.some((item) => product(item) === opt.value);
+  $("subject").hidden = new Set(group.map(product)).size < 2;
+  const link = new URL(location.href);
+  if (set) link.searchParams.set("set", set);
+  else link.searchParams.delete("set");
+  history.replaceState(null, "", link);
+}
+for (const b of sets)
+  b.onclick = () => {
+    selectSet(b.dataset.set);
+    choose("all");
+  };
+selectSet(new URL(location.href).searchParams.get("set"));
 for (const b of filters) b.onclick = () => choose(b.dataset.filter);
 $("subject").onchange = $("family").onchange = () => choose(filter);
 $("reset").onclick = () => {
-  $("subject").value = $("family").value = "";
+  selectSet("");
   choose("all");
 };
 for (const item of editions) create(item);

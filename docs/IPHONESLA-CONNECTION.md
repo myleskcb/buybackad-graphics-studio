@@ -280,3 +280,18 @@ Since 2026-12-21 every release carries the shop's number, (562) 999-4994, beside
 The two repositories share this contract through `netlify/lib/seasonal-feed.mjs`, `netlify/lib/christmas26.mjs`, `netlify/lib/ny27.mjs`, `app/buyback_ad_feed.py` and `app/studio_pairs.py`. Run `node scripts/season_release_check.mjs` before release. Add `--live` after the studio deployment to compare the published bytes. The shop tests in `tests/test_buyback_ad_feed.py` cover approval, the dates, bad downloads and late claims.
 
 The shop’s existing schedules use a separate set of media from `netlify/lib/shop-rotation.mjs`. The 14 Christmas pairs and nine New Year pairs map to existing approved offers in the shop’s `app/offerup_rotation.json`. They create no studio slots. Keep the original schedule, family and media identifiers on the shop side. On the first refresh, preserve the previous pair ID of each dated draft for an in-place update. Keep previous files available for already issued links.
+
+### Review preferences
+
+On the ten-minute feed clock, the enabled iPhones LA worker creates a
+one-minute random challenge and publishes its digest at
+`https://admin.iphones.la/api/buy-ads/studio/selection-proof`. The studio
+checks the presenting worker against that fixed HTTPS origin. The private
+`/api/offerup-selection` response contains only the selection revision and
+video hashes with priorities. Repeated reads can reuse the last ranking.
+No library URL, note, customer identity, approval or posting instruction is
+sent. The public library and anonymous board never control the shop.
+
+The pinned campaign, linked feed, recurring schedules and daily planners
+keep their eligibility checks. Only future automatic choices use the saved
+ranking. A failed read retains the last valid ranking.

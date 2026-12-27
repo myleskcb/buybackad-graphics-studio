@@ -33,7 +33,14 @@ export function getStore(info){
   };
 }`,
 );
-for (const k of ["RESEND_API_KEY", "STRIPE_SECRET", "SITE_URL", "GOOGLE_CLIENT_ID", "APPLE_CLIENT_ID", "ADMIN_EMAILS"])
+for (const k of [
+  "RESEND_API_KEY",
+  "STRIPE_SECRET",
+  "SITE_URL",
+  "GOOGLE_CLIENT_ID",
+  "APPLE_CLIENT_ID",
+  "ADMIN_EMAILS",
+])
   delete process.env[k];
 process.env.JWT_SECRET = crypto.randomUUID();
 const { default: api } = await import(pathToFileURL(join(tmp, "netlify/functions/api.mjs")));
@@ -42,7 +49,7 @@ async function call(token, body, path = endpoint, headers = {}) {
   const r = await api(
     new Request("http://localhost" + path, {
       method: body ? "POST" : "GET",
-      headers: { ...headers, Authorization: "Bearer " + token },
+      headers: { ...headers, Authorization: token.startsWith("Studio ") ? token : "Bearer " + token },
       body: body && JSON.stringify(body),
     }),
     {},
@@ -52,7 +59,8 @@ async function call(token, body, path = endpoint, headers = {}) {
 let browser, server;
 try {
   const create = async (name) =>
-    (await call("", { email: name + "@example.invalid", password: "test-password" }, "/api/auth/signup")).data.token;
+    (await call("", { email: name + "@example.invalid", password: "test-password" }, "/api/auth/signup")).data
+      .token;
   const alice = await create("alice"),
     bob = await create("bob");
   assert(alice && bob);
@@ -67,6 +75,10 @@ try {
   for (const data of [
     put("../e01a"),
     put("e99a"),
+    put("yr17"),
+    put("ny17"),
+    put("xm09"),
+    put("x999"),
     put("e01a", { ...vote, grade: "other" }),
     put("e01a", { ...vote, note: "a".repeat(501) }),
     put("e01a", { ...vote, details: { fake: "good" } }),
@@ -79,6 +91,70 @@ try {
   assert((await call(alice, undefined, endpoint, { "X-Board-Version": saved.revision })).data.unchanged);
   for (const id of ["e01a", "e02a"]) await call(alice, put(id, { grade: "", details: {}, note: "" }));
   assert.deepEqual((await call(alice)).data.votes, {});
+  const { media } = await import("../netlify/lib/review-assets.mjs");
+  const { sha256 } = await import("../netlify/lib/mail.mjs");
+  const sha = (id) => media.find((x) => x.id === id).digest;
+  const { getStore } = await import(pathToFileURL(join(moduleDir, "index.js")));
+  const shopEmail = "myleskcb@gmail.com";
+  const sign = await call("", { email: shopEmail, password: "test-password" }, "/api/auth/signup");
+  const shopToken = sign.data.token;
+  const account = getStore("pgfx-users");
+  const row = "u:" + shopEmail;
+  const select = "/api/offerup-selection";
+  assert.equal((await call(alice, undefined, select)).code, 401);
+  const actualFetch = globalThis.fetch;
+  const token = "d".repeat(64);
+  const digest = await sha256(token);
+  try {
+    const sync = () => call("Studio " + token, undefined, select);
+    globalThis.fetch = async (url, settings) => {
+      assert.equal(url, "https://admin.iphones.la/api/buy-ads/studio/selection-proof");
+      assert.equal(settings.redirect, "error");
+      return Response.json({ digest });
+    };
+    assert.equal((await call("Studio " + "1".repeat(64), undefined, select)).code, 401);
+    assert.equal((await sync()).code, 403);
+    await account.set(row, JSON.stringify({ ...JSON.parse(await account.get(row)), confirmed: true }));
+    const info = (await call(shopToken)).data;
+    assert(info.shop && !first.shop);
+    const save = async (id, grade) =>
+      assert.equal(
+        (await call(shopToken, { ...put(id, { grade, note: "Private note", details: {} }), owner: info.owner }))
+          .code,
+        200,
+      );
+    await call(alice, put("ny13"));
+    assert.deepEqual((await sync()).data.scores, {});
+    await save("e01a", "good");
+    const sibling = (await sync()).data.scores[sha("ny05")];
+    assert(sibling > 0 && sibling < 50);
+    await save("yr01", "bad");
+    await save("xm01", "good");
+    await save("y151", "bad");
+    const result = await sync();
+    assert.match(result.cache, /no-store/);
+    const hit = await call("Studio " + token, undefined, select, { "X-Selection-Version": result.data.revision });
+    assert(hit.data.unchanged && !hit.data.scores);
+    const ranks = result.data.scores;
+    assert.equal(ranks[sha("ny13")], -1);
+    assert.equal(ranks[sha("y151")], -1);
+    assert(ranks[sha("xm01")] >= 50 && ranks[sha("e01a")] >= 50);
+    assert(!ranks[sha("ny05")]);
+    assert(!JSON.stringify(result.data).includes("Private") && !JSON.stringify(result.data).includes(info.owner));
+    assert(Object.keys(ranks).every((x) => /^[a-f0-9]{64}$/.test(x)));
+    await save("ny13", "neutral");
+    assert.equal((await sync()).data.scores[sha("ny13")], undefined);
+    await save("ny13", "good");
+    assert((await sync()).data.scores[sha("ny13")] >= 50);
+    await save("ny13", "");
+    assert.equal((await sync()).data.scores[sha("ny13")], -1);
+    await call(alice, put("ny13", { grade: "", note: "", details: {} }));
+    console.log(
+      "Shop reader passed · verified owner only, exact cuts, studio variants, private notes, clear and override",
+    );
+  } finally {
+    globalThis.fetch = actualFetch;
+  }
   console.log("API passed · account scope, independent writes, clear, validation, conditional sync");
   if (!process.argv.includes("--api-only")) {
     const { default: puppeteer } = await import("puppeteer-core");
@@ -153,7 +229,7 @@ try {
       }, token);
       await p.goto(base + "ratings.html", { waitUntil: "domcontentloaded" });
       await p.waitForSelector("article [data-grade]:enabled");
-      assert.equal(await p.$$eval("article", (a) => a.length), 48);
+      assert.equal(await p.$$eval("article", (a) => a.length), 113);
       assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       return p;
     };
@@ -177,6 +253,45 @@ try {
     assert.equal(await phone.$eval('[data-id="e04a"]', (el) => el.style.order), "0");
     assert(await phone.$eval('[data-id="e01a"]', (el) => el.hidden));
     await phone.click("[data-filter=all]");
+    for (const [set, count, id, grade] of [
+      ["new-year", 16, "yr16", "good"],
+      ["holiday", 22, "xm01", "bad"],
+      ["mix", 27, "ny01", "neutral"],
+    ]) {
+      await phone.click('[data-set="' + set + '"]');
+      assert.equal(await phone.$$eval("article:not([hidden])", (els) => els.length), count);
+      if (process.env.BOARD_SHOTS && set === "new-year") {
+        for (const width of [375, 1310]) {
+          await phone.setViewport({ width, height: 860 });
+          await phone.evaluate(() => window.scrollTo(0, 0));
+          await phone.waitForFunction(() => document.querySelector('[data-id="yr01"] img').naturalWidth > 0);
+          await phone.evaluate(() => document.querySelector('[data-id="yr01"] img').decode());
+          assert(await phone.$eval(".tools nav", (nav) => nav.scrollWidth <= nav.clientWidth));
+          await phone.screenshot({ path: join(process.env.BOARD_SHOTS, "board-" + width + ".png") });
+        }
+        await phone.setViewport({ width: 375, height: 900 });
+      }
+      const card = '[data-id="' + id + '"]';
+      assert(
+        await phone.$eval(
+          card,
+          (el) => el.querySelector(".movie").href.slice(0, -4) === el.querySelector(".photo").href.slice(0, -4),
+        ),
+      );
+      await phone.click(card + " .toggle");
+      await phone.waitForFunction((sel) => document.querySelector(sel + " video").currentTime > 0.1, {}, card);
+      await phone.click("#play");
+      await phone.click(card + " [data-grade=" + grade + "]");
+      await waitSaved(phone);
+      assert.equal((await call(alice)).data.votes[id].grade, grade);
+    }
+    await phone.reload({ waitUntil: "domcontentloaded" });
+    await waitSaved(phone);
+    await selected(phone, "yr16", "good");
+    await selected(phone, "xm01", "bad");
+    await selected(phone, "ny01", "neutral");
+    assert.equal(await phone.$$eval("article:not([hidden])", (els) => els.length), 27);
+    await phone.click('[data-set="everyday"]');
     await phone.select("#subject", "MacBook");
     assert.equal(await phone.$$eval("article:not([hidden])", (els) => els.length), 5);
     await phone.click("#play");
@@ -195,11 +310,14 @@ try {
     await waitSaved(phone);
     await selected(phone, "e02a", "good");
     assert.equal((await call(alice)).data.votes.e02a.grade, "good");
+    assert.equal(await phone.$eval("#tally", (el) => el.textContent), "4 of 48 rated");
+    await phone.click('[data-set=""]');
+    assert.equal(await phone.$eval("#tally", (el) => el.textContent), "7 of 113 rated");
     await phone.evaluate(() => window.pgfxAccount.signout());
-    assert.equal(await phone.$eval("#tally", (el) => el.textContent), "0 of 48 rated");
+    assert.equal(await phone.$eval("#tally", (el) => el.textContent), "0 of 113 rated");
     await phone.evaluate(() => window.pgfxAccount.login("bob@example.invalid", "test-password"));
     await waitSaved(phone);
-    assert.equal(await phone.$eval("#tally", (el) => el.textContent), "0 of 48 rated");
+    assert.equal(await phone.$eval("#tally", (el) => el.textContent), "0 of 113 rated");
     console.log("Board passed · desktop, phone, votes, notes, filters, playback, sync, retry and account switch");
     await a.bringToFront();
     await a.evaluate(

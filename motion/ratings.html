@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Rate Everyday ads · WeBuy.AD</title>
+<title>Rate ads · WeBuy.AD</title>
 <link rel="icon" href="../assets/brand/icon-32.png">
 <link rel="stylesheet" href="../pages.css">
 <link rel="stylesheet" href="everyday/board.css">
@@ -21,18 +21,27 @@
 <main id="main">
   <div class="intro">
     <div>
-      <div class="eyebrow">Everyday collection <span> / </span> iPhones LA</div>
+      <div class="eyebrow">Ad review <span> / </span> iPhones LA</div>
       <h1>Rate your ads</h1>
-      <p>Good moves a style up. Neutral leaves it in the mix. Bad hides it from suggestions.</p>
+      <p>Good moves a style up. Neutral leaves it in the mix. Bad excludes it from suggestions.</p>
+      <p id="shop" hidden>Synced ratings guide future iPhones LA OfferUp picks at the next shop check, usually within 10 minutes. Existing posts and approvals stay as they are.</p>
     </div>
     <div class="progress">
-      <div><strong id="tally">0 of 48 rated</strong><a href="./?full=1&amp;everyday=picks">My suggestions →</a></div>
-      <progress max="48" value="0" aria-label="Ads rated"></progress>
+      <div><strong id="tally">0 of 113 rated</strong><a href="./?full=1&amp;everyday=picks">Everyday picks →</a></div>
+      <progress max="113" value="0" aria-label="Ads rated"></progress>
     </div>
   </div>
+  <nav class="collections" aria-label="Ad collection">
+    <button data-set="" aria-pressed="true">All ads <span></span></button>
+    <button data-set="everyday">Everyday <span></span></button>
+    <button data-set="new-year">New Year <span></span></button>
+    <button data-set="holiday">Holiday <span></span></button>
+    <button data-set="mix">OfferUp mix <span></span></button>
+  </nav>
+  <p id="scope"></p>
   <div class="tools">
     <nav aria-label="Filter by rating">
-      <button data-filter="all" aria-pressed="true">All <span>48</span></button>
+      <button data-filter="all" aria-pressed="true">All <span>113</span></button>
       <button data-filter="unrated">Unrated <span></span></button>
       <button data-filter="good">Good <span></span></button>
       <button data-filter="neutral">Neutral <span></span></button>
@@ -40,14 +49,14 @@
       <button data-filter="top">Top 3</button>
     </nav>
     <div class="actions">
-      <select id="subject" aria-label="Product"><option value="">All products</option><option>iPhone</option><option>MacBook</option><option>iPad</option></select>
+      <select id="subject" aria-label="Product"><option value="">All products</option><option>iPhone</option><option>MacBook</option><option>iPad</option><option>Mac desktop</option></select>
       <select id="family" aria-label="Direction"><option value="">All styles</option></select>
       <button id="play" class="play" disabled>Play all</button>
     </div>
   </div>
   <p id="alert" role="alert" hidden></p>
-  <div id="grid" aria-label="Everyday commercials"></div>
-  <div id="empty" hidden><p>No ads match these filters.</p><button id="reset">Show all 48</button></div>
+  <div id="grid" aria-label="Commercials"></div>
+  <div id="empty" hidden><p>No ads match these filters.</p><button id="reset">Show all ads</button></div>
   <footer>Your ratings and recent picks shape your suggestions. Notes are for your own reference. Rating an ad never approves or posts it. <a href="../privacy.html">Privacy</a></footer>
 </main>
 <template id="card">
