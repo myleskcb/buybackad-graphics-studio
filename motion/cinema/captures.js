@@ -87,23 +87,6 @@ export const captures={
    ]
   }
  },
- "15": {
-  "name": "iPhone 15",
-  "finishes": {
-   "pink": [
-    "Pink",
-    "#f7dfe2"
-   ],
-   "blue": [
-    "Blue",
-    "#e3eef3"
-   ],
-   "green": [
-    "Green",
-    "#e6f0de"
-   ]
-  }
- },
  "18-pro-max": {
   "name": "iPhone 18 Pro Max",
   "finishes": {
@@ -165,23 +148,6 @@ export const captures={
    "black": [
     "Black",
     "#404040"
-   ]
-  }
- },
- "15-plus": {
-  "name": "iPhone 15 Plus",
-  "finishes": {
-   "pink": [
-    "Pink",
-    "#f7dfe2"
-   ],
-   "blue": [
-    "Blue",
-    "#e3eef3"
-   ],
-   "green": [
-    "Green",
-    "#e6f0de"
    ]
   }
  },
@@ -408,6 +374,11 @@ export const captures={
  }
 };
 export const studioColors={
+ "15-yellow": "#fbf1cc",
+ "15-black": "#414244",
+ "15-pink": "#f7dfe2",
+ "15-blue": "#e3eef3",
+ "15-green": "#e6f0de",
  "15-pro-black": "#414144",
  "15-pro-white": "#e7e6df",
  "15-pro-natural": "#aba79f",
@@ -449,6 +420,11 @@ export const studioColors={
  "iphone-air-light-gold": "#f4ecdc",
  "iphone-air-cloud-white": "#f5f6f4",
  "iphone-air-space-black": "#38383a",
+ "15-plus-yellow": "#fbf1cc",
+ "15-plus-black": "#414244",
+ "15-plus-pink": "#f7dfe2",
+ "15-plus-blue": "#e3eef3",
+ "15-plus-green": "#e6f0de",
  "tab-pro-13-space-black": "#424044",
  "tab-pro-13-silver": "#dadbdc",
  "tab-pro-11-space-black": "#424044",

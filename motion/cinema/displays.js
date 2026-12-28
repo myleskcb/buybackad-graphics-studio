@@ -3,7 +3,7 @@ import {wallpaper} from "./wallpaper.js";
 import {elevation,shelfPose} from "./orbit.js";
 // Crops are active display areas in our own complete on-device renders.
 // No source models, standalone Apple wallpaper downloads or shop details.
-import {captured, catalogId, byId, family, swatch, finishTitle, models} from "./models.js";
+import {isFifteen, captured, catalogId, byId, family, swatch, finishTitle, models} from "./models.js";
 
 const faces = {
   // Enclosure W, H, D, lit W, H, corner radius and screen radius (mm).
@@ -24,8 +24,8 @@ const faces = {
   "14":[71.5,146.7,7.8,64.5,139.7,11,8.4],
   "14-plus":[78.1,160.8,7.8,71,153.7,12,9],
   "14-pro":[71.5,147.5,7.85,64.9,140.9,11,8.4],
-  "15":[71.6,147.6,7.8,65,141,11.8,9],
-  "15-plus":[77.8,160.9,7.8,71.4,154.6,12,10],
+  "15":[71.6,147.6,7.8,65.04,141.06,12.35,9.6],
+  "15-plus":[77.8,160.9,7.8,71.26,154.36,13.35,10.25],
   "16e":[71.5,146.7,7.8,64.5,139.7,11,8.4],
   "17e":[71.5,146.7,7.8,64.5,139.7,11,8.4],
   "18-pro":[71.9,150,8.75,66.62,144.72,12.5,9.9],
@@ -77,6 +77,7 @@ export const choices=[
     ...["blue","pink","yellow","silver"].map(c=>["tab-a16-"+c,"iPad · "+finishTitle(c,"tab-a16")])
   ]],
   ["iOS",[
+    ...models["15"].map(c=>["15-"+c,"15 · "+finishTitle(c,"15")]),
     ...models["iphone-16"].map(c=>["iphone-16-"+c,"16 · "+finishTitle(c,"iphone-16")]),
     ...models["iphone-17"].map(c=>["iphone-17-"+c,"17 · "+finishTitle(c,"iphone-17")]),
     ...models["iphone-air"].map(c=>["iphone-air-"+c,"Air · "+finishTitle(c,"iphone-air")]),
@@ -100,7 +101,7 @@ export function matching(id){
   return id;
 }
 export function sourceURL(key){
-  return wideSource(key)||key.startsWith("tab-")||key.startsWith("iphone-")||key.startsWith("17-pro-")?"faces/"+key+".webp":"../turn3d/"+key+"/000.webp";
+  return wideSource(key)||isFifteen(byId[key]?.model)||key.startsWith("tab-")||key.startsWith("iphone-")||key.startsWith("17-pro-")?"faces/"+key+".webp":"../turn3d/"+key+"/000.webp";
 }
 export function loadImage(src){
   const im=new Image();
@@ -121,7 +122,7 @@ function drawScreen(ctx,key,image,logo){
   }else if(image){
     const v=faces[byId[key].model];
     const tablet=key.startsWith("tab-");
-    const size=tablet?.97:(framing[key]?.fill??.962);
+    const size=tablet?.97:isFifteen(byId[key].model)?.962:(framing[key]?.fill??.962);
     const dx=tablet?size*v[3]/v[0]:size*v[3]/v[1]*image.height/image.width;
     const dy=size*v[4]/v[1];
     // Map the two dimensional panel onto the display. Phone designs

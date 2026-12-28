@@ -33,6 +33,7 @@ for(const p of index){
   }
   if(model==="17e")add(id,model,label,"iphone-17e-e-sim-"+key+".usdz");
   else if(model==="16e")add(id,model,label,"iphone16_e_"+key+".usdz");
+  else if(model==="15"||model==="15-plus")add(id,model,label,"iphone_"+model.replace("-","_")+"_"+key+"_5G.usdz",{yaw:180});
   else if(model.startsWith("16-pro"))add(id,model,label,"iphone-"+model+"-no-sim-"+key+"-titanium.usdz");
   else {
     const shade=label.replace(/^\(PRODUCT\)\s*/i,"Product ").replace(/ red$/i," Red").toLowerCase().replaceAll(" ","_");
@@ -58,10 +59,11 @@ async function worker(){
     const dir=join(folder,id);
     mkdirSync(dir,{recursive:true});
     const target=rose[id] || (tint && index.find(p=>p.id===id).metal.slice(1));
+    const pastel=/^15-(?:plus-)?(pink|blue|green|yellow)$/.exec(id);
     const options=[yaw,...(target?Buffer.from(target,"hex"):[])].join(",");
     const meta=join(dir,"render.json");
     if(!existsSync(meta)){
-      const {stdout}=await run(process.env.RENDER_USDZ,[join(root,sources.get(file)),dir,"1080","--env=1.6","--room=0.2","--orbit="+options,...(drop?["--drop="+drop]:[]),...(finish?["--finish="+finish]:[])],{maxBuffer:10000000});
+      const {stdout}=await run(process.env.RENDER_USDZ,[join(root,sources.get(file)),dir,"1080","--env=1.6","--room=0.2","--orbit="+options,...(pastel?["--phone15="+pastel[1]]:[]),...(drop?["--drop="+drop]:[]),...(finish?["--finish="+finish]:[])],{maxBuffer:10000000});
       writeFileSync(meta,stdout.trim().split("\n").at(-1));
     }
     const {w,h,hDev,render,gains}=JSON.parse(readFileSync(meta));

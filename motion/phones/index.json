@@ -543,60 +543,110 @@
    "model": "iPhone 15 Plus",
    "finish": "Pink",
    "metal": "#f7dfe2",
-   "w": 432,
+   "w": 440,
    "h": 900,
-   "repaint": true,
-   "ok": true
+   "repaint": false,
+   "ok": true,
+   "render": true
+  },
+  {
+   "id": "15-plus-yellow",
+   "model": "iPhone 15 Plus",
+   "finish": "Yellow",
+   "metal": "#fbf1cc",
+   "w": 439,
+   "h": 900,
+   "repaint": false,
+   "ok": true,
+   "render": true
   },
   {
    "id": "15-pink",
    "model": "iPhone 15",
    "finish": "Pink",
    "metal": "#f7dfe2",
-   "w": 434,
+   "w": 445,
    "h": 900,
-   "repaint": true,
-   "ok": true
+   "repaint": false,
+   "ok": true,
+   "render": true
+  },
+  {
+   "id": "15-yellow",
+   "model": "iPhone 15",
+   "finish": "Yellow",
+   "metal": "#fbf1cc",
+   "w": 442,
+   "h": 900,
+   "repaint": false,
+   "ok": true,
+   "render": true
   },
   {
    "id": "15-plus-blue",
    "model": "iPhone 15 Plus",
    "finish": "Blue",
    "metal": "#e3eef3",
-   "w": 432,
+   "w": 439,
    "h": 900,
-   "repaint": true,
-   "ok": true
+   "repaint": false,
+   "ok": true,
+   "render": true
   },
   {
    "id": "15-blue",
    "model": "iPhone 15",
    "finish": "Blue",
    "metal": "#e3eef3",
-   "w": 434,
+   "w": 442,
    "h": 900,
-   "repaint": true,
-   "ok": true
+   "repaint": false,
+   "ok": true,
+   "render": true
   },
   {
    "id": "15-plus-green",
    "model": "iPhone 15 Plus",
    "finish": "Green",
    "metal": "#e6f0de",
-   "w": 432,
+   "w": 439,
    "h": 900,
-   "repaint": true,
-   "ok": true
+   "repaint": false,
+   "ok": true,
+   "render": true
+  },
+  {
+   "id": "15-plus-black",
+   "model": "iPhone 15 Plus",
+   "finish": "Black",
+   "metal": "#414244",
+   "w": 439,
+   "h": 900,
+   "repaint": false,
+   "ok": true,
+   "render": true
   },
   {
    "id": "15-green",
    "model": "iPhone 15",
    "finish": "Green",
    "metal": "#e6f0de",
-   "w": 434,
+   "w": 442,
    "h": 900,
-   "repaint": true,
-   "ok": true
+   "repaint": false,
+   "ok": true,
+   "render": true
+  },
+  {
+   "id": "15-black",
+   "model": "iPhone 15",
+   "finish": "Black",
+   "metal": "#414244",
+   "w": 442,
+   "h": 900,
+   "repaint": false,
+   "ok": true,
+   "render": true
   },
   {
    "id": "14-pro-max-purple",

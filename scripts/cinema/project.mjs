@@ -10,7 +10,8 @@ import { once } from "node:events";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
-import {byId} from "../../motion/cinema/models.js";
+import {byId,isFifteen} from "../../motion/cinema/models.js";
+const isStandard=id=>id.startsWith("iphone-")||isFifteen(byId[id]?.model);
 const args=process.argv.slice(2);
 const finishesById=JSON.parse(readFileSync(new URL("finishes.json",import.meta.url)));
 const channels=hex=>Array.from(Buffer.from(hex,"hex"),n=>n/255);
@@ -21,7 +22,7 @@ const catalogue=JSON.parse(readFileSync(new URL("studio_devices.json",import.met
 const finishes=new Map(Object.entries(catalogue).flatMap(([body,[,,colors]])=>
   Object.entries(colors).map(([name,hex])=>[body+"-"+name,{body,hex}])));
 if(portable && !ids.length)ids.push(...finishes.keys());
-if(!ids.length || !ids.every(id=>portable?finishes.has(id):id.startsWith("iphone-")?!!byId[id]:/^1[56]-pro(-max)?-(black|white|natural|blue|desert)$/.test(id)||/^17-pro(-max)?-(cosmic-orange|deep-blue|silver)$/.test(id)))
+if(!ids.length || !ids.every(id=>portable?finishes.has(id):isStandard(id)?!!byId[id]:/^1[56]-pro(-max)?-(black|white|natural|blue|desert)$/.test(id)||/^17-pro(-max)?-(cosmic-orange|deep-blue|silver)$/.test(id)))
   throw Error("Pass a render root, output folder, private brief JSON and the device IDs.");
 const keys=portable?[0,47,48,79,80,111,112,150,191]:[0,13,26,38,47,48,62,79,80,96,111,112,126,150,191];
 const cleanOnly= brief==="--clean";
@@ -415,7 +416,7 @@ try {
         await first.push(c,i);await second?.push(spot,i);
       }
       await first.finish();await second?.finish();await preview?.finish();
-    },{keys,matrices,words,data,cleanOnly,views,shelf,id,balance,standard:id.startsWith("iphone-")});
+    },{keys,matrices,words,data,cleanOnly,views,shelf,id,balance,standard:isStandard(id)});
     await page.close();
     if(cleanOnly){
       renameSync(join(out,"preview.mp4"),join(out,"small.mp4"));
@@ -424,7 +425,7 @@ try {
     }
     ff(["-i",join(out,"spot.mp4"),"-i",music,"-c:v","copy","-c:a","aac","-b:a","224k","-movflags","+faststart",join(out,id+".mp4")]);
     ff(["-ss","6.25","-i",join(out,id+".mp4"),"-frames:v","1","-q:v","1",join(out,id+".jpg")]);
-    if(data||id.startsWith("iphone-")) {
+    if(data||isStandard(id)) {
       renameSync(join(out,"preview.mp4"),join(out,"small.mp4"));
       ff(["-i",join(out,"small.mp4"),"-i",music,"-c:v","copy","-c:a","aac","-b:a","160k","-movflags","+faststart",join(out,"preview.mp4")]);
     }else ff(["-i",join(out,"clean.mp4"),"-i",music,"-vf","scale=720:720:flags=lanczos","-c:v","libx264","-threads","2","-crf","17","-preset","veryfast","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",join(out,"preview.mp4")]);

@@ -26,6 +26,7 @@ parser.add_argument('--source-cache',type=Path)
 parser.add_argument('--save',action='store_true')
 parser.add_argument('--project',action='store_true')
 parser.add_argument('--score',type=Path)
+parser.add_argument('--fifteen',action='store_true',help='iPhone 15 and Plus with their native screens')
 parser.add_argument('--sixteen',action='store_true',help='iPhone 16 and Plus, with the screens from their USDZ files')
 parser.add_argument('--standard-panels',type=Path,help='Build just iPhone 17 and Air with matching local panels')
 parser.add_argument('--panels',type=Path,help='Include iPhone 17 Pro with local display textures')
@@ -242,6 +243,8 @@ def scene(sc,p):
             t=f/48
             if 'body' in p:
                 x,y,z,r=p['lenses'][0]
+                if 'Ring/Silent' in B:
+                    return (x-4+16*t,y,z+1-13*t),-34+27*t,16-10*t,-21+18*t,140,29+35*t,31
                 if p['body']=='iphone-air':
                     return (x-2+23*t,y,z-2),-35+29*t,15-9*t,-21+17*t,149,29+54*t,31
                 return (x-5+12*t,y,z-1-10*t),-36+28*t,17-11*t,-25+20*t,136,28+32*t,31
@@ -258,7 +261,7 @@ def scene(sc,p):
         if f<112:
             t=(f-80)/32
             if 'body' in p:
-                return (-W/2,0,B['Camera Control']-4+8*t),-76-11*t,-8+8*t,-58-6*t,130,31+6*t,23
+                return (-W/2,0,B.get('Camera Control',B['Power'])-4+8*t),-76-11*t,-8+8*t,-58-6*t,130,31+6*t,23
             if 'plateau' in p:
                 return (-W/2,0,B['Camera Control']-3+6*t),-48-5*t,-8+8*t,-59-5*t,122,30+1.5*t,21
             if 'Camera Control' in B:
@@ -296,7 +299,7 @@ def scene(sc,p):
         for a in bpy.data.actions:
             for curve in a.fcurves:
                 for k in curve.keyframe_points: k.interpolation='CONSTANT' if int(k.co.x) in (48,80,112) else 'LINEAR'
-        for f,title in [(1,'Optics'),(49,'Action and volume'),(81,'Camera Control' if 'Camera Control' in B else 'Side button'),(113,'Offer')]:
+        for f,title in [(1,'Optics'),(49,'Ring/Silent and volume' if 'Ring/Silent' in B else 'Action and volume'),(81,'Camera Control' if 'Camera Control' in B else 'Side button'),(113,'Offer')]:
             sc.timeline_markers.new(title,frame=f)
         if args.score:
             sc.sequence_editor_create()
@@ -348,9 +351,12 @@ def projection(sc,out,set_frame):
     (out/'cameras.json').write_text(json.dumps(matrices))
 
 def shoot(gen,large,color):
-    id=gen+'-'+color if args.standard_panels or args.sixteen else f'{gen}-pro'+('-max' if large else '')+'-'+color
+    id=gen+'-'+color if args.standard_panels or args.sixteen or args.fifteen else f'{gen}-pro'+('-max' if large else '')+'-'+color
     if args.only and id not in args.only.split(','): return
-    if args.sixteen:
+    if args.fifteen:
+        path=args.models/'iphone-15/2023'/('iphone_'+id.replace('-','_')+'_5G.usdz')
+        sc,p=fifteen.build(path,gen,color,args.out.parent/'panels',bounds)
+    elif args.sixteen:
         path=args.models/'iphone-16/2024'/(id+'-no-sim.usdz')
         sc,p=sixteen.build(path,gen,color,args.out.parent/'panels',bounds)
     elif args.standard_panels:
@@ -384,7 +390,11 @@ def shoot(gen,large,color):
             sc.render.filepath=str(out/f'{frame:04d}.jpg')
             bpy.ops.render.render(write_still=True)
 
-if args.sixteen:
+if args.fifteen:
+    import fifteen
+    for color in fifteen.colors:
+        for model in fifteen.sizes:shoot(model,False,color)
+elif args.sixteen:
     import sixteen
     for color in sixteen.colors:
         for model in sixteen.sizes:shoot(model,False,color)

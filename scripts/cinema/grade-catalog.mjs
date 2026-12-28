@@ -10,7 +10,8 @@ const [src, dest, ...only] = process.argv.slice(2);
 if (!src || !dest || resolve(src) === resolve(dest)) throw Error("Specify distinct raw and finished directories");
 const run=promisify(execFile);
 const colors={
-  "15-blue":"c7d8df","15-green":"cfddc4","15-pink":"edcbd3",
+  "15-yellow":"fbf1cc","15-black":"444547",
+  "15-blue":"e3eef3","15-green":"e6f0de","15-pink":"f7dfe2",
   "14-pro-silver":"e6e5e3","14-pro-black":"444245","14-pro-purple":"60556a",
   "14-starlight":"e4ded4","14-purple":"cfc4d8","14-red":"d12e3e",
   "13-pro-gold":"d2b59b","13-pro-silver":"e2e3e2","13-pro-sierra-blue":"9ab1c3",

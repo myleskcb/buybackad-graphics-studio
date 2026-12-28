@@ -1,8 +1,12 @@
 import {captures,studioColors} from "./captures.js";
 // Keys also identify the 120 turn frames and the two film resolutions.
+export const isFifteen=model=>model==="15"||model==="15-plus";
+const fifteen=["pink","yellow","green","blue","black"];
 const sixteen=["ultramarine","teal","pink","white","black"];
 export const models = {
   "14-pro-max":["gold"],
+  "15":fifteen,
+  "15-plus":fifteen,
   "15-pro":["black","white","natural","blue"],
   "15-pro-max":["black","white","natural","blue"],
   "iphone-16":sixteen,
@@ -44,7 +48,7 @@ const cinemaKeys=new Map(allDevices.map(id=>[catalogId(id),id]));
 export const cinemaId=id=>cinemaKeys.get(id)??id;
 export const orbit=id=>"films/"+id+"-turn.mp4";
 export const modelTitle = key=>captures[key]?.name ?? portable[key]?.[0] ?? "iPhone "+key.replace(/^iphone-/,"").split("-").map(title).join(" ");
-export const finishTitle = (key,model)=>captures[model]?.finishes[key]?.[0] ?? (portable[model]||model?.startsWith("iphone-")||model?.startsWith("17-pro")?key.replace(/^iphone-/,"").split("-").map(title).join(" "):key==="gold" ? "Gold" : title(key)+" Titanium");
+export const finishTitle = (key,model)=>captures[model]?.finishes[key]?.[0] ?? (portable[model]||isFifteen(model)||model?.startsWith("iphone-")||model?.startsWith("17-pro")?key.replace(/^iphone-/,"").split("-").map(title).join(" "):key==="gold" ? "Gold" : title(key)+" Titanium");
 function title(word) { return word[0].toUpperCase()+word.slice(1); }
 export const devices = Object.entries(models).flatMap(([model,finishes])=>finishes.map(finish=>model+"-"+finish));
 export const film = (id,small=false)=>(id==="14-pro-max-gold"?"gold":"films/"+id)+(small?"-preview":"")+".mp4";

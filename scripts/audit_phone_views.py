@@ -249,7 +249,7 @@ def main():
         # The black 16 Plus housing joins both lenses at the normal threshold.
         limit = (25 if p["finish"] == "Black" else 40) if p["model"] == "iPhone 16 Plus" else None
         ls = lenses(a, alpha, limit)
-        if p["model"] in ("iPhone 16", "iPhone 16 Plus") and len(ls) != 2:
+        if p["model"] in ("iPhone 15", "iPhone 15 Plus", "iPhone 16", "iPhone 16 Plus") and len(ls) != 2:
             bad.append("lens count")
         if any(abs(r - 1) > .08 for r in ls): bad.append("lens shape")
         g = sharp(a, alpha)

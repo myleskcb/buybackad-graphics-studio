@@ -18,7 +18,8 @@ for(const id of entries){
   if(/^16-(plus-)?(ultramarine|teal|pink|white|black)$/.test(id))continue;
   if(!input[id] || !/^[a-z0-9-]+$/.test(id))continue;
   const dir=join(final,id),out=join("motion/turn3d",id);
-  const isNewCut=!/^(14-pro-max-gold|16-pro(-max)?-desert)$/.test(id);
+  const fifteen=/^15-(plus-)?(yellow|black|pink|blue|green)$/.test(id);
+  const isNewCut=!fifteen && !/^(14-pro-max-gold|16-pro(-max)?-desert)$/.test(id);
   if(isNewCut&&!fs.existsSync(join(cuts,id,"done")))continue;
   const {w,h,rgb,swing}=json(join(dir,"measured.json"));
   const grade="#"+Buffer.from(rgb).toString("hex");

@@ -208,6 +208,27 @@ if args.contains("--no-glow") {
 }
 
 // the model, centred on the origin and wrapped so it can be turned about its own middle
+// The 2023 pastel inlays clip against the light box. Some of these files
+// share their top coat with the camera glass, so isolate the mesh first.
+if let option=args.first(where: { $0.hasPrefix("--phone15=") }) {
+  let tones = ["pink":0xcd909a, "yellow":0xc3af67, "green":0x92ab84, "blue":0x90a9b7]
+  guard let rgb=tones[String(option.dropFirst("--phone15=".count))] else { fatalError("Expected a pastel finish") }
+  var count=0
+  scene.rootNode.enumerateHierarchy { n, _ in
+    guard let g=n.geometry else { return }
+    let (lo,hi)=g.boundingBox
+    guard (1.55...1.69).contains(hi.x-lo.x), (1.92...2.07).contains(hi.y-lo.y), hi.z-lo.z<0.001 else { return }
+    let inlay=SCNMaterial()
+    inlay.lightingModel = .physicallyBased
+    inlay.diffuse.contents=NSColor(srgbRed:CGFloat(rgb>>16)/255, green:CGFloat(rgb>>8&255)/255, blue:CGFloat(rgb&255)/255, alpha:1)
+    inlay.metalness.contents=0.62
+    inlay.roughness.contents=0.28
+    g.materials=[inlay]
+    count+=1
+  }
+  precondition((1...2).contains(count),"Unexpected 15 inlay geometry")
+}
+
 let model = SCNNode()
 for c in scene.rootNode.childNodes { model.addChildNode(c) }
 let holder = SCNNode(); holder.addChildNode(model); scene.rootNode.addChildNode(holder)

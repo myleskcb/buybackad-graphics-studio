@@ -359,5 +359,17 @@ export const framing={
  },
  "16-plus-black": {
   "fill": 0.947368
+ },
+ "15-black": {
+  "fill": 0.848148
+ },
+ "15-plus-black": {
+  "fill": 0.848148
+ },
+ "15-plus-yellow": {
+  "fill": 0.848148
+ },
+ "15-yellow": {
+  "fill": 0.848148
  }
 };

@@ -7684,3 +7684,15 @@ After the color audit, the mixed-device loader still used unversioned URLs with 
 The separate CVD report is byte-identical to 97e4581c4. White on Pink, Yellow on Red and Lime on Magenta still fall below the simulated deutan text threshold. The ad palettes are unchanged.
 
 **RESUME HERE** Compare Retail finishes.jpg and the live still and video makers before approving future palette changes. Recheck the versioned URLs with GFX_BASE pointing to the local studio.
+
+### 2026-12-28 · Regular iPhone 15 and iPhone 15 Plus in Black tie
+
+**Studied** Apple’s 2023 lineup, both specification sheets, the hardware diagram and ten separate US 5G meshes. Each Plus display has the same embedded artwork as the corresponding 6.1-inch model. Both use a diagonal 48 MP Main and 12 MP Ultra Wide pair. The flash and microphone share the raised glass.
+
+**Measured** The two camera centers differ by about 12.92 mm on each axis. The smaller US model’s Ring/Silent switch sits 114.8 mm from the bottom, the larger one’s 129.0 mm. The files have different origins and Pink also has a different scale. Use the rail and both glass planes to normalize each model to 7.80 mm body depth. The ten back images passed shape, grain and lens checks. The closing film, preview, still and turn passed the finish audit. The unrelated theme test still flags the three existing deutan combinations.
+
+**Rejected** The older turn lighting nearly erased the reflective Apple inlay on pale glass. Some inlays share their original material with the camera square. A global material edit would recolor both. Keep the original mesh and give just the inlay its own reflection. Reserve the optional PNG for the front screen.
+
+**Changed** Replaced the six existing films and painted backs, added Yellow and Black for each size, kept saved IDs, and made all five native wallpapers swappable. The ten editable projects reopen with their screens, score and 192 camera positions. The private collection includes front, branded and back films. Only the clean studio assets ship with the editor.
+
+**RESUME HERE** Open the local 15 pair review. Compare both sizes at the same angle and check the switch, the side button, the inlay and the screen across all finishes. See docs/BLACK-TIE.md for the build, references and audits.
