@@ -175,8 +175,10 @@ The shop worker reads only the verified owner's preferences. An exact shop
 rating takes precedence over a YR direction, including Neutral. Bad excludes
 the corresponding cut from new automatic choices. Good gives it priority.
 An unrated cut can benefit from shared movement and matching detail votes.
-Notes never leave the ratings service. Rating a study cannot publish it,
-add a slot, grant approval, or change a placement already written.
+Notes never leave the ratings service. The shop also checks queued ads. For a Bad cut it can swap in a Good
+public cut and its exact JPEG, keeping the same posting window, approval
+state and slot. No vote grants approval, creates a slot or edits a live post.
+Private review renders stay separate from the shop catalog.
 
 After changing the queue or publishing Everyday pairs, run
 `node scripts/season_board.mjs --refresh`. For a new set of 16 studies use

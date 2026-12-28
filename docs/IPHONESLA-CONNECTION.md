@@ -293,5 +293,11 @@ No library URL, note, customer identity, approval or posting instruction is
 sent. The public library and anonymous board never control the shop.
 
 The pinned campaign, linked feed, recurring schedules and daily planners
-keep their eligibility checks. Only future automatic choices use the saved
-ranking. A failed read retains the last valid ranking.
+keep their eligibility checks. A failed read retains the last valid ranking.
+The shop retries waiting replacements every check, including unchanged
+revisions. A Bad cut blocks handoff until an eligible Good cut and its exact
+poster are available or the owner changes the rating. The shop preserves
+approval, date, slot, price and listing copy. It leaves live and in-progress
+posts alone. The 48 public Everyday cuts and 16 original New Year studies
+supply replacement media. Dated and recurring edits stay reserved for
+their assigned slots. Unrated lookalikes and Neutral votes never qualify.
