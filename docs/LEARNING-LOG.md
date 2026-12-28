@@ -7684,3 +7684,13 @@ After the color audit, the mixed-device loader still used unversioned URLs with 
 The separate CVD report is byte-identical to 97e4581c4. White on Pink, Yellow on Red and Lime on Magenta still fall below the simulated deutan text threshold. The ad palettes are unchanged.
 
 **RESUME HERE** Compare Retail finishes.jpg and the live still and video makers before approving future palette changes. Recheck the versioned URLs with GFX_BASE pointing to the local studio.
+
+## 2026-12-28 · Retail box color and centering review
+
+The owner asked for a deeper Black, a softer White and Teal between the two prior proofs. The private Box calibration study keeps the original votes and live assets intact. The 16 and 16 Plus use separate handset geometry with the same lighting and finish. Teal uses the midpoint of the two 16 Plus samples, so the regular 16 is darker than its previous proofs. Compare the three finishes under matched lighting before promoting anything.
+
+Center three things separately. Register the visible ink inside its physical print area. The 13-inch Air profile had 35 px of transparent margin bias. Fit the projected corners of the box after applying perspective. Finally measure the rendered product group against its ad slot after rotation, excluding cast shadows. The second pass reduced the worst 2,048 px cutout offset from 2 px to 0.5 px per axis.
+
+The private viewer checked 42 individual boxes at 136,080 projected orientations and 2,520 rasterized samples. All 52 scenes opened with packed textures. The 39 compositions use 13 Good-rated designs. Three designs use the previous adapted copy. Keep the fixed groups distinct from rotatable models. The backs omit serial labels and seals.
+
+**RESUME HERE** Open Box calibration/Review.html in the private Next release folder. Check #40, #69 and #39, then compare Finishes with matched angles on and off. The geometry, handset scenes, reviewer, test results and ad proofs travel together in that folder. No production asset changes were made in this review.
