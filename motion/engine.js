@@ -664,6 +664,8 @@ const CONTROLS = { mute: [.183, .213], action: [.176, .216], volUp: [.256, .33],
 // 64.4 mm from the top on both sizes (scripts/audit_phone_views.py measures it).
 const MEASURED_CONTROLS = {
   // Endpoints on the 2023–2025 meshes, as a fraction of body height from the top.
+  "iPhone 14": { power: [.298, .418], mute: [.199, .237], volUp: [.271, .348], volDown: [.368, .445] },
+  "iPhone 14 Plus": { power: [.272, .382], mute: [.181, .216], volUp: [.248, .317], volDown: [.336, .406] },
   "iPhone 15": { power: [.302, .421], mute: [.203, .241], volUp: [.275, .351], volDown: [.372, .448] },
   "iPhone 15 Plus": { power: [.271, .381], mute: [.181, .216], volUp: [.247, .317], volDown: [.336, .405] },
   "iPhone 16": { power: [.315, .435], action: [.207, .254], volUp: [.289, .365], volDown: [.385, .461], camCtrl: [.595, .708] },
@@ -4857,7 +4859,7 @@ export async function loadPhones(base = "./phones/", only = null) {
     const img = new Image(); img.decoding = "async";
     img.onload = () => { try { m.body = bodyColour(img); } catch (e) { m.body = null; } phones[m.id] = { img, meta: m }; PHONE_META[m.id] = m; res(); };
     img.onerror = () => res();
-    img.src = base + m.id + ".webp?v=20261228b";
+    img.src = base + m.id + ".webp?v=20261228c";
   })));
   return { phones, index: idx.phones };
 }

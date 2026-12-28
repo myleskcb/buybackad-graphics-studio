@@ -10,8 +10,8 @@ import { once } from "node:events";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
-import {byId,isFifteen} from "../../motion/cinema/models.js";
-const isStandard=id=>id.startsWith("iphone-")||isFifteen(byId[id]?.model);
+import {byId,isFourteen,isFifteen} from "../../motion/cinema/models.js";
+const isStandard=id=>id.startsWith("iphone-")||isFourteen(byId[id]?.model)||isFifteen(byId[id]?.model);
 const args=process.argv.slice(2);
 const finishesById=JSON.parse(readFileSync(new URL("finishes.json",import.meta.url)));
 const channels=hex=>Array.from(Buffer.from(hex,"hex"),n=>n/255);
@@ -99,7 +99,7 @@ try {
       writeFileSync(join(out,name),Buffer.from(b64,"base64"));
     });
     await page.goto("http://127.0.0.1:"+server.address().port);
-    await page.evaluate(async({keys,matrices,words,data,cleanOnly,views,shelf,id,balance,standard})=>{
+    await page.evaluate(async({keys,matrices,words,data,cleanOnly,views,shelf,id,balance,matte,standard})=>{
       const {blackTie,loadCinemaFonts}=await import("/film.js");
       if(!cleanOnly)await loadCinemaFonts();
       const size=2048;
@@ -279,7 +279,26 @@ try {
           if(pos.z>0. && pos.y<3. && abs(pos.x)<43.) {
             float level=max(finalColor.r,max(finalColor.g,finalColor.b));
             float body=smoothstep(.055,.20,level)*(1.-smoothstep(.84,1.,level));
+            ${/^14-(plus-)?midnight$/.test(id)?`
+            // The dark glass sits below the general optics cutoff. Bring
+            // up just the rear surface while preserving the black optics.
+            float rear=1.-smoothstep(.005,.020,abs(pos.y+3.90));
+            body=max(body,rear*(1.-smoothstep(.08,.26,level)));
+            `:""}
             finalColor=clamp(finalColor+balance*body,0.,1.);
+            ${matte?`
+            // Preserve the etched sheen lost to plate denoising and compression.
+            // Model-space coordinates keep the grain fixed as the camera moves.
+            // Back faces sit 3.825–3.867 mm from the origin. The
+            // polished inlay sits at 3.921 mm, outside the feather.
+            float glass=1.-smoothstep(.027,.065,abs(pos.y+3.845));
+            vec2 cell=pos.xz*4.5;
+            vec2 f=fract(cell),ij=floor(cell);
+            vec4 seed=dot(ij,vec2(37.37,17.71))+vec4(0.,37.37,17.71,55.08);
+            vec4 n=fract(sin(seed)*4251.72)-.5;
+            float frost=mix(mix(n.x,n.y,f.x),mix(n.z,n.w,f.x),f.y);
+            finalColor+=glass*frost*.065;
+            `:""}
           }
           if(yz.y < -.01795) {
             vec2 uv=gl_FragCoord.xy/2048.;
@@ -416,7 +435,7 @@ try {
         await first.push(c,i);await second?.push(spot,i);
       }
       await first.finish();await second?.finish();await preview?.finish();
-    },{keys,matrices,words,data,cleanOnly,views,shelf,id,balance,standard:isStandard(id)});
+    },{keys,matrices,words,data,cleanOnly,views,shelf,id,balance,matte:isFifteen(byId[id]?.model),standard:isStandard(id)});
     await page.close();
     if(cleanOnly){
       renameSync(join(out,"preview.mp4"),join(out,"small.mp4"));

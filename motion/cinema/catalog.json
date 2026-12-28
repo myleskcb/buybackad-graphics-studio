@@ -150,7 +150,7 @@
    "name": "iPhone 14",
    "finish": "Blue",
    "color": "#a2b8cc",
-   "rev": "25bc6e780eea",
+   "rev": "439610fd2961",
    "frames": "14-blue",
    "turnRev": "9b49721ddc"
   },
@@ -161,20 +161,9 @@
    "name": "iPhone 14",
    "finish": "Yellow",
    "color": "#f5e477",
-   "rev": "2922299345c6",
+   "rev": "935d186a4b41",
    "frames": "14-yellow",
-   "turnRev": "a1f39ddb19"
-  },
-  {
-   "id": "14-purple",
-   "model": "14",
-   "type": "iphone",
-   "name": "iPhone 14",
-   "finish": "Purple",
-   "color": "#e3d7ea",
-   "rev": "e530528fcf94",
-   "frames": "14-purple",
-   "turnRev": "3eee017a47"
+   "turnRev": "83a2145066"
   },
   {
    "id": "14-midnight",
@@ -183,7 +172,7 @@
    "name": "iPhone 14",
    "finish": "Midnight",
    "color": "#1c242c",
-   "rev": "15ff0eb7cb98",
+   "rev": "443872cf51d0",
    "frames": "14-midnight",
    "turnRev": "b6916c5273"
   },
@@ -194,9 +183,20 @@
    "name": "iPhone 14",
    "finish": "Starlight",
    "color": "#f6f3ed",
-   "rev": "feae660bdd61",
+   "rev": "004f901bb1ca",
    "frames": "14-starlight",
    "turnRev": "bf80713184"
+  },
+  {
+   "id": "14-purple",
+   "model": "14",
+   "type": "iphone",
+   "name": "iPhone 14",
+   "finish": "Purple",
+   "color": "#e3d7ea",
+   "rev": "7c5558fffa57",
+   "frames": "14-purple",
+   "turnRev": "3eee017a47"
   },
   {
    "id": "14-red",
@@ -205,7 +205,7 @@
    "name": "iPhone 14",
    "finish": "(PRODUCT)RED",
    "color": "#e5102c",
-   "rev": "1e06b6100bd8",
+   "rev": "549ddd93133f",
    "frames": "14-red",
    "turnRev": "e570de15ec"
   },
@@ -216,7 +216,7 @@
    "name": "iPhone 15",
    "finish": "Pink",
    "color": "#f7dfe2",
-   "rev": "f0b20c119f2d",
+   "rev": "2f74399c5aa2",
    "frames": "15-pink",
    "turnRev": "8dcdbe698a"
   },
@@ -226,10 +226,10 @@
    "type": "iphone",
    "name": "iPhone 15",
    "finish": "Yellow",
-   "color": "#fbf1cc",
-   "rev": "b9d7ef706412",
+   "color": "#f6f2df",
+   "rev": "1006ebfe79ad",
    "frames": "15-yellow",
-   "turnRev": "24270c4953"
+   "turnRev": "00b8f6456b"
   },
   {
    "id": "15-green",
@@ -238,7 +238,7 @@
    "name": "iPhone 15",
    "finish": "Green",
    "color": "#e6f0de",
-   "rev": "0df16bde679f",
+   "rev": "b31aa3f1b1d6",
    "frames": "15-green",
    "turnRev": "3f5224152a"
   },
@@ -248,10 +248,10 @@
    "type": "iphone",
    "name": "iPhone 15",
    "finish": "Blue",
-   "color": "#e3eef3",
-   "rev": "d9038e6715a8",
+   "color": "#cbdff3",
+   "rev": "41321954a6df",
    "frames": "15-blue",
-   "turnRev": "ff681c019b"
+   "turnRev": "d4f49858d4"
   },
   {
    "id": "15-black",
@@ -260,7 +260,7 @@
    "name": "iPhone 15",
    "finish": "Black",
    "color": "#414244",
-   "rev": "5eb27620bc6f",
+   "rev": "83c3575256cf",
    "frames": "15-black",
    "turnRev": "da4f1fe6df"
   },
@@ -298,13 +298,79 @@
    "turnRev": "a573cacdfb"
   },
   {
+   "id": "14-plus-blue",
+   "model": "14-plus",
+   "type": "iphone",
+   "name": "iPhone 14 Plus",
+   "finish": "Blue",
+   "color": "#a2b8cc",
+   "rev": "8471495bb069",
+   "frames": "14-plus-blue",
+   "turnRev": "0013729d40"
+  },
+  {
+   "id": "14-plus-yellow",
+   "model": "14-plus",
+   "type": "iphone",
+   "name": "iPhone 14 Plus",
+   "finish": "Yellow",
+   "color": "#f5e477",
+   "rev": "c1e344d42e89",
+   "frames": "14-plus-yellow",
+   "turnRev": "e1c13b12be"
+  },
+  {
+   "id": "14-plus-midnight",
+   "model": "14-plus",
+   "type": "iphone",
+   "name": "iPhone 14 Plus",
+   "finish": "Midnight",
+   "color": "#1c242c",
+   "rev": "0dde42045415",
+   "frames": "14-plus-midnight",
+   "turnRev": "2c4588dd26"
+  },
+  {
+   "id": "14-plus-starlight",
+   "model": "14-plus",
+   "type": "iphone",
+   "name": "iPhone 14 Plus",
+   "finish": "Starlight",
+   "color": "#f6f3ed",
+   "rev": "584598dfcafa",
+   "frames": "14-plus-starlight",
+   "turnRev": "4a00a81d08"
+  },
+  {
+   "id": "14-plus-purple",
+   "model": "14-plus",
+   "type": "iphone",
+   "name": "iPhone 14 Plus",
+   "finish": "Purple",
+   "color": "#e3d7ea",
+   "rev": "3e41f7632c8c",
+   "frames": "14-plus-purple",
+   "turnRev": "17f68c4a51"
+  },
+  {
+   "id": "14-plus-red",
+   "model": "14-plus",
+   "type": "iphone",
+   "name": "iPhone 14 Plus",
+   "finish": "(PRODUCT)RED",
+   "color": "#e5102c",
+   "rev": "a09df34c8f0b",
+   "frames": "14-plus-red",
+   "turnRev": "4ac5bad931"
+  },
+  {
    "id": "15-plus-pink",
    "model": "15-plus",
    "type": "iphone",
    "name": "iPhone 15 Plus",
    "finish": "Pink",
    "color": "#f7dfe2",
-   "rev": "cf1c56b85ea5",
+   "rev": "a57eac058ed0",
    "frames": "15-plus-pink",
    "turnRev": "e7514a5e54"
   },
@@ -314,10 +380,10 @@
    "type": "iphone",
    "name": "iPhone 15 Plus",
    "finish": "Yellow",
-   "color": "#fbf1cc",
-   "rev": "2435261ad2ff",
+   "color": "#f6f2df",
+   "rev": "57016d028e0d",
    "frames": "15-plus-yellow",
-   "turnRev": "3ed10bd6e8"
+   "turnRev": "a2c4bfced0"
   },
   {
    "id": "15-plus-green",
@@ -326,7 +392,7 @@
    "name": "iPhone 15 Plus",
    "finish": "Green",
    "color": "#e6f0de",
-   "rev": "3945307344c6",
+   "rev": "c1fcc8bf0d41",
    "frames": "15-plus-green",
    "turnRev": "a099eb7cf6"
   },
@@ -336,10 +402,10 @@
    "type": "iphone",
    "name": "iPhone 15 Plus",
    "finish": "Blue",
-   "color": "#e3eef3",
-   "rev": "3a8133ad4a89",
+   "color": "#cbdff3",
+   "rev": "de725927d86e",
    "frames": "15-plus-blue",
-   "turnRev": "b14b79e62b"
+   "turnRev": "43187dfc11"
   },
   {
    "id": "15-plus-black",
@@ -348,7 +414,7 @@
    "name": "iPhone 15 Plus",
    "finish": "Black",
    "color": "#414244",
-   "rev": "919c7850d323",
+   "rev": "b192a2c4574e",
    "frames": "15-plus-black",
    "turnRev": "37966b50e5"
   },
@@ -967,72 +1033,6 @@
    "rev": "0791005133fc",
    "frames": "14-pro-silver",
    "turnRev": "73302c5d18"
-  },
-  {
-   "id": "14-plus-blue",
-   "model": "14-plus",
-   "type": "iphone",
-   "name": "iPhone 14 Plus",
-   "finish": "Blue",
-   "color": "#a2b8cc",
-   "rev": "d98e9ad4a33a",
-   "frames": "14-plus-blue",
-   "turnRev": "0013729d40"
-  },
-  {
-   "id": "14-plus-yellow",
-   "model": "14-plus",
-   "type": "iphone",
-   "name": "iPhone 14 Plus",
-   "finish": "Yellow",
-   "color": "#f5e477",
-   "rev": "61761eaaa0d5",
-   "frames": "14-plus-yellow",
-   "turnRev": "0ab9d686d0"
-  },
-  {
-   "id": "14-plus-purple",
-   "model": "14-plus",
-   "type": "iphone",
-   "name": "iPhone 14 Plus",
-   "finish": "Purple",
-   "color": "#e3d7ea",
-   "rev": "3c6d55ab4d59",
-   "frames": "14-plus-purple",
-   "turnRev": "17f68c4a51"
-  },
-  {
-   "id": "14-plus-midnight",
-   "model": "14-plus",
-   "type": "iphone",
-   "name": "iPhone 14 Plus",
-   "finish": "Midnight",
-   "color": "#1c242c",
-   "rev": "59e37d12c9d3",
-   "frames": "14-plus-midnight",
-   "turnRev": "2c4588dd26"
-  },
-  {
-   "id": "14-plus-starlight",
-   "model": "14-plus",
-   "type": "iphone",
-   "name": "iPhone 14 Plus",
-   "finish": "Starlight",
-   "color": "#f6f3ed",
-   "rev": "5dc79e7a32b8",
-   "frames": "14-plus-starlight",
-   "turnRev": "4a00a81d08"
-  },
-  {
-   "id": "14-plus-red",
-   "model": "14-plus",
-   "type": "iphone",
-   "name": "iPhone 14 Plus",
-   "finish": "(PRODUCT)RED",
-   "color": "#e5102c",
-   "rev": "775f29824edf",
-   "frames": "14-plus-red",
-   "turnRev": "4ac5bad931"
   },
   {
    "id": "13-pro-max-graphite",

@@ -26,6 +26,7 @@ parser.add_argument('--source-cache',type=Path)
 parser.add_argument('--save',action='store_true')
 parser.add_argument('--project',action='store_true')
 parser.add_argument('--score',type=Path)
+parser.add_argument('--fourteen',action='store_true',help='iPhone 14 and Plus, including the later yellow finish')
 parser.add_argument('--fifteen',action='store_true',help='iPhone 15 and Plus with their native screens')
 parser.add_argument('--sixteen',action='store_true',help='iPhone 16 and Plus, with the screens from their USDZ files')
 parser.add_argument('--standard-panels',type=Path,help='Build just iPhone 17 and Air with matching local panels')
@@ -351,9 +352,13 @@ def projection(sc,out,set_frame):
     (out/'cameras.json').write_text(json.dumps(matrices))
 
 def shoot(gen,large,color):
-    id=gen+'-'+color if args.standard_panels or args.sixteen or args.fifteen else f'{gen}-pro'+('-max' if large else '')+'-'+color
+    id=gen+'-'+color if args.standard_panels or args.sixteen or args.fifteen or args.fourteen else f'{gen}-pro'+('-max' if large else '')+'-'+color
     if args.only and id not in args.only.split(','): return
-    if args.fifteen:
+    if args.fourteen:
+        shade={'red':'product_red','yellow':'starlight'}.get(color,color)
+        path=args.models/'iphone-14/2022'/('iphone_'+gen.replace('-','_')+'_'+shade+'_5G.usdz')
+        sc,p=fifteen.build(path,gen,color,args.out.parent/'panels',bounds)
+    elif args.fifteen:
         path=args.models/'iphone-15/2023'/('iphone_'+id.replace('-','_')+'_5G.usdz')
         sc,p=fifteen.build(path,gen,color,args.out.parent/'panels',bounds)
     elif args.sixteen:
@@ -390,7 +395,11 @@ def shoot(gen,large,color):
             sc.render.filepath=str(out/f'{frame:04d}.jpg')
             bpy.ops.render.render(write_still=True)
 
-if args.fifteen:
+if args.fourteen:
+    import fifteen
+    for color in fifteen.older:
+        for model in fifteen.older_sizes:shoot(model,False,color)
+elif args.fifteen:
     import fifteen
     for color in fifteen.colors:
         for model in fifteen.sizes:shoot(model,False,color)

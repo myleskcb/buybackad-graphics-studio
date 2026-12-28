@@ -11,7 +11,7 @@ for(const [id,p] of Object.entries(profiles)){
   studioColors[id]="#"+p.day;
 }
 for(const p of phones){
-  if(p.ok===false||/^iPhone 1[56]( Plus)?$/.test(p.model)||/^iphone-(17|air)-|^16-white-as-|^1[567]-pro-/.test(p.id))continue;
+  if(p.ok===false||/^iPhone 1[456]( Plus)?$/.test(p.model)||/^iphone-(17|air)-|^16-white-as-|^1[567]-pro-/.test(p.id))continue;
   const model=p.model.slice(7).toLowerCase().replaceAll(" ","-");
   if(!p.id.startsWith(model+"-"))throw Error(p.id);
   const color=p.id.slice(model.length+1);

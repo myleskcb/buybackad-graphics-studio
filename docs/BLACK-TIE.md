@@ -4,11 +4,11 @@ Open [the video maker](https://webuy.ad/motion/), choose a Full ad in English wi
 
 The campaign ZIP combines a video, the photo picked from the encoded closing shot, caption and posting notes. The regular maker also offers a campaign ZIP after a successful video download. Saving those same files again does not count a second download. Check the actual platform preview before posting.
 
-The film selector includes 124 iPhone, 20 iPad and 16 MacBook finishes. The 15 and 15 Plus each come in Pink, Yellow, Green, Blue and Black. The 16 and 16 Plus each come in Ultramarine, Teal, Pink, White and Black. Open [a specific finish](https://webuy.ad/motion/?device=book-pro-16-space-black) using the id in `/motion/cinema/catalog.json`. The same catalog supplies the iPhones.LA viewer. Each finish has an eight-second film and a 360° view. It follows a supported first phone from the maker. Switching finishes holds the current moment. Use **360°** to inspect a turn, then **Film** to return. Each rotation has 120 rendered views. The inspection angle stays out of the export. The maker loads a smaller preview when opened, then the clean 2K footage when preparing the download. The browser composites lettering, measures text fit and samples contrast on ten frames across the four shots, encodes at 24 fps and extracts a closing photo. Export uses the existing video plan check and count. No ad is posted. The studio's fixed shop offer queue is separate.
+The film selector includes 124 iPhone, 20 iPad and 16 MacBook finishes. The 14 and 14 Plus each come in Blue, Yellow, Midnight, Starlight, Purple and (PRODUCT)RED. The 15 and 15 Plus each come in Pink, Yellow, Green, Blue and Black. The 16 and 16 Plus each come in Ultramarine, Teal, Pink, White and Black. Open [a specific finish](https://webuy.ad/motion/?device=book-pro-16-space-black) using the id in `/motion/cinema/catalog.json`. The same catalog supplies the iPhones.LA viewer. Each finish has an eight-second film and a 360° view. It follows a supported first phone from the maker. Switching finishes holds the current moment. Use **360°** to inspect a turn, then **Film** to return. Each rotation has 120 rendered views. The inspection angle stays out of the export. The maker loads a smaller preview when opened, then the clean 2K footage when preparing the download. The browser composites lettering, measures text fit and samples contrast on ten frames across the four shots, encodes at 24 fps and extracts a closing photo. Export uses the existing video plan check and count. No ad is posted. The studio's fixed shop offer queue is separate.
 
 ## Screens and device logos
 
-**Closing shot** starts on the back for iPhones and iPads. Choose **Front** to show the matching screen, or choose a wallpaper to switch to the front. The picker has 31 iOS, 10 iPadOS and 14 macOS choices. Choose any of them, a studio design or a dark screen. The artwork crops to the new display. **Match this device** follows the finish, while a specific selection stays put. The mini has only the purple screen in this library.
+**Closing shot** starts on the back for iPhones and iPads. Choose **Front** to show the matching screen, or choose a wallpaper to switch to the front. The picker has 37 iOS, 10 iPadOS and 14 macOS choices. Choose any of them, a studio design or a dark screen. The artwork crops to the new display. **Match this device** follows the finish, while a specific selection stays put. The mini has only the purple screen in this library.
 
 MacBooks open with the display from the matching model file. Air and Neo have four finish-specific designs each. For the selected Pro files, the 14″ Space Black has light bars and the other three share the black artwork. The macOS group comes first on a MacBook. It also offers Lake Tahoe, Sonoma and two iMac colours. **Studio → Solstice · Dusk** and **Solstice · Glacier** use warm and cool variants of the same curved, layered artwork. The display aspect ratio determines its composition. The laptop always faces forward in the closing shot. Inspect the lid at four seconds or rotate the computer in **360°**.
 
@@ -85,13 +85,49 @@ node scripts/cinema/collection.mjs "$T" --proof --build
 
 Use REDO=1 for a new projection after changing the lighting, animation or brief. Review out/Review.html locally. Keep the review, contacts, USDZ files, Blender projects, meshes and all captioned material private. After approval of the clean plates, the collection script with --build --install copies just the text-free 2K masters and 720 previews to motion/cinema/films. Check scripts/turn3d_check.mjs and scripts/cinema/finishes_check.mjs, then run both full encodes above.
 
+## iPhone 14 and iPhone 14 Plus
+
+Use [Apple’s six-color lineup](https://www.apple.com/newsroom/2023/03/hello-yellow-apple-introduces-new-iphone-14-and-iphone-14-plus/) alongside the [14](https://support.apple.com/en-us/111850) and [14 Plus](https://support.apple.com/en-us/111854) specifications. The cases measure 71.5 × 146.7 and 78.1 × 160.8 mm. Both have 7.80 mm bodies, glossy glass, aluminum rails, a display notch, a Ring/Silent switch above two volume keys and a separate side button. The two 12 MP camera centers are about 12.75 mm apart on each axis. The smaller opening below the Ultra Wide is the microphone. Keep the US antenna window separate from the controls.
+
+The library has ten original US 5G assets for the five launch colors. For Yellow, use the matching size of Starlight geometry with separate Yellow materials and the matching iOS 16 panel. The two Starlight source files contain a different wallpaper. Supply the original D27 and D28 versions of 7555.Yellow from the [iOS wallpaper archive](https://github.com/SniperGER/iOS-Wallpapers) as full-resolution PNGs under `$T/panels/14-yellow.png` and `$T/panels/14-plus-yellow.png`. Check the notch, rails, lower blue wedge and the logo on the back. Keep these source files out of the public build.
+
+Follow the 15 instructions below for the two compilers and the private music mix. Use a clean working folder. The 14 rebuild keeps the existing straight-on back photos and refreshes all twelve screen views. Only the two Yellow turns require replacing the screen in the source model.
+
+```bash
+T=scratch_14pair
+mkdir -p "$T/work" "$T/plates" "$T/panels"
+export MODELS SCORE PANELS="$PWD/$T/panels"
+export RENDER_USDZ="$PWD/$T/work/render" GRADE="$PWD/$T/work/grade" ORBIT_OUT="$T/raw"
+swiftc -O scripts/render_usdz.swift -o "$RENDER_USDZ"
+clang++ -O3 -std=c++17 -I/opt/homebrew/include -L/opt/homebrew/lib scripts/cinema/orbit-grade.cpp -lwebp -o "$GRADE"
+ids=()
+for color in blue yellow midnight starlight purple red; do
+  ids+=("14-$color" "14-plus-$color")
+done
+node scripts/cinema/phone25_views.mjs "$T" --fourteen
+node scripts/cinema/phone-catalog.mjs 14-yellow 14-plus-yellow
+node scripts/cinema/grade-catalog.mjs "$T/raw" "$T/graded" 14-yellow 14-plus-yellow
+node scripts/cinema/install-orbits.mjs "$T/raw/manifest.json" "$T/graded" "$T/videos"
+node scripts/cinema/capture-index.mjs
+blender=("$BLENDER" -b --factory-startup --python-exit-code 1 -P)
+"${blender[@]}" scripts/cinema/titanium.py -- "$MODELS" "$T/plates" --fourteen --samples 5 --save --project --score "$SCORE" --frames 150,47,62,96,13,0,26,38,48,79,80,111,112,126,191
+"${blender[@]}" scripts/cinema/backdrop.py -- "$T/plates" 14 14-plus
+node scripts/cinema/project.mjs "$T/plates" "$T/videos" scratch_cycles/brief.json "${ids[@]}"
+node scripts/cinema/collection.mjs "$T" --fourteen --build --proof --install
+"${blender[@]}" scripts/cinema/verify_scenes.py -- --fourteen "$T/out"
+node scripts/cinema/catalog.mjs
+node scripts/cinema/check.mjs --fourteen --encode
+```
+
 ## iPhone 15 and iPhone 15 Plus
 
 Compare [Apple’s finish lineup and close-ups](https://www.apple.com/newsroom/2023/09/apple-debuts-iphone-15-and-iphone-15-plus/), the [hardware guide](https://support.apple.com/guide/iphone/iphone-15-iph01b3c591a/ios) and the size specifications for [iPhone 15](https://support.apple.com/en-us/111831) and [15 Plus](https://support.apple.com/en-us/111830). The bodies measure 71.6 × 147.6 and 77.8 × 160.9 mm. Both are 7.80 mm deep before the camera bump. The two diagonal cameras are the 12 MP Ultra Wide above and 48 MP Main below. The flash and microphone share the raised square. Preserve the Ring/Silent switch above the two volume buttons, the side button and the US antenna window below it.
 
 Use a separate 2023 5G file for every size and finish. The two sizes have different origins, and the Pink files have their own scale. Normalize to the frame and the two glass planes before measuring the camera positions and button spans. Each pair of matching display textures is identical across sizes. Use the full 2560 px straight-on front views for swapping. The historical turn thumbnails have different framing. Existing saved ads keep their 15 and 15-plus IDs.
 
-The daylight targets are visual estimates from [Apple’s lineup photograph](https://www.apple.com/newsroom/images/2023/09/apple-debuts-iphone-15-and-iphone-15-plus/article/Apple-iPhone-15-lineup-color-lineup-230912_big.jpg.large_2x.jpg). Keep the aluminum rails, color-infused glass, camera glass and reflective Apple inlay separate. Some models share a material between the inlay and camera glass. Identify the inlay by mesh size before adjusting its response under the bright turn lights. Inner optics and reflections are approximations. Check the rear mark on the moving turn as well as the film. The optional PNG belongs on the display only.
+Start with [Apple’s lineup photograph](https://www.apple.com/newsroom/images/2023/09/apple-debuts-iphone-15-and-iphone-15-plus/article/Apple-iPhone-15-lineup-color-lineup-230912_big.jpg.large_2x.jpg). Compare the pale glass under the shared lighting in [Weekly ASCII](https://weekly.ascii.jp/elem/000/004/157/4157535/) and the cooler light in [Inverse](https://www.inverse.com/tech/apple-iphone-15-plus-review). The Blue and Yellow daylight targets are `#cbdff3` and `#f6f2df`. These are art direction choices for the warm set. The reference samples in `finishes.json` remain separate. Use the same targets on the smaller and larger models. Check the five rear patches in `check-finishes.py` against the still, turn and both encoded films.
+
+Keep the aluminum rails, color-infused glass, camera glass and reflective Apple inlay separate. The frosted glass uses a wide specular response, fine bump and tint variation at a shared physical scale. Check the macro at frame 47 and the hero at 150 for streaking. Normalized texture coordinates can stretch the texture when an imported mesh uses a different up axis. Some models share a material between the inlay and camera glass. Identify the inlay by mesh size before adjusting its response under the bright turn lights. Inner optics and reflections are approximations. Check the rear mark on the moving turn as well as the film. The optional PNG belongs on the display only.
 
 Use a clean private directory for each build. Set MODELS to the local library, BLENDER to the executable and SCORE to the existing eight-second mix. Keep textures, scores, briefs, editable scenes and branded exports private.
 

@@ -852,17 +852,17 @@
    "hDev": 857,
    "w": 540,
    "h": 1080,
-   "rev": "0ab9d686d0",
+   "rev": "e1c13b12be",
    "gains": [
-    0.8667,
-    0.7922,
-    0.4745
+    0.9608,
+    0.8941,
+    0.4667
    ],
    "model": "iphone_14_plus_starlight_5G.usdz",
    "yaw": 180,
    "render": "#ffffff",
-   "grade": "#f5e477",
-   "bytes": 1772424,
+   "grade": "#f5e578",
+   "bytes": 1747538,
    "swing": 0
   },
   "14-pro-black": {
@@ -888,7 +888,7 @@
    "hDev": 916,
    "w": 540,
    "h": 1080,
-   "rev": "ff681c019b",
+   "rev": "d4f49858d4",
    "gains": [
     1,
     1,
@@ -897,8 +897,8 @@
    "model": "iphone_15_blue_5G.usdz",
    "yaw": 180,
    "render": "#f0f7fe",
-   "grade": "#e3eef2",
-   "bytes": 3281266,
+   "grade": "#cadff2",
+   "bytes": 3314086,
    "swing": 0.5
   },
   "12-pro-max-graphite": {
@@ -1122,17 +1122,17 @@
    "hDev": 852,
    "w": 540,
    "h": 1080,
-   "rev": "a1f39ddb19",
+   "rev": "83a2145066",
    "gains": [
-    0.8667,
-    0.7922,
-    0.4745
+    0.9608,
+    0.8941,
+    0.4667
    ],
    "model": "iphone_14_starlight_5G.usdz",
    "yaw": 180,
    "render": "#ffffff",
-   "grade": "#f5e477",
-   "bytes": 1808526,
+   "grade": "#f5e578",
+   "bytes": 1783036,
    "swing": 0
   },
   "15-green": {
@@ -1176,7 +1176,7 @@
    "hDev": 916,
    "w": 540,
    "h": 1080,
-   "rev": "b14b79e62b",
+   "rev": "43187dfc11",
    "gains": [
     1,
     1,
@@ -1185,8 +1185,8 @@
    "model": "iphone_15_plus_blue_5G.usdz",
    "yaw": 180,
    "render": "#f0f7fe",
-   "grade": "#e3eef2",
-   "bytes": 3245814,
+   "grade": "#cadff2",
+   "bytes": 3273428,
    "swing": 0.5
   },
   "15-plus-green": {
@@ -2221,7 +2221,7 @@
    "hDev": 916,
    "w": 540,
    "h": 1080,
-   "rev": "3ed10bd6e8",
+   "rev": "a2c4bfced0",
    "gains": [
     1,
     1,
@@ -2230,8 +2230,8 @@
    "model": "iphone_15_plus_yellow_5G.usdz",
    "yaw": 180,
    "render": "#ffffd9",
-   "grade": "#fbf1cc",
-   "bytes": 3244084,
+   "grade": "#f6f2df",
+   "bytes": 3233550,
    "swing": 0.5
   },
   "15-yellow": {
@@ -2239,7 +2239,7 @@
    "hDev": 916,
    "w": 540,
    "h": 1080,
-   "rev": "24270c4953",
+   "rev": "00b8f6456b",
    "gains": [
     1,
     1,
@@ -2248,8 +2248,8 @@
    "model": "iphone_15_yellow_5G.usdz",
    "yaw": 180,
    "render": "#ffffd9",
-   "grade": "#fbf1cc",
-   "bytes": 3289058,
+   "grade": "#f6f2df",
+   "bytes": 3278568,
    "swing": 0.5
   }
  }

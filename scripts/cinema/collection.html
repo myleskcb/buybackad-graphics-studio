@@ -36,6 +36,7 @@ input{accent-color:#f3cc88;width:80%;display:block;margin:14px auto}
 #colors:is(:has(>button:nth-child(3):last-child),:has(>button:nth-child(5))){grid-template-columns:repeat(3,1fr)}
 #colors:is(:has(>button:nth-child(3):last-child),:has(>button:nth-child(5))) button{display:flex;align-items:center;flex-direction:column;gap:8px;padding-inline:3px}
 #colors:is(:has(>button:nth-child(3):last-child),:has(>button:nth-child(5))) .dot{margin:0}
+#colors:has(>button:nth-child(6):last-child) button:last-child{font-size:clamp(10px,1vw,13px)}
 #colors span.dot{height:19px;width:19px}
 #bodies [aria-pressed=true],#colors [aria-pressed=true],button:hover{background:#312519;border-color:#d5ad75;color:#fff8ea}
 #views{gap:6px 13px;margin-bottom:25px}
@@ -88,11 +89,13 @@ const video=$("video"),turn=$("#turn"),angle=$("#turn input"),shot=$("#shot");
 const studio=catalogue[0].family!=="iphone",orbit=$("#turn video");
 const titanium=catalogue[0].id==="15-pro";
 const fifteen=catalogue[0].id==="15";
-const pair=fifteen||catalogue[0].id==="iphone-16",sizes=$("#sizes");
+const diagonal=fifteen||catalogue[0].id==="14";
+const pair=diagonal||catalogue[0].id==="iphone-16",sizes=$("#sizes");
 if(pair)for(const [i,phone] of catalogue.entries()){
   const figure=document.createElement("figure"),label=document.createElement("figcaption");
   label.textContent=phone.title+" · "+(i?"6.7″":"6.1″");
   figure.append(new Image(),label);
+  if(!i&&phone.id==="14")figure.firstChild.style.height="calc(90% * 146.7 / 160.8)";
   sizes.append(figure);
 }
 let model=titanium?2:0,finish=titanium?3:0,view=0,drag;
@@ -153,7 +156,7 @@ function buttons(target,items,index,select){
 function render(){
   const name=id(),file=name+"/"+name;
   const macros=body().family==="mac"?["Keys","Ports","Lid"]:
-    studio?["Lens",body().id==="tab-mini"?"Edge":"Buttons","USB-C"]:[body().id==="iphone-air"?"Lens":"Lenses",fifteen?"Ring/Silent":"Action",/^(1[67]-|iphone-)/.test(body().id)?"Camera Control":"Side button"];
+    studio?["Lens",body().id==="tab-mini"?"Edge":"Buttons","USB-C"]:[body().id==="iphone-air"?"Lens":"Lenses",diagonal?"Ring/Silent":"Action",/^(1[67]-|iphone-)/.test(body().id)?"Camera Control":"Side button"];
   const views=["Film","360°",...macros,body().fronts?"Back":"Wide"];
   if(body().fronts){
     views.push("Front");
@@ -184,7 +187,7 @@ function render(){
   shot.hidden=playing||!turn.hidden;
   if(!turn.hidden)spin();
   if(!shot.hidden){
-    shot.href=$("#shot img").src=name+"/"+[fifteen?"0047":"0026","0062","0096","0150","Native","Unbranded"][view-2]+".jpg";
+    shot.href=$("#shot img").src=name+"/"+[diagonal?"0047":"0026","0062","0096","0150","Native","Unbranded"][view-2]+".jpg";
     $("#shot img").alt=body().title+" · "+color().name+" · "+views[view];
   }
   $("#turn img").alt=body().title+" · "+color().name;

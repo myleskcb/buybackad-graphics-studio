@@ -3,7 +3,7 @@ import {wallpaper} from "./wallpaper.js";
 import {elevation,shelfPose} from "./orbit.js";
 // Crops are active display areas in our own complete on-device renders.
 // No source models, standalone Apple wallpaper downloads or shop details.
-import {isFifteen, captured, catalogId, byId, family, swatch, finishTitle, models} from "./models.js";
+import {isFourteen, isFifteen, captured, catalogId, byId, family, swatch, finishTitle, models} from "./models.js";
 
 const faces = {
   // Enclosure W, H, D, lit W, H, corner radius and screen radius (mm).
@@ -21,8 +21,8 @@ const faces = {
   "13":[71.5,146.7,7.65,64.5,139.7,11,8.4],
   "13-pro":[71.5,146.7,7.65,64.5,139.7,11,8.4],
   "13-pro-max":[78.1,160.8,7.65,71,153.7,12,9],
-  "14":[71.5,146.7,7.8,64.5,139.7,11,8.4],
-  "14-plus":[78.1,160.8,7.8,71,153.7,12,9],
+  "14":[71.5,146.7,7.8,64.55,139.76,11,8.4],
+  "14-plus":[78.1,160.8,7.8,71.15,153.83,12,9],
   "14-pro":[71.5,147.5,7.85,64.9,140.9,11,8.4],
   "15":[71.6,147.6,7.8,65.04,141.06,12.35,9.6],
   "15-plus":[77.8,160.9,7.8,71.26,154.36,13.35,10.25],
@@ -77,6 +77,7 @@ export const choices=[
     ...["blue","pink","yellow","silver"].map(c=>["tab-a16-"+c,"iPad · "+finishTitle(c,"tab-a16")])
   ]],
   ["iOS",[
+    ...models["14"].map(c=>["14-"+c,"14 · "+finishTitle(c,"14")]),
     ...models["15"].map(c=>["15-"+c,"15 · "+finishTitle(c,"15")]),
     ...models["iphone-16"].map(c=>["iphone-16-"+c,"16 · "+finishTitle(c,"iphone-16")]),
     ...models["iphone-17"].map(c=>["iphone-17-"+c,"17 · "+finishTitle(c,"iphone-17")]),
@@ -101,7 +102,7 @@ export function matching(id){
   return id;
 }
 export function sourceURL(key){
-  return wideSource(key)||isFifteen(byId[key]?.model)||key.startsWith("tab-")||key.startsWith("iphone-")||key.startsWith("17-pro-")?"faces/"+key+".webp":"../turn3d/"+key+"/000.webp";
+  return wideSource(key)||isFourteen(byId[key]?.model)||isFifteen(byId[key]?.model)||key.startsWith("tab-")||key.startsWith("iphone-")||key.startsWith("17-pro-")?"faces/"+key+".webp":"../turn3d/"+key+"/000.webp";
 }
 export function loadImage(src){
   const im=new Image();
@@ -122,7 +123,12 @@ function drawScreen(ctx,key,image,logo){
   }else if(image){
     const v=faces[byId[key].model];
     const tablet=key.startsWith("tab-");
-    const size=tablet?.97:isFifteen(byId[key].model)?.962:(framing[key]?.fill??.962);
+    // The 2022 USDZ files include invisible bounds and an offset origin.
+    // These are the measured body heights and centres of the 2560px plates.
+    const model=byId[key].model, blue=byId[key].color==="blue";
+    const [size,cy]=model==="14"?[blue?.8965:.8941,.5029]:
+      model==="14-plus"?[blue?.9035:.9004,.5014]:
+      [tablet?.97:isFifteen(model)?.962:(framing[key]?.fill??.962),.5];
     const dx=tablet?size*v[3]/v[0]:size*v[3]/v[1]*image.height/image.width;
     const dy=size*v[4]/v[1];
     // Map the two dimensional panel onto the display. Phone designs
@@ -131,7 +137,7 @@ function drawScreen(ctx,key,image,logo){
     const ratio=v[3]/v[4];
     if(ratio<w/h*.82)sh*=ratio*h/w;
     if(ratio>w/h*1.22)sw*=w/h/ratio;
-    ctx.drawImage(image,(image.width-sw)/2,(image.height-sh)/2,sw,sh,0,0,w,h);
+    ctx.drawImage(image,(image.width-sw)/2,image.height*cy-sh/2,sw,sh,0,0,w,h);
   }else if(key!=="off"&&key!=="overlay"){
     wallpaper(ctx,key==="eclipse");
   }

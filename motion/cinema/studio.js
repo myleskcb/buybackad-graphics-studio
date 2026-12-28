@@ -13,7 +13,9 @@ import {rgbToHex} from "../colour-science.js";
 const $ = s => document.getElementById("bt-"+s);
 const url = name => {
   const src = new URL(name, import.meta.url);
-  if (/^films\/(?:iphone-)?(?:16(?:-plus)?|17)-(?:black|teal|white)(?:-preview)?\.mp4$/.test(name)) {
+  if (/^films\/1[45]-(?!pro-)[^/]+\.mp4$/.test(name)) {
+    src.searchParams.set("v", "20261228c");
+  } else if (/^films\/(?:iphone-)?(?:16(?:-plus)?|17)-(?:black|teal|white)(?:-preview)?\.mp4$/.test(name)) {
     src.searchParams.set("v", "20261228b");
   }
   return src.href;

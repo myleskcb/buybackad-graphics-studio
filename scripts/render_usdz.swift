@@ -208,6 +208,22 @@ if args.contains("--no-glow") {
 }
 
 // the model, centred on the origin and wrapped so it can be turned about its own middle
+// Both 14 Yellow variants use the corresponding Starlight enclosure.
+// Replace its display before lighting and rotating. The tint pass only paints the rear.
+if let option=args.first(where: { $0.hasPrefix("--yellow14=") }) {
+  let path = String(option.dropFirst("--yellow14=".count))
+  guard let panel = NSImage(contentsOfFile: path) else { fatalError("Missing 14 Yellow wallpaper") }
+  var found = false
+  scene.rootNode.enumerateHierarchy { n, _ in
+    for m in n.geometry?.materials ?? [] where ["YkZdbZlQGowbZxf","lpDWlZnWLPzoRbT"].contains(m.name ?? "") {
+      m.emission.contents = panel
+      m.diffuse.contents = NSColor.black
+      found = true
+    }
+  }
+  precondition(found, "Expected a 14 Starlight screen")
+}
+
 // The 2023 pastel inlays clip against the light box. Some of these files
 // share their top coat with the camera glass, so isolate the mesh first.
 if let option=args.first(where: { $0.hasPrefix("--phone15=") }) {

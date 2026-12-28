@@ -9,9 +9,11 @@ import { setTimeout as wait } from "node:timers/promises";
 const [src, dest, ...only] = process.argv.slice(2);
 if (!src || !dest || resolve(src) === resolve(dest)) throw Error("Specify distinct raw and finished directories");
 const run=promisify(execFile);
+const profiles=JSON.parse(readFileSync(new URL("finishes.json",import.meta.url)));
 const colors={
-  "15-yellow":"fbf1cc","15-black":"444547",
-  "15-blue":"e3eef3","15-green":"e6f0de","15-pink":"f7dfe2",
+  // Preserve the turn-specific black point. The four pastel enclosures
+  // share their daylight targets with the 2K finish pass and swatches.
+  "15-black":"444547",
   "14-pro-silver":"e6e5e3","14-pro-black":"444245","14-pro-purple":"60556a",
   "14-starlight":"e4ded4","14-purple":"cfc4d8","14-red":"d12e3e",
   "13-pro-gold":"d2b59b","13-pro-silver":"e2e3e2","13-pro-sierra-blue":"9ab1c3",
@@ -26,7 +28,7 @@ async function grade(id){
   const dir=join(dest,id);
   const meta=join(src,id,"render.json");
   if(existsSync(join(dir,"measured.json")))return;
-  const target=colors[key(id)]||"0";
+  const target=/^15-(plus-)?(yellow|blue|green|pink)$/.test(id)?profiles[id].day:colors[key(id)]||"0";
   const {stdout}=await run(process.env.GRADE,[join(src,id),dir,target]);
   const m=JSON.parse(stdout);
   if(m.swing>1.5)throw Error(id+" off axis");

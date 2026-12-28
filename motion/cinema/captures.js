@@ -58,35 +58,6 @@ export const captures={
    ]
   }
  },
- "14": {
-  "name": "iPhone 14",
-  "finishes": {
-   "blue": [
-    "Blue",
-    "#a2b8cc"
-   ],
-   "yellow": [
-    "Yellow",
-    "#f5e477"
-   ],
-   "purple": [
-    "Purple",
-    "#e3d7ea"
-   ],
-   "midnight": [
-    "Midnight",
-    "#1c242c"
-   ],
-   "starlight": [
-    "Starlight",
-    "#f6f3ed"
-   ],
-   "red": [
-    "(PRODUCT)RED",
-    "#e5102c"
-   ]
-  }
- },
  "18-pro-max": {
   "name": "iPhone 18 Pro Max",
   "finishes": {
@@ -190,35 +161,6 @@ export const captures={
    "silver": [
     "Silver",
     "#ebebea"
-   ]
-  }
- },
- "14-plus": {
-  "name": "iPhone 14 Plus",
-  "finishes": {
-   "blue": [
-    "Blue",
-    "#a2b8cc"
-   ],
-   "yellow": [
-    "Yellow",
-    "#f5e477"
-   ],
-   "purple": [
-    "Purple",
-    "#e3d7ea"
-   ],
-   "midnight": [
-    "Midnight",
-    "#1c242c"
-   ],
-   "starlight": [
-    "Starlight",
-    "#f6f3ed"
-   ],
-   "red": [
-    "(PRODUCT)RED",
-    "#e5102c"
    ]
   }
  },
@@ -374,10 +316,16 @@ export const captures={
  }
 };
 export const studioColors={
- "15-yellow": "#fbf1cc",
+ "14-blue": "#a2b8cc",
+ "14-yellow": "#f5e477",
+ "14-purple": "#e3d7ea",
+ "14-midnight": "#1c242c",
+ "14-starlight": "#f6f3ed",
+ "14-red": "#e5102c",
+ "15-yellow": "#f6f2df",
  "15-black": "#414244",
  "15-pink": "#f7dfe2",
- "15-blue": "#e3eef3",
+ "15-blue": "#cbdff3",
  "15-green": "#e6f0de",
  "15-pro-black": "#414144",
  "15-pro-white": "#e7e6df",
@@ -420,11 +368,17 @@ export const studioColors={
  "iphone-air-light-gold": "#f4ecdc",
  "iphone-air-cloud-white": "#f5f6f4",
  "iphone-air-space-black": "#38383a",
- "15-plus-yellow": "#fbf1cc",
+ "15-plus-yellow": "#f6f2df",
  "15-plus-black": "#414244",
  "15-plus-pink": "#f7dfe2",
- "15-plus-blue": "#e3eef3",
+ "15-plus-blue": "#cbdff3",
  "15-plus-green": "#e6f0de",
+ "14-plus-blue": "#a2b8cc",
+ "14-plus-yellow": "#f5e477",
+ "14-plus-purple": "#e3d7ea",
+ "14-plus-midnight": "#1c242c",
+ "14-plus-starlight": "#f6f3ed",
+ "14-plus-red": "#e5102c",
  "tab-pro-13-space-black": "#424044",
  "tab-pro-13-silver": "#dadbdc",
  "tab-pro-11-space-black": "#424044",

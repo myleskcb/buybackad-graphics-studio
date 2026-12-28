@@ -1660,7 +1660,7 @@ function drawPhonePicker(keep = false) {
   $("all-phones").disabled = $("model-phones").checked;
   pickerShown = new Set(shown.map(m => m.id));
   $("phones").innerHTML = shown.map(m => `<button class="mo-phone" data-phone="${m.id}" aria-pressed="${sel.includes(m.id)}" title="${m.model} ${m.finish}${m.repaint ? " (painted)" : ""}">
-    <img src="${m.upload ? state.assets.phones[m.id].img.src : "phones/" + m.id + ".webp?v=20261228b"}" alt="${m.model} ${m.finish}" loading="lazy" style="--ph:${(heightOf(m.model) / top || 1).toFixed(3)}"><small><b>${m.model.replace("iPhone ", "")}</b>${m.finish.replace(/ Titanium$/, "").replace(")", ")<wbr>")}</small>${modelIds.has(m.id) ? '<span class="mo-model">3D</span>' : ""}</button>`).join("");
+    <img src="${m.upload ? state.assets.phones[m.id].img.src : "phones/" + m.id + ".webp?v=20261228c"}" alt="${m.model} ${m.finish}" loading="lazy" style="--ph:${(heightOf(m.model) / top || 1).toFixed(3)}"><small><b>${m.model.replace("iPhone ", "")}</b>${m.finish.replace(/ Titanium$/, "").replace(")", ")<wbr>")}</small>${modelIds.has(m.id) ? '<span class="mo-model">3D</span>' : ""}</button>`).join("");
   $("phone-count").textContent = `${sel.length} picked`;
   const more = state.index.filter(minorModel).length;
   $("all-phones").checked = state.allPhones;

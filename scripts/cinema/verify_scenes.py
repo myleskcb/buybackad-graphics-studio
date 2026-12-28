@@ -6,10 +6,12 @@ import bpy
 root=Path(sys.argv[-1]).resolve()
 files=sorted(root.glob('*/*.blend'))
 seventeen='--seventeen' in sys.argv
+fourteen='--fourteen' in sys.argv
 fifteen='--fifteen' in sys.argv
 sixteen='--sixteen' in sys.argv
-standard=fifteen or sixteen or '--standard' in sys.argv
-assert len(files)==(10 if fifteen or sixteen else 9 if standard else 6 if seventeen else 16),len(files)
+diagonal=fourteen or fifteen
+standard=diagonal or sixteen or '--standard' in sys.argv
+assert len(files)==(12 if fourteen else 10 if fifteen or sixteen else 9 if standard else 6 if seventeen else 16),len(files)
 for path in files:
     bpy.ops.wm.open_mainfile(filepath=str(path))
     sc=bpy.context.scene
@@ -25,7 +27,9 @@ for path in files:
     optics=['Main','Flash','Microphone','Key','Strip']
     if standard:
         air=path.stem.startswith('iphone-air-')
-        if fifteen:
+        if fourteen:
+            assert path.stem.startswith('14-') and not path.stem.startswith('14-pro-')
+        elif fifteen:
             assert path.stem.startswith('15-') and not path.stem.startswith('15-pro-')
         elif sixteen:
             assert path.stem.startswith('iphone-16-')
@@ -35,22 +39,36 @@ for path in files:
         assert not any(key in sc.objects for key in ('Telephoto','LiDAR'))
         assert all(key in sc.objects for key in ('Power','Volume up','Volume down','Rear inlay'))
         assert ('Polished titanium' if air else 'Anodized aluminum') in bpy.data.materials
-        assert ('Diagonal camera housing' if fifteen else 'Air plateau' if air else 'Vertical camera housing') in sc.objects
+        assert ('Diagonal camera housing' if diagonal else 'Air plateau' if air else 'Vertical camera housing') in sc.objects
         assert any(n.type=='TEX_IMAGE' and n.image.packed_file for n in bpy.data.materials['Native display'].node_tree.nodes)
         import json
         p=json.loads((path.parent/'profile.json').read_text())
-        assert abs(p['screen'][1]-p['inlay'][1]-(7.80 if fifteen or sixteen else 5.64 if air else 7.95))<.01
+        assert abs(p['screen'][1]-p['inlay'][1]-(7.80 if diagonal or sixteen else 5.64 if air else 7.95))<.01
         keys=p['buttons']
         assert keys['Volume up']>keys['Power']>keys['Volume down']
-        if fifteen:
-            assert p['model']=='iphone_'+path.stem.replace('-','_')+'_5G.usdz'
+        if diagonal:
+            source=path.stem.replace('-','_')
+            if fourteen: source=source.replace('red','product_red').replace('yellow','starlight')
+            assert p['model']=='iphone_'+source+'_5G.usdz'
+            assert p['display_file']==path.stem+'.png'
+            rear=sc.objects['Glass back and camera housing'].active_material
+            assert rear.name==('Polished rear glass' if fourteen else 'Color-infused glass')
+            if fifteen:
+                nodes=rear.node_tree.nodes
+                shader=nodes['Principled BSDF']
+                assert shader.inputs['Roughness'].default_value>.5
+                assert shader.inputs['Normal'].is_linked and shader.inputs['Base Color'].is_linked
+                assert any(n.type=='TEX_NOISE' for n in nodes)
+            else:
+                assert rear.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value<.35
             assert 'Ring/Silent' in sc.objects and 'mmWave window' in sc.objects
             assert all(k not in sc.objects for k in ('Action','Camera Control'))
             assert keys['Ring/Silent']>keys['Volume up']
             top,low=p['lenses']
             assert p['mic'][0]<top[0]<low[0]<p['flash'][0]
             assert p['mic'][1]<low[2]<top[2]<p['flash'][1]
-            assert abs(low[0]-top[0]-12.92)<.08 and abs(top[2]-low[2]-12.92)<.08
+            pitch=12.75 if fourteen else 12.92
+            assert abs(low[0]-top[0]-pitch)<.08 and abs(top[2]-low[2]-pitch)<.08
             assert sc.objects['Rear inlay'].active_material.name=='Mirror inlay'
         else:
             assert 'Action' in sc.objects and 'Camera Control' in sc.objects
@@ -59,6 +77,9 @@ for path in files:
         if sixteen:
             assert p['model']==path.stem+'-no-sim.usdz'
             assert len(p['lenses'])==2 and abs(p['lenses'][0][2]-p['lenses'][1][2]-17.72)<.1
+        if fourteen:
+            assert (p['width'],p['height'])==((78.1,160.8) if '-plus-' in path.stem else (71.5,146.7))
+            assert set(p['spans'])==set(keys)
         if fifteen or sixteen:
             assert (p['width'],p['height'])==((77.8,160.9) if '-plus-' in path.stem else (71.6,147.6))
             assert set(p['spans'])==set(keys)

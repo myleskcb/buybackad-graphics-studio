@@ -60,10 +60,12 @@ async function worker(){
     mkdirSync(dir,{recursive:true});
     const target=rose[id] || (tint && index.find(p=>p.id===id).metal.slice(1));
     const pastel=/^15-(?:plus-)?(pink|blue|green|yellow)$/.exec(id);
+    const yellow=/^14-(plus-)?yellow$/.test(id);
+    if(yellow && !process.env.PANELS)throw Error("Point PANELS to the 14 and 14 Plus native screens");
     const options=[yaw,...(target?Buffer.from(target,"hex"):[])].join(",");
     const meta=join(dir,"render.json");
     if(!existsSync(meta)){
-      const {stdout}=await run(process.env.RENDER_USDZ,[join(root,sources.get(file)),dir,"1080","--env=1.6","--room=0.2","--orbit="+options,...(pastel?["--phone15="+pastel[1]]:[]),...(drop?["--drop="+drop]:[]),...(finish?["--finish="+finish]:[])],{maxBuffer:10000000});
+      const {stdout}=await run(process.env.RENDER_USDZ,[join(root,sources.get(file)),dir,"1080","--env=1.6","--room=0.2","--orbit="+options,...(yellow?["--yellow14="+join(process.env.PANELS,id+".png")]:[]),...(pastel?["--phone15="+pastel[1]]:[]),...(drop?["--drop="+drop]:[]),...(finish?["--finish="+finish]:[])],{maxBuffer:10000000});
       writeFileSync(meta,stdout.trim().split("\n").at(-1));
     }
     const {w,h,hDev,render,gains}=JSON.parse(readFileSync(meta));
