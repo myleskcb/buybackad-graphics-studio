@@ -57,7 +57,7 @@ try {
     for(const aspect of ["square","story"]){
       await page.selectOption("#bt-aspect",aspect);
       await page.evaluate(()=>window.findings=null);
-      const requested=page.waitForRequest(r=>r.url().endsWith("/cinema/"+film(id)));
+      const requested=page.waitForRequest(r=>new URL(r.url()).pathname === new URL("motion/cinema/"+film(id),base+"/").pathname);
       await page.click("#bt-make");
       await requested;
       await page.waitForFunction(()=>!document.querySelector("#bt-options").disabled,null,{timeout:65000});

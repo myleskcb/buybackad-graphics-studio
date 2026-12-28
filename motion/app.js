@@ -31,6 +31,8 @@ import { CASTS, loadVoiceBank, clipById, voiceBank } from "./voices.js";
 import { renderSoundtrack } from "./audio.js";
 import { exportMp4, recordRealtime, canEncode, recorderMime } from "./export.js";
 import { CLIPS, ClipPlayer } from "./clips.js";
+import { isCarton, syncBoxOptions } from "./box-selection.js";
+import { productLine } from "./device-mix.js";
 import { lum, turn3dReady, turn3dModels } from "./engine.js";
 import { auditLook, drawCurve } from "./audit.js";
 import { loadAccents, IOS_EMOJI } from "./accents.js";
@@ -323,6 +325,7 @@ function restore() {
         // studio handoff needs the layout and words shown in Easy Mode.
         for (const k of ["season_stage", "stage_layout", "stage_pinned", "stage_type", "stage_light", "stage_effect", "stage_background", "previous_stage", "recording", "song_start"]) delete s[k];
         if (h.subject && h.subject !== "iphone") { s.subject = h.subject; s.subject_set = h.subject_set | 0; } else { delete s.subject; delete s.subject_set; }
+        s.box_view = typeof h.box_view === "string" ? h.box_view : "";
         // Previous manual picks and Quick ad pins belong to the previous video.
         if (h.subject === "iphone") { s.phones = DEFAULT_PHONES.slice(); delete s.pin_phones; }
         if (h.recipe) s.recipe = String(h.recipe); else delete s.recipe;   // a library design from the studio: the same recipe
@@ -714,6 +717,7 @@ async function applyRecipe(id) {
   pushHistory();
   if (!R) { delete s.recipe; save(); syncMode(); rebuild(); renderGallery(true); return; }
   s.recipe = R.id;
+  delete s.box_view;
   if (R.subject === "iphone") { delete s.subject; delete s.subject_set; } else { s.subject = R.subject; s.subject_set = 0; }
   const w = R.words || {}, S = subjects.list.find(x => x.key === R.subject), other = R.subject !== "iphone", L = S && lineWords(S, s.lang);
   s.headline = w.headline || (S ? L.heads[0].toUpperCase() : s.headline);
@@ -735,6 +739,7 @@ function syncMode() {
   $("main").dataset.full = state.full ? "1" : "0";
   $("main").dataset.subject = state.full && subjectOf(state.style) ? "other" : "phones";
   const sel = $("f-subject"); if (sel && document.activeElement !== sel) sel.value = subjectOf(state.style) ? state.style.subject : "iphone";
+  syncProducts(state.style);
   const S = subjectOf(state.style); $("new-picture").hidden = !(S && S.sets.length > 1);
   const art = artOf(state.style); $("main").dataset.art = art;
   document.querySelectorAll("#full-style [data-art]").forEach(b => { b.setAttribute("aria-checked", String(b.dataset.art === art)); if (b.dataset.art) b.disabled = !art && artDraft(S ? state.style.subject : "iphone", "poster"); });
@@ -869,10 +874,24 @@ function buildPanel() {
     if (b.dataset.voice) state.style.full_type = b.dataset.voice; else delete state.style.full_type;
     save(); rebuild(); renderGallery(true);
   });
+  $("product-view").addEventListener("change", e => {
+    landTyping(); pushHistory();
+    state.style.box_view=e.target.value;
+    delete state.style.art_lock_product;
+    delete state.style.art_product;
+    delete state.style.art_sig;
+    if (e.target.value && e.target.value!=="device") {
+      delete state.style.pin_phones;
+      state.style.subject_set=0;
+      if(state.style.season_stage)setScene(state.style,"");
+    }
+    save(); syncMode(); rebuild(); renderGallery(true);
+  });
   $("f-subject").addEventListener("change", e => {
     landTyping();                                   // words typed a moment ago, still in their pause, first (the boxes are filled again below)
     pushHistory();
     const art = artOf(state.style); if (art) toClassic(state.style);
+    delete state.style.box_view;
     delete state.style.recipe;                          // a library design belongs to the line it was made for
     const was = subjectOf(state.style), key = e.target.value, S = subjects.list.find(s => s.key === key);
     // the words the last subject brought leave with it; words typed by hand for it stay only if they are not its own
@@ -892,7 +911,7 @@ function buildPanel() {
   });
   $("new-picture").addEventListener("click", () => {
     const S = subjectOf(state.style); if (!S || S.sets.length < 2) return;
-    pushHistory(); state.style.subject_set = ((state.style.subject_set | 0) + 1) % S.sets.length; save(); rebuild(); renderGallery(true);
+    pushHistory(); delete state.style.box_view; $("product-view").value=""; state.style.subject_set = ((state.style.subject_set | 0) + 1) % S.sets.length; save(); rebuild(); renderGallery(true);
   });
   $("full-style").addEventListener("click", e => {
     const b = e.target.closest("[data-art]"); if (!b || b.dataset.art === artOf(state.style)) return;
@@ -1108,7 +1127,16 @@ function buildPanel() {
   $("aspects").addEventListener("click", e => { const b = e.target.closest("[data-aspect]"); if (!b) return; state.style.aspect = b.dataset.aspect; save(); rebuild(); renderGallery(true); });
   $("lengths").addEventListener("click", e => { const b = e.target.closest("[data-len]"); if (!b) return; state.style.duration = Number(b.dataset.len); save(); rebuild(); });
 
-  // phones
+  // An explicit handset pick supersedes the previous box selection.
+  const manualPhone = () => {
+    delete state.style.pin_phones;
+    if (isCarton(state.style.art_product)) {
+      delete state.style.art_lock_product;
+      delete state.style.art_product;
+      delete state.style.art_sig;
+    }
+    if (state.style.box_view && state.style.box_view !== "device") state.style.box_view = "device";
+  };
   $("phones").addEventListener("click", e => {
     const b = e.target.closest("[data-phone]"); if (!b) return;
     const id = b.dataset.phone, list = state.style.phones;
@@ -1119,7 +1147,7 @@ function buildPanel() {
       if (list.length > Math.max(1, lot)) list.splice(i, 1);
       else if (lot > 1) { VH().toast(`A wholesale ad shows a lot, so it keeps at least ${lot} phones. Pick another phone first, or another audience.`); return; }
     } else { if (list.length >= 6) list.shift(); list.push(id); }
-    delete state.style.pin_phones;                      // phones picked by hand are the customer's own
+    manualPhone();
     save(); drawPhonePicker(true); rebuild();
   });
   $("all-phones").addEventListener("change", e => { state.allPhones = e.target.checked; save(); drawPhonePicker(); });
@@ -1133,6 +1161,7 @@ function buildPanel() {
     const f = e.target.files && e.target.files[0]; if (!f) return;
     try {
       const a = await phoneFromFile(f);
+      manualPhone();
       state.assets.phones[a.id] = a; state.index.push(a.meta);
       state.style.phones.push(a.id); if (state.style.phones.length > 6) state.style.phones.shift();
       drawPhonePicker(); rebuild();
@@ -1439,7 +1468,13 @@ function showOffset() {
   $("music-offset").setAttribute("aria-valuetext", t.toFixed(2) + " seconds");
 }
 
+function syncProducts(st) {
+  const view = $("product-view");
+  syncBoxOptions(view, productLine(st), state.style.box_view);
+  $("box-choice").hidden = !view.options.length || !!st.season_stage;
+}
 function syncPanel(st) {
+  syncProducts(st);
   const aspect = MASTER_SIZE[st.aspect] ? st.aspect : "1:1";
   $("video-size").options[0].textContent = "Standard · " + ASPECTS[aspect].join(" × ");
   $("video-size").options[1].textContent = "2K master · " + MASTER_SIZE[aspect].join(" × ");
@@ -1625,7 +1660,7 @@ function drawPhonePicker(keep = false) {
   $("all-phones").disabled = $("model-phones").checked;
   pickerShown = new Set(shown.map(m => m.id));
   $("phones").innerHTML = shown.map(m => `<button class="mo-phone" data-phone="${m.id}" aria-pressed="${sel.includes(m.id)}" title="${m.model} ${m.finish}${m.repaint ? " (painted)" : ""}">
-    <img src="${m.upload ? state.assets.phones[m.id].img.src : "phones/" + m.id + ".webp"}" alt="${m.model} ${m.finish}" loading="lazy" style="--ph:${(heightOf(m.model) / top || 1).toFixed(3)}"><small><b>${m.model.replace("iPhone ", "")}</b>${m.finish.replace(/ Titanium$/, "").replace(")", ")<wbr>")}</small>${modelIds.has(m.id) ? '<span class="mo-model">3D</span>' : ""}</button>`).join("");
+    <img src="${m.upload ? state.assets.phones[m.id].img.src : "phones/" + m.id + ".webp?v=20261228b"}" alt="${m.model} ${m.finish}" loading="lazy" style="--ph:${(heightOf(m.model) / top || 1).toFixed(3)}"><small><b>${m.model.replace("iPhone ", "")}</b>${m.finish.replace(/ Titanium$/, "").replace(")", ")<wbr>")}</small>${modelIds.has(m.id) ? '<span class="mo-model">3D</span>' : ""}</button>`).join("");
   $("phone-count").textContent = `${sel.length} picked`;
   const more = state.index.filter(minorModel).length;
   $("all-phones").checked = state.allPhones;

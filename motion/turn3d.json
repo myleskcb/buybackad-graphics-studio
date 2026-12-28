@@ -672,7 +672,7 @@
    "hDev": 904,
    "w": 444,
    "h": 936,
-   "rev": "1ebc358cfe",
+   "rev": "91abaa69dd",
    "gains": [
     1,
     1,
@@ -682,15 +682,15 @@
    "render": "#eaeaea",
    "photo": "#e8e8e8",
    "swing": 0,
-   "bytes": 2030584,
-   "grade": "#f5f5f3"
+   "bytes": 1926978,
+   "grade": "#e7e7e7"
   },
   "iphone-17-black": {
    "n": 120,
    "hDev": 904,
    "w": 444,
    "h": 936,
-   "rev": "e61d92f8b9",
+   "rev": "9e419667ee",
    "gains": [
     1,
     1,
@@ -700,8 +700,8 @@
    "render": "#393a3c",
    "photo": "#37393b",
    "swing": 0,
-   "bytes": 2053712,
-   "grade": "#47494a"
+   "bytes": 2052784,
+   "grade": "#3f4044"
   },
   "13-pro-max-graphite": {
    "n": 120,
@@ -1230,7 +1230,7 @@
    "hDev": 900,
    "w": 460,
    "h": 950,
-   "rev": "a848ddca7c",
+   "rev": "ae318cc694",
    "gains": [
     0.9839,
     0.9839,
@@ -1240,7 +1240,8 @@
    "render": "#3e3e3e",
    "photo": "#3d3d3d",
    "swing": 0.25,
-   "bytes": 1545024
+   "bytes": 1649208,
+   "grade": "#343537"
   },
   "16-pink": {
    "n": 120,
@@ -1265,7 +1266,7 @@
    "hDev": 900,
    "w": 460,
    "h": 950,
-   "rev": "701608da70",
+   "rev": "e7bc0fdecd",
    "gains": [
     1.3784,
     1.0543,
@@ -1275,8 +1276,8 @@
    "render": "#6fb8b8",
    "photo": "#99c2c2",
    "swing": -0.25,
-   "bytes": 2485764,
-   "grade": "#a4cfcc"
+   "bytes": 2479548,
+   "grade": "#a3c6c5"
   },
   "16-ultramarine": {
    "n": 120,
@@ -1951,7 +1952,7 @@
    "hDev": 900,
    "w": 460,
    "h": 950,
-   "rev": "eff93dd404",
+   "rev": "94cc2e41fa",
    "gains": [
     1.1564,
     1.1667,
@@ -1961,7 +1962,8 @@
    "render": "#d3d2cc",
    "photo": "#f4f5f2",
    "swing": 0,
-   "bytes": 2132474
+   "bytes": 2259788,
+   "grade": "#e7e7e7"
   },
   "12-black": {
    "n": 120,
@@ -2111,7 +2113,7 @@
    "hDev": 900,
    "w": 460,
    "h": 950,
-   "rev": "a32d345d6b",
+   "rev": "990b77c4fb",
    "gains": [
     1.3784,
     1.0543,
@@ -2121,8 +2123,8 @@
    "render": "#6fb8b8",
    "photo": "#99c2c2",
    "swing": 0,
-   "bytes": 2387938,
-   "grade": "#a4cfcc"
+   "bytes": 2379464,
+   "grade": "#a3c6c5"
   },
   "16-plus-pink": {
    "n": 120,
@@ -2147,7 +2149,7 @@
    "hDev": 900,
    "w": 460,
    "h": 950,
-   "rev": "8a69b40e69",
+   "rev": "c964d53712",
    "gains": [
     1.1564,
     1.1667,
@@ -2157,14 +2159,15 @@
    "render": "#d3d2cc",
    "photo": "#f4f5f2",
    "swing": 0,
-   "bytes": 2071486
+   "bytes": 2186686,
+   "grade": "#e7e7e7"
   },
   "16-plus-black": {
    "n": 120,
    "hDev": 900,
    "w": 460,
    "h": 950,
-   "rev": "2308304302",
+   "rev": "f554081eea",
    "gains": [
     0.9839,
     0.9839,
@@ -2174,7 +2177,8 @@
    "render": "#3e3e3e",
    "photo": "#3d3d3d",
    "swing": 0,
-   "bytes": 1495956
+   "bytes": 1593836,
+   "grade": "#343537"
   },
   "15-black": {
    "n": 120,

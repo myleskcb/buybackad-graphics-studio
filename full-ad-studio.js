@@ -43,6 +43,8 @@
    Business, or the same ad without the logo.
 
    Check: node scripts/full_ad_studio_check.mjs */
+import { hasBoxChoices, syncBoxOptions } from "./motion/box-selection.js";
+import { productLine } from "./motion/device-mix.js";
 import { NEW_YEAR } from "./motion/season.js";
 import { loadPhones, loadFonts, fontsFor } from "./motion/engine.js";
 import { suggestionSeed } from "./motion/look-suggestions.js";
@@ -74,7 +76,7 @@ const WORD_FIELDS = [
 ];
 
 const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; } })();
-const FA = Object.assign({ on: false, line: {}, set: {}, seed: 1, pair: "", voice: "", words: {}, biz: "", recipe: {}, logo: true, art: "auto", art_rev: 0, art_lock: {} }, saved || {});
+const FA = Object.assign({ productViews: {}, on: false, line: {}, set: {}, seed: 1, pair: "", voice: "", words: {}, biz: "", recipe: {}, logo: true, art: "auto", art_rev: 0, art_lock: {} }, saved || {});
 /* THE LOOK (motion/art-direction.js). A new visitor's full ad is the typographic poster, on every line whose pictures were
    looked at in it; the other lines stay the house's. FA.art: "auto" is that default, "" the house, else the one picked.
    Somebody who was here before keeps the house look they left. To take the default back, make DEFAULT_ART "".
@@ -92,12 +94,13 @@ function artNow() {
   if (FA.art !== "auto") return artOffered(FA.art) ? FA.art : "";
   const S = lineNow(); return DEFAULT_ART && S && !artDraft(S.key, DEFAULT_ART) ? DEFAULT_ART : "";
 }
+if (!FA.productViews || typeof FA.productViews !== "object") FA.productViews = {};
 if (!FA.art_lock || typeof FA.art_lock !== "object") FA.art_lock = {};
 if (!FA.recipe || typeof FA.recipe !== "object") FA.recipe = {};
 const live = { holding: false, n: 0, ad: null, subjects: [], thumbs: {}, timer: 0, ready: null, loaded: {}, recipes: null, byId: {} };
 const assets = { phones: {}, index: [], accents: {} };
 const seasonChoice = () => FA.festive?.startsWith("ny") ? {season:"new_year",festive:FA.festive} : {season:FA.festive || "none",festive:""};
-const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ on: FA.on, festive: FA.festive, line: FA.line, set: FA.set, seed: FA.seed, pair: FA.pair, voice: FA.voice, words: FA.words, biz: FA.biz, recipe: FA.recipe, logo: FA.logo, art: FA.art, art_rev: FA.art ? ART_REV : 0, art_lock: FA.art_lock })); } catch (e) { /* private mode */ } };
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ productViews: FA.productViews, on: FA.on, festive: FA.festive, line: FA.line, set: FA.set, seed: FA.seed, pair: FA.pair, voice: FA.voice, words: FA.words, biz: FA.biz, recipe: FA.recipe, logo: FA.logo, art: FA.art, art_rev: FA.art ? ART_REV : 0, art_lock: FA.art_lock })); } catch (e) { /* private mode */ } };
 
 /* ---------- the customer's logo on the badge (logo/onad.js, DESIGN-LAW 176 and 193) ---------- */
 /** the logo picked in the logo maker, or null */
@@ -218,7 +221,7 @@ function artBase(S, ids, set, aspect) {
   const w = FA.words[S.key] || {}, t = v => String(v || "").trim(), L = lockNow();
   const base = { ...DEFAULT_STYLE, art: artNow(), lang: "en", headline: t(w.headline), tag: "", feed_line: t(w.tag), feed_claim: t(w.claim), points: t(w.points), feed_burst: t(w.burst),
     number_label: t(w.label), number: el("ez-phone").value.trim(), site: el("ez-website").value.trim(), biz: t(FA.biz), feed_where: artWhere(), area: areaNow(),
-    aspect, seed: FA.seed | 0 || 1, subject: S.key === "iphone" ? "" : S.key, subject_set: set, phones: S.key === "iphone" ? [] : ids.length ? ids.slice() : ["none"],
+    box_view: FA.productViews[S.key], aspect, seed: FA.seed | 0 || 1, subject: S.key === "iphone" ? "" : S.key, subject_set: set, phones: S.key === "iphone" ? [] : ids.length ? ids.slice() : ["none"],
     ...(L.product ? { art_product: L.product, art_lock_product: true } : {}), ...(L.scheme ? { art_scheme: L.scheme, art_lock_scheme: true } : {}) };
   return fullStyle(base, base.seed, assets.index);
 }
@@ -244,7 +247,7 @@ function styleNow(S, ids, set, size, R = recipeNow()) {
     number: el("ez-phone").value.trim(), number_label: up(w.label) || up(rw.label),
     site: el("ez-website").value.trim(), biz: String(FA.biz || "").trim(),
     // a recipe's own pictures are kept as given (subject_set: the full ad draws a line's pool only at 0)
-    aspect, seed: FA.seed | 0 || 1, subject: iph ? "" : S.key, subject_set: (own || (R && R.words_only)) && !iph ? 1 : set, phones: ids.length ? ids.slice() : ["none"] };
+    box_view: FA.productViews[S.key], aspect, seed: FA.seed | 0 || 1, subject: iph ? "" : S.key, subject_set: (own || (R && R.words_only)) && !iph ? 1 : set, phones: ids.length ? ids.slice() : ["none"] };
   // a library design is a lean, not a lock (the rebuild, 2026-11-18: "take them as inspiration but rebuild
   // them all"): its photograph is a ground it may stand on where it fits the product drawn, its family and
   // colourway what its seed leans toward (fullad.js fullStyle)
@@ -303,6 +306,11 @@ async function draw() {
     if (n !== live.n || !FA.on) return;
     const frame = fullStill(ad);
     live.ad = ad; live.st = st;
+    const select = el("fa-product-view");
+    if (select) {
+      select.parentElement.hidden = !!st.season_stage;
+      syncBoxOptions(select, productLine(st), FA.productViews[S.key]);
+    }
     { const y = el("fa-why"); if (y) y.textContent = st.art_why || ""; }
     try { logoField(); } catch (e) { console.warn("logo field:", e); }
     const k = Math.min(1, 900 / Math.max(frame.width, frame.height)), small = document.createElement("canvas");
@@ -361,7 +369,7 @@ function placeholder(c) {
   return "data:image/svg+xml," + encodeURIComponent(svg);
 }
 async function thumb(img, S) {
-  const k = artNow() + JSON.stringify(artNow() ? FA.art_lock : "") + S.key + "|" + (FA.festive || "") + "|" + (FA.pair || "") + "|" + (FA.voice || "") + "|" + (FA.seed | 0) + "|" + (FA.recipe[currentCat] || "") + "|" + (logoOn() ? JSON.stringify([kitNow(), ONAD.readOpts()]) : "");
+  const k = (FA.productViews[S.key] || "") + "|" + artNow() + JSON.stringify(artNow() ? FA.art_lock : "") + S.key + "|" + (FA.festive || "") + "|" + (FA.pair || "") + "|" + (FA.voice || "") + "|" + (FA.seed | 0) + "|" + (FA.recipe[currentCat] || "") + "|" + (logoOn() ? JSON.stringify([kitNow(), ONAD.readOpts()]) : "");
   if (live.thumbs[k]) { img.src = live.thumbs[k]; return; }
   if (!img.getAttribute("src")) img.src = placeholder(COLOUR_OF[FA.pair] || COLOUR_OF[COLOURWAYS[0]]);
   try {
@@ -425,6 +433,7 @@ function buildForm() {
     <div class="ez-fieldrow"><input id="fa-${k}" data-word="${k}" type="text" maxlength="${max}" value="${esc(w[k] || "")}" placeholder="${A ? esc({ headline: aw.headline, tag: aw.detail, label: "Text" }[k] || "") : rw[k] ? esc(rw[k]) : k === "headline" ? esc(S.heads[0].toUpperCase()) : k === "tag" && S.key !== "iphone" ? esc(S.models.toUpperCase()) : ""}">${k === "headline" && S.heads.length > 1 ? `<button type="button" class="ez-edit-btn" id="fa-next-head" title="Another headline">&#10227;</button>` : ""}</div></div>`; };
   f.innerHTML =
     (ls.length > 1 ? `<div class="ez-field"><label for="fa-line">What you buy <span class="fa-opt">its pictures and its models line come with it</span></label><select id="fa-line" class="cat-select">${ls.map(s => `<option value="${s.key}"${s === S ? " selected" : ""}>${esc(s.label)}</option>`).join("")}</select></div>` : "")
+    + (hasBoxChoices(S.key) ? '<div class="ez-field"><label for="fa-product-view">Product image</label><select class="cat-select" id="fa-product-view"></select></div>' : "")
     + directionField()
     + libraryField()
     + `<div class="ez-field"><label for="fa-season">Seasonal design and music</label><select id="fa-season"><option value="">From the ad</option><option value="off">Off</option><option value="christmas">Christmas snowfall</option><optgroup label="New Year’s">${NEW_YEAR.map(v=>'<option value="'+v.id+'">'+esc(v.name)+(v.winter?' + snow':'')+'</option>').join("")}</optgroup></select></div>`
@@ -450,9 +459,17 @@ function buildForm() {
   el("fa-season").value=FA.festive || "";
   el("fa-season").onchange=e=>{const was=artNow();FA.festive=e.target.value;keep();if(was!==artNow())buildForm();tile();later(0);};
   el("fa-biz").addEventListener("input", e => { FA.biz = e.target.value; keep(); later(); });
+  const productView = el("fa-product-view");
+  syncBoxOptions(productView, productLine({subject:S.key, headline:w.headline || rw.headline, tag:w.tag || rw.tag}), FA.productViews[S.key]);
+  if (productView) productView.onchange = () => {
+    FA.productViews[S.key] = productView.value;
+    lock("product", false);
+    const lockBox=el("fa-lock-product"); if(lockBox)lockBox.checked=false;
+    keep(); live.thumbs={}; tile(); later(0);
+  };
   const sel = el("fa-line"); if (sel) sel.addEventListener("change", () => { FA.line[currentCat] = sel.value; delete FA.recipe[currentCat]; keep(); buildForm(); tile(); later(0); });
   const rs = el("fa-recipe"); if (rs) rs.addEventListener("change", () => {
-    const r = live.byId[rs.value]; FA.recipe[currentCat] = r ? r.id : "";
+    const r = live.byId[rs.value]; FA.recipe[currentCat] = r ? r.id : ""; if(r) delete FA.productViews[r.subject];
     // the design's own words, colours and face: what was typed for the line before gives way to them
     if (r) { FA.line[currentCat] = r.subject; FA.words[r.subject] = {}; FA.pair = ""; FA.voice = ""; FA.seed = r.seed || 1; }
     keep(); live.thumbs = {}; buildForm(); tile(); later(0);
@@ -464,7 +481,7 @@ function buildForm() {
     el("fa-voices").querySelectorAll("button[data-voice]").forEach(x => x.classList.toggle("active", x === b)); tile(); later(0); });
   el("fa-shuffle").onclick = () => { FA.seed = artNow() ? (FA.seed | 0) + 1 : suggestionSeed(); keep(); tile(); later(0); };
   logoField(true);
-  const pic = el("fa-picture"); if (pic) pic.onclick = () => { FA.set[S.key] = ((FA.set[S.key] | 0) + 1) % S.sets.length; keep(); live.thumbs = {}; tile(); later(0); };
+  const pic = el("fa-picture"); if (pic) pic.onclick = () => { delete FA.productViews[S.key]; FA.set[S.key] = ((FA.set[S.key] | 0) + 1) % S.sets.length; keep(); live.thumbs = {}; tile(); later(0); };
 }
 
 /* ---------- the composed directions ---------- */
@@ -558,7 +575,7 @@ function toVideo() {
   const R = recipeNow(), rw = (R && R.words) || {};
   const w = FA.words[S.key] || {}, up = v => String(v || "").trim().toUpperCase(), F = FORMATS[ez.format] || FORMATS.square, ar = F.w / F.h;
   const A = artNow() && live.st && live.st.art ? live.st : null;
-  const hand = { ...seasonChoice(), subject: S.key, subject_set: S.sets.length ? (FA.set[S.key] | 0) % S.sets.length : 0, seed: FA.seed | 0 || 1, full_palette: FA.pair || "", full_type: FA.voice === "house" ? "house" : fullVoiceOk(FA.voice) ? FA.voice : "",
+  const hand = { ...seasonChoice(), box_view: FA.productViews[S.key] || "", subject: S.key, subject_set: S.sets.length ? (FA.set[S.key] | 0) % S.sets.length : 0, seed: FA.seed | 0 || 1, full_palette: FA.pair || "", full_type: FA.voice === "house" ? "house" : fullVoiceOk(FA.voice) ? FA.voice : "",
     recipe: R ? R.id : "",
     headline: up(w.headline) || up(rw.headline) || S.heads[0].toUpperCase(), tag: up(w.tag) || up(rw.tag) || (S.key === "iphone" ? "" : S.models.toUpperCase()), points: up(w.points) || up(rw.points) || (S.key === "iphone" ? null : S.points),
     feed_claim: up(w.claim) || (String(FA.biz || "").trim() ? "" : up(rw.claim)), feed_burst: up(w.burst) || up(rw.burst), number_label: up(w.label) || up(rw.label), biz: String(FA.biz || "").trim(),
@@ -650,7 +667,7 @@ function install() {
   const useRecipe = async id => {
     await loadRecipes(); const r = live.byId[id]; if (!r) return null;
     if (currentCat !== r.cat) setCategory(r.cat);
-    FA.recipe[r.cat] = r.id; FA.line[r.cat] = r.subject; FA.words[r.subject] = {}; FA.pair = ""; FA.voice = ""; FA.set = {};
+    FA.recipe[r.cat] = r.id; FA.line[r.cat] = r.subject; FA.words[r.subject] = {}; FA.pair = ""; FA.voice = ""; FA.set = {}; delete FA.productViews[r.subject];
     FA.seed = r.seed || 1;   // its own look: a recipe opens on its own seed (New look moves on from it)
     return r;
   };

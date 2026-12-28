@@ -7696,3 +7696,13 @@ The separate CVD report is byte-identical to 97e4581c4. White on Pink, Yellow on
 **Changed** Replaced the six existing films and painted backs, added Yellow and Black for each size, kept saved IDs, and made all five native wallpapers swappable. The ten editable projects reopen with their screens, score and 192 camera positions. The private collection includes front, branded and back films. Only the clean studio assets ship with the editor.
 
 **RESUME HERE** Open the local 15 pair review. Compare both sizes at the same angle and check the switch, the side button, the inlay and the screen across all finishes. See docs/BLACK-TIE.md for the build, references and audits.
+
+## 2026-12-28 — Flat artwork on Apple cartons in photo and video ads
+
+**Studied** The owner’s zooms showed a second edge and an angular reflection on the mini, a hairline on the Air and a ridge around the Indigo lid. The first two were present in the source frame. The old lid also traced a second edge around the print. Compare product and unboxing photographs before changing the crop. The drawings are visual estimates of the packaging.
+
+**Changed** Use the active iPad screen artwork, draw one frame with switches behind its silhouette, and light print and paper together. Share the new Black, White and intermediate Teal finishes across the phone backs, turns, and films. The full-ad Product image choice travels to video. Eligible automatic ads sample boxes on one seed in five. Keep a fixed lens on the presentation arc, centering the projected outline and then the visible group on each frame. The ten composed stacks and groups, Mac mini, and browsers without WebGL 2 keep the studio view.
+
+**Measured** Run scripts/box_check.mjs against GFX_BASE for the 52 cutouts, 62 arrangements and actual video frames. The maximum error over 307 measured silhouettes was 0.5 px. All 52 packed Blender scenes passed inspection. The 39 variations of 13 Good ads had no overlap with reserved copy and a maximum offset below 0.44 px. A silent eight-second 2048-square export passed the frame meter. The existing theme simulation flags White on Pink, Yellow on Red and Lime on Magenta for deutan contrast. No theme colors changed here.
+
+**RESUME HERE** Open WeBuy.ad Studio/Next release/Retail boxes - Calibration 2K/Review.html on the studio Mac. Editable scenes, full-resolution maps, projections, transparent 2K cutouts and proofs live beside it. Recheck the silhouettes after WebP encoding. A two-pixel guard could disappear on resize. Renew turn-centers.js if replacing one of the eight measured turn revisions.

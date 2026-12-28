@@ -1127,6 +1127,7 @@ export class Phone {
    photograph either way). */
 export const TURN3D = {};
 const TURN3D_BASE = new URL("./", import.meta.url).href;
+import { turnCenters } from "./turn-centers.js";
 let turn3dIndex = null;
 const turn3dLoads = {};
 async function turnIndex() {
@@ -1151,7 +1152,7 @@ async function loadTurn3d(id, step, m) {
     const img = new Image(); img.decoding = "async"; img.onload = () => res(img); img.onerror = rej;
     img.src = TURN3D_BASE + "turn3d/" + id + "/" + String(i).padStart(3, "0") + ".webp?v=" + m.rev;
   })));
-  TURN3D[id] = { frames, step, hDev: m.hDev, n: m.n };
+  TURN3D[id] = { frames, step, hDev: m.hDev, n: m.n, centers: turnCenters[m.rev] };
 }
 /** How much of a 3D-turned phone is the render (0: the photograph on its slab, 1: the render): the
  *  photograph within TURN3D_PHOTO of the back square on, the render past TURN3D_RENDER, eased between. */
@@ -1165,8 +1166,10 @@ function drawTurn3d(ctx, t3, h, flip) {
   const deg = ((-flip * 180 / Math.PI) % 360 + 360) % 360, f = deg / t3.step, i0 = Math.floor(f) % t3.n, k = f - Math.floor(f);
   const sc = h / t3.hDev, A = t3.frames[i0], fw = A.naturalWidth * sc, fh = A.naturalHeight * sc;
   ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(A, -fw / 2, -fh / 2, fw, fh);
-  if (k > .01) { const B = t3.frames[(i0 + 1) % t3.n]; ctx.globalAlpha *= k; ctx.drawImage(B, -fw / 2, -fh / 2, fw, fh); }
+  const draw = i => ctx.drawImage(t3.frames[i],
+    ((t3.centers?.[i*2] || 0)*sc-fw)/2, ((t3.centers?.[i*2+1] || 0)*sc-fh)/2, fw, fh);
+  draw(i0);
+  if (k > .01) { ctx.globalAlpha *= k; draw((i0 + 1) % t3.n); }
 }
 
 export function drawPhone(ctx, p, x, y, scale, rot, flip, z, op, W, tint, noShadow = false, shadowDy = 0) {
@@ -4854,7 +4857,7 @@ export async function loadPhones(base = "./phones/", only = null) {
     const img = new Image(); img.decoding = "async";
     img.onload = () => { try { m.body = bodyColour(img); } catch (e) { m.body = null; } phones[m.id] = { img, meta: m }; PHONE_META[m.id] = m; res(); };
     img.onerror = () => res();
-    img.src = base + m.id + ".webp";
+    img.src = base + m.id + ".webp?v=20261228b";
   })));
   return { phones, index: idx.phones };
 }

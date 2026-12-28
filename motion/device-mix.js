@@ -1,3 +1,7 @@
+import { boxes } from "./box-catalog.js";
+import { sets, chooseBox, isCarton } from "./box-selection.js";
+import { boxFrame, boxPose, prepareCarton } from "./box-view.js";
+
 // Studio catalogue and turn frames, plus Cycles renders of iPads and MacBooks.
 // Each cut-out is an actual view. The small roll below is in addition to its camera angle.
 const views = {
@@ -80,6 +84,15 @@ const groups = {
   "mix-black-silver": [0.08, ["black",1,0,0], ["silver",0.9,0,1]],
 };
 
+for(const [id,box] of Object.entries(boxes)){
+  views["carton-"+id]=[box.file,box.model,box.finish];
+}
+for(const [key,[,,...ids]] of Object.entries(sets)){
+  const height=id=>boxes[id].size?.[1]||1;
+  const max=Math.max(...ids.map(height));
+  groups[key]=[.045,...ids.map((id,i)=>["carton-"+id,height(id)/max,0,i])];
+}
+
 // Empty slots keep the normal rotation of solo products, native 3D turns and other models.
 const choices = {
   both: ["mix-berry-pro-ice-flame", "mix-teal-berry", "mix-tangerine-pro", "mix-air-ice", "mix-ice-mini", "mix-pro-copper", "mix-blue-lemon", "mix-mini-ice", "mix-ice-air", "mix-navy-lemon-pearl", "mix-teal-air", "mix-prohead-flame", "mix-teal-airviolet-tangerine", "mix-air-tangerine", "mix-pro-flame"],
@@ -95,11 +108,24 @@ export function namesBoth(text) {
 export const mixIds = key => Object.hasOwn(groups, key)
   ? groups[key].slice(1).map(([name]) => "sub-" + views[name][0]) : [];
 
+export function productLine(st) {
+  return namesBoth([st.headline, st.feed_line ?? st.tag].join(" ")) ? "both" : st.subject || "iphone";
+}
+
 /** Use the copy before any picture defaults. A single locked picture can't fulfil a two-product brief. */
 export function deviceMix(st, seed, picked = false) {
   const text = [st.headline, st.feed_line ?? st.tag].join(" ");
-  const both = namesBoth(text);
-  const line = both ? "both" : st.subject || "iphone";
+  const line = productLine(st), both = line === "both";
+  // Quick ad pins the actual products from the previous ad, including
+  // cartons. Recover the group to keep its sizing and motion.
+  if (st.pin_phones?.length && !st.season_stage && st.box_view !== "device") {
+    const pin = Object.keys(sets).find(k => sets[k][0] === line && mixIds(k).join() === st.pin_phones.join());
+    if (pin) return pin;
+  }
+  const held=st.art_lock_product && st.art_product;
+  if (held && st.box_view!=="device" && isCarton(held) && sets[held][0]===line && !st.season_stage) return held;
+  const carton=chooseBox(st,line,seed>>>0,picked);
+  if(carton)return carton;
   if (!Object.hasOwn(choices, line)) return "";
   const list = choices[line];
   if (line === "iphone" && Array.isArray(st.pin_phones) && st.pin_phones.length && !st.season_stage) {
@@ -127,7 +153,7 @@ export function deviceMix(st, seed, picked = false) {
 
 // Mixed compositions and individual pictures share the same 30-day cache.
 // Bump with ASSET_REV in app.js whenever a cutout is replaced in place.
-export const CUTOUT_REV = "20261227a";
+export const CUTOUT_REV = "20261228b";
 const images = new Map();
 export async function mixReady(key, phones) {
   if (!Object.hasOwn(groups, key)) return;
@@ -143,7 +169,12 @@ export async function mixReady(key, phones) {
       images.set(name, item);
     }
     const asset = images.get(name);
-    return asset.ready.then(() => { if (phones) phones[asset.meta.id] = asset; });
+    return asset.ready.then(async () => {
+      if(phones)phones[asset.meta.id]=asset;
+      if (name.startsWith("carton-") && location.pathname.includes("/motion/")) {
+        await prepareCarton(asset,name.slice(7));
+      }
+    });
   }));
 }
 
@@ -188,20 +219,42 @@ export function placeMix(ad) {
 }
 
 // A direction moves the whole group as one object. Only the individual views are cached.
-export function mixPicture(key) {
+export function mixPicture(key, time = null, reuse = null, edge = 2048) {
   const { items, width, height } = layout(key);
-  const scale = Math.min(1600 / width, 1080 / height);
-  const c = document.createElement("canvas");
-  c.width = Math.ceil(width * scale);
-  c.height = Math.ceil(height * scale);
+  const scale = isCarton(key) ? Math.min(2048,edge) / Math.max(width,height) : Math.min(1600 / width, 1080 / height);
+  const c = reuse || document.createElement("canvas");
+  const cw = Math.ceil(width * scale), ch = Math.ceil(height * scale);
+  if (c.width !== cw) c.width = cw;
+  if (c.height !== ch) c.height = ch;
   const ctx = c.getContext("2d");
+  ctx.resetTransform();
+  ctx.clearRect(0, 0, cw, ch);
   ctx.imageSmoothingQuality = "high";
   ctx.scale(scale, scale);
+  // A wide carton and a narrow one have different foreshortening. Centre
+  // the visible group each frame while keeping their centres fixed relative
+  // to one another. No per-frame zoom or stretching of printed artwork.
+  if (time != null && isCarton(key)) {
+    let l = width, r = 0, top = height, bottom = 0;
+    for (const p of items) {
+      p.view = boxPose(p.asset, time, p.w * scale, p.h * scale);
+      const hw = p.view ? p.view.width / scale / 2 : p.w / 2;
+      const hh = p.view ? p.view.height / scale / 2 : p.h / 2;
+      const cy = height - p.height / 2;
+      l = Math.min(l, p.cx - hw);
+      r = Math.max(r, p.cx + hw);
+      top = Math.min(top, cy - hh);
+      bottom = Math.max(bottom, cy + hh);
+    }
+    ctx.translate((cw / scale - l - r) / 2, (ch / scale - top - bottom) / 2);
+  }
   for (const p of items.sort((a, b) => a.layer - b.layer)) {
     ctx.save();
     ctx.translate(p.cx, height - p.height / 2);
     ctx.rotate(p.angle);
-    ctx.drawImage(p.asset.img, -p.w / 2, -p.h / 2, p.w, p.h);
+    const frame = boxFrame(p.asset,time,p.w*scale,p.h*scale,p.view);
+    const w=frame?frame.width/scale:p.w, h=frame?frame.height/scale:p.h;
+    ctx.drawImage(frame?.image||p.asset.img,-w/2,-h/2,w,h);
     ctx.restore();
   }
   return c;

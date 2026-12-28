@@ -6,11 +6,18 @@ import {originalKey} from "./music.js";
 import {exportMp4, canEncode} from "../export.js";
 import {contactError} from "../shop-offer.js";
 import {campaign} from "./campaign.js";
+import {turnCenters} from "../turn-centers.js";
 import {contrastOf, canvas as surface, turn3dModels} from "../engine.js";
 import {rgbToHex} from "../colour-science.js";
 
 const $ = s => document.getElementById("bt-"+s);
-const url = name => new URL(name,import.meta.url).href;
+const url = name => {
+  const src = new URL(name, import.meta.url);
+  if (/^films\/(?:iphone-)?(?:16(?:-plus)?|17)-(?:black|teal|white)(?:-preview)?\.mp4$/.test(name)) {
+    src.searchParams.set("v", "20261228b");
+  }
+  return src.href;
+};
 const dialog = $("studio"), canvas = $("canvas");
 let preview, fonts;
 const read = () => ({
@@ -187,12 +194,12 @@ $("hide-logo").onchange=()=>changeLook("logo");
 $("show-logo").onchange=()=>changeLook("screen");
 $("png").onchange=()=>changeLook("screen");
 
-function showTurn(source) {
+function showTurn(source, centers, i) {
   const view=$("view");
   let result=source;
   try { result=applyLook(source,150,look,+angle.value); }
   catch(e) { status(e.message); }
-  const composite=result!==source;
+  const composite=result!==source || !!centers;
   turn.classList.toggle("composite",composite);
   view.hidden=!composite;
   if(!composite) return;
@@ -202,7 +209,7 @@ function showTurn(source) {
   }
   const ctx=view.getContext("2d");
   ctx.clearRect(0,0,view.width,view.height);
-  ctx.drawImage(result,0,0);
+  ctx.drawImage(result,(centers?.[i*2] || 0)/2,(centers?.[i*2+1] || 0)/2);
 }
 
 // The tablet and notebook orbits are encoded at 24 fps with a keyframe
@@ -245,7 +252,7 @@ async function spin() {
     await img.decode();
     if (inspecting && request===wanted) {
       $("phone").src=img.src;
-      showTurn(img);
+      showTurn(img,turnCenters[phone.rev],Number(frame));
     }
   } catch {
     if (inspecting && request===wanted) status("This angle couldn’t load. Try another angle.");

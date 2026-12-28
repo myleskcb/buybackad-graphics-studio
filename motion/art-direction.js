@@ -14,7 +14,8 @@
 // An ad saved with a direction carries st.art (its name) and st.art_rev (the revision it was made with).
 import { canvas, fontCss, formatNumber, lum, clamp, rng, contrastOf } from "./engine.js";
 
-import { deviceMix, mixIds, mixPicture, mixReady } from "./device-mix.js";
+import { isCarton } from "./box-selection.js";
+import { CUTOUT_REV, deviceMix, mixIds, mixPicture, mixReady } from "./device-mix.js";
 
 export const ART_REV = 1;
 export const ART = {
@@ -110,7 +111,7 @@ function picture(src) {
   return e;
 }
 const srcOf = (id, art) => art === "portrait" && PLATE[id] ? here("./art/plates/" + id + ".jpg")
-  : /^\d{2}e?(-|$)|^se/.test(id) ? here("./phones/" + id + ".webp") : here("../assets/cutouts/" + id.replace(/^sub-/, "").replace(/@.*$/, "") + ".webp");
+  : /^\d{2}e?(-|$)|^se/.test(id) ? here("./phones/" + id + ".webp?v=" + CUTOUT_REV) : here("../assets/cutouts/" + id.replace(/^sub-/, "").replace(/@.*$/, "") + ".webp?v=" + CUTOUT_REV);
 
 /** Whether a picture stands out on a colour set, as it was judged by eye. A set nobody limited takes anything. */
 const suitsOn = (art, id, key) => { if (art === "poster" && mixIds(id).length) return true; if (art === "poster" && SUITS[id]) return SUITS[id].includes(key[0]); const s = (SCHEMES[art] || []).find(q => q.key === key); return !s || !s.suits || s.suits.includes(id); };
@@ -597,8 +598,10 @@ export function paintArt(c, ad, t) {
     const go = ease(t / 1.4), drift = clamp(t / T, 0, 1);
     if (P.plate) plateOn(c, S, P, pic.img, 1.06 - .06 * ease(t / T));
     else {
-      const enter = (1 - go) * S.U * .05, breathe = Math.sin(drift * Math.PI) * S.U * .008;
-      cutOn(c, S, { ...P, y: P.y + (P.floor ? 0 : -enter - breathe), x: P.x + (P.floor ? enter : 0), rot: (P.rot || 0) + (P.floor ? 0 : (1 - go) * 5) }, pic, t, lum(C.ground) < .3);
+      const carton=isCarton(ad.st.art_product);
+      if (carton) mixPicture(ad.st.art_product,t,pic.img,Math.ceil(Math.max(P.rect[2]-P.rect[0],P.rect[3]-P.rect[1])*1.35));
+      const enter = carton ? 0 : (1 - go) * S.U * .05, breathe = carton ? 0 : Math.sin(drift * Math.PI) * S.U * .008;
+      cutOn(c, S, { ...P, y: P.y + (P.floor ? 0 : -enter - breathe), x: P.x + (P.floor ? enter : 0), rot: (P.rot || 0) + (P.floor || carton ? 0 : (1 - go) * 5) }, pic, t, lum(C.ground) < .3);
     }
   }
   for (const q of S.blocks) {

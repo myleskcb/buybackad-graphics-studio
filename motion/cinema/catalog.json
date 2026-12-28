@@ -457,10 +457,10 @@
    "type": "iphone",
    "name": "iPhone 16",
    "finish": "Teal",
-   "color": "#a4cfcc",
-   "rev": "69514d295358",
+   "color": "#a3c6c5",
+   "rev": "bca376ab4e67",
    "frames": "16-teal",
-   "turnRev": "701608da70"
+   "turnRev": "e7bc0fdecd"
   },
   {
    "id": "iphone-16-pink",
@@ -479,10 +479,10 @@
    "type": "iphone",
    "name": "iPhone 16",
    "finish": "White",
-   "color": "#f6f6f4",
-   "rev": "78ff9b6e8b21",
+   "color": "#e7e7e7",
+   "rev": "a698f51786eb",
    "frames": "16-white",
-   "turnRev": "eff93dd404"
+   "turnRev": "94cc2e41fa"
   },
   {
    "id": "iphone-16-black",
@@ -490,10 +490,10 @@
    "type": "iphone",
    "name": "iPhone 16",
    "finish": "Black",
-   "color": "#414243",
-   "rev": "ee6e3d8a17c4",
+   "color": "#343537",
+   "rev": "5e2930d006a6",
    "frames": "16-black",
-   "turnRev": "a848ddca7c"
+   "turnRev": "ae318cc694"
   },
   {
    "id": "iphone-16-plus-ultramarine",
@@ -512,10 +512,10 @@
    "type": "iphone",
    "name": "iPhone 16 Plus",
    "finish": "Teal",
-   "color": "#a4cfcc",
-   "rev": "58935efd865a",
+   "color": "#a3c6c5",
+   "rev": "4d95d26dedef",
    "frames": "16-plus-teal",
-   "turnRev": "a32d345d6b"
+   "turnRev": "990b77c4fb"
   },
   {
    "id": "iphone-16-plus-pink",
@@ -534,10 +534,10 @@
    "type": "iphone",
    "name": "iPhone 16 Plus",
    "finish": "White",
-   "color": "#f6f6f4",
-   "rev": "9e857058cd38",
+   "color": "#e7e7e7",
+   "rev": "56fa55280b94",
    "frames": "16-plus-white",
-   "turnRev": "8a69b40e69"
+   "turnRev": "c964d53712"
   },
   {
    "id": "iphone-16-plus-black",
@@ -545,10 +545,10 @@
    "type": "iphone",
    "name": "iPhone 16 Plus",
    "finish": "Black",
-   "color": "#414243",
-   "rev": "d6d2329cdad7",
+   "color": "#343537",
+   "rev": "138bab0057a9",
    "frames": "16-plus-black",
-   "turnRev": "2308304302"
+   "turnRev": "f554081eea"
   },
   {
    "id": "16-pro-black",
@@ -743,10 +743,10 @@
    "type": "iphone",
    "name": "iPhone 17",
    "finish": "White",
-   "color": "#f5f5f3",
-   "rev": "b6b6157239d8",
+   "color": "#e7e7e7",
+   "rev": "e695aea5eb7b",
    "frames": "iphone-17-white",
-   "turnRev": "1ebc358cfe"
+   "turnRev": "91abaa69dd"
   },
   {
    "id": "iphone-17-black",
@@ -754,10 +754,10 @@
    "type": "iphone",
    "name": "iPhone 17",
    "finish": "Black",
-   "color": "#47494a",
-   "rev": "344d3889aca8",
+   "color": "#3f4044",
+   "rev": "57a3f1a08def",
    "frames": "iphone-17-black",
-   "turnRev": "e61d92f8b9"
+   "turnRev": "9e419667ee"
   },
   {
    "id": "iphone-air-sky-blue",

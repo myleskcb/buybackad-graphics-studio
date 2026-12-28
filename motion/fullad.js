@@ -1,3 +1,5 @@
+import { isCarton } from "./box-selection.js";
+import { mixPicture } from "./device-mix.js";
 import { STAGE_LAYOUTS } from "./stage-layout.js";
 import { fixedOffer, contactError } from "./shop-offer.js";
 import { TRACKS } from "./tracks.js";
@@ -1984,6 +1986,21 @@ export class FullAd extends Ad {
     this._drawRays(ctx, t);
     if (this.liveGround) this._drawLiveGround(ctx, t);
     holidayGround(ctx, this, t);
+    if (isCarton(this.st.device_mix) && this.full.group) {
+      // Keep all cartons inside one measured box. A shared ease puts the
+      // group in place without introducing a different drift on each item.
+      const [l,u,r,b]=this.full.group;
+      const pic=this._still ? (this.boxPhoto ||= mixPicture(this.st.device_mix))
+        : (this.boxMotion=mixPicture(this.st.device_mix,t,this.boxMotion,Math.ceil(Math.max(r-l,b-u)*1.35)));
+      const p=this._still ? 1 : Math.min(1,Math.max(0,t/.68));
+      const scale=Math.min((r-l)/pic.width,(b-u)/pic.height)*(1-.085*(1-p)**3);
+      const w=pic.width*scale,h=pic.height*scale;
+      ctx.save();ctx.translate((l+r)/2,(u+b)/2);
+      ctx.imageSmoothingQuality="high";ctx.shadowColor="rgba(0,0,0,.26)";
+      ctx.shadowOffsetY=h*.018;ctx.shadowBlur=Math.max(2,h*.032);
+      ctx.drawImage(pic,-w/2,-h/2,w,h);ctx.restore();
+      return this.acc;
+    }
     this.drawOrder.forEach((i, n) => {
       const q = this.phones[i], p = prog(t, .12 + n * .14, .6); if (p <= 0) return;
       const w = q.w * q.size, h = q.h * q.size, rise = (1 - (1 - (1 - p) ** 3)) * H * .05;

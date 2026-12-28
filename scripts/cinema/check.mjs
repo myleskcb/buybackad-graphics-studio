@@ -32,7 +32,7 @@ try {
     document.createElement=(tag,...args)=>{
       const el=create(tag,...args);
       if(tag==="video")el.addEventListener("seeked",()=>{
-        if(el.src.endsWith("-preview.mp4"))window.paintedTime=el.currentTime;
+        if(new URL(el.src,location.href).pathname.endsWith("-preview.mp4"))window.paintedTime=el.currentTime;
       });
       return el;
     };
