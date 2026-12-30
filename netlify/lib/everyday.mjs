@@ -5,7 +5,8 @@ import { sha256 } from "./mail.mjs";
 
 const grade = new Set(["", "good", "neutral", "bad"]);
 const aspects = new Set(["layout", "motion", "music", "effects", "background", "product"]);
-const valid = (id) => /^e(0[1-9]|[123]\d|4[0-8])[a-d]$/.test(id) || seasonalIDs.has(id);
+const valid = (id) =>
+  /^e(0[1-9]|[123]\d|4[0-8])[a-d]$/.test(id) || /^c(0[1-9]|[123]\d|4[0-8])$/.test(id) || seasonalIDs.has(id);
 const json = (data, status = 200) =>
   Response.json(data, {
     status,
@@ -13,7 +14,13 @@ const json = (data, status = 200) =>
   });
 const object = (x) => x && typeof x === "object" && !Array.isArray(x);
 function clean(v) {
-  if (!object(v) || !grade.has(v.grade) || !object(v.details) || typeof v.note !== "string" || v.note.length > 500)
+  if (
+    !object(v) ||
+    !grade.has(v.grade) ||
+    !object(v.details) ||
+    typeof v.note !== "string" ||
+    v.note.length > 500
+  )
     return null;
   const details = {};
   for (const [key, value] of Object.entries(v.details)) {
@@ -57,7 +64,8 @@ export async function everydayRatings(req, store, owner, shop = false) {
   try {
     data = JSON.parse(raw);
   } catch {}
-  if (!object(data) || data.version !== 1 || !object(data.votes)) return json({ error: "Invalid ratings." }, 400);
+  if (!object(data) || data.version !== 1 || !object(data.votes))
+    return json({ error: "Invalid ratings." }, 400);
   if (data.owner !== owner) return json({ error: "Account changed. Reload your ratings." }, 409);
   const entries = Object.entries(data.votes).map(([id, v]) => [id, clean(v)]);
   if (!entries.length || entries.length > 12 || entries.some(([id, v]) => !valid(id) || !v))

@@ -75,6 +75,9 @@ try {
   for (const data of [
     put("../e01a"),
     put("e99a"),
+    put("c00"),
+    put("c49"),
+    put("c02a"),
     put("yr17"),
     put("ny17"),
     put("xm09"),
@@ -119,11 +122,18 @@ try {
     assert(info.shop && !first.shop);
     const save = async (id, grade) =>
       assert.equal(
-        (await call(shopToken, { ...put(id, { grade, note: "Private note", details: {} }), owner: info.owner }))
-          .code,
+        (
+          await call(shopToken, {
+            ...put(id, { grade, note: "Private note", details: {} }),
+            owner: info.owner,
+          })
+        ).code,
         200,
       );
     await call(alice, put("ny13"));
+    assert.deepEqual((await sync()).data.scores, {});
+    await save("c01", "bad");
+    await save("c48", "good");
     assert.deepEqual((await sync()).data.scores, {});
     await save("e01a", "good");
     const sibling = (await sync()).data.scores[sha("ny05")];
@@ -133,14 +143,18 @@ try {
     await save("y151", "bad");
     const result = await sync();
     assert.match(result.cache, /no-store/);
-    const hit = await call("Studio " + token, undefined, select, { "X-Selection-Version": result.data.revision });
+    const hit = await call("Studio " + token, undefined, select, {
+      "X-Selection-Version": result.data.revision,
+    });
     assert(hit.data.unchanged && !hit.data.scores);
     const ranks = result.data.scores;
     assert.equal(ranks[sha("ny13")], -1);
     assert.equal(ranks[sha("y151")], -1);
     assert(ranks[sha("xm01")] >= 50 && ranks[sha("e01a")] >= 50);
     assert(!ranks[sha("ny05")]);
-    assert(!JSON.stringify(result.data).includes("Private") && !JSON.stringify(result.data).includes(info.owner));
+    assert(
+      !JSON.stringify(result.data).includes("Private") && !JSON.stringify(result.data).includes(info.owner),
+    );
     assert(Object.keys(ranks).every((x) => /^[a-f0-9]{64}$/.test(x)));
     await save("ny13", "neutral");
     assert.equal((await sync()).data.scores[sha("ny13")], undefined);
@@ -229,7 +243,7 @@ try {
       }, token);
       await p.goto(base + "ratings.html", { waitUntil: "domcontentloaded" });
       await p.waitForSelector("article [data-grade]:enabled");
-      assert.equal(await p.$$eval("article", (a) => a.length), 113);
+      assert.equal(await p.$$eval("article", (a) => a.length), 161);
       assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       return p;
     };
@@ -254,6 +268,7 @@ try {
     assert(await phone.$eval('[data-id="e01a"]', (el) => el.hidden));
     await phone.click("[data-filter=all]");
     for (const [set, count, id, grade] of [
+      ["cinema", 48, "c02", "neutral"],
       ["new-year", 16, "yr16", "good"],
       ["holiday", 22, "xm01", "bad"],
       ["mix", 27, "ny01", "neutral"],
@@ -275,11 +290,16 @@ try {
       assert(
         await phone.$eval(
           card,
-          (el) => el.querySelector(".movie").href.slice(0, -4) === el.querySelector(".photo").href.slice(0, -4),
+          (el) =>
+            el.querySelector(".movie").href.slice(0, -4) === el.querySelector(".photo").href.slice(0, -4),
         ),
       );
       await phone.click(card + " .toggle");
-      await phone.waitForFunction((sel) => document.querySelector(sel + " video").currentTime > 0.1, {}, card);
+      await phone.waitForFunction(
+        (sel) => document.querySelector(sel + " video").currentTime > 0.1,
+        {},
+        card,
+      );
       await phone.click("#play");
       await phone.click(card + " [data-grade=" + grade + "]");
       await waitSaved(phone);
@@ -287,10 +307,25 @@ try {
     }
     await phone.reload({ waitUntil: "domcontentloaded" });
     await waitSaved(phone);
+    await selected(phone, "c02", "neutral");
     await selected(phone, "yr16", "good");
     await selected(phone, "xm01", "bad");
     await selected(phone, "ny01", "neutral");
     assert.equal(await phone.$$eval("article:not([hidden])", (els) => els.length), 27);
+    await phone.click('[data-set="cinema"]');
+    assert.equal(await phone.$eval("#tally", (el) => el.textContent), "1 of 48 rated");
+    await phone.select("#subject", "MacBook");
+    await phone.reload({ waitUntil: "domcontentloaded" });
+    await waitSaved(phone);
+    assert.equal(await phone.$eval("#subject", (el) => el.value), "MacBook");
+    for (const [product, count] of [
+      ["MacBook", 5],
+      ["iPad", 3],
+      ["iPhone", 40],
+    ]) {
+      await phone.select("#subject", product);
+      assert.equal(await phone.$$eval("article:not([hidden])", (els) => els.length), count);
+    }
     await phone.click('[data-set="everyday"]');
     await phone.select("#subject", "MacBook");
     assert.equal(await phone.$$eval("article:not([hidden])", (els) => els.length), 5);
@@ -312,13 +347,15 @@ try {
     assert.equal((await call(alice)).data.votes.e02a.grade, "good");
     assert.equal(await phone.$eval("#tally", (el) => el.textContent), "4 of 48 rated");
     await phone.click('[data-set=""]');
-    assert.equal(await phone.$eval("#tally", (el) => el.textContent), "7 of 113 rated");
+    assert.equal(await phone.$eval("#tally", (el) => el.textContent), "8 of 161 rated");
     await phone.evaluate(() => window.pgfxAccount.signout());
-    assert.equal(await phone.$eval("#tally", (el) => el.textContent), "0 of 113 rated");
+    assert.equal(await phone.$eval("#tally", (el) => el.textContent), "0 of 161 rated");
     await phone.evaluate(() => window.pgfxAccount.login("bob@example.invalid", "test-password"));
     await waitSaved(phone);
-    assert.equal(await phone.$eval("#tally", (el) => el.textContent), "0 of 113 rated");
-    console.log("Board passed · desktop, phone, votes, notes, filters, playback, sync, retry and account switch");
+    assert.equal(await phone.$eval("#tally", (el) => el.textContent), "0 of 161 rated");
+    console.log(
+      "Board passed · desktop, phone, votes, notes, filters, playback, sync, retry and account switch",
+    );
     await a.bringToFront();
     await a.evaluate(
       () =>
@@ -361,7 +398,9 @@ try {
     await a.waitForFunction(
       (first) =>
         document.querySelectorAll("#scene-cards select").length === 3 &&
-        ![...document.querySelectorAll("#scene-cards select")].some((e) => e.getAttribute("aria-label") === first),
+        ![...document.querySelectorAll("#scene-cards select")].some(
+          (e) => e.getAttribute("aria-label") === first,
+        ),
       {},
       checks[0][0],
     );

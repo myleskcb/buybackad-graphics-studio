@@ -21,7 +21,8 @@ const ratings = preferences(refresh, (text, mode) => {
   $("sync").textContent = text;
   $("sync").dataset.mode = mode;
   $("signin").hidden = !["auth", "guest", "retry"].includes(mode);
-  $("signin").textContent = mode === "retry" ? "Retry" : mode === "auth" ? "Sign in again" : "Sign in to sync";
+  $("signin").textContent =
+    mode === "retry" ? "Retry" : mode === "auth" ? "Sign in again" : "Sign in to sync";
   $("signin").onclick = mode === "retry" ? ratings.sync : ratings.signIn;
   $("sync").parentElement.toggleAttribute("data-guest", mode === "guest");
 });
@@ -53,7 +54,8 @@ function start(next, rest = [], scroll = false) {
   stop();
   const c = (playing = cards.get(next.id));
   queue = rest;
-  if (scroll || c.card.getBoundingClientRect().bottom > innerHeight) c.card.scrollIntoView({ block: "nearest" });
+  if (scroll || c.card.getBoundingClientRect().bottom > innerHeight)
+    c.card.scrollIntoView({ block: "nearest" });
   $("alert").hidden = true;
   c.video.src = c.url + ".mp4";
   c.video.muted = false;
@@ -77,7 +79,12 @@ function create(item) {
   const card = $("card").content.firstElementChild.cloneNode(true);
   const el = (selector) => card.querySelector(selector);
   const name = item.name || everydayFilm(recipe.key).name;
-  const url = item.pair ? "../assets/offerup-ny27/" + item.pair : "../assets/everyday/" + pairs[id];
+  const url =
+    item.set === "cinema"
+      ? "../assets/cinema48/" + item.pair
+      : item.pair
+        ? "../assets/offerup-ny27/" + item.pair
+        : "../assets/everyday/" + pairs[id];
   const c = {
     name,
     card,
@@ -94,6 +101,10 @@ function create(item) {
   el("h2").textContent = name;
   el(".direction").textContent = item.design.toUpperCase() + " · " + item.direction;
   el(".product").textContent = product(item) + (recipe.stage_background ? " · Hailuo" : "") + " · 8s";
+  if (item.set === "cinema") {
+    el(".casting").hidden = false;
+    el(".casting").textContent = item.cast;
+  }
   el(".song span").textContent = song.title;
   el(".song").title = song.title;
   el(".credit").textContent = (song.credit || song.title) + " · 8s edit";
@@ -155,7 +166,7 @@ function create(item) {
   $("grid").append(card);
 }
 function refresh() {
-  $("shop").hidden = !ratings.shop;
+  $("shop").hidden = !ratings.shop || set === "cinema";
   const board = ratings.board;
   const match = (item) =>
     (!set || collection(item) === set) &&
@@ -210,13 +221,26 @@ function choose(value) {
   refresh();
   document.querySelector(".tools").scrollIntoView({ block: "nearest" });
 }
-function selectSet(value) {
+function saveFilters() {
+  const link = new URL(location.href);
+  for (const [key, value] of [
+    ["set", set],
+    ["product", $("subject").value],
+  ]) {
+    if (value) link.searchParams.set(key, value);
+    else link.searchParams.delete(key);
+  }
+  history.replaceState(null, "", link);
+}
+function selectSet(value, subject = "") {
   set = sets.some((b) => b.dataset.set === value) ? value : "";
   const group = editions.filter((item) => !set || collection(item) === set);
   for (const button of sets) {
     const id = button.dataset.set;
     button.setAttribute("aria-pressed", String(id === set));
-    button.querySelector("span").textContent = editions.filter((item) => !id || collection(item) === id).length;
+    button.querySelector("span").textContent = editions.filter(
+      (item) => !id || collection(item) === id,
+    ).length;
   }
   $("scope").textContent =
     {
@@ -224,6 +248,8 @@ function selectSet(value) {
         "The 16 original New Year designs. Rate a specific OfferUp cut in the mix to override its design rating.",
       holiday: "Eight dated holiday ads and 14 versions for recurring schedules.",
       mix: "The 16 dated ads and 11 recurring versions for December 25 through January 3, including standard styles.",
+      cinema:
+        "Rate 48 commercials in 3D. Open the details to rate the motion, music and effects separately. Your ratings shape the Cinema top three. They leave the original ads and OfferUp queue unchanged.",
       everyday: "The 48 Everyday designs used for your video maker suggestions.",
     }[set] || "";
   $("scope").hidden = !set;
@@ -234,19 +260,22 @@ function selectSet(value) {
   for (const opt of $("subject").options)
     opt.disabled = !!opt.value && !group.some((item) => product(item) === opt.value);
   $("subject").hidden = new Set(group.map(product)).size < 2;
-  const link = new URL(location.href);
-  if (set) link.searchParams.set("set", set);
-  else link.searchParams.delete("set");
-  history.replaceState(null, "", link);
+  if (subject && group.some((item) => product(item) === subject)) $("subject").value = subject;
+  saveFilters();
 }
 for (const b of sets)
   b.onclick = () => {
     selectSet(b.dataset.set);
     choose("all");
   };
-selectSet(new URL(location.href).searchParams.get("set"));
+const params = new URL(location.href).searchParams;
+selectSet(params.get("set"), params.get("product"));
 for (const b of filters) b.onclick = () => choose(b.dataset.filter);
-$("subject").onchange = $("family").onchange = () => choose(filter);
+$("subject").onchange = () => {
+  saveFilters();
+  choose(filter);
+};
+$("family").onchange = () => choose(filter);
 $("reset").onclick = () => {
   selectSet("");
   choose("all");
