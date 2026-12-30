@@ -382,8 +382,147 @@
     });
   }
 
+  // Keep the desktop furniture off the ad background. The wallpaper alone
+  // works in square crops, the menu and Dock are drawn only on the glass.
+  function coast(g, W, H, twilight){
+    g.save(); g.scale(W/1600, H/1000);
+    const field = (curve, a, b, stops) => {
+      g.fillStyle = lin(g, ...a, ...b, stops);
+      g.fill(new Path2D(curve + ' L1610 1010 H-10 Z'));
+    };
+    field('M-10 -10 H1610', [750,-10], [958,585], twilight
+      ? [[0,'#302099'],[.49,'#b56dfa'],[.84,'#ff99ac'],[1,'#ffeae5']]
+      : [[0,'#2caeea'],[.4,'#87dbff'],[.68,'#ffe5ca'],[1,'#ff8855']]);
+    field('M-10 50 C415 40 540 238 854 292 S1470 417 1610 647', [460,70], [702,584], twilight
+      ? [[0,'#703fda'],[.56,'#fe6fce'],[1,'#ffb470']]
+      : [[0,'#ff483e'],[.32,'#ff7024'],[.8,'#ffb749'],[1,'#fff1b7']]);
+    field('M-10 84 C311 167 478 451 852 408 C1211 369 1267 682 1610 660', [320,80], [247,704], twilight
+      ? [[0,'#4321a2'],[.5,'#b129b5'],[1,'#ff596a']]
+      : [[0,'#e21437'],[.45,'#ff3756'],[.78,'#ff8763'],[1,'#ffb092']]);
+    field('M-10 120 C213 249 262 423 526 508 S1064 537 1610 850', [128,183], [430,824],
+      [[0,twilight?'#261888':'#a00a49'],[.53,twilight?'#5e25cd':'#fd2265'],[1,'#fc6378']]);
+    field('M-10 890 C381 847 700 548 1096 529 C1382 510 1454 420 1610 347', [1190,444], [1260,700],
+      [[0,'#fffdee'],[.25,'#87f3f4'],[.69,'#0cbbf1'],[1,'#2368f5']]);
+    field('M-10 945 C388 838 635 589 1130 582 C1353 579 1477 432 1610 356', [910,497], [930,873],
+      [[0,'#7de3ff'],[.36,'#0b91f4'],[.76,'#0747cf'],[1,'#241ab8']]);
+    field('M-10 1070 C497 781 887 667 1234 612 C1425 582 1545 427 1610 369', [1245,571], [1400,974],
+      [[0,'#0638b2'],[.38,'#071d8e'],[1,twilight?'#230566':'#131062']]);
+    field('M-10 253 C305 743 524 481 763 788 S1317 887 1610 790', [20,400], [780,960],
+      [[0,twilight?'#2024a8':'#6d115d'],[.44,twilight?'#4c43fc':'#b920ac'],[1,'#391ab8']]);
+    field('M-10 385 C321 797 570 549 779 843 S1462 927 1610 938', [70,692], [545,1130],
+      [[0,'#350477'],[.5,'#6212c9'],[1,'#1c087e']]);
+    g.restore();
+  }
+
+  function desktop(g, W, H){
+    g.save(); g.scale(W/1600, H/1000);
+    function tile(x,y,w,h,r,fill,edge){
+      g.beginPath(); g.roundRect(x,y,w,h,r); g.fillStyle = fill; g.fill();
+      if (edge){ g.strokeStyle = edge; g.lineWidth = 1.5; g.stroke(); }
+    }
+    function path(d, fill, weight){
+      const p = new Path2D(d);
+      if (weight){ g.strokeStyle = fill; g.lineWidth = weight; g.stroke(p); }
+      else { g.fillStyle = fill; g.fill(p); }
+    }
+    g.lineCap = g.lineJoin = 'round';
+    tile(0,0,1600,35,0,'#0b18353a');
+    g.fillStyle = 'white'; g.font = 'bold 17px Helvetica, sans-serif';
+    g.fillText('Finder',54,24);
+    g.font = '16px Helvetica, sans-serif';
+    g.fillText('File     Edit     View     Go     Window     Help',129,24);
+    g.fillText('9:41 AM',1513,24);
+    path('M26 11 Q20 10 20 17 Q20 23 25 26 L29 25 L33 26 Q36 25 37 21 Q31 18 36 13 Q33 9 29 12Z M28 10 Q28 6 33 5 Q33 10 28 10', 'white');
+    tile(1408,12,23,11,3,'#ffffff22','white'); tile(1410,14,17,7,1,'white');
+    path('M1447 14 Q1457 5 1467 14 M1450 18 Q1457 11 1464 18 M1454 21 Q1457 17 1460 21','white',2.4);
+    path('M1491 19 a5 5 0 1 0 -1 1 l5 5','white',2);
+    g.translate(800,932);
+    g.shadowBlur = W*.009; g.shadowOffsetY = H*.004; g.shadowColor = '#11072d70';
+    tile(-493,-45,986,91,28,'#dbeaff64','#ffffffa1');
+    g.shadowBlur = 0; g.shadowOffsetY = 0;
+    // Small pictograms at a constant optical size, with no downloaded app icons.
+    const icons = [
+      ['#3ac5ff','#186bf5','M2 -31 H15 Q31 -31 31 -16 V16 Q31 31 16 31 H-2 L-5 3 H-12 Q-8 -22 2 -31'],
+      ['#fafcff','#c8d6ff'],['#6bef57','#0fba46'],['#2487ff','#34c7fd'],
+      ['#e0efff','#fff'],['#6deb5c','#06b841'],['#fff','#eef2ff'],['#ffe449','#ffba17'],
+      ['#4b428c','#100f26'],['#ff597d','#ec0f43'],['#0bd0ff','#164cff'],['#aab6cc','#5d657d'],
+      ['#d3e7ff','#6abaff'],['#fbfdff','#b9c9da']
+    ];
+    icons.forEach(([top,bottom,shape],i) => {
+      g.save(); g.translate(-451 + i*68 + (i>11?17:0),-1);
+      tile(-30,-30,60,60,15,lin(g,0,-30,0,30,[[0,top],[1,bottom]]),'#ffffff59');
+      if (i === 0){
+        path(shape, '#f0f5ff'); path('M-18 8 Q0 21 18 8 M-14 -13 v5 M13 -13 v5','#112c62',2.6);
+      } else if (i === 1){
+        tile(-26,-26,52,52,26,'#0a90f5','white'); path('M-18 19 L-4 -4 L19 -19 L4 4Z','white'); path('M-4 -4 L19 -19 L4 4Z','#ff433d');
+      } else if (i === 2){ path('M-12 14 C-36 3 -15 -28 10 -17 C38 -5 16 22 -6 17 L-18 22 Z','white'); }
+      else if (i === 3){ tile(-21,-14,42,29,4,'white'); path('M-21 -11 L0 4 L21 -11','#47aafa',2.5); }
+      else if (i === 4){
+        for(let j=0;j<8;j++){ g.rotate(Math.PI/4); tile(-6,-24,12,24,6,'hsla('+j*45+',90%,55%,.86)'); }
+      } else if (i === 5){ tile(-21,-14,29,28,6,'white'); path('M11 -6 L22 -14 V14 L11 6Z','white'); }
+      else if (i === 6){ g.fillStyle='#ee273a'; g.font='bold 12px Helvetica'; g.fillText('MON',-14,-10); g.fillStyle='#121424'; g.font='31px Helvetica'; g.fillText('12',-17,20); }
+      else if (i === 7){ tile(-29,-12,58,40,9,'#fffef9'); for(let j=-3;j<23;j+=8)tile(-23,j,46,1,0,'#b8c3cc'); }
+      else if (i === 8){ path('M-12 -17 L17 0 L-12 17Z','#fff'); }
+      else if (i === 9){ path('M-11 10 V-13 L14 -18 V8 M-10 -7 L13 -12','white',4); tile(-22,6,13,10,6,'white'); tile(3,5,13,10,6,'white'); }
+      else if (i === 10){ path('M-16 17 L4 -18 M-5 -18 L16 17 M-20 8 H20','white',5); }
+      else if (i === 11){ for(let r=23;r>0;r-=7)tile(-r,-r,r*2,r*2,r,'#42495c','#e5e9f1'); }
+      else if (i === 12){ path('M-43 -28 V29','#ffffff8c',2); path('M0 -15 V12 M-9 3 L0 13 L9 3 M-11 18 H11','#0569bd',3); }
+      else { tile(-17,-20,34,41,6,'#b1bdcd','white'); tile(-22,-22,44,7,3,'white'); }
+      g.restore();
+    });
+    g.restore();
+  }
+
+  // A continuous hand-lettered greeting for the seven 24-inch finishes.
+  // The colour field bleeds past the glass. Lettering keeps its proportions.
+  const greetings = {
+    blue:   ['#183fa8','#338ff6','#74e8ff','#efeaff'],
+    green:  ['#00675c','#16b689','#99f5d4','#fcffb2'],
+    pink:   ['#bc174a','#fd4d75','#ffad98','#ffe3eb'],
+    purple: ['#5120ad','#9863ef','#c2b7ff','#ffc3ee'],
+    orange: ['#ce391a','#ff7930','#ffcc77','#ffebcb'],
+    yellow: ['#c56700','#fcae0c','#ffe466','#fff7ba'],
+    silver: ['#3a465e','#849cbf','#c7dae6','#fff6e9'],
+  };
+  function hello(finish, W, H){
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d'), [ink, mid, lit, tint] = greetings[finish] || greetings.blue;
+    g.scale(W/1000, H/562);
+    g.fillStyle = lin(g, 120, 595, 815, -60, [[0, ink], [.42, mid], [.79, lit], [1, tint]]);
+    g.fillRect(0, 0, 1000, 562);
+    g.lineCap = g.lineJoin = 'round';
+    // Broad translucent curves at the edges of the screen, like a second
+    // pass of the same pen. Let the light through at their intersections.
+    for (const d of [
+      'M-140 271 Q240 213 282 -142', 'M-109 568 Q255 218 143 -154',
+      'M887 732 C858 398 975 212 1178 311', 'M510 657 Q1036 427 1110 36'
+    ]){
+      const p = new Path2D(d);
+      g.shadowColor = ink+'59'; g.shadowBlur = W*.025;
+      for (const [width, col] of [[123,ink+'21'],[120,'#ffffff33'],[115,'#ffffff0f'],[109,'#ffffff09']]){
+        g.lineWidth = width; g.strokeStyle = col; g.stroke(p); g.shadowColor = 'transparent';
+      }
+    }
+    g.setTransform(1, 0, 0, 1, W/2, H/2);
+    const scale = Math.min(W/1000, H/562)*.79;
+    g.scale(scale, scale); g.translate(-494, -278);
+    const word = new Path2D('M101 348 C171 317 301 126 242 126 C184 126 156 343 146 410 ' +
+      'C169 297 268 209 242 319 C210 440 269 424 338 354 C435 255 365 231 320 308 ' +
+      'C269 396 357 466 457 343 C524 261 571 110 522 122 C468 135 405 435 493 411 ' +
+      'C580 383 713 100 648 121 C584 142 536 450 620 406 C667 383 689 322 725 287 ' +
+      'C660 335 665 447 742 406 C823 361 786 222 733 286 C696 339 818 375 889 279');
+    g.shadowBlur = scale*18; g.shadowOffsetY = scale*8; g.shadowColor = ink+'a8';
+    g.lineWidth = 36; g.strokeStyle = ink+'58'; g.stroke(word);
+    g.shadowColor = 'transparent'; g.lineWidth = 33;
+    g.strokeStyle = lin(g, 340, 108, 380, 425, [[0, '#ffffff'], [.68, '#fffffffa'], [1, tint]]);
+    g.stroke(word);
+    return c;
+  }
+
   /* ── the catalogue. Keys are letters only (grounds.js parse() reads [A-Za-z]+). ── */
   const WALLS = [
+    { key:'wpCoast', name:'Pacific coast', note:'coral cliffs and a sapphire bay', draw:(g,W,H) => coast(g,W,H,false), desktop:true },
+    { key:'wpCoastDusk', name:'Pacific coast, dusk', note:'indigo cliffs and a rose sunset', draw:(g,W,H) => coast(g,W,H,true), desktop:true },
     { key:'wpTahoeDay',     name:'Tahoe, day',          note:'clear water over granite, snow on the peaks',       draw:(g, W, H) => tahoe(g, W, H, 'day') },
     { key:'wpTahoeDusk',    name:'Tahoe, dusk',         note:'the lake under a warm evening sky',                 draw:(g, W, H) => tahoe(g, W, H, 'dusk') },
     { key:'wpTahoeNight',   name:'Tahoe, night',        note:'moonlight on the lake and the snow',                draw:(g, W, H) => tahoe(g, W, H, 'night') },
@@ -433,6 +572,7 @@
     const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h);
     const wall = byKey[key]; if (!wall) return c;
     const g = c.getContext('2d'); g.save(); wall.draw(g, c.width, c.height); g.restore();
+    if (wall.desktop) desktop(g, c.width, c.height);
     return c;
   }
 
@@ -540,7 +680,7 @@
      photograph loads on first use, and a thumbnail does not wait for it). A
      library card (showcase) keeps its screen as photographed unless the
      visitor picks one: its thumbnail and its library render are baked. */
-  const DEFAULTS = ['wpTahoeDay', 'wpGateSunset', 'wpTahoeGlass', 'wpGateNight', 'wpTahoeDusk', 'wpGateFog', 'wpGoldCurves', 'wpTahoeNight'];
+  const DEFAULTS = ['wpCoast', 'wpCoastDusk', 'wpTahoeGlass', 'wpCoast', 'wpTahoeDusk', 'wpCoastDusk', 'wpCoast', 'wpCoastDusk'];
   const DEF = new Map();
   function defaultFor(tplId){
     if (!tplId) return '';
@@ -584,7 +724,7 @@
 
   /* ── THE STUDIO (app.js loaded first; nothing here if it was not) ────────── */
   if (typeof fabric === 'undefined' || typeof buildLayer !== 'function' || typeof renderEzCanvas !== 'function') {
-    window.MAC_WALLPAPERS = { list: WALLS.map(w => ({ key: w.key, name: w.name, note: w.note })), paint, SCREENS, screenOf, litFor };
+    window.MAC_WALLPAPERS = { hello, list: WALLS.map(w => ({ key: w.key, name: w.name, note: w.note })), paint, SCREENS, screenOf, litFor };
     return;
   }
   try { EXTRA_PROPS.push('pgScreen'); } catch (e){}
@@ -778,5 +918,5 @@
   if (typeof bgList === 'function') bgList().then(all => { const r = (all || []).find(x => x.id === OWN_ID);
     if (r && typeof r.data === 'string' && /^data:image\//.test(r.data)) useOwn(r.data, false); }).catch(() => {});
 
-  window.MAC_WALLPAPERS = { list: WALLS.map(w => ({ key: w.key, name: w.name, note: w.note })), photos: PHOTOS, loadPhoto, paint, SCREENS, screenOf, litFor, BG_SCREENS, bgScreenOf, screen: ST };
+  window.MAC_WALLPAPERS = { hello, list: WALLS.map(w => ({ key: w.key, name: w.name, note: w.note })), photos: PHOTOS, loadPhoto, paint, SCREENS, screenOf, litFor, BG_SCREENS, bgScreenOf, screen: ST };
 })();

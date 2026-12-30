@@ -1,5 +1,5 @@
 import { boxes } from "./box-catalog.js";
-import { sets, chooseBox, isCarton } from "./box-selection.js";
+import { sets, chooseBox, isCarton, isMacPair, macDevices, namedMacs } from "./box-selection.js";
 import { boxFrame, boxPose, prepareCarton } from "./box-view.js";
 
 // Studio catalogue and turn frames, plus Cycles renders of iPads and MacBooks.
@@ -74,20 +74,32 @@ const groups = {
   "mix-mini-berry-airviolet": [0.065, ["mini",0.8,-4,0], ["berry",0.93,0,1], ["airviolet",1,5,2]],
   "mix-coral-azure": [-0.18, ["coral",0.92,-7,0], ["azure",1,4,1]],
   "mix-mini-pro-lemon": [0.063, ["mini",0.8,-5,0], ["pro",1,0,2], ["lemon",0.94,5,1]],
-  "mix-silver": [0, ["silver",1,0,0]],
   "mix-macback-black": [-0.18, ["macback",0.89,0,0], ["black",1,0,1]],
   "mix-side-macback": [-0.12, ["side",1,0,0], ["macback",0.89,0,1]],
   "mix-sky-silver": [0.035, ["sky",0.87,0,0], ["silver",1,0,1]],
   "mix-black-night": [0.035, ["black",1,0,0], ["night",0.92,0,1]],
   "mix-sky-black-night": [0.072, ["sky",0.91,0,0], ["black",1,0,1], ["night",0.96,0,2]],
   "mix-sky-black": [-0.25, ["sky",0.94,0,1], ["black",1,0,0]],
-  "mix-black-silver": [0.08, ["black",1,0,0], ["silver",0.9,0,1]],
+  "mix-black-silver": [0.08, ["black",1,0,0], ["silverDesktop",0.9,0,1]],
 };
 
 for(const [id,box] of Object.entries(boxes)){
   views["carton-"+id]=[box.file,box.model,box.finish];
 }
+const macSolos = [];
 for(const [key,[,,...ids]] of Object.entries(sets)){
+  if (isMacPair(key)) {
+    const [box,view] = ids;
+    if (view.endsWith("Desktop")) {
+      const [file,model,finish] = views[macDevices[box]];
+      views[view] = [file+"-desktop",model,finish];
+    }
+    macSolos.push("mix-"+view);
+    groups["mix-"+view] = [0,[view,1,0,0]];
+    // Share a baseline. Only the box turns, leaving the screen legible.
+    groups[key]=[.035,["carton-"+box,1,0,0],[view,.85,0,1]];
+    continue;
+  }
   const height=id=>boxes[id].size?.[1]||1;
   const max=Math.max(...ids.map(height));
   groups[key]=[.045,...ids.map((id,i)=>["carton-"+id,height(id)/max,0,i])];
@@ -116,18 +128,27 @@ export function productLine(st) {
 export function deviceMix(st, seed, picked = false) {
   const text = [st.headline, st.feed_line ?? st.tag].join(" ");
   const line = productLine(st), both = line === "both";
+  const held=st.art_lock_product && st.art_product;
   // Quick ad pins the actual products from the previous ad, including
   // cartons. Recover the group to keep its sizing and motion.
-  if (st.pin_phones?.length && !st.season_stage && st.box_view !== "device") {
-    const pin = Object.keys(sets).find(k => sets[k][0] === line && mixIds(k).join() === st.pin_phones.join());
-    if (pin) return pin;
+  if (!st.season_stage && (held || st.pin_phones?.length)) {
+    const pin = st.pin_phones?.length && Object.keys(sets).find(k => sets[k][0]===line && mixIds(k).join()===st.pin_phones.join());
+    const key = pin || held;
+    if (isCarton(key) && sets[key][0]===line) {
+      if (isMacPair(key) && st.box_view==="boxes") return "box-"+sets[key][2];
+      if (isMacPair(key) && st.box_view==="device") return "mix-"+sets[key][3];
+      if (st.box_view!=="device") return key;
+    }
   }
-  const held=st.art_lock_product && st.art_product;
-  if (held && st.box_view!=="device" && isCarton(held) && sets[held][0]===line && !st.season_stage) return held;
   const carton=chooseBox(st,line,seed>>>0,picked);
   if(carton)return carton;
   if (!Object.hasOwn(choices, line)) return "";
   const list = choices[line];
+  if (line === "mac" && !st.season_stage && st.box_view !== "boxes") {
+    if (macSolos.includes(held)) return held;
+    const pin = st.pin_phones?.length === 1 && macSolos.find(k => mixIds(k)[0] === st.pin_phones[0]);
+    if (pin) return pin;
+  }
   if (line === "iphone" && Array.isArray(st.pin_phones) && st.pin_phones.length && !st.season_stage) {
     const pin = list.find(k => k && mixIds(k).join() === st.pin_phones.join());
     if (pin) return pin;
@@ -141,8 +162,21 @@ export function deviceMix(st, seed, picked = false) {
   }
   // Keep manual picks, stock-specific ads, native portrait plates and the shop's staged films.
   const range = /\b(?:pro|air|mini)\b.*\b(?:pro|air|mini)\b/i.test(st.headline);
-  if (picked || st.art_lock_product || st.season_stage || st.art === "portrait" ||
-      /\bneo\b/i.test(text) || !range && /\b(?:iphone\s*\d+|ipad\s+(?:air|pro|mini)|macbook\s+(?:pro|air))\b/i.test(st.headline)) return "";
+  if (picked || st.art_lock_product || st.season_stage || st.art === "portrait" || /\bneo\b/i.test(text)) return "";
+  if (line === "mac") {
+    if (st.pin_phones?.length || st.phones?.some(id => String(id).startsWith("upload-"))) return "";
+    const named = namedMacs(st);
+    if (named) {
+      const available = named.filter(id => macDevices[id]);
+      if (available.length && st.box_view !== "boxes") {
+        const id = available[n % available.length];
+        const color = id.startsWith("mbp") && Math.floor(n / available.length) % 4 === 2;
+        return "mix-"+macDevices[id]+(color ? "Desktop" : "");
+      }
+      return named.length && !st.box_view ? "box-"+named[n%named.length] : "";
+    }
+  }
+  if (!range && /\b(?:iphone\s*\d+|ipad\s+(?:air|pro|mini)|macbook\s+(?:pro|air))\b/i.test(st.headline)) return "";
   const choice = list[n % list.length];
   if (line === "iphone" && /\b(?:two|2|dos)\s+iphones\b/i.test(text)) {
     const pairs = list.filter(k => k && groups[k].length === 3);
@@ -153,7 +187,7 @@ export function deviceMix(st, seed, picked = false) {
 
 // Mixed compositions and individual pictures share the same 30-day cache.
 // Bump with ASSET_REV in app.js whenever a cutout is replaced in place.
-export const CUTOUT_REV = "20261228b";
+export const CUTOUT_REV = "20261229mac1";
 const images = new Map();
 export async function mixReady(key, phones) {
   if (!Object.hasOwn(groups, key)) return;

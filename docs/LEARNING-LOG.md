@@ -7742,3 +7742,13 @@ The separate CVD report is byte-identical to 97e4581c4. White on Pink, Yellow on
 **Changed** The regular product opening now fits the headline, supplied model line and contact from the first frame. The single cutout moves into the final layout. The static output and separate holiday and countdown shots keep their existing paths. Updated the Pixel line to “Pixel 7 and newer · Pro / Pro XL” in the English source and its equivalent in Spanish. Saved custom wording stays intact.
 
 **RESUME HERE** Run scripts/offer_opening_check.mjs --encode on the local server and inspect the actual transition. Use the Android plan for the future 3D builds. Reconcile the pre-existing differences between the full library generators and the checked-in subjects and designs separately. Only Pixel was rebaked here. The other 658 recipe thumbnails still report older drawing stamps. The color-vision audit still flags the same three unrelated palette combinations.
+
+## 2026-12-29 — Match the Mac display to the product
+
+**Measured** The generic wave could pass for a Windows laptop. Checked ads #72 and #69 against their Good votes with the original copy, layouts and colors. All six renders passed preflight. Across 1,000 eligible seeds we saw 700 device views, 200 boxes and 100 pairs. Of 50 Pro pairs, 40 showed matching artwork and 10 showed the alternate desktop. Six choices passed 36 still and 108 video frame checks across two styles and three shapes.
+
+**Changed** Used the existing finish-specific fans on Air and dark retail print on Pro. Built a coastal desktop with a menu and Dock, and drew greetings for older iMacs. Re-rendered the open MacBooks at 2K and updated 49 front views, sets and sheets at native resolution. The two editors share pairing, pinning and the finish and size checks. An Air carton keeps its edge profile. Space Gray fronts use Midnight's fan because the studio has no dedicated gray artwork.
+
+**Rejected** Randomizing both sides independently changed the product identity. Vary the Pro screen only. Leave a chosen product alone. Specifying 16 GB must not turn a 14-inch laptop into a 16-inch one. Also cleared the automatic poster setting when rebuilding the full color shelf since it collapsed twelve Mac and desktop previews into two.
+
+**RESUME HERE** Use scripts/mac_pair_check.mjs with GFX_BASE, scripts/mac_wallpapers_check.mjs and scripts/build_mac_cutouts.mjs --check. Rebuilt the 18 Mac recipes and related library options. A separate fresh build of all 665 recipes found 40 differences among the other 647 older stamps, confined to iPhone and iPad. Audit those before changing those pictures. The three existing color-vision warnings remain.

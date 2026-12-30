@@ -18,6 +18,36 @@ for (const [id,b] of Object.entries(boxes)) {
   sets["box-"+id]=[b.family, b.model+(b.finish==="Group"?"":" · "+b.finish), id];
 }
 
+// Each lid has exactly one matching open model and finish. The desktop
+// changes only the Pro display. Its box always keeps the retail print.
+export const macDevices = { mbp14Silver:"silver", mbp16:"black", mba13:"sky", mba15:"night" };
+const macPairs = {};
+for (const [id,view] of Object.entries(macDevices)) {
+  const key = "box-"+id+"-pair", label = sets["box-"+id][1]+" + open";
+  macPairs[key] = ["mac", label, id, view];
+  if (id.startsWith("mbp")) macPairs[key+"-desktop"] = ["mac", label+" · Color desktop", id, view+"Desktop"];
+}
+Object.assign(sets, macPairs);
+export const isMacPair = key => Object.hasOwn(macPairs,key);
+
+// A specific headline wins over a generic "Air and Pro" subhead.
+// null is the full range. An empty array means we have no exact match.
+export function namedMacs(st) {
+  const head = st.headline || "", line = st.feed_line ?? st.tag ?? "";
+  const family = text => {
+    const air = /\bair\b/i.test(text), pro = /\bpro\b/i.test(text);
+    return air === pro ? "" : air ? "mba" : "mbp";
+  };
+  const kind = family(head) || family(line);
+  const sizes = text => [...text.matchAll(/\b(1[3-6])(?:\.\d+)?\b(?!\s*(?:gb|tb|ram|cores?|days?|hours?|years?)\b)/gi)].map(m => m[1]);
+  const inches = sizes(head);
+  if (!inches.length) inches.push(...sizes(line));
+  const finish = (head+" "+line).match(/\b(?:space black|black(?!\s+friday)|sky blue|silver|midnight|starlight|space gr[ae]y|gold)\b/i)?.[0].toLowerCase();
+  if (!kind && !inches.length && !finish) return null;
+  return Object.keys(boxes).filter(id => /^mb[ap]/.test(id) && id.startsWith(kind) &&
+    (!inches.length || inches.includes(id.slice(3,5))) && (!finish || boxes[id].finish.toLowerCase().endsWith(finish)));
+}
+
 const rotation = {
   both:["white-pro","teal-air","mini-black"],
   iphone:["contrast","plusTeal","teal-black","nextWhite","baseBlack","plusWhite","nextBlack"],
@@ -57,7 +87,8 @@ export function chooseBox(st,line,seed,picked) {
     const family=sets[key][0];
     if(family===line||family==="apple"&&line==="macdesk")return key;
   }
-  if(!explicit && (seed%5!==3 || line==="macdesk"))return "";
+  const pair = !explicit && line==="mac" && seed%10===6;
+  if(!explicit && !pair && (seed%5!==3 || line==="macdesk"))return "";
   let pool=rotation[line];
   if(line==="iphone"||line==="both"){
     const two=/\b(?:two|2|dos)\s+iphones\b/i.test(text);
@@ -75,8 +106,18 @@ export function chooseBox(st,line,seed,picked) {
     if(/\bneo\b/i.test(text)){
       if(!explicit)return "";
       pool=["citrus","indigo","blush","neosilver","neo-pair","neolot"];
-    } else if(/macbook\s+pro/i.test(headline)&&!/\bair\b/i.test(headline))pool=["mbp14","mbp16"];
-    else if(/macbook\s+air/i.test(headline)&&!/\bpro\b/i.test(headline))pool=["mba13","mba15"];
+    } else {
+      const named = namedMacs(st);
+      if (pair) {
+        const candidates = Object.keys(macDevices).filter(id => !named || named.includes(id));
+        if (!candidates.length) return "";
+        const turn = Math.floor(seed/10), id = candidates[turn % candidates.length];
+        // Count turns per model so every Pro size gets the same 4:1 split.
+        const desktop = id.startsWith("mbp") && Math.floor(turn/candidates.length)%5===4;
+        return "box-"+id+"-pair"+(desktop ? "-desktop" : "");
+      }
+      if (named) pool = named;
+    }
   }
   if(line==="ipad"){
     const kinds=headline.match(/\b(pro|air|mini)\b/ig)||[];

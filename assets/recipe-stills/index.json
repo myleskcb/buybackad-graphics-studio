@@ -1,6 +1,6 @@
 {
  "about": "Stills of the rebuilt library and offer ads (motion/recipes.json), drawn by scripts/build_recipe_stills.mjs; app.js shows them in the landing library and on the wall in place of the retired cards, and opens each in the full ad.",
- "made": "2026-12-30T05:33:59.740Z",
+ "made": "2026-12-30T05:39:16.451Z",
  "items": {
   "r-bandKnockout-ck07-35": {
    "kind": "recipe",
@@ -1384,9 +1384,9 @@
    "ground": "pattern",
    "headline": "SELL YOUR MACBOOK",
    "thumb": "assets/recipe-stills/r-bandKnockout-su02-30.webp",
-   "stamp": "[90067,\"mac\",{\"headline\":\"SELL YOUR MACBOOK\",\"points\":\"NO FEES, CASH, LOCAL\",\"label\":\"GET YOUR OFFER\"},[],false,\"Band Knockout (library card)\",\"c419179dabf2\"]",
+   "stamp": "[90067,\"mac\",{\"headline\":\"SELL YOUR MACBOOK\",\"points\":\"NO FEES, CASH, LOCAL\",\"label\":\"GET YOUR OFFER\"},[],false,\"Band Knockout (library card)\",\"2a58683af862\"]",
    "number": "(323) 555-0136",
-   "engine": "c419179dabf2"
+   "engine": "2a58683af862"
   },
   "r-bubblePop-jw04-20": {
    "kind": "recipe",
@@ -1405,9 +1405,9 @@
    "ground": "gradient",
    "headline": "SELL YOUR MACBOOK",
    "thumb": "assets/recipe-stills/r-bubblePop-jw04-20.webp",
-   "stamp": "[9000,\"mac\",{\"headline\":\"SELL YOUR MACBOOK\",\"burst\":\"CASH NOW\",\"label\":\"GET YOUR OFFER\"},[],false,\"Bubble Pop 1 (library card)\",\"c419179dabf2\"]",
+   "stamp": "[9000,\"mac\",{\"headline\":\"SELL YOUR MACBOOK\",\"burst\":\"CASH NOW\",\"label\":\"GET YOUR OFFER\"},[],false,\"Bubble Pop 1 (library card)\",\"2a58683af862\"]",
    "number": "(424) 555-0131",
-   "engine": "c419179dabf2"
+   "engine": "2a58683af862"
   },
   "r-bubblePop-jw08-35": {
    "kind": "recipe",
@@ -1426,9 +1426,9 @@
    "ground": "pattern",
    "headline": "SELL YOUR MACBOOK",
    "thumb": "assets/recipe-stills/r-bubblePop-jw08-35.webp",
-   "stamp": "[21080,\"mac\",{\"headline\":\"SELL YOUR MACBOOK\",\"burst\":\"CASH TODAY\",\"label\":\"GET YOUR OFFER\"},[],false,\"Bubble Pop 2 (library card)\",\"c419179dabf2\"]",
+   "stamp": "[21080,\"mac\",{\"headline\":\"SELL YOUR MACBOOK\",\"burst\":\"CASH TODAY\",\"label\":\"GET YOUR OFFER\"},[],false,\"Bubble Pop 2 (library card)\",\"2a58683af862\"]",
    "number": "(714) 555-0111",
-   "engine": "c419179dabf2"
+   "engine": "2a58683af862"
   },
   "r-glassCard-cd10-30": {
    "kind": "recipe",
@@ -1447,9 +1447,9 @@
    "ground": "type",
    "headline": "SELL YOUR MACBOOK",
    "thumb": "assets/recipe-stills/r-glassCard-cd10-30.webp",
-   "stamp": "[18634,\"mac\",{\"headline\":\"SELL YOUR MACBOOK\",\"tag\":\"MACBOOK AIR • PRO • M1 THROUGH M5\",\"claim\":\"APPLE BUYER\",\"label\":\"GET YOUR OFFER\"},[],false,\"Glass Card (library card)\",\"c419179dabf2\"]",
+   "stamp": "[18634,\"mac\",{\"headline\":\"SELL YOUR MACBOOK\",\"tag\":\"MACBOOK AIR • PRO • M1 THROUGH M5\",\"claim\":\"APPLE BUYER\",\"label\":\"GET YOUR OFFER\"},[],false,\"Glass Card (library card)\",\"2a58683af862\"]",
    "number": "(424) 555-0148",
-   "engine": "c419179dabf2"
+   "engine": "2a58683af862"
   },
   "r-gradientWave-du08-20": {
    "kind": "recipe",
@@ -1468,9 +1468,9 @@
    "ground": "gradient",
    "headline": "SELL YOUR MACBOOK",
    "thumb": "assets/recipe-stills/r-gradientWave-du08-20.webp",
-   "stamp": "[70719,\"mac\",{\"headline\":\"SELL YOUR MACBOOK\",\"tag\":\"MACBOOK AIR • PRO • M1 THROUGH M5\",\"claim\":\"NO FEES CASH LOCAL\",\"label\":\"GET YOUR OFFER\"},[],false,\"Gradient Wave (library card)\",\"c419179dabf2\"]",
+   "stamp": "[70719,\"mac\",{\"headline\":\"SELL YOUR MACBOOK\",\"tag\":\"MACBOOK AIR • PRO • M1 THROUGH M5\",\"claim\":\"NO FEES CASH LOCAL\",\"label\":\"GET YOUR OFFER\"},[],false,\"Gradient Wave (library card)\",\"2a58683af862\"]",
    "number": "(310) 555-0118",
-   "engine": "c419179dabf2"
+   "engine": "2a58683af862"
   },
   "r-neonNight-su02-30": {
    "kind": "recipe",
@@ -1489,9 +1489,9 @@
    "ground": "product",
    "headline": "SELL YOUR MACBOOK",
    "thumb": "assets/recipe-stills/r-neonNight-su02-30.webp",
-   "stamp": "[95069,\"mac\",{\"headline\":\"SELL YOUR MACBOOK\",\"tag\":\"MACBOOK AIR • PRO • M1 THROUGH M5\",\"claim\":\"APPLE BUYER\"},[],false,\"Neon Night (library card)\",\"c419179dabf2\"]",
+   "stamp": "[95069,\"mac\",{\"headline\":\"SELL YOUR MACBOOK\",\"tag\":\"MACBOOK AIR • PRO • M1 THROUGH M5\",\"claim\":\"APPLE BUYER\"},[],false,\"Neon Night (library card)\",\"2a58683af862\"]",
    "number": "(424) 555-0132",
-   "engine": "c419179dabf2"
+   "engine": "2a58683af862"
   },
   "r-scriptRetro-io03-20": {
    "kind": "recipe",
@@ -1510,9 +1510,9 @@
    "ground": "pattern",
    "headline": "SELL YOUR MACBOOK",
    "thumb": "assets/recipe-stills/r-scriptRetro-io03-20.webp",
-   "stamp": "[38204,\"mac\",{\"headline\":\"SELL YOUR MACBOOK\",\"tag\":\"MACBOOK AIR • PRO • M1 THROUGH M5\",\"label\":\"GET YOUR OFFER\"},[],false,\"Script Retro 1 (library card)\",\"c419179dabf2\"]",
+   "stamp": "[38204,\"mac\",{\"headline\":\"SELL YOUR MACBOOK\",\"tag\":\"MACBOOK AIR • PRO • M1 THROUGH M5\",\"label\":\"GET YOUR OFFER\"},[],false,\"Script Retro 1 (library card)\",\"2a58683af862\"]",
    "number": "(323) 555-0132",
-   "engine": "c419179dabf2"
+   "engine": "2a58683af862"
   },
   "r-scriptRetro-nn04-20": {
    "kind": "recipe",
@@ -1531,9 +1531,9 @@
    "ground": "product",
    "headline": "SELL YOUR MACBOOK",
    "thumb": "assets/recipe-stills/r-scriptRetro-nn04-20.webp",
-   "stamp": "[35278,\"mac\",{\"headline\":\"SELL YOUR MACBOOK\",\"tag\":\"MACBOOK AIR • PRO • M1 THROUGH M5\",\"label\":\"GET YOUR OFFER\"},[],false,\"Script Retro 2 (library card)\",\"c419179dabf2\"]",
+   "stamp": "[35278,\"mac\",{\"headline\":\"SELL YOUR MACBOOK\",\"tag\":\"MACBOOK AIR • PRO • M1 THROUGH M5\",\"label\":\"GET YOUR OFFER\"},[],false,\"Script Retro 2 (library card)\",\"2a58683af862\"]",
    "number": "(626) 555-0147",
-   "engine": "c419179dabf2"
+   "engine": "2a58683af862"
   },
   "r-slabPoster-jw09-35": {
    "kind": "recipe",
@@ -1552,9 +1552,9 @@
    "ground": "pattern",
    "headline": "SELL YOUR MACBOOK",
    "thumb": "assets/recipe-stills/r-slabPoster-jw09-35.webp",
-   "stamp": "[67101,\"mac\",{\"headline\":\"SELL YOUR MACBOOK\",\"claim\":\"APPLE BUYER\"},[],false,\"Slab Poster (library card)\",\"c419179dabf2\"]",
+   "stamp": "[67101,\"mac\",{\"headline\":\"SELL YOUR MACBOOK\",\"claim\":\"APPLE BUYER\"},[],false,\"Slab Poster (library card)\",\"2a58683af862\"]",
    "number": "(323) 555-0120",
-   "engine": "c419179dabf2"
+   "engine": "2a58683af862"
   },
   "r-ticketStub-jw07-20": {
    "kind": "recipe",
@@ -1573,9 +1573,9 @@
    "ground": "photo",
    "headline": "SELL YOUR MACBOOK",
    "thumb": "assets/recipe-stills/r-ticketStub-jw07-20.webp",
-   "stamp": "[49561,\"mac\",{\"headline\":\"SELL YOUR MACBOOK\",\"tag\":\"MACBOOK AIR • PRO • M1 THROUGH M5\",\"claim\":\"CASH PAID TODAY\",\"label\":\"GET YOUR OFFER\"},[],false,\"Ticket Stub (library card)\",\"c419179dabf2\"]",
+   "stamp": "[49561,\"mac\",{\"headline\":\"SELL YOUR MACBOOK\",\"tag\":\"MACBOOK AIR • PRO • M1 THROUGH M5\",\"claim\":\"CASH PAID TODAY\",\"label\":\"GET YOUR OFFER\"},[],false,\"Ticket Stub (library card)\",\"2a58683af862\"]",
    "number": "(714) 555-0175",
-   "engine": "c419179dabf2"
+   "engine": "2a58683af862"
   },
   "r-trustSeal-jw03-20": {
    "kind": "recipe",
@@ -1594,9 +1594,9 @@
    "ground": "gradient",
    "headline": "YOUR LOCAL MACBOOK BUYER",
    "thumb": "assets/recipe-stills/r-trustSeal-jw03-20.webp",
-   "stamp": "[57951,\"mac\",{\"headline\":\"YOUR LOCAL MACBOOK BUYER\",\"tag\":\"MACBOOK AIR • PRO • M1 THROUGH M5\",\"claim\":\"APPLE BUYER\",\"points\":\"TEXT US NOW, FREE QUOTE, NO FEES\"},[],false,\"Trust Seal 1 (library card)\",\"c419179dabf2\"]",
+   "stamp": "[57951,\"mac\",{\"headline\":\"YOUR LOCAL MACBOOK BUYER\",\"tag\":\"MACBOOK AIR • PRO • M1 THROUGH M5\",\"claim\":\"APPLE BUYER\",\"points\":\"TEXT US NOW, FREE QUOTE, NO FEES\"},[],false,\"Trust Seal 1 (library card)\",\"2a58683af862\"]",
    "number": "(714) 555-0158",
-   "engine": "c419179dabf2"
+   "engine": "2a58683af862"
   },
   "r-trustSeal-jw10-26": {
    "kind": "recipe",
@@ -1615,9 +1615,9 @@
    "ground": "photo",
    "headline": "YOUR LOCAL MACBOOK BUYER",
    "thumb": "assets/recipe-stills/r-trustSeal-jw10-26.webp",
-   "stamp": "[6830,\"mac\",{\"headline\":\"YOUR LOCAL MACBOOK BUYER\",\"tag\":\"MACBOOK AIR • PRO • M1 THROUGH M5\",\"claim\":\"APPLE BUYER\",\"points\":\"TEXT US NOW, FREE QUOTE, NO FEES\"},[],false,\"Trust Seal 2 (library card)\",\"c419179dabf2\"]",
+   "stamp": "[6830,\"mac\",{\"headline\":\"YOUR LOCAL MACBOOK BUYER\",\"tag\":\"MACBOOK AIR • PRO • M1 THROUGH M5\",\"claim\":\"APPLE BUYER\",\"points\":\"TEXT US NOW, FREE QUOTE, NO FEES\"},[],false,\"Trust Seal 2 (library card)\",\"2a58683af862\"]",
    "number": "(323) 555-0183",
-   "engine": "c419179dabf2"
+   "engine": "2a58683af862"
   },
   "r-of_mac_band_bone": {
    "kind": "recipe",
@@ -1636,9 +1636,9 @@
    "ground": "gradient",
    "headline": "YOUR OLD MACBOOK IS CASH",
    "thumb": "assets/recipe-stills/r-of_mac_band_bone.webp",
-   "stamp": "[71047,\"mac\",{\"headline\":\"YOUR OLD MACBOOK IS CASH\",\"tag\":\"MACBOOK AIR AND MACBOOK PRO, M1 AND NEWER\",\"label\":\"CALL OR TEXT\"},[],false,\"MacBooks · Photo band (offer card)\",\"c419179dabf2\"]",
+   "stamp": "[71047,\"mac\",{\"headline\":\"YOUR OLD MACBOOK IS CASH\",\"tag\":\"MACBOOK AIR AND MACBOOK PRO, M1 AND NEWER\",\"label\":\"CALL OR TEXT\"},[],false,\"MacBooks · Photo band (offer card)\",\"2a58683af862\"]",
    "number": "(909) 555-0193",
-   "engine": "c419179dabf2"
+   "engine": "2a58683af862"
   },
   "r-of_mac_float_ink": {
    "kind": "recipe",
@@ -1657,9 +1657,9 @@
    "ground": "product",
    "headline": "OLD MACBOOK. NEW MONEY",
    "thumb": "assets/recipe-stills/r-of_mac_float_ink.webp",
-   "stamp": "[61679,\"mac\",{\"headline\":\"OLD MACBOOK. NEW MONEY\",\"tag\":\"MACBOOK AIR AND MACBOOK PRO, M1 AND NEWER\",\"label\":\"CALL OR TEXT\"},[],false,\"MacBooks · Floating (offer card)\",\"c419179dabf2\"]",
+   "stamp": "[61679,\"mac\",{\"headline\":\"OLD MACBOOK. NEW MONEY\",\"tag\":\"MACBOOK AIR AND MACBOOK PRO, M1 AND NEWER\",\"label\":\"CALL OR TEXT\"},[],false,\"MacBooks · Floating (offer card)\",\"2a58683af862\"]",
    "number": "(657) 555-0194",
-   "engine": "c419179dabf2"
+   "engine": "2a58683af862"
   },
   "r-of_mac_info_teal": {
    "kind": "recipe",
@@ -1678,9 +1678,9 @@
    "ground": "house",
    "headline": "OLD MACBOOK. NEW MONEY",
    "thumb": "assets/recipe-stills/r-of_mac_info_teal.webp",
-   "stamp": "[97730,\"mac\",{\"headline\":\"OLD MACBOOK. NEW MONEY\",\"tag\":\"MACBOOK AIR AND MACBOOK PRO, M1 AND NEWER\",\"label\":\"CALL OR TEXT\"},[],false,\"MacBooks · Detailed (offer card)\",\"c419179dabf2\"]",
+   "stamp": "[97730,\"mac\",{\"headline\":\"OLD MACBOOK. NEW MONEY\",\"tag\":\"MACBOOK AIR AND MACBOOK PRO, M1 AND NEWER\",\"label\":\"CALL OR TEXT\"},[],false,\"MacBooks · Detailed (offer card)\",\"2a58683af862\"]",
    "number": "(657) 555-0157",
-   "engine": "c419179dabf2"
+   "engine": "2a58683af862"
   },
   "r-of_mac_list_cream": {
    "kind": "recipe",
@@ -1699,9 +1699,9 @@
    "ground": "abstract",
    "headline": "MACBOOK IN THE CLOSET? SELL IT",
    "thumb": "assets/recipe-stills/r-of_mac_list_cream.webp",
-   "stamp": "[73535,\"mac\",{\"headline\":\"MACBOOK IN THE CLOSET? SELL IT\",\"tag\":\"MACBOOK AIR AND MACBOOK PRO, M1 AND NEWER\",\"label\":\"CALL OR TEXT\"},[],false,\"MacBooks · Studio list (offer card)\",\"c419179dabf2\"]",
+   "stamp": "[73535,\"mac\",{\"headline\":\"MACBOOK IN THE CLOSET? SELL IT\",\"tag\":\"MACBOOK AIR AND MACBOOK PRO, M1 AND NEWER\",\"label\":\"CALL OR TEXT\"},[],false,\"MacBooks · Studio list (offer card)\",\"2a58683af862\"]",
    "number": "(323) 555-0169",
-   "engine": "c419179dabf2"
+   "engine": "2a58683af862"
   },
   "r-of_mac_row_sky": {
    "kind": "recipe",
@@ -1720,9 +1720,9 @@
    "ground": "photo",
    "headline": "OLD MACBOOK. NEW MONEY",
    "thumb": "assets/recipe-stills/r-of_mac_row_sky.webp",
-   "stamp": "[94916,\"mac\",{\"headline\":\"OLD MACBOOK. NEW MONEY\",\"tag\":\"MACBOOK AIR AND MACBOOK PRO, M1 AND NEWER\",\"label\":\"CALL OR TEXT\"},[],false,\"MacBooks · Studio row (offer card)\",\"c419179dabf2\"]",
+   "stamp": "[94916,\"mac\",{\"headline\":\"OLD MACBOOK. NEW MONEY\",\"tag\":\"MACBOOK AIR AND MACBOOK PRO, M1 AND NEWER\",\"label\":\"CALL OR TEXT\"},[],false,\"MacBooks · Studio row (offer card)\",\"2a58683af862\"]",
    "number": "(949) 555-0191",
-   "engine": "c419179dabf2"
+   "engine": "2a58683af862"
   },
   "r-of_mac_split_violet": {
    "kind": "recipe",
@@ -1741,9 +1741,9 @@
    "ground": "gradient",
    "headline": "YOUR OLD MACBOOK IS CASH",
    "thumb": "assets/recipe-stills/r-of_mac_split_violet.webp",
-   "stamp": "[8963,\"mac\",{\"headline\":\"YOUR OLD MACBOOK IS CASH\",\"tag\":\"MACBOOK AIR AND MACBOOK PRO, M1 AND NEWER\",\"label\":\"CALL OR TEXT\"},[],false,\"MacBooks · Split (offer card)\",\"c419179dabf2\"]",
+   "stamp": "[8963,\"mac\",{\"headline\":\"YOUR OLD MACBOOK IS CASH\",\"tag\":\"MACBOOK AIR AND MACBOOK PRO, M1 AND NEWER\",\"label\":\"CALL OR TEXT\"},[],false,\"MacBooks · Split (offer card)\",\"2a58683af862\"]",
    "number": "(323) 555-0192",
-   "engine": "c419179dabf2"
+   "engine": "2a58683af862"
   },
   "r-of_tablet_band_lime": {
    "kind": "recipe",
