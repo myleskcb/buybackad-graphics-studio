@@ -78,48 +78,15 @@
    "turnRev": "bbb60a07bc"
   },
   {
-   "id": "13-midnight",
-   "model": "13",
-   "type": "iphone",
-   "name": "iPhone 13",
-   "finish": "Midnight",
-   "color": "#1c232c",
-   "rev": "ba52d8abb789",
-   "frames": "13-midnight",
-   "turnRev": "12013f645f"
-  },
-  {
-   "id": "13-starlight",
-   "model": "13",
-   "type": "iphone",
-   "name": "iPhone 13",
-   "finish": "Starlight",
-   "color": "#f6f2ea",
-   "rev": "e32508a388d6",
-   "frames": "13-starlight",
-   "turnRev": "1cfbd1c830"
-  },
-  {
    "id": "13-blue",
    "model": "13",
    "type": "iphone",
    "name": "iPhone 13",
    "finish": "Blue",
    "color": "#205f7c",
-   "rev": "55352175571c",
+   "rev": "7b1c8b4c4636",
    "frames": "13-blue",
    "turnRev": "ef02789962"
-  },
-  {
-   "id": "13-pink",
-   "model": "13",
-   "type": "iphone",
-   "name": "iPhone 13",
-   "finish": "Pink",
-   "color": "#f5dcd5",
-   "rev": "45fc1539ed96",
-   "frames": "13-pink",
-   "turnRev": "b07f788f0b"
   },
   {
    "id": "13-green",
@@ -128,9 +95,42 @@
    "name": "iPhone 13",
    "finish": "Green",
    "color": "#354635",
-   "rev": "bc155c559ec7",
+   "rev": "6dc610d67318",
    "frames": "13-green",
    "turnRev": "545b93c2ba"
+  },
+  {
+   "id": "13-pink",
+   "model": "13",
+   "type": "iphone",
+   "name": "iPhone 13",
+   "finish": "Pink",
+   "color": "#f5dcd5",
+   "rev": "263d05908043",
+   "frames": "13-pink",
+   "turnRev": "b07f788f0b"
+  },
+  {
+   "id": "13-starlight",
+   "model": "13",
+   "type": "iphone",
+   "name": "iPhone 13",
+   "finish": "Starlight",
+   "color": "#f6f2ea",
+   "rev": "8242789e4896",
+   "frames": "13-starlight",
+   "turnRev": "1cfbd1c830"
+  },
+  {
+   "id": "13-midnight",
+   "model": "13",
+   "type": "iphone",
+   "name": "iPhone 13",
+   "finish": "Midnight",
+   "color": "#1c232c",
+   "rev": "f9f912bb8214",
+   "frames": "13-midnight",
+   "turnRev": "12013f645f"
   },
   {
    "id": "13-red",
@@ -139,7 +139,7 @@
    "name": "iPhone 13",
    "finish": "(PRODUCT)RED",
    "color": "#ae0c1c",
-   "rev": "11b8e5e97625",
+   "rev": "c15ad0a9ca5f",
    "frames": "13-red",
    "turnRev": "bdf6bb8056"
   },
@@ -226,10 +226,10 @@
    "type": "iphone",
    "name": "iPhone 15",
    "finish": "Yellow",
-   "color": "#f6f2df",
-   "rev": "1006ebfe79ad",
+   "color": "#faf2d0",
+   "rev": "0155c31304e8",
    "frames": "15-yellow",
-   "turnRev": "00b8f6456b"
+   "turnRev": "271ef0f705"
   },
   {
    "id": "15-green",
@@ -248,10 +248,10 @@
    "type": "iphone",
    "name": "iPhone 15",
    "finish": "Blue",
-   "color": "#cbdff3",
-   "rev": "41321954a6df",
+   "color": "#d6e8f3",
+   "rev": "776309d37b57",
    "frames": "15-blue",
-   "turnRev": "d4f49858d4"
+   "turnRev": "62146f35c6"
   },
   {
    "id": "15-black",
@@ -296,6 +296,72 @@
    "rev": "479735e19ad4",
    "frames": "14-pro-max-silver",
    "turnRev": "a573cacdfb"
+  },
+  {
+   "id": "13-mini-blue",
+   "model": "13-mini",
+   "type": "iphone",
+   "name": "iPhone 13 mini",
+   "finish": "Blue",
+   "color": "#205f7c",
+   "rev": "10bddaa21c3a",
+   "frames": "13-mini-blue",
+   "turnRev": "a50579ce36"
+  },
+  {
+   "id": "13-mini-green",
+   "model": "13-mini",
+   "type": "iphone",
+   "name": "iPhone 13 mini",
+   "finish": "Green",
+   "color": "#354635",
+   "rev": "4e763907ec46",
+   "frames": "13-mini-green",
+   "turnRev": "eaf98f6420"
+  },
+  {
+   "id": "13-mini-pink",
+   "model": "13-mini",
+   "type": "iphone",
+   "name": "iPhone 13 mini",
+   "finish": "Pink",
+   "color": "#f5dcd5",
+   "rev": "ad04288ddaef",
+   "frames": "13-mini-pink",
+   "turnRev": "bcedfe52c7"
+  },
+  {
+   "id": "13-mini-starlight",
+   "model": "13-mini",
+   "type": "iphone",
+   "name": "iPhone 13 mini",
+   "finish": "Starlight",
+   "color": "#f6f2ea",
+   "rev": "c14d361d4992",
+   "frames": "13-mini-starlight",
+   "turnRev": "3dc648a4d1"
+  },
+  {
+   "id": "13-mini-midnight",
+   "model": "13-mini",
+   "type": "iphone",
+   "name": "iPhone 13 mini",
+   "finish": "Midnight",
+   "color": "#1c232c",
+   "rev": "6994fa635771",
+   "frames": "13-mini-midnight",
+   "turnRev": "17526dc10f"
+  },
+  {
+   "id": "13-mini-red",
+   "model": "13-mini",
+   "type": "iphone",
+   "name": "iPhone 13 mini",
+   "finish": "(PRODUCT)RED",
+   "color": "#ae0c1c",
+   "rev": "b30bebddd0cf",
+   "frames": "13-mini-red",
+   "turnRev": "c40632e998"
   },
   {
    "id": "14-plus-blue",
@@ -380,10 +446,10 @@
    "type": "iphone",
    "name": "iPhone 15 Plus",
    "finish": "Yellow",
-   "color": "#f6f2df",
-   "rev": "57016d028e0d",
+   "color": "#faf2d0",
+   "rev": "9b0bcb618ff9",
    "frames": "15-plus-yellow",
-   "turnRev": "a2c4bfced0"
+   "turnRev": "f0e8779b30"
   },
   {
    "id": "15-plus-green",
@@ -402,10 +468,10 @@
    "type": "iphone",
    "name": "iPhone 15 Plus",
    "finish": "Blue",
-   "color": "#cbdff3",
-   "rev": "de725927d86e",
+   "color": "#d6e8f3",
+   "rev": "c9d600605a6e",
    "frames": "15-plus-blue",
-   "turnRev": "43187dfc11"
+   "turnRev": "67e1096452"
   },
   {
    "id": "15-plus-black",
@@ -1143,72 +1209,6 @@
    "rev": "2addf5fe28e9",
    "frames": "13-pro-alpine-green",
    "turnRev": "b238dcd6fc"
-  },
-  {
-   "id": "13-mini-midnight",
-   "model": "13-mini",
-   "type": "iphone",
-   "name": "iPhone 13 mini",
-   "finish": "Midnight",
-   "color": "#1c232c",
-   "rev": "c7182a2ecbbc",
-   "frames": "13-mini-midnight",
-   "turnRev": "17526dc10f"
-  },
-  {
-   "id": "13-mini-starlight",
-   "model": "13-mini",
-   "type": "iphone",
-   "name": "iPhone 13 mini",
-   "finish": "Starlight",
-   "color": "#f6f2ea",
-   "rev": "16bbfccb25d8",
-   "frames": "13-mini-starlight",
-   "turnRev": "3dc648a4d1"
-  },
-  {
-   "id": "13-mini-blue",
-   "model": "13-mini",
-   "type": "iphone",
-   "name": "iPhone 13 mini",
-   "finish": "Blue",
-   "color": "#205f7c",
-   "rev": "dc1bdb3c252b",
-   "frames": "13-mini-blue",
-   "turnRev": "a50579ce36"
-  },
-  {
-   "id": "13-mini-pink",
-   "model": "13-mini",
-   "type": "iphone",
-   "name": "iPhone 13 mini",
-   "finish": "Pink",
-   "color": "#f5dcd5",
-   "rev": "6cb3bc83c8c5",
-   "frames": "13-mini-pink",
-   "turnRev": "bcedfe52c7"
-  },
-  {
-   "id": "13-mini-green",
-   "model": "13-mini",
-   "type": "iphone",
-   "name": "iPhone 13 mini",
-   "finish": "Green",
-   "color": "#354635",
-   "rev": "79097d904b78",
-   "frames": "13-mini-green",
-   "turnRev": "eaf98f6420"
-  },
-  {
-   "id": "13-mini-red",
-   "model": "13-mini",
-   "type": "iphone",
-   "name": "iPhone 13 mini",
-   "finish": "(PRODUCT)RED",
-   "color": "#ae0c1c",
-   "rev": "237422bf3d13",
-   "frames": "13-mini-red",
-   "turnRev": "c40632e998"
   },
   {
    "id": "12-pro-max-graphite",

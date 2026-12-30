@@ -6,12 +6,13 @@ import bpy
 root=Path(sys.argv[-1]).resolve()
 files=sorted(root.glob('*/*.blend'))
 seventeen='--seventeen' in sys.argv
+thirteen='--thirteen' in sys.argv
 fourteen='--fourteen' in sys.argv
 fifteen='--fifteen' in sys.argv
 sixteen='--sixteen' in sys.argv
-diagonal=fourteen or fifteen
+diagonal=thirteen or fourteen or fifteen
 standard=diagonal or sixteen or '--standard' in sys.argv
-assert len(files)==(12 if fourteen else 10 if fifteen or sixteen else 9 if standard else 6 if seventeen else 16),len(files)
+assert len(files)==(12 if thirteen or fourteen else 10 if fifteen or sixteen else 9 if standard else 6 if seventeen else 16),len(files)
 for path in files:
     bpy.ops.wm.open_mainfile(filepath=str(path))
     sc=bpy.context.scene
@@ -27,7 +28,9 @@ for path in files:
     optics=['Main','Flash','Microphone','Key','Strip']
     if standard:
         air=path.stem.startswith('iphone-air-')
-        if fourteen:
+        if thirteen:
+            assert path.stem.startswith("13-") and not path.stem.startswith("13-pro-")
+        elif fourteen:
             assert path.stem.startswith('14-') and not path.stem.startswith('14-pro-')
         elif fifteen:
             assert path.stem.startswith('15-') and not path.stem.startswith('15-pro-')
@@ -43,16 +46,16 @@ for path in files:
         assert any(n.type=='TEX_IMAGE' and n.image.packed_file for n in bpy.data.materials['Native display'].node_tree.nodes)
         import json
         p=json.loads((path.parent/'profile.json').read_text())
-        assert abs(p['screen'][1]-p['inlay'][1]-(7.80 if diagonal or sixteen else 5.64 if air else 7.95))<.01
+        assert abs(p['screen'][1]-p['inlay'][1]-(7.65 if thirteen else 7.80 if diagonal or sixteen else 5.64 if air else 7.95))<.01
         keys=p['buttons']
         assert keys['Volume up']>keys['Power']>keys['Volume down']
         if diagonal:
             source=path.stem.replace('-','_')
-            if fourteen: source=source.replace('red','product_red').replace('yellow','starlight')
-            assert p['model']=='iphone_'+source+'_5G.usdz'
+            if thirteen or fourteen: source=source.replace('red','product_red').replace('yellow','starlight')
+            assert p['model']=='iphone_'+source+('_5G_ios15.usdz' if thirteen else '_5G.usdz')
             assert p['display_file']==path.stem+'.png'
             rear=sc.objects['Glass back and camera housing'].active_material
-            assert rear.name==('Polished rear glass' if fourteen else 'Color-infused glass')
+            assert rear.name==('Polished rear glass' if thirteen or fourteen else 'Color-infused glass')
             if fifteen:
                 nodes=rear.node_tree.nodes
                 shader=nodes['Principled BSDF']
@@ -67,7 +70,7 @@ for path in files:
             top,low=p['lenses']
             assert p['mic'][0]<top[0]<low[0]<p['flash'][0]
             assert p['mic'][1]<low[2]<top[2]<p['flash'][1]
-            pitch=12.75 if fourteen else 12.92
+            pitch=12.36 if thirteen else 12.75 if fourteen else 12.92
             assert abs(low[0]-top[0]-pitch)<.08 and abs(top[2]-low[2]-pitch)<.08
             assert sc.objects['Rear inlay'].active_material.name=='Mirror inlay'
         else:
@@ -77,6 +80,11 @@ for path in files:
         if sixteen:
             assert p['model']==path.stem+'-no-sim.usdz'
             assert len(p['lenses'])==2 and abs(p['lenses'][0][2]-p['lenses'][1][2]-17.72)<.1
+        if thirteen:
+            mini='-mini-' in path.stem
+            assert (p['width'],p['height'])==((64.2,131.5) if mini else (71.5,146.7))
+            assert abs(keys['Ring/Silent']-(108.13 if mini else 114.49))<.1
+            assert set(p['spans'])==set(keys)
         if fourteen:
             assert (p['width'],p['height'])==((78.1,160.8) if '-plus-' in path.stem else (71.5,146.7))
             assert set(p['spans'])==set(keys)

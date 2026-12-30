@@ -3,7 +3,7 @@ import {wallpaper} from "./wallpaper.js";
 import {elevation,shelfPose} from "./orbit.js";
 // Crops are active display areas in our own complete on-device renders.
 // No source models, standalone Apple wallpaper downloads or shop details.
-import {isFourteen, isFifteen, captured, catalogId, byId, family, swatch, finishTitle, models} from "./models.js";
+import {isThirteen, isFourteen, isFifteen, captured, catalogId, byId, family, swatch, finishTitle, models} from "./models.js";
 
 const faces = {
   // Enclosure W, H, D, lit W, H, corner radius and screen radius (mm).
@@ -17,8 +17,8 @@ const faces = {
   "12":[71.5,146.7,7.4,64.5,139.7,11,8.4],
   "12-pro":[71.5,146.7,7.4,64.5,139.7,11,8.4],
   "12-pro-max":[78.1,160.8,7.4,71,153.7,12,9],
-  "13-mini":[64.2,131.5,7.65,57.6,124.9,10,7.5],
-  "13":[71.5,146.7,7.65,64.5,139.7,11,8.4],
+  "13-mini":[64.2,131.5,7.65,57.66,124.96,10,7.5],
+  "13":[71.5,146.7,7.65,64.56,139.76,11,8.4],
   "13-pro":[71.5,146.7,7.65,64.5,139.7,11,8.4],
   "13-pro-max":[78.1,160.8,7.65,71,153.7,12,9],
   "14":[71.5,146.7,7.8,64.55,139.76,11,8.4],
@@ -77,6 +77,7 @@ export const choices=[
     ...["blue","pink","yellow","silver"].map(c=>["tab-a16-"+c,"iPad · "+finishTitle(c,"tab-a16")])
   ]],
   ["iOS",[
+    ...models["13"].map(c=>["13-"+c,"13 · "+finishTitle(c,"13")]),
     ...models["14"].map(c=>["14-"+c,"14 · "+finishTitle(c,"14")]),
     ...models["15"].map(c=>["15-"+c,"15 · "+finishTitle(c,"15")]),
     ...models["iphone-16"].map(c=>["iphone-16-"+c,"16 · "+finishTitle(c,"iphone-16")]),
@@ -102,7 +103,7 @@ export function matching(id){
   return id;
 }
 export function sourceURL(key){
-  return wideSource(key)||isFourteen(byId[key]?.model)||isFifteen(byId[key]?.model)||key.startsWith("tab-")||key.startsWith("iphone-")||key.startsWith("17-pro-")?"faces/"+key+".webp":"../turn3d/"+key+"/000.webp";
+  return wideSource(key)||isThirteen(byId[key]?.model)||isFourteen(byId[key]?.model)||isFifteen(byId[key]?.model)||key.startsWith("tab-")||key.startsWith("iphone-")||key.startsWith("17-pro-")?"faces/"+key+".webp":"../turn3d/"+key+"/000.webp";
 }
 export function loadImage(src){
   const im=new Image();
@@ -123,10 +124,13 @@ function drawScreen(ctx,key,image,logo){
   }else if(image){
     const v=faces[byId[key].model];
     const tablet=key.startsWith("tab-");
-    // The 2022 USDZ files include invisible bounds and an offset origin.
+    // The 2021 and 2022 USDZ files include invisible bounds and an offset origin.
     // These are the measured body heights and centres of the 2560px plates.
     const model=byId[key].model, blue=byId[key].color==="blue";
-    const [size,cy]=model==="14"?[blue?.8965:.8941,.5029]:
+    const green=byId[key].color==="green";
+    const [size,cy]=model==="13"?[green?.8910:.8902,.50293]:
+      model==="13-mini"?[green?.8875:.88633,green?.50469:.50488]:
+      model==="14"?[blue?.8965:.8941,.5029]:
       model==="14-plus"?[blue?.9035:.9004,.5014]:
       [tablet?.97:isFifteen(model)?.962:(framing[key]?.fill??.962),.5];
     const dx=tablet?size*v[3]/v[0]:size*v[3]/v[1]*image.height/image.width;

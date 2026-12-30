@@ -663,7 +663,9 @@ const CONTROLS = { mute: [.183, .213], action: [.176, .216], volUp: [.256, .33],
 // turned phone shows two side buttons. The 17 and 18 Pro's side button is 46.8 to
 // 64.4 mm from the top on both sizes (scripts/audit_phone_views.py measures it).
 const MEASURED_CONTROLS = {
-  // Endpoints on the 2023–2025 meshes, as a fraction of body height from the top.
+  // Endpoints on each measured mesh, as a fraction of body height from the top.
+  "iPhone 13 mini": { power: [.265, .399], mute: [.157, .199], volUp: [.237, .321], volDown: [.343, .427] },
+  "iPhone 13": { power: [.298, .418], mute: [.201, .238], volUp: [.273, .348], volDown: [.368, .443] },
   "iPhone 14": { power: [.298, .418], mute: [.199, .237], volUp: [.271, .348], volDown: [.368, .445] },
   "iPhone 14 Plus": { power: [.272, .382], mute: [.181, .216], volUp: [.248, .317], volDown: [.336, .406] },
   "iPhone 15": { power: [.302, .421], mute: [.203, .241], volUp: [.275, .351], volDown: [.372, .448] },
@@ -4510,11 +4512,15 @@ export class Ad {
 
   _number(ctx, t) {
     const st = this.st, W = this.W, H = this.H, tl = this.tl;
-    const q = prog(t, tl.number, .45); if (q <= 0) return;
+    // The offer shot already showed the real digits. A second entrance
+    // would replace them with rolling figures during the camera move.
+    const carried = this.spot?.offer && !this._still;
+    const q = carried ? 1 : prog(t, tl.number, .45); if (q <= 0) return;
     const [nx, ny] = this.pos.num, c = this.num.c;
     const pump = st.urgency === "beat_pump" && t > tl.number + .45 ? 1 + .05 * beatPulse(t, tl.hit, st.bpm || 118) : 1;
     const draw = (x, y, a = 1, sx = 1, sy = 1) => { ctx.save(); ctx.globalAlpha = a; ctx.translate(x + c.width / 2, y + c.height / 2); ctx.scale(sx * pump, sy * pump); ctx.drawImage(c, -c.width / 2, -c.height / 2); ctx.restore(); };
-    switch (st.number_in) {
+    if (carried) draw(nx, ny);
+    else switch (st.number_in) {
       case "pop": { const s = Math.max(.05, outBack(q, 2.2)); draw(nx, ny + (1 - outCubic(q)) * H * .05, clamp(q / .3), s, s); break; }
       case "slide_up": draw(nx, ny + (1 - outBack(q, 1.2)) * H * .14, clamp(q * 2.5)); break;
       case "slide_left": draw(lerp(W + 20, nx, outBack(q, 1.2)), ny); break;
@@ -4538,7 +4544,7 @@ export class Ad {
       default: { ctx.save(); ctx.beginPath(); ctx.rect(nx, ny, c.width * outCubic(q), c.height); ctx.clip(); draw(nx, ny); ctx.restore(); }
     }
     if (this.num.label && this.pos.label) {
-      const lq = prog(t, tl.number + .15, .3);
+      const lq = carried ? 1 : prog(t, tl.number + .15, .3);
       if (lq > 0) {
         const Lc = this.num.label, beat = this.num.cta ? 1 + .1 * beatPulse(t, tl.hit, st.bpm || 118) : 1;
         ctx.save(); ctx.globalAlpha = lq;

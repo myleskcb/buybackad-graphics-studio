@@ -1,6 +1,6 @@
 {
  "about": "The library's other looks (DESIGN-LAW 162): two more looks of every rebuilt design, every line's own full ad and the video maker's Any look gallery, drawn by scripts/build_library_looks.mjs at 400px; app.js shows them in the landing library beside assets/recipe-stills/ and opens each where it is made.",
- "made": "2026-12-21T13:11:42.230Z",
+ "made": "2026-12-30T05:26:08.104Z",
  "size": 400,
  "items": {
   "any-1001": {
@@ -19664,7 +19664,7 @@
    "pair": "blush_magenta",
    "pairName": "Blush & Magenta",
    "accent": "#bb086f",
-   "stamp": "[68948,\"pixel\",{\"headline\":\"GOOGLE PIXEL? GET CASH\",\"tag\":\"PIXEL 7 AND NEWER, PRO TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Photo band (offer card)\",3]",
+   "stamp": "[68948,\"pixel\",{\"headline\":\"GOOGLE PIXEL? GET CASH\",\"tag\":\"PIXEL 7 AND NEWER · PRO / PRO XL\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Photo band (offer card)\",3]",
    "thumb": "assets/library-looks/r-of_pixel_band_midnight~2.webp"
   },
   "r-of_pixel_band_midnight~3": {
@@ -19682,7 +19682,7 @@
    "pair": "blue_green",
    "pairName": "Blue & Green",
    "accent": "#4cc96d",
-   "stamp": "[68948,\"pixel\",{\"headline\":\"GOOGLE PIXEL? GET CASH\",\"tag\":\"PIXEL 7 AND NEWER, PRO TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Photo band (offer card)\",3]",
+   "stamp": "[68948,\"pixel\",{\"headline\":\"GOOGLE PIXEL? GET CASH\",\"tag\":\"PIXEL 7 AND NEWER · PRO / PRO XL\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Photo band (offer card)\",3]",
    "thumb": "assets/library-looks/r-of_pixel_band_midnight~3.webp"
   },
   "r-of_pixel_center_signal~2": {
@@ -19700,7 +19700,7 @@
    "pair": "white_on_black",
    "pairName": "White on Black",
    "accent": "#ffffff",
-   "stamp": "[67098,\"pixel\",{\"headline\":\"SELL YOUR GOOGLE PIXEL\",\"tag\":\"PIXEL 7 AND NEWER, PRO TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Centre (offer card)\",3]",
+   "stamp": "[67098,\"pixel\",{\"headline\":\"SELL YOUR GOOGLE PIXEL\",\"tag\":\"PIXEL 7 AND NEWER · PRO / PRO XL\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Centre (offer card)\",3]",
    "thumb": "assets/library-looks/r-of_pixel_center_signal~2.webp"
   },
   "r-of_pixel_center_signal~3": {
@@ -19718,7 +19718,7 @@
    "pair": "black_on_orange",
    "pairName": "Black on Orange",
    "accent": "#111214",
-   "stamp": "[67098,\"pixel\",{\"headline\":\"SELL YOUR GOOGLE PIXEL\",\"tag\":\"PIXEL 7 AND NEWER, PRO TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Centre (offer card)\",3]",
+   "stamp": "[67098,\"pixel\",{\"headline\":\"SELL YOUR GOOGLE PIXEL\",\"tag\":\"PIXEL 7 AND NEWER · PRO / PRO XL\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Centre (offer card)\",3]",
    "thumb": "assets/library-looks/r-of_pixel_center_signal~3.webp"
   },
   "r-of_pixel_float_ink~2": {
@@ -19736,7 +19736,7 @@
    "pair": "black_green",
    "pairName": "Black & Green",
    "accent": "#15a34a",
-   "stamp": "[43684,\"pixel\",{\"headline\":\"GOOGLE PIXEL? GET CASH\",\"tag\":\"PIXEL 7 AND NEWER, PRO TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Floating (offer card)\",3]",
+   "stamp": "[43684,\"pixel\",{\"headline\":\"GOOGLE PIXEL? GET CASH\",\"tag\":\"PIXEL 7 AND NEWER · PRO / PRO XL\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Floating (offer card)\",3]",
    "thumb": "assets/library-looks/r-of_pixel_float_ink~2.webp"
   },
   "r-of_pixel_float_ink~3": {
@@ -19754,7 +19754,7 @@
    "pair": "blush_magenta",
    "pairName": "Blush & Magenta",
    "accent": "#bb086f",
-   "stamp": "[43684,\"pixel\",{\"headline\":\"GOOGLE PIXEL? GET CASH\",\"tag\":\"PIXEL 7 AND NEWER, PRO TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Floating (offer card)\",3]",
+   "stamp": "[43684,\"pixel\",{\"headline\":\"GOOGLE PIXEL? GET CASH\",\"tag\":\"PIXEL 7 AND NEWER · PRO / PRO XL\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Floating (offer card)\",3]",
    "thumb": "assets/library-looks/r-of_pixel_float_ink~3.webp"
   },
   "r-of_pixel_info_lime~2": {
@@ -19772,7 +19772,7 @@
    "pair": "yellow_on_red",
    "pairName": "Yellow on Red",
    "accent": "#ffe64b",
-   "stamp": "[19206,\"pixel\",{\"headline\":\"GOOGLE PIXEL? GET CASH\",\"tag\":\"PIXEL 7 AND NEWER, PRO TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Detailed (offer card)\",3]",
+   "stamp": "[19206,\"pixel\",{\"headline\":\"GOOGLE PIXEL? GET CASH\",\"tag\":\"PIXEL 7 AND NEWER · PRO / PRO XL\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Detailed (offer card)\",3]",
    "thumb": "assets/library-looks/r-of_pixel_info_lime~2.webp"
   },
   "r-of_pixel_info_lime~3": {
@@ -19790,7 +19790,7 @@
    "pair": "blush_magenta",
    "pairName": "Blush & Magenta",
    "accent": "#bb086f",
-   "stamp": "[19206,\"pixel\",{\"headline\":\"GOOGLE PIXEL? GET CASH\",\"tag\":\"PIXEL 7 AND NEWER, PRO TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Detailed (offer card)\",3]",
+   "stamp": "[19206,\"pixel\",{\"headline\":\"GOOGLE PIXEL? GET CASH\",\"tag\":\"PIXEL 7 AND NEWER · PRO / PRO XL\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Detailed (offer card)\",3]",
    "thumb": "assets/library-looks/r-of_pixel_info_lime~3.webp"
   },
   "r-of_pixel_list_oxblood~2": {
@@ -19808,7 +19808,7 @@
    "pair": "black_pink",
    "pairName": "Black & Pink",
    "accent": "#fe6dae",
-   "stamp": "[38943,\"pixel\",{\"headline\":\"SELL YOUR GOOGLE PIXEL\",\"tag\":\"PIXEL 7 AND NEWER, PRO TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Studio list (offer card)\",3]",
+   "stamp": "[38943,\"pixel\",{\"headline\":\"SELL YOUR GOOGLE PIXEL\",\"tag\":\"PIXEL 7 AND NEWER · PRO / PRO XL\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Studio list (offer card)\",3]",
    "thumb": "assets/library-looks/r-of_pixel_list_oxblood~2.webp"
   },
   "r-of_pixel_list_oxblood~3": {
@@ -19826,7 +19826,7 @@
    "pair": "cream_red",
    "pairName": "Cream & Red",
    "accent": "#c21725",
-   "stamp": "[38943,\"pixel\",{\"headline\":\"SELL YOUR GOOGLE PIXEL\",\"tag\":\"PIXEL 7 AND NEWER, PRO TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Studio list (offer card)\",3]",
+   "stamp": "[38943,\"pixel\",{\"headline\":\"SELL YOUR GOOGLE PIXEL\",\"tag\":\"PIXEL 7 AND NEWER · PRO / PRO XL\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Studio list (offer card)\",3]",
    "thumb": "assets/library-looks/r-of_pixel_list_oxblood~3.webp"
   },
   "r-of_pixel_row_lime~2": {
@@ -19844,7 +19844,7 @@
    "pair": "silver_blue",
    "pairName": "Silver & Blue",
    "accent": "#1d4ed8",
-   "stamp": "[99153,\"pixel\",{\"headline\":\"YOUR OLD GOOGLE PIXEL IS CASH\",\"tag\":\"PIXEL 7 AND NEWER, PRO TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Studio row (offer card)\",3]",
+   "stamp": "[99153,\"pixel\",{\"headline\":\"YOUR OLD GOOGLE PIXEL IS CASH\",\"tag\":\"PIXEL 7 AND NEWER · PRO / PRO XL\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Studio row (offer card)\",3]",
    "thumb": "assets/library-looks/r-of_pixel_row_lime~2.webp"
   },
   "r-of_pixel_row_lime~3": {
@@ -19862,7 +19862,7 @@
    "pair": "lavender_violet",
    "pairName": "Lavender & Violet",
    "accent": "#682bd0",
-   "stamp": "[99153,\"pixel\",{\"headline\":\"YOUR OLD GOOGLE PIXEL IS CASH\",\"tag\":\"PIXEL 7 AND NEWER, PRO TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Studio row (offer card)\",3]",
+   "stamp": "[99153,\"pixel\",{\"headline\":\"YOUR OLD GOOGLE PIXEL IS CASH\",\"tag\":\"PIXEL 7 AND NEWER · PRO / PRO XL\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Studio row (offer card)\",3]",
    "thumb": "assets/library-looks/r-of_pixel_row_lime~3.webp"
   },
   "r-of_pixel_split_violet~2": {
@@ -19880,7 +19880,7 @@
    "pair": "yellow_on_violet",
    "pairName": "Yellow on Violet",
    "accent": "#ffe64b",
-   "stamp": "[18898,\"pixel\",{\"headline\":\"SELL YOUR GOOGLE PIXEL\",\"tag\":\"PIXEL 7 AND NEWER, PRO TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Split (offer card)\",3]",
+   "stamp": "[18898,\"pixel\",{\"headline\":\"SELL YOUR GOOGLE PIXEL\",\"tag\":\"PIXEL 7 AND NEWER · PRO / PRO XL\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Split (offer card)\",3]",
    "thumb": "assets/library-looks/r-of_pixel_split_violet~2.webp"
   },
   "r-of_pixel_split_violet~3": {
@@ -19898,7 +19898,7 @@
    "pair": "red_white_blue",
    "pairName": "Red, White & Blue",
    "accent": "#c8102e",
-   "stamp": "[18898,\"pixel\",{\"headline\":\"SELL YOUR GOOGLE PIXEL\",\"tag\":\"PIXEL 7 AND NEWER, PRO TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Split (offer card)\",3]",
+   "stamp": "[18898,\"pixel\",{\"headline\":\"SELL YOUR GOOGLE PIXEL\",\"tag\":\"PIXEL 7 AND NEWER · PRO / PRO XL\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Split (offer card)\",3]",
    "thumb": "assets/library-looks/r-of_pixel_split_violet~3.webp"
   },
   "r-of_pokemon_band_graphite~2": {

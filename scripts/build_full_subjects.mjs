@@ -71,7 +71,7 @@ const SPANISH = {
   mac: [["COMPRAMOS MACBOOKS", "VENDE TU MACBOOK"], "MacBook Air y MacBook Pro, M1 o más nuevas"],
   macdesk: [["COMPRAMOS MACS", "VENDE TU MAC"], "iMac, Mac mini y Mac Studio, M1 o más nuevas"],
   android: [["COMPRAMOS CELULARES ANDROID", "VENDE TU ANDROID"], "Samsung, Pixel, Motorola, OnePlus y más"],
-  pixel: [["COMPRAMOS CELULARES PIXEL", "VENDE TU PIXEL"], "Pixel 7 o más nuevos, Pro también"],
+  pixel: [["COMPRAMOS CELULARES PIXEL", "VENDE TU PIXEL"], "Pixel 7 en adelante · Pro / Pro XL"],
   galaxy: [["COMPRAMOS CELULARES SAMSUNG", "VENDE TU SAMSUNG"], "Galaxy S21 o más nuevos, Ultra también"],
   foldable: [["COMPRAMOS PLEGABLES", "VENDE TU FOLD O FLIP"], "iPhone Duo, Galaxy Z Fold y Flip, Pixel Fold"],
   console: [["COMPRAMOS CONSOLAS", "VENDE TU CONSOLA"], "PS5, Xbox, Switch y controles"],

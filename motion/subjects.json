@@ -1535,7 +1535,7 @@
    "cat": "phones",
    "group": "Phones and Apple",
    "label": "Pixel",
-   "models": "Pixel 7 and newer, Pro too",
+   "models": "Pixel 7 and newer · Pro / Pro XL",
    "heads": [
     "WE BUY PIXEL PHONES",
     "CASH FOR PIXEL PHONES",
@@ -1545,7 +1545,7 @@
     "COMPRAMOS CELULARES PIXEL",
     "VENDE TU PIXEL"
    ],
-   "models_es": "Pixel 7 o más nuevos, Pro también",
+   "models_es": "Pixel 7 en adelante · Pro / Pro XL",
    "points": "FREE QUOTE, CASH SAME DAY, NO FEES",
    "sets": [
     [

@@ -7718,3 +7718,37 @@ The separate CVD report is byte-identical to 97e4581c4. White on Pink, Yellow on
 **Changed** Rebuilt the 14 films with a glossy glass surface, original camera seats, notch, switch, buttons and measured side profiles. Yellow uses the correct size of Starlight enclosure, Yellow materials and the appropriate D27 or D28 panel. Made six iOS screens swappable. Tuned the 15 daylight targets across both sizes, their swatches, stills, turns, previews and masters. Used a common metric texture space, a soft reflection and a fine grain on the etched surface. Preserved the polished camera glass and rear mark. The private branded fronts use the owner’s transparent PNG.
 
 **RESUME HERE** Compare the 14 and 15 all-color boards at phone size. Inspect frames 47 and 150 at full size, check the rear logo on both sizes and turn a Yellow 14 from back to front. Run the two standard-pair checks with --fourteen and --fifteen. Run check-finishes.py after regenerating the catalog so both the master and preview get sampled.
+
+## 2026-12-29 — iPhone 13 and 13 mini in Black tie, second Blue and Yellow review for the 15
+
+**Studied** Compared Apple’s launch and Green photography, both spec sheets and hands-on photos of the two sizes. Matched the 13 and mini cases to twelve individual US 5G models. Reviewed the 15 Blue and Yellow under the same light and camera at 6.25 seconds across the original, previous and revised films. See [Black tie](BLACK-TIE.md) for sources and rebuilds.
+
+**Measured** The two 13 camera centers are offset by about 12.36 mm in each axis on both phones. The Ring/Silent switch centers sit 114.49 and 108.13 mm above the foot. The mini has the same depth as the 13. Both 15 sizes now use Blue #d6e8f3 and Yellow #faf2d0 in daylight. The median of five clear patches on frame 150 of the finished films is #cadde6 and #ece5c4 under the warm lights.
+
+**Rejected** Scaling down the entire larger device moves the switches and shrinks the lenses. The prior 15 Blue was too blue and the Yellow appeared beige. Comparing the first and last RGB channels alone missed how green sits between them.
+
+**Changed** Installed twelve 2K films and previews, twelve native fronts and six swappable iOS 15 wallpapers. Verified the separate private shop PNG and persistent rear inlays. Regraded both 15 sizes across swatches, backs, turns and films. Expanded the finish checks to cover both channel intervals and the closing frame. All 160 finishes passed the revised checks. Verified all 22 private Blender scenes and both sizes in each pair.
+
+**RESUME HERE** Inspect the 13 and mini alongside one another at real relative size. Compare the same frame and patch locations before changing either 15 finish again. Keep the reference photograph samples separate from the chosen studio targets.
+
+## 2026-12-29 — Pixel model copy and opening frames
+
+**Studied** Compared the owner’s opening and model-line screenshots against the actual square export, then reviewed 4:5, 9:16 and 16:9 at phone size. Traced the default rear view to a painted asset. The [Android plan](ANDROID-3D.md) records the model and finish discrepancy and the first two 3D proofs.
+
+**Measured** The new local check reads the text bounds and product transforms at 0, 0.33, 0.88 and 1.12 seconds in English and Spanish across the four sizes. Reviewed a ten-second 1080 square export and the transition to the full ad. All 27 motion cases passed. Updated all seven Pixel recipes and 27 Pixel library pictures. No partner recipe changed.
+
+**Rejected** A tiny first line with no contact information squandered the opening seconds. A second number animation made the digits change at the handoff. The casual mention of Pro omitted Pro XL.
+
+**Changed** The regular product opening now fits the headline, supplied model line and contact from the first frame. The single cutout moves into the final layout. The static output and separate holiday and countdown shots keep their existing paths. Updated the Pixel line to “Pixel 7 and newer · Pro / Pro XL” in the English source and its equivalent in Spanish. Saved custom wording stays intact.
+
+**RESUME HERE** Run scripts/offer_opening_check.mjs --encode on the local server and inspect the actual transition. Use the Android plan for the future 3D builds. Reconcile the pre-existing differences between the full library generators and the checked-in subjects and designs separately. Only Pixel was rebaked here. The other 658 recipe thumbnails still report older drawing stamps. The color-vision audit still flags the same three unrelated palette combinations.
+
+## 2026-12-29 — Match the Mac display to the product
+
+**Measured** The generic wave could pass for a Windows laptop. Checked ads #72 and #69 against their Good votes with the original copy, layouts and colors. All six renders passed preflight. Across 1,000 eligible seeds we saw 700 device views, 200 boxes and 100 pairs. Of 50 Pro pairs, 40 showed matching artwork and 10 showed the alternate desktop. Six choices passed 36 still and 108 video frame checks across two styles and three shapes.
+
+**Changed** Used the existing finish-specific fans on Air and dark retail print on Pro. Built a coastal desktop with a menu and Dock, and drew greetings for older iMacs. Re-rendered the open MacBooks at 2K and updated 49 front views, sets and sheets at native resolution. The two editors share pairing, pinning and the finish and size checks. An Air carton keeps its edge profile. Space Gray fronts use Midnight's fan because the studio has no dedicated gray artwork.
+
+**Rejected** Randomizing both sides independently changed the product identity. Vary the Pro screen only. Leave a chosen product alone. Specifying 16 GB must not turn a 14-inch laptop into a 16-inch one. Also cleared the automatic poster setting when rebuilding the full color shelf since it collapsed twelve Mac and desktop previews into two.
+
+**RESUME HERE** Use scripts/mac_pair_check.mjs with GFX_BASE, scripts/mac_wallpapers_check.mjs and scripts/build_mac_cutouts.mjs --check. Rebuilt the 18 Mac recipes and related library options. A separate fresh build of all 665 recipes found 40 differences among the other 647 older stamps, confined to iPhone and iPad. Audit those before changing those pictures. The three existing color-vision warnings remain.

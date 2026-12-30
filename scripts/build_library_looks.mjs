@@ -91,6 +91,9 @@ const DRAW = async ({ how, id, key, seed, SIZE }) => {
   else {
     const S = FS.lines().find(s => s.key === key); if (!S) return { error: 'no line ' + key };
     if (currentCat !== S.cat) setCategory(S.cat);
+    // This shelf varies the house palette. Auto can pick a poster whose
+    // empty full_colour collapses all six seeds into a single preview.
+    FA.art = '';
     FA.line[S.cat] = S.key; FA.words = {}; FA.set = {}; FA.recipe = {}; FA.pair = ''; FA.voice = '';
   }
   FA.biz = ''; FA.seed = seed;

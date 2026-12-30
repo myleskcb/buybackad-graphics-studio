@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* MAC WALLPAPERS: DO THE WALLPAPERS DRAW, AND DOES A LIT SCREEN STAY WHERE IT BELONGS?
  *
- * mac-wallpapers.js (OPEN-ITEMS §AW) adds ten drawn wallpapers to the ground
+ * mac-wallpapers.js (OPEN-ITEMS §AW) adds drawn wallpapers to the ground
  * picker and lights a laptop picture's screen from Easy Mode's "On the laptop
  * screen" row. This checks, on the real studio:
  *
@@ -63,6 +63,31 @@ const res = await page.evaluate(async () => {
   }
   const specs = ezGroundSpecs(EZ_GROUND_STYLES.find(s => s.key === 'wallpapers'));
   if (MW.photos.some(ph => !specs.some(x => x.bg.src === ph.src))) fail('picker', 'a photograph is missing from the Wallpapers group');
+
+  // The retired offer cards may all open as full ads. Exercise the actual
+  // cutouts even on a build with no legacy cards in the strip.
+  out.plates = 0;
+  for (const [file, spec] of Object.entries(MW.SCREENS)){
+    const img = new Image();
+    img.src = assetUrl('assets/cutouts/' + file + '.webp');
+    await img.decode();
+    const sample = (image,x,y) => {
+      const g = document.createElement('canvas').getContext('2d');
+      g.drawImage(image, -Math.round(x), -Math.round(y));
+      return [...g.getImageData(0,0,1,1).data].join();
+    };
+    for (const key of ['wpCoast','wpCoastDusk']) for (const flip of [false,true]){
+      const lit = MW.litFor(img.src,img,key,flip);
+      if (!lit || lit.width!==img.width || lit.height!==img.height){ fail(file, 'lost the cutout'); continue; }
+      const x = spec.quad.reduce((sum,q)=>sum+q[0]/4,0);
+      const y = spec.quad.reduce((sum,q)=>sum+q[1]/4,0);
+      if (sample(lit,x,y)===sample(img,x,y)) fail(file,'dark display '+key);
+      if (sample(lit,x,img.height-10)!==sample(img,x,img.height-10)) fail(file,'paint escaped the glass');
+      if (spec.notch && sample(lit,spec.notch.cx,spec.quad[0][1]+5)!=='5,5,6,255') fail(file,'camera covered');
+      out.plates++;
+    }
+  }
+  if (!out.plates) fail('plates','no screens tested');
 
   /* the visitor's own picture: a test card with words on it */
   const own = document.createElement('canvas'); own.width = 1200; own.height = 800;
@@ -131,6 +156,6 @@ const res = await page.evaluate(async () => {
 res.cards.forEach(c => console.log(c.id.padEnd(34), c.skip ? 'skipped: ' + c.skip : 'screen choices ' + c.checked + ', gate fails with the screen off ' + c.off));
 const errs = errors.filter(e => !/alphabetical|willReadFrequently/.test(e));
 if (errs.length) res.fails.push(...errs.map(e => 'page error: ' + e));
-console.log(res.fails.length ? '\nFAIL\n' + res.fails.join('\n') : '\nok: ' + res.cards.filter(c => !c.skip).length + ' cards, every wallpaper draws, studio cards lit as designed, library cards as photographed, the designer keeps its recipe');
+console.log(res.fails.length ? '\nFAIL\n' + res.fails.join('\n') : '\nok: ' + res.cards.filter(c => !c.skip).length + ' legacy cards, ' + res.plates + ' cutout checks, every wallpaper draws');
 await browser.close();
 process.exit(res.fails.length ? 1 : 0);
