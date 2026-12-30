@@ -7752,3 +7752,15 @@ The separate CVD report is byte-identical to 97e4581c4. White on Pink, Yellow on
 **Rejected** Randomizing both sides independently changed the product identity. Vary the Pro screen only. Leave a chosen product alone. Specifying 16 GB must not turn a 14-inch laptop into a 16-inch one. Also cleared the automatic poster setting when rebuilding the full color shelf since it collapsed twelve Mac and desktop previews into two.
 
 **RESUME HERE** Use scripts/mac_pair_check.mjs with GFX_BASE, scripts/mac_wallpapers_check.mjs and scripts/build_mac_cutouts.mjs --check. Rebuilt the 18 Mac recipes and related library options. A separate fresh build of all 665 recipes found 40 differences among the other 647 older stamps, confined to iPhone and iPad. Audit those before changing those pictures. The three existing color-vision warnings remain.
+
+## 2026-12-29 — Light the glass from the Black tie set
+
+**Studied** The owner’s 13 and mini comparison, the original iPhone 12 geometry, Google’s hardware diagram and finish guide, Samsung’s product views and the real phones linked in ANDROID-3D.md. The little lights used for lens detail were also visible in the top right of the glass during the closing shot.
+
+**Measured** At 6.25 seconds the brightest five percent of the upper-right sample started 139 luma levels above the middle of the iPhone 13 Midnight back. With the new light the difference is zero. The largest upward difference across the 36 revised finishes in both encodes is 10. Checked the 160-finish inventory, all 36 selectors and a campaign encode with a screen PNG for each of the three generations. Reopened 46 Cycles scenes to check the lens lights at frame 11 and the large light at 151. The offline viewer exercised all ten Android variants at desktop size and checked phone-width layout.
+
+**Rejected** Painting over the patch would pin a highlight to the phone. The first larger light still exposed a hard edge lower down. A 71 × 540 mm off-axis source makes a continuous reflection. Kept the lights for the lenses and cut them when the camera moves back.
+
+**Changed** Installed new Black tie films and previews for the 12, 12 mini, 13, 13 mini, 14 and 14 Plus. The 12 pair now uses its own macro, switch and side-button cameras. Added two private 3D reconstructions and a direct mesh viewer with separate Cycles stills. Camera depths and fine geometry on the Android builds are estimated from photographs.
+
+**RESUME HERE** Use check-finishes.py and the three --twelve, --thirteen and --fourteen modes of scripts/cinema/check.mjs. For Pixel and Galaxy, verify the geometry against side-on measurements, confirm rights for the native screens and complete the maker checks in ANDROID-3D.md. Keep the existing saved model IDs intact.

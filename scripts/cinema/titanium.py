@@ -26,6 +26,8 @@ parser.add_argument('--source-cache',type=Path)
 parser.add_argument('--save',action='store_true')
 parser.add_argument('--project',action='store_true')
 parser.add_argument('--score',type=Path)
+parser.add_argument('--android',type=Path,help='Private SVG outlines for Pixel and Galaxy')
+parser.add_argument('--twelve',action='store_true',help='iPhone 12 and 12 mini with native iOS 14 panels')
 parser.add_argument('--thirteen',action='store_true',help='iPhone 13 and 13 mini with their iOS 15 screens')
 parser.add_argument('--fourteen',action='store_true',help='iPhone 14 and Plus, including the later yellow finish')
 parser.add_argument('--fifteen',action='store_true',help='iPhone 15 and Plus with their native screens')
@@ -239,12 +241,30 @@ def scene(sc,p):
         # Cool strip and small warm kicker reflected by the convex lens coatings.
         card('Optical strip',(54,-86,158),(-16,-7,132),6,39,.023,(.55,.68,1.),28)
         card('Optical glint',(-78,-78,105),(-20,-6,132),14,5,.018,(.77,.6,1.),-19)
+    glass_rig=None
+    if p.get('body') in ('12','12-mini','13','13-mini','14','14-plus') or p.get('android'):
+        from glass_lights import rig
+        glass_rig=rig(sc,phone=not p.get("android"))
     H,W,B=p['height'],p['width'],p['buttons']
     def pose(f):
+        if p.get('android') and f<112:
+            pixel=p['body']=='pixel-11-pro'
+            if f<48:
+                t=f/47
+                x,y,z,r=p['lenses'][0]
+                if pixel:return (x+4+19*t,y,z+1-2*t),-25+24*t,15-9*t,-17+16*t,165,36+47*t,29
+                return (x+1+6*t,y,z-8-11*t),-35+31*t,17-9*t,-16+14*t,168,47+36*t,29
+            if f<80:
+                t=(f-48)/31
+                return (-W/2,0,B['Volume']+10-17*t),-82+9*t,8-10*t,-65+4*t,166,57-7*t,24
+            t=(f-80)/31
+            return (-W/2,0,B['Power']-6+13*t),-69-14*t,-7+9*t,-49-9*t,170,42+13*t,22
         if f<48:
             t=f/48
             if 'body' in p:
                 x,y,z,r=p['lenses'][0]
+                if p['body'] in ('12','12-mini'):
+                    return (x+9*t,y,z-1-8*t),-32+24*t,16-10*t,-20+19*t,141,30+35*t,31
                 if 'Ring/Silent' in B:
                     return (x-4+16*t,y,z+1-13*t),-34+27*t,16-10*t,-21+18*t,140,29+35*t,31
                 if p['body']=='iphone-air':
@@ -273,6 +293,7 @@ def scene(sc,p):
         u=1-(1-t)**3
         return (0,0,H*.379),-34+15*u+3*t,6,0,585,289+22*u,11
     def set_frame(frame):
+        if glass_rig:glass_rig(frame)
         at,yaw,pitch,roll,dist,width,stop=pose(frame)
         loc=Vector(at)+dist*Vector((math.sin(deg(yaw))*math.cos(deg(pitch)),
                                -math.cos(deg(yaw))*math.cos(deg(pitch)),math.sin(deg(pitch))))
@@ -283,12 +304,15 @@ def scene(sc,p):
         t=frame/48 if frame<48 else (frame-48)/32 if frame<80 else (frame-80)/32 if frame<112 else (frame-112)/80
         point(blade,(-80+108*t,-164,95),(0,0,100),-31)
         point(key,(-185+85*t,-88,150),(0,0,100),21)
+        if p.get('android') and frame<48:
+            # Keep the broad strip outside the specular path of the bar.
+            point(blade,(-121+38*t,-138,127),(0,0,116),-28)
         if 48<=frame<80: point(blade,(195,61-110*t,128),(0,0,114),-33)
         if 80<=frame<112:
             point(blade,(-194,48-105*t,68),(0,0,69),37)
             point(key,(-158,-109,134),(0,0,93),-13)
         if frame>=112:
-            point(blade,(-75+52*t,-164,95),(0,0,100),-31)
+            point(blade,(-75+(27 if glass_rig and not p.get("android") else 52)*t,-164,95),(0,0,100),-31)
             point(key,(-155+25*t,-100,130),(0,0,86),21)
     if args.save:
         for f in range(192):
@@ -301,7 +325,7 @@ def scene(sc,p):
         for a in bpy.data.actions:
             for curve in a.fcurves:
                 for k in curve.keyframe_points: k.interpolation='CONSTANT' if int(k.co.x) in (48,80,112) else 'LINEAR'
-        for f,title in [(1,'Optics'),(49,'Ring/Silent and volume' if 'Ring/Silent' in B else 'Action and volume'),(81,'Camera Control' if 'Camera Control' in B else 'Side button'),(113,'Offer')]:
+        for f,title in [(1,'Optics'),(49,'Volume' if p.get('android') else 'Ring/Silent and volume' if 'Ring/Silent' in B else 'Action and volume'),(81,'Camera Control' if 'Camera Control' in B else 'Side button'),(113,'Offer')]:
             sc.timeline_markers.new(title,frame=f)
         if args.score:
             sc.sequence_editor_create()
@@ -353,9 +377,15 @@ def projection(sc,out,set_frame):
     (out/'cameras.json').write_text(json.dumps(matrices))
 
 def shoot(gen,large,color):
-    id=gen+'-'+color if args.standard_panels or args.sixteen or args.fifteen or args.fourteen or args.thirteen else f'{gen}-pro'+('-max' if large else '')+'-'+color
+    id=gen+'-'+color if args.android or args.twelve or args.standard_panels or args.sixteen or args.fifteen or args.fourteen or args.thirteen else f'{gen}-pro'+('-max' if large else '')+'-'+color
     if args.only and id not in args.only.split(','): return
-    if args.thirteen:
+    if args.android:
+        sc,p=android.build(gen,color,args.android)
+    elif args.twelve:
+        stem=id.replace('-','_').replace('red','product_red')
+        path=args.models/'iphone-12/2020'/('iphone_'+stem+'_5G_ios14.usdz')
+        sc,p=twelve.build(path,gen,color,args.out.parent/'panels',bounds)
+    elif args.thirteen:
         stem=id.replace('-','_').replace('red','product_red')
         path,=(args.models/'iphone-13').glob('*/iphone_'+stem+'_5G_ios15.usdz')
         sc,p=thirteen.build(path,gen,color,args.out.parent/'panels',bounds)
@@ -400,7 +430,15 @@ def shoot(gen,large,color):
             sc.render.filepath=str(out/f'{frame:04d}.jpg')
             bpy.ops.render.render(write_still=True)
 
-if args.thirteen:
+if args.android:
+    import android
+    for model,palette in android.finishes.items():
+        for color in palette:shoot(model,False,color)
+elif args.twelve:
+    import twelve
+    for color in twelve.colors:
+        for model in twelve.sizes:shoot(model,False,color)
+elif args.thirteen:
     import thirteen
     for color in thirteen.colors:
         for model in thirteen.sizes:shoot(model,False,color)

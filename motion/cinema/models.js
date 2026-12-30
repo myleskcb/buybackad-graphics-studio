@@ -1,5 +1,7 @@
 import {captures,studioColors} from "./captures.js";
 // Keys also identify the 120 turn frames and the two film resolutions.
+export const isTwelve=model=>model==="12"||model==="12-mini";
+const twelve=["blue","green","purple","white","black","red"];
 export const isThirteen=model=>model==="13"||model==="13-mini";
 const thirteen=["blue","green","pink","starlight","midnight","red"];
 export const isFourteen=model=>model==="14"||model==="14-plus";
@@ -9,6 +11,8 @@ const fifteen=["pink","yellow","green","blue","black"];
 const sixteen=["ultramarine","teal","pink","white","black"];
 export const models = {
   "14-pro-max":["gold"],
+  "12":twelve,
+  "12-mini":twelve,
   "13":thirteen,
   "13-mini":thirteen,
   "14":fourteen,
@@ -55,8 +59,8 @@ export const catalogId=id=>id.replace(/^iphone-16-/,"16-").replace(/^iphone-17-(
 const cinemaKeys=new Map(allDevices.map(id=>[catalogId(id),id]));
 export const cinemaId=id=>cinemaKeys.get(id)??id;
 export const orbit=id=>"films/"+id+"-turn.mp4";
-export const modelTitle = key=>key==="13-mini"?"iPhone 13 mini":captures[key]?.name ?? portable[key]?.[0] ?? "iPhone "+key.replace(/^iphone-/,"").split("-").map(title).join(" ");
-export const finishTitle = (key,model)=>isThirteen(model)||isFourteen(model)?(key==="red"?"(PRODUCT)RED":title(key)):captures[model]?.finishes[key]?.[0] ?? (portable[model]||isFifteen(model)||model?.startsWith("iphone-")||model?.startsWith("17-pro")?key.replace(/^iphone-/,"").split("-").map(title).join(" "):key==="gold" ? "Gold" : title(key)+" Titanium");
+export const modelTitle = key=>key==="12-mini"?"iPhone 12 mini":key==="13-mini"?"iPhone 13 mini":captures[key]?.name ?? portable[key]?.[0] ?? "iPhone "+key.replace(/^iphone-/,"").split("-").map(title).join(" ");
+export const finishTitle = (key,model)=>isTwelve(model)||isThirteen(model)||isFourteen(model)?(key==="red"?"(PRODUCT)RED":title(key)):captures[model]?.finishes[key]?.[0] ?? (portable[model]||isFifteen(model)||model?.startsWith("iphone-")||model?.startsWith("17-pro")?key.replace(/^iphone-/,"").split("-").map(title).join(" "):key==="gold" ? "Gold" : title(key)+" Titanium");
 function title(word) { return word[0].toUpperCase()+word.slice(1); }
 export const devices = Object.entries(models).flatMap(([model,finishes])=>finishes.map(finish=>model+"-"+finish));
 export const film = (id,small=false)=>(id==="14-pro-max-gold"?"gold":"films/"+id)+(small?"-preview":"")+".mp4";

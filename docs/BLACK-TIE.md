@@ -85,6 +85,24 @@ node scripts/cinema/collection.mjs "$T" --proof --build
 
 Use REDO=1 for a new projection after changing the lighting, animation or brief. Review out/Review.html locally. Keep the review, contacts, USDZ files, Blender projects, meshes and all captioned material private. After approval of the clean plates, the collection script with --build --install copies just the text-free 2K masters and 720 previews to motion/cinema/films. Check scripts/turn3d_check.mjs and scripts/cinema/finishes_check.mjs, then run both full encodes above.
 
+## Glossy iPhones · 12, 13 and 14
+
+The regular, mini and Plus models use a tall, off-axis right light in the full-body shot. It shares the direction of the reflection on the plinth. The two little optical lights used in detail shots turn off at frame 113 in Blender, frame 112 in the compositor. Use a fresh render root when changing these lights, including the empty set. Check the upper-right glass in both film resolutions with `scripts/cinema/check-finishes.py` and inspect the last 80 frames in motion.
+
+For [iPhone 12](https://support.apple.com/en-us/111876) and [12 mini](https://support.apple.com/en-us/111877) use each original 2020 US 5G iOS 14 USDZ. The purple files use HEIC. The other screens are PNGs. The bodies are 7.4 mm thick. Check two vertically stacked cameras, the flash below the microphone, switch, volume keys and side button. Keep the original front-facing orbit frames for the native wallpaper and the existing rear inlay. Use the same local Blender, model library and audio as below.
+
+```bash
+T=scratch_12pair
+ids=()
+for color in blue green purple white black red; do ids+=("12-$color" "12-mini-$color"); done
+blender=("$BLENDER" -b --factory-startup --python-exit-code 1 -P)
+"${blender[@]}" scripts/cinema/titanium.py -- "$MODELS" "$T/plates" --twelve --save --project --score "$SCORE" --samples 4 --frames 0,13,26,38,47,48,62,79,80,96,111,112,126,150,191
+"${blender[@]}" scripts/cinema/backdrop.py -- "$T/plates" 12 12-mini
+node scripts/cinema/project.mjs "$T/plates" "$T/videos" --clean "${ids[@]}"
+```
+
+Install the inspected clean and small files as the matching master and preview under `motion/cinema/films`. Run `node scripts/cinema/catalog.mjs`, `node scripts/cinema/verify-media.mjs --closing` and `node scripts/cinema/check.mjs --twelve --encode` with GFX_BASE set to the local server. The [Android review](ANDROID-3D.md) has a separate offline viewer.
+
 ## iPhone 13 and iPhone 13 mini
 
 Compare [Apple’s lineup](https://www.apple.com/newsroom/2022/03/apple-introduces-gorgeous-new-green-finishes-for-the-iphone-13-lineup/), [iPhone 13](https://support.apple.com/en-us/111872) and [13 mini](https://support.apple.com/en-us/111873) with [Blue and Starlight in hand](https://gadget-touch.info/2021/09/24/iphone13mini-photoreview/), [Green](https://news.mynavi.jp/article/20220311-2291241/), [Pink](https://ascii.jp/elem/000/004/070/4070116/) and [Midnight](https://dcy284.jp/iphone-13-mini-midnight/). Check the highlight on the glossy glass separately from the satin camera square and flat aluminum rail.

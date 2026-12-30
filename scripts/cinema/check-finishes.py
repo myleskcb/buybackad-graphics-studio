@@ -48,6 +48,21 @@ def gap(a, b):
     return max(abs(x-y) for x, y in zip(a, b))
 
 
+def corner_lift(image, model):
+    # The 6.25 s camera is common to the three glass generations. Compare
+    # the upper-right glass with the body below it, inside the bevel. Use
+    # the 95th percentile so a single compression speck is harmless.
+    x, y = (.576,.25) if model.endswith("-mini") else (
+        (.59,.193) if model.endswith("-plus") else (.585,.217))
+    luma = image.convert("L")
+    def box(l,t,r,b):
+        return luma.crop((round(l*image.width),round(t*image.height),
+                          round(r*image.width),round(b*image.height)))
+    patch = sorted(box(x-.030,y,x,y+.027).tobytes())
+    middle = ImageStat.Stat(box(.542,.342,.571,.364)).median[0]
+    return patch[int(len(patch)*.95)] - middle
+
+
 def check(d):
     key = d["id"]
     profile = profiles[key]
@@ -56,8 +71,9 @@ def check(d):
     mac = d["type"] == "mac"
     film = "gold" if key == "14-pro-max-gold" else "films/" + key
     final = [(.43,.7),(.45,.693),(.636,.683)] if mac else [(.45,.393),(.55,.4),(.46,.56),(.54,.581),(.548,.61)]
-    master = surface(frame(film, 6.25), final)
-    preview = surface(frame(film + "-preview", 6.25), final)
+    large = frame(film, 6.25)
+    small = frame(film + "-preview", 6.25)
+    master, preview = surface(large, final), surface(small, final)
     end = surface(frame(film, 7.88), final)
     still = None
     if d["type"] == "iphone":
@@ -75,6 +91,10 @@ def check(d):
     # Evaluate the two channel intervals separately. The earlier Blue
     # looked white at B-G=4 and too blue at 19. Beige Yellow had G-B=19.
     # Check the encoded closing shot, too, after the moving light passes.
+    if d["model"] in ("12","12-mini","13","13-mini","14","14-plus"):
+        for label, image in [("master",large), ("preview",small)]:
+            if corner_lift(image, d["model"]) > 40:
+                errors.append(label+" corner glare")
     if d["model"] in ("15", "15-plus"):
         for source, rgb in [("swatch",target), ("still",still), ("turn",turn),
                             ("master",master), ("preview",preview), ("end",end)]:

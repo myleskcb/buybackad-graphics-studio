@@ -1,8 +1,34 @@
 # Pixel and Galaxy in Black tie
 
-This is a build plan. The Pixel video currently uses a painted rear view. Its movement follows the offer into the main ad. A real side view, a changing reflection across the camera glass and a macro of the lens require new geometry.
+## Private 3D proof · 2026-12-29
 
-## Start with one phone from each family
+Two millimeter-scale Blender reconstructions are ready to review. The regular maker still uses the original cutouts. Production artwork and reference photos stay outside the public app. Neither manufacturer supplied CAD. The body sizes come from the manufacturers. The camera depths, optical interiors, openings, control positions, material response and corner radii are estimates based on the views below. Inspect the sleeping display and the bottom edge in the viewer. Use the Cycles still for material decisions.
+
+- **Pixel 11 Pro** · 71.9 × 152.7 × 8.4 mm. Canyon, Olive, Fog and Obsidian. Compare [Google’s dimensions](https://store.google.com/gb/product/pixel_11_pro_specs?hl=en-GB), [hardware diagram](https://support.google.com/pixelphone/answer/7157629?hl=en), [finish explanation](https://store.google.com/us/magazine/pixel-11-design?hl=en-US) and [The Independent’s hands-on photos](https://www.independent.co.uk/extras/indybest/gadgets-tech/phones-accessories/google-pixel-11-pro-review-b3034742.html). Check the dark bar, three lens openings, HiLight and power key above the volume rocker.
+- **Galaxy S26 Ultra** · 78.1 × 163.6 × 7.9 mm. Cobalt Violet, Sky Blue, Black, White, Silver Shadow and Pink Gold. Compare [Samsung’s finishes](https://www.samsung.com/us/smartphones/galaxy-s26-ultra/), [product views](https://www.samsung.com/pk/smartphones/galaxy-s26-ultra/buy/), [SamMobile](https://www.sammobile.com/samsung/galaxy-s26-ultra/hands-on/) and the [Ruliweb comparison](https://bbs.ruliweb.com/news/board/300009/read/2285370). Inspect the three raised collars, secondary 3× camera, laser AF, S Pen cap and volume rocker above power.
+
+### Rebuild and inspect offline
+
+Use the Blender and soundtrack paths in [Black tie](BLACK-TIE.md). Put the private [Google outline](https://commons.wikimedia.org/wiki/File:Google_%22G%22_logo.svg) and [Samsung outline](https://commons.wikimedia.org/wiki/File:Samsung_wordmark.svg) in `$T/refs` as `google.svg` and `samsung.svg`. Use a fresh scratch folder for each build. Keep meshes, logos, review HTML and score private.
+
+```bash
+T=scratch_android
+mkdir -p "$T/work" "$T/plates"
+blender=("$BLENDER" -b --factory-startup --python-exit-code 1 -P)
+"${blender[@]}" scripts/cinema/titanium.py -- "$T" "$T/plates" --android "$T/refs" --save --project --score "$SCORE" --samples 4 --frames 0,13,26,38,47,48,62,79,80,96,111,112,126,150,191
+"${blender[@]}" scripts/cinema/backdrop.py -- "$T/plates" pixel-11-pro galaxy-s26-ultra
+"${blender[@]}" scripts/cinema/inspect_android.py -- "$T"
+npm install --prefix "$T/work" three@0.180 esbuild@0.25
+node scripts/cinema/android-review/build.mjs "$T"
+node scripts/cinema/android-review/check.mjs "$T"
+ids=()
+for d in "$T"/plates/*/profile.json; do ids+=("$(basename "$(dirname "$d")")"); done
+node scripts/cinema/project.mjs "$T/plates" "$T/videos" --clean "${ids[@]}"
+```
+
+The viewer exposes the triangle meshes, split normals, finish variants and the original 2048 px Cycles still for each color. Real-time lights approximate the studio. The eight-second films calculate each of 192 poses from the mesh and project the two nearest Cycles lighting samples with depth testing. The saved scenes can also render every frame directly.
+
+## Reference checklist
 
 | First proof | Study before modeling | What the first close-up must show |
 | --- | --- | --- |
@@ -21,7 +47,7 @@ The existing cutout `pix-11-pro-back-moonstone.webp` comes from the phone painte
 
 ## Rollout order
 
-- Finish the paired proof above and review side by side on the same camera and set.
+- Check the paired proof against the remaining geometry, display, licensing and maker requirements above.
 - Extend to Pixel 11 Pro XL and Pixel 11, then [Galaxy S26 and S26+](https://www.samsung.com/us/smartphones/galaxy-s26/). Verify each color and size independently, including region-specific finishes.
 - Work back through Pixel 10, 9, 8 and 7 and Galaxy S25 through S21 in order of use in the ads. Verify the variant names for each generation.
 - Treat Fold and Flip as a separate project with hinge travel, inner screens, crease response and cover displays. Review closed, partly open and fully open before making moving shots.

@@ -10,8 +10,9 @@ import { once } from "node:events";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
-import {byId,isThirteen,isFourteen,isFifteen} from "../../motion/cinema/models.js";
-const isStandard=id=>id.startsWith("iphone-")||isThirteen(byId[id]?.model)||isFourteen(byId[id]?.model)||isFifteen(byId[id]?.model);
+import {byId,isTwelve,isThirteen,isFourteen,isFifteen} from "../../motion/cinema/models.js";
+const androidBody=id=>/^(pixel-11-pro|galaxy-s26-ultra)-[a-z]+(?:-[a-z]+)?$/.exec(id)?.[1];
+const isStandard=id=>isTwelve(byId[id]?.model)||id.startsWith("iphone-")||isThirteen(byId[id]?.model)||isFourteen(byId[id]?.model)||isFifteen(byId[id]?.model);
 const args=process.argv.slice(2);
 const finishesById=JSON.parse(readFileSync(new URL("finishes.json",import.meta.url)));
 const channels=hex=>Array.from(Buffer.from(hex,"hex"),n=>n/255);
@@ -22,7 +23,7 @@ const catalogue=JSON.parse(readFileSync(new URL("studio_devices.json",import.met
 const finishes=new Map(Object.entries(catalogue).flatMap(([body,[,,colors]])=>
   Object.entries(colors).map(([name,hex])=>[body+"-"+name,{body,hex}])));
 if(portable && !ids.length)ids.push(...finishes.keys());
-if(!ids.length || !ids.every(id=>portable?finishes.has(id):isStandard(id)?!!byId[id]:/^1[56]-pro(-max)?-(black|white|natural|blue|desert)$/.test(id)||/^17-pro(-max)?-(cosmic-orange|deep-blue|silver)$/.test(id)))
+if(!ids.length || !ids.every(id=>portable?finishes.has(id):androidBody(id)?brief==="--clean":isStandard(id)?!!byId[id]:/^1[56]-pro(-max)?-(black|white|natural|blue|desert)$/.test(id)||/^17-pro(-max)?-(cosmic-orange|deep-blue|silver)$/.test(id)))
   throw Error("Pass a render root, output folder, private brief JSON and the device IDs.");
 const keys=portable?[0,47,48,79,80,111,112,150,191]:[0,13,26,38,47,48,62,79,80,96,111,112,126,150,191];
 const cleanOnly= brief==="--clean";
@@ -42,7 +43,7 @@ try {
     const balance=profile?.key ? channels(profile.day).map((v,c)=>
       Math.max(-.14,Math.min(.19,(profile.exposure??.955)*v-channels(profile.key)[c]))) : null;
     const dir=join(src,variant?.body||id), out=join(dst,id);
-    const bg=join(src,byId[id].model+"-background");
+    const bg=join(src,(androidBody(id)??byId[id].model)+"-background");
     if (existsSync(join(out,"done")) && !process.env.REDO) continue;
     let tries=0;
     while(!keys.every(f=>(portable || existsSync(join(bg,f+".jpg"))) && existsSync(join(dir,String(f).padStart(4,"0")+".jpg")))){
