@@ -1,6 +1,6 @@
 {
  "about": "Stills of the rebuilt library and offer ads (motion/recipes.json), drawn by scripts/build_recipe_stills.mjs; app.js shows them in the landing library and on the wall in place of the retired cards, and opens each in the full ad.",
- "made": "2026-12-23T11:33:15.987Z",
+ "made": "2026-12-30T05:33:59.740Z",
  "items": {
   "r-bandKnockout-ck07-35": {
    "kind": "recipe",
@@ -1909,9 +1909,9 @@
    "ground": "pattern",
    "headline": "GOOGLE PIXEL? GET CASH",
    "thumb": "assets/recipe-stills/r-of_pixel_band_midnight.webp",
-   "stamp": "[68948,\"pixel\",{\"headline\":\"GOOGLE PIXEL? GET CASH\",\"tag\":\"PIXEL 7 AND NEWER, PRO TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Photo band (offer card)\",\"c419179dabf2\"]",
+   "stamp": "[68948,\"pixel\",{\"headline\":\"GOOGLE PIXEL? GET CASH\",\"tag\":\"PIXEL 7 AND NEWER · PRO / PRO XL\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Photo band (offer card)\",\"98c61b8e4b0f\"]",
    "number": "(909) 555-0167",
-   "engine": "c419179dabf2"
+   "engine": "98c61b8e4b0f"
   },
   "r-of_pixel_center_signal": {
    "kind": "recipe",
@@ -1930,9 +1930,9 @@
    "ground": "type",
    "headline": "SELL YOUR GOOGLE PIXEL",
    "thumb": "assets/recipe-stills/r-of_pixel_center_signal.webp",
-   "stamp": "[67098,\"pixel\",{\"headline\":\"SELL YOUR GOOGLE PIXEL\",\"tag\":\"PIXEL 7 AND NEWER, PRO TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Centre (offer card)\",\"c419179dabf2\"]",
+   "stamp": "[67098,\"pixel\",{\"headline\":\"SELL YOUR GOOGLE PIXEL\",\"tag\":\"PIXEL 7 AND NEWER · PRO / PRO XL\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Centre (offer card)\",\"98c61b8e4b0f\"]",
    "number": "(424) 555-0118",
-   "engine": "c419179dabf2"
+   "engine": "98c61b8e4b0f"
   },
   "r-of_pixel_float_ink": {
    "kind": "recipe",
@@ -1951,9 +1951,9 @@
    "ground": "photo",
    "headline": "GOOGLE PIXEL? GET CASH",
    "thumb": "assets/recipe-stills/r-of_pixel_float_ink.webp",
-   "stamp": "[43684,\"pixel\",{\"headline\":\"GOOGLE PIXEL? GET CASH\",\"tag\":\"PIXEL 7 AND NEWER, PRO TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Floating (offer card)\",\"c419179dabf2\"]",
+   "stamp": "[43684,\"pixel\",{\"headline\":\"GOOGLE PIXEL? GET CASH\",\"tag\":\"PIXEL 7 AND NEWER · PRO / PRO XL\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Floating (offer card)\",\"98c61b8e4b0f\"]",
    "number": "(909) 555-0111",
-   "engine": "c419179dabf2"
+   "engine": "98c61b8e4b0f"
   },
   "r-of_pixel_info_lime": {
    "kind": "recipe",
@@ -1972,9 +1972,9 @@
    "ground": "photo",
    "headline": "GOOGLE PIXEL? GET CASH",
    "thumb": "assets/recipe-stills/r-of_pixel_info_lime.webp",
-   "stamp": "[19206,\"pixel\",{\"headline\":\"GOOGLE PIXEL? GET CASH\",\"tag\":\"PIXEL 7 AND NEWER, PRO TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Detailed (offer card)\",\"c419179dabf2\"]",
+   "stamp": "[19206,\"pixel\",{\"headline\":\"GOOGLE PIXEL? GET CASH\",\"tag\":\"PIXEL 7 AND NEWER · PRO / PRO XL\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Detailed (offer card)\",\"98c61b8e4b0f\"]",
    "number": "(424) 555-0128",
-   "engine": "c419179dabf2"
+   "engine": "98c61b8e4b0f"
   },
   "r-of_pixel_list_oxblood": {
    "kind": "recipe",
@@ -1993,9 +1993,9 @@
    "ground": "pattern",
    "headline": "SELL YOUR GOOGLE PIXEL",
    "thumb": "assets/recipe-stills/r-of_pixel_list_oxblood.webp",
-   "stamp": "[38943,\"pixel\",{\"headline\":\"SELL YOUR GOOGLE PIXEL\",\"tag\":\"PIXEL 7 AND NEWER, PRO TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Studio list (offer card)\",\"c419179dabf2\"]",
+   "stamp": "[38943,\"pixel\",{\"headline\":\"SELL YOUR GOOGLE PIXEL\",\"tag\":\"PIXEL 7 AND NEWER · PRO / PRO XL\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Studio list (offer card)\",\"98c61b8e4b0f\"]",
    "number": "(657) 555-0167",
-   "engine": "c419179dabf2"
+   "engine": "98c61b8e4b0f"
   },
   "r-of_pixel_row_lime": {
    "kind": "recipe",
@@ -2014,9 +2014,9 @@
    "ground": "product",
    "headline": "YOUR OLD GOOGLE PIXEL IS CASH",
    "thumb": "assets/recipe-stills/r-of_pixel_row_lime.webp",
-   "stamp": "[99153,\"pixel\",{\"headline\":\"YOUR OLD GOOGLE PIXEL IS CASH\",\"tag\":\"PIXEL 7 AND NEWER, PRO TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Studio row (offer card)\",\"c419179dabf2\"]",
+   "stamp": "[99153,\"pixel\",{\"headline\":\"YOUR OLD GOOGLE PIXEL IS CASH\",\"tag\":\"PIXEL 7 AND NEWER · PRO / PRO XL\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Studio row (offer card)\",\"98c61b8e4b0f\"]",
    "number": "(213) 555-0194",
-   "engine": "c419179dabf2"
+   "engine": "98c61b8e4b0f"
   },
   "r-of_pixel_split_violet": {
    "kind": "recipe",
@@ -2035,9 +2035,9 @@
    "ground": "gradient",
    "headline": "SELL YOUR GOOGLE PIXEL",
    "thumb": "assets/recipe-stills/r-of_pixel_split_violet.webp",
-   "stamp": "[18898,\"pixel\",{\"headline\":\"SELL YOUR GOOGLE PIXEL\",\"tag\":\"PIXEL 7 AND NEWER, PRO TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Split (offer card)\",\"c419179dabf2\"]",
+   "stamp": "[18898,\"pixel\",{\"headline\":\"SELL YOUR GOOGLE PIXEL\",\"tag\":\"PIXEL 7 AND NEWER · PRO / PRO XL\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Split (offer card)\",\"98c61b8e4b0f\"]",
    "number": "(909) 555-0194",
-   "engine": "c419179dabf2"
+   "engine": "98c61b8e4b0f"
   },
   "r-of_galaxy_band_sky": {
    "kind": "recipe",

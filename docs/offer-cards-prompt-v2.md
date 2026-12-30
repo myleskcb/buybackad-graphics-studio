@@ -226,7 +226,7 @@ Every line below follows the rules above. The step 2 and step 3 texts never chan
 - Pictures: current Galaxy S phones from the front and the back; never a phone of another brand.
 
 **Google Pixel**
-- Models line: Pixel 7 and newer, Pro too
+- Models line: Pixel 7 and newer · Pro / Pro XL
 - Step 1: Model, storage and carrier
 - Headlines: Your old Pixel is cash. · Pixel in a drawer? Sell it. · Upgraded? Sell the old Pixel. · Spare Pixel? Spare cash. · Old Pixel. New money. · Pixel or Pixel Pro? We buy both.
 

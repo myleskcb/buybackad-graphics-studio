@@ -9,7 +9,7 @@ import {stageFor, stageReady, planStage, paintStage} from "./season-stage.js";
 import { CUTOUT_REV, deviceMix, mixIds, mixReady, mixAssets, placeMix, namesBoth } from "./device-mix.js";
 import { artOf, artStyle, artReady, planArt, paintArt, artFindings } from "./art-direction.js";
 import { ledge } from "./seasonal-art.js";
-import { planSpot, opening } from "./spot.js";
+import { planSpot, opening, floatingPose } from "./spot.js";
 import { seasonOf, treatment, holidayGround, heroTrim } from "./season.js";
 import { scoreStyle } from "./direction.js";
 // THE FULL AD: every element of a buying ad on one picture, in one house style.
@@ -2001,6 +2001,9 @@ export class FullAd extends Ad {
       ctx.drawImage(pic,-w/2,-h/2,w,h);ctx.restore();
       return this.acc;
     }
+    const moving = this.spot?.offer && !this._still && !this.st.device_mix;
+    // The opener owns the single cutout through the continuous move.
+    if (moving && this.phones.length === 1 && t < this.spot.end) return this.acc;
     this.drawOrder.forEach((i, n) => {
       const q = this.phones[i], p = prog(t, .12 + n * .14, .6); if (p <= 0) return;
       const w = q.w * q.size, h = q.h * q.size, rise = (1 - (1 - (1 - p) ** 3)) * H * .05;
@@ -2009,7 +2012,12 @@ export class FullAd extends Ad {
       ctx.save(); ctx.translate(q.home[0], q.home[1] + h * .49); ctx.scale(w * .5, Math.max(4, h * .05));
       const sh = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); sh.addColorStop(0, "rgba(0,0,0,.42)"); sh.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = sh; ctx.fillRect(-1, -1, 2, 2); ctx.restore();
-      ctx.translate(q.home[0], q.home[1] + rise); ctx.scale(s, s);
+      if (moving) {
+        const [x,y,k,angle] = floatingPose(q,t,n);
+        ctx.translate(x,y); ctx.rotate(angle); ctx.scale(k,k);
+      } else {
+        ctx.translate(q.home[0], q.home[1] + rise); ctx.scale(s, s);
+      }
       if (this.st.device_mix) ctx.rotate(q.angle * Math.PI / 180);
       const pose = [0, 0, q.size, 0, 0, 0, 1];
       heroTrim(ctx, this.st, q, pose, t, false, this.p.accent);

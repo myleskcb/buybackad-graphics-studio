@@ -270,7 +270,7 @@
       heads:['Sell your old Samsung.', 'Samsung Galaxy? Get cash.', 'Samsung in a drawer? Sell it.'],   // the brand named (owner, 2026-11-18, of "Your old Galaxy is cash.": "your old Google your old Samsung", "it's clearly missing a word"); each fits the layouts at the number's 1.31x
       ask:'Model, storage and carrier', check:['Unlocked or on a carrier', 'Signed out of Google', NOSHIP],
       sets:[[['sam-s24-ultra-back', 1], ['sam-s24-ultra-front', 0.88]], [['samsung-galaxy-back', 1], ['sam-s24-ultra-back', 1]], [['sam-s24-ultra-back', 1]]] },
-    { key:'pixel', cat:'phones', label:'Pixel', models:'Pixel 7 and newer, Pro too',
+    { key:'pixel', cat:'phones', label:'Pixel', models:'Pixel 7 and newer · Pro / Pro XL',
       heads:['Your old Google Pixel is cash.', 'Sell your Google Pixel.', 'Google Pixel? Get cash.'],
       ask:'Model, storage and carrier', check:['Unlocked or on a carrier', 'Signed out of Google', NOSHIP],
       sets:[[['pix-9-back-green', 1], ['pix-9-back-obsidian', 0.92]], [['pix-trio-lineup', 1]], [['pix-9-back-green', 1]]] },

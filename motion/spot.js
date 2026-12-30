@@ -3,7 +3,7 @@
 // or changes to a saved ad's buying terms.
 import { mixPicture } from "./device-mix.js";
 import { ornament } from "./seasonal-art.js";
-import { drawPhone, fontCss, clamp, contrastOf } from "./engine.js";
+import { drawPhone, fontCss, labelFont, clamp, contrastOf } from "./engine.js";
 import { holidayGround, heroTrim } from "./season.js";
 
 export const shots = ["Lens pullback", "Two finishes", "Profile turn", "Countdown", "Spotlight", "Slide exchange", "Ribbon lift", "Contact sheet"];
@@ -14,6 +14,8 @@ export function planSpot(ad) {
   const end = tl.hit + Math.ceil((Math.max(tl.number+.28, 1.6)-tl.hit)/b)*b;
   if (end > (ad.tOutro ?? st.duration)-2.2) return;
   ad.spot = { end, shot: (st.shot ?? st.seed) % shots.length, b };
+  // Keep the countdown and custom holiday sequences on their own cues.
+  ad.spot.offer = ad.spot.shot !== 3 && (!st.season || st.season === "none" || st.season === "off") && !st.season_icon;
   ad.cues.cut = end;
   if (ad.perks) {
     ad.perks.t0 = end + .06;
@@ -24,6 +26,7 @@ export function planSpot(ad) {
 
 export function opening(ctx, ad, t) {
   if (!ad.spot || ad._still || t >= ad.spot.end) return;
+  if (ad.spot.offer) return offerShot(ctx,ad,t);
   const { end, shot } = ad.spot, { st, p, W, H, phones } = ad;
   const u = Math.min(W,H), q = clamp(t/end), ease = 1-(1-q)**3;
   const ink = p.ink, hot = contrastOf(p.accent,p.ground) > 3.4 ? p.accent : ink;
@@ -121,5 +124,139 @@ export function opening(ctx, ad, t) {
     if (shot%3===0) ctx.fillRect(0,H*r-u*.012,W,u*.012);
     else ctx.fillRect(shot%3===1?W*(1-r):W*r-u*.012,0,u*.012,H);
   }
+  ctx.restore();
+}
+
+// Keep a complete offer on screen during the product move. Fit actual ink
+// bounds once, including negative bearings and the descenders in custom copy.
+function titleRows(ctx, text, face, n) {
+  const explicit = text.split("|").map(s => s.trim()).filter(Boolean);
+  if (explicit.length > 1) return explicit.slice(0,n-1).concat(explicit.slice(n-1).join(" ")).filter(Boolean);
+  const words = text.trim().split(/\s+/);
+  if (words.length <= n) return words;
+  ctx.font = fontCss(face,100);
+  const rows = [], remaining = [...words];
+  for (let count=n; count>1; count--) {
+    const width = ctx.measureText(remaining.join(" ")).width / count;
+    let line = remaining.shift();
+    while (remaining.length >= count) {
+      const next = line+" "+remaining[0];
+      if (ctx.measureText(next).width-width > width-ctx.measureText(line).width) break;
+      line = next;
+      remaining.shift();
+    }
+    rows.push(line);
+  }
+  return rows.concat(remaining.join(" "));
+}
+
+function offerType(ctx,ad,t,stacked) {
+  const {W,H,st,p,spot} = ad, U = Math.min(W,H);
+  const ink = p.ink, accent = contrastOf(p.accent,p.ground)>=4.5 ? p.accent : ink;
+  const left = W*.063, width = W*(stacked?.874:.463);
+  const label = labelFont(st);
+  if (!spot.type) {
+    const rows = titleRows(ctx,(st.spot_copy||st.headline).toUpperCase(),st.font,stacked?2:3);
+    const fit = (text,font,maxW,maxH) => {
+      ctx.font=fontCss(font,128);
+      const m=ctx.measureText(text),h=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent;
+      const scale=Math.min(maxW/Math.max(1,m.actualBoundingBoxLeft+m.actualBoundingBoxRight),maxH/Math.max(1,h));
+      return {text,font:ctx.font,scale,x:m.actualBoundingBoxLeft,y:(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2,
+              w:(m.actualBoundingBoxLeft+m.actualBoundingBoxRight)*scale};
+    };
+    const step = Math.min((stacked?.21:.44)*H/rows.length,U*.225);
+    const lines = rows.map(text=>fit(text,st.font,width,step*.87));
+    // Give long model lists their own second row on narrow displays.
+    const tag = (st.feed_line||"").split(/\s+·\s+(?!.*·)/)
+      .map(text=>fit(text,label,width,.041*U));
+    const action = fit(st.number_label||"",label,width,.031*U);
+    const number = fit(ad.num?.text||"", "oswald",width-.05*U,.079*U);
+    spot.type={step,lines,tag,action,number};
+  }
+  const {step,lines,tag,action,number}=spot.type;
+  const draw=(line,y,color,center=false,offset=0)=>{
+    if(!line.text)return;
+    ctx.save();
+    ctx.translate(left+(center?(width-line.w)/2:0)+offset,y);
+    ctx.scale(line.scale,line.scale);
+    ctx.font=line.font;ctx.fillStyle=color;
+    ctx.fillText(line.text,line.x,line.y);
+    ctx.restore();
+  };
+  const travel=(i)=>U*.029*(1-clamp((t-i*.06)/.53))**3;
+  const cy=stacked?.152:.321;
+  lines.forEach((line,i)=>draw(line,H*cy+(i-(lines.length-1)/2)*step,
+    i===1?accent:ink,stacked,travel(i)));
+  tag.forEach((line,i)=>draw(line,H*cy+lines.length*step/2+U*(.046+i*.051),
+    ink,stacked,travel(lines.length)));
+  if(number.text) {
+    const y=H*(stacked?.855:.809), h=U*.135;
+    draw(action,y-h/2-U*.042,ink,true);
+    ctx.fillStyle=ink;
+    ctx.fillRect(left,y-h/2,width,h);
+    draw(number,y,p.ground,true);
+  }
+}
+
+// Flat cutouts have no side view. Track the camera across the actual
+// silhouette, then match its position and size in the measured layout.
+export function floatingPose(q,t,index) {
+  const a=t*1.54+index*2.4, wave=Math.sin(a);
+  const w=q.w*q.size,h=q.h*q.size;
+  const angle=.052*wave*Math.min(w/h,h/w)*2;
+  const scale=(.943+.054*Math.cos(a))/(1+Math.abs(angle)*Math.max(w/h,h/w));
+  return [q.home[0]+w*.019*Math.sin(a*.71),q.home[1]+h*.024*wave,scale,angle];
+}
+
+function offerShot(ctx,ad,t) {
+  const {W,H,p,st,phones,spot} = ad, {end,shot}=spot;
+  const stacked=W/H<.9, U=Math.min(W,H), u=clamp(t/end);
+  const ease=v=>v*v*(3-2*v);
+  const land=ease(clamp((t-end+.48)/.48));
+  const alpha=1-ease(clamp((land-.48)/.30));
+  const mix=(a,b)=>a+(b-a)*land;
+  ctx.save();ctx.textAlign="left";ctx.textBaseline="alphabetic";
+  ctx.globalAlpha=alpha;
+  ctx.fillStyle=p.ground;ctx.fillRect(0,0,W,H);
+  const cx=W*(stacked?.5:.765),cy=H*(stacked?.545:.5);
+  const light=ctx.createRadialGradient(cx+U*(.14-.27*u),cy-U*.11,0,cx,cy,U*.55);
+  light.addColorStop(0,"rgba(255,255,255,.31)");light.addColorStop(1,"rgba(255,255,255,0)");
+  ctx.fillStyle=light;ctx.fillRect(0,0,W,H);
+  if(ad.liveGround){
+    ctx.save();ctx.globalAlpha*=.14;ad._drawLiveGround(ctx,t);ctx.restore();
+  }
+  const pair=[1,5,6,7].includes(shot)&&phones.length>1;
+  const group=st.device_mix ? (spot.group ||= mixPicture(st.device_mix)) : null;
+  const many=group?1:pair?Math.min(shot===7?3:2,phones.length):1;
+  const lead=phones[0], follow=many===1 && !group && phones.length===1 && lead.meta?.flat;
+  for(let i=many-1;i>=0;i--){
+    const q=phones[i], image=group||q.img, flat=group||q.meta?.flat;
+    const w=group?group.width:q.w,h=group?group.height:q.h;
+    const side=i-(many-1)/2, sign=shot%2?-1:1;
+    const arc=Math.sin(Math.PI*u), push=1-(1-u)**3;
+    const roll=(group?0:side*.19+sign*(-.17+.29*push-.13*arc))*(stacked?.7:1);
+    const cos=Math.cos(roll), sin=Math.abs(Math.sin(roll));
+    const bw=W*(stacked?.83:.414), bh=stacked?H*.54-U*.21:H*.84;
+    const fit=Math.min(bw/((w*cos+h*sin)*(1+.61*(many-1))),bh/(h*cos+w*sin));
+    const zoom=shot===0?1-.22*push:shot===4?.78+.18*push:.84+.12*arc;
+    const [tx,ty,sc,angle]=follow?floatingPose(q,t,0):[cx,cy,1,0];
+    const sz=follow?mix(fit*zoom,sc*q.size):fit*zoom;
+    const x=mix(cx+side*w*sz*(.73+.13*arc)+bw*.035*sign*(1-2*u),tx);
+    const y=mix(cy+bh*(.028*Math.cos(u*Math.PI)+(shot===6?.038*(1-push):0)),ty);
+    ctx.save();ctx.globalAlpha=follow?1:alpha;
+    if(flat){
+      ctx.translate(x,y);ctx.rotate(mix(roll,angle));
+      ctx.shadowColor="rgba(0,0,0,.27)";ctx.shadowBlur=U*.035*(1-land);
+      ctx.shadowOffsetY=U*.028*(1-land);ctx.shadowOffsetX=-U*.009*(1-land);
+      ctx.drawImage(image,-w*sz/2,-h*sz/2,w*sz,h*sz);
+    }else{
+      const turn=(shot===2?-1.17+.98*push+.55*u:-.52+.69*push+.16*u)*sign+side*.42;
+      drawPhone(ctx,q,x,y,sz,-roll*180/Math.PI,Math.PI+turn,.26,1,W);
+    }
+    ctx.restore();
+  }
+  ctx.globalAlpha=alpha;
+  ctx.translate(stacked?0:-U*.038*land,stacked?-U*.033*land:0);
+  offerType(ctx,ad,t,stacked);
   ctx.restore();
 }

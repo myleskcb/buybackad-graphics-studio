@@ -4512,11 +4512,15 @@ export class Ad {
 
   _number(ctx, t) {
     const st = this.st, W = this.W, H = this.H, tl = this.tl;
-    const q = prog(t, tl.number, .45); if (q <= 0) return;
+    // The offer shot already showed the real digits. A second entrance
+    // would replace them with rolling figures during the camera move.
+    const carried = this.spot?.offer && !this._still;
+    const q = carried ? 1 : prog(t, tl.number, .45); if (q <= 0) return;
     const [nx, ny] = this.pos.num, c = this.num.c;
     const pump = st.urgency === "beat_pump" && t > tl.number + .45 ? 1 + .05 * beatPulse(t, tl.hit, st.bpm || 118) : 1;
     const draw = (x, y, a = 1, sx = 1, sy = 1) => { ctx.save(); ctx.globalAlpha = a; ctx.translate(x + c.width / 2, y + c.height / 2); ctx.scale(sx * pump, sy * pump); ctx.drawImage(c, -c.width / 2, -c.height / 2); ctx.restore(); };
-    switch (st.number_in) {
+    if (carried) draw(nx, ny);
+    else switch (st.number_in) {
       case "pop": { const s = Math.max(.05, outBack(q, 2.2)); draw(nx, ny + (1 - outCubic(q)) * H * .05, clamp(q / .3), s, s); break; }
       case "slide_up": draw(nx, ny + (1 - outBack(q, 1.2)) * H * .14, clamp(q * 2.5)); break;
       case "slide_left": draw(lerp(W + 20, nx, outBack(q, 1.2)), ny); break;
@@ -4540,7 +4544,7 @@ export class Ad {
       default: { ctx.save(); ctx.beginPath(); ctx.rect(nx, ny, c.width * outCubic(q), c.height); ctx.clip(); draw(nx, ny); ctx.restore(); }
     }
     if (this.num.label && this.pos.label) {
-      const lq = prog(t, tl.number + .15, .3);
+      const lq = carried ? 1 : prog(t, tl.number + .15, .3);
       if (lq > 0) {
         const Lc = this.num.label, beat = this.num.cta ? 1 + .1 * beatPulse(t, tl.hit, st.bpm || 118) : 1;
         ctx.save(); ctx.globalAlpha = lq;

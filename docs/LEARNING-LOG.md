@@ -7730,3 +7730,15 @@ The separate CVD report is byte-identical to 97e4581c4. White on Pink, Yellow on
 **Changed** Installed twelve 2K films and previews, twelve native fronts and six swappable iOS 15 wallpapers. Verified the separate private shop PNG and persistent rear inlays. Regraded both 15 sizes across swatches, backs, turns and films. Expanded the finish checks to cover both channel intervals and the closing frame. All 160 finishes passed the revised checks. Verified all 22 private Blender scenes and both sizes in each pair.
 
 **RESUME HERE** Inspect the 13 and mini alongside one another at real relative size. Compare the same frame and patch locations before changing either 15 finish again. Keep the reference photograph samples separate from the chosen studio targets.
+
+## 2026-12-29 — Pixel model copy and opening frames
+
+**Studied** Compared the owner’s opening and model-line screenshots against the actual square export, then reviewed 4:5, 9:16 and 16:9 at phone size. Traced the default rear view to a painted asset. The [Android plan](ANDROID-3D.md) records the model and finish discrepancy and the first two 3D proofs.
+
+**Measured** The new local check reads the text bounds and product transforms at 0, 0.33, 0.88 and 1.12 seconds in English and Spanish across the four sizes. Reviewed a ten-second 1080 square export and the transition to the full ad. All 27 motion cases passed. Updated all seven Pixel recipes and 27 Pixel library pictures. No partner recipe changed.
+
+**Rejected** A tiny first line with no contact information squandered the opening seconds. A second number animation made the digits change at the handoff. The casual mention of Pro omitted Pro XL.
+
+**Changed** The regular product opening now fits the headline, supplied model line and contact from the first frame. The single cutout moves into the final layout. The static output and separate holiday and countdown shots keep their existing paths. Updated the Pixel line to “Pixel 7 and newer · Pro / Pro XL” in the English source and its equivalent in Spanish. Saved custom wording stays intact.
+
+**RESUME HERE** Run scripts/offer_opening_check.mjs --encode on the local server and inspect the actual transition. Use the Android plan for the future 3D builds. Reconcile the pre-existing differences between the full library generators and the checked-in subjects and designs separately. Only Pixel was rebaked here. The other 658 recipe thumbnails still report older drawing stamps. The color-vision audit still flags the same three unrelated palette combinations.
