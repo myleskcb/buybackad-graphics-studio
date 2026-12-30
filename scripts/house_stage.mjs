@@ -9,7 +9,7 @@ export const publicDir = ".render/everyday";
 // An edition selects actual geometry, not just a different name or seed.
 // Eight shapes × six framings × four treatments. The same source edition
 // always replays identically regardless of batch order and --resume.
-const shapes = ["vault", "ribbon", "fins", "orbit", "prism", "tideline", "louvers", "lens"];
+const shapes = ["vault", "ribbon", "fins", "stairs", "prism", "tideline", "louvers", "blades"];
 const framings = [
   [345, 209, -0.32], [605, 355, 0.36], [500, 281, -0.03],
   [696, 251, -0.71], [360, 360, 0.57], [510, 180, 0.91],
@@ -62,9 +62,16 @@ function paintSet(c, ad, m, { grad, halo }) {
         c.lineTo(offset - 140, 615); c.lineTo(offset - 60, 30); c.closePath();
         c.fill();
         break;
-      case "orbit":
-        c.ellipse(0, 0, r * 1.6, r * 0.63, i * 0.19, 0, 2 * Math.PI);
+      case "stairs": {
+        const step = (i - 4) * stride * 1.85;
+        const rise = 155 - 44 * i - shift * (i + 2) / 3;
+        c.moveTo(step, 740);
+        c.lineTo(step, rise);
+        c.lineTo(step + stride * 1.85, rise);
+        c.lineTo(step + stride * 1.85, 740);
+        c.fill();
         break;
+      }
       case "prism":
         c.moveTo(0, -r); c.lineTo(1.4 * r, r); c.lineTo(-1.4 * r, r); c.closePath();
         break;
@@ -78,26 +85,20 @@ function paintSet(c, ad, m, { grad, halo }) {
         c.roundRect(offset, -710, stride, 1420, 9);
         c.fill();
         break;
-      case "lens":
-        c.arc(0, 0, r, 0, Math.PI * 2);
-        halo(c, r * Math.cos(phase + i), r * Math.sin(phase + i), 18, ink + "94", 1);
+      case "blades": {
+        const dx = offset + shift * (.45 + i * .22);
+        c.moveTo(dx - 105, -840);
+        c.lineTo(dx + stride - 105, -840);
+        c.lineTo(dx + stride + 105, 840);
+        c.lineTo(dx + 105, 840);
+        c.fill();
         break;
+      }
     }
     c.stroke();
   }
   c.restore();
 
-  // The portable turn has a near-black matte. Keep it continuous while
-  // leaving the moving set in the wings of its window.
-  if (ad.stage.turn && ad.stage.layout.window) {
-    const vignette = c.createRadialGradient(500, 282, 116, 500, 282, 315);
-    // The Starlight turn ends with a dark screen over the keyboard.
-    vignette.addColorStop(0, s.layout === "e28" ? ink + "84" : "#1c1008");
-    vignette.addColorStop(0.56, "#1b100aee");
-    vignette.addColorStop(1, "#06050600");
-    c.fillStyle = vignette;
-    c.fillRect(0, 0, 1000, 650);
-  }
   if (s.layout === "e07") {
     c.fillStyle = grad(c, 0, 390, 0, 530, [dark + "00", dark]);
     c.fillRect(0, 390, 1000, 280);

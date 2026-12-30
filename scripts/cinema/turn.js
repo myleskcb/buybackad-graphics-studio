@@ -124,8 +124,8 @@ export async function turn({g,program,loc,data,enc,mini,pitch}) {
       vec3 col=vec3(.027+.035*incidence)+.04*light;
       if(kind==1.||kind==2.){
         // Fill the back of the open lid, which faces away from the key.
-        float fillLevel=${mac?".19":".085"};
-        float level=.615+fillLevel*(1.-incidence*.55)+.275*incidence+.056*pos.y-.062*pos.x;
+        float fillLevel=${mac?".15":".045"};
+        float level=.55+fillLevel*(1.-incidence*.55)+.32*incidence+.079*pos.y-.076*pos.x;
         vec3 metal=tint*(level+.082*strip+.058*fill)+light*fresnel+.047*edge;
         if(kind==2.)metal=metal*.881+.011;
         ${mac?`
@@ -141,7 +141,13 @@ export async function turn({g,program,loc,data,enc,mini,pitch}) {
         }`}
         col=shoulder(metal)+grain;
       }
-      else if(kind==3.)col=.025+.285*light;
+      else if(kind==3.) {
+        // Polished, housing-tinted inlay under two narrow studio strips.
+        float card=boxLight((R.x-.30*R.y+.42*pos.x-.16)*5.6);
+        col=shoulder(tint*(.12+.62*card)+.22*light+.03);
+      }
+      else if(kind==9.) col=tint*(.43+.30*incidence)+.04*light;
+      else if(kind==10.) col=shoulder(tint*.61+.36*light+.14*edge);
       else if(kind==4.)col=${data.neo?"mix(tint,vec3(1.),.30)":"vec3(.131,.136,.148)"}*(.53+.47*incidence)+.038*light+.025*edge;
       else if(kind==5.)col=vec3(${data.neo?".08":mac?".89":".79"})+.07*light;
       else if(kind==6.)col=${data.panel?"texture(panel,vec2(uv.y,uv.x)).rgb":"texture(panel,uv).rgb"}*(.56+.44*abs(N.z))+.035*light;

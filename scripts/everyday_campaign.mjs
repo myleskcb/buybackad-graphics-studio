@@ -1,3 +1,6 @@
+import { productId } from "../motion/model-demand.js";
+import { castCampaign } from "./house_cast.mjs";
+import { phoneIds } from "./shop_recipe.mjs";
 import fs from "node:fs";
 import { soundPlan } from "./house_sound.mjs";
 import { FILMS } from "../motion/commercial.js";
@@ -21,6 +24,9 @@ export function validateHistory(rows) {
   if (!Array.isArray(rows)) throw Error("Expected a list of issued editions");
   for (const row of rows) {
     houseSet(row.id);
+    if (row.products && (!Array.isArray(row.products) || ![1,2].includes(row.products.length) ||
+        !row.products.every(id => typeof id === "string" && /^[a-z0-9-]+$/.test(id))))
+      throw Error("Invalid issued product history " + row.id);
     if (row.id in pairs || !/^webuy-[a-f0-9]{12}-[a-f0-9]{12}$/.test(row.pair) ||
         !/^[a-z]+\/\d+\/\d+$/.test(row.geometry) || !/^[a-f0-9]{64}$/.test(row.plateDigest))
       throw Error("Invalid shop record " + row.id);
@@ -51,12 +57,21 @@ export function housePlan(board, history = issued) {
   const rows = plan(board, (x) => !reserved.has(x.id) && !used.has(houseSet(x.id).geometry));
   if (rows.length !== everyday.length)
     throw Error("A shop direction ran out of fresh takes. Review its ratings or add a new take.");
-  return rows.map(({ recipe }) => {
+  const drafts = rows.map(({ recipe }) => {
     const { geometry } = houseSet(recipe.id);
     if (used.has(geometry)) throw Error("Repeated iPhones LA background " + geometry);
     used.add(geometry);
     return houseRecipe(recipe.id);
   });
+  // Product grades refer to the published products only. A layout or
+  // soundtrack grade should never silently downrank the device.
+  const feedback = galleryCampaign().flatMap(r => {
+    const grade = board.votes[r.id]?.details?.product;
+    if (!grade) return [];
+    const products = r.file ? [r.file] : phoneIds(r.hand,r.key).map(productId);
+    return [{ products, grade }];
+  });
+  return castCampaign(drafts,history,feedback);
 }
 
 export function houseRecipe(id) {

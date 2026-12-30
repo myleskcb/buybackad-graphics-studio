@@ -1,4 +1,6 @@
+import { productId } from "../motion/model-demand.js";
 // The same recipe is checked at selection, after encoding and at publication.
+import { verifiedHand } from "./house_cast.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -14,7 +16,7 @@ import { stable, candidate, houseSet } from "./house_stage.mjs";
 // must never silently keep the old credit or the previous scenery painter.
 const renderSource = ["watermark.js", "scripts/house_sound.mjs", "scripts/house_stage.mjs", "scripts/season_stage_check.mjs",
   "scripts/brands/iphones-la.png", "motion/season-stage.js", "motion/fullad.js", "motion/engine.js",
-  "motion/commercial-motion.js", "motion/everyday/catalog.js", "motion/everyday/scenery.js"];
+  "motion/commercial-motion.js", "motion/everyday/portable.js", "motion/cinema/displays.js", "motion/cinema/orbit.js", "scripts/house_cast.mjs", "motion/model-demand.js", "motion/product-demand.js", "motion/everyday/catalog.js", "motion/everyday/scenery.js"];
 export const renderRevision = renderSource.reduce(
   (hash, path) => hash.update(path).update(readFileSync(path)), createHash("sha256"),
 ).digest("hex");
@@ -37,6 +39,7 @@ const ids = [
 // The two casts use "a" for different phones. Product identity stays with
 // the recipe even if its layout changes.
 export function phoneIds(hand, key) {
+  if (Array.isArray(hand)) return verifiedHand(hand, key);
   return [...hand].map((code) => {
     const id = key.startsWith("film-") && code === "a" ? "18-pro-max-silver" : ids[parseInt(code, 16)];
     assert(id, "Unknown phone in " + key);
@@ -47,7 +50,7 @@ export function phoneIds(hand, key) {
 export function checkProducts(m, recipe) {
   const products = recipe.file
     ? [recipe.file, recipe.file2].filter(Boolean)
-    : phoneIds(recipe.hand, recipe.key).map((v) => "iphone-" + v);
+    : phoneIds(recipe.hand, recipe.key).map(productId);
   assert.deepEqual(m.products, products, recipe.id + " product substitution");
 }
 

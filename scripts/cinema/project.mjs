@@ -254,12 +254,15 @@ try {
           }else if(kind==1. || kind==2.) {
             float l=dot(finalColor,vec3(.2126,.7152,.0722));
             vec3 base=pow(tint/.82,vec3(.96));
-            // Diffuse fill on the iPad housing. Preserve the upper roll-off.
-            ${data.mac?"":"base *= 1.17;"}
+            // Keep a black point in the housing and let the specular shoulder
+            // carry the edge instead of washing out the entire rear surface.
+            ${data.mac?"":"base *= 1.03;"}
             // Retain the Cycles light field but roll off hotspots before
             // applying fine, object-locked grain to aluminium only.
             finalColor*=mix(base,vec3(1.),.27*smoothstep(.84,1.,l));
             finalColor=shoulder(finalColor)+satin(pos)*(kind==1.?1.:.25);
+          }else if(kind==3. || kind==9. || kind==10.) {
+            finalColor=shoulder(finalColor*(.32+.83*tint));
           }${data.neo?`else if(kind==4.) {
             finalColor*=mix(tint,vec3(1.),.31)/.93;
           }`:""}else if(kind < -1.5) {

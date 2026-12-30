@@ -40,7 +40,8 @@ import { productFrame } from "./product-frames.js";
 import { FULL_VOICES } from "./full-voices.js";
 import { creditLine as joinCredits, photoCredit } from "./credit-line.js";
 import { bannedIn } from "./banned-words.js";
-import { PHONE_WEIGHT, PHONE_REST, PHONE_VIEWS, PHONE_COUNTS, PHONE_LINEUP, pickWeighted } from "./product-demand.js";
+import { newest, demand, productId } from "./model-demand.js";
+import { PHONE_VIEWS, PHONE_COUNTS, PHONE_LINEUP, pickWeighted } from "./product-demand.js";
 import { GROUND_SHARES, GROUND_SCENES, GROUND_GRADIENTS, GROUND_PATTERNS, GROUND_POOLS, GROUND_LINE_CAT, GROUND_PHOTOS, GROUND_PLACES, GROUND_LINE_PATTERNS, GROUND_PAINTED } from "./full-grounds.js";
 import * as FULL_GROUNDS from "./full-grounds.js";
 import { FAMILY_GROUNDS, FAMILY_OF } from "./full-families.js";
@@ -748,7 +749,7 @@ export function renderedProducts(ad) {
     }
     const id = String(p?.meta?.id || "");
     if (!id || id === "none" || id.startsWith("upload-")) continue;
-    const slug = id.startsWith("sub-") ? id.slice(4).split("@")[0] : /^\d{2}(?:-|$)/.test(id) ? "iphone-" + id : id;
+    const slug = id.startsWith("sub-") ? id.slice(4).split("@")[0] : productId(id);
     if (/^[a-z0-9][a-z0-9-]{0,79}$/i.test(slug)) products.add(slug.toLowerCase());
   }
   return [...products].slice(0, 24);
@@ -1548,7 +1549,10 @@ export class FullAd extends Ad {
     // the number: its pill a fixed share of the column, the chevrons either side of it
     const numText = formatNumber(st.number, st.number_format) || "YOUR NUMBER";
     let numFont = st.number_font === "same" ? st.font : st.number_font; if (FINE_FACES.has(numFont) || !FONTS[numFont]) numFont = pair ? pair.label : "oswald";
-    const numFor = z => { const n = numberPill(numText, z, numFont, p, st.number_style, st.plate_fill || !!st.plate_grad, gInk, REEL_INS.has(st.number_in)); return { ...n, text: numText, label: null }; };
+    // Resolve the explicit fill once. Legacy saved styles only have plate_grad.
+    const plateFinish = st.plate_fill || !!st.plate_grad;
+    const litChips = plateFinish === true || plateFinish === "gradient" || plateFinish === "foil";
+    const numFor = z => { const n = numberPill(numText, z, numFont, p, st.number_style, plateFinish, gInk, REEL_INS.has(st.number_in)); return { ...n, text: numText, label: null }; };
     let nz = U * .09, num = numFor(nz);
     nz *= Math.min(colW * FULL.pill / num.w, U * FULL.number / nz); num = numFor(nz);
     for (let k = 0; k < 4 && num.w > colW * FULL.pill * 1.01; k++) { nz *= colW * FULL.pill / num.w; num = numFor(nz); }
@@ -1738,7 +1742,7 @@ export class FullAd extends Ad {
       for (const [n, row] of order) {
         if (n > items.length || n < 1) continue;
         for (let fs = U * FULL.chip; ; fs = Math.max(U * FULL.chipMin, fs * .95)) {
-          const key = `${n}|${row}|${align}|${Lay.chips}|${fs.toFixed(2)}`, q = (this._chipCache ||= new Map()).get(key) || this._chipCache.set(key, perksSprite(st.points_drawn ? subset(n) : items.slice(0, n), fs, this.hot, align, row, face, !!this.st.plate_grad, chipLook)).get(key);
+          const key = `${n}|${row}|${align}|${Lay.chips}|${fs.toFixed(2)}`, q = (this._chipCache ||= new Map()).get(key) || this._chipCache.set(key, perksSprite(st.points_drawn ? subset(n) : items.slice(0, n), fs, this.hot, align, row, face, litChips, chipLook)).get(key);
           if (q.w <= maxW && q.h <= maxH) return { q, fs, n, row };
           if (fs <= U * FULL.chipMin) break;
         }
@@ -2261,7 +2265,8 @@ export function drawPhones(seed, aspect, index, most = 3) {
   const byModel = new Map();
   for (const m of index || []) if (m.ok !== false) { if (!byModel.has(m.model)) byModel.set(m.model, []); byModel.get(m.model).push(m.id); }
   if (!byModel.size) return [];
-  const models = [...byModel.keys()].sort().map(k => [k, PHONE_WEIGHT[k] ?? PHONE_REST]);
+  const latest = newest(byModel.keys());
+  const models = [...byModel.keys()].sort().map(k => [k, demand(k, latest)]);
   const n = Math.max(1, Math.min(most, pickWeighted(r(), PHONE_COUNTS[aspect] || PHONE_COUNTS["1:1"]) || 1));
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const first = pickWeighted(r(), models), finishes = shuffle(byModel.get(first).slice());
@@ -2302,7 +2307,8 @@ export function readableFinishes(ids, colors, index) {
     const m = byId[id], b = m && m.body; if (!b || cr(b) >= NEED) return id;
     // the same model in a neutral finish that reads; else the most wanted model that has one; else the best of what there is
     const same = (index || []).filter(o => o.model === m.model && neutral(o)).sort((p, q) => cr(q.body) - cr(p.body))[0];
-    const other = (index || []).filter(o => neutral(o) && cr(o.body) >= NEED).sort((p, q) => (PHONE_WEIGHT[q.model] ?? PHONE_REST) - (PHONE_WEIGHT[p.model] ?? PHONE_REST) || cr(q.body) - cr(p.body))[0];
+    const latest = newest((index || []).map(o => o.model));
+    const other = (index || []).filter(o => neutral(o) && cr(o.body) >= NEED).sort((p, q) => demand(q.model, latest) - demand(p.model, latest) || cr(q.body) - cr(p.body))[0];
     const pick = same && cr(same.body) >= NEED ? same : other || (same && cr(same.body) > cr(b) ? same : null);
     if (!pick) return id;
     taken.delete(id); taken.add(pick.id); return pick.id;

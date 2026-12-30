@@ -10,6 +10,7 @@ import numpy as np
 here=Path(__file__).resolve().parent
 sys.path.insert(0,str(here))
 from stage import mm,card,disk,point,surface
+from metal import bezel,engraving,inlay
 
 ap=argparse.ArgumentParser()
 ap.add_argument('models',type=Path)
@@ -118,7 +119,9 @@ def build(key,name,file):
     assert allbounds[panel][3]>110
     metal=surface('Satin aluminium',(.32,.32,.32),.32,.78,.12)
     glass=surface('Trackpad',(.285,.285,.285),.42,.43,.075)
-    logoMat=surface('Mirror inlay',(.023,.022,.024),.1,.95,.39)
+    logoMat=inlay(metal)
+    etch=engraving(metal)
+    lensMetal=surface('Optical stops',(.023,.022,.024),.1,.95,.39)
     black=surface('Black glass',(.002,.002,.004),.165,.35,.2)
     bed=surface('Black trim',(.002,.002,.003),.57,.11)
     nickel=surface('Connector',(.27,.25,.23),.25,.83)
@@ -160,6 +163,9 @@ def build(key,name,file):
         elif w<25 and (abs(x)>W/2-1 or z>height-2) and max(w,h)>5:label(o,metal,1)
         elif key=='tab-pro-13' and i in [37,68,99,133]:label(o,letters,5)
         elif key=='tab-mini' and i==44:label(o,letters,5)
+        # Retain the A17 Pro mini's real mesh lettering at its measured size.
+        # It is an engraving, not display glass. Newer chassis carry no such legend.
+        elif key=='tab-mini' and y<0 and 20<z<36 and d<.1 and w>18:label(o,etch,9)
         elif w<20 and z<9 and w>3:label(o,nickel,7)
         else:label(o,black,0)
     target=allbounds[logo][:3]
@@ -169,9 +175,11 @@ def build(key,name,file):
         assert x<0 and z>height-23 and abs(a-10)<.6,(x,y,z,a,b,c)
         lens=(x,y,z)
         # Slightly recessed blue iris and anti-reflective edge inside the source collar.
-        for i,(r,mat) in enumerate([(5.01,black),(4.64,logoMat),(4.53,black),(3.1,logoMat),(2.91,black),(2.3,surface('Optical coating',(.018,.047,.116),.08,.87,.44)),(1.72,black)]):
+        for i,(r,mat) in enumerate([(5.01,black),(4.64,lensMetal),(4.53,black),(3.1,lensMetal),(2.91,black),(2.3,surface('Optical coating',(.018,.047,.116),.08,.87,.44)),(1.72,black)]):
             ob=disk('Optical layer', (x,y-b*.5-.04-.027*i,z),r,.04,mat,bevel=.008)
             ob['studio']=8 if i==5 else 0
+        rim=bezel((x,y-b*.5-.04,z),metal)
+        rim['studio']=10
     else:lens=target
     sc=bpy.context.scene
     sc.name=name+' | Black tie'

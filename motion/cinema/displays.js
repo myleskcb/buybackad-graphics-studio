@@ -271,13 +271,60 @@ function camera(look,i,angle,aspect){
   const rear=mac?plane(lid[7],lid[8],slope):plane(phone?-d/2:-d/2+.38,center+offsetZ);
   const screen=mac?plane(lid[2],lid[3],slope):plane(orbit?d/2:-d/2,center,0,orbit?-1:1);
   const edge=plane(d/2,center);
-  const view={rear,screen,edge,show,ca:facing,orbit};
+  const view={rear,screen,edge,show,ca:facing,orbit,point};
   if(mac){
     const [near,far,top]=decks[model];
     view.deck=plane((near+far)*.5,top,1,1,0);
     view.base=plane((near+far)*.5,0,1,1,0);
   }
   return view;
+}
+
+// Project the two notebook solids separately. A single convex hull would
+// fill in the space between the lid and deck in profile. Coordinates are
+// relative to the same orthographic Cinema camera as turn.js.
+export function orbitOutline(id, frame) {
+  const model = byId[id].model, lid = lids[model];
+  const dims = lid ? [lid[0],lid[1],5] : faces[model];
+  const view = camera({device:family(id),dims,lid,model,id},0,frame*3,1);
+  const [w,h,d] = dims;
+  function silhouette(width, height, radius, transform) {
+    const corners = [];
+    for(const side of [-1,1]) {
+      for(let j=0;j<4;j++) {
+        const u=(j===1||j===2?-1:1)*(width/2-radius);
+        const v=(j<2?1:-1)*(height/2-radius);
+        for(let k=0;k<=8;k++) {
+          const theta=(j+k/8)*Math.PI/2;
+          corners.push(view.point(...transform(u+radius*Math.cos(theta),v+radius*Math.sin(theta),side)));
+        }
+      }
+    }
+    const half = points => {
+      const edge=[];
+      for(const p of points) {
+        while(edge.length>1) {
+          const a=edge.at(-2), b=edge.at(-1);
+          if((b[0]-a[0])*(p[1]-a[1])>(b[1]-a[1])*(p[0]-a[0])) break;
+          edge.pop();
+        }
+        edge.push(p);
+      }
+      return edge.slice(0,-1);
+    };
+    corners.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+    return [...half(corners),...half(corners.reverse())];
+  }
+  if (!lid) return [silhouette(w,h,dims[5],(x,z,s)=>[x,1+s*d/2,h/2+z])];
+  const [near,far,top]=decks[model];
+  const slope=lid[6]/lid[5];
+  return [
+    silhouette(w,far-near,11,(x,y,s)=>[x,y+(near+far)/2,s>0?top:0]),
+    silhouette(w,h-top+7,10,(x,z,s)=>{
+      const height=z+(h+top-7)/2;
+      return [x,lid[2]+(height-lid[3])*slope+(s+1)*2.45,height];
+    }),
+  ];
 }
 
 const shader=`

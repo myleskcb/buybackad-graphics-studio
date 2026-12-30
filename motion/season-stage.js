@@ -649,8 +649,11 @@ export function planStage(ad, { numberPill, pin }) {
 
   const points = pointsOf(st);
   if (!points.length) return standard("Add selling points to use this stage.");
+  // The condition tabs and number use the same accent stock and top light.
+  // Bare labels have no plate to light.
+  const litPlate = true;
   const shape = s.house ? "tab" : "bare";
-  const chips = perksSprite(points, 46, hot, layout.column ? "l" : "c", !layout.column, label, false, {
+  const chips = perksSprite(points, 46, hot, layout.column ? "l" : "c", !layout.column, label, litPlate, {
     shape,
     ink,
     ground: dark,
@@ -664,7 +667,7 @@ export function planStage(ad, { numberPill, pin }) {
   px.chips = 46 * k * scale;
 
   const text = formatNumber(st.number, st.number_format) || "YOUR NUMBER";
-  const num = numberPill(text, 108, s.house ? s.face : label, p, layoutId === "ticket" ? "ticket" : s.house ? "box" : "pill", true);
+  const num = numberPill(text, 108, s.house ? s.face : label, p, layoutId === "ticket" ? "ticket" : s.house ? "box" : "pill", litPlate);
   const words = String(st.number_label || "")
       .trim()
       .split(/\s+/),
@@ -803,7 +806,9 @@ function frameSet(ad, t) {
   const phase = t / ad.spot.b;
   c.save();
   c.beginPath();
-  if (layout.window) c.roundRect(...layout.window);
+  const open = !!(layout.window && ad.stage.s.houseSet);
+  if (open) c.rect(0, 0, 1000, 1000);
+  else if (layout.window) c.roundRect(...layout.window);
   else if (disc) c.arc(x, 388, 222, 0, tau);
   else if (left) {
     c.moveTo(0, 0);
@@ -816,22 +821,23 @@ function frameSet(ad, t) {
   // Extend the wings behind centred scenes. The camera and all foreground
   // objects, including cutouts, stay at uniform scale.
   const w = layout.split || stub || layout.window ? 1000 * z : 1000;
-  if (ad.stage.turn && layout.window && !ad.stage.s.clip && !ad.stage.s.houseSet) {
-    // Extend the studio lighting to the full aperture behind the turn.
-    const centre=y+282*z;
-    const g=c.createRadialGradient(x,centre,40,x,centre,266);
-    g.addColorStop(0,"#1c1008");
-    g.addColorStop(.62,"#1b100a");
-    g.addColorStop(1,"#060506");
-    c.fillStyle=g;
-    c.fillRect(0,0,1000,1000);
+  if (open) {
+    // Continue the set into the copy ground. Keep the product camera at its
+    // native scale and the text on the quiet side, without a picture frame.
+    const h = 1000 * z, l = x - w / 2;
+    c.drawImage(scene, l, y, w, h);
+    const [wx, wy, ww, wh] = layout.window;
+    for (const [ax, ay, bx, by] of [[l,0,wx+40,0], [l+w,0,wx+ww-40,0], [0,y,0,wy+48], [0,y+h,0,wy+wh-48]]) {
+      c.fillStyle = grad(c, ax, ay, bx, by, [dark, dark+"00"]);
+      c.fillRect(0,0,1000,1000);
+    }
   } else c.drawImage(scene, x - w / 2, y, w, 1000 * z);
   if (id === "marquee" || id === "premiere") {
     c.fillStyle = grad(c, 0, y + 456 * z, 0, y + 550 * z, [dark + "00", dark]);
     c.fillRect(0, y + 456 * z, 1000, 320);
   }
   c.restore();
-  if (layout.window) {
+  if (layout.window && !open) {
     c.beginPath();
     c.roundRect(...layout.window);
     c.lineWidth = 3;
@@ -1054,12 +1060,23 @@ function ground(ad, t) {
       if (lum(phone.meta.metal) < 0.46) halo(c, ad.phones.length === 1 ? 500 : i ? 605 : 395, 265, 211, hot + "9a", 1.34);
     });
   }
-  if (s.everyday && !ad.stage.tabletop) halo(c,500,280,348,dark+"cb",0.92);
-  if (ad.stage.turn && !s.clip && !ad.stage.layout.window) {
-    const shade = c.createLinearGradient(0,0,1000,0);
-    for (const [stop, alpha] of [[0,"20"],[.17,"cf"],[.34,"ff"],[.66,"ff"],[.83,"cf"],[1,"20"]])
-      shade.addColorStop(stop,"#140d09"+alpha);
-    c.fillStyle=shade; c.fillRect(0,0,1000,700);
+  if (s.everyday && !ad.stage.tabletop) {
+    halo(c,500,280,348,dark+"cb",0.92);
+    if (s.houseSet?.returnLight) {
+      const level = s.houseSet.returnLight;
+      // A broad strip behind each dark finish. This is on the measured
+      // scenery pass so preflight sees the same light as the final video.
+      ad.phones.forEach((phone, i) => {
+        const value = lum(phone.meta.metal);
+        const x = ad.phones.length === 1 ? 500 : i ? 608 : 392;
+        const light = (value < .2) !== (level === 3) ? "#dfeaff" : "#060911";
+        const strength = level === 1 ? "82" : level === 2 ? "c9" : "fa";
+        halo(c,x,284,ad.phones.length === 1 ? 280 : 195,light+strength,1.27);
+      });
+    }
+  }
+  if (ad.stage.turn && s.houseSet?.returnLight) {
+    halo(c,500,282,350,["","#000006b5","#dfeaffb0","#fffffffc"][s.houseSet.returnLight]);
   }
   if (s.key === "globe") flurry(c, t, 67);
   // Keep the launch inside a narrow picture window on either side of the product.
@@ -1168,7 +1185,7 @@ export function paintStage(c, ad, t) {
   c.save();
   const [center, top, zoom] = stage.layout.camera;
   const sideSet = stage.layout.column && !stage.layout.stacked;
-  if (sideSet) {
+  if (sideSet && !stage.s.houseSet) {
     // Contain the wide ornament pass in the illustration column.
     c.beginPath();
     if (stage.layout.window) c.roundRect(...stage.layout.window);

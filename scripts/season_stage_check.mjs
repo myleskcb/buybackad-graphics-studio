@@ -1,4 +1,4 @@
-import { checkPictures, checkRecipe, phoneIds, renderRevision } from "./shop_recipe.mjs";
+import { checkPictures, checkProducts, checkRecipe, phoneIds, renderRevision } from "./shop_recipe.mjs";
 import { SHOP_OFFER, shopCopy } from "../motion/shop-offer.js";
 // Start the studio locally on port 8899 (or set GFX_BASE).
 // Default generates three moments for inspection. --encode exports exact pairs.
@@ -249,11 +249,13 @@ try {
         await E.loadFonts(E.fontsFor(st));
         if ((key.startsWith("film-yr") || (/^film-e\d/.test(key) && !products)) && st.phones.some((id) => !E.TURN3D[id]?.frames.length))
           throw Error("3D frames unavailable for " + d.id);
+        let returnLight = 0;
         const make = (style) => {
           const ad = window.dressShopAd(
             new F.FullAd({ ...style, claim_logo: mark }, { phones: products?.assets || phones }, size, size),
             d, window.PgfxMark,
           );
+          if (d.houseSet && ad.stage) ad.stage.s.houseSet.returnLight = returnLight;
           if (design && ad.stage) {
             ad.cues = design.cues;
             ad.stage.wordTimes = ad.cues.times;
@@ -263,13 +265,20 @@ try {
           return ad;
         };
         const film = key.startsWith("film-");
-        const selection =
-          d.recent &&
-          (await import("/motion/stage-check.js")).selectLayout(st, make, d.recent, {
-            only: d.layout,
-            samples: encode ? 239 : 30,
-            fresh: true,
-          });
+        const select = d.recent && (await import("/motion/stage-check.js")).selectLayout;
+        const measure = () => select && select(st, make, d.recent, {
+          only: d.layout,
+          samples: encode ? 239 : 30,
+          fresh: true,
+        });
+        let selection = measure();
+        // Preserve the selected device. Only the lighting can change, and
+        // every retry still has to pass the complete shop preflight.
+        while (d.houseSet && !selection?.ad && returnLight < 3 &&
+               selection?.rejected[d.layout]?.some?.(msg => msg.endsWith("against the ground"))) {
+          returnLight++;
+          selection = measure();
+        }
         if (selection && !selection.ad) {
           if (film && !encode) {
             const alt = make(st);
@@ -350,7 +359,7 @@ try {
         }
         const info = {
           makerCredit: true,
-          ...(d.houseSet ? { plateDigest } : {}),
+          ...(d.houseSet ? { plateDigest, returnLight } : {}),
           profile: st.offer_profile,
           face: ad.stage.s.face,
           palette: ad.stage.s.palette,
@@ -509,6 +518,7 @@ try {
     }
     const { data, pcm, ...meta } = result;
     meta.renderRevision = renderRevision;
+    if (d.houseSet) checkProducts(meta, d);
     assert(shopCopy(meta.texts), id + " missing offer copy");
     const output = Buffer.from(data.split(",")[1], "base64");
     if (verify) assert(fs.readFileSync(file + ".jpg").equals(output), id + " changed at the opening, middle or closing frame");
@@ -530,6 +540,7 @@ try {
     if (d.houseSet) {
       const plan = JSON.parse(fs.readFileSync(file + ".plan.json"));
       assert.equal(plan.plateDigest, meta.plateDigest, id + " changed set after proof");
+      assert.deepEqual(plan.products, meta.products, id + " changed product after proof");
     }
     if (films && (!meta.motion.ok || meta.motion.frames !== 240)) {
       console.error("FAILED", id, meta.motion);
