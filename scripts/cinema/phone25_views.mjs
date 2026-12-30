@@ -3,21 +3,27 @@
 import {readFileSync,writeFileSync,copyFileSync,existsSync} from "node:fs";
 import {execFileSync} from "node:child_process";
 import {join,resolve} from "node:path";
-import {isFourteen,isFifteen,allDevices,byId,modelTitle,finishTitle,catalogId,swatch} from "../../motion/cinema/models.js";
+import {isThirteen,isFourteen,isFifteen,allDevices,byId,modelTitle,finishTitle,catalogId,swatch} from "../../motion/cinema/models.js";
+const thirteen=process.argv.includes("--thirteen");
 const fourteen=process.argv.includes("--fourteen");
 const fifteen=process.argv.includes("--fifteen");
 const sixteen=process.argv.includes("--sixteen");
-const root=resolve(process.argv[2]||(fourteen?"scratch_14pair":fifteen?"scratch_15pair":sixteen?"scratch_16pair":"scratch_air17"));
+const root=resolve(process.argv[2]||(thirteen?"scratch_13pair":fourteen?"scratch_14pair":fifteen?"scratch_15pair":sixteen?"scratch_16pair":"scratch_air17"));
 const w=join(root,"work"),idx="motion/phones/index.json";
 const data=JSON.parse(readFileSync(idx));
 const rows=[];
-for(const id of allDevices.filter(id=>fourteen?isFourteen(byId[id].model):fifteen?isFifteen(byId[id].model):id.startsWith("iphone-")&&id.startsWith("iphone-16-")===sixteen)){
+for(const id of allDevices.filter(id=>thirteen?isThirteen(byId[id].model):fourteen?isFourteen(byId[id].model):fifteen?isFifteen(byId[id].model):id.startsWith("iphone-")&&id.startsWith("iphone-16-")===sixteen)){
   const {model,color}=byId[id],key=catalogId(id);
   const f=join(w,id),back=f+"-back.png";
-  if(!existsSync(f+".webp")||(!fourteen&&!existsSync(back))){
-    const a=fourteen||fifteen?180:model==="iphone-air"?90:0;
+  if(!existsSync(f+".webp")||(!thirteen&&!fourteen&&!existsSync(back))){
+    const a=thirteen||fourteen||fifteen?180:model==="iphone-air"?90:0;
     let src,options=[];
-    if(fourteen){
+    if(thirteen){
+      const file="iphone_"+id.replaceAll("-","_").replace("red","product_red")+"_5G_ios15.usdz";
+      const paths=["2021","2022"].map(year=>join(process.env.MODELS,"iphone-13",year,file)).filter(existsSync);
+      if(paths.length!==1)throw Error("Missing or ambiguous iPhone 13 source "+id);
+      src=paths[0];
+    }else if(fourteen){
       const shade=color==="yellow"?"starlight":color==="red"?"product_red":color;
       src=join(process.env.MODELS,"iphone-14","2022","iphone_"+model.replace("-","_")+"_"+shade+"_5G.usdz");
       if(color==="yellow")options.push("--yellow14="+join(root,"panels",id+".png"));
@@ -30,13 +36,13 @@ for(const id of allDevices.filter(id=>fourteen?isFourteen(byId[id].model):fiftee
       src=join(process.env.MODELS,model,"2025",model+"-e-sim.usdz");
       options=["--phone25="+id,"--panel="+join(root,"panels",id+".jpg")];
     }
-    execFileSync(join(w,"render"),[src,f,"2560","front:"+a+":0:0",...(fourteen?[]:["back:"+((180+a)%360)+":0:0"]),
+    execFileSync(join(w,"render"),[src,f,"2560","front:"+a+":0:0",...(thirteen||fourteen?[]:["back:"+((180+a)%360)+":0:0"]),
       "--env=1.6","--room=0.2","--ortho",...options]);
     execFileSync("cwebp",["-quiet","-q","95",f+"-front.png","-o",f+".webp"]);
   }
   copyFileSync(f+".webp","motion/cinema/faces/"+id+".webp");
   // Preserve the existing straight-on photographs at the five regular IDs.
-  if(fourteen||model==="iphone-16")continue;
+  if(thirteen||fourteen||model==="iphone-16")continue;
   // Both Ultramarine backs come from the daylight camera in the box study.
   if(sixteen && color==="ultramarine"){
     const prior=data.phones.find(p=>p.id===key);
@@ -77,7 +83,7 @@ for(const id of allDevices.filter(id=>fourteen?isFourteen(byId[id].model):fiftee
     metal:swatch(model,color),w:width,h,repaint:false,ok:true,render:true});
   console.log(key,width,h);
 }
-if(fourteen||fifteen){
+if(thirteen||fourteen||fifteen){
   const updates=new Map(rows.map(row=>[row.id,row]));
   data.phones=data.phones.map(row=>updates.get(row.id)??row);
 }else{
@@ -86,4 +92,4 @@ if(fourteen||fifteen){
   data.phones=data.phones.filter(p=>!rows.some(r=>r.id===p.id));
   data.phones.splice(sixteen?anchor+1:anchor,0,...rows);
 }
-if(!fourteen)writeFileSync(idx,JSON.stringify(data,null,1)+"\n");
+if(!thirteen&&!fourteen)writeFileSync(idx,JSON.stringify(data,null,1)+"\n");

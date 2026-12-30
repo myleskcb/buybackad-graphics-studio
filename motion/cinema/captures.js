@@ -29,35 +29,6 @@ export const captures={
    ]
   }
  },
- "13": {
-  "name": "iPhone 13",
-  "finishes": {
-   "midnight": [
-    "Midnight",
-    "#1c232c"
-   ],
-   "starlight": [
-    "Starlight",
-    "#f6f2ea"
-   ],
-   "blue": [
-    "Blue",
-    "#205f7c"
-   ],
-   "pink": [
-    "Pink",
-    "#f5dcd5"
-   ],
-   "green": [
-    "Green",
-    "#354635"
-   ],
-   "red": [
-    "(PRODUCT)RED",
-    "#ae0c1c"
-   ]
-  }
- },
  "18-pro-max": {
   "name": "iPhone 18 Pro Max",
   "finishes": {
@@ -214,35 +185,6 @@ export const captures={
    ]
   }
  },
- "13-mini": {
-  "name": "iPhone 13 mini",
-  "finishes": {
-   "midnight": [
-    "Midnight",
-    "#1c232c"
-   ],
-   "starlight": [
-    "Starlight",
-    "#f6f2ea"
-   ],
-   "blue": [
-    "Blue",
-    "#205f7c"
-   ],
-   "pink": [
-    "Pink",
-    "#f5dcd5"
-   ],
-   "green": [
-    "Green",
-    "#354635"
-   ],
-   "red": [
-    "(PRODUCT)RED",
-    "#ae0c1c"
-   ]
-  }
- },
  "12-pro-max": {
   "name": "iPhone 12 Pro Max",
   "finishes": {
@@ -316,16 +258,22 @@ export const captures={
  }
 };
 export const studioColors={
+ "13-midnight": "#1c232c",
+ "13-starlight": "#f6f2ea",
+ "13-blue": "#205f7c",
+ "13-pink": "#f5dcd5",
+ "13-green": "#354635",
+ "13-red": "#ae0c1c",
  "14-blue": "#a2b8cc",
  "14-yellow": "#f5e477",
  "14-purple": "#e3d7ea",
  "14-midnight": "#1c242c",
  "14-starlight": "#f6f3ed",
  "14-red": "#e5102c",
- "15-yellow": "#f6f2df",
+ "15-yellow": "#faf2d0",
  "15-black": "#414244",
  "15-pink": "#f7dfe2",
- "15-blue": "#cbdff3",
+ "15-blue": "#d6e8f3",
  "15-green": "#e6f0de",
  "15-pro-black": "#414144",
  "15-pro-white": "#e7e6df",
@@ -368,10 +316,10 @@ export const studioColors={
  "iphone-air-light-gold": "#f4ecdc",
  "iphone-air-cloud-white": "#f5f6f4",
  "iphone-air-space-black": "#38383a",
- "15-plus-yellow": "#f6f2df",
+ "15-plus-yellow": "#faf2d0",
  "15-plus-black": "#414244",
  "15-plus-pink": "#f7dfe2",
- "15-plus-blue": "#cbdff3",
+ "15-plus-blue": "#d6e8f3",
  "15-plus-green": "#e6f0de",
  "14-plus-blue": "#a2b8cc",
  "14-plus-yellow": "#f5e477",
@@ -379,6 +327,12 @@ export const studioColors={
  "14-plus-midnight": "#1c242c",
  "14-plus-starlight": "#f6f3ed",
  "14-plus-red": "#e5102c",
+ "13-mini-midnight": "#1c232c",
+ "13-mini-starlight": "#f6f2ea",
+ "13-mini-blue": "#205f7c",
+ "13-mini-pink": "#f5dcd5",
+ "13-mini-green": "#354635",
+ "13-mini-red": "#ae0c1c",
  "tab-pro-13-space-black": "#424044",
  "tab-pro-13-silver": "#dadbdc",
  "tab-pro-11-space-black": "#424044",

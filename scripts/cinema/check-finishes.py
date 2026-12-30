@@ -72,15 +72,16 @@ def check(d):
     # A film has its own light rig. Compare its encodes at the same timestamp.
     # Match only the straight-on phone views against one another.
     errors = []
-    # Keep Blue distinct from near-neutral glass. Constrain Yellow to
-    # cream without changing the more saturated 14 or the 15 Pro line.
+    # Evaluate the two channel intervals separately. The earlier Blue
+    # looked white at B-G=4 and too blue at 19. Beige Yellow had G-B=19.
+    # Check the encoded closing shot, too, after the moving light passes.
     if d["model"] in ("15", "15-plus"):
         for source, rgb in [("swatch",target), ("still",still), ("turn",turn),
-                            ("master",master), ("preview",preview)]:
+                            ("master",master), ("preview",preview), ("end",end)]:
             r,g,b=rgb
-            if key.endswith("-blue") and not (r < g < b and 22 <= b-r <= 55):
+            if key.endswith("-blue") and not (12 <= g-r <= 23 and 5 <= b-g <= 15 and 21 <= b-r <= 34):
                 errors.append(source+" blue")
-            if key.endswith("-yellow") and not (0 <= r-g <= 13 and 9 <= g-b <= 30):
+            if key.endswith("-yellow") and not (4 <= r-g <= 12 and 27 <= g-b <= 37):
                 errors.append(source+" yellow")
     if gap(master, preview) > 8:
         errors.append("preview")

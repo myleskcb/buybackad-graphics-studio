@@ -89,12 +89,14 @@ const video=$("video"),turn=$("#turn"),angle=$("#turn input"),shot=$("#shot");
 const studio=catalogue[0].family!=="iphone",orbit=$("#turn video");
 const titanium=catalogue[0].id==="15-pro";
 const fifteen=catalogue[0].id==="15";
-const diagonal=fifteen||catalogue[0].id==="14";
+const thirteen=catalogue[0].id==="13";
+const diagonal=thirteen||fifteen||catalogue[0].id==="14";
 const pair=diagonal||catalogue[0].id==="iphone-16",sizes=$("#sizes");
 if(pair)for(const [i,phone] of catalogue.entries()){
   const figure=document.createElement("figure"),label=document.createElement("figcaption");
-  label.textContent=phone.title+" · "+(i?"6.7″":"6.1″");
+  label.textContent=phone.title+" · "+(phone.id==="13-mini"?"5.4″":i?"6.7″":"6.1″");
   figure.append(new Image(),label);
+  if(thirteen)figure.firstChild.style.height=i?"calc(90% * 131.5 / 146.7)":"90%";
   if(!i&&phone.id==="14")figure.firstChild.style.height="calc(90% * 146.7 / 160.8)";
   sizes.append(figure);
 }
@@ -192,7 +194,7 @@ function render(){
   }
   $("#turn img").alt=body().title+" · "+color().name;
   $("#title").textContent=body().title;
-  $("#label").textContent=color().name+(studio?"   /   Aluminium":pair?"   /   Aluminum · 7.80\u00a0mm":body().id==="iphone-air"?"   /   Titanium · 5.64\u00a0mm":body().id==="iphone-17"?"   /   Aluminum · 7.95\u00a0mm":body().id.startsWith("17-")?"   /   Aluminum · 4×":"   /   "+(model===0?"3×":"5×")+" telephoto");
+  $("#label").textContent=color().name+(studio?"   /   Aluminium":thirteen?"   /   Aluminum · 7.65\u00a0mm":pair?"   /   Aluminum · 7.80\u00a0mm":body().id==="iphone-air"?"   /   Titanium · 5.64\u00a0mm":body().id==="iphone-17"?"   /   Aluminum · 7.95\u00a0mm":body().id.startsWith("17-")?"   /   Aluminum · 4×":"   /   "+(model===0?"3×":"5×")+" telephoto");
   orbit.setAttribute("aria-label",body().title+" in "+color().name);
   buttons("#bodies",catalogue.map(b=>studio?b.title:b.title.slice(7)),model,i=>{
     const previous=color().id;

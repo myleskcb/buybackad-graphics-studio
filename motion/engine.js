@@ -663,7 +663,9 @@ const CONTROLS = { mute: [.183, .213], action: [.176, .216], volUp: [.256, .33],
 // turned phone shows two side buttons. The 17 and 18 Pro's side button is 46.8 to
 // 64.4 mm from the top on both sizes (scripts/audit_phone_views.py measures it).
 const MEASURED_CONTROLS = {
-  // Endpoints on the 2023–2025 meshes, as a fraction of body height from the top.
+  // Endpoints on each measured mesh, as a fraction of body height from the top.
+  "iPhone 13 mini": { power: [.265, .399], mute: [.157, .199], volUp: [.237, .321], volDown: [.343, .427] },
+  "iPhone 13": { power: [.298, .418], mute: [.201, .238], volUp: [.273, .348], volDown: [.368, .443] },
   "iPhone 14": { power: [.298, .418], mute: [.199, .237], volUp: [.271, .348], volDown: [.368, .445] },
   "iPhone 14 Plus": { power: [.272, .382], mute: [.181, .216], volUp: [.248, .317], volDown: [.336, .406] },
   "iPhone 15": { power: [.302, .421], mute: [.203, .241], volUp: [.275, .351], volDown: [.372, .448] },

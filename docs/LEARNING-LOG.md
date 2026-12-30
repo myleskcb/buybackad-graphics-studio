@@ -7718,3 +7718,15 @@ The separate CVD report is byte-identical to 97e4581c4. White on Pink, Yellow on
 **Changed** Rebuilt the 14 films with a glossy glass surface, original camera seats, notch, switch, buttons and measured side profiles. Yellow uses the correct size of Starlight enclosure, Yellow materials and the appropriate D27 or D28 panel. Made six iOS screens swappable. Tuned the 15 daylight targets across both sizes, their swatches, stills, turns, previews and masters. Used a common metric texture space, a soft reflection and a fine grain on the etched surface. Preserved the polished camera glass and rear mark. The private branded fronts use the owner’s transparent PNG.
 
 **RESUME HERE** Compare the 14 and 15 all-color boards at phone size. Inspect frames 47 and 150 at full size, check the rear logo on both sizes and turn a Yellow 14 from back to front. Run the two standard-pair checks with --fourteen and --fifteen. Run check-finishes.py after regenerating the catalog so both the master and preview get sampled.
+
+## 2026-12-29 — iPhone 13 and 13 mini in Black tie, second Blue and Yellow review for the 15
+
+**Studied** Compared Apple’s launch and Green photography, both spec sheets and hands-on photos of the two sizes. Matched the 13 and mini cases to twelve individual US 5G models. Reviewed the 15 Blue and Yellow under the same light and camera at 6.25 seconds across the original, previous and revised films. See [Black tie](BLACK-TIE.md) for sources and rebuilds.
+
+**Measured** The two 13 camera centers are offset by about 12.36 mm in each axis on both phones. The Ring/Silent switch centers sit 114.49 and 108.13 mm above the foot. The mini has the same depth as the 13. Both 15 sizes now use Blue #d6e8f3 and Yellow #faf2d0 in daylight. The median of five clear patches on frame 150 of the finished films is #cadde6 and #ece5c4 under the warm lights.
+
+**Rejected** Scaling down the entire larger device moves the switches and shrinks the lenses. The prior 15 Blue was too blue and the Yellow appeared beige. Comparing the first and last RGB channels alone missed how green sits between them.
+
+**Changed** Installed twelve 2K films and previews, twelve native fronts and six swappable iOS 15 wallpapers. Verified the separate private shop PNG and persistent rear inlays. Regraded both 15 sizes across swatches, backs, turns and films. Expanded the finish checks to cover both channel intervals and the closing frame. All 160 finishes passed the revised checks. Verified all 22 private Blender scenes and both sizes in each pair.
+
+**RESUME HERE** Inspect the 13 and mini alongside one another at real relative size. Compare the same frame and patch locations before changing either 15 finish again. Keep the reference photograph samples separate from the chosen studio targets.

@@ -10,9 +10,9 @@ from standard import optics, display_surface
 # Separate aluminum, color-infused glass, camera glass and reflective inlay.
 colors={
     'pink':('d89799','f7d3d7','e99fa4','dfafb0'),
-    'yellow':('cdb983','f8f1da','dfcc91','dcc996'),
+    'yellow':('cdb578','fbf2cf','e7d58e','c5ac6e'),
     'green':('a2b794','e3eed8','bdd4a2','afbf9e'),
-    'blue':('84a0bd','bcd9f4','90b2ce','9bbad8'),
+    'blue':('96adbd','d2e6f2','aecada','94afbf'),
     'black':('414246','414246','27282a','292a2c')
 }
 sizes={'15':(71.6,147.6),'15-plus':(77.8,160.9)}

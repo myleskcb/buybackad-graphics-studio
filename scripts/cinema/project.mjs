@@ -10,8 +10,8 @@ import { once } from "node:events";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
-import {byId,isFourteen,isFifteen} from "../../motion/cinema/models.js";
-const isStandard=id=>id.startsWith("iphone-")||isFourteen(byId[id]?.model)||isFifteen(byId[id]?.model);
+import {byId,isThirteen,isFourteen,isFifteen} from "../../motion/cinema/models.js";
+const isStandard=id=>id.startsWith("iphone-")||isThirteen(byId[id]?.model)||isFourteen(byId[id]?.model)||isFifteen(byId[id]?.model);
 const args=process.argv.slice(2);
 const finishesById=JSON.parse(readFileSync(new URL("finishes.json",import.meta.url)));
 const channels=hex=>Array.from(Buffer.from(hex,"hex"),n=>n/255);
@@ -279,10 +279,10 @@ try {
           if(pos.z>0. && pos.y<3. && abs(pos.x)<43.) {
             float level=max(finalColor.r,max(finalColor.g,finalColor.b));
             float body=smoothstep(.055,.20,level)*(1.-smoothstep(.84,1.,level));
-            ${/^14-(plus-)?midnight$/.test(id)?`
+            ${/^(13-(mini-)?|14-(plus-)?)midnight$/.test(id)?`
             // The dark glass sits below the general optics cutoff. Bring
             // up just the rear surface while preserving the black optics.
-            float rear=1.-smoothstep(.005,.020,abs(pos.y+3.90));
+            float rear=1.-smoothstep(.005,.020,abs(pos.y+${id.startsWith("13-")?"3.825":"3.90"}));
             body=max(body,rear*(1.-smoothstep(.08,.26,level)));
             `:""}
             finalColor=clamp(finalColor+balance*body,0.,1.);
