@@ -1,5 +1,6 @@
 // Local-only browser integration check. No account, purchase or posting.
 import assert from "node:assert/strict";
+import {androidIds} from "../../motion/cinema/android.js";
 import {elevation} from "../../motion/cinema/orbit.js";
 import {mkdirSync} from "node:fs";
 import {execFileSync} from "node:child_process";
@@ -114,7 +115,10 @@ try {
     const front=await pixel();
     assert.notDeepEqual(front,rear);
     const wallpapers=await page.locator("#bt-wall option").evaluateAll(list=>list.map(item=>item.value));
-    assert.equal(wallpapers.length,71);
+    const studio = await page.locator('#bt-wall optgroup[label="Studio screens"] option')
+      .evaluateAll(list=>list.map(option=>option.value));
+    assert.deepEqual(studio, androidIds);
+    assert.equal(wallpapers.length - studio.length, 71);
     for (const option of wallpapers){
       await page.selectOption("#bt-wall",option);
       await ready();
