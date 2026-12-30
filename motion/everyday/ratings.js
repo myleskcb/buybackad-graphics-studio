@@ -2,10 +2,12 @@
 // gets a separate board. Signed-in votes are patches, never full snapshots.
 import { blank, readBoard, remember, storageKey } from "./director.js";
 import { plan, pool } from "./pool.js";
+import { cinema } from "./cinema.js";
 import { seasonal } from "./seasonal.js";
 export const editions = plan(blank());
 // The maker still suggests only its own reusable Everyday layouts.
 export const reviews = [
+  ...cinema,
   ...editions,
   ...seasonal.map((r) => ({
     ...r,
@@ -16,7 +18,7 @@ export const reviews = [
     product: r.subject,
   })),
 ];
-const known = [...pool, ...seasonal];
+const known = [...pool, ...seasonal, ...cinema];
 const api = "/everyday-ratings";
 const stored = (key) => {
   try {

@@ -52,3 +52,30 @@ node scripts/cinema/set-review.mjs "$OUT"
 ```
 
 The review gallery contains four 24 fps Cinema cuts and 48 separate sampled proof strips. Each photo comes from the finished, marked MP4. The filenames include digests of both files. Review output stays outside the 1080-square, 30 fps OfferUp release workflow. Opening the gallery never writes a rating, replaces an approved pair or posts an ad.
+
+## Publishing a 3D Cinema review set
+
+[3D Cinema](../motion/ratings.html?set=cinema) has separate ratings for C01–C48. Each ID identifies one specific MP4 and JPEG. The two files share a name derived from their contents. Ratings can affect the board's top three. The review collection does not issue OfferUp approvals, replace previous votes or put new files into the shop release manifest.
+
+The shot list in `scripts/cinema/film-scores.mjs` specifies the layout, cast, set, camera angles, action and any box or desktop for each commercial. Three shots share a set family. The stage uses the Cinema meshes in millimetres, the Studio fonts, the shop's logo, offer and colours, and the four audio cues from the corresponding pinned Everyday edit. The music and effects pass through as one intact stereo mix. The wallpaper, Dock and cursor are drawn onto the display at render time. C02 and C37 use the shop wallpaper. The desktop takes no screenshots or private information from the operator.
+
+Run these steps on the production Mac with Blender, the private model directories, the iPhone 18 Pro source directory, Swift, Chrome with hardware encoding, Playwright, Node and FFmpeg available. Keep all intermediate geometry and icons local.
+
+```bash
+npm install --prefix scratch_48 --no-save three@0.180.0
+swift scripts/cinema/desktop-art.swift scratch_48/desktop
+models=$(node --input-type=module -e '
+  import {filmScores} from "./scripts/cinema/film-scores.mjs";
+  const meshes = filmScores.flatMap(j => j.models).map(id =>
+    id.startsWith("18-pro-max-") ? "18-pro-max-burgundy" : id);
+  console.log([...new Set(meshes)].join(" "))')
+"$BLENDER" -b -t 3 --python-exit-code 1 -P scripts/cinema/film_mesh.py -- \
+  scratch_48/mesh "$PHONE_PLATES" "$MAC_MODELS" "$PAD_MODELS" "$USD" $models
+node scripts/cinema/film-run.mjs
+node scripts/cinema/film-run.mjs --encode
+node scripts/cinema/film-board.mjs --audit
+```
+
+For a pickup, append the IDs to the render and audit commands. Inspect the opening, movement, readable offer and extracted photo at phone size. The 18 Pro Max finishes share a mesh and use different surface colours. Check the camera and logo independently of the case. Confirm the box and screen match each Mac.
+
+For the first publication, run `node scripts/cinema/film-board.mjs --build` to verify the cuts and create the index and asset pairs. This refuses to reassign a rated ID. Future edits need fresh IDs and corresponding client and server support. Verify published assets with `node scripts/cinema/film-board.mjs --decode`. Run `node scripts/everyday_ratings_check.mjs` for local account and playback tests.

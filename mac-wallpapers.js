@@ -724,7 +724,7 @@
 
   /* ── THE STUDIO (app.js loaded first; nothing here if it was not) ────────── */
   if (typeof fabric === 'undefined' || typeof buildLayer !== 'function' || typeof renderEzCanvas !== 'function') {
-    window.MAC_WALLPAPERS = { hello, list: WALLS.map(w => ({ key: w.key, name: w.name, note: w.note })), paint, SCREENS, screenOf, litFor };
+    window.MAC_WALLPAPERS = { hello, furniture: desktop, list: WALLS.map(w => ({ key: w.key, name: w.name, note: w.note })), paint, SCREENS, screenOf, litFor };
     return;
   }
   try { EXTRA_PROPS.push('pgScreen'); } catch (e){}
@@ -918,5 +918,5 @@
   if (typeof bgList === 'function') bgList().then(all => { const r = (all || []).find(x => x.id === OWN_ID);
     if (r && typeof r.data === 'string' && /^data:image\//.test(r.data)) useOwn(r.data, false); }).catch(() => {});
 
-  window.MAC_WALLPAPERS = { hello, list: WALLS.map(w => ({ key: w.key, name: w.name, note: w.note })), photos: PHOTOS, loadPhoto, paint, SCREENS, screenOf, litFor, BG_SCREENS, bgScreenOf, screen: ST };
+  window.MAC_WALLPAPERS = { hello, furniture: desktop, list: WALLS.map(w => ({ key: w.key, name: w.name, note: w.note })), photos: PHOTOS, loadPhoto, paint, SCREENS, screenOf, litFor, BG_SCREENS, bgScreenOf, screen: ST };
 })();

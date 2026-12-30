@@ -285,6 +285,12 @@
   white-space: nowrap;
   color: var(--accent);
 }
+.review .casting {
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 1.35;
+  margin: 6px 0;
+}
 .review .song {
   display: flex;
   align-items: center;
