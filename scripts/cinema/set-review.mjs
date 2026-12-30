@@ -49,7 +49,8 @@ const films = cuts.map(([id, name, device, idea]) => {
       .digest("hex")
       .slice(0, 12);
   assert.equal(pair, "webuy-" + dig("jpg") + "-" + dig("mp4"));
-  return `<article><video controls playsinline preload="none" poster="${pair}.jpg" src="${pair}.mp4"></video>
+  return `<article><video controls playsinline preload="metadata" aria-label="${name}" poster="${pair}.jpg" src="${pair}.mp4"></video>
+  <div class="playback" hidden><button type="button">Play</button><input aria-label="Seek ${name}" type="range" value="0" min="0" max="8" step="0.01"><button type="button">Mute</button><button type="button">Expand</button></div>
   <section><small>${id.toUpperCase()} · ${device}</small><h2>${name}</h2><p>${idea}</p>
   <a download href="${pair}.mp4">Video ↓</a><a download href="${pair}.jpg">Matching photo ↓</a></section></article>`;
 });
@@ -117,6 +118,10 @@ main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,355px),1
 .bar{background:#233143;border-radius:3px;overflow:hidden}.bar i{display:block;background:#82c8ff;height:10px}
 input{appearance:none;max-width:100%;font:inherit;border-radius:8px;color:inherit;background:#141d28;border:1px solid #496180;padding:11px 16px;margin:18px 10px 0 0}
 output{font-size:14px;color:#c7ced8}figcaption small{display:inline-block}
+.playback:not([hidden]){display:flex;align-items:center;gap:8px;background:#101721;padding:6px 12px}
+.playback button{color:#c2e3ff;border:0;background:transparent;font:inherit;font-size:14px;font-weight:650;min-height:42px;padding:4px;cursor:pointer}
+.playback input{appearance:auto;min-width:0;flex:1;margin:0;padding:0;accent-color:#94ceff;cursor:pointer}
+video{cursor:pointer}
 </style><body><small>iPhones LA &nbsp; / &nbsp; Private review</small><h1>Four camera moves</h1>
 <p>Play with sound. Each eight-second film includes the shop offer. The photo is a frame from the finished video.</p>
 <a href="#proofs">Jump to the 48 casting proofs ↓</a><main>${films.join("")}</main>
@@ -134,5 +139,29 @@ filter.addEventListener('input',()=>{
  document.querySelector('#count').textContent=n+(n===1?' proof':' proofs');
 });
 </script>
-<script>for(const film of document.querySelectorAll('video'))film.addEventListener('play',()=>{for(const v of document.querySelectorAll('video'))if(v!==film)v.pause()})</script></body></html>`,
+<script>
+// Native transport bars cover the phone number on square posters.
+for(const film of document.querySelectorAll('video')){
+ const bar=film.nextElementSibling, [toggle,mute,expand]=bar.querySelectorAll('button'), scrub=bar.querySelector('input');
+ const native=()=>{film.controls=true;bar.hidden=true};
+ film.controls=false;bar.hidden=false;
+ toggle.onclick=()=>film.paused?film.play().catch(native):film.pause();
+ film.onclick=()=>{if(!film.controls)toggle.click()};
+ film.onplay=()=>{
+   for(const v of document.querySelectorAll('video'))if(v!==film)v.pause();
+   toggle.textContent='Pause';
+ };
+ film.onpause=()=>toggle.textContent=film.ended?'Replay':'Play';
+ film.ontimeupdate=()=>scrub.value=film.currentTime;
+ scrub.oninput=()=>film.currentTime=+scrub.value;
+ mute.onclick=()=>film.muted=!film.muted;
+ film.onvolumechange=()=>mute.textContent=film.muted?'Unmute':'Mute';
+ expand.hidden=!film.requestFullscreen&&!film.webkitEnterFullscreen;
+ expand.onclick=()=>{
+   if(film.requestFullscreen)film.requestFullscreen().catch(native);
+   else film.webkitEnterFullscreen();
+ };
+ film.onfullscreenchange=()=>film.controls=document.fullscreenElement===film;
+}
+</script></body></html>`,
 );
