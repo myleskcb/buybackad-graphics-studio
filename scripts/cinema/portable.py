@@ -9,7 +9,7 @@ import numpy as np
 
 here=Path(__file__).resolve().parent
 sys.path.insert(0,str(here))
-from stage import mm,card,disk,point,surface
+from stage import mm,card,disk,point,surface,mac_display_mask
 from metal import bezel,engraving,inlay
 
 ap=argparse.ArgumentParser()
@@ -122,7 +122,7 @@ def build(key,name,file):
     logoMat=inlay(metal)
     etch=engraving(metal)
     lensMetal=surface('Optical stops',(.023,.022,.024),.1,.95,.39)
-    black=surface('Black glass',(.002,.002,.004),.165,.35,.2)
+    black=mac_display_mask() if mac else surface('Black glass',(.002,.002,.004),.165,.35,.2)
     bed=surface('Black trim',(.002,.002,.003),.57,.11)
     nickel=surface('Connector',(.27,.25,.23),.25,.83)
     neo=key=='book-neo'

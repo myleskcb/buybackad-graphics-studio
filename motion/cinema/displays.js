@@ -366,13 +366,14 @@ const shader=`
     vec2 st=p/glass.xy*vec2(1.,-1.)+.5;
     // Keep the distant display soft in the keyboard and port close-ups.
     vec4 sampleColor=mac&&macro?textureLod(panel,clamp(st,0.,1.),2.6):texture(panel,clamp(st,0.,1.));
+    // A desktop, custom overlay and traveling light must all stop at the camera.
+    if(mac&&notch>0. && roundBox(p-vec2(0.,glass.y*.5),vec2(17.3,notch),2.1)<0.)return vec3(0.);
     if(overlay)return mix(original,sampleColor.rgb,sampleColor.a);
     vec3 col=sampleColor.rgb;
     if(phone && notch>0. && roundBox(p-vec2(0.,glass.y*.5),vec2(notch,5.5),2.4)<0.)col=vec3(.008);
     if(phone && notch==0. && roundBox(p-vec2(0.,glass.y*.5-5.5),vec2(10.1,2.87),2.87)<0.){
       col=vec3(.008)+vec3(.04,.055,.10)*exp(-2.*length(p-vec2(7.,glass.y*.5-5.5)));
     }
-    if(mac&&notch>0. && roundBox(p-vec2(0.,glass.y*.5),vec2(17.3,notch),2.1)<0.)col=vec3(.015);
     float stripe=st.x+.28*st.y-1.8*(1.-abs(facing));
     return col*.975+.13*exp(-abs(stripe)*7.)+.032*pow(st.y,2.);
   }

@@ -187,7 +187,7 @@ export function deviceMix(st, seed, picked = false) {
 
 // Mixed compositions and individual pictures share the same 30-day cache.
 // Bump with ASSET_REV in app.js whenever a cutout is replaced in place.
-export const CUTOUT_REV = "20261229mac1";
+export const CUTOUT_REV = "20261229mac2";
 const images = new Map();
 export async function mixReady(key, phones) {
   if (!Object.hasOwn(groups, key)) return;

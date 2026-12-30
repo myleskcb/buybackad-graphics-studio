@@ -18,6 +18,12 @@ def surface(name, color, rough, metallic=0, coat=0):
         bs.inputs[k].default_value=v
     return mat
 
+def mac_display_mask():
+    """The opaque surround and camera cutout are not reflective cover glass."""
+    mask = surface('Mac display mask', (0, 0, 0), 1)
+    mask.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value = 0
+    return mask
+
 def brush(mat):
     tree = mat.node_tree
     bs = tree.nodes.get('Principled BSDF')

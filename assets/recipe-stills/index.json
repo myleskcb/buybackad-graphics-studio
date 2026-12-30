@@ -1,6 +1,6 @@
 {
  "about": "Stills of the rebuilt library and offer ads (motion/recipes.json), drawn by scripts/build_recipe_stills.mjs; app.js shows them in the landing library and on the wall in place of the retired cards, and opens each in the full ad.",
- "made": "2026-12-30T05:39:16.451Z",
+ "made": "2026-12-30T07:30:06.852Z",
  "items": {
   "r-bandKnockout-ck07-35": {
    "kind": "recipe",
@@ -19,9 +19,9 @@
    "ground": "gradient",
    "headline": "SELL YOUR IPHONE",
    "thumb": "assets/recipe-stills/r-bandKnockout-ck07-35.webp",
-   "stamp": "[43332,\"iphone\",{\"headline\":\"SELL YOUR iPHONE\",\"points\":\"NO FEES, CASH, LOCAL\",\"label\":\"GET YOUR OFFER\"},[],false,\"Band Knockout (library card)\",\"c419179dabf2\"]",
+   "stamp": "[43332,\"iphone\",{\"headline\":\"SELL YOUR iPHONE\",\"points\":\"NO FEES, CASH, LOCAL\",\"label\":\"GET YOUR OFFER\"},[],false,\"Band Knockout (library card)\",\"ae69395f83af\"]",
    "number": "(310) 555-0173",
-   "engine": "c419179dabf2"
+   "engine": "ae69395f83af"
   },
   "r-bubblePop-du07-15": {
    "kind": "recipe",
@@ -40,9 +40,9 @@
    "ground": "pattern",
    "headline": "SELL YOUR IPHONE",
    "thumb": "assets/recipe-stills/r-bubblePop-du07-15.webp",
-   "stamp": "[24729,\"iphone\",{\"headline\":\"SELL YOUR iPHONE\",\"burst\":\"CASH NOW\",\"label\":\"GET YOUR OFFER\"},[],false,\"Bubble Pop 1 (library card)\",\"c419179dabf2\"]",
+   "stamp": "[24729,\"iphone\",{\"headline\":\"SELL YOUR iPHONE\",\"burst\":\"CASH NOW\",\"label\":\"GET YOUR OFFER\"},[],false,\"Bubble Pop 1 (library card)\",\"ae69395f83af\"]",
    "number": "(714) 555-0177",
-   "engine": "c419179dabf2"
+   "engine": "ae69395f83af"
   },
   "r-bubblePop-io03-15": {
    "kind": "recipe",
@@ -61,9 +61,9 @@
    "ground": "pattern",
    "headline": "WE BUY IPHONES",
    "thumb": "assets/recipe-stills/r-bubblePop-io03-15.webp",
-   "stamp": "[76103,\"iphone\",{\"headline\":\"WE BUY iPHONES\",\"burst\":\"CASH NOW\",\"label\":\"GET YOUR OFFER\"},[],false,\"Bubble Pop 2 (library card)\",\"c419179dabf2\"]",
+   "stamp": "[76103,\"iphone\",{\"headline\":\"WE BUY iPHONES\",\"burst\":\"CASH NOW\",\"label\":\"GET YOUR OFFER\"},[],false,\"Bubble Pop 2 (library card)\",\"ae69395f83af\"]",
    "number": "(818) 555-0172",
-   "engine": "c419179dabf2"
+   "engine": "ae69395f83af"
   },
   "r-checklistHero-cd06-15": {
    "kind": "recipe",
@@ -82,9 +82,9 @@
    "ground": "house",
    "headline": "SELL YOUR IPHONE",
    "thumb": "assets/recipe-stills/r-checklistHero-cd06-15.webp",
-   "stamp": "[28710,\"iphone\",{\"headline\":\"SELL YOUR iPHONE\",\"claim\":\"NO FEES DISCREET LOCAL\",\"label\":\"GET YOUR OFFER\"},[],false,\"Checklist Hero 1 (library card)\",\"c419179dabf2\"]",
+   "stamp": "[28710,\"iphone\",{\"headline\":\"SELL YOUR iPHONE\",\"claim\":\"NO FEES DISCREET LOCAL\",\"label\":\"GET YOUR OFFER\"},[],false,\"Checklist Hero 1 (library card)\",\"ae69395f83af\"]",
    "number": "(213) 555-0114",
-   "engine": "c419179dabf2"
+   "engine": "ae69395f83af"
   },
   "r-checklistHero-jw05-30": {
    "kind": "recipe",
@@ -103,9 +103,9 @@
    "ground": "house",
    "headline": "SELL YOUR IPHONE",
    "thumb": "assets/recipe-stills/r-checklistHero-jw05-30.webp",
-   "stamp": "[20246,\"iphone\",{\"headline\":\"SELL YOUR iPHONE\",\"label\":\"GET YOUR OFFER\"},[],false,\"Checklist Hero 2 (library card)\",\"c419179dabf2\"]",
+   "stamp": "[20246,\"iphone\",{\"headline\":\"SELL YOUR iPHONE\",\"label\":\"GET YOUR OFFER\"},[],false,\"Checklist Hero 2 (library card)\",\"ae69395f83af\"]",
    "number": "(323) 555-0181",
-   "engine": "c419179dabf2"
+   "engine": "ae69395f83af"
   },
   "r-checklistHero-jw10-30": {
    "kind": "recipe",
@@ -124,9 +124,9 @@
    "ground": "pattern",
    "headline": "WE BUY IPHONES",
    "thumb": "assets/recipe-stills/r-checklistHero-jw10-30.webp",
-   "stamp": "[58381,\"iphone\",{\"headline\":\"WE BUY iPHONES\",\"claim\":\"NO FEES CASH LOCAL\",\"label\":\"GET YOUR OFFER\"},[],false,\"Checklist Hero 3 (library card)\",\"c419179dabf2\"]",
+   "stamp": "[58381,\"iphone\",{\"headline\":\"WE BUY iPHONES\",\"claim\":\"NO FEES CASH LOCAL\",\"label\":\"GET YOUR OFFER\"},[],false,\"Checklist Hero 3 (library card)\",\"ae69395f83af\"]",
    "number": "(323) 555-0171",
-   "engine": "c419179dabf2"
+   "engine": "ae69395f83af"
   },
   "r-glassCard-ca03-35": {
    "kind": "recipe",
@@ -145,9 +145,9 @@
    "ground": "photo",
    "headline": "SELL YOUR IPHONE",
    "thumb": "assets/recipe-stills/r-glassCard-ca03-35.webp",
-   "stamp": "[16555,\"iphone\",{\"headline\":\"SELL YOUR iPHONE\",\"tag\":\"iPHONE 18 PRO MAX • 18 PRO • 17 • 16 • 15\",\"claim\":\"EZ BUYER\",\"label\":\"GET YOUR OFFER\"},[],false,\"Glass Card 1 (library card)\",\"c419179dabf2\"]",
+   "stamp": "[16555,\"iphone\",{\"headline\":\"SELL YOUR iPHONE\",\"tag\":\"iPHONE 18 PRO MAX • 18 PRO • 17 • 16 • 15\",\"claim\":\"EZ BUYER\",\"label\":\"GET YOUR OFFER\"},[],false,\"Glass Card 1 (library card)\",\"ae69395f83af\"]",
    "number": "(424) 555-0119",
-   "engine": "c419179dabf2"
+   "engine": "ae69395f83af"
   },
   "r-glassCard-nn01-20": {
    "kind": "recipe",
@@ -166,9 +166,9 @@
    "ground": "house",
    "headline": "SELL YOUR IPHONE",
    "thumb": "assets/recipe-stills/r-glassCard-nn01-20.webp",
-   "stamp": "[52739,\"iphone\",{\"headline\":\"SELL YOUR iPHONE\",\"tag\":\"iPHONE 18 PRO MAX • 18 PRO • 17 • 16 • 15\",\"claim\":\"EZ BUYER\",\"label\":\"GET YOUR OFFER\"},[],false,\"Glass Card 2 (library card)\",\"c419179dabf2\"]",
+   "stamp": "[52739,\"iphone\",{\"headline\":\"SELL YOUR iPHONE\",\"tag\":\"iPHONE 18 PRO MAX • 18 PRO • 17 • 16 • 15\",\"claim\":\"EZ BUYER\",\"label\":\"GET YOUR OFFER\"},[],false,\"Glass Card 2 (library card)\",\"ae69395f83af\"]",
    "number": "(626) 555-0180",
-   "engine": "c419179dabf2"
+   "engine": "ae69395f83af"
   },
   "r-hudTech-ca07-20": {
    "kind": "recipe",
@@ -187,9 +187,9 @@
    "ground": "pattern",
    "headline": "SELL YOUR IPHONE",
    "thumb": "assets/recipe-stills/r-hudTech-ca07-20.webp",
-   "stamp": "[6281,\"iphone\",{\"headline\":\"SELL YOUR iPHONE\",\"tag\":\"iPHONE 17 16 · 15\",\"claim\":\"EZ BUYER\",\"label\":\"GET YOUR OFFER\"},[],false,\"HUD Tech 1 (library card)\",\"c419179dabf2\"]",
+   "stamp": "[6281,\"iphone\",{\"headline\":\"SELL YOUR iPHONE\",\"tag\":\"iPHONE 17 16 · 15\",\"claim\":\"EZ BUYER\",\"label\":\"GET YOUR OFFER\"},[],false,\"HUD Tech 1 (library card)\",\"ae69395f83af\"]",
    "number": "(310) 555-0158",
-   "engine": "c419179dabf2"
+   "engine": "ae69395f83af"
   },
   "r-hudTech-du01-30": {
    "kind": "recipe",
@@ -208,9 +208,9 @@
    "ground": "scene",
    "headline": "SELL YOUR IPHONE",
    "thumb": "assets/recipe-stills/r-hudTech-du01-30.webp",
-   "stamp": "[90944,\"iphone\",{\"headline\":\"SELL YOUR iPHONE\",\"tag\":\"iPHONE 17 16 · 15\",\"claim\":\"EZ BUYER\",\"label\":\"GET YOUR OFFER\"},[],false,\"HUD Tech 2 (library card)\",\"c419179dabf2\"]",
+   "stamp": "[90944,\"iphone\",{\"headline\":\"SELL YOUR iPHONE\",\"tag\":\"iPHONE 17 16 · 15\",\"claim\":\"EZ BUYER\",\"label\":\"GET YOUR OFFER\"},[],false,\"HUD Tech 2 (library card)\",\"ae69395f83af\"]",
    "number": "(909) 555-0141",
-   "engine": "c419179dabf2"
+   "engine": "ae69395f83af"
   },
   "r-hudTech-jw05-15": {
    "kind": "recipe",
@@ -229,9 +229,9 @@
    "ground": "pattern",
    "headline": "SELL YOUR IPHONE",
    "thumb": "assets/recipe-stills/r-hudTech-jw05-15.webp",
-   "stamp": "[4798,\"iphone\",{\"headline\":\"SELL YOUR iPHONE\",\"tag\":\"iPHONE 17 16 · 15\",\"claim\":\"FAST BUYER\",\"label\":\"GET YOUR OFFER\"},[],false,\"HUD Tech 3 (library card)\",\"c419179dabf2\"]",
+   "stamp": "[4798,\"iphone\",{\"headline\":\"SELL YOUR iPHONE\",\"tag\":\"iPHONE 17 16 · 15\",\"claim\":\"FAST BUYER\",\"label\":\"GET YOUR OFFER\"},[],false,\"HUD Tech 3 (library card)\",\"ae69395f83af\"]",
    "number": "(657) 555-0164",
-   "engine": "c419179dabf2"
+   "engine": "ae69395f83af"
   },
   "r-neonNight-nn04-20": {
    "kind": "recipe",
@@ -250,9 +250,9 @@
    "ground": "photo",
    "headline": "WE BUY IPHONES PAID SAME DAY",
    "thumb": "assets/recipe-stills/r-neonNight-nn04-20.webp",
-   "stamp": "[73997,\"iphone\",{\"headline\":\"WE BUY iPHONES PAID SAME DAY\",\"tag\":\"iPHONE 18 PRO MAX • 18 PRO • 17 • 16 • 15\",\"claim\":\"GOT A LOWBALL OFFER?\"},[],false,\"Neon Night (library card)\",\"c419179dabf2\"]",
+   "stamp": "[73997,\"iphone\",{\"headline\":\"WE BUY iPHONES PAID SAME DAY\",\"tag\":\"iPHONE 18 PRO MAX • 18 PRO • 17 • 16 • 15\",\"claim\":\"GOT A LOWBALL OFFER?\"},[],false,\"Neon Night (library card)\",\"ae69395f83af\"]",
    "number": "(714) 555-0136",
-   "engine": "c419179dabf2"
+   "engine": "ae69395f83af"
   },
   "r-scriptRetro-ck03-15": {
    "kind": "recipe",
@@ -271,9 +271,9 @@
    "ground": "photo",
    "headline": "SELL YOUR IPHONE",
    "thumb": "assets/recipe-stills/r-scriptRetro-ck03-15.webp",
-   "stamp": "[73995,\"iphone\",{\"headline\":\"SELL YOUR iPHONE\",\"tag\":\"iPHONE 18 PRO MAX • 18 PRO • 17 • 16 • 15\",\"label\":\"GET YOUR OFFER\"},[],false,\"Script Retro (library card)\",\"c419179dabf2\"]",
+   "stamp": "[73995,\"iphone\",{\"headline\":\"SELL YOUR iPHONE\",\"tag\":\"iPHONE 18 PRO MAX • 18 PRO • 17 • 16 • 15\",\"label\":\"GET YOUR OFFER\"},[],false,\"Script Retro (library card)\",\"ae69395f83af\"]",
    "number": "(949) 555-0199",
-   "engine": "c419179dabf2"
+   "engine": "ae69395f83af"
   },
   "r-slabPoster-pp04-15": {
    "kind": "recipe",
@@ -292,9 +292,9 @@
    "ground": "photo",
    "headline": "SELL YOUR IPHONE",
    "thumb": "assets/recipe-stills/r-slabPoster-pp04-15.webp",
-   "stamp": "[22465,\"iphone\",{\"headline\":\"SELL YOUR iPHONE\",\"claim\":\"FAST BUYER\"},[],false,\"Slab Poster (library card)\",\"c419179dabf2\"]",
+   "stamp": "[22465,\"iphone\",{\"headline\":\"SELL YOUR iPHONE\",\"claim\":\"FAST BUYER\"},[],false,\"Slab Poster (library card)\",\"ae69395f83af\"]",
    "number": "(714) 555-0198",
-   "engine": "c419179dabf2"
+   "engine": "ae69395f83af"
   },
   "r-stepsFlow-du08-15": {
    "kind": "recipe",
@@ -313,9 +313,9 @@
    "ground": "gradient",
    "headline": "CASH IN 3 STEPS",
    "thumb": "assets/recipe-stills/r-stepsFlow-du08-15.webp",
-   "stamp": "[96506,\"iphone\",{\"headline\":\"CASH IN 3 STEPS\",\"claim\":\"CASH BUYER\"},[],false,\"Steps Flow 1 (library card)\",\"c419179dabf2\"]",
+   "stamp": "[96506,\"iphone\",{\"headline\":\"CASH IN 3 STEPS\",\"claim\":\"CASH BUYER\"},[],false,\"Steps Flow 1 (library card)\",\"ae69395f83af\"]",
    "number": "(424) 555-0192",
-   "engine": "c419179dabf2"
+   "engine": "ae69395f83af"
   },
   "r-stepsFlow-nn01-30": {
    "kind": "recipe",
@@ -334,9 +334,9 @@
    "ground": "house",
    "headline": "FAST CASH FOR IPHONES",
    "thumb": "assets/recipe-stills/r-stepsFlow-nn01-30.webp",
-   "stamp": "[2433,\"iphone\",{\"headline\":\"FAST CASH FOR iPHONES\"},[],false,\"Steps Flow 2 (library card)\",\"c419179dabf2\"]",
+   "stamp": "[2433,\"iphone\",{\"headline\":\"FAST CASH FOR iPHONES\"},[],false,\"Steps Flow 2 (library card)\",\"ae69395f83af\"]",
    "number": "(714) 555-0137",
-   "engine": "c419179dabf2"
+   "engine": "ae69395f83af"
   },
   "r-stepsFlow-nn05-30": {
    "kind": "recipe",
@@ -355,9 +355,9 @@
    "ground": "house",
    "headline": "TOP IPHONE BUYER",
    "thumb": "assets/recipe-stills/r-stepsFlow-nn05-30.webp",
-   "stamp": "[45560,\"iphone\",{\"headline\":\"TOP iPHONE BUYER\"},[],false,\"Steps Flow 3 (library card)\",\"c419179dabf2\"]",
+   "stamp": "[45560,\"iphone\",{\"headline\":\"TOP iPHONE BUYER\"},[],false,\"Steps Flow 3 (library card)\",\"ae69395f83af\"]",
    "number": "(562) 555-0115",
-   "engine": "c419179dabf2"
+   "engine": "ae69395f83af"
   },
   "r-stepsFlow-pa05-15": {
    "kind": "recipe",
@@ -376,9 +376,9 @@
    "ground": "photo",
    "headline": "CASH IN 3 STEPS",
    "thumb": "assets/recipe-stills/r-stepsFlow-pa05-15.webp",
-   "stamp": "[30272,\"iphone\",{\"headline\":\"CASH IN 3 STEPS\",\"claim\":\"QUICK BUYER\"},[],false,\"Steps Flow 4 (library card)\",\"c419179dabf2\"]",
+   "stamp": "[30272,\"iphone\",{\"headline\":\"CASH IN 3 STEPS\",\"claim\":\"QUICK BUYER\"},[],false,\"Steps Flow 4 (library card)\",\"ae69395f83af\"]",
    "number": "(657) 555-0146",
-   "engine": "c419179dabf2"
+   "engine": "ae69395f83af"
   },
   "r-ticketStub-nn06-35": {
    "kind": "recipe",
@@ -397,9 +397,9 @@
    "ground": "product",
    "headline": "SELL YOUR IPHONE",
    "thumb": "assets/recipe-stills/r-ticketStub-nn06-35.webp",
-   "stamp": "[46200,\"iphone\",{\"headline\":\"SELL YOUR iPHONE\",\"tag\":\"iPHONE 18 PRO MAX • 18 PRO • 17 • 16 • 15\",\"claim\":\"CASH PAID TODAY\",\"label\":\"GET YOUR OFFER\"},[],false,\"Ticket Stub (library card)\",\"c419179dabf2\"]",
+   "stamp": "[46200,\"iphone\",{\"headline\":\"SELL YOUR iPHONE\",\"tag\":\"iPHONE 18 PRO MAX • 18 PRO • 17 • 16 • 15\",\"claim\":\"CASH PAID TODAY\",\"label\":\"GET YOUR OFFER\"},[],false,\"Ticket Stub (library card)\",\"ae69395f83af\"]",
    "number": "(323) 555-0173",
-   "engine": "c419179dabf2"
+   "engine": "ae69395f83af"
   },
   "r-trustSeal-cd10-15": {
    "kind": "recipe",
@@ -418,9 +418,9 @@
    "ground": "gradient",
    "headline": "YOUR LOCAL IPHONE BUYER",
    "thumb": "assets/recipe-stills/r-trustSeal-cd10-15.webp",
-   "stamp": "[70097,\"iphone\",{\"headline\":\"YOUR LOCAL iPHONE BUYER\",\"tag\":\"iPHONE 18 PRO MAX • 18 PRO • 17 • 16 • 15\",\"claim\":\"CASH BUYER\",\"points\":\"TEXT US NOW, FREE QUOTE, NO FEES\"},[],false,\"Trust Seal 1 (library card)\",\"c419179dabf2\"]",
+   "stamp": "[70097,\"iphone\",{\"headline\":\"YOUR LOCAL iPHONE BUYER\",\"tag\":\"iPHONE 18 PRO MAX • 18 PRO • 17 • 16 • 15\",\"claim\":\"CASH BUYER\",\"points\":\"TEXT US NOW, FREE QUOTE, NO FEES\"},[],false,\"Trust Seal 1 (library card)\",\"ae69395f83af\"]",
    "number": "(626) 555-0145",
-   "engine": "c419179dabf2"
+   "engine": "ae69395f83af"
   },
   "r-trustSeal-du07-30": {
    "kind": "recipe",
@@ -439,9 +439,9 @@
    "ground": "gradient",
    "headline": "YOUR LOCAL IPHONE BUYER",
    "thumb": "assets/recipe-stills/r-trustSeal-du07-30.webp",
-   "stamp": "[2770,\"iphone\",{\"headline\":\"YOUR LOCAL iPHONE BUYER\",\"tag\":\"iPHONE 18 PRO MAX • 18 PRO • 17 • 16 • 15\",\"claim\":\"CASH BUYER\",\"points\":\"TEXT US NOW, FREE QUOTE, NO FEES\"},[],false,\"Trust Seal 2 (library card)\",\"c419179dabf2\"]",
+   "stamp": "[2770,\"iphone\",{\"headline\":\"YOUR LOCAL iPHONE BUYER\",\"tag\":\"iPHONE 18 PRO MAX • 18 PRO • 17 • 16 • 15\",\"claim\":\"CASH BUYER\",\"points\":\"TEXT US NOW, FREE QUOTE, NO FEES\"},[],false,\"Trust Seal 2 (library card)\",\"ae69395f83af\"]",
    "number": "(657) 555-0195",
-   "engine": "c419179dabf2"
+   "engine": "ae69395f83af"
   },
   "r-of_iphone_band_sun": {
    "kind": "recipe",
@@ -460,9 +460,9 @@
    "ground": "photo",
    "headline": "UPGRADED? SELL THE OLD IPHONE",
    "thumb": "assets/recipe-stills/r-of_iphone_band_sun.webp",
-   "stamp": "[48778,\"iphone\",{\"headline\":\"UPGRADED? SELL THE OLD iPHONE\",\"tag\":\"iPHONE 11 AND NEWER, EVERY SIZE\",\"label\":\"CALL OR TEXT\"},[],false,\"iPhones · Photo band (offer card)\",\"c419179dabf2\"]",
+   "stamp": "[48778,\"iphone\",{\"headline\":\"UPGRADED? SELL THE OLD iPHONE\",\"tag\":\"iPHONE 11 AND NEWER, EVERY SIZE\",\"label\":\"CALL OR TEXT\"},[],false,\"iPhones · Photo band (offer card)\",\"ae69395f83af\"]",
    "number": "(951) 555-0146",
-   "engine": "c419179dabf2"
+   "engine": "ae69395f83af"
   },
   "r-of_iphone_center_sky": {
    "kind": "recipe",
@@ -481,9 +481,9 @@
    "ground": "gradient",
    "headline": "SPARE IPHONE? SPARE CASH",
    "thumb": "assets/recipe-stills/r-of_iphone_center_sky.webp",
-   "stamp": "[95552,\"iphone\",{\"headline\":\"SPARE iPHONE? SPARE CASH\",\"tag\":\"iPHONE 11 AND NEWER, EVERY SIZE\",\"label\":\"CALL OR TEXT\"},[],false,\"iPhones · Centre (offer card)\",\"c419179dabf2\"]",
+   "stamp": "[95552,\"iphone\",{\"headline\":\"SPARE iPHONE? SPARE CASH\",\"tag\":\"iPHONE 11 AND NEWER, EVERY SIZE\",\"label\":\"CALL OR TEXT\"},[],false,\"iPhones · Centre (offer card)\",\"ae69395f83af\"]",
    "number": "(657) 555-0154",
-   "engine": "c419179dabf2"
+   "engine": "ae69395f83af"
   },
   "r-of_iphone_float_cream": {
    "kind": "recipe",
@@ -502,9 +502,9 @@
    "ground": "gradient",
    "headline": "UPGRADED? SELL THE OLD IPHONE",
    "thumb": "assets/recipe-stills/r-of_iphone_float_cream.webp",
-   "stamp": "[11856,\"iphone\",{\"headline\":\"UPGRADED? SELL THE OLD iPHONE\",\"tag\":\"iPHONE 11 AND NEWER, EVERY SIZE\",\"label\":\"CALL OR TEXT\"},[],false,\"iPhones · Floating (offer card)\",\"c419179dabf2\"]",
+   "stamp": "[11856,\"iphone\",{\"headline\":\"UPGRADED? SELL THE OLD iPHONE\",\"tag\":\"iPHONE 11 AND NEWER, EVERY SIZE\",\"label\":\"CALL OR TEXT\"},[],false,\"iPhones · Floating (offer card)\",\"ae69395f83af\"]",
    "number": "(951) 555-0175",
-   "engine": "c419179dabf2"
+   "engine": "ae69395f83af"
   },
   "r-of_iphone_info_bone": {
    "kind": "recipe",
@@ -523,9 +523,9 @@
    "ground": "photo",
    "headline": "TWO IPHONES, ONE POCKET?",
    "thumb": "assets/recipe-stills/r-of_iphone_info_bone.webp",
-   "stamp": "[17648,\"iphone\",{\"headline\":\"TWO iPHONES, ONE POCKET?\",\"tag\":\"iPHONE 11 AND NEWER, EVERY SIZE\",\"label\":\"CALL OR TEXT\"},[],false,\"iPhones · Detailed (offer card)\",\"c419179dabf2\"]",
+   "stamp": "[17648,\"iphone\",{\"headline\":\"TWO iPHONES, ONE POCKET?\",\"tag\":\"iPHONE 11 AND NEWER, EVERY SIZE\",\"label\":\"CALL OR TEXT\"},[],false,\"iPhones · Detailed (offer card)\",\"ae69395f83af\"]",
    "number": "(714) 555-0126",
-   "engine": "c419179dabf2"
+   "engine": "ae69395f83af"
   },
   "r-of_iphone_list_cobalt": {
    "kind": "recipe",
@@ -544,9 +544,9 @@
    "ground": "gradient",
    "headline": "SPARE IPHONE? SPARE CASH",
    "thumb": "assets/recipe-stills/r-of_iphone_list_cobalt.webp",
-   "stamp": "[7603,\"iphone\",{\"headline\":\"SPARE iPHONE? SPARE CASH\",\"tag\":\"iPHONE 11 AND NEWER, EVERY SIZE\",\"label\":\"CALL OR TEXT\"},[],false,\"iPhones · Studio list (offer card)\",\"c419179dabf2\"]",
+   "stamp": "[7603,\"iphone\",{\"headline\":\"SPARE iPHONE? SPARE CASH\",\"tag\":\"iPHONE 11 AND NEWER, EVERY SIZE\",\"label\":\"CALL OR TEXT\"},[],false,\"iPhones · Studio list (offer card)\",\"ae69395f83af\"]",
    "number": "(951) 555-0182",
-   "engine": "c419179dabf2"
+   "engine": "ae69395f83af"
   },
   "r-of_iphone_row_forest": {
    "kind": "recipe",
@@ -565,9 +565,9 @@
    "ground": "photo",
    "headline": "UPGRADED? SELL THE OLD IPHONE",
    "thumb": "assets/recipe-stills/r-of_iphone_row_forest.webp",
-   "stamp": "[29653,\"iphone\",{\"headline\":\"UPGRADED? SELL THE OLD iPHONE\",\"tag\":\"iPHONE 11 AND NEWER, EVERY SIZE\",\"label\":\"CALL OR TEXT\"},[],false,\"iPhones · Studio row (offer card)\",\"c419179dabf2\"]",
+   "stamp": "[29653,\"iphone\",{\"headline\":\"UPGRADED? SELL THE OLD iPHONE\",\"tag\":\"iPHONE 11 AND NEWER, EVERY SIZE\",\"label\":\"CALL OR TEXT\"},[],false,\"iPhones · Studio row (offer card)\",\"ae69395f83af\"]",
    "number": "(657) 555-0148",
-   "engine": "c419179dabf2"
+   "engine": "ae69395f83af"
   },
   "r-of_iphone_split_ink": {
    "kind": "recipe",
@@ -607,9 +607,9 @@
    "ground": "photo",
    "headline": "SELL YOUR IPHONE & IPAD",
    "thumb": "assets/recipe-stills/r-arcCrown-cd01-20.webp",
-   "stamp": "[12409,\"ipad\",{\"headline\":\"SELL YOUR iPHONE & iPAD\",\"tag\":\"iPHONE 18 PRO MAX • 18 PRO • 17 • 16 • 15\"},[{\"file\":\"qs-ipad-pro-13-m5--silver\",\"k\":1},{\"file\":\"iphone-17-pro-back-silver\",\"k\":0.78}],false,\"Arc Crown 1 (library card)\",\"c419179dabf2\"]",
+   "stamp": "[12409,\"ipad\",{\"headline\":\"SELL YOUR iPHONE & iPAD\",\"tag\":\"iPHONE 18 PRO MAX • 18 PRO • 17 • 16 • 15\"},[{\"file\":\"qs-ipad-pro-13-m5--silver\",\"k\":1},{\"file\":\"iphone-17-pro-back-silver\",\"k\":0.78}],false,\"Arc Crown 1 (library card)\",\"ae69395f83af\"]",
    "number": "(951) 555-0171",
-   "engine": "c419179dabf2"
+   "engine": "ae69395f83af"
   },
   "r-arcCrown-ck02-35": {
    "kind": "recipe",
@@ -649,9 +649,9 @@
    "ground": "photo",
    "headline": "WE BUY IPADS PAID SAME DAY",
    "thumb": "assets/recipe-stills/r-arcCrown-jw10-30.webp",
-   "stamp": "[73843,\"ipad\",{\"headline\":\"WE BUY iPADS PAID SAME DAY\",\"tag\":\"iPAD PRO • MINI • AIR • REGULAR\"},[],false,\"Arc Crown 3 (library card)\",\"c419179dabf2\"]",
+   "stamp": "[73843,\"ipad\",{\"headline\":\"WE BUY iPADS PAID SAME DAY\",\"tag\":\"iPAD PRO • MINI • AIR • REGULAR\"},[],false,\"Arc Crown 3 (library card)\",\"ae69395f83af\"]",
    "number": "(310) 555-0177",
-   "engine": "c419179dabf2"
+   "engine": "ae69395f83af"
   },
   "r-arcCrown-su02-20": {
    "kind": "recipe",
@@ -691,9 +691,9 @@
    "ground": "product",
    "headline": "SELL YOUR IPHONE & IPAD",
    "thumb": "assets/recipe-stills/r-bubblePop-cd01-20.webp",
-   "stamp": "[90858,\"ipad\",{\"headline\":\"SELL YOUR iPHONE & iPAD\",\"burst\":\"CASH NOW\",\"label\":\"CALL OR TEXT NOW\"},[{\"file\":\"qs-ipad-pro-13-m5--silver\",\"k\":1},{\"file\":\"iphone-17-pro-back-black\",\"k\":0.78}],false,\"Bubble Pop 1 (library card)\",\"c419179dabf2\"]",
+   "stamp": "[90858,\"ipad\",{\"headline\":\"SELL YOUR iPHONE & iPAD\",\"burst\":\"CASH NOW\",\"label\":\"CALL OR TEXT NOW\"},[{\"file\":\"qs-ipad-pro-13-m5--silver\",\"k\":1},{\"file\":\"iphone-17-pro-back-black\",\"k\":0.78}],false,\"Bubble Pop 1 (library card)\",\"ae69395f83af\"]",
    "number": "(626) 555-0164",
-   "engine": "c419179dabf2"
+   "engine": "ae69395f83af"
   },
   "r-bubblePop-du05-20": {
    "kind": "recipe",
@@ -733,9 +733,9 @@
    "ground": "photo",
    "headline": "SELL YOUR IPHONE & IPAD",
    "thumb": "assets/recipe-stills/r-bubblePop-gl02-20.webp",
-   "stamp": "[69228,\"ipad\",{\"headline\":\"SELL YOUR iPHONE & iPAD\",\"burst\":\"CASH NOW\",\"label\":\"CALL OR TEXT NOW\"},[{\"file\":\"qs-ipad-pro-13-m5--space-black\",\"k\":1},{\"file\":\"iphone-15-pro-back-blue\",\"k\":0.78}],false,\"Bubble Pop 3 (library card)\",\"c419179dabf2\"]",
+   "stamp": "[69228,\"ipad\",{\"headline\":\"SELL YOUR iPHONE & iPAD\",\"burst\":\"CASH NOW\",\"label\":\"CALL OR TEXT NOW\"},[{\"file\":\"qs-ipad-pro-13-m5--space-black\",\"k\":1},{\"file\":\"iphone-15-pro-back-blue\",\"k\":0.78}],false,\"Bubble Pop 3 (library card)\",\"ae69395f83af\"]",
    "number": "(213) 555-0196",
-   "engine": "c419179dabf2"
+   "engine": "ae69395f83af"
   },
   "r-gradientWave-gl01-35": {
    "kind": "recipe",
@@ -817,9 +817,9 @@
    "ground": "pattern",
    "headline": "SELL YOUR IPHONE & IPAD",
    "thumb": "assets/recipe-stills/r-hudTech-cd10-20.webp",
-   "stamp": "[39554,\"ipad\",{\"headline\":\"SELL YOUR iPHONE & iPAD\",\"tag\":\"iPHONE 17 16 · 15\",\"claim\":\"ONLINE NOW\",\"label\":\"CALL OR TEXT NOW\"},[{\"file\":\"qs-ipad-pro-13-m5--silver\",\"k\":1},{\"file\":\"iphone-17-pro-back-silver\",\"k\":0.78}],false,\"HUD Tech 1 (library card)\",\"c419179dabf2\"]",
+   "stamp": "[39554,\"ipad\",{\"headline\":\"SELL YOUR iPHONE & iPAD\",\"tag\":\"iPHONE 17 16 · 15\",\"claim\":\"ONLINE NOW\",\"label\":\"CALL OR TEXT NOW\"},[{\"file\":\"qs-ipad-pro-13-m5--silver\",\"k\":1},{\"file\":\"iphone-17-pro-back-silver\",\"k\":0.78}],false,\"HUD Tech 1 (library card)\",\"ae69395f83af\"]",
    "number": "(213) 555-0121",
-   "engine": "c419179dabf2"
+   "engine": "ae69395f83af"
   },
   "r-hudTech-du07-25": {
    "kind": "recipe",
@@ -880,9 +880,9 @@
    "ground": "photo",
    "headline": "SELL YOUR IPHONE & IPAD",
    "thumb": "assets/recipe-stills/r-neonNight-jw04-20.webp",
-   "stamp": "[2908,\"ipad\",{\"headline\":\"SELL YOUR iPHONE & iPAD\",\"tag\":\"iPHONE 18 PRO MAX • 18 PRO • 17 • 16 • 15\",\"claim\":\"FAST BUYER\"},[{\"file\":\"qs-ipad-pro-13-m5--silver\",\"k\":1},{\"file\":\"iphone-17-pro-back-black\",\"k\":0.78}],false,\"Neon Night 2 (library card)\",\"c419179dabf2\"]",
+   "stamp": "[2908,\"ipad\",{\"headline\":\"SELL YOUR iPHONE & iPAD\",\"tag\":\"iPHONE 18 PRO MAX • 18 PRO • 17 • 16 • 15\",\"claim\":\"FAST BUYER\"},[{\"file\":\"qs-ipad-pro-13-m5--silver\",\"k\":1},{\"file\":\"iphone-17-pro-back-black\",\"k\":0.78}],false,\"Neon Night 2 (library card)\",\"ae69395f83af\"]",
    "number": "(562) 555-0169",
-   "engine": "c419179dabf2"
+   "engine": "ae69395f83af"
   },
   "r-neonNight-jw05-20": {
    "kind": "recipe",
@@ -943,9 +943,9 @@
    "ground": "photo",
    "headline": "SELL YOUR IPHONE & IPAD",
    "thumb": "assets/recipe-stills/r-scriptRetro-cd10-30.webp",
-   "stamp": "[3810,\"ipad\",{\"headline\":\"SELL YOUR iPHONE & iPAD\",\"tag\":\"iPHONE 18 PRO MAX • 18 PRO • 17 • 16 • 15\"},[{\"file\":\"qs-ipad-pro-13-m5--space-black\",\"k\":1},{\"file\":\"iphone-17-pro-back-black\",\"k\":0.78}],false,\"Script Retro 1 (library card)\",\"c419179dabf2\"]",
+   "stamp": "[3810,\"ipad\",{\"headline\":\"SELL YOUR iPHONE & iPAD\",\"tag\":\"iPHONE 18 PRO MAX • 18 PRO • 17 • 16 • 15\"},[{\"file\":\"qs-ipad-pro-13-m5--space-black\",\"k\":1},{\"file\":\"iphone-17-pro-back-black\",\"k\":0.78}],false,\"Script Retro 1 (library card)\",\"ae69395f83af\"]",
    "number": "(909) 555-0183",
-   "engine": "c419179dabf2"
+   "engine": "ae69395f83af"
   },
   "r-scriptRetro-du01-25": {
    "kind": "recipe",
@@ -985,9 +985,9 @@
    "ground": "house",
    "headline": "SELL YOUR IPHONE & IPAD",
    "thumb": "assets/recipe-stills/r-slabPoster-io06-35.webp",
-   "stamp": "[46199,\"ipad\",{\"headline\":\"SELL YOUR iPHONE & iPAD\",\"claim\":\"ONLINE NOW\"},[{\"file\":\"qs-ipad-pro-13-m5--silver\",\"k\":1},{\"file\":\"iphone-15-pro-back-blue\",\"k\":0.78}],false,\"Slab Poster 1 (library card)\",\"c419179dabf2\"]",
+   "stamp": "[46199,\"ipad\",{\"headline\":\"SELL YOUR iPHONE & iPAD\",\"claim\":\"ONLINE NOW\"},[{\"file\":\"qs-ipad-pro-13-m5--silver\",\"k\":1},{\"file\":\"iphone-15-pro-back-blue\",\"k\":0.78}],false,\"Slab Poster 1 (library card)\",\"ae69395f83af\"]",
    "number": "(626) 555-0129",
-   "engine": "c419179dabf2"
+   "engine": "ae69395f83af"
   },
   "r-slabPoster-jw10-30": {
    "kind": "recipe",
@@ -1006,9 +1006,9 @@
    "ground": "house",
    "headline": "SELL YOUR IPHONE & IPAD",
    "thumb": "assets/recipe-stills/r-slabPoster-jw10-30.webp",
-   "stamp": "[1000029120,\"ipad\",{\"headline\":\"SELL YOUR iPHONE & iPAD\",\"claim\":\"FAST BUYER\"},[{\"file\":\"qs-ipad-pro-13-m5--space-black\",\"k\":1},{\"file\":\"iphone-15-pro-back-blue\",\"k\":0.78}],false,\"Slab Poster 2 (library card)\",\"c419179dabf2\"]",
+   "stamp": "[1000029120,\"ipad\",{\"headline\":\"SELL YOUR iPHONE & iPAD\",\"claim\":\"FAST BUYER\"},[{\"file\":\"qs-ipad-pro-13-m5--space-black\",\"k\":1},{\"file\":\"iphone-15-pro-back-blue\",\"k\":0.78}],false,\"Slab Poster 2 (library card)\",\"ae69395f83af\"]",
    "number": "(626) 555-0133",
-   "engine": "c419179dabf2"
+   "engine": "ae69395f83af"
   },
   "r-slabPoster-pp02-15": {
    "kind": "recipe",
@@ -1111,9 +1111,9 @@
    "ground": "abstract",
    "headline": "SELL YOUR IPHONE & IPAD",
    "thumb": "assets/recipe-stills/r-ticketStub-pp04-20.webp",
-   "stamp": "[67612,\"ipad\",{\"headline\":\"SELL YOUR iPHONE & iPAD\",\"tag\":\"iPHONE 18 PRO MAX • 18 PRO • 17 • 16 • 15\",\"claim\":\"CASH PAID TODAY\",\"label\":\"CALL OR TEXT NOW\"},[{\"file\":\"qs-ipad-pro-13-m5--space-black\",\"k\":1},{\"file\":\"iphone-17-pro-back-silver\",\"k\":0.78}],false,\"Ticket Stub (library card)\",\"c419179dabf2\"]",
+   "stamp": "[67612,\"ipad\",{\"headline\":\"SELL YOUR iPHONE & iPAD\",\"tag\":\"iPHONE 18 PRO MAX • 18 PRO • 17 • 16 • 15\",\"claim\":\"CASH PAID TODAY\",\"label\":\"CALL OR TEXT NOW\"},[{\"file\":\"qs-ipad-pro-13-m5--space-black\",\"k\":1},{\"file\":\"iphone-17-pro-back-silver\",\"k\":0.78}],false,\"Ticket Stub (library card)\",\"ae69395f83af\"]",
    "number": "(949) 555-0110",
-   "engine": "c419179dabf2"
+   "engine": "ae69395f83af"
   },
   "r-trustSeal-du06-35": {
    "kind": "recipe",
@@ -1153,9 +1153,9 @@
    "ground": "gradient",
    "headline": "SELL YOUR IPHONE & IPAD",
    "thumb": "assets/recipe-stills/r-voltStack-du05-20.webp",
-   "stamp": "[64879,\"ipad\",{\"headline\":\"SELL YOUR iPHONE & iPAD\",\"claim\":\"ONLINE NOW\",\"points\":\"NO FEES, CASH, LOCAL\",\"label\":\"CALL OR TEXT NOW\"},[{\"file\":\"qs-ipad-pro-13-m5--silver\",\"k\":1},{\"file\":\"iphone-17-pro-back-black\",\"k\":0.78}],false,\"Volt Stack 1 (library card)\",\"c419179dabf2\"]",
+   "stamp": "[64879,\"ipad\",{\"headline\":\"SELL YOUR iPHONE & iPAD\",\"claim\":\"ONLINE NOW\",\"points\":\"NO FEES, CASH, LOCAL\",\"label\":\"CALL OR TEXT NOW\"},[{\"file\":\"qs-ipad-pro-13-m5--silver\",\"k\":1},{\"file\":\"iphone-17-pro-back-black\",\"k\":0.78}],false,\"Volt Stack 1 (library card)\",\"ae69395f83af\"]",
    "number": "(323) 555-0191",
-   "engine": "c419179dabf2"
+   "engine": "ae69395f83af"
   },
   "r-voltStack-du10-35": {
    "kind": "recipe",
@@ -1195,9 +1195,9 @@
    "ground": "pattern",
    "headline": "SELL YOUR IPHONE & IPAD",
    "thumb": "assets/recipe-stills/r-voltStack-gl04-20.webp",
-   "stamp": "[80187,\"ipad\",{\"headline\":\"SELL YOUR iPHONE & iPAD\",\"claim\":\"ONLINE NOW\",\"points\":\"NO FEES, CASH, LOCAL\",\"label\":\"CALL OR TEXT NOW\"},[{\"file\":\"qs-ipad-pro-13-m5--space-black\",\"k\":1},{\"file\":\"iphone-17-pro-back-black\",\"k\":0.78}],false,\"Volt Stack 3 (library card)\",\"c419179dabf2\"]",
+   "stamp": "[80187,\"ipad\",{\"headline\":\"SELL YOUR iPHONE & iPAD\",\"claim\":\"ONLINE NOW\",\"points\":\"NO FEES, CASH, LOCAL\",\"label\":\"CALL OR TEXT NOW\"},[{\"file\":\"qs-ipad-pro-13-m5--space-black\",\"k\":1},{\"file\":\"iphone-17-pro-back-black\",\"k\":0.78}],false,\"Volt Stack 3 (library card)\",\"ae69395f83af\"]",
    "number": "(323) 555-0186",
-   "engine": "c419179dabf2"
+   "engine": "ae69395f83af"
   },
   "r-voltStack-ik06-20": {
    "kind": "recipe",
@@ -1279,9 +1279,9 @@
    "ground": "gradient",
    "headline": "UPGRADED? SELL THE OLD IPAD",
    "thumb": "assets/recipe-stills/r-of_ipad_float_violet.webp",
-   "stamp": "[93363,\"ipad\",{\"headline\":\"UPGRADED? SELL THE OLD iPAD\",\"tag\":\"iPAD, iPAD MINI, iPAD AIR AND iPAD PRO\",\"label\":\"CALL OR TEXT\"},[],false,\"iPads · Floating (offer card)\",\"c419179dabf2\"]",
+   "stamp": "[93363,\"ipad\",{\"headline\":\"UPGRADED? SELL THE OLD iPAD\",\"tag\":\"iPAD, iPAD MINI, iPAD AIR AND iPAD PRO\",\"label\":\"CALL OR TEXT\"},[],false,\"iPads · Floating (offer card)\",\"ae69395f83af\"]",
    "number": "(657) 555-0170",
-   "engine": "c419179dabf2"
+   "engine": "ae69395f83af"
   },
   "r-of_ipad_info_sun": {
    "kind": "recipe",
@@ -1384,9 +1384,9 @@
    "ground": "pattern",
    "headline": "SELL YOUR MACBOOK",
    "thumb": "assets/recipe-stills/r-bandKnockout-su02-30.webp",
-   "stamp": "[90067,\"mac\",{\"headline\":\"SELL YOUR MACBOOK\",\"points\":\"NO FEES, CASH, LOCAL\",\"label\":\"GET YOUR OFFER\"},[],false,\"Band Knockout (library card)\",\"2a58683af862\"]",
+   "stamp": "[90067,\"mac\",{\"headline\":\"SELL YOUR MACBOOK\",\"points\":\"NO FEES, CASH, LOCAL\",\"label\":\"GET YOUR OFFER\"},[],false,\"Band Knockout (library card)\",\"ae69395f83af\"]",
    "number": "(323) 555-0136",
-   "engine": "2a58683af862"
+   "engine": "ae69395f83af"
   },
   "r-bubblePop-jw04-20": {
    "kind": "recipe",
@@ -1405,9 +1405,9 @@
    "ground": "gradient",
    "headline": "SELL YOUR MACBOOK",
    "thumb": "assets/recipe-stills/r-bubblePop-jw04-20.webp",
-   "stamp": "[9000,\"mac\",{\"headline\":\"SELL YOUR MACBOOK\",\"burst\":\"CASH NOW\",\"label\":\"GET YOUR OFFER\"},[],false,\"Bubble Pop 1 (library card)\",\"2a58683af862\"]",
+   "stamp": "[9000,\"mac\",{\"headline\":\"SELL YOUR MACBOOK\",\"burst\":\"CASH NOW\",\"label\":\"GET YOUR OFFER\"},[],false,\"Bubble Pop 1 (library card)\",\"ae69395f83af\"]",
    "number": "(424) 555-0131",
-   "engine": "2a58683af862"
+   "engine": "ae69395f83af"
   },
   "r-bubblePop-jw08-35": {
    "kind": "recipe",
@@ -1426,9 +1426,9 @@
    "ground": "pattern",
    "headline": "SELL YOUR MACBOOK",
    "thumb": "assets/recipe-stills/r-bubblePop-jw08-35.webp",
-   "stamp": "[21080,\"mac\",{\"headline\":\"SELL YOUR MACBOOK\",\"burst\":\"CASH TODAY\",\"label\":\"GET YOUR OFFER\"},[],false,\"Bubble Pop 2 (library card)\",\"2a58683af862\"]",
+   "stamp": "[21080,\"mac\",{\"headline\":\"SELL YOUR MACBOOK\",\"burst\":\"CASH TODAY\",\"label\":\"GET YOUR OFFER\"},[],false,\"Bubble Pop 2 (library card)\",\"ae69395f83af\"]",
    "number": "(714) 555-0111",
-   "engine": "2a58683af862"
+   "engine": "ae69395f83af"
   },
   "r-glassCard-cd10-30": {
    "kind": "recipe",
@@ -1447,9 +1447,9 @@
    "ground": "type",
    "headline": "SELL YOUR MACBOOK",
    "thumb": "assets/recipe-stills/r-glassCard-cd10-30.webp",
-   "stamp": "[18634,\"mac\",{\"headline\":\"SELL YOUR MACBOOK\",\"tag\":\"MACBOOK AIR • PRO • M1 THROUGH M5\",\"claim\":\"APPLE BUYER\",\"label\":\"GET YOUR OFFER\"},[],false,\"Glass Card (library card)\",\"2a58683af862\"]",
+   "stamp": "[18634,\"mac\",{\"headline\":\"SELL YOUR MACBOOK\",\"tag\":\"MACBOOK AIR • PRO • M1 THROUGH M5\",\"claim\":\"APPLE BUYER\",\"label\":\"GET YOUR OFFER\"},[],false,\"Glass Card (library card)\",\"ae69395f83af\"]",
    "number": "(424) 555-0148",
-   "engine": "2a58683af862"
+   "engine": "ae69395f83af"
   },
   "r-gradientWave-du08-20": {
    "kind": "recipe",
@@ -1468,9 +1468,9 @@
    "ground": "gradient",
    "headline": "SELL YOUR MACBOOK",
    "thumb": "assets/recipe-stills/r-gradientWave-du08-20.webp",
-   "stamp": "[70719,\"mac\",{\"headline\":\"SELL YOUR MACBOOK\",\"tag\":\"MACBOOK AIR • PRO • M1 THROUGH M5\",\"claim\":\"NO FEES CASH LOCAL\",\"label\":\"GET YOUR OFFER\"},[],false,\"Gradient Wave (library card)\",\"2a58683af862\"]",
+   "stamp": "[70719,\"mac\",{\"headline\":\"SELL YOUR MACBOOK\",\"tag\":\"MACBOOK AIR • PRO • M1 THROUGH M5\",\"claim\":\"NO FEES CASH LOCAL\",\"label\":\"GET YOUR OFFER\"},[],false,\"Gradient Wave (library card)\",\"ae69395f83af\"]",
    "number": "(310) 555-0118",
-   "engine": "2a58683af862"
+   "engine": "ae69395f83af"
   },
   "r-neonNight-su02-30": {
    "kind": "recipe",
@@ -1489,9 +1489,9 @@
    "ground": "product",
    "headline": "SELL YOUR MACBOOK",
    "thumb": "assets/recipe-stills/r-neonNight-su02-30.webp",
-   "stamp": "[95069,\"mac\",{\"headline\":\"SELL YOUR MACBOOK\",\"tag\":\"MACBOOK AIR • PRO • M1 THROUGH M5\",\"claim\":\"APPLE BUYER\"},[],false,\"Neon Night (library card)\",\"2a58683af862\"]",
+   "stamp": "[95069,\"mac\",{\"headline\":\"SELL YOUR MACBOOK\",\"tag\":\"MACBOOK AIR • PRO • M1 THROUGH M5\",\"claim\":\"APPLE BUYER\"},[],false,\"Neon Night (library card)\",\"ae69395f83af\"]",
    "number": "(424) 555-0132",
-   "engine": "2a58683af862"
+   "engine": "ae69395f83af"
   },
   "r-scriptRetro-io03-20": {
    "kind": "recipe",
@@ -1510,9 +1510,9 @@
    "ground": "pattern",
    "headline": "SELL YOUR MACBOOK",
    "thumb": "assets/recipe-stills/r-scriptRetro-io03-20.webp",
-   "stamp": "[38204,\"mac\",{\"headline\":\"SELL YOUR MACBOOK\",\"tag\":\"MACBOOK AIR • PRO • M1 THROUGH M5\",\"label\":\"GET YOUR OFFER\"},[],false,\"Script Retro 1 (library card)\",\"2a58683af862\"]",
+   "stamp": "[38204,\"mac\",{\"headline\":\"SELL YOUR MACBOOK\",\"tag\":\"MACBOOK AIR • PRO • M1 THROUGH M5\",\"label\":\"GET YOUR OFFER\"},[],false,\"Script Retro 1 (library card)\",\"ae69395f83af\"]",
    "number": "(323) 555-0132",
-   "engine": "2a58683af862"
+   "engine": "ae69395f83af"
   },
   "r-scriptRetro-nn04-20": {
    "kind": "recipe",
@@ -1531,9 +1531,9 @@
    "ground": "product",
    "headline": "SELL YOUR MACBOOK",
    "thumb": "assets/recipe-stills/r-scriptRetro-nn04-20.webp",
-   "stamp": "[35278,\"mac\",{\"headline\":\"SELL YOUR MACBOOK\",\"tag\":\"MACBOOK AIR • PRO • M1 THROUGH M5\",\"label\":\"GET YOUR OFFER\"},[],false,\"Script Retro 2 (library card)\",\"2a58683af862\"]",
+   "stamp": "[35278,\"mac\",{\"headline\":\"SELL YOUR MACBOOK\",\"tag\":\"MACBOOK AIR • PRO • M1 THROUGH M5\",\"label\":\"GET YOUR OFFER\"},[],false,\"Script Retro 2 (library card)\",\"ae69395f83af\"]",
    "number": "(626) 555-0147",
-   "engine": "2a58683af862"
+   "engine": "ae69395f83af"
   },
   "r-slabPoster-jw09-35": {
    "kind": "recipe",
@@ -1552,9 +1552,9 @@
    "ground": "pattern",
    "headline": "SELL YOUR MACBOOK",
    "thumb": "assets/recipe-stills/r-slabPoster-jw09-35.webp",
-   "stamp": "[67101,\"mac\",{\"headline\":\"SELL YOUR MACBOOK\",\"claim\":\"APPLE BUYER\"},[],false,\"Slab Poster (library card)\",\"2a58683af862\"]",
+   "stamp": "[67101,\"mac\",{\"headline\":\"SELL YOUR MACBOOK\",\"claim\":\"APPLE BUYER\"},[],false,\"Slab Poster (library card)\",\"ae69395f83af\"]",
    "number": "(323) 555-0120",
-   "engine": "2a58683af862"
+   "engine": "ae69395f83af"
   },
   "r-ticketStub-jw07-20": {
    "kind": "recipe",
@@ -1573,9 +1573,9 @@
    "ground": "photo",
    "headline": "SELL YOUR MACBOOK",
    "thumb": "assets/recipe-stills/r-ticketStub-jw07-20.webp",
-   "stamp": "[49561,\"mac\",{\"headline\":\"SELL YOUR MACBOOK\",\"tag\":\"MACBOOK AIR • PRO • M1 THROUGH M5\",\"claim\":\"CASH PAID TODAY\",\"label\":\"GET YOUR OFFER\"},[],false,\"Ticket Stub (library card)\",\"2a58683af862\"]",
+   "stamp": "[49561,\"mac\",{\"headline\":\"SELL YOUR MACBOOK\",\"tag\":\"MACBOOK AIR • PRO • M1 THROUGH M5\",\"claim\":\"CASH PAID TODAY\",\"label\":\"GET YOUR OFFER\"},[],false,\"Ticket Stub (library card)\",\"ae69395f83af\"]",
    "number": "(714) 555-0175",
-   "engine": "2a58683af862"
+   "engine": "ae69395f83af"
   },
   "r-trustSeal-jw03-20": {
    "kind": "recipe",
@@ -1594,9 +1594,9 @@
    "ground": "gradient",
    "headline": "YOUR LOCAL MACBOOK BUYER",
    "thumb": "assets/recipe-stills/r-trustSeal-jw03-20.webp",
-   "stamp": "[57951,\"mac\",{\"headline\":\"YOUR LOCAL MACBOOK BUYER\",\"tag\":\"MACBOOK AIR • PRO • M1 THROUGH M5\",\"claim\":\"APPLE BUYER\",\"points\":\"TEXT US NOW, FREE QUOTE, NO FEES\"},[],false,\"Trust Seal 1 (library card)\",\"2a58683af862\"]",
+   "stamp": "[57951,\"mac\",{\"headline\":\"YOUR LOCAL MACBOOK BUYER\",\"tag\":\"MACBOOK AIR • PRO • M1 THROUGH M5\",\"claim\":\"APPLE BUYER\",\"points\":\"TEXT US NOW, FREE QUOTE, NO FEES\"},[],false,\"Trust Seal 1 (library card)\",\"ae69395f83af\"]",
    "number": "(714) 555-0158",
-   "engine": "2a58683af862"
+   "engine": "ae69395f83af"
   },
   "r-trustSeal-jw10-26": {
    "kind": "recipe",
@@ -1615,9 +1615,9 @@
    "ground": "photo",
    "headline": "YOUR LOCAL MACBOOK BUYER",
    "thumb": "assets/recipe-stills/r-trustSeal-jw10-26.webp",
-   "stamp": "[6830,\"mac\",{\"headline\":\"YOUR LOCAL MACBOOK BUYER\",\"tag\":\"MACBOOK AIR • PRO • M1 THROUGH M5\",\"claim\":\"APPLE BUYER\",\"points\":\"TEXT US NOW, FREE QUOTE, NO FEES\"},[],false,\"Trust Seal 2 (library card)\",\"2a58683af862\"]",
+   "stamp": "[6830,\"mac\",{\"headline\":\"YOUR LOCAL MACBOOK BUYER\",\"tag\":\"MACBOOK AIR • PRO • M1 THROUGH M5\",\"claim\":\"APPLE BUYER\",\"points\":\"TEXT US NOW, FREE QUOTE, NO FEES\"},[],false,\"Trust Seal 2 (library card)\",\"ae69395f83af\"]",
    "number": "(323) 555-0183",
-   "engine": "2a58683af862"
+   "engine": "ae69395f83af"
   },
   "r-of_mac_band_bone": {
    "kind": "recipe",
@@ -1636,9 +1636,9 @@
    "ground": "gradient",
    "headline": "YOUR OLD MACBOOK IS CASH",
    "thumb": "assets/recipe-stills/r-of_mac_band_bone.webp",
-   "stamp": "[71047,\"mac\",{\"headline\":\"YOUR OLD MACBOOK IS CASH\",\"tag\":\"MACBOOK AIR AND MACBOOK PRO, M1 AND NEWER\",\"label\":\"CALL OR TEXT\"},[],false,\"MacBooks · Photo band (offer card)\",\"2a58683af862\"]",
+   "stamp": "[71047,\"mac\",{\"headline\":\"YOUR OLD MACBOOK IS CASH\",\"tag\":\"MACBOOK AIR AND MACBOOK PRO, M1 AND NEWER\",\"label\":\"CALL OR TEXT\"},[],false,\"MacBooks · Photo band (offer card)\",\"ae69395f83af\"]",
    "number": "(909) 555-0193",
-   "engine": "2a58683af862"
+   "engine": "ae69395f83af"
   },
   "r-of_mac_float_ink": {
    "kind": "recipe",
@@ -1657,9 +1657,9 @@
    "ground": "product",
    "headline": "OLD MACBOOK. NEW MONEY",
    "thumb": "assets/recipe-stills/r-of_mac_float_ink.webp",
-   "stamp": "[61679,\"mac\",{\"headline\":\"OLD MACBOOK. NEW MONEY\",\"tag\":\"MACBOOK AIR AND MACBOOK PRO, M1 AND NEWER\",\"label\":\"CALL OR TEXT\"},[],false,\"MacBooks · Floating (offer card)\",\"2a58683af862\"]",
+   "stamp": "[61679,\"mac\",{\"headline\":\"OLD MACBOOK. NEW MONEY\",\"tag\":\"MACBOOK AIR AND MACBOOK PRO, M1 AND NEWER\",\"label\":\"CALL OR TEXT\"},[],false,\"MacBooks · Floating (offer card)\",\"ae69395f83af\"]",
    "number": "(657) 555-0194",
-   "engine": "2a58683af862"
+   "engine": "ae69395f83af"
   },
   "r-of_mac_info_teal": {
    "kind": "recipe",
@@ -1678,9 +1678,9 @@
    "ground": "house",
    "headline": "OLD MACBOOK. NEW MONEY",
    "thumb": "assets/recipe-stills/r-of_mac_info_teal.webp",
-   "stamp": "[97730,\"mac\",{\"headline\":\"OLD MACBOOK. NEW MONEY\",\"tag\":\"MACBOOK AIR AND MACBOOK PRO, M1 AND NEWER\",\"label\":\"CALL OR TEXT\"},[],false,\"MacBooks · Detailed (offer card)\",\"2a58683af862\"]",
+   "stamp": "[97730,\"mac\",{\"headline\":\"OLD MACBOOK. NEW MONEY\",\"tag\":\"MACBOOK AIR AND MACBOOK PRO, M1 AND NEWER\",\"label\":\"CALL OR TEXT\"},[],false,\"MacBooks · Detailed (offer card)\",\"ae69395f83af\"]",
    "number": "(657) 555-0157",
-   "engine": "2a58683af862"
+   "engine": "ae69395f83af"
   },
   "r-of_mac_list_cream": {
    "kind": "recipe",
@@ -1699,9 +1699,9 @@
    "ground": "abstract",
    "headline": "MACBOOK IN THE CLOSET? SELL IT",
    "thumb": "assets/recipe-stills/r-of_mac_list_cream.webp",
-   "stamp": "[73535,\"mac\",{\"headline\":\"MACBOOK IN THE CLOSET? SELL IT\",\"tag\":\"MACBOOK AIR AND MACBOOK PRO, M1 AND NEWER\",\"label\":\"CALL OR TEXT\"},[],false,\"MacBooks · Studio list (offer card)\",\"2a58683af862\"]",
+   "stamp": "[73535,\"mac\",{\"headline\":\"MACBOOK IN THE CLOSET? SELL IT\",\"tag\":\"MACBOOK AIR AND MACBOOK PRO, M1 AND NEWER\",\"label\":\"CALL OR TEXT\"},[],false,\"MacBooks · Studio list (offer card)\",\"ae69395f83af\"]",
    "number": "(323) 555-0169",
-   "engine": "2a58683af862"
+   "engine": "ae69395f83af"
   },
   "r-of_mac_row_sky": {
    "kind": "recipe",
@@ -1720,9 +1720,9 @@
    "ground": "photo",
    "headline": "OLD MACBOOK. NEW MONEY",
    "thumb": "assets/recipe-stills/r-of_mac_row_sky.webp",
-   "stamp": "[94916,\"mac\",{\"headline\":\"OLD MACBOOK. NEW MONEY\",\"tag\":\"MACBOOK AIR AND MACBOOK PRO, M1 AND NEWER\",\"label\":\"CALL OR TEXT\"},[],false,\"MacBooks · Studio row (offer card)\",\"2a58683af862\"]",
+   "stamp": "[94916,\"mac\",{\"headline\":\"OLD MACBOOK. NEW MONEY\",\"tag\":\"MACBOOK AIR AND MACBOOK PRO, M1 AND NEWER\",\"label\":\"CALL OR TEXT\"},[],false,\"MacBooks · Studio row (offer card)\",\"ae69395f83af\"]",
    "number": "(949) 555-0191",
-   "engine": "2a58683af862"
+   "engine": "ae69395f83af"
   },
   "r-of_mac_split_violet": {
    "kind": "recipe",
@@ -1741,9 +1741,9 @@
    "ground": "gradient",
    "headline": "YOUR OLD MACBOOK IS CASH",
    "thumb": "assets/recipe-stills/r-of_mac_split_violet.webp",
-   "stamp": "[8963,\"mac\",{\"headline\":\"YOUR OLD MACBOOK IS CASH\",\"tag\":\"MACBOOK AIR AND MACBOOK PRO, M1 AND NEWER\",\"label\":\"CALL OR TEXT\"},[],false,\"MacBooks · Split (offer card)\",\"2a58683af862\"]",
+   "stamp": "[8963,\"mac\",{\"headline\":\"YOUR OLD MACBOOK IS CASH\",\"tag\":\"MACBOOK AIR AND MACBOOK PRO, M1 AND NEWER\",\"label\":\"CALL OR TEXT\"},[],false,\"MacBooks · Split (offer card)\",\"ae69395f83af\"]",
    "number": "(323) 555-0192",
-   "engine": "2a58683af862"
+   "engine": "ae69395f83af"
   },
   "r-of_tablet_band_lime": {
    "kind": "recipe",

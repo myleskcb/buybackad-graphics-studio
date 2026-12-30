@@ -7764,3 +7764,13 @@ The separate CVD report is byte-identical to 97e4581c4. White on Pink, Yellow on
 **Changed** Installed new Black tie films and previews for the 12, 12 mini, 13, 13 mini, 14 and 14 Plus. The 12 pair now uses its own macro, switch and side-button cameras. Added two private 3D reconstructions and a direct mesh viewer with separate Cycles stills. Camera depths and fine geometry on the Android builds are estimated from photographs.
 
 **RESUME HERE** Use check-finishes.py and the three --twelve, --thirteen and --fourteen modes of scripts/cinema/check.mjs. For Pixel and Galaxy, verify the geometry against side-on measurements, confirm rights for the native screens and complete the maker checks in ANDROID-3D.md. Keep the existing saved model IDs intact.
+
+## 2026-12-29 — Apple preview refresh and the MacBook display mask
+
+**Measured** Reopened the 40 different previews from the previous Mac audit using their original recipe IDs. The list contains 27 iPhone, 11 joint iPhone and iPad, and two iPad ads. Eighteen were Good. The first render changed four palettes and caused an edge finding for the band layout. All 40 final frames passed preflight with the original numbers, copy, backgrounds and palettes. Every mixed ad has both products. Gallery references are 400px WebPs, with 1080px renders in the local review.
+
+**Changed** Kept the reviewed first square views on their own recipe and seed. New looks and explicit picks stay independent. Changed the MacBook upper glass to a nonreflective black mask in Blender and bypassed the light stripe on the camera cutout in Cinema. Rebuilt seven 2048px angled views and refreshed 12 related recipe previews and 21 gallery variations. The Midnight Air notch median fell from 106 to zero on the 8-bit scale. The live shader draws the mask on Air and Pro at three angles, and leaves Neo alone.
+
+**Rejected** Picking different phone colors should not recolor a reviewed ad. Three phones kept the original band layout clear of the edge by 36px. A single box let the burst extend into that margin. Darkening the whole Mac render would also have darkened the aluminum and the artwork.
+
+**RESUME HERE** Run scripts/apple_preview_check.mjs with GFX_BASE after changes to the views or product selection. It tests the encoded images and opens representative recipes. The full download test passed all 77 cards with a fresh browser context every 12 cards. Only the 40 requested and 18 Mac recipe stamps were refreshed. The global builder still lists 607 other earlier versions. The same three palette warnings remain in the color-vision audit.
