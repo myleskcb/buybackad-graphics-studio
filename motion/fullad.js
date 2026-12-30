@@ -48,7 +48,7 @@ import * as FULL_GROUNDS from "./full-grounds.js";
 import { FAMILY_GROUNDS, FAMILY_OF } from "./full-families.js";
 import { drawPoints, OLD_DEFAULTS, kindOf } from "./full-points.js";
 import { metroOf } from "./metros.js";
-import { leanStream, leanPick, pairAnswers } from "./recipe-lean.js";
+import { leanStream, leanPick, pairAnswers, reviewedOpening } from "./recipe-lean.js";
 import { CLIPS, CLIP_SHARE, clipsFor, clipStill, clipOf, clipTime, loadClipSheet, clipSheet, sheetTile, SHEET, SHEET_KIND, ClipPlayer } from "./clips.js";
 
 // Proportions of the frame's width. 1080 x .052 = 56px, x .044 = 48px, x .032 = 35px.
@@ -2609,7 +2609,10 @@ export function fullStyle(st, seed, phoneIndex = [], pick = {}, keep = [], opts 
   let have = drawnSub ? drawnSub.slice(0, most) : pinned ? pinned : !subject && phonesUnpicked(st.phones) && phoneIndex.length ? drawPhones(seed, st.aspect, phoneIndex, most) : picked0;
   // Resolve before matching a product photo to the ground. Never carry a previous
   // look's mix into a new line, a manual pick or a pinned listing.
-  const mix = deviceMix(st, seed, subject ? !!(st.subject_set | 0) : !!pinned || !phonesUnpicked(st.phones));
+  const opening = !stage && !holiday && phonesUnpicked(st.phones) && reviewedOpening(st, seed);
+  if (opening?.palette && !pick.palette && !pick.ground_kind) pick = { ...pick, palette: opening.palette };
+  const mix = deviceMix(opening?.view ? { ...st, box_view: opening.view } : st, seed,
+    subject ? !!(st.subject_set | 0) : !!pinned || !phonesUnpicked(st.phones));
   if (mix) have = mixIds(mix);
   const idx = Object.fromEntries(phoneIndex.map(m => [m.id, m]));
   const bold = subject ? [] : have.map(id => (idx[id] || {}).body).filter(b => b && b.C >= BOLD_C).map(b => b.h);

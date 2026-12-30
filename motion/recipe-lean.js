@@ -47,3 +47,21 @@ export function leanPick(r, share, options, wanted) {
 
 /** The kinds of ground a hint may name, besides one ground by its key. */
 export const GROUND_KINDS = ["photo", "scene", "gradient", "pattern", "house"];
+
+// Opening looks reviewed against the library. A new generation of phone finishes
+// can change pairsFor, and a carton in the band layout crowds the right sticker.
+// Only the original square and its seed have been reviewed. Let edits, pins,
+// hand-picked products and subsequent looks follow the normal drawing rules.
+const openings = new Map([
+  ["r-bubblePop-du07-15",      { seed:24729, palette:"bone_purple" }],
+  ["r-glassCard-nn01-20",      { seed:52739, palette:"white_on_navy" }],
+  ["r-hudTech-du01-30",        { seed:90944, palette:"navy_orange" }],
+  ["r-of_iphone_float_cream",  { seed:11856, palette:"black_on_aqua" }],
+  ["r-of_iphone_band_sun",     { seed:48778, view:"device" }],
+]);
+export function reviewedOpening(st, seed) {
+  if (!st.hint || st.aspect !== "1:1" || (st.subject && st.subject !== "iphone") ||
+      st.box_view || st.pin_phones?.length || st.art_lock_product) return;
+  const opening = openings.get(st.recipe);
+  if (opening?.seed === seed) return opening;
+}

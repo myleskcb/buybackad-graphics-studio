@@ -12,7 +12,7 @@ from pathlib import Path
 import bpy
 
 sys.path.insert(0, str(Path(__file__).parent))
-from stage import point
+from stage import point, mac_display_mask
 
 parser = argparse.ArgumentParser()
 parser.add_argument('scenes', type=Path)
@@ -48,6 +48,14 @@ for finish, yaw in views:
         if any(dev.use for dev in prefs.devices):
             sc.cycles.device = 'GPU'
             sc.cycles.denoising_use_gpu = True
+    # Older packed scenes share reflective glass between the bezel and notch.
+    # Resolve the original mesh labels, never draw a patch over the panel.
+    mask = mac_display_mask()
+    trim = [ob for ob in sc.objects if ob.get('studio') == 0 and ob.active_material
+            and ob.active_material.name.startswith(('Black glass', 'Mac display mask'))]
+    assert trim, 'No display mask on ' + slug
+    for ob in trim:
+        ob.active_material = mask
     for ob in sc.objects:
         ob.animation_data_clear()
         if ob.type == 'MESH' and 'studio' not in ob:

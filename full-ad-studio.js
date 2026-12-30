@@ -252,7 +252,7 @@ function styleNow(S, ids, set, size, R = recipeNow()) {
   // them all"): its photograph is a ground it may stand on where it fits the product drawn, its family and
   // colourway what its seed leans toward (fullad.js fullStyle)
   if (R && R.ground_photo) base.ground_hint = { ...R.ground_photo };
-  if (R && R.hint) base.hint = R.hint;
+  if (R && R.hint) { base.hint = R.hint; base.recipe = R.id; }
   if (up(w.tag)) base.feed_line = up(w.tag);   // the line under the headline as typed, whatever words the call to action shares with it
   const where = whereNow(); if (where) base.feed_where = where;
   /* the area the photograph is chosen by (fullad.js groundFor: metroOf(st.area); 2026-11-22, "when the area is one of
