@@ -553,7 +553,16 @@
    "pix-11-back-indigo",
    "pix-11-back-lime",
    "pix-11-pro-front",
-   "pix-fold-pro-open"
+   "pix-fold-pro-open",
+   "pix-11-pro-back-canyon",
+   "pix-11-pro-back-olive",
+   "pix-11-pro-back-fog",
+   "sam-s26-ultra-back-cobalt-violet",
+   "sam-s26-ultra-back-sky-blue",
+   "sam-s26-ultra-back-black",
+   "sam-s26-ultra-back-white",
+   "sam-s26-ultra-back-silver-shadow",
+   "sam-s26-ultra-back-pink-gold"
   ],
   "rejected": [
    "apple-watch-pair",
@@ -1019,10 +1028,6 @@
    "ph-sports-slabs-fan",
    "pix-11-back-indigo",
    "pix-11-back-lime",
-   "pix-11-pro-back-moonstone",
-   "pix-11-pro-back-obsidian",
-   "pix-11-pro-back-porcelain",
-   "pix-11-pro-front",
    "pix-fold-pro-open",
    "sam-flip8-closed-ice",
    "sam-flip8-open-violet",
@@ -1030,10 +1035,7 @@
    "sam-fold8-open",
    "sam-s26-back-navy",
    "sam-s26-back-pink",
-   "sam-s26-back-skyblue",
-   "sam-s26-ultra-back-titanium",
-   "sam-s26-ultra-back-violet",
-   "sam-s26-ultra-front"
+   "sam-s26-back-skyblue"
   ],
   "sourced": [],
   "placeholdersNote": "2026-09-27, the owner: \"give us a bare minimum of base images that we can start using as placeholders until we do a deep dive\". ph-* are drawn by scripts/make_card_assets.py; \"sourced\" are cut from freely licensed photographs (credit in assets/cutouts/ATTRIBUTION.json). Replace a ph-* when a real photograph lands."

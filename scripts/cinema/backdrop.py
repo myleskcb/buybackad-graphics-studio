@@ -31,7 +31,9 @@ for model in args[1:] or ('15-pro','15-pro-max','16-pro','16-pro-max'):
     for obj in sc.objects:
         if obj.type=='MESH' and obj.name not in ['Dais','Reveal','Ground','Sweep']:
             obj.hide_render=True
-    for f in [0,13,26,38,47,48,62,79,80,96,111,112,126,150,191]:
+    poses=[0,13,26,38,47,48,62,79,80,96,111,112,126,150,191]
+    if model in ('12','12-mini','13','13-mini','14','14-plus'):poses.extend([118,136,171])
+    for f in poses:
         sc.frame_set(f+1)
         sc.render.filepath=str(out/f'{f}.jpg')
         if Path(sc.render.filepath).exists(): continue

@@ -19,14 +19,18 @@ try {
   const results=await page.evaluate(async encode=>{
     const [E,F,C,A,X] = await Promise.all(["engine","fullad","catalog","accents","export"].map(v=>import("/motion/"+v+".js")));
     const check = (ok,msg)=>{ if(!ok) throw Error(msg); };
-    const s = (await (await fetch("/motion/subjects.json")).json()).subjects.find(s=>s.key==="pixel");
+    const {subjects} = await (await fetch("/motion/subjects.json")).json();
+    const frames=[];
+    for(const [subject,models,prefix] of [["pixel","PRO / PRO XL","pixel-11-pro-"],["galaxy","PLUS / ULTRA","galaxy-s26-ultra-"]]) {
+    const s = subjects.find(s=>s.key===subject);
     const {ids,assets}=await F.loadSubjectSet({...s,pool:[]},0,"/assets/cutouts/");
     const a={phones:assets,index:[],accents:await A.loadAccents("/assets/cutouts/")};
-    const seed=125, frames=[];
+    await E.turn3dReady(ids);
+    const seed=125;
     for (const [aspect,W,H] of [["1:1",1080,1080],["4:5",720,900],["9:16",720,1280],["16:9",1280,720]]) {
       for(const lang of ["en","es"]) {
         const headline=(lang==="es"?s.heads_es:s.heads)[0],tag=(lang==="es"?s.models_es:s.models).toUpperCase();
-        const inputs={...C.DEFAULT_STYLE,headline,subject:"pixel",subject_set:1,phones:ids,tag,lang,aspect,
+        const inputs={...C.DEFAULT_STYLE,headline,subject,subject_set:1,phones:ids,tag,lang,aspect,
           number:"(562) 999-4994",duration:10,shot:2,spot:true,hook:"none",number_label:lang==="es"?"LLAMA O ESCRIBE":"CALL OR TEXT",
           points:"",feed_claim:"",feed_burst:"",feed_icon:"",feed_where:""};
         const st=F.fullStyle(inputs,seed,[],{ground_kind:"house"},new Set(["headline","tag","number","hook","phones","shot","spot","number_label"]));
@@ -36,7 +40,7 @@ try {
         await E.loadFonts([...E.fontsFor(st),"franklin"]);
         const ad=new F.FullAd(st,a,W,H),c=document.createElement("canvas");
         c.width=W;c.height=H;
-        const ctx=c.getContext("2d"), words=[], poses=[];
+        const ctx=c.getContext("2d"), words=[], poses=[], views=new Set();
         check(ad.spot?.offer, "Missing offer opening");
         const fill=ctx.fillText.bind(ctx), image=ctx.drawImage.bind(ctx);
         ctx.fillText=(text,x,y,...rest)=>{
@@ -49,15 +53,18 @@ try {
           return fill(text,x,y,...rest);
         };
         ctx.drawImage=(img,...args)=>{
-          if(img===ad.phones[0].img)poses.push(ctx.getTransform().toString());
+          if(img.src?.includes("/angles/"+prefix)){
+            poses.push(ctx.getTransform().toString());
+            views.add(img.src);
+          }
           return image(img,...args);
         };
-        const key=aspect.replace(":","-")+"-"+lang;
+        const key=(subject==="pixel"?"":"galaxy-")+aspect.replace(":","-")+"-"+lang;
         for(const time of [0,.33,.88,1.12]){
           words.length=0;
           ad.frame(ctx,time);
           const text=words.map(o=>o.text).join(" ");
-          check(text.includes(headline)&&text.includes("PRO / PRO XL")&&text.includes(ad.num.text),key+" "+text);
+          check(text.includes(headline)&&text.includes(models)&&text.includes(ad.num.text),key+" "+text);
           const runs=words.slice(-ad.spot.type.lines.length-ad.spot.type.tag.length-2);
           for (const [i,r] of runs.entries()){
             check(r.x>=0&&r.r<=W&&r.y>0&&r.b<H,key+" clipped "+r.text);
@@ -66,7 +73,7 @@ try {
           check(runs[ad.spot.type.lines.length-1].b-runs[0].y>.19*Math.min(W,H),key+" small title");
           if(!time)await proof(key+".jpg",c.toDataURL("image/jpeg",.97));
         }
-        check(new Set(poses).size===4,key+" motion missing");
+        check(new Set(poses).size===4&&views.size>=4,key+" motion missing");
         ctx.fillText=fill;ctx.drawImage=image;
         for(const t of [ad.spot.end-.1,ad.spot.end,ad.spot.end+.1,4,8]) ad.frame(ctx,t);
         const adStill=F.fullStill(ad).toDataURL();
@@ -76,10 +83,11 @@ try {
         if(encode&&aspect==="1:1"&&lang==="en") {
           const movie=await X.exportMp4(new F.FullAd(st,a,W,H),()=>{},{audioBuf:null});
           const data=await new Promise(resolve=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.readAsDataURL(movie.blob);});
-          await proof("Pixel.mp4",data);
+          await proof(subject==="pixel"?"Pixel.mp4":"Galaxy.mp4",data);
           check(movie.motion?.ok,JSON.stringify(movie.motion?.says));
         }
       }
+    }
     }
     return frames;
   }, process.argv.includes("--encode"));

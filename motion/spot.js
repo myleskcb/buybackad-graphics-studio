@@ -1,3 +1,4 @@
+import {drawAndroid} from "./cinema/android.js";
 // A short product shot before the complete offer. The same models, ink, grade
 // and moving plate run through the cut. No image swaps, type drawn over lenses,
 // or changes to a saved ad's buying terms.
@@ -50,7 +51,8 @@ export function opening(ctx, ad, t) {
     heroTrim(ctx,st,a,pose,t,false,hot);
     if (a.meta?.flat) {
       ctx.save(); ctx.translate(W*x,H*y); ctx.rotate(-deg*Math.PI/180);
-      ctx.drawImage(a.img,-a.w*sz/2,-a.h*sz/2,a.w*sz,a.h*sz); ctx.restore();
+      if(!drawAndroid(ctx,a,t,a.h*sz))ctx.drawImage(a.img,-a.w*sz/2,-a.h*sz/2,a.w*sz,a.h*sz);
+      ctx.restore();
     } else drawPhone(ctx,a,...pose,W);
     heroTrim(ctx,st,a,pose,t,true,hot);
   };
@@ -248,7 +250,7 @@ function offerShot(ctx,ad,t) {
       ctx.translate(x,y);ctx.rotate(mix(roll,angle));
       ctx.shadowColor="rgba(0,0,0,.27)";ctx.shadowBlur=U*.035*(1-land);
       ctx.shadowOffsetY=U*.028*(1-land);ctx.shadowOffsetX=-U*.009*(1-land);
-      ctx.drawImage(image,-w*sz/2,-h*sz/2,w*sz,h*sz);
+      if(group||!drawAndroid(ctx,q,t,h*sz))ctx.drawImage(image,-w*sz/2,-h*sz/2,w*sz,h*sz);
     }else{
       const turn=(shot===2?-1.17+.98*push+.55*u:-.52+.69*push+.16*u)*sign+side*.42;
       drawPhone(ctx,q,x,y,sz,-roll*180/Math.PI,Math.PI+turn,.26,1,W);

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import {captured, inventory as models,film,allDevices as devices,finishTitle,byId,family,catalogId} from "../../motion/cinema/models.js";
 const base=(process.env.GFX_BASE || "http://127.0.0.1:8943").replace(/\/$/,"");
 assert(["127.0.0.1","localhost"].includes(new URL(base).hostname));
-const ids=process.argv.includes("--portable")?devices.filter(id=>family(id)!=="iphone"):process.argv.length>2?process.argv.slice(2):devices;
+const ids=process.argv.includes("--portable")?devices.filter(id=>["mac","ipad"].includes(family(id))):process.argv.length>2?process.argv.slice(2):devices;
 assert.equal(new Set(devices).size,devices.length);
 const browser=await chromium.launch({channel:"chrome"});
 try {
@@ -40,7 +40,7 @@ try {
     assert.equal(await page.locator("#bt-swatches button").count(),models[key].length);
     assert.equal(await page.textContent("#bt-finish"),finishTitle(color,key));
     assert(+await page.inputValue("#bt-time")>6);
-    assert.equal(await page.textContent("#bt-side"),family(id)==="mac"?"Lid":family(id)==="ipad"?"USB-C":captured(id)?"Turn":/^(1[67]-|iphone-)/.test(key)?"Camera Control":color==="gold"?"Turn":"Side button");
+    assert.equal(await page.textContent("#bt-side"),["pixel","galaxy"].includes(family(id))?"Power":family(id)==="mac"?"Lid":family(id)==="ipad"?"USB-C":captured(id)?"Turn":/^(1[67]-|iphone-)/.test(key)?"Camera Control":color==="gold"?"Turn":"Side button");
     assert(await page.evaluate(()=>{const d=document.querySelector("#bt-studio");return d.scrollWidth<=d.clientWidth;}));
     await page.click("#bt-inspect");
     await page.locator("#bt-angle").press("ArrowRight");

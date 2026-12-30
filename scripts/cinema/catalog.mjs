@@ -15,6 +15,8 @@ for(const id of allDevices){
   const {model,color}=byId[id],type=family(id);
   const frameId=studio.catalogId?.(id)??id;
   const turn=turns[frameId];
+  let turnRev;
+  const android=type==="pixel"||type==="galaxy";
   if(draft&&((type==="iphone"&&!turn)||!fs.existsSync("motion/cinema/"+film(id))))continue;
   const digest=createHash("sha1");
   const movie=content(film(id));
@@ -23,6 +25,15 @@ for(const id of allDevices){
   if(type==="iphone"){
     assert(turn?.n===120 && turn.rev,id);
     digest.update(turn.rev);
+  }else if(android){
+    const hash=createHash("sha1");
+    for(let i=0;i<120;i++){
+      const bytes=content("angles/"+id+"/"+String(i).padStart(3,"0")+".webp");
+      assert.equal(bytes.toString("ascii",8,12),"WEBP",id);
+      hash.update(bytes);
+    }
+    turnRev=hash.digest("hex").slice(0,12);
+    digest.update(turnRev);
   }else{
     const reel=content(orbit(id));
     assert(reel.length>150000,id);
@@ -31,6 +42,7 @@ for(const id of allDevices){
   const entry={id,model,type,name:modelTitle(model),finish:finishTitle(color,model),color:swatch(model,color),
     rev:digest.digest("hex").slice(0,12)};
   if(type==="iphone"){entry.frames=frameId;entry.turnRev=turn.rev;}
+  if(android){entry.angles="angles/"+id;entry.turnRev=turnRev;}
   assert(/^#[0-9a-f]{6}$/i.test(entry.color),id);
   devices.push(entry);
 }

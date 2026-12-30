@@ -18,7 +18,7 @@
    "name": "iPhone 12",
    "finish": "Blue",
    "color": "#183e68",
-   "rev": "ccddd11cf2b2",
+   "rev": "9fb9f72ca601",
    "frames": "12-blue",
    "turnRev": "e58a70680f"
   },
@@ -29,7 +29,7 @@
    "name": "iPhone 12",
    "finish": "Green",
    "color": "#cdebd8",
-   "rev": "db49e02e53b0",
+   "rev": "7ac46b459827",
    "frames": "12-green",
    "turnRev": "bbb60a07bc"
   },
@@ -40,7 +40,7 @@
    "name": "iPhone 12",
    "finish": "Purple",
    "color": "#b9b1e1",
-   "rev": "92c72e7a2e6b",
+   "rev": "50ad8c774865",
    "frames": "12-purple",
    "turnRev": "c39954fe5f"
   },
@@ -51,7 +51,7 @@
    "name": "iPhone 12",
    "finish": "White",
    "color": "#f3f0ed",
-   "rev": "146f282feea1",
+   "rev": "86571e4b9054",
    "frames": "12-white",
    "turnRev": "7310ce1794"
   },
@@ -62,7 +62,7 @@
    "name": "iPhone 12",
    "finish": "Black",
    "color": "#26262e",
-   "rev": "b775ba521eb9",
+   "rev": "7ba3d7b38bd1",
    "frames": "12-black",
    "turnRev": "372f4648a1"
   },
@@ -73,7 +73,7 @@
    "name": "iPhone 12",
    "finish": "(PRODUCT)RED",
    "color": "#df3438",
-   "rev": "d3df65ab27d1",
+   "rev": "a364a31b4f1e",
    "frames": "12-red",
    "turnRev": "6ea48750c7"
   },
@@ -84,7 +84,7 @@
    "name": "iPhone 13",
    "finish": "Blue",
    "color": "#205f7c",
-   "rev": "ca03f2adda7c",
+   "rev": "2d6e7d18237c",
    "frames": "13-blue",
    "turnRev": "ef02789962"
   },
@@ -95,7 +95,7 @@
    "name": "iPhone 13",
    "finish": "Green",
    "color": "#354635",
-   "rev": "d1127f3890a4",
+   "rev": "2b516ce8b19f",
    "frames": "13-green",
    "turnRev": "545b93c2ba"
   },
@@ -106,7 +106,7 @@
    "name": "iPhone 13",
    "finish": "Pink",
    "color": "#f5dcd5",
-   "rev": "dc551d93c80c",
+   "rev": "2e60b67d8a13",
    "frames": "13-pink",
    "turnRev": "b07f788f0b"
   },
@@ -117,7 +117,7 @@
    "name": "iPhone 13",
    "finish": "Starlight",
    "color": "#f6f2ea",
-   "rev": "69d50cd6708b",
+   "rev": "79e35d26a221",
    "frames": "13-starlight",
    "turnRev": "1cfbd1c830"
   },
@@ -128,7 +128,7 @@
    "name": "iPhone 13",
    "finish": "Midnight",
    "color": "#1c232c",
-   "rev": "bf8404a08252",
+   "rev": "f9b4d880d9c4",
    "frames": "13-midnight",
    "turnRev": "12013f645f"
   },
@@ -139,7 +139,7 @@
    "name": "iPhone 13",
    "finish": "(PRODUCT)RED",
    "color": "#ae0c1c",
-   "rev": "5bceadf523f2",
+   "rev": "198abecbb615",
    "frames": "13-red",
    "turnRev": "bdf6bb8056"
   },
@@ -150,7 +150,7 @@
    "name": "iPhone 14",
    "finish": "Blue",
    "color": "#a2b8cc",
-   "rev": "72be44c663b0",
+   "rev": "f97f65856486",
    "frames": "14-blue",
    "turnRev": "9b49721ddc"
   },
@@ -161,7 +161,7 @@
    "name": "iPhone 14",
    "finish": "Yellow",
    "color": "#f5e477",
-   "rev": "3cead1be218b",
+   "rev": "a64bf0dee6ee",
    "frames": "14-yellow",
    "turnRev": "83a2145066"
   },
@@ -172,7 +172,7 @@
    "name": "iPhone 14",
    "finish": "Midnight",
    "color": "#1c242c",
-   "rev": "4b221505cfa3",
+   "rev": "2b1904114ef7",
    "frames": "14-midnight",
    "turnRev": "b6916c5273"
   },
@@ -183,7 +183,7 @@
    "name": "iPhone 14",
    "finish": "Starlight",
    "color": "#f6f3ed",
-   "rev": "d4aaf500557e",
+   "rev": "d509439d95b0",
    "frames": "14-starlight",
    "turnRev": "bf80713184"
   },
@@ -194,7 +194,7 @@
    "name": "iPhone 14",
    "finish": "Purple",
    "color": "#e3d7ea",
-   "rev": "3852d9b7a2c5",
+   "rev": "018ef976e909",
    "frames": "14-purple",
    "turnRev": "3eee017a47"
   },
@@ -205,7 +205,7 @@
    "name": "iPhone 14",
    "finish": "(PRODUCT)RED",
    "color": "#e5102c",
-   "rev": "2706ce8265f0",
+   "rev": "333b8b4cb4df",
    "frames": "14-red",
    "turnRev": "e570de15ec"
   },
@@ -304,7 +304,7 @@
    "name": "iPhone 12 mini",
    "finish": "Blue",
    "color": "#183e68",
-   "rev": "2b9f76faf70a",
+   "rev": "3f5859de0f4b",
    "frames": "12-mini-blue",
    "turnRev": "97daebaabb"
   },
@@ -315,7 +315,7 @@
    "name": "iPhone 12 mini",
    "finish": "Green",
    "color": "#cdebd8",
-   "rev": "5d081babfd8d",
+   "rev": "d18a3851df0f",
    "frames": "12-mini-green",
    "turnRev": "8e04220cb7"
   },
@@ -326,7 +326,7 @@
    "name": "iPhone 12 mini",
    "finish": "Purple",
    "color": "#b9b1e1",
-   "rev": "92939a684191",
+   "rev": "769e134a51f2",
    "frames": "12-mini-purple",
    "turnRev": "2e0a1302fa"
   },
@@ -337,7 +337,7 @@
    "name": "iPhone 12 mini",
    "finish": "White",
    "color": "#f3f0ed",
-   "rev": "0c037b7370a0",
+   "rev": "cfe111f66eea",
    "frames": "12-mini-white",
    "turnRev": "1e9f6863a5"
   },
@@ -348,7 +348,7 @@
    "name": "iPhone 12 mini",
    "finish": "Black",
    "color": "#26262e",
-   "rev": "3afcf7cee4ce",
+   "rev": "98807860d370",
    "frames": "12-mini-black",
    "turnRev": "70fb445cdc"
   },
@@ -359,7 +359,7 @@
    "name": "iPhone 12 mini",
    "finish": "(PRODUCT)RED",
    "color": "#df3438",
-   "rev": "170899972b54",
+   "rev": "9b7d09b1202d",
    "frames": "12-mini-red",
    "turnRev": "b95899affa"
   },
@@ -370,7 +370,7 @@
    "name": "iPhone 13 mini",
    "finish": "Blue",
    "color": "#205f7c",
-   "rev": "e4401256b36a",
+   "rev": "a97889ae05df",
    "frames": "13-mini-blue",
    "turnRev": "a50579ce36"
   },
@@ -381,7 +381,7 @@
    "name": "iPhone 13 mini",
    "finish": "Green",
    "color": "#354635",
-   "rev": "6069dc356074",
+   "rev": "9a2507eaf190",
    "frames": "13-mini-green",
    "turnRev": "eaf98f6420"
   },
@@ -392,7 +392,7 @@
    "name": "iPhone 13 mini",
    "finish": "Pink",
    "color": "#f5dcd5",
-   "rev": "dfaeaa6427c9",
+   "rev": "1d168d42e2ba",
    "frames": "13-mini-pink",
    "turnRev": "bcedfe52c7"
   },
@@ -403,7 +403,7 @@
    "name": "iPhone 13 mini",
    "finish": "Starlight",
    "color": "#f6f2ea",
-   "rev": "4eb6a95b01de",
+   "rev": "6f92b44cd6b6",
    "frames": "13-mini-starlight",
    "turnRev": "3dc648a4d1"
   },
@@ -414,7 +414,7 @@
    "name": "iPhone 13 mini",
    "finish": "Midnight",
    "color": "#1c232c",
-   "rev": "0f7cd6a2083a",
+   "rev": "99a5c3f200d3",
    "frames": "13-mini-midnight",
    "turnRev": "17526dc10f"
   },
@@ -425,7 +425,7 @@
    "name": "iPhone 13 mini",
    "finish": "(PRODUCT)RED",
    "color": "#ae0c1c",
-   "rev": "cd888cb718ef",
+   "rev": "925846486b74",
    "frames": "13-mini-red",
    "turnRev": "c40632e998"
   },
@@ -436,7 +436,7 @@
    "name": "iPhone 14 Plus",
    "finish": "Blue",
    "color": "#a2b8cc",
-   "rev": "b30c90e18ecc",
+   "rev": "002834ce9875",
    "frames": "14-plus-blue",
    "turnRev": "0013729d40"
   },
@@ -447,7 +447,7 @@
    "name": "iPhone 14 Plus",
    "finish": "Yellow",
    "color": "#f5e477",
-   "rev": "227a1e22a11e",
+   "rev": "875b1f46e709",
    "frames": "14-plus-yellow",
    "turnRev": "e1c13b12be"
   },
@@ -458,7 +458,7 @@
    "name": "iPhone 14 Plus",
    "finish": "Midnight",
    "color": "#1c242c",
-   "rev": "24882651b54c",
+   "rev": "f596fe578f8c",
    "frames": "14-plus-midnight",
    "turnRev": "2c4588dd26"
   },
@@ -469,7 +469,7 @@
    "name": "iPhone 14 Plus",
    "finish": "Starlight",
    "color": "#f6f3ed",
-   "rev": "c9a662372a57",
+   "rev": "5cb93d8dfb5a",
    "frames": "14-plus-starlight",
    "turnRev": "4a00a81d08"
   },
@@ -480,7 +480,7 @@
    "name": "iPhone 14 Plus",
    "finish": "Purple",
    "color": "#e3d7ea",
-   "rev": "05e8d00fefcc",
+   "rev": "a0a0ef75d8f6",
    "frames": "14-plus-purple",
    "turnRev": "17f68c4a51"
   },
@@ -491,7 +491,7 @@
    "name": "iPhone 14 Plus",
    "finish": "(PRODUCT)RED",
    "color": "#e5102c",
-   "rev": "857a11f8d8bc",
+   "rev": "aadf71274da6",
    "frames": "14-plus-red",
    "turnRev": "4ac5bad931"
   },
@@ -1363,6 +1363,116 @@
    "rev": "bc990b3b33f4",
    "frames": "12-pro-graphite",
    "turnRev": "41a756ee02"
+  },
+  {
+   "id": "pixel-11-pro-canyon",
+   "model": "pixel-11-pro",
+   "type": "pixel",
+   "name": "Pixel 11 Pro",
+   "finish": "Canyon",
+   "color": "#ec765d",
+   "rev": "cb524e557f81",
+   "angles": "angles/pixel-11-pro-canyon",
+   "turnRev": "80cc588b86e1"
+  },
+  {
+   "id": "pixel-11-pro-olive",
+   "model": "pixel-11-pro",
+   "type": "pixel",
+   "name": "Pixel 11 Pro",
+   "finish": "Olive",
+   "color": "#707257",
+   "rev": "f6ea3fed4048",
+   "angles": "angles/pixel-11-pro-olive",
+   "turnRev": "de5d3b77123a"
+  },
+  {
+   "id": "pixel-11-pro-fog",
+   "model": "pixel-11-pro",
+   "type": "pixel",
+   "name": "Pixel 11 Pro",
+   "finish": "Fog",
+   "color": "#d5e1da",
+   "rev": "25a21f3ba872",
+   "angles": "angles/pixel-11-pro-fog",
+   "turnRev": "a6e00f97fb24"
+  },
+  {
+   "id": "pixel-11-pro-obsidian",
+   "model": "pixel-11-pro",
+   "type": "pixel",
+   "name": "Pixel 11 Pro",
+   "finish": "Obsidian",
+   "color": "#242628",
+   "rev": "9bccbb5200ea",
+   "angles": "angles/pixel-11-pro-obsidian",
+   "turnRev": "f59b77e32647"
+  },
+  {
+   "id": "galaxy-s26-ultra-cobalt-violet",
+   "model": "galaxy-s26-ultra",
+   "type": "galaxy",
+   "name": "Galaxy S26 Ultra",
+   "finish": "Cobalt Violet",
+   "color": "#605f88",
+   "rev": "5c70dbfa170f",
+   "angles": "angles/galaxy-s26-ultra-cobalt-violet",
+   "turnRev": "52e0588c4d1a"
+  },
+  {
+   "id": "galaxy-s26-ultra-sky-blue",
+   "model": "galaxy-s26-ultra",
+   "type": "galaxy",
+   "name": "Galaxy S26 Ultra",
+   "finish": "Sky Blue",
+   "color": "#c1d1e4",
+   "rev": "5a6328b35663",
+   "angles": "angles/galaxy-s26-ultra-sky-blue",
+   "turnRev": "d6b12dd8022b"
+  },
+  {
+   "id": "galaxy-s26-ultra-black",
+   "model": "galaxy-s26-ultra",
+   "type": "galaxy",
+   "name": "Galaxy S26 Ultra",
+   "finish": "Black",
+   "color": "#22232a",
+   "rev": "584616b771fe",
+   "angles": "angles/galaxy-s26-ultra-black",
+   "turnRev": "c2a774a80508"
+  },
+  {
+   "id": "galaxy-s26-ultra-white",
+   "model": "galaxy-s26-ultra",
+   "type": "galaxy",
+   "name": "Galaxy S26 Ultra",
+   "finish": "White",
+   "color": "#e6e7eb",
+   "rev": "e1813c801396",
+   "angles": "angles/galaxy-s26-ultra-white",
+   "turnRev": "8a4f57ba7c22"
+  },
+  {
+   "id": "galaxy-s26-ultra-silver-shadow",
+   "model": "galaxy-s26-ultra",
+   "type": "galaxy",
+   "name": "Galaxy S26 Ultra",
+   "finish": "Silver Shadow",
+   "color": "#949698",
+   "rev": "dc1b74db127f",
+   "angles": "angles/galaxy-s26-ultra-silver-shadow",
+   "turnRev": "f8acc1420b04"
+  },
+  {
+   "id": "galaxy-s26-ultra-pink-gold",
+   "model": "galaxy-s26-ultra",
+   "type": "galaxy",
+   "name": "Galaxy S26 Ultra",
+   "finish": "Pink Gold",
+   "color": "#e7cebf",
+   "rev": "984953ddf8c9",
+   "angles": "angles/galaxy-s26-ultra-pink-gold",
+   "turnRev": "01c73cdeff84"
   },
   {
    "id": "tab-pro-13-space-black",

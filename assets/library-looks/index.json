@@ -1,6 +1,6 @@
 {
  "about": "The library's other looks (DESIGN-LAW 162): two more looks of every rebuilt design, every line's own full ad and the video maker's Any look gallery, drawn by scripts/build_library_looks.mjs at 400px; app.js shows them in the landing library beside assets/recipe-stills/ and opens each where it is made.",
- "made": "2026-12-30T05:26:08.104Z",
+ "made": "2026-12-30T07:32:59.717Z",
  "size": 400,
  "items": {
   "any-1001": {
@@ -15560,7 +15560,7 @@
    "pair": "sky_cobalt",
    "pairName": "Sky & Cobalt",
    "accent": "#1f4fcc",
-   "stamp": "[20414,\"galaxy\",{\"headline\":\"SAMSUNG IN A DRAWER? SELL IT\",\"tag\":\"GALAXY S21 AND NEWER, ULTRA TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Photo band (offer card)\",3]",
+   "stamp": "[20414,\"galaxy\",{\"headline\":\"SAMSUNG IN A DRAWER? SELL IT\",\"tag\":\"GALAXY S21 AND NEWER · PLUS / ULTRA\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Photo band (offer card)\",3]",
    "thumb": "assets/library-looks/r-of_galaxy_band_sky~2.webp"
   },
   "r-of_galaxy_band_sky~3": {
@@ -15578,7 +15578,7 @@
    "pair": "white_on_violet",
    "pairName": "White on Violet",
    "accent": "#ffffff",
-   "stamp": "[20414,\"galaxy\",{\"headline\":\"SAMSUNG IN A DRAWER? SELL IT\",\"tag\":\"GALAXY S21 AND NEWER, ULTRA TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Photo band (offer card)\",3]",
+   "stamp": "[20414,\"galaxy\",{\"headline\":\"SAMSUNG IN A DRAWER? SELL IT\",\"tag\":\"GALAXY S21 AND NEWER · PLUS / ULTRA\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Photo band (offer card)\",3]",
    "thumb": "assets/library-looks/r-of_galaxy_band_sky~3.webp"
   },
   "r-of_galaxy_center_forest~2": {
@@ -15596,7 +15596,7 @@
    "pair": "sky_cobalt",
    "pairName": "Sky & Cobalt",
    "accent": "#1f4fcc",
-   "stamp": "[90823,\"galaxy\",{\"headline\":\"SELL YOUR OLD SAMSUNG\",\"tag\":\"GALAXY S21 AND NEWER, ULTRA TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Centre (offer card)\",3]",
+   "stamp": "[90823,\"galaxy\",{\"headline\":\"SELL YOUR OLD SAMSUNG\",\"tag\":\"GALAXY S21 AND NEWER · PLUS / ULTRA\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Centre (offer card)\",3]",
    "thumb": "assets/library-looks/r-of_galaxy_center_forest~2.webp"
   },
   "r-of_galaxy_center_forest~3": {
@@ -15614,7 +15614,7 @@
    "pair": "mint_green",
    "pairName": "Mint & Green",
    "accent": "#007845",
-   "stamp": "[90823,\"galaxy\",{\"headline\":\"SELL YOUR OLD SAMSUNG\",\"tag\":\"GALAXY S21 AND NEWER, ULTRA TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Centre (offer card)\",3]",
+   "stamp": "[90823,\"galaxy\",{\"headline\":\"SELL YOUR OLD SAMSUNG\",\"tag\":\"GALAXY S21 AND NEWER · PLUS / ULTRA\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Centre (offer card)\",3]",
    "thumb": "assets/library-looks/r-of_galaxy_center_forest~3.webp"
   },
   "r-of_galaxy_float_cobalt~2": {
@@ -15632,7 +15632,7 @@
    "pair": "yellow_black_magenta",
    "pairName": "Yellow, Black & Magenta",
    "accent": "#a80269",
-   "stamp": "[61597,\"galaxy\",{\"headline\":\"SAMSUNG IN A DRAWER? SELL IT\",\"tag\":\"GALAXY S21 AND NEWER, ULTRA TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Floating (offer card)\",3]",
+   "stamp": "[61597,\"galaxy\",{\"headline\":\"SAMSUNG IN A DRAWER? SELL IT\",\"tag\":\"GALAXY S21 AND NEWER · PLUS / ULTRA\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Floating (offer card)\",3]",
    "thumb": "assets/library-looks/r-of_galaxy_float_cobalt~2.webp"
   },
   "r-of_galaxy_float_cobalt~3": {
@@ -15650,7 +15650,7 @@
    "pair": "white_on_pink",
    "pairName": "White on Pink",
    "accent": "#ffffff",
-   "stamp": "[61597,\"galaxy\",{\"headline\":\"SAMSUNG IN A DRAWER? SELL IT\",\"tag\":\"GALAXY S21 AND NEWER, ULTRA TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Floating (offer card)\",3]",
+   "stamp": "[61597,\"galaxy\",{\"headline\":\"SAMSUNG IN A DRAWER? SELL IT\",\"tag\":\"GALAXY S21 AND NEWER · PLUS / ULTRA\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Floating (offer card)\",3]",
    "thumb": "assets/library-looks/r-of_galaxy_float_cobalt~3.webp"
   },
   "r-of_galaxy_info_sun~2": {
@@ -15668,7 +15668,7 @@
    "pair": "cream_red",
    "pairName": "Cream & Red",
    "accent": "#c21725",
-   "stamp": "[57384,\"galaxy\",{\"headline\":\"SELL YOUR OLD SAMSUNG\",\"tag\":\"GALAXY S21 AND NEWER, ULTRA TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Detailed (offer card)\",3]",
+   "stamp": "[57384,\"galaxy\",{\"headline\":\"SELL YOUR OLD SAMSUNG\",\"tag\":\"GALAXY S21 AND NEWER · PLUS / ULTRA\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Detailed (offer card)\",3]",
    "thumb": "assets/library-looks/r-of_galaxy_info_sun~2.webp"
   },
   "r-of_galaxy_info_sun~3": {
@@ -15686,7 +15686,7 @@
    "pair": "lemon_blue",
    "pairName": "Lemon & Blue",
    "accent": "#1c4cc8",
-   "stamp": "[57384,\"galaxy\",{\"headline\":\"SELL YOUR OLD SAMSUNG\",\"tag\":\"GALAXY S21 AND NEWER, ULTRA TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Detailed (offer card)\",3]",
+   "stamp": "[57384,\"galaxy\",{\"headline\":\"SELL YOUR OLD SAMSUNG\",\"tag\":\"GALAXY S21 AND NEWER · PLUS / ULTRA\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Detailed (offer card)\",3]",
    "thumb": "assets/library-looks/r-of_galaxy_info_sun~3.webp"
   },
   "r-of_galaxy_list_plum~2": {
@@ -15704,7 +15704,7 @@
    "pair": "white_on_purple",
    "pairName": "White on Purple",
    "accent": "#ffffff",
-   "stamp": "[14948,\"galaxy\",{\"headline\":\"SELL YOUR OLD SAMSUNG\",\"tag\":\"GALAXY S21 AND NEWER, ULTRA TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Studio list (offer card)\",3]",
+   "stamp": "[14948,\"galaxy\",{\"headline\":\"SELL YOUR OLD SAMSUNG\",\"tag\":\"GALAXY S21 AND NEWER · PLUS / ULTRA\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Studio list (offer card)\",3]",
    "thumb": "assets/library-looks/r-of_galaxy_list_plum~2.webp"
   },
   "r-of_galaxy_list_plum~3": {
@@ -15722,7 +15722,7 @@
    "pair": "hot_pink_black_cobalt",
    "pairName": "Hot Pink, Black & Cobalt",
    "accent": "#0f1eba",
-   "stamp": "[14948,\"galaxy\",{\"headline\":\"SELL YOUR OLD SAMSUNG\",\"tag\":\"GALAXY S21 AND NEWER, ULTRA TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Studio list (offer card)\",3]",
+   "stamp": "[14948,\"galaxy\",{\"headline\":\"SELL YOUR OLD SAMSUNG\",\"tag\":\"GALAXY S21 AND NEWER · PLUS / ULTRA\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Studio list (offer card)\",3]",
    "thumb": "assets/library-looks/r-of_galaxy_list_plum~3.webp"
   },
   "r-of_galaxy_row_blush~2": {
@@ -15740,7 +15740,7 @@
    "pair": "red_on_white",
    "pairName": "Red on White",
    "accent": "#ba0f2b",
-   "stamp": "[77487,\"galaxy\",{\"headline\":\"SELL YOUR OLD SAMSUNG\",\"tag\":\"GALAXY S21 AND NEWER, ULTRA TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Studio row (offer card)\",3]",
+   "stamp": "[77487,\"galaxy\",{\"headline\":\"SELL YOUR OLD SAMSUNG\",\"tag\":\"GALAXY S21 AND NEWER · PLUS / ULTRA\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Studio row (offer card)\",3]",
    "thumb": "assets/library-looks/r-of_galaxy_row_blush~2.webp"
   },
   "r-of_galaxy_row_blush~3": {
@@ -15758,7 +15758,7 @@
    "pair": "black_on_white",
    "pairName": "Black on White",
    "accent": "#111214",
-   "stamp": "[77487,\"galaxy\",{\"headline\":\"SELL YOUR OLD SAMSUNG\",\"tag\":\"GALAXY S21 AND NEWER, ULTRA TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Studio row (offer card)\",3]",
+   "stamp": "[77487,\"galaxy\",{\"headline\":\"SELL YOUR OLD SAMSUNG\",\"tag\":\"GALAXY S21 AND NEWER · PLUS / ULTRA\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Studio row (offer card)\",3]",
    "thumb": "assets/library-looks/r-of_galaxy_row_blush~3.webp"
   },
   "r-of_galaxy_split_cream~2": {
@@ -15776,7 +15776,7 @@
    "pair": "silver_blue",
    "pairName": "Silver & Blue",
    "accent": "#1d4ed8",
-   "stamp": "[17473,\"galaxy\",{\"headline\":\"SELL YOUR OLD SAMSUNG\",\"tag\":\"GALAXY S21 AND NEWER, ULTRA TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Split (offer card)\",3]",
+   "stamp": "[17473,\"galaxy\",{\"headline\":\"SELL YOUR OLD SAMSUNG\",\"tag\":\"GALAXY S21 AND NEWER · PLUS / ULTRA\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Split (offer card)\",3]",
    "thumb": "assets/library-looks/r-of_galaxy_split_cream~2.webp"
   },
   "r-of_galaxy_split_cream~3": {
@@ -15794,7 +15794,7 @@
    "pair": "bone_purple",
    "pairName": "Bone & Purple",
    "accent": "#7024ab",
-   "stamp": "[17473,\"galaxy\",{\"headline\":\"SELL YOUR OLD SAMSUNG\",\"tag\":\"GALAXY S21 AND NEWER, ULTRA TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Split (offer card)\",3]",
+   "stamp": "[17473,\"galaxy\",{\"headline\":\"SELL YOUR OLD SAMSUNG\",\"tag\":\"GALAXY S21 AND NEWER · PLUS / ULTRA\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Split (offer card)\",3]",
    "thumb": "assets/library-looks/r-of_galaxy_split_cream~3.webp"
   },
   "r-of_gamelaptop_band_cobalt~2": {

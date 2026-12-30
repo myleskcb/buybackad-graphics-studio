@@ -67,6 +67,15 @@ for(const id of allDevices){
     const key=catalogId(id);
     assert.equal(frames[key].n,120,id);
     assert(readFileSync("motion/phones/"+key+".webp").toString("ascii",8,12)==="WEBP",key);
+  }else if(["pixel","galaxy"].includes(family(id))){
+    const folder=devices.find(d=>d.id===id).angles;
+    assert.equal(folder,"angles/"+id);
+    for(let i=0;i<120;i++){
+      const frame=readFileSync(root+folder+"/"+String(i).padStart(3,"0")+".webp");
+      assert.equal(frame.toString("ascii",8,12),"WEBP",id);
+      assert.equal(frame.readUIntLE(24,3)+1,624,id);
+      assert.equal(frame.readUIntLE(27,3)+1,1152,id);
+    }
   }else check(orbit(id),turnSize,120,true);
 }
 console.log(allDevices.length,"finishes,",photos.length,"phone backs,",movies,"MP4s,",totalFrames,"video frames");

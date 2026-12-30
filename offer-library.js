@@ -266,7 +266,7 @@
       heads:['Your old Apple Watch is cash.', 'New watch? Sell the old one.', 'Apple Watch in a drawer? Sell it.'],
       ask:'Series, size, GPS or cellular', check:['Bring the charger if you have it', 'Unpaired and reset', NOSHIP],
       sets:[[['watch-pair-bands', 1]], [['watch-single-angle', 1]], [['apple-watch-stack-three', 1]]] },
-    { key:'galaxy', cat:'phones', label:'Samsung', models:'Galaxy S21 and newer, Ultra too',
+    { key:'galaxy', cat:'phones', label:'Samsung', models:'Galaxy S21 and newer · Plus / Ultra',
       heads:['Sell your old Samsung.', 'Samsung Galaxy? Get cash.', 'Samsung in a drawer? Sell it.'],   // the brand named (owner, 2026-11-18, of "Your old Galaxy is cash.": "your old Google your old Samsung", "it's clearly missing a word"); each fits the layouts at the number's 1.31x
       ask:'Model, storage and carrier', check:['Unlocked or on a carrier', 'Signed out of Google', NOSHIP],
       sets:[[['sam-s24-ultra-back', 1], ['sam-s24-ultra-front', 0.88]], [['samsung-galaxy-back', 1], ['sam-s24-ultra-back', 1]], [['sam-s24-ultra-back', 1]]] },

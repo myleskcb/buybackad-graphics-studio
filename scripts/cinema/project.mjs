@@ -25,7 +25,7 @@ const finishes=new Map(Object.entries(catalogue).flatMap(([body,[,,colors]])=>
 if(portable && !ids.length)ids.push(...finishes.keys());
 if(!ids.length || !ids.every(id=>portable?finishes.has(id):androidBody(id)?brief==="--clean":isStandard(id)?!!byId[id]:/^1[56]-pro(-max)?-(black|white|natural|blue|desert)$/.test(id)||/^17-pro(-max)?-(cosmic-orange|deep-blue|silver)$/.test(id)))
   throw Error("Pass a render root, output folder, private brief JSON and the device IDs.");
-const keys=portable?[0,47,48,79,80,111,112,150,191]:[0,13,26,38,47,48,62,79,80,96,111,112,126,150,191];
+const poses=portable?[0,47,48,79,80,111,112,150,191]:[0,13,26,38,47,48,62,79,80,96,111,112,126,150,191];
 const cleanOnly= brief==="--clean";
 const words=cleanOnly?{}:JSON.parse(readFileSync(brief));
 const music=process.env.SCORE || "motion/sounds/cinema/after-hours-8.mp3";
@@ -36,6 +36,8 @@ await once(server,"listening");
 const browser=await chromium.launch({channel:"chrome",args:["--enable-gpu","--use-angle=metal"]});
 try {
   for (const id of ids) {
+    const glass=["12","12-mini","13","13-mini","14","14-plus"].includes(byId[id]?.model);
+    const keys=glass?[...poses,118,136,171].sort((a,b)=>a-b):poses;
     const variant=finishes.get(id);
     const profile=finishesById[id];
     // The lit Cycles key and flat rear photo have different white points.
@@ -100,7 +102,7 @@ try {
       writeFileSync(join(out,name),Buffer.from(b64,"base64"));
     });
     await page.goto("http://127.0.0.1:"+server.address().port);
-    await page.evaluate(async({keys,matrices,words,data,cleanOnly,views,shelf,id,balance,matte,standard})=>{
+    await page.evaluate(async({keys,matrices,words,data,cleanOnly,views,shelf,id,balance,glass,matte,standard})=>{
       const {blackTie,loadCinemaFonts}=await import("/film.js");
       if(!cleanOnly)await loadCinemaFonts();
       const size=2048;
@@ -244,6 +246,10 @@ try {
           // Let the softbox travel across the shelf, but hold a darker
           // optical reflection in the lenses at the end of the move.
           ${shelf?`if(pos.y < -7.5 && pos.z > 90.) k*=1.-.79*settle;`:""}
+          ${glass?`
+          // Feather depth rejection where the side rail reveals the set.
+          // A winner-take-all weight leaves a seam near rounded corners.
+          k=mix(u,k,smoothstep(.0,.07,wa+wb));`:""}
           vec3 finalColor=mix(ca,cb,k);
           // The back of the floor, briefly obscured in both samples, must
           // reveal the bare set. Keep the contact shadow and front reflection.
@@ -283,10 +289,11 @@ try {
           if(pos.z>0. && pos.y<3. && abs(pos.x)<43.) {
             float level=max(finalColor.r,max(finalColor.g,finalColor.b));
             float body=smoothstep(.055,.20,level)*(1.-smoothstep(.84,1.,level));
-            ${/^(13-(mini-)?|14-(plus-)?)midnight$/.test(id)?`
+            ${/^(12-(mini-)?black|(13-(mini-)?|14-(plus-)?)midnight)$/.test(id)?`
             // The dark glass sits below the general optics cutoff. Bring
             // up just the rear surface while preserving the black optics.
-            float rear=1.-smoothstep(.005,.020,abs(pos.y+${id.startsWith("13-")?"3.825":"3.90"}));
+            // Outermost glass plane measured on each USDZ, excluding the inlay.
+            float rear=1.-smoothstep(.005,.020,abs(pos.y+${id.startsWith("12-")?"3.636":id.startsWith("13-")?"3.825":"3.90"}));
             body=max(body,rear*(1.-smoothstep(.08,.26,level)));
             `:""}
             finalColor=clamp(finalColor+balance*body,0.,1.);
@@ -412,6 +419,7 @@ try {
       const small=canvas();
       small.width=small.height=720;
       const mini=small.getContext("2d",{alpha:false});
+      if(glass)mini.imageSmoothingQuality="high";
       if(data){
         const orbit=canvas();
         orbit.width=orbit.height=data.turnSize;
@@ -425,8 +433,8 @@ try {
         g.uniform4f(loc(view,"displayBounds"),x,z,w,h);
         g.viewport(0,0,size,size);
       }
-      const preview=(data||standard||cleanOnly)?encoder("preview",2550000,720):null;
-      const first=encoder("clean",9300000),second=cleanOnly?null:encoder("spot",16000000);
+      const preview=(data||standard||cleanOnly)?encoder("preview",glass?3200000:2550000,720):null;
+      const first=encoder("clean",glass?12700000:9300000),second=cleanOnly?null:encoder("spot",16000000);
       for(let i=0;i<192;i++){
         await render(i);
         if(second)blackTie(ctx,c,i,words);
@@ -439,7 +447,7 @@ try {
         await first.push(c,i);await second?.push(spot,i);
       }
       await first.finish();await second?.finish();await preview?.finish();
-    },{keys,matrices,words,data,cleanOnly,views,shelf,id,balance,matte:isFifteen(byId[id]?.model),standard:isStandard(id)});
+    },{keys,matrices,words,data,cleanOnly,views,shelf,id,balance,glass,matte:isFifteen(byId[id]?.model),standard:isStandard(id)});
     await page.close();
     if(cleanOnly){
       renameSync(join(out,"preview.mp4"),join(out,"small.mp4"));

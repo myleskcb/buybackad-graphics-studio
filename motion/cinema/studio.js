@@ -1,3 +1,4 @@
+import {android, androidModel, androidForPicture, angleURL} from "./android.js";
 import {captured, inventory as models, byId, allDevices, film, orbit, swatch, family, products, modelTitle, finishTitle, catalogId, cinemaId} from "./models.js";
 import {blackTie, loadCinemaFonts} from "./black-tie.js";
 import {prepareLook,applyLook,loadImage,choices,sets} from "./displays.js";
@@ -13,8 +14,8 @@ import {rgbToHex} from "../colour-science.js";
 const $ = s => document.getElementById("bt-"+s);
 const url = name => {
   const src = new URL(name, import.meta.url);
-  if (/^films\/1[45]-(?!pro-)[^/]+\.mp4$/.test(name)) {
-    src.searchParams.set("v", "20261228c");
+  if (/^films\/1[234]-(?!pro-)[^/]+\.mp4$/.test(name)) {
+    src.searchParams.set("v", "20261229glass");
   } else if (/^films\/(?:iphone-)?(?:16(?:-plus)?|17)-(?:black|teal|white)(?:-preview)?\.mp4$/.test(name)) {
     src.searchParams.set("v", "20261228b");
   }
@@ -231,7 +232,8 @@ reel.onerror = () => {
 async function spin() {
   const request = ++wanted;
   const id = device;
-  const portable = family(id)!=="iphone";
+  const mobile=androidModel(id);
+  const portable = !mobile && family(id)!=="iphone";
   reel.hidden = !portable;
   $("phone").hidden = portable;
   if (portable) {
@@ -243,13 +245,13 @@ async function spin() {
   }
   const frame = String(Number(angle.value)/3).padStart(3,"0");
   const key=catalogId(id);
-  const phone = (await turn3dModels())[key];
+  const phone = mobile ? {} : (await turn3dModels())[key];
   if (!inspecting || request!==wanted) return;
   if (!phone) { status("This turn is unavailable. The film still works."); return; }
   // Fetch the requested view only. Decoding all 120 angles of every colour
   // into the same tab can exhaust the memory of a phone.
   const img = new Image();
-  img.src = url("../turn3d/"+key+"/"+frame+".webp?v="+phone.rev);
+  img.src = mobile ? angleURL(id,frame) : url("../turn3d/"+key+"/"+frame+".webp?v="+phone.rev);
   try {
     await img.decode();
     if (inspecting && request===wanted) {
@@ -307,18 +309,18 @@ async function choose(id, time=+$("time").value) {
   $("stage").classList.toggle("mac",mac);
   $("face").closest("label").hidden=mac;
   const hideLogo=$("hide-logo");
-  hideLogo.closest("label").hidden=hideLogo.disabled=group==="iphone";
+  hideLogo.closest("label").hidden=hideLogo.disabled=group==="iphone"||!!android[model];
   if(hideLogo.disabled)hideLogo.checked=false;
   $("hide-text").textContent=mac?"Hide lid logo":"Hide device logo";
   const picker=$("wall"),wall=picker.value;
   // Keep the device's own OS first after Match. Moving an optgroup can
   // change the selection, so preserve a manual choice across changes.
-  const os=mac?"macOS":group==="ipad"?"iPadOS":"iOS";
+  const os=android[model]?"Studio screens":mac?"macOS":group==="ipad"?"iPadOS":"iOS";
   if(picker.children[1].label!==os){
     picker.insertBefore(picker.querySelector('optgroup[label="'+os+'"]'),picker.children[1]);
   }
   picker.value=wall;
-  picker.options[0].textContent=model==="tab-mini"?"iPad mini · Purple":"Match this device";
+  picker.options[0].textContent=android[model]?"Match finish · Studio":model==="tab-mini"?"iPad mini · Purple":"Match this device";
   revealShot();
   $("model").value = model;
   $("finish").textContent = finishTitle(color,model);
@@ -336,7 +338,7 @@ async function choose(id, time=+$("time").value) {
     };
     return btn;
   }));
-  const shots = group==="mac" ? ["Keys","Ports","Lid"] :
+  const shots = android[model]?["Lenses","Volume","Power"] : group==="mac" ? ["Keys","Ports","Lid"] :
     group==="ipad" ? ["Lens",model==="tab-mini"?"Edge":"Buttons","USB-C"] :
     [model==="iphone-air"?"Lens":"Lenses","Buttons",captured(id)?"Turn":/^(1[67]-|iphone-)/.test(model) ? "Camera Control" : color==="gold" ? "Turn" : "Side button"];
   ["first","second","side"].forEach((key,i)=>$(key).textContent=shots[i]);
@@ -400,8 +402,8 @@ export async function openCinema(options) {
   $("set").value="amber";
   $("png").value="";
   $("hide-logo").checked=$("show-logo").checked=false;
-  const initial=cinemaId(options.device);
-  const subject = options.subject || (allDevices.includes(initial) && family(initial)) || "iphone";
+  const initial=androidForPicture(options.device) || cinemaId(options.device);
+  const subject = options.subject==="android" ? (androidModel(initial)?family(initial):"pixel") : options.subject || (allDevices.includes(initial) && family(initial)) || "iphone";
   const selected = allDevices.includes(initial) && family(initial)===subject;
   await choose(selected ? initial : allDevices.find(id=>family(id)===subject) || allDevices[0],0);
 }

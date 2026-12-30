@@ -81,6 +81,7 @@ try {
     const area = await resolveArea('90802');
     if (area) setArea(area);
     $('ez-website').value = '';
+    const { mixIds } = await import('/motion/device-mix.js');
     const result = [];
     for (const [key,v] of Object.entries(previews)) {
       $('ez-phone').value = v.number;
@@ -88,15 +89,15 @@ try {
       FullAdStudio.state.biz = '';
       const { S, ids, set, recipe } = await FullAdStudio.ready();
       const { st } = FullAdStudio.styleNow(S, ids, set, FORMATS.square, recipe);
-      result.push({ key, files: st.phones.map(f => f.replace(/^sub-/, '').split('@')[0]),
+      result.push({ key, mix: mixIds(st.device_mix).map(id => id.replace(/^sub-/, '')), files: st.phones.map(f => f.replace(/^sub-/, '').split('@')[0]),
         bg: st.background === 'photo' && st.ground_photo?.src, copy: [st.headline, st.tag, st.points, st.claim].join(" ") });
     }
     return result;
   }, previews);
-  for (const {key, files, bg, copy} of seen) {
+  for (const {key, mix, files, bg, copy} of seen) {
     assert(files.length && !files.includes('none'), 'Missing product on ' + key);
     for (const id of files) {
-      assert(byId.has(id) && !catalog[id]?.reference, 'Unexpected product on ' + key + ': ' + id);
+      assert((byId.has(id) || mix.includes(id)) && !catalog[id]?.reference, 'Unexpected product on ' + key + ': ' + id);
       add(lines[key], id, undefined, undefined, key);
     }
     if (lines[key] === 'strips' && /box|sealed|unopened/i.test(copy)) assert(!files.some(f => /^photo-strip/.test(f)), key);

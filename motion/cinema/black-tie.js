@@ -14,7 +14,7 @@ const ease = t => 1 - (1-clamp(t))**3;
 const ivory = "#fff7e8", gold = "#ffe1aa", night = "#080604";
 export function blackTie(ctx, plate, frame, {shop, city, number, product="iPhones"}, inspect) {
   const wide = product === "MacBooks";
-  const portable = product !== "iPhones";
+  const portable = wide || product === "iPads";
   const portrait = ctx.canvas.height > ctx.canvas.width;
   const width = portrait ? 1152 : 2048, mid = width/2, hero = frame >= 112;
   ctx.save();

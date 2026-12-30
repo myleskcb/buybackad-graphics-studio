@@ -1,3 +1,4 @@
+import {android,androidModel} from "./android.js";
 import {captures,studioColors} from "./captures.js";
 // Keys also identify the 120 turn frames and the two film resolutions.
 export const isTwelve=model=>model==="12"||model==="12-mini";
@@ -45,12 +46,12 @@ export const portable = {
   "book-air-15":["MacBook Air 15″", ["sky-blue","midnight","starlight","silver"]],
   "book-neo":["MacBook Neo 13″", ["blush","indigo","silver","citrus"]],
 };
-export const products={iphone:"iPhones",ipad:"iPads",mac:"MacBooks"};
-export const family=key=>key.startsWith("book-")?"mac":key.startsWith("tab-")?"ipad":"iphone";
+export const products={iphone:"iPhones",pixel:"Pixel phones",galaxy:"Galaxy phones",ipad:"iPads",mac:"MacBooks"};
+export const family=key=>key.startsWith("book-")?"mac":key.startsWith("tab-")?"ipad":android[androidModel(key)]?.family??"iphone";
 export const captured=id=>!!captures[byId[id]?.model] && id!=="14-pro-max-gold";
-export const swatch=(model,color)=>captures[model]?.finishes[color]?.[1] ?? studioColors[model+"-"+color];
+export const swatch=(model,color)=>android[model]?.colors[color] ?? captures[model]?.finishes[color]?.[1] ?? studioColors[model+"-"+color];
 const recorded=Object.fromEntries(Object.entries(captures).map(([model,{finishes}])=>[model,Object.keys(finishes)]));
-export const inventory={...models,...recorded,...Object.fromEntries(Object.entries(portable).map(([id,[,colors]])=>[id,colors]))};
+export const inventory={...models,...recorded,...Object.fromEntries(Object.entries(android).map(([k,m])=>[k,Object.keys(m.colors)])),...Object.fromEntries(Object.entries(portable).map(([id,[,colors]])=>[id,colors]))};
 const entries=Object.entries(inventory).flatMap(([model,colors])=>colors.map(color=>[model+"-"+color,{model,color}]));
 export const byId=Object.fromEntries(entries);
 export const allDevices=["14-pro-max-gold",...Object.keys(byId).filter(k=>k!=="14-pro-max-gold")];
@@ -59,8 +60,8 @@ export const catalogId=id=>id.replace(/^iphone-16-/,"16-").replace(/^iphone-17-(
 const cinemaKeys=new Map(allDevices.map(id=>[catalogId(id),id]));
 export const cinemaId=id=>cinemaKeys.get(id)??id;
 export const orbit=id=>"films/"+id+"-turn.mp4";
-export const modelTitle = key=>key==="12-mini"?"iPhone 12 mini":key==="13-mini"?"iPhone 13 mini":captures[key]?.name ?? portable[key]?.[0] ?? "iPhone "+key.replace(/^iphone-/,"").split("-").map(title).join(" ");
-export const finishTitle = (key,model)=>isTwelve(model)||isThirteen(model)||isFourteen(model)?(key==="red"?"(PRODUCT)RED":title(key)):captures[model]?.finishes[key]?.[0] ?? (portable[model]||isFifteen(model)||model?.startsWith("iphone-")||model?.startsWith("17-pro")?key.replace(/^iphone-/,"").split("-").map(title).join(" "):key==="gold" ? "Gold" : title(key)+" Titanium");
+export const modelTitle = key=>key==="12-mini"?"iPhone 12 mini":key==="13-mini"?"iPhone 13 mini":android[key]?.name ?? captures[key]?.name ?? portable[key]?.[0] ?? "iPhone "+key.replace(/^iphone-/,"").split("-").map(title).join(" ");
+export const finishTitle = (key,model)=>isTwelve(model)||isThirteen(model)||isFourteen(model)?(key==="red"?"(PRODUCT)RED":title(key)):captures[model]?.finishes[key]?.[0] ?? (android[model]||portable[model]||isFifteen(model)||model?.startsWith("iphone-")||model?.startsWith("17-pro")?key.replace(/^iphone-/,"").split("-").map(title).join(" "):key==="gold" ? "Gold" : title(key)+" Titanium");
 function title(word) { return word[0].toUpperCase()+word.slice(1); }
 export const devices = Object.entries(models).flatMap(([model,finishes])=>finishes.map(finish=>model+"-"+finish));
 export const film = (id,small=false)=>(id==="14-pro-max-gold"?"gold":"films/"+id)+(small?"-preview":"")+".mp4";

@@ -1,6 +1,6 @@
 {
  "about": "Stills of the rebuilt library and offer ads (motion/recipes.json), drawn by scripts/build_recipe_stills.mjs; app.js shows them in the landing library and on the wall in place of the retired cards, and opens each in the full ad.",
- "made": "2026-12-30T05:39:16.451Z",
+ "made": "2026-12-30T07:31:26.545Z",
  "items": {
   "r-bandKnockout-ck07-35": {
    "kind": "recipe",
@@ -1762,9 +1762,9 @@
    "ground": "photo",
    "headline": "ANDROID TABLET? WE BUY IT",
    "thumb": "assets/recipe-stills/r-of_tablet_band_lime.webp",
-   "stamp": "[92600,\"android\",{\"headline\":\"ANDROID TABLET? WE BUY IT\",\"tag\":\"GALAXY TAB AND PIXEL TABLET\",\"label\":\"CALL OR TEXT\"},[{\"file\":\"photo-pixel-tablet-front\",\"k\":1}],false,\"Android tablets · Photo band (offer card)\",\"c419179dabf2\"]",
+   "stamp": "[92600,\"android\",{\"headline\":\"ANDROID TABLET? WE BUY IT\",\"tag\":\"GALAXY TAB AND PIXEL TABLET\",\"label\":\"CALL OR TEXT\"},[{\"file\":\"photo-pixel-tablet-front\",\"k\":1}],false,\"Android tablets · Photo band (offer card)\",\"8999632f21b0\"]",
    "number": "(657) 555-0173",
-   "engine": "c419179dabf2"
+   "engine": "8999632f21b0"
   },
   "r-of_tablet_center_midnight": {
    "kind": "recipe",
@@ -1783,9 +1783,9 @@
    "ground": "shape",
    "headline": "ANDROID TABLET? WE BUY IT",
    "thumb": "assets/recipe-stills/r-of_tablet_center_midnight.webp",
-   "stamp": "[12558,\"android\",{\"headline\":\"ANDROID TABLET? WE BUY IT\",\"tag\":\"GALAXY TAB AND PIXEL TABLET\",\"label\":\"CALL OR TEXT\"},[{\"file\":\"pix-tablet-back\",\"k\":1}],false,\"Android tablets · Centre (offer card)\",\"c419179dabf2\"]",
+   "stamp": "[12558,\"android\",{\"headline\":\"ANDROID TABLET? WE BUY IT\",\"tag\":\"GALAXY TAB AND PIXEL TABLET\",\"label\":\"CALL OR TEXT\"},[{\"file\":\"pix-tablet-back\",\"k\":1}],false,\"Android tablets · Centre (offer card)\",\"8999632f21b0\"]",
    "number": "(909) 555-0160",
-   "engine": "c419179dabf2"
+   "engine": "8999632f21b0"
   },
   "r-of_tablet_float_sun": {
    "kind": "recipe",
@@ -1804,9 +1804,9 @@
    "ground": "photo",
    "headline": "TABLET IN A DRAWER? SELL IT",
    "thumb": "assets/recipe-stills/r-of_tablet_float_sun.webp",
-   "stamp": "[64359,\"android\",{\"headline\":\"TABLET IN A DRAWER? SELL IT\",\"tag\":\"GALAXY TAB AND PIXEL TABLET\",\"label\":\"CALL OR TEXT\"},[{\"file\":\"photo-pixel-tablet-front\",\"k\":1}],false,\"Android tablets · Floating (offer card)\",\"c419179dabf2\"]",
+   "stamp": "[64359,\"android\",{\"headline\":\"TABLET IN A DRAWER? SELL IT\",\"tag\":\"GALAXY TAB AND PIXEL TABLET\",\"label\":\"CALL OR TEXT\"},[{\"file\":\"photo-pixel-tablet-front\",\"k\":1}],false,\"Android tablets · Floating (offer card)\",\"8999632f21b0\"]",
    "number": "(213) 555-0171",
-   "engine": "c419179dabf2"
+   "engine": "8999632f21b0"
   },
   "r-of_tablet_info_signal": {
    "kind": "recipe",
@@ -1825,9 +1825,9 @@
    "ground": "pattern",
    "headline": "ANDROID TABLET? WE BUY IT",
    "thumb": "assets/recipe-stills/r-of_tablet_info_signal.webp",
-   "stamp": "[41948,\"android\",{\"headline\":\"ANDROID TABLET? WE BUY IT\",\"tag\":\"GALAXY TAB AND PIXEL TABLET\",\"label\":\"CALL OR TEXT\"},[{\"file\":\"photo-pixel-tablet-front\",\"k\":1}],false,\"Android tablets · Detailed (offer card)\",\"c419179dabf2\"]",
+   "stamp": "[41948,\"android\",{\"headline\":\"ANDROID TABLET? WE BUY IT\",\"tag\":\"GALAXY TAB AND PIXEL TABLET\",\"label\":\"CALL OR TEXT\"},[{\"file\":\"photo-pixel-tablet-front\",\"k\":1}],false,\"Android tablets · Detailed (offer card)\",\"8999632f21b0\"]",
    "number": "(213) 555-0146",
-   "engine": "c419179dabf2"
+   "engine": "8999632f21b0"
   },
   "r-of_tablet_list_teal": {
    "kind": "recipe",
@@ -1846,9 +1846,9 @@
    "ground": "product",
    "headline": "TABLET IN A DRAWER? SELL IT",
    "thumb": "assets/recipe-stills/r-of_tablet_list_teal.webp",
-   "stamp": "[94881,\"android\",{\"headline\":\"TABLET IN A DRAWER? SELL IT\",\"tag\":\"GALAXY TAB AND PIXEL TABLET\",\"label\":\"CALL OR TEXT\"},[{\"file\":\"pix-tablet-back\",\"k\":1}],false,\"Android tablets · Studio list (offer card)\",\"c419179dabf2\"]",
+   "stamp": "[94881,\"android\",{\"headline\":\"TABLET IN A DRAWER? SELL IT\",\"tag\":\"GALAXY TAB AND PIXEL TABLET\",\"label\":\"CALL OR TEXT\"},[{\"file\":\"pix-tablet-back\",\"k\":1}],false,\"Android tablets · Studio list (offer card)\",\"8999632f21b0\"]",
    "number": "(310) 555-0155",
-   "engine": "c419179dabf2"
+   "engine": "8999632f21b0"
   },
   "r-of_tablet_row_mint": {
    "kind": "recipe",
@@ -1867,9 +1867,9 @@
    "ground": "photo",
    "headline": "ANDROID TABLET? WE BUY IT",
    "thumb": "assets/recipe-stills/r-of_tablet_row_mint.webp",
-   "stamp": "[86143,\"android\",{\"headline\":\"ANDROID TABLET? WE BUY IT\",\"tag\":\"GALAXY TAB AND PIXEL TABLET\",\"label\":\"CALL OR TEXT\"},[{\"file\":\"photo-pixel-tablet-front\",\"k\":1}],false,\"Android tablets · Studio row (offer card)\",\"c419179dabf2\"]",
+   "stamp": "[86143,\"android\",{\"headline\":\"ANDROID TABLET? WE BUY IT\",\"tag\":\"GALAXY TAB AND PIXEL TABLET\",\"label\":\"CALL OR TEXT\"},[{\"file\":\"photo-pixel-tablet-front\",\"k\":1}],false,\"Android tablets · Studio row (offer card)\",\"8999632f21b0\"]",
    "number": "(909) 555-0181",
-   "engine": "c419179dabf2"
+   "engine": "8999632f21b0"
   },
   "r-of_tablet_split_midnight": {
    "kind": "recipe",
@@ -1888,9 +1888,9 @@
    "ground": "gradient",
    "headline": "ANDROID TABLET? WE BUY IT",
    "thumb": "assets/recipe-stills/r-of_tablet_split_midnight.webp",
-   "stamp": "[87046,\"android\",{\"headline\":\"ANDROID TABLET? WE BUY IT\",\"tag\":\"GALAXY TAB AND PIXEL TABLET\",\"label\":\"CALL OR TEXT\"},[{\"file\":\"pix-tablet-back\",\"k\":1}],false,\"Android tablets · Split (offer card)\",\"c419179dabf2\"]",
+   "stamp": "[87046,\"android\",{\"headline\":\"ANDROID TABLET? WE BUY IT\",\"tag\":\"GALAXY TAB AND PIXEL TABLET\",\"label\":\"CALL OR TEXT\"},[{\"file\":\"pix-tablet-back\",\"k\":1}],false,\"Android tablets · Split (offer card)\",\"8999632f21b0\"]",
    "number": "(909) 555-0184",
-   "engine": "c419179dabf2"
+   "engine": "8999632f21b0"
   },
   "r-of_pixel_band_midnight": {
    "kind": "recipe",
@@ -1909,9 +1909,9 @@
    "ground": "pattern",
    "headline": "GOOGLE PIXEL? GET CASH",
    "thumb": "assets/recipe-stills/r-of_pixel_band_midnight.webp",
-   "stamp": "[68948,\"pixel\",{\"headline\":\"GOOGLE PIXEL? GET CASH\",\"tag\":\"PIXEL 7 AND NEWER · PRO / PRO XL\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Photo band (offer card)\",\"98c61b8e4b0f\"]",
+   "stamp": "[68948,\"pixel\",{\"headline\":\"GOOGLE PIXEL? GET CASH\",\"tag\":\"PIXEL 7 AND NEWER · PRO / PRO XL\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Photo band (offer card)\",\"8999632f21b0\"]",
    "number": "(909) 555-0167",
-   "engine": "98c61b8e4b0f"
+   "engine": "8999632f21b0"
   },
   "r-of_pixel_center_signal": {
    "kind": "recipe",
@@ -1930,9 +1930,9 @@
    "ground": "type",
    "headline": "SELL YOUR GOOGLE PIXEL",
    "thumb": "assets/recipe-stills/r-of_pixel_center_signal.webp",
-   "stamp": "[67098,\"pixel\",{\"headline\":\"SELL YOUR GOOGLE PIXEL\",\"tag\":\"PIXEL 7 AND NEWER · PRO / PRO XL\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Centre (offer card)\",\"98c61b8e4b0f\"]",
+   "stamp": "[67098,\"pixel\",{\"headline\":\"SELL YOUR GOOGLE PIXEL\",\"tag\":\"PIXEL 7 AND NEWER · PRO / PRO XL\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Centre (offer card)\",\"8999632f21b0\"]",
    "number": "(424) 555-0118",
-   "engine": "98c61b8e4b0f"
+   "engine": "8999632f21b0"
   },
   "r-of_pixel_float_ink": {
    "kind": "recipe",
@@ -1951,9 +1951,9 @@
    "ground": "photo",
    "headline": "GOOGLE PIXEL? GET CASH",
    "thumb": "assets/recipe-stills/r-of_pixel_float_ink.webp",
-   "stamp": "[43684,\"pixel\",{\"headline\":\"GOOGLE PIXEL? GET CASH\",\"tag\":\"PIXEL 7 AND NEWER · PRO / PRO XL\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Floating (offer card)\",\"98c61b8e4b0f\"]",
+   "stamp": "[43684,\"pixel\",{\"headline\":\"GOOGLE PIXEL? GET CASH\",\"tag\":\"PIXEL 7 AND NEWER · PRO / PRO XL\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Floating (offer card)\",\"8999632f21b0\"]",
    "number": "(909) 555-0111",
-   "engine": "98c61b8e4b0f"
+   "engine": "8999632f21b0"
   },
   "r-of_pixel_info_lime": {
    "kind": "recipe",
@@ -1972,9 +1972,9 @@
    "ground": "photo",
    "headline": "GOOGLE PIXEL? GET CASH",
    "thumb": "assets/recipe-stills/r-of_pixel_info_lime.webp",
-   "stamp": "[19206,\"pixel\",{\"headline\":\"GOOGLE PIXEL? GET CASH\",\"tag\":\"PIXEL 7 AND NEWER · PRO / PRO XL\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Detailed (offer card)\",\"98c61b8e4b0f\"]",
+   "stamp": "[19206,\"pixel\",{\"headline\":\"GOOGLE PIXEL? GET CASH\",\"tag\":\"PIXEL 7 AND NEWER · PRO / PRO XL\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Detailed (offer card)\",\"8999632f21b0\"]",
    "number": "(424) 555-0128",
-   "engine": "98c61b8e4b0f"
+   "engine": "8999632f21b0"
   },
   "r-of_pixel_list_oxblood": {
    "kind": "recipe",
@@ -1993,9 +1993,9 @@
    "ground": "pattern",
    "headline": "SELL YOUR GOOGLE PIXEL",
    "thumb": "assets/recipe-stills/r-of_pixel_list_oxblood.webp",
-   "stamp": "[38943,\"pixel\",{\"headline\":\"SELL YOUR GOOGLE PIXEL\",\"tag\":\"PIXEL 7 AND NEWER · PRO / PRO XL\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Studio list (offer card)\",\"98c61b8e4b0f\"]",
+   "stamp": "[38943,\"pixel\",{\"headline\":\"SELL YOUR GOOGLE PIXEL\",\"tag\":\"PIXEL 7 AND NEWER · PRO / PRO XL\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Studio list (offer card)\",\"8999632f21b0\"]",
    "number": "(657) 555-0167",
-   "engine": "98c61b8e4b0f"
+   "engine": "8999632f21b0"
   },
   "r-of_pixel_row_lime": {
    "kind": "recipe",
@@ -2014,9 +2014,9 @@
    "ground": "product",
    "headline": "YOUR OLD GOOGLE PIXEL IS CASH",
    "thumb": "assets/recipe-stills/r-of_pixel_row_lime.webp",
-   "stamp": "[99153,\"pixel\",{\"headline\":\"YOUR OLD GOOGLE PIXEL IS CASH\",\"tag\":\"PIXEL 7 AND NEWER · PRO / PRO XL\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Studio row (offer card)\",\"98c61b8e4b0f\"]",
+   "stamp": "[99153,\"pixel\",{\"headline\":\"YOUR OLD GOOGLE PIXEL IS CASH\",\"tag\":\"PIXEL 7 AND NEWER · PRO / PRO XL\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Studio row (offer card)\",\"8999632f21b0\"]",
    "number": "(213) 555-0194",
-   "engine": "98c61b8e4b0f"
+   "engine": "8999632f21b0"
   },
   "r-of_pixel_split_violet": {
    "kind": "recipe",
@@ -2035,9 +2035,9 @@
    "ground": "gradient",
    "headline": "SELL YOUR GOOGLE PIXEL",
    "thumb": "assets/recipe-stills/r-of_pixel_split_violet.webp",
-   "stamp": "[18898,\"pixel\",{\"headline\":\"SELL YOUR GOOGLE PIXEL\",\"tag\":\"PIXEL 7 AND NEWER · PRO / PRO XL\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Split (offer card)\",\"98c61b8e4b0f\"]",
+   "stamp": "[18898,\"pixel\",{\"headline\":\"SELL YOUR GOOGLE PIXEL\",\"tag\":\"PIXEL 7 AND NEWER · PRO / PRO XL\",\"label\":\"CALL OR TEXT\"},[],false,\"Pixel · Split (offer card)\",\"8999632f21b0\"]",
    "number": "(909) 555-0194",
-   "engine": "98c61b8e4b0f"
+   "engine": "8999632f21b0"
   },
   "r-of_galaxy_band_sky": {
    "kind": "recipe",
@@ -2056,9 +2056,9 @@
    "ground": "gradient",
    "headline": "SAMSUNG IN A DRAWER? SELL IT",
    "thumb": "assets/recipe-stills/r-of_galaxy_band_sky.webp",
-   "stamp": "[20414,\"galaxy\",{\"headline\":\"SAMSUNG IN A DRAWER? SELL IT\",\"tag\":\"GALAXY S21 AND NEWER, ULTRA TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Photo band (offer card)\",\"c419179dabf2\"]",
+   "stamp": "[20414,\"galaxy\",{\"headline\":\"SAMSUNG IN A DRAWER? SELL IT\",\"tag\":\"GALAXY S21 AND NEWER · PLUS / ULTRA\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Photo band (offer card)\",\"8999632f21b0\"]",
    "number": "(323) 555-0151",
-   "engine": "c419179dabf2"
+   "engine": "8999632f21b0"
   },
   "r-of_galaxy_center_forest": {
    "kind": "recipe",
@@ -2077,9 +2077,9 @@
    "ground": "gradient",
    "headline": "SELL YOUR OLD SAMSUNG",
    "thumb": "assets/recipe-stills/r-of_galaxy_center_forest.webp",
-   "stamp": "[90823,\"galaxy\",{\"headline\":\"SELL YOUR OLD SAMSUNG\",\"tag\":\"GALAXY S21 AND NEWER, ULTRA TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Centre (offer card)\",\"c419179dabf2\"]",
+   "stamp": "[90823,\"galaxy\",{\"headline\":\"SELL YOUR OLD SAMSUNG\",\"tag\":\"GALAXY S21 AND NEWER · PLUS / ULTRA\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Centre (offer card)\",\"8999632f21b0\"]",
    "number": "(714) 555-0190",
-   "engine": "c419179dabf2"
+   "engine": "8999632f21b0"
   },
   "r-of_galaxy_float_cobalt": {
    "kind": "recipe",
@@ -2098,9 +2098,9 @@
    "ground": "gradient",
    "headline": "SAMSUNG IN A DRAWER? SELL IT",
    "thumb": "assets/recipe-stills/r-of_galaxy_float_cobalt.webp",
-   "stamp": "[61597,\"galaxy\",{\"headline\":\"SAMSUNG IN A DRAWER? SELL IT\",\"tag\":\"GALAXY S21 AND NEWER, ULTRA TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Floating (offer card)\",\"c419179dabf2\"]",
+   "stamp": "[61597,\"galaxy\",{\"headline\":\"SAMSUNG IN A DRAWER? SELL IT\",\"tag\":\"GALAXY S21 AND NEWER · PLUS / ULTRA\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Floating (offer card)\",\"8999632f21b0\"]",
    "number": "(747) 555-0139",
-   "engine": "c419179dabf2"
+   "engine": "8999632f21b0"
   },
   "r-of_galaxy_info_sun": {
    "kind": "recipe",
@@ -2119,9 +2119,9 @@
    "ground": "pattern",
    "headline": "SELL YOUR OLD SAMSUNG",
    "thumb": "assets/recipe-stills/r-of_galaxy_info_sun.webp",
-   "stamp": "[57384,\"galaxy\",{\"headline\":\"SELL YOUR OLD SAMSUNG\",\"tag\":\"GALAXY S21 AND NEWER, ULTRA TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Detailed (offer card)\",\"c419179dabf2\"]",
+   "stamp": "[57384,\"galaxy\",{\"headline\":\"SELL YOUR OLD SAMSUNG\",\"tag\":\"GALAXY S21 AND NEWER · PLUS / ULTRA\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Detailed (offer card)\",\"8999632f21b0\"]",
    "number": "(909) 555-0137",
-   "engine": "c419179dabf2"
+   "engine": "8999632f21b0"
   },
   "r-of_galaxy_list_plum": {
    "kind": "recipe",
@@ -2140,9 +2140,9 @@
    "ground": "gradient",
    "headline": "SELL YOUR OLD SAMSUNG",
    "thumb": "assets/recipe-stills/r-of_galaxy_list_plum.webp",
-   "stamp": "[14948,\"galaxy\",{\"headline\":\"SELL YOUR OLD SAMSUNG\",\"tag\":\"GALAXY S21 AND NEWER, ULTRA TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Studio list (offer card)\",\"c419179dabf2\"]",
+   "stamp": "[14948,\"galaxy\",{\"headline\":\"SELL YOUR OLD SAMSUNG\",\"tag\":\"GALAXY S21 AND NEWER · PLUS / ULTRA\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Studio list (offer card)\",\"8999632f21b0\"]",
    "number": "(323) 555-0151",
-   "engine": "c419179dabf2"
+   "engine": "8999632f21b0"
   },
   "r-of_galaxy_row_blush": {
    "kind": "recipe",
@@ -2161,9 +2161,9 @@
    "ground": "photo",
    "headline": "SELL YOUR OLD SAMSUNG",
    "thumb": "assets/recipe-stills/r-of_galaxy_row_blush.webp",
-   "stamp": "[77487,\"galaxy\",{\"headline\":\"SELL YOUR OLD SAMSUNG\",\"tag\":\"GALAXY S21 AND NEWER, ULTRA TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Studio row (offer card)\",\"c419179dabf2\"]",
+   "stamp": "[77487,\"galaxy\",{\"headline\":\"SELL YOUR OLD SAMSUNG\",\"tag\":\"GALAXY S21 AND NEWER · PLUS / ULTRA\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Studio row (offer card)\",\"8999632f21b0\"]",
    "number": "(818) 555-0155",
-   "engine": "c419179dabf2"
+   "engine": "8999632f21b0"
   },
   "r-of_galaxy_split_cream": {
    "kind": "recipe",
@@ -2182,9 +2182,9 @@
    "ground": "gradient",
    "headline": "SELL YOUR OLD SAMSUNG",
    "thumb": "assets/recipe-stills/r-of_galaxy_split_cream.webp",
-   "stamp": "[17473,\"galaxy\",{\"headline\":\"SELL YOUR OLD SAMSUNG\",\"tag\":\"GALAXY S21 AND NEWER, ULTRA TOO\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Split (offer card)\",\"c419179dabf2\"]",
+   "stamp": "[17473,\"galaxy\",{\"headline\":\"SELL YOUR OLD SAMSUNG\",\"tag\":\"GALAXY S21 AND NEWER · PLUS / ULTRA\",\"label\":\"CALL OR TEXT\"},[],false,\"Samsung · Split (offer card)\",\"8999632f21b0\"]",
    "number": "(323) 555-0143",
-   "engine": "c419179dabf2"
+   "engine": "8999632f21b0"
   },
   "r-of_foldable_band_blush": {
    "kind": "recipe",

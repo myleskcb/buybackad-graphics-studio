@@ -1186,7 +1186,7 @@ function buildPanel() {
       const st = state.style;
       await openCinema({
         words:{shop:st.biz,city:st.feed_where || st.area?.split(",")[0],number:st.number},
-        subject:requested?undefined:st.subject, device:requested||st.phones?.[0], story:st.aspect==="9:16",
+        subject:requested?undefined:st.subject, device:requested||(["pixel","galaxy","android"].includes(st.subject)?state.ad?.phones?.[0]?.meta?.id:st.phones?.[0]), story:st.aspect==="9:16",
         marks:()=>state.marks, drawMarks, save:saveVideo, preflightGate,
         gate:retry=>{
           if (!window.pgfxAccount) throw Error("Reload to check your account.");
@@ -1498,7 +1498,7 @@ function syncPanel(st) {
   $("mix-look").value=st.festive || "";
   $("mix-stage").value=stageFor(st)?.key||"";
   $("mix-stage").disabled=st.aspect!=="1:1" || !!st.subject && !stageSubjects.includes(st.subject);
-  $("bt-launch").hidden = fixedOffer(st) || !!st.subject && !["iphone","ipad","mac"].includes(st.subject) || st.lang === "es";
+  $("bt-launch").hidden = fixedOffer(st) || !!st.subject && !["iphone","ipad","mac","pixel","galaxy","android"].includes(st.subject) || st.lang === "es";
   updateGallery?.(state.buildId, $("mix-stage").disabled || fixedOffer(st));
   $("scene-info").textContent = $("mix-stage").disabled ? "Scenes are available for square iPhone, iPad and Mac ads."
     : scene?.path ? [scene.direction, scene.name, st.stage_light && "Backlit product", "Timed 3D turns on supported phones"].filter(Boolean).join(" · ")

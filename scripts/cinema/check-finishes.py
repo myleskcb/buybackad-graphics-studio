@@ -18,7 +18,9 @@ root = Path("motion/cinema")
 devices = json.loads((root / "catalog.json").read_text())["devices"]
 profiles = json.loads(Path(__file__).with_name("finishes.json").read_text())
 phones = {p["id"]: p for p in json.loads(Path("motion/phones/index.json").read_text())["phones"] if p.get("ok", True)}
-assert len(devices) == len(profiles) and {d["id"] for d in devices} == set(profiles)
+android = {d["id"] for d in devices if d["type"] in ("pixel","galaxy")}
+assert len(android)==10 and len(devices) == len(profiles)+len(android)
+assert {d["id"] for d in devices} == set(profiles)|android
 assert {d["frames"] for d in devices if d["type"] == "iphone"} == set(phones)
 
 
@@ -65,7 +67,7 @@ def corner_lift(image, model):
 
 def check(d):
     key = d["id"]
-    profile = profiles[key]
+    profile = {"reference":"","day":d["color"][1:]} if key in android else profiles[key]
     target = bytes.fromhex(profile["day"])
     assert d["color"] == "#" + target.hex(), key
     mac = d["type"] == "mac"
@@ -76,7 +78,12 @@ def check(d):
     master, preview = surface(large, final), surface(small, final)
     end = surface(frame(film, 7.88), final)
     still = None
-    if d["type"] == "iphone":
+    if key in android:
+        rear = [(.32,.68),(.68,.68),(.35,.42),(.68,.4),(.68,.78)]
+        slug = key.replace("pixel-11-pro-","pix-11-pro-back-").replace("galaxy-s26-ultra-","sam-s26-ultra-back-")
+        still = surface(Image.open("assets/cutouts/"+slug+".webp"), rear)
+        turn = surface(Image.open(root/d["angles"]/"055.webp"), rear)
+    elif d["type"] == "iphone":
         name = d["frames"]
         assert phones[name]["metal"] == d["color"], key
         rear = [(.32,.68),(.68,.68),(.35,.42),(.68,.4),(.68,.78)]
@@ -107,9 +114,11 @@ def check(d):
         errors.append("preview")
     if still and gap(still, turn) > 18:
         errors.append("turn")
-    if still and gap(still, target) > 20:
+    if key not in android and still and gap(still, target) > 20:
         errors.append("back")
-    if gap(end, target) > 40:
+    if key in android and gap(end, master)>20:
+        errors.append("closing")
+    if key not in android and gap(end, target) > 40:
         errors.append("closing")
     return [key, profile["reference"], target.hex(), still.hex() if still else "", turn.hex(),
             master.hex(), preview.hex(), end.hex(), " ".join(errors)]

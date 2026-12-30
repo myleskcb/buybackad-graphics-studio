@@ -1306,7 +1306,7 @@
    "sets": [
     [
      {
-      "file": "sam-s26-ultra-back-violet",
+      "file": "sam-s26-ultra-back-cobalt-violet",
       "k": 1
      }
     ]
@@ -1315,20 +1315,20 @@
     {
      "set": [
       {
-       "file": "sam-s26-ultra-back-violet",
+       "file": "sam-s26-ultra-back-cobalt-violet",
        "k": 1
       }
      ],
-     "w": 11
+     "w": 16
     },
     {
      "set": [
       {
-       "file": "pix-11-pro-back-moonstone",
+       "file": "pix-11-pro-back-canyon",
        "k": 1
       }
      ],
-     "w": 10
+     "w": 16
     },
     {
      "set": [
@@ -1441,6 +1441,15 @@
     {
      "set": [
       {
+       "file": "pix-11-pro-back-fog",
+       "k": 1
+      }
+     ],
+     "w": 2
+    },
+    {
+     "set": [
+      {
        "file": "pix-11-pro-back-obsidian",
        "k": 1
       }
@@ -1450,7 +1459,7 @@
     {
      "set": [
       {
-       "file": "pix-11-pro-back-porcelain",
+       "file": "pix-11-pro-back-olive",
        "k": 1
       }
      ],
@@ -1518,15 +1527,6 @@
       }
      ],
      "w": 2
-    },
-    {
-     "set": [
-      {
-       "file": "sam-s26-back-pink",
-       "k": 1
-      }
-     ],
-     "w": 2
     }
    ]
   },
@@ -1550,7 +1550,37 @@
    "sets": [
     [
      {
-      "file": "pix-11-pro-back-moonstone",
+      "file": "pix-11-pro-back-canyon",
+      "k": 1
+     }
+    ],
+    [
+     {
+      "file": "pix-11-pro-back-canyon",
+      "k": 1
+     }
+    ],
+    [
+     {
+      "file": "pix-11-pro-back-olive",
+      "k": 1
+     }
+    ],
+    [
+     {
+      "file": "pix-11-pro-back-fog",
+      "k": 1
+     }
+    ],
+    [
+     {
+      "file": "pix-11-pro-back-obsidian",
+      "k": 1
+     }
+    ],
+    [
+     {
+      "file": "pix-11-pro-front",
       "k": 1
      }
     ]
@@ -1559,11 +1589,29 @@
     {
      "set": [
       {
-       "file": "pix-11-pro-back-moonstone",
+       "file": "pix-11-pro-back-canyon",
        "k": 1
       }
      ],
-     "w": 12
+     "w": 16
+    },
+    {
+     "set": [
+      {
+       "file": "pix-11-pro-back-olive",
+       "k": 1
+      }
+     ],
+     "w": 10
+    },
+    {
+     "set": [
+      {
+       "file": "pix-11-pro-back-fog",
+       "k": 1
+      }
+     ],
+     "w": 10
     },
     {
      "set": [
@@ -1577,38 +1625,11 @@
     {
      "set": [
       {
-       "file": "pix-11-back-indigo",
-       "k": 1
-      }
-     ],
-     "w": 9
-    },
-    {
-     "set": [
-      {
-       "file": "pix-11-pro-back-porcelain",
-       "k": 1
-      }
-     ],
-     "w": 9
-    },
-    {
-     "set": [
-      {
-       "file": "pix-11-back-lime",
-       "k": 1
-      }
-     ],
-     "w": 8
-    },
-    {
-     "set": [
-      {
        "file": "pix-11-pro-front",
        "k": 1
       }
      ],
-     "w": 6
+     "w": 5
     }
    ]
   },
@@ -1617,7 +1638,7 @@
    "cat": "phones",
    "group": "Phones and Apple",
    "label": "Samsung",
-   "models": "Galaxy S21 and newer, Ultra too",
+   "models": "Galaxy S21 and newer · Plus / Ultra",
    "heads": [
     "WE BUY SAMSUNG PHONES",
     "CASH FOR SAMSUNG PHONES",
@@ -1627,17 +1648,13 @@
     "COMPRAMOS CELULARES SAMSUNG",
     "VENDE TU SAMSUNG"
    ],
-   "models_es": "Galaxy S21 o más nuevos, Ultra también",
+   "models_es": "Galaxy S21 o más nuevos · Plus / Ultra",
    "points": "FREE QUOTE, CASH SAME DAY, NO FEES",
    "sets": [
     [
      {
-      "file": "sam-s24-ultra-back",
+      "file": "sam-s26-ultra-back-cobalt-violet",
       "k": 1
-     },
-     {
-      "file": "sam-s24-ultra-front",
-      "k": 0.88
      }
     ],
     [
@@ -1655,79 +1672,104 @@
       "file": "sam-s24-ultra-back",
       "k": 1
      }
+    ],
+    [
+     {
+      "file": "sam-s26-ultra-back-cobalt-violet",
+      "k": 1
+     }
+    ],
+    [
+     {
+      "file": "sam-s26-ultra-back-sky-blue",
+      "k": 1
+     }
+    ],
+    [
+     {
+      "file": "sam-s26-ultra-back-black",
+      "k": 1
+     }
+    ],
+    [
+     {
+      "file": "sam-s26-ultra-back-white",
+      "k": 1
+     }
+    ],
+    [
+     {
+      "file": "sam-s26-ultra-back-pink-gold",
+      "k": 1
+     }
+    ],
+    [
+     {
+      "file": "sam-s26-ultra-back-silver-shadow",
+      "k": 1
+     }
+    ],
+    [
+     {
+      "file": "sam-s26-ultra-front",
+      "k": 1
+     }
     ]
    ],
    "pool": [
     {
      "set": [
       {
-       "file": "sam-s24-ultra-back",
+       "file": "sam-s26-ultra-back-cobalt-violet",
        "k": 1
-      },
-      {
-       "file": "sam-s24-ultra-front",
-       "k": 0.88
       }
      ],
-     "w": 4
+     "w": 16
     },
     {
      "set": [
       {
-       "file": "samsung-galaxy-back",
-       "k": 1
-      },
-      {
-       "file": "sam-s24-ultra-back",
+       "file": "sam-s26-ultra-back-sky-blue",
        "k": 1
       }
      ],
-     "w": 4
+     "w": 10
     },
     {
      "set": [
       {
-       "file": "sam-s24-ultra-back",
+       "file": "sam-s26-ultra-back-black",
        "k": 1
       }
      ],
-     "w": 14
+     "w": 10
     },
     {
      "set": [
       {
-       "file": "sam-s26-ultra-back-violet",
+       "file": "sam-s26-ultra-back-white",
        "k": 1
       }
      ],
-     "w": 12
+     "w": 10
     },
     {
      "set": [
       {
-       "file": "sam-s26-ultra-back-titanium",
+       "file": "sam-s26-ultra-back-pink-gold",
        "k": 1
       }
      ],
-     "w": 11
+     "w": 10
     },
     {
      "set": [
       {
-       "file": "sam-s26-back-skyblue",
+       "file": "sam-s26-ultra-back-silver-shadow",
        "k": 1
       }
      ],
-     "w": 8
-    },
-    {
-     "set": [
-      {
-       "file": "sam-s24-ultra-front",
-       "k": 1
-      }
-     ],
-     "w": 8
+     "w": 10
     },
     {
      "set": [
@@ -1736,43 +1778,7 @@
        "k": 1
       }
      ],
-     "w": 7
-    },
-    {
-     "set": [
-      {
-       "file": "sam-s26-back-pink",
-       "k": 1
-      }
-     ],
-     "w": 7
-    },
-    {
-     "set": [
-      {
-       "file": "sam-s26-back-navy",
-       "k": 1
-      }
-     ],
-     "w": 6
-    },
-    {
-     "set": [
-      {
-       "file": "sam-s24-back-violet",
-       "k": 1
-      }
-     ],
-     "w": 6
-    },
-    {
-     "set": [
-      {
-       "file": "samsung-galaxy-back",
-       "k": 1
-      }
-     ],
-     "w": 3
+     "w": 5
     }
    ]
   },

@@ -1,3 +1,4 @@
+import {drawAndroid} from "./cinema/android.js";
 import { isCarton } from "./box-selection.js";
 import { mixPicture } from "./device-mix.js";
 import { STAGE_LAYOUTS } from "./stage-layout.js";
@@ -2025,7 +2026,7 @@ export class FullAd extends Ad {
       if (this.st.device_mix) ctx.rotate(q.angle * Math.PI / 180);
       const pose = [0, 0, q.size, 0, 0, 0, 1];
       heroTrim(ctx, this.st, q, pose, t, false, this.p.accent);
-      ctx.drawImage(q.img, -w / 2, -h / 2, w, h);
+      if(this._still||!drawAndroid(ctx,q,t,h))ctx.drawImage(q.img, -w / 2, -h / 2, w, h);
       heroTrim(ctx, this.st, q, pose, t, true, this.p.accent);
       ctx.restore();
     });

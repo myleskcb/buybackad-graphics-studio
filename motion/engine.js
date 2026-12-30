@@ -1,3 +1,4 @@
+import {loadAndroidArc} from "./cinema/android.js";
 import { yearTrack } from "./year-studies.js";
 import { ledge, ornament } from "./seasonal-art.js";
 import { seasonOf, holidayGround, heroTrim, treatment } from "./season.js";
@@ -1145,6 +1146,7 @@ export async function turn3dModels() {
  *  pictures will not load stays the slab). */
 export async function turn3dReady(ids) {
   try {
+    await Promise.all([...new Set(ids || [])].map(loadAndroidArc));
     const idx = await turnIndex();
     if (!idx || !idx.phones) return;
     await Promise.all([...new Set(ids || [])].filter(id => idx.phones[id]).map(id =>

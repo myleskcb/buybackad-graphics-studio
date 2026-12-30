@@ -1,3 +1,4 @@
+import {android,androidModel,drawAndroidPanel} from "./android.js";
 import {framing} from "./framing.js";
 import {wallpaper} from "./wallpaper.js";
 import {elevation,shelfPose} from "./orbit.js";
@@ -6,6 +7,7 @@ import {elevation,shelfPose} from "./orbit.js";
 import {isThirteen, isFourteen, isFifteen, captured, catalogId, byId, family, swatch, finishTitle, models} from "./models.js";
 
 const faces = {
+  ...Object.fromEntries(Object.entries(android).map(([key,m])=>[key,m.dims])),
   // Enclosure W, H, D, lit W, H, corner radius and screen radius (mm).
   "tab-air-11":[178.52,247.64,6.123,158.44,227.56,12,4.6],
   "tab-pro-11":[177.5,249.7,5.3,160.13,232.38,11.9,5.8],
@@ -71,6 +73,8 @@ export const macWalls=[
 const wideSource=key=>key.startsWith("book-")||key.startsWith("mac-");
 export const choices=[
   ["From the device",[["native","Match this device"]]],
+  ["Studio screens",Object.entries(android).flatMap(([model,m])=>
+    Object.keys(m.colors).map(c=>[model+"-"+c,m.name+" · "+finishTitle(c,model)]))],
   ["iPadOS",[
     ...["blue","purple","starlight","space-gray"].map(c=>["tab-air-11-"+c,"Air · "+finishTitle(c,"tab-air-11")]),
     ["tab-pro-11-space-black","Pro · Spectrum"],["tab-mini-purple","mini · Purple"],
@@ -114,7 +118,8 @@ const getDefault=key=>loadImage(new URL(key==="onyx"?"faces/onyx.webp":sourceURL
 function drawScreen(ctx,key,image,logo){
   const {width:w,height:h}=ctx.canvas;
   if(key!=="overlay"){ctx.fillStyle="#040509";ctx.fillRect(0,0,w,h);}
-  if(image && wideSource(key)){
+  if(androidModel(key))drawAndroidPanel(ctx,key);
+  else if(image && wideSource(key)){
     // Full computer photographed normal to the glass in mac_faces.py.
     // Crop to cover, so landscape art can also travel to a portrait device.
     const ratio=278.202/Math.hypot(163.726,59.823);
@@ -165,7 +170,7 @@ export async function prepareLook(id,opts={},loader=getDefault){
   // Native phone turns and the new iPad turns already include the panel.
   const needPanel=replace || opts.front;
   const [image,onyx]=await Promise.all([
-    needPanel && (byId[key]||wideSource(key))?loader(key):null,opts.front&&!lid?loader("onyx"):null
+    needPanel && !androidModel(key) && (byId[key]||wideSource(key))?loader(key):null,opts.front&&!lid?loader("onyx"):null
   ]);
   const panel=document.createElement("canvas");
   const ratio=dims[3]/(lid?Math.hypot(lid[5],lid[6]):dims[4]);
@@ -174,7 +179,7 @@ export async function prepareLook(id,opts={},loader=getDefault){
   if(needPanel) drawScreen(panel.getContext("2d",{alpha:overlay}),overlay?"overlay":key,image,opts.logo);
   const tint=swatch(model,color).slice(1).match(/../g).map(n=>parseInt(n,16)/255);
   // Keep the original iPhone inlay even when an older saved look requests a bare back.
-  return {id,model,device,dims,lid,tint,panel,onyx,front:!lid&&opts.front,hide:device!=="iphone"&&!!opts.hide,
+  return {id,model,device:android[model]?"iphone":device,dims,lid,tint,panel,onyx,front:!lid&&opts.front,hide:!android[model]&&device!=="iphone"&&!!opts.hide,
     overlay,replace,set:Math.max(0,sets.findIndex(([k])=>k===opts.set))};
 }
 
@@ -204,12 +209,13 @@ function camera(look,i,angle,aspect){
   }
   if(!orbit && i>=112 && model.startsWith("17-pro")) ({yaw,pitch}=shelfPose(i));
   if(orbit) {
-    yaw=phone?180-angle:angle;
+    yaw=android[model]?angle-180:phone?180-angle:angle;
     pitch=phone?0:elevation(mac)*180/Math.PI;
     // SceneKit phone turns use a 14° field of view. The tablet and
     // laptop turns from turn.js are orthographic.
     if(phone) dist=h*.59/Math.tan(7*Math.PI/180);
     width=phone?(h+d*.5*h/dist)/(framing[catalogId(look.id)]?.fill??.963):mac?2*w/1.33:2*h/1.75;
+    if(android[model]){dist=h*4.86;width=h*1.08;}
     c=[0,0,h*.5];
   } else if(i<112 && !captured(look.id)) {
     const q=(i-80)/31;
@@ -368,6 +374,7 @@ const shader=`
     vec4 sampleColor=mac&&macro?textureLod(panel,clamp(st,0.,1.),2.6):texture(panel,clamp(st,0.,1.));
     if(overlay)return mix(original,sampleColor.rgb,sampleColor.a);
     vec3 col=sampleColor.rgb;
+    if(phone && notch<0. && length(p-vec2(0.,glass.y*.5-4.42))<2.04)col=vec3(.009,.011,.016);
     if(phone && notch>0. && roundBox(p-vec2(0.,glass.y*.5),vec2(notch,5.5),2.4)<0.)col=vec3(.008);
     if(phone && notch==0. && roundBox(p-vec2(0.,glass.y*.5-5.5),vec2(10.1,2.87),2.87)<0.){
       col=vec3(.008)+vec3(.04,.055,.10)*exp(-2.*length(p-vec2(7.,glass.y*.5-5.5)));
@@ -520,7 +527,7 @@ function renderer(){
     gl.uniform4f(loc("glass"),sw,sh,r,sr);
     gl.uniform3fv(loc("metal"),look.tint);
     const oldNotch=/^(12|13|14$|14-plus|16e|17e)/.test(look.model);
-    gl.uniform1f(loc("notch"),oldNotch?(look.model.startsWith("12")?17.4:13.3):0);
+    gl.uniform1f(loc("notch"),android[look.model]?-1:oldNotch?(look.model.startsWith("12")?17.4:13.3):0);
     if(look.lid){
       const [near,far,,,,notch]=decks[look.model];
       gl.uniformMatrix3fv(loc("deck"),false,view.deck);

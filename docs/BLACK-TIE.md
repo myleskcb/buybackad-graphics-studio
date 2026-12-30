@@ -85,7 +85,13 @@ node scripts/cinema/collection.mjs "$T" --proof --build
 
 Use REDO=1 for a new projection after changing the lighting, animation or brief. Review out/Review.html locally. Keep the review, contacts, USDZ files, Blender projects, meshes and all captioned material private. After approval of the clean plates, the collection script with --build --install copies just the text-free 2K masters and 720 previews to motion/cinema/films. Check scripts/turn3d_check.mjs and scripts/cinema/finishes_check.mjs, then run both full encodes above.
 
+## Pixel 11 Pro and Galaxy S26 Ultra
+
+See [Android builds and references](ANDROID-3D.md) for the ten finishes, 3D turns, screens, saved picture IDs and rebuild steps.
+
 ## Glossy iPhones · 12, 13 and 14
+
+The closing shot uses three extra Cycles samples at frames 118, 136 and 171. Inspect both corners and the contact shadow at full scale during the turn. Depth weights soften the transition where the rail reveals the background. On Black and Midnight, the glass surface has a separate exposure adjustment to preserve the lens blacks.
 
 The regular, mini and Plus models use a tall, off-axis right light in the full-body shot. It shares the direction of the reflection on the plinth. The two little optical lights used in detail shots turn off at frame 113 in Blender, frame 112 in the compositor. Use a fresh render root when changing these lights, including the empty set. Check the upper-right glass in both film resolutions with `scripts/cinema/check-finishes.py` and inspect the last 80 frames in motion.
 
@@ -96,7 +102,7 @@ T=scratch_12pair
 ids=()
 for color in blue green purple white black red; do ids+=("12-$color" "12-mini-$color"); done
 blender=("$BLENDER" -b --factory-startup --python-exit-code 1 -P)
-"${blender[@]}" scripts/cinema/titanium.py -- "$MODELS" "$T/plates" --twelve --save --project --score "$SCORE" --samples 4 --frames 0,13,26,38,47,48,62,79,80,96,111,112,126,150,191
+"${blender[@]}" scripts/cinema/titanium.py -- "$MODELS" "$T/plates" --twelve --save --project --score "$SCORE" --samples 4 --frames 0,13,26,38,47,48,62,79,80,96,111,112,118,126,136,150,171,191
 "${blender[@]}" scripts/cinema/backdrop.py -- "$T/plates" 12 12-mini
 node scripts/cinema/project.mjs "$T/plates" "$T/videos" --clean "${ids[@]}"
 ```
@@ -109,7 +115,7 @@ Compare [Apple’s lineup](https://www.apple.com/newsroom/2022/03/apple-introduc
 
 Use the twelve original 5G iOS 15 files from 2021 and 2022. The bodies measure 71.5 × 146.7 and 64.2 × 131.5 mm. Both are 7.65 mm thick. The diagonal camera centers are approximately 12.36 mm apart on each axis on both bodies. The Ring/Silent switch centers sit approximately 114.49 and 108.13 mm above the base respectively. Check the two volume buttons, side button, antenna window, flash and microphone on the original geometry. The exposed optical interiors are reconstructed. The matching screen comes from each file's HEIC. Keep the existing back photographs and 120-angle turns.
 
-Use the private library, score and executable paths from the 15 instructions. The film uses fifteen Cycles lighting samples projected onto the moving model across 192 frames. Check the inlay on the rear hero and the wallpaper fit at the notch. Regenerate the catalog after installing the clean footage.
+Use the private library, score and executable paths from the 15 instructions. The film uses eighteen Cycles lighting samples projected onto the moving model across 192 frames. Check the inlay on the rear hero and the wallpaper fit at the notch. Regenerate the catalog after installing the clean footage.
 
 ```bash
 T=scratch_13pair
@@ -123,7 +129,7 @@ done
 node scripts/cinema/phone25_views.mjs "$T" --thirteen
 node scripts/cinema/capture-index.mjs
 blender=("$BLENDER" -b --factory-startup --python-exit-code 1 -P)
-"${blender[@]}" scripts/cinema/titanium.py -- "$MODELS" "$T/plates" --thirteen --samples 5 --save --project --score "$SCORE" --frames 150,47,62,96,13,0,26,38,48,79,80,111,112,126,191
+"${blender[@]}" scripts/cinema/titanium.py -- "$MODELS" "$T/plates" --thirteen --samples 5 --save --project --score "$SCORE" --frames 150,47,62,96,13,0,26,38,48,79,80,111,112,118,126,136,171,191
 "${blender[@]}" scripts/cinema/backdrop.py -- "$T/plates" 13 13-mini
 node scripts/cinema/project.mjs "$T/plates" "$T/videos" scratch_cycles/brief.json "${ids[@]}"
 node scripts/cinema/collection.mjs "$T" --thirteen --build --proof --install
@@ -157,7 +163,7 @@ node scripts/cinema/grade-catalog.mjs "$T/raw" "$T/graded" 14-yellow 14-plus-yel
 node scripts/cinema/install-orbits.mjs "$T/raw/manifest.json" "$T/graded" "$T/videos"
 node scripts/cinema/capture-index.mjs
 blender=("$BLENDER" -b --factory-startup --python-exit-code 1 -P)
-"${blender[@]}" scripts/cinema/titanium.py -- "$MODELS" "$T/plates" --fourteen --samples 5 --save --project --score "$SCORE" --frames 150,47,62,96,13,0,26,38,48,79,80,111,112,126,191
+"${blender[@]}" scripts/cinema/titanium.py -- "$MODELS" "$T/plates" --fourteen --samples 5 --save --project --score "$SCORE" --frames 150,47,62,96,13,0,26,38,48,79,80,111,112,118,126,136,171,191
 "${blender[@]}" scripts/cinema/backdrop.py -- "$T/plates" 14 14-plus
 node scripts/cinema/project.mjs "$T/plates" "$T/videos" scratch_cycles/brief.json "${ids[@]}"
 node scripts/cinema/collection.mjs "$T" --fourteen --build --proof --install

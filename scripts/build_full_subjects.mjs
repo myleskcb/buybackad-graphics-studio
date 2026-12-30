@@ -72,7 +72,7 @@ const SPANISH = {
   macdesk: [["COMPRAMOS MACS", "VENDE TU MAC"], "iMac, Mac mini y Mac Studio, M1 o más nuevas"],
   android: [["COMPRAMOS CELULARES ANDROID", "VENDE TU ANDROID"], "Samsung, Pixel, Motorola, OnePlus y más"],
   pixel: [["COMPRAMOS CELULARES PIXEL", "VENDE TU PIXEL"], "Pixel 7 en adelante · Pro / Pro XL"],
-  galaxy: [["COMPRAMOS CELULARES SAMSUNG", "VENDE TU SAMSUNG"], "Galaxy S21 o más nuevos, Ultra también"],
+  galaxy: [["COMPRAMOS CELULARES SAMSUNG", "VENDE TU SAMSUNG"], "Galaxy S21 o más nuevos · Plus / Ultra"],
   foldable: [["COMPRAMOS PLEGABLES", "VENDE TU FOLD O FLIP"], "iPhone Duo, Galaxy Z Fold y Flip, Pixel Fold"],
   console: [["COMPRAMOS CONSOLAS", "VENDE TU CONSOLA"], "PS5, Xbox, Switch y controles"],
   gamingpc: [["COMPRAMOS PCS GAMER", "VENDE TU PC GAMER"], "De escritorio y laptops, RTX serie 30 o más nuevas"],
@@ -234,6 +234,15 @@ for (const S of subjects) {
     if (files.size + add.length > (C.cap || DEMAND.maxPictures || 12) || bytes + more > (C.maxBytes || DEMAND.maxBytes || 2.6e6)) continue;
     add.forEach(f => files.add(f)); bytes += more;
     const entry = { set: e.set, w: +e.w.toFixed(3) }; pool.push(entry); same.set(sig, entry);
+  }
+  // The first slot is automatic. Preserve the other saved set numbers
+  // and expose each retail finish in Picture for these two product lines.
+  if (["pixel","galaxy"].includes(S.key)) {
+    const studio=pool.filter(e=>e.set.every(p=>/^(pix-11-pro|sam-s26-ultra)-/.test(p.file)));
+    if(!studio.length)throw Error("Missing 3D lineup for "+S.key);
+    S.sets=[studio[0].set,...S.sets.slice(1),...studio.map(e=>e.set)];
+    S.pool=studio;
+    continue;
   }
   S.pool = pool;
   /* the first set stands for the pool (the studio and the video maker load a line's pictures through its sets): a line whose

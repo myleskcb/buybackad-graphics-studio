@@ -7764,3 +7764,15 @@ The separate CVD report is byte-identical to 97e4581c4. White on Pink, Yellow on
 **Changed** Installed new Black tie films and previews for the 12, 12 mini, 13, 13 mini, 14 and 14 Plus. The 12 pair now uses its own macro, switch and side-button cameras. Added two private 3D reconstructions and a direct mesh viewer with separate Cycles stills. Camera depths and fine geometry on the Android builds are estimated from photographs.
 
 **RESUME HERE** Use check-finishes.py and the three --twelve, --thirteen and --fourteen modes of scripts/cinema/check.mjs. For Pixel and Galaxy, verify the geometry against side-on measurements, confirm rights for the native screens and complete the maker checks in ANDROID-3D.md. Keep the existing saved model IDs intact.
+
+## 2026-12-29 · Pixel and Galaxy ad maker, glossy iPhone edges
+
+**Studied** the ad maker’s opening, picture choices, stills and exported 2K campaigns alongside the Blender views in [Android 3D](ANDROID-3D.md). Inspected the iPhone 12, 13 and 14 families at both ends of the closing turn.
+
+**Measured** 120 transparent angles for each of ten Android finishes. Checked four aspect ratios in English and Spanish and both 8-second masters at 2048 × 2048 with 192 video frames. Checked square and story preflight on all ten Android and 36 glossy Apple finishes. All 77 Easy Mode previews matched their downloads within the test tolerance.
+
+**Rejected** a single drifting illustration for a turn, the old nonretail color labels, and raising lens exposure to reveal a dark rear corner.
+
+**Changed** the product artwork, picker, automatic selections, Black tie controls, preflight coverage and offer previews. The regular maker loads a short arc of rendered views and keeps a 2K still for print. The glossy iPhones have three extra lighting samples in the close and feathered visibility at the rails. The 12 in Black uses its own measured glass plane. Studio screen artwork is original.
+
+**RESUME HERE** Rebuild from [Black tie](BLACK-TIE.md) and [Android 3D](ANDROID-3D.md). Check a new model through the actual offer opening and export. Retain the saved picture mappings and keep the rear manufacturer mark.

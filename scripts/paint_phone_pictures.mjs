@@ -39,7 +39,9 @@ const errors = []; page.on('pageerror', e => errors.push(e.message));
 await page.setContent('<!doctype html><html><body></body></html>');
 await page.addScriptTag({ content: readFileSync(ROOT + 'scripts/phone-painter.js', 'utf8') });
 await page.evaluate(f => window.loadFonts(f), FONTS);
-const ids = (await page.evaluate(() => window.PICTURES)).filter(id => !only || only.includes(id));
+// The Blender build owns these families, including legacy picture slots.
+const ids = (await page.evaluate(() => window.PICTURES)).filter(id =>
+  !/^(pix-11-pro|sam-s26-ultra)-/.test(id) && (!only || only.includes(id)));
 const made = {};
 for (const id of ids) {
   const r = await page.evaluate(id => window.PAINT(id), id);
