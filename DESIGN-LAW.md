@@ -8658,3 +8658,23 @@ computer.
    picture's own credit moves to its left (`creditPlate`). They had been drawn on top of each other.
 7. **A release whose music alone changes keeps its picture**: `season_stage_check.mjs --queue --encode --sound-only`
    (`--year-studies` for the sixteen originals) takes the released frames and only the credit's corner from the new export.
+
+## 205. The landing flows as one page, and its numbers mean something
+
+The owner, 2026-12-31, of the landing: the band of figures into the library was "broken up a little bit weird, there's not
+much of a flow or transition, maybe a gradient or a fade"; of the dash beside "01 Design library", "very vibe coded and lack
+of effort, remove the line for all the steps"; of the eyebrow's green dot, "why this has a green dot here I don't really
+know"; and of the hero, "make the hero section larger or just fit more naturally", with the wall zoomed out to show more.
+
+1. **Grounds fade into each other.** The hero ends in the page's own ground, the figures stand in that fade, and the library
+   and the video stage fade in and out of the page. In the light theme the video stage is a rounded dark panel, since a fade
+   from paper to near black passes through grey.
+2. **No label, counter or dash above a heading.** The heading names its section. A number stands only on the three steps,
+   which are a sequence: large, beside the step's own words, each step with its way on and the last one with the button.
+3. **No dot that says nothing.** A dot reads as a live signal; the eyebrow is words on a tint.
+4. **Figures are round, few and about the visitor:** the library's count in hundreds with a plus (2,400+, worked out as the
+   page loads), what there is to buy, the sizes, and what it costs to start. Never a figure nobody asked about (colour sets).
+5. **The order sells:** the ads, the three steps, the colours, video, then the plans, so the paid feature is seen just before
+   its price.
+6. **The wall keeps its three columns and eighteen approved ads** (rules 145, 154), set further back so about a dozen show
+   whole. New pictures on the page (`assets/landing/`) are ads a customer can make in the video maker today.

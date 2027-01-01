@@ -12847,7 +12847,6 @@ function scBuildFamilies(cards){
     }
   }).catch(() => {});
   const n = $('lp-pal-count'); if (n) n.textContent = String(COLOR_THEMES.length);
-  const n2 = $('lp-stat-pal'); if (n2) n2.textContent = String(COLOR_THEMES.length);
   const n3 = $('lp-lib-count'); if (n3) n3.textContent = String(pals.length);
   /* the colour builder lists these sets first, by how many designs use them */
   SHOWCASE.palN = Object.fromEntries(pals.map(p => [p.theme, p.n]));
@@ -13145,8 +13144,10 @@ function buildLandingV2(){
     scBuildChips(lib);
     scSyncFilters();
     scRenderGrid(true);
-    const n = $('lp-stat-new');
-    if (n) n.textContent = lib.length.toLocaleString('en-US');
+    const n = $('lp-stat-new');   // in round hundreds: the owner, 2026-12-31: "we don't need to use the specific number"
+    if (n && lib.length >= 100) n.textContent = (Math.floor(lib.length / 100) * 100).toLocaleString('en-US') + '+';
+    const sizes = $('lp-stat-sizes');
+    if (sizes) sizes.textContent = String(Object.keys(FORMATS).length);
   });
   window.__PRIORITY_TPL_IDS = [];
 }
