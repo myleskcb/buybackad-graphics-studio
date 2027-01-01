@@ -64,6 +64,8 @@ function solids(color, style = 0) {
  if(style==1.)col=c*(.28+.46*sh)+(.06+.2*l+.21*rim)*vec3(.88,.95,1.);
  if(style==2.)col=c*(.94+.06*w)+.06;
  if(style==3.)col=c*(.71+sh*.26)+.026*w;
+ // Matte carton stock stays neutral under the coloured moving set lights.
+ if(style==4.)col=c*(.74+.23*sh+.048*N.y-.025*N.x+.035*clamp(wp.x/400.,-1.,1.));
  gl_FragColor=vec4(col,1.);}`,
   });
 }
@@ -255,10 +257,11 @@ async function carton(p, id) {
     end,
     side,
   } = boxes[id];
-  const paper = solids("#f2f1ed"),
-    lid = group(p, 0, 0, 25);
-  block(lid, 0, -h * 0.45, 0, w, h * 0.9, d, paper, 3);
-  block(lid, 0, -h * 0.95, 0, w - 0.8, h * 0.1, d - 0.8, solids("#cbcac9"), 1);
+  // The tray peeks out below the lid. Follow the 1.67 mm seam in box-view.
+  const seam = 1.67, cover = h - seam;
+  const lid = group(p, 0, 0, 25);
+  block(lid, 0, -cover / 2, 0, w, cover, d, solids("#fafafa", 4), 1.25);
+  block(lid, 0, -h + seam / 2, 0, w - 0.8, seam, d - 0.8, solids("#d5d6d8", 4), 0.35);
   async function print(file, tint) {
     const im = await image("/motion/boxes/" + file + ".webp"),
       c = canvas(im.width, im.height),
@@ -273,9 +276,9 @@ async function carton(p, id) {
   }
   const top = plane(lid, 0, 0.09, 0, ...art, await print(id, false));
   top.rotation.x = -Math.PI / 2;
-  plane(lid, 0, -h * 0.48, d / 2 + 0.18, ...front, await print(end, true));
+  plane(lid, 0, -cover / 2, d / 2 + 0.18, ...front, await print(end, true));
   for (let dir of [-1, 1])
-    plane(lid, dir * (w / 2 + 0.18), -h * 0.48, 0, ...spine, await print(side, true)).rotation.y =
+    plane(lid, dir * (w / 2 + 0.18), -cover / 2, 0, ...spine, await print(side, true)).rotation.y =
       (dir * Math.PI) / 2;
   shadow(lid, 0, 0.18, 0, w * 1.16, d * 1.3, 0.94, true);
 }

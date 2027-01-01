@@ -78,6 +78,8 @@ try {
     put("c00"),
     put("c49"),
     put("c02a"),
+    put("c01v2"),
+    put("c02v3"),
     put("yr17"),
     put("ny17"),
     put("xm09"),
@@ -132,6 +134,11 @@ try {
       );
     await call(alice, put("ny13"));
     assert.deepEqual((await sync()).data.scores, {});
+    await save("c02", "bad");
+    for (const id of ["c02v2", "c28v2", "c37v2"]) await save(id, "good");
+    const cinemaVotes = (await call(shopToken)).data.votes;
+    assert.equal(cinemaVotes.c02.grade, "bad");
+    assert.equal(cinemaVotes.c02v2.grade, "good");
     await save("c01", "bad");
     await save("c48", "good");
     assert.deepEqual((await sync()).data.scores, {});
@@ -268,7 +275,7 @@ try {
     assert(await phone.$eval('[data-id="e01a"]', (el) => el.hidden));
     await phone.click("[data-filter=all]");
     for (const [set, count, id, grade] of [
-      ["cinema", 48, "c02", "neutral"],
+      ["cinema", 48, "c02v2", "neutral"],
       ["new-year", 16, "yr16", "good"],
       ["holiday", 22, "xm01", "bad"],
       ["mix", 27, "ny01", "neutral"],
@@ -307,7 +314,7 @@ try {
     }
     await phone.reload({ waitUntil: "domcontentloaded" });
     await waitSaved(phone);
-    await selected(phone, "c02", "neutral");
+    await selected(phone, "c02v2", "neutral");
     await selected(phone, "yr16", "good");
     await selected(phone, "xm01", "bad");
     await selected(phone, "ny01", "neutral");

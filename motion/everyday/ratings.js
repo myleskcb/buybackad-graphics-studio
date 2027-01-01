@@ -18,7 +18,11 @@ export const reviews = [
     product: r.subject,
   })),
 ];
-const known = [...pool, ...seasonal, ...cinema];
+// Keep previous guest votes and pending account writes attached to the
+// cuts that earned them, including after a sign-in or offline retry.
+const previousCuts = cinema.filter(item => item.id !== item.design).map(item => ({ id: item.design }));
+const syncable = [...reviews, ...previousCuts];
+const known = [...pool, ...seasonal, ...cinema, ...previousCuts];
 const api = "/everyday-ratings";
 const stored = (key) => {
   try {
@@ -139,7 +143,7 @@ export function preferences(change, status) {
         s.ready = true;
         if (initial) {
           const draft = {};
-          for (const item of reviews) {
+          for (const item of syncable) {
             const saved = stored(pendingKey(s, item.id)) || carry?.votes[item.id];
             if (saved) draft[item.id] = saved;
           }
@@ -179,7 +183,7 @@ export function preferences(change, status) {
   function update(votes, wait = 0) {
     const s = session;
     if (!active(s) || !s.ready) return;
-    const safe = readBoard({ ...blank(), votes }, reviews).votes;
+    const safe = readBoard({ ...blank(), votes }, syncable).votes;
     for (const [id, v] of Object.entries(safe)) {
       if (v.grade || v.note || Object.keys(v.details).length) s.board.votes[id] = v;
       else delete s.board.votes[id];

@@ -24,6 +24,13 @@ const films = [],
   blocks = new Set(),
   shots = new Set();
 const existing = fs.existsSync(index) ? (await import("../../motion/everyday/cinema.js")).cinema : [];
+// A design keeps its board number. Each replacement has an independent
+// vote key. Keep old download URLs and their original content intact.
+const revisions = {
+  c02: { current: "c02v2", previous: "webuy-b043b4d86261-e33b8839596e" },
+  c28: { current: "c28v2", previous: "webuy-40e83e84c0e8-91a22652f0c2" },
+  c37: { current: "c37v2", previous: "webuy-fe7e1e080992-3835834f6dd2" },
+};
 const products = new Set();
 const pretty = (id) => {
   const { model, color } = byId[id];
@@ -151,7 +158,8 @@ if (build) fs.mkdirSync(out, { recursive: true });
 for (const j of filmScores) {
   const id = j.id,
     src = dir + "/" + id;
-  const old = existing.find((r) => r.id === id);
+  const ratingId = revisions[id]?.current || id;
+  const old = existing.find((r) => r.id === ratingId);
   if (audit && process.argv.length > 3 && !process.argv.includes(id)) continue;
   const source = Object.keys(pairs).find((r) => r.slice(1, 3) === id.slice(1));
   const film = everydayFilm("film-" + source.slice(0, 3));
@@ -208,7 +216,7 @@ for (const j of filmScores) {
     (j.desktop === "brand" ? " · iPhones LA wallpaper" : j.desktop ? " · Desktop" : "");
   const geometry = build || audit ? placement(cut) : old.geometry;
   const entry = {
-    id,
+    id: ratingId,
     geometry,
     set: "cinema",
     design: id,
@@ -236,7 +244,9 @@ for (const j of filmScores) {
   for (const ext of [".mp4", ".jpg"]) {
     const target = pair + ext;
     media.add(target);
-    if (build) fs.copyFileSync(path + ext, out + "/" + target, fs.constants.COPYFILE_FICLONE);
+    if (build && !fs.existsSync(out + "/" + target))
+      fs.copyFileSync(path + ext, out + "/" + target, fs.constants.COPYFILE_FICLONE);
+    if (build) assert.equal(hash(out + "/" + target), hash(path + ext));
   }
 }
 if (audit) console.log("Audited", films.length, "finished cuts,", audios.size, "independent sound edits");
@@ -245,6 +255,16 @@ else {
   assert.equal(shots.size, 48);
   assert.equal(blocks.size, 48);
   assert.equal(media.size, 96);
+  assert.equal(new Set(films.map(f => f.id)).size, films.length);
+  for (const { previous, current } of Object.values(revisions)) {
+    const base = out + "/" + previous;
+    assert.equal(previous, "webuy-" + hash(base + ".jpg").slice(0, 12) + "-" + hash(base + ".mp4").slice(0, 12));
+    assert(films.some(f => f.id === current));
+    for (const ext of [".jpg", ".mp4"]) {
+      assert(!media.has(previous + ext), "A revised cut needs new media");
+      media.add(previous + ext);
+    }
+  }
   assert.deepEqual(new Set(fs.readdirSync(out)), media);
   if (build) {
     assert.equal(audios.size, 48);

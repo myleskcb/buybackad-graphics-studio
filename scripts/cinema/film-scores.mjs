@@ -73,7 +73,7 @@ const shots = [
   ["Members stand", "port", "O", -22, 19, 59, 9, 0.75, "silk"],
   ["Overtake", "stage", "NA", 33, 6, -64, -7, 0.41, "race"],
   ["Finish line", "wing", "I", -31, 12, 32, 5, 0.69, "curve"],
-  ["Midnight showroom", "marquee", "c", 37, 12, -22, 0, 0.21, "turn", "mba15", "wpTahoeGlass", "desktop"],
+  ["Midnight showroom", "marquee", "c", 37, 12, -22, 0, 0.32, "turn", "mba15", "wpTahoeGlass", "desktop"],
   ["Follow spot", "shore", "Bn", -19, 6, 56, -8, 0.65, "expose"],
   ["Display window", "column", "W", 22, 16, -54, 4, 0.46, "drawer"],
   ["Blue folio", "fold", "L", -16, 19, 65, -11, 0.54, "crease"],

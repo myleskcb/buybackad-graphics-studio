@@ -55,7 +55,9 @@ The review gallery contains four 24 fps Cinema cuts and 48 separate sampled proo
 
 ## Publishing a 3D Cinema review set
 
-[3D Cinema](../motion/ratings.html?set=cinema) has separate ratings for C01–C48. Each ID identifies one specific MP4 and JPEG. The two files share a name derived from their contents. Ratings can affect the board's top three. The review collection does not issue OfferUp approvals, replace previous votes or put new files into the shop release manifest.
+[3D Cinema](../motion/ratings.html?set=cinema) has separate ratings for C01–C48. Each rating ID identifies one specific MP4 and JPEG. C02, C28 and C37 keep their printed numbers and use separate v2 ratings for the revised MacBook cartons. Earlier download links and ratings retain their original media. The two files share a name derived from their contents. Ratings can affect the board's top three. The review collection does not issue OfferUp approvals, replace previous votes or put new files into the shop release manifest.
+
+The Air and Pro cartons use dark neutral print regardless of the case finish. Their depth is a visual estimate from retail references, with a 1.67 mm tray seam shared by both renderers. The dimensions and print scale live in `motion/box-catalog.js`.
 
 The shot list in `scripts/cinema/film-scores.mjs` specifies the layout, cast, set, camera angles, action and any box or desktop for each commercial. Three shots share a set family. The stage uses the Cinema meshes in millimetres, the Studio fonts, the shop's logo, offer and colours, and the four audio cues from the corresponding pinned Everyday edit. The music and effects pass through as one intact stereo mix. The wallpaper, Dock and cursor are drawn onto the display at render time. C02 and C37 use the shop wallpaper. The desktop takes no screenshots or private information from the operator.
 

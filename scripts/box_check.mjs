@@ -21,6 +21,15 @@ try {
     const { turnCenters } = await import("./turn-centers.js");
     const { phones } = await (await fetch("./turn3d.json")).json();
     const check = (ok, reason) => { if (!ok) throw Error(reason); };
+    // Finish-specific lid artwork must never recolour the retail wordmark.
+    for (const [id, box] of Object.entries(boxes)) {
+      if (!/^mb[ap]\d/.test(id)) continue;
+      const [w,,depth] = box.size;
+      const channels = box.ink.slice(1).match(/../g).map(v => parseInt(v, 16));
+      check(Math.max(...channels) <= 75 && Math.max(...channels) - Math.min(...channels) <= 6,
+        "MacBook carton needs dark, neutral print " + id);
+      check(depth/w >= .13 && depth/w <= .16 && box.front[1] < depth/2, "MacBook carton proportions " + id);
+    }
     for (const [rev, offsets] of Object.entries(turnCenters)) {
       const phone = Object.values(phones).find(p => p.rev === rev);
       check(phone && phone.n * 2 === offsets.length && offsets.every(Number.isInteger), "Outdated turn " + rev);

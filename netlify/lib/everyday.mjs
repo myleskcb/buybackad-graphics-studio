@@ -6,7 +6,10 @@ import { sha256 } from "./mail.mjs";
 const grade = new Set(["", "good", "neutral", "bad"]);
 const aspects = new Set(["layout", "motion", "music", "effects", "background", "product"]);
 const valid = (id) =>
-  /^e(0[1-9]|[123]\d|4[0-8])[a-d]$/.test(id) || /^c(0[1-9]|[123]\d|4[0-8])$/.test(id) || seasonalIDs.has(id);
+  /^e(0[1-9]|[123]\d|4[0-8])[a-d]$/.test(id) ||
+  /^c(0[1-9]|[123]\d|4[0-8])$/.test(id) ||
+  /^c(02|28|37)v2$/.test(id) ||
+  seasonalIDs.has(id);
 const json = (data, status = 200) =>
   Response.json(data, {
     status,
