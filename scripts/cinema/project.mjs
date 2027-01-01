@@ -53,6 +53,11 @@ try {
       await delay(2500);
     }
     const data=portable?JSON.parse(readFileSync(join(dir,"camera.json"))):null;
+    // The glossy dual-camera models put the microphone in different places.
+    // Use the aperture measured on this exact USDZ, in millimetres (x,z,r).
+    const mic=glass ? JSON.parse(readFileSync(join(dir,"profile.json"))).mic : null;
+    if(glass && !(Array.isArray(mic) && mic.length===3 && mic.every(Number.isFinite) && mic[2]>0))
+      throw Error("Missing rear microphone on "+id);
     const matrices=data?data.poses:JSON.parse(readFileSync(join(dir,"cameras.json")));
     // Reproject only the viewing camera. Keep both original sampling
     // cameras for visibility, shadows, optical coatings and the studio key.
@@ -102,7 +107,7 @@ try {
       writeFileSync(join(out,name),Buffer.from(b64,"base64"));
     });
     await page.goto("http://127.0.0.1:"+server.address().port);
-    await page.evaluate(async({keys,matrices,words,data,cleanOnly,views,shelf,id,balance,glass,matte,standard})=>{
+    await page.evaluate(async({keys,matrices,words,data,cleanOnly,views,shelf,id,balance,glass,mic,matte,standard})=>{
       const {blackTie,loadCinemaFonts}=await import("/film.js");
       if(!cleanOnly)await loadCinemaFonts();
       const size=2048;
@@ -133,8 +138,12 @@ try {
       // Keep the moving camera on the actual device. The sweep is an
       // unoccupied plate so it never projects a second phone at silhouettes.
       // Preserve the floor, dais and contact reflections on the wide shot.
-      const sorted=new Float32Array(mesh.length);
-      let phone=0,stage=mesh.length;
+      // Bridge the gap between the imported glass cutout and the grille.
+      // Without this backing, a sliver of the deeper USDZ insert shows through
+      // at oblique angles (notably the bright green edge on Midnight).
+      const segments=64;
+      const sorted=new Float32Array(mesh.length+(mic ? segments*9 : 0));
+      let phone=0,stage=sorted.length;
       for(let j=0;j<mesh.length;j+=9){
         // Sweep is a thin upright cylinder. Keep the whole ground mesh
         // and clip its far side at the wall in the fragment shader.
@@ -147,8 +156,25 @@ try {
           phone+=9;
         }
       }
+      if(mic){
+        const [x,z,r]=mic.map(mm=>mm*.001);
+        let face=0;
+        for(let j=0;j<phone;j+=3){
+          const dx=sorted[j]-x,dz=sorted[j+2]-z;
+          if(dx*dx+dz*dz<r*r)face=Math.min(face,sorted[j+1]);
+        }
+        if(face>=-.0038)throw Error("Missing grille surface on "+id);
+        // Seat the backing just under the top of the microphone, spanning
+        // the full opening even on the 14 Plus. Both depth passes use it.
+        const y=face+.000045;
+        const edge=i=>[x+1.46*r*Math.cos(2*Math.PI*i/segments),y,z+1.46*r*Math.sin(2*Math.PI*i/segments)];
+        for(let i=0;i<segments;i++){
+          sorted.set([x,y,z,...edge(i),...edge(i+1)],phone);
+          phone+=9;
+        }
+      }
       sorted.copyWithin(phone,stage);
-      count=i=>(phone+(i>=112?mesh.length-stage:0))/3;
+      count=i=>(phone+(i>=112?sorted.length-stage:0))/3;
       g.bufferData(g.ARRAY_BUFFER,sorted,g.STATIC_DRAW);
       g.enableVertexAttribArray(0);
       g.vertexAttribPointer(0,3,g.FLOAT,false,0,0);
@@ -218,6 +244,21 @@ try {
         uniform highp sampler2D depthA,depthB;
         uniform float u;
         out vec4 Color;
+        ${glass?`
+        uniform mat4 A,B;
+        uniform vec3 mic;
+        // Read the glass just outside the original metal rim, in both Cycles
+        // lighting samples. The four taps remain on the camera island.
+        vec3 housing(sampler2D plate,mat4 camera){
+          // Homogeneous millimetres, with the same scale for the offsets.
+          vec4 center=camera*vec4(mic.x,pos.y,mic.y,1000.);
+          vec4 dx=camera[0]*(2.35*mic.z), dz=camera[2]*(2.35*mic.z);
+          vec4 taps[4]=vec4[4](center+dx,center-dx,center+dz,center-dz);
+          vec3 sum=vec3(0.);
+          for(int i=0;i<4;i++)
+            sum+=textureLod(plate,.5+.5*taps[i].xy/taps[i].w,0.).rgb;
+          return .25*sum;
+        }`:""}
         float visible(highp sampler2D depth,vec3 q,float z){
           float observed=texture(depth,q.xy).r;
           float delta=(q.z-observed)*z*z/0.0303;
@@ -297,6 +338,22 @@ try {
             body=max(body,rear*(1.-smoothstep(.08,.26,level)));
             `:""}
             finalColor=clamp(finalColor+balance*body,0.,1.);
+            ${glass?`
+            // A fine acoustic grille in a shallow, shaded recess. Keep its
+            // color tied to the lit housing and fade the weave before aliasing.
+            vec2 local=(pos.xz-mic.xy)/mic.z;
+            float radius=length(local);
+            float footprint=max(length(dFdx(local)),length(dFdy(local)));
+            if(radius<1.92 && pos.y < -3.8){
+              vec3 base=mix(housing(imageA,A),housing(imageB,B),k);
+              float value=max(base.r,max(base.g,base.b));
+              base=clamp(base+balance*smoothstep(.055,.20,value)*(1.-smoothstep(.84,1.,value)),0.,1.);
+              float weave=cos(45.*local.x)*cos(45.*local.y)*(1.-smoothstep(.025,.065,footprint));
+              float shade=.65-.10*local.y-.12*smoothstep(.57,1.,radius)+.055*weave;
+              vec3 fabric=base*shade;
+              vec3 recess=mix(fabric,base,smoothstep(.89,1.07,radius));
+              finalColor=mix(recess,finalColor,smoothstep(1.50,1.92,radius));
+            }`:""}
             ${matte?`
             // Preserve the etched sheen lost to plate denoising and compression.
             // Model-space coordinates keep the grain fixed as the camera moves.
@@ -322,6 +379,7 @@ try {
       const loc=(p,name)=>g.getUniformLocation(p,name);
       const set=(p,name,i)=>g.uniformMatrix4fv(loc(p,name),false,matrices[i]);
       g.useProgram(view);
+      if(glass)g.uniform3fv(loc(view,"mic"),mic);
       if(data)g.uniform3fv(loc(view,"tint"),data.color);
       else if(balance)g.uniform3fv(loc(view,"balance"),balance);
       ["imageA","imageB","depthA","depthB","emptyA","emptyB"].forEach((name,i)=>g.uniform1i(loc(view,name),i));
@@ -447,7 +505,7 @@ try {
         await first.push(c,i);await second?.push(spot,i);
       }
       await first.finish();await second?.finish();await preview?.finish();
-    },{keys,matrices,words,data,cleanOnly,views,shelf,id,balance,glass,matte:isFifteen(byId[id]?.model),standard:isStandard(id)});
+    },{keys,matrices,words,data,cleanOnly,views,shelf,id,balance,glass,mic,matte:isFifteen(byId[id]?.model),standard:isStandard(id)});
     await page.close();
     if(cleanOnly){
       renameSync(join(out,"preview.mp4"),join(out,"small.mp4"));

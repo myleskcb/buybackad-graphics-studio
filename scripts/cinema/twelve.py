@@ -107,6 +107,6 @@ def build(path,model,color,panels,bounds):
     assert display and inlay and mic and flash and housing,(display,inlay,mic,flash,housing)
     assert controls['Ring/Silent']>controls['Volume up']>controls['Power']>controls['Volume down']
     assert mic[1]>flash[1] and flash[0]>lenses[0][0]
-    optics(lenses,False,matte,ring,mic,flash,housing_y=housing)
+    optics(lenses,False,matte,ring,mic,flash,housing_y=housing,mic_housing=bump)
     return sc,dict(body=model,model=path.name,finish=color,width=W,height=H,depth=D,lenses=lenses,
         buttons=controls,spans=spans,flash=flash,mic=mic,inlay=inlay,screen=display,display_file=panel.name,telephoto=None)

@@ -121,6 +121,6 @@ def build(path,model,color,panels,bounds):
     assert flash[1]>lenses[0][2]>lenses[1][2]>mic[1]
     assert display and inlay and sc.objects.get('mmWave window') and sc.objects.get('Glass back and camera housing')
     assert controls['Ring/Silent']>controls['Volume up']>controls['Power']>controls['Volume down']
-    optics(lenses,False,matte,ring,mic,flash,housing_y=housing)
+    optics(lenses,False,matte,ring,mic,flash,housing_y=housing,mic_housing=bump)
     return sc,dict(model=path.name,body=model,finish=color,display_file=panel.name,width=W,height=H,depth=D,lenses=lenses,buttons=controls,
                    spans=spans,flash=flash,mic=mic,inlay=inlay,screen=display,telephoto=None)

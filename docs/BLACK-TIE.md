@@ -91,6 +91,8 @@ See [Android builds and references](ANDROID-3D.md) for the ten finishes, 3D turn
 
 ## Glossy iPhones · 12, 13 and 14
 
+The rear microphone sits above the flash on the 12 and below the upper lens on the 13 and 14. Use the measured `mic` center and radius in each model's `profile.json`. The Cycles build uses a color-matched grille with a glass backing. The film compositor also closes gaps in older meshes and samples the surrounding camera glass in both lighting poses. Check frames 26 and 150 (zero-based) at both resolutions. Look for a green halo on 14 Plus Midnight and a black dot on 12 Blue and Green. The grille should look like a quiet shadow with the same hue as the camera square.
+
 The closing shot uses three extra Cycles samples at frames 118, 136 and 171. Inspect both corners and the contact shadow at full scale during the turn. Depth weights soften the transition where the rail reveals the background. On Black and Midnight, the glass surface has a separate exposure adjustment to preserve the lens blacks.
 
 The regular, mini and Plus models use a tall, off-axis right light in the full-body shot. It shares the direction of the reflection on the plinth. The two little optical lights used in detail shots turn off at frame 113 in Blender, frame 112 in the compositor. Use a fresh render root when changing these lights, including the empty set. Check the upper-right glass in both film resolutions with `scripts/cinema/check-finishes.py` and inspect the last 80 frames in motion.

@@ -7800,3 +7800,15 @@ The separate CVD report is byte-identical to 97e4581c4. White on Pink, Yellow on
 **Rejected** Rendering the pictures again. Another computer draws the same type a pixel or two apart, so the released frames stay and only the credit's corner is new. The first try drew the music's credit over the Mac Studio photo's credit. The picture's credit now stands to its left, and both are inside OfferUp's crop.
 
 **RESUME HERE** NY13 posted on December 25 and keeps its old mix (`finished` in `scripts/season_queue.mjs`). The other eight repeating New Year ads each play one real recording with their scene's sounds over it. To give one a song, add it to `songs` there and follow the commands in IPHONESLA-CONNECTION.md. Listen to the finished file, not the source, before release.
+
+### 2027-01-01 · Black Tie rear microphone on glossy iPhones
+
+**Studied** The two owner crops, the original product turns and matched 2K frames of the six non-Pro iPhone 12–14 bodies. An exposed sliver around the grille caught a green highlight on 14 Plus Midnight. The same dark material on every grille made the 12 look punched through.
+
+**Rejected** Recoloring the center alone left a crescent at an angle. A raised backing cast its own fine shadow in Cycles.
+
+**Changed** Seated the microphone on matching glass in Blender. The 3D compositor uses the measured opening and samples the illuminated camera square on both sides of each lighting transition. The grille texture fades as the phone recedes. Rebuilt 36 masters and 36 previews.
+
+**Measured** Sampled the center and surrounding glass on frames 26 and 150 of each master and preview. Center luma was 61–68% of the nearby glass. At frame 150 the blue 12 went from 10% to 66%. The bright rim on 14 Plus Midnight went from 232% to 98%. Checked the six bodies in the maker, two 2K campaign exports and four native Cycles close-ups.
+
+**RESUME HERE** Recheck the edge at an angle and the full closing turn after changing either the camera square or lighting. Use the microphone locations from the original body profiles. Keep the lens collars and flash independent.

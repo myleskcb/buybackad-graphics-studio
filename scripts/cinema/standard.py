@@ -136,7 +136,18 @@ def display_surface(o,panel,x,z,a,c):
     return mat
 
 
-def optics(lenses,air,matte,ring,mic,flash,housing_y=None):
+def microphone(x,y,z,r,housing):
+    # Close the opening with the same material as the camera square. The
+    # grille picks up its hue but absorbs more light than the glass.
+    color=tuple(c*.38 for c in housing.diffuse_color[:3])
+    mesh=surface('Acoustic mesh',color,.64,.02)
+    mesh.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value=.10
+    # This patch continues the flat glass. Only the grille casts a shadow.
+    disk('Microphone backing',(x,y+.003,z),r*1.46,.012,housing).visible_shadow=False
+    disk('Microphone',(x,y-.046,z),r*.96,.048,mesh,bevel=.014)
+
+
+def optics(lenses,air,matte,ring,mic,flash,housing_y=None,mic_housing=None):
     opaque=surface('Light trap',(.0006,.0007,.0013),.21,.09)
     # Fit the optical surfaces inside the factory collars. Cover, baffles,
     # coating and entrance pupil receive distinct reflections.
@@ -167,6 +178,9 @@ def optics(lenses,air,matte,ring,mic,flash,housing_y=None):
     opal=surface('Diffuser',(.82,.81,.75),.39,.1,.23)
     for (x,z,r),key,y in [(mic,'Microphone',-5.855 if air else -5.755),(flash,'Flash',-5.855 if air else -3.975)]:
         if housing_y is not None:y=housing_y
+        if key=='Microphone' and mic_housing is not None:
+            microphone(x,y,z,r,mic_housing)
+            continue
         disk(key+' rim',(x,y-.004,z),r+.03,.042,ring,bevel=.014)
         disk(key,(x,y-.046,z),r*.96,.048,opal if key=='Flash' else matte,bevel=.014)
         if key=='Flash':
