@@ -371,5 +371,23 @@ export const framing={
  },
  "15-yellow": {
   "fill": 0.848148
+ },
+ "11-purple": {
+  "fill": 0.8
+ },
+ "11-green": {
+  "fill": 0.8
+ },
+ "11-yellow": {
+  "fill": 0.8
+ },
+ "11-white": {
+  "fill": 0.8
+ },
+ "11-black": {
+  "fill": 0.8
+ },
+ "11-red": {
+  "fill": 0.8
  }
 };

@@ -10,12 +10,13 @@ import {chromium} from "playwright";
 import {isTwelve,isThirteen,isFourteen,isFifteen,inventory as models,catalogId,film,devices,modelTitle,finishTitle,swatch,portable,orbit,byId,family} from "../../motion/cinema/models.js";
 const root=resolve(process.argv[2] || "scratch_titanium"),dir=join(root,"out");
 const seventeen=process.argv.includes("--seventeen");
+const iphone11=process.argv.includes("--iphone11");
 const twelve=process.argv.includes("--twelve");
 const thirteen=process.argv.includes("--thirteen");
 const fourteen=process.argv.includes("--fourteen");
 const fifteen=process.argv.includes("--fifteen");
 const sixteen=process.argv.includes("--sixteen");
-const ringSwitch=twelve||thirteen||fourteen||fifteen;
+const ringSwitch=iphone11||twelve||thirteen||fourteen||fifteen;
 const standard=ringSwitch||sixteen||process.argv.includes("--standard");
 const eleven=process.argv.includes("--eleven"),mac=process.argv.includes("--mac");
 const studio=eleven||mac||process.argv.includes("--portable");
@@ -25,6 +26,7 @@ const ids=studio?Object.keys(byId).filter(id=>{
   return family(id)!=="iphone";
 }):devices.filter(id=>{
   if(id==="14-pro-max-gold")return false;
+  if(byId[id].model==="11")return iphone11;
   if(isTwelve(byId[id].model))return twelve;
   if(isThirteen(byId[id].model))return thirteen;
   if(isFourteen(byId[id].model))return fourteen;
@@ -65,9 +67,9 @@ async function proof(){
       ["Cameras",26,"iPad  /  Camera detail","ipad"],["Keys",26,"MacBook  /  Keyboard","mac"],
       ["Connectors",96,"iPad  /  USB-C","ipad"],["Ports",62,"MacBook  /  Ports","mac"],
       ["Controls",62,"iPad  /  Edges and buttons","ipad"],["Lids",96,"MacBook  /  Lid","mac"]
-    ]:[["Lineup",150,twelve?"iPhone 12 &amp; 12 mini":thirteen?"iPhone 13 &amp; 13 mini":fourteen?"iPhone 14 &amp; 14 Plus":fifteen?"iPhone 15 &amp; 15 Plus":sixteen?"iPhone 16 &amp; 16 Plus":standard?"iPhone 17 &amp; Air":seventeen?"iPhone 17 Pro &amp; Pro Max":"Titanium collection"],["Lenses",standard?47:26,standard?"Camera detail":"Three lenses"],["Buttons",62,ringSwitch?"Ring/Silent and volume":"Action and volume"],["Controls",96,ringSwitch?"Side button":standard?"Camera Control":"Side button  /  Camera Control"]];
+    ]:[["Lineup",150,iphone11?"iPhone 11":twelve?"iPhone 12 &amp; 12 mini":thirteen?"iPhone 13 &amp; 13 mini":fourteen?"iPhone 14 &amp; 14 Plus":fifteen?"iPhone 15 &amp; 15 Plus":sixteen?"iPhone 16 &amp; 16 Plus":standard?"iPhone 17 &amp; Air":seventeen?"iPhone 17 Pro &amp; Pro Max":"Titanium collection"],["Lenses",standard&&!iphone11?47:26,standard?"Camera detail":"Three lenses"],["Buttons",62,ringSwitch?"Ring/Silent and volume":"Action and volume"],["Controls",96,ringSwitch?"Side button":standard?"Camera Control":"Side button  /  Camera Control"]];
     for(const [file,frame,caption,group] of shots) {
-      const still=id=>ringSwitch&&frame===150?join(movies(id),"150.jpg"):studio?join(movies(id),frame+".jpg"):join(plates(id),String(frame).padStart(4,"0")+".jpg");
+      const still=id=>iphone11||studio||(ringSwitch&&frame===150)?join(movies(id),frame+".jpg"):join(plates(id),String(frame).padStart(4,"0")+".jpg");
       const list=bodies.filter(b=>(!group||family(b)===group)&&models[b].every(c=>existsSync(still(b+"-"+c))));
       if(group==="mac")list.sort((a,b)=>models[b].length-models[a].length||a.localeCompare(b));
       if(!list.length)continue;
@@ -88,7 +90,7 @@ async function proof(){
       body{padding:44px 52px}header{padding-bottom:36px}h1{font-size:78px}
       header small{font-size:22px}section{border-top:1px solid #765c3d;padding-top:27px;margin-bottom:12px}
       h2{font:32px Label;letter-spacing:-.01em;margin-bottom:19px}
-      .rows,main{display:grid;grid-template-columns:repeat(${twelve||thirteen||fourteen?6:standard?5:seventeen?3:4},1fr);gap:9px}
+      .rows,main{display:grid;grid-template-columns:repeat(${iphone11||twelve||thirteen||fourteen?6:standard?5:seventeen?3:4},1fr);gap:9px}
       article div{position:relative;overflow:hidden;height:${frame===150?428:370}px}
       img{position:absolute;width:${frame===150?group==="mac"?"127%":"134%":"100%"};left:50%;top:${frame===150?"54%":"50%"};transform:translate(-50%,-50%)}
       p{font-size:25px;margin:16px 0 26px;text-align:center}
@@ -120,7 +122,7 @@ function collect(id) {
     if(standard){
       const air=id.startsWith("iphone-air-");
       assert.equal(profile.lenses.length,air?1:2);
-      assert.equal(profile.depth,twelve?7.4:thirteen?7.65:ringSwitch||sixteen?7.80:air?5.64:7.95);
+      assert.equal(profile.depth,iphone11?8.3:twelve?7.4:thirteen?7.65:ringSwitch||sixteen?7.80:air?5.64:7.95);
       assert.equal("Ring/Silent" in profile.buttons,ringSwitch);
       assert.equal(profile.telephoto,null);
     }else{
@@ -131,19 +133,21 @@ function collect(id) {
   }
   checkFilm(join(dest,"clean.mp4"),2048,false);
   checkFilm(join(dest,"preview.mp4"),720,true);
+  if(iphone11)checkFilm(join(dest,"small.mp4"),720,false);
   checkFilm(join(dest,id+".mp4"),2048,true);
   if(process.argv.includes("--install")){
     mkdirSync("motion/cinema/films",{recursive:true});
     if(studio)copyFileSync(join(dest,"turn.mp4"),join("motion/cinema",orbit(id)));
-    for(const small of [false,true])copyFileSync(join(dest,small?"preview.mp4":"clean.mp4"),join("motion/cinema",film(id,small)));
+    for(const small of [false,true])copyFileSync(join(dest,small?(iphone11?"small.mp4":"preview.mp4"):"clean.mp4"),join("motion/cinema",film(id,small)));
   }
   mkdirSync(out,{recursive:true});
   if(studio){
     if(process.argv.includes("--build"))assert(existsSync(join(out,id+".blend")),"Run scenes.py for "+id);
     copyFileSync(join(dest,"turn.mp4"),join(out,"turn.mp4"));
     for(const n of ["26","62","96","150"])copyFileSync(join(dest,n+".jpg"),join(out,n.padStart(4,"0")+".jpg"));
-  }else for(const name of [...(ringSwitch?["0047.jpg"]:[]),id+".blend","profile.json","0026.jpg","0062.jpg","0096.jpg","0150.jpg"]){
-    const input=ringSwitch&&name==="0150.jpg"?join(dest,"150.jpg"):join(src,name);
+  }else for(const name of [...(ringSwitch&&!iphone11?["0047.jpg"]:[]),id+".blend","profile.json","0026.jpg","0062.jpg","0096.jpg","0150.jpg"]){
+    const graded=(iphone11&&name.endsWith(".jpg"))||(ringSwitch&&name==="0150.jpg");
+    const input=graded?join(dest,name.replace(/^0+/,"")):join(src,name);
     copyFileSync(input,join(out,name));
   }
   for(const ext of [".mp4",".jpg"])copyFileSync(join(dest,id+ext),join(out,id+ext));
@@ -193,7 +197,7 @@ if(process.argv.includes("--build") || process.argv.includes("--page")){
     colors:models[body].map(c=>({id:c,name:finishTitle(c,body),tint:swatch(body,c)}))
   }));
   write("Review.html",html.replace("/* typography */",css)
-    .replaceAll("{{title}}",twelve?"iPhone 12 &amp; 12 mini":thirteen?"iPhone 13 &amp; 13 mini":fourteen?"iPhone 14 &amp; 14 Plus":fifteen?"iPhone 15 &amp; 15 Plus":sixteen?"iPhone 16 &amp; 16 Plus":standard?"iPhone 17 &amp; iPhone Air":seventeen?"iPhone 17 Pro &amp; Pro Max":mac?"MacBook collection":eleven?"11″ iPad Air &amp; Pro":studio?"iPad &amp; MacBook":"Titanium collection")
+    .replaceAll("{{title}}",iphone11?"iPhone 11":twelve?"iPhone 12 &amp; 12 mini":thirteen?"iPhone 13 &amp; 13 mini":fourteen?"iPhone 14 &amp; 14 Plus":fifteen?"iPhone 15 &amp; 15 Plus":sixteen?"iPhone 16 &amp; 16 Plus":standard?"iPhone 17 &amp; iPhone Air":seventeen?"iPhone 17 Pro &amp; Pro Max":mac?"MacBook collection":eleven?"11″ iPad Air &amp; Pro":studio?"iPad &amp; MacBook":"Titanium collection")
     .replace("{{compare}}","Compare all "+ids.length)
     .replace("{{links}}",links.join(""))
     .replace("/* catalogue */",JSON.stringify(catalogue)));

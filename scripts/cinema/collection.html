@@ -31,6 +31,7 @@ video,#shot img{width:100%;display:block}
 #sizes figcaption{font-size:clamp(12px,1.4vw,18px);letter-spacing:.02em;color:#ffe4bc}
 input{accent-color:#f3cc88;width:80%;display:block;margin:14px auto}
 #bodies,#colors{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#bodies[hidden]{display:none}
 #bodies button,#colors button{padding:13px 10px;border:1px solid #40362b;color:#ddcdb9;border-radius:8px;font-size:15px}
 #colors{margin:12px 0 26px}
 #colors:is(:has(>button:nth-child(3):last-child),:has(>button:nth-child(5))){grid-template-columns:repeat(3,1fr)}
@@ -89,6 +90,8 @@ const video=$("video"),turn=$("#turn"),angle=$("#turn input"),shot=$("#shot");
 const studio=catalogue[0].family!=="iphone",orbit=$("#turn video");
 const titanium=catalogue[0].id==="15-pro";
 const fifteen=catalogue[0].id==="15";
+const iphone11=catalogue[0].id==="11";
+if(iphone11)$("#bodies").hidden=true;
 const thirteen=catalogue[0].id==="13";
 const diagonal=thirteen||fifteen||catalogue[0].id==="14";
 const pair=diagonal||catalogue[0].id==="iphone-16",sizes=$("#sizes");
@@ -158,7 +161,7 @@ function buttons(target,items,index,select){
 function render(){
   const name=id(),file=name+"/"+name;
   const macros=body().family==="mac"?["Keys","Ports","Lid"]:
-    studio?["Lens",body().id==="tab-mini"?"Edge":"Buttons","USB-C"]:[body().id==="iphone-air"?"Lens":"Lenses",diagonal?"Ring/Silent":"Action",/^(1[67]-|iphone-)/.test(body().id)?"Camera Control":"Side button"];
+    studio?["Lens",body().id==="tab-mini"?"Edge":"Buttons","USB-C"]:[body().id==="iphone-air"?"Lens":"Lenses",iphone11||diagonal?"Ring/Silent":"Action",/^(1[67]-|iphone-)/.test(body().id)?"Camera Control":"Side button"];
   const views=["Film","360°",...macros,body().fronts?"Back":"Wide"];
   if(body().fronts){
     views.push("Front");
@@ -194,7 +197,7 @@ function render(){
   }
   $("#turn img").alt=body().title+" · "+color().name;
   $("#title").textContent=body().title;
-  $("#label").textContent=color().name+(studio?"   /   Aluminium":thirteen?"   /   Aluminum · 7.65\u00a0mm":pair?"   /   Aluminum · 7.80\u00a0mm":body().id==="iphone-air"?"   /   Titanium · 5.64\u00a0mm":body().id==="iphone-17"?"   /   Aluminum · 7.95\u00a0mm":body().id.startsWith("17-")?"   /   Aluminum · 4×":"   /   "+(model===0?"3×":"5×")+" telephoto");
+  $("#label").textContent=color().name+(studio?"   /   Aluminium":iphone11?"   /   Aluminum · 8.3\u00a0mm":thirteen?"   /   Aluminum · 7.65\u00a0mm":pair?"   /   Aluminum · 7.80\u00a0mm":body().id==="iphone-air"?"   /   Titanium · 5.64\u00a0mm":body().id==="iphone-17"?"   /   Aluminum · 7.95\u00a0mm":body().id.startsWith("17-")?"   /   Aluminum · 4×":"   /   "+(model===0?"3×":"5×")+" telephoto");
   orbit.setAttribute("aria-label",body().title+" in "+color().name);
   buttons("#bodies",catalogue.map(b=>studio?b.title:b.title.slice(7)),model,i=>{
     const previous=color().id;

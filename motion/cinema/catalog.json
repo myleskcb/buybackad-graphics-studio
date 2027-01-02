@@ -12,6 +12,72 @@
    "turnRev": "ffb9131a68"
   },
   {
+   "id": "11-purple",
+   "model": "11",
+   "type": "iphone",
+   "name": "iPhone 11",
+   "finish": "Purple",
+   "color": "#c9c4da",
+   "rev": "6054d2162a3c",
+   "frames": "11-purple",
+   "turnRev": "e97582cb78"
+  },
+  {
+   "id": "11-green",
+   "model": "11",
+   "type": "iphone",
+   "name": "iPhone 11",
+   "finish": "Green",
+   "color": "#a8ddcf",
+   "rev": "bcfebc42dc30",
+   "frames": "11-green",
+   "turnRev": "92b656bd55"
+  },
+  {
+   "id": "11-yellow",
+   "model": "11",
+   "type": "iphone",
+   "name": "iPhone 11",
+   "finish": "Yellow",
+   "color": "#ffe687",
+   "rev": "e1edac96fba8",
+   "frames": "11-yellow",
+   "turnRev": "e2a6a3105a"
+  },
+  {
+   "id": "11-white",
+   "model": "11",
+   "type": "iphone",
+   "name": "iPhone 11",
+   "finish": "White",
+   "color": "#f7f5ed",
+   "rev": "724988d35d93",
+   "frames": "11-white",
+   "turnRev": "c9337b9b1b"
+  },
+  {
+   "id": "11-black",
+   "model": "11",
+   "type": "iphone",
+   "name": "iPhone 11",
+   "finish": "Black",
+   "color": "#242426",
+   "rev": "3f777f61ba20",
+   "frames": "11-black",
+   "turnRev": "e8626046de"
+  },
+  {
+   "id": "11-red",
+   "model": "11",
+   "type": "iphone",
+   "name": "iPhone 11",
+   "finish": "(PRODUCT)RED",
+   "color": "#c9142b",
+   "rev": "98737ab16184",
+   "frames": "11-red",
+   "turnRev": "9382b1cb62"
+  },
+  {
    "id": "12-blue",
    "model": "12",
    "type": "iphone",

@@ -1,5 +1,11 @@
 {
   "14-pro-max-gold": {"day": "ebdfc5", "reference": "f3e6cb"},
+  "11-purple": {"day": "c9c4da", "reference": "cec7d9", "key": "c4c3cc"},
+  "11-green": {"day": "a8ddcf", "reference": "aedac0", "key": "afcac1"},
+  "11-yellow": {"day": "ffe687", "reference": "feeb95", "key": "dac896"},
+  "11-white": {"day": "f7f5ed", "reference": "f4f1e6", "key": "d5d4d2"},
+  "11-black": {"day": "242426", "reference": "242424", "key": "101012"},
+  "11-red": {"day": "c9142b", "reference": "b20729", "key": "c60803"},
   "12-purple": {"day": "b9b1e1", "reference": "b4ace4", "key": "b6b3cd"},
   "12-red": {"day": "df3438", "reference": "dc3434", "key": "d72822"},
   "12-white": {"day": "f3f0ed", "reference": "fcf4f4", "key": "d4d3d1"},

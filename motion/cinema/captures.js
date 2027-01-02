@@ -200,6 +200,12 @@ export const captures={
  }
 };
 export const studioColors={
+ "11-purple": "#c9c4da",
+ "11-green": "#a8ddcf",
+ "11-yellow": "#ffe687",
+ "11-white": "#f7f5ed",
+ "11-black": "#242426",
+ "11-red": "#c9142b",
  "12-purple": "#b9b1e1",
  "12-red": "#df3438",
  "12-white": "#f3f0ed",

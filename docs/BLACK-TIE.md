@@ -89,9 +89,32 @@ Use REDO=1 for a new projection after changing the lighting, animation or brief.
 
 See [Android builds and references](ANDROID-3D.md) for the ten finishes, 3D turns, screens, saved picture IDs and rebuild steps.
 
-## Glossy iPhones · 12, 13 and 14
+## iPhone 11
 
-The rear microphone sits above the flash on the 12 and below the upper lens on the 13 and 14. Use the measured `mic` center and radius in each model's `profile.json`. The Cycles build uses a color-matched grille with a glass backing. The film compositor also closes gaps in older meshes and samples the surrounding camera glass in both lighting poses. Check frames 26 and 150 (zero-based) at both resolutions. Look for a green halo on 14 Plus Midnight and a black dot on 12 Blue and Green. The grille should look like a quiet shadow with the same hue as the camera square.
+Compare [Apple's six finishes](https://www.apple.com/newsroom/2019/09/apple-introduces-dual-camera-iphone-11/), [dimensions and controls](https://support.apple.com/en-us/111865) and [photos under shop lighting](https://www.mobile01.com/topicdetail.php?f=383&t=5976370). The 2019 library has one `iphone-11/2019/iphone-11.usdz`. Each finish uses the same enclosure. The rolled frame, glossy rear glass, satin camera square and mirrored inlay have separate materials. The two lenses sit 14.28 mm apart vertically. Keep the 2.05 mm microphone above the flash. Exclude the optics, diffuser and Apple mark from the glass color adjustment.
+
+Prepare the matching 998 × 2159 light stills from the [6.1-inch iOS 13 set](https://github.com/SniperGER/iOS-Wallpapers/tree/master/iPhone/6.1%22%20%402x/iOS%2013/Live). Convert to sRGB in the private `panels` directory as `11-{purple,green,yellow,white,black,red}.png`. Mint maps to green. Keep the standalone artwork, logo, contact details, score and editable scenes private. The iPhone flag is `--iphone11`. The existing `--eleven` selects tablets.
+
+```bash
+E=scratch_iphone11
+ids=(11-{purple,green,yellow,white,black,red})
+"$BLENDER" -b --factory-startup --python-exit-code 1 -P scripts/cinema/titanium.py -- "$MODELS" "$E/plates" --iphone11 --save --project --score "$SCORE" --samples 5 --frames 0,13,26,38,47,48,62,79,80,96,111,112,118,126,136,150,171,191
+"$BLENDER" -b --factory-startup --python-exit-code 1 -P scripts/cinema/backdrop.py -- "$E/plates" 11
+"$BLENDER" -b --factory-startup --python-exit-code 1 -P scripts/cinema/iphone11_turn.py -- "$E"
+node scripts/cinema/pack-iphone11.mjs "$E"
+node scripts/cinema/capture-index.mjs
+node scripts/cinema/project.mjs "$E/plates" "$E/videos" scratch_cycles/brief.json "${ids[@]}"
+node scripts/cinema/collection.mjs "$E" --iphone11 --build --install --proof
+node scripts/cinema/catalog.mjs
+node scripts/turn3d_check.mjs
+node scripts/cinema/check.mjs --iphone11
+```
+
+After a lighting change, sample the ungraded rear glass at frame 150 for the key in `finishes.json` before projection. Compare the master and preview at 26 and 150. Confirm the silent 720 preview comes from `small.mp4`. The orthographic turns fill 80% of the height. Check both oblique angles when changing the screen transform. To add private front films, export `Front.mp4` and `Custom.mp4` with corresponding JPEGs in each review folder, then run the collection command with `--page` in place of `--build --install --proof`.
+
+## Glossy iPhones · 11 through 14
+
+The rear microphone sits above the flash on the 11 and 12 and below the upper lens on the 13 and 14. Use the measured `mic` center and radius in each model's `profile.json`. The Cycles build uses a color-matched grille with a glass backing. The film compositor also closes gaps in older meshes and samples the surrounding camera glass in both lighting poses. Check frames 26 and 150 (zero-based) at both resolutions. Look for a green halo on 14 Plus Midnight and a black dot on 12 Blue and Green. The grille should look like a quiet shadow with the same hue as the camera square.
 
 The closing shot uses three extra Cycles samples at frames 118, 136 and 171. Inspect both corners and the contact shadow at full scale during the turn. Depth weights soften the transition where the rail reveals the background. On Black and Midnight, the glass surface has a separate exposure adjustment to preserve the lens blacks.
 

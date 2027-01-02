@@ -27,6 +27,7 @@ parser.add_argument('--save',action='store_true')
 parser.add_argument('--project',action='store_true')
 parser.add_argument('--score',type=Path)
 parser.add_argument('--android',type=Path,help='Private SVG outlines for Pixel and Galaxy')
+parser.add_argument('--iphone11',action='store_true',help='2019 iPhone 11 with the matching iOS 13 panels')
 parser.add_argument('--twelve',action='store_true',help='iPhone 12 and 12 mini with native iOS 14 panels')
 parser.add_argument('--thirteen',action='store_true',help='iPhone 13 and 13 mini with their iOS 15 screens')
 parser.add_argument('--fourteen',action='store_true',help='iPhone 14 and Plus, including the later yellow finish')
@@ -242,7 +243,7 @@ def scene(sc,p):
         card('Optical strip',(54,-86,158),(-16,-7,132),6,39,.023,(.55,.68,1.),28)
         card('Optical glint',(-78,-78,105),(-20,-6,132),14,5,.018,(.77,.6,1.),-19)
     glass_rig=None
-    if p.get('body') in ('12','12-mini','13','13-mini','14','14-plus') or p.get('android'):
+    if p.get('body') in ('11','12','12-mini','13','13-mini','14','14-plus') or p.get('android'):
         from glass_lights import rig
         glass_rig=rig(sc,phone=not p.get("android"))
     H,W,B=p['height'],p['width'],p['buttons']
@@ -263,7 +264,7 @@ def scene(sc,p):
             t=f/48
             if 'body' in p:
                 x,y,z,r=p['lenses'][0]
-                if p['body'] in ('12','12-mini'):
+                if p['body'] in ('11','12','12-mini'):
                     return (x+9*t,y,z-1-8*t),-32+24*t,16-10*t,-20+19*t,141,30+35*t,31
                 if 'Ring/Silent' in B:
                     return (x-4+16*t,y,z+1-13*t),-34+27*t,16-10*t,-21+18*t,140,29+35*t,31
@@ -377,10 +378,12 @@ def projection(sc,out,set_frame):
     (out/'cameras.json').write_text(json.dumps(matrices))
 
 def shoot(gen,large,color):
-    id=gen+'-'+color if args.android or args.twelve or args.standard_panels or args.sixteen or args.fifteen or args.fourteen or args.thirteen else f'{gen}-pro'+('-max' if large else '')+'-'+color
+    id=gen+'-'+color if args.android or args.iphone11 or args.twelve or args.standard_panels or args.sixteen or args.fifteen or args.fourteen or args.thirteen else f'{gen}-pro'+('-max' if large else '')+'-'+color
     if args.only and id not in args.only.split(','): return
     if args.android:
         sc,p=android.build(gen,color,args.android)
+    elif args.iphone11:
+        sc,p=iphone11.build(args.models/'iphone-11/2019/iphone-11.usdz',color,args.out.parent/'panels',bounds)
     elif args.twelve:
         stem=id.replace('-','_').replace('red','product_red')
         path=args.models/'iphone-12/2020'/('iphone_'+stem+'_5G_ios14.usdz')
@@ -434,6 +437,9 @@ if args.android:
     import android
     for model,palette in android.finishes.items():
         for color in palette:shoot(model,False,color)
+elif args.iphone11:
+    import iphone11
+    for color in iphone11.colors:shoot('11',False,color)
 elif args.twelve:
     import twelve
     for color in twelve.colors:

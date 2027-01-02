@@ -26,7 +26,7 @@ function add(id,model,label,file,extra={}){
 for(const p of index){
   const model=p.model.slice(7).toLowerCase().replaceAll(" ","-");
   const id=p.id, label=p.finish, key=id.slice(model.length+1);
-  if(model.startsWith("12") || model==="16" || model==="16-plus" || model==="17" || model==="air")continue;
+  if(model==="11" || model.startsWith("12") || model==="16" || model==="16-plus" || model==="17" || model==="air")continue;
   if(/^1[78]-pro/.test(model)){
     if(model==="18-pro")add(id,model,label,"iphone-18-pro-e-sim.usdz",{drop:"wUOhcMgiBmCgGaw",finish:label,yaw:180});
     continue;

@@ -15,6 +15,7 @@ const faces = {
   "tab-pro-13":[215.45,281.2,5.1,198.07,263.46,12,6.5],
   "tab-mini":[134.61,195.72,6.3,115.94,176.64,11,5],
   "tab-a16":[179.39,248.78,7,157.34,226.34,12,5],
+  "11":[75.7,150.9,8.3,65.384,140.576,12.5,7.5],
   "12-mini":[64.2,131.5,7.4,57.6,124.9,10,7.5],
   "12":[71.5,146.7,7.4,64.5,139.7,11,8.4],
   "12-pro":[71.5,146.7,7.4,64.5,139.7,11,8.4],
@@ -81,6 +82,7 @@ export const choices=[
     ...["blue","pink","yellow","silver"].map(c=>["tab-a16-"+c,"iPad · "+finishTitle(c,"tab-a16")])
   ]],
   ["iOS",[
+    ...models["11"].map(c=>["11-"+c,"11 · "+finishTitle(c,"11")]),
     ...models["13"].map(c=>["13-"+c,"13 · "+finishTitle(c,"13")]),
     ...models["14"].map(c=>["14-"+c,"14 · "+finishTitle(c,"14")]),
     ...models["15"].map(c=>["15-"+c,"15 · "+finishTitle(c,"15")]),
@@ -107,7 +109,7 @@ export function matching(id){
   return id;
 }
 export function sourceURL(key){
-  return wideSource(key)||isThirteen(byId[key]?.model)||isFourteen(byId[key]?.model)||isFifteen(byId[key]?.model)||key.startsWith("tab-")||key.startsWith("iphone-")||key.startsWith("17-pro-")?"faces/"+key+".webp":"../turn3d/"+key+"/000.webp";
+  return wideSource(key)||byId[key]?.model==="11"||isThirteen(byId[key]?.model)||isFourteen(byId[key]?.model)||isFifteen(byId[key]?.model)||key.startsWith("tab-")||key.startsWith("iphone-")||key.startsWith("17-pro-")?"faces/"+key+".webp":"../turn3d/"+key+"/000.webp";
 }
 export function loadImage(src){
   const im=new Image();
@@ -133,7 +135,7 @@ function drawScreen(ctx,key,image,logo){
     // These are the measured body heights and centres of the 2560px plates.
     const model=byId[key].model, blue=byId[key].color==="blue";
     const green=byId[key].color==="green";
-    const [size,cy]=model==="13"?[green?.8910:.8902,.50293]:
+    const [size,cy]=model==="11"?[.8,.5]:model==="13"?[green?.8910:.8902,.50293]:
       model==="13-mini"?[green?.8875:.88633,green?.50469:.50488]:
       model==="14"?[blue?.8965:.8941,.5029]:
       model==="14-plus"?[blue?.9035:.9004,.5014]:
@@ -209,12 +211,14 @@ function camera(look,i,angle,aspect){
   }
   if(!orbit && i>=112 && model.startsWith("17-pro")) ({yaw,pitch}=shelfPose(i));
   if(orbit) {
-    yaw=android[model]?angle-180:phone?180-angle:angle;
+    yaw=android[model]||model==="11"?angle-180:phone?180-angle:angle;
     pitch=phone?0:elevation(mac)*180/Math.PI;
     // SceneKit phone turns use a 14° field of view. The tablet and
     // laptop turns from turn.js are orthographic.
     if(phone) dist=h*.59/Math.tan(7*Math.PI/180);
     width=phone?(h+d*.5*h/dist)/(framing[catalogId(look.id)]?.fill??.963):mac?2*w/1.33:2*h/1.75;
+    // iPhone 11 uses an orthographic Cycles turn with 10% headroom.
+    if(model==="11"){dist=Infinity;width=h/.8;}
     if(android[model]){dist=h*4.86;width=h*1.08;}
     c=[0,0,h*.5];
   } else if(i<112 && !captured(look.id)) {
@@ -348,7 +352,7 @@ const shader=`
   uniform vec4 glass;
   uniform float facing,spinScale;
   uniform int stage;
-  uniform bool turn,front,hide,phone,mac,swap,macro,overlay;
+  uniform bool turn,front,hide,phone,mac,swap,macro,overlay,iphone11;
   float roundBox(vec2 p,vec2 b,float r){
     vec2 q=abs(p)-b+r;
     return length(max(q,0.))+min(max(q.x,q.y),0.)-r;
@@ -377,7 +381,18 @@ const shader=`
     if(overlay)return mix(original,sampleColor.rgb,sampleColor.a);
     vec3 col=sampleColor.rgb;
     if(phone && notch<0. && length(p-vec2(0.,glass.y*.5-4.42))<2.04)col=vec3(.009,.011,.016);
-    if(phone && notch>0. && roundBox(p-vec2(0.,glass.y*.5),vec2(notch,5.5),2.4)<0.)col=vec3(.008);
+    if(iphone11){
+      // The original 2019 notch is wider at the top. Keep the mesh
+      // speaker and front lens inside the black glass on wallpaper swaps.
+      vec2 q=p-vec2(0.,glass.y*.5);
+      float lip=1.24*(1.-smoothstep(0.,1.4,abs(q.y)));
+      float aa=body.y*spinScale;
+      float cut=roundBox(q,vec2(notch+lip,5.23),2.83);
+      float slot=roundBox(q-vec2(-.6,-1.50),vec2(3.82,.57),.55);
+      vec3 detail=mix(vec3(.05,.055,.065),vec3(.009),smoothstep(-aa,aa,slot));
+      detail+=vec3(.035,.05,.092)*exp(-2.*length(q-vec2(7.22,-1.5)));
+      col=mix(detail,col,smoothstep(-aa,aa,cut));
+    }else if(phone && notch>0. && roundBox(p-vec2(0.,glass.y*.5),vec2(notch,5.5),2.4)<0.)col=vec3(.008);
     if(phone && notch==0. && roundBox(p-vec2(0.,glass.y*.5-5.5),vec2(10.1,2.87),2.87)<0.){
       col=vec3(.008)+vec3(.04,.055,.10)*exp(-2.*length(p-vec2(7.,glass.y*.5-5.5)));
     }
@@ -420,7 +435,12 @@ const shader=`
       col=grade(texture(onyx,uv).rgb);
       float shadow=length((uv-foot)*vec2(phone?6.:4.,58.));
       col*=1.-.81*exp(-2.4*shadow*shadow);
-      if(uv.y>foot.y){
+      if(iphone11 && p.y < -body.y*.5){
+        // The reflection starts at the glass, inside the curved bezel.
+        vec2 ref=vec2(p.x,-body.y-p.y);
+        float edgeDist=roundBox(ref,glass.xy*.5,glass.w);
+        col+=.18*finish(ref,col)*exp(-.074*(ref.y+body.y*.5))*(1.-smoothstep(-2.,2.,edgeDist));
+      }else if(!iphone11 && uv.y>foot.y){
         vec2 ref=xy(screen,vec2(uv.x,2.*foot.y-uv.y));
         if(abs(ref.x)<body.x*.5)
           col+=.18*finish(ref,col)*exp(-32.*(uv.y-foot.y));
@@ -428,7 +448,23 @@ const shader=`
       if(rim<aa){
         float bar=.5+.5*cos(.048*p.y+8.*facing);
         vec3 rail=metal*(.43+.55*bar)+.21*pow(bar,5.);
-        float inset=phone?.66:1.12;
+        // The iPhone 11 has a rolled aluminum edge around a wider bezel.
+        if(iphone11){
+          float t=clamp((-body.x*.5-p.x)/max(.001,side.x-p.x),0.,1.);
+          float z=mix(p.y,side.y,t)+body.y*.5;
+          float arc=.5+.5*cos(5.2*t-.75+.014*z);
+          rail=metal*(.38+.49*arc)+.21*pow(arc,8.);
+          if(t>0. && p.x<0.){
+            // Intersect the left edge with the scanned switch and key spans.
+            float depth=body.z*(t-.5)+.128;
+            float key=roundBox(vec2(depth,min(abs(z-114.81),abs(z-101.70))),vec2(1.24,5.32),1.22);
+            float mute=roundBox(vec2(depth+.28,z-127.51),vec2(1.12,3.34),.94);
+            float seam=min(key,mute);
+            rail*=1.-.68*exp(-abs(seam)*3.7);
+            rail+=.16*(1.-smoothstep(-.4,.04,seam))*smoothstep(-.4,.9,depth);
+          }
+        }
+        float inset=iphone11?1.45:phone?.66:1.12;
         vec3 device=mix(vec3(.017,.018,.023),rail,smoothstep(-inset-aa,-inset+aa,f));
         device+=.34*exp(-abs(f+.32)*4.);
         device+=.29*exp(-abs(b+.08)*5.)*step(0.,f);
@@ -528,7 +564,7 @@ function renderer(){
     gl.uniform4f(loc("glass"),sw,sh,r,sr);
     gl.uniform3fv(loc("metal"),look.tint);
     const oldNotch=/^(12|13|14$|14-plus|16e|17e)/.test(look.model);
-    gl.uniform1f(loc("notch"),android[look.model]?-1:oldNotch?(look.model.startsWith("12")?17.4:13.3):0);
+    gl.uniform1f(loc("notch"),android[look.model]?-1:look.model==="11"?17.6:oldNotch?(look.model.startsWith("12")?17.4:13.3):0);
     if(look.lid){
       const [near,far,,,,notch]=decks[look.model];
       gl.uniformMatrix3fv(loc("deck"),false,view.deck);
@@ -540,7 +576,7 @@ function renderer(){
     gl.uniform1f(loc("facing"),view.ca);
     gl.uniform1f(loc("spinScale"),(view.orbit?.7:1.3)/h);
     const swap=look.replace;
-    for(const [key,value] of Object.entries({stage:i>=112?look.set:0,turn:view.orbit,front:view.show,
+    for(const [key,value] of Object.entries({stage:i>=112?look.set:0,turn:view.orbit,front:view.show,iphone11:look.model==="11",
       macro:i<112,overlay:look.overlay,hide:look.hide,phone:look.device==="iphone",mac:!!look.lid,swap}))
       gl.uniform1i(loc(key),Number(value));
     gl.drawArrays(gl.TRIANGLES,0,3);

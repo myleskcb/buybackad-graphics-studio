@@ -1294,6 +1294,72 @@
    "metal": "#26262e",
    "repaint": false,
    "rendered": true
+  },
+  {
+   "id": "11-purple",
+   "model": "iPhone 11",
+   "finish": "Purple",
+   "ok": true,
+   "w": 438,
+   "h": 864,
+   "metal": "#c9c4da",
+   "repaint": false,
+   "rendered": true
+  },
+  {
+   "id": "11-green",
+   "model": "iPhone 11",
+   "finish": "Green",
+   "ok": true,
+   "w": 438,
+   "h": 864,
+   "metal": "#a8ddcf",
+   "repaint": false,
+   "rendered": true
+  },
+  {
+   "id": "11-yellow",
+   "model": "iPhone 11",
+   "finish": "Yellow",
+   "ok": true,
+   "w": 438,
+   "h": 864,
+   "metal": "#ffe687",
+   "repaint": false,
+   "rendered": true
+  },
+  {
+   "id": "11-white",
+   "model": "iPhone 11",
+   "finish": "White",
+   "ok": true,
+   "w": 438,
+   "h": 864,
+   "metal": "#f7f5ed",
+   "repaint": false,
+   "rendered": true
+  },
+  {
+   "id": "11-black",
+   "model": "iPhone 11",
+   "finish": "Black",
+   "ok": true,
+   "w": 438,
+   "h": 864,
+   "metal": "#242426",
+   "repaint": false,
+   "rendered": true
+  },
+  {
+   "id": "11-red",
+   "model": "iPhone 11",
+   "finish": "(PRODUCT)RED",
+   "ok": true,
+   "w": 438,
+   "h": 864,
+   "metal": "#c9142b",
+   "repaint": false,
+   "rendered": true
   }
  ]
 }

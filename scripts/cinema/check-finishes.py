@@ -98,7 +98,7 @@ def check(d):
     # Evaluate the two channel intervals separately. The earlier Blue
     # looked white at B-G=4 and too blue at 19. Beige Yellow had G-B=19.
     # Check the encoded closing shot, too, after the moving light passes.
-    if d["model"] in ("12","12-mini","13","13-mini","14","14-plus"):
+    if d["model"] in ("11","12","12-mini","13","13-mini","14","14-plus"):
         for label, image in [("master",large), ("preview",small)]:
             if corner_lift(image, d["model"]) > 40:
                 errors.append(label+" corner glare")

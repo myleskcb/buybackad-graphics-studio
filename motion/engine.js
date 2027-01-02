@@ -644,6 +644,7 @@ export function designOf(model) {
 // than a 16 Pro, and stands taller beside it: a set draws each phone at its own height
 // (heightOf). The 18 Pro is drawn on the 17 Pro's body, as the phone audit's SPEC has it.
 const BODY = {
+  "iPhone 11": [75.7, 8.3, 150.9],
   "iPhone 13 mini": [64.2, 7.65, 131.5], "iPhone 13": [71.5, 7.65, 146.7], "iPhone 13 Pro": [71.5, 7.65, 146.7], "iPhone 13 Pro Max": [78.1, 7.65, 160.8],
   "iPhone 14": [71.5, 7.80, 146.7], "iPhone 14 Plus": [78.1, 7.80, 160.8], "iPhone 14 Pro": [71.5, 7.85, 147.5], "iPhone 14 Pro Max": [77.6, 7.85, 160.7],
   "iPhone 15": [71.6, 7.80, 147.6], "iPhone 15 Plus": [77.8, 7.80, 160.9], "iPhone 15 Pro": [70.6, 8.25, 146.6], "iPhone 15 Pro Max": [76.7, 8.25, 159.9],
@@ -664,6 +665,7 @@ const CONTROLS = { mute: [.183, .213], action: [.176, .216], volUp: [.256, .33],
 // 64.4 mm from the top on both sizes (scripts/audit_phone_views.py measures it).
 const MEASURED_CONTROLS = {
   // Endpoints on each measured mesh, as a fraction of body height from the top.
+  "iPhone 11": { power: [.227, .338], mute: [.133, .177], volUp: [.204, .274], volDown: [.291, .361] },
   "iPhone 13 mini": { power: [.265, .399], mute: [.157, .199], volUp: [.237, .321], volDown: [.343, .427] },
   "iPhone 13": { power: [.298, .418], mute: [.201, .238], volUp: [.273, .348], volDown: [.368, .443] },
   "iPhone 14": { power: [.298, .418], mute: [.199, .237], volUp: [.271, .348], volDown: [.368, .445] },

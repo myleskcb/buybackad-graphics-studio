@@ -7812,3 +7812,15 @@ The separate CVD report is byte-identical to 97e4581c4. White on Pink, Yellow on
 **Measured** Sampled the center and surrounding glass on frames 26 and 150 of each master and preview. Center luma was 61–68% of the nearby glass. At frame 150 the blue 12 went from 10% to 66%. The bright rim on 14 Plus Midnight went from 232% to 98%. Checked the six bodies in the maker, two 2K campaign exports and four native Cycles close-ups.
 
 **RESUME HERE** Recheck the edge at an angle and the full closing turn after changing either the camera square or lighting. Use the microphone locations from the original body profiles. Keep the lens collars and flash independent.
+
+### 2027-01-02 · iPhone 11 in Black Tie
+
+**Studied** Apple's iPhone 11 launch photos, measurements of the original 2019 enclosure, photos in stores and the six iOS 13 light wallpapers. The rear glass and the camera square catch different reflections. The microphone sits above the flash on the right of the two lenses.
+
+**Rejected** The first correction to the color of the glass gave the flash a blue cast on Red. The existing phone turn also assumed a perspective camera, which moved replacement wallpaper away from the physical screen at oblique angles.
+
+**Changed** Used the same original enclosure for all six finishes. Kept the lens glass, flash and inlay independent of the color adjustment. Matched the display projection to the orthographic Cycles turn. The front accepts a local PNG. The Apple mark stays on the back.
+
+**Measured** The lens centers are 14.28 mm apart and the microphone measures 2.05 mm across. All 720 turn frames are present. At frame 150 each sampled rear color was within one RGB level per channel between preview and master. The sampled center of the display returned to the original pixels after disabling the PNG on all six native screens and on the swapped pink wallpaper. Checked all 18 private films and their controls in the offline review.
+
+**RESUME HERE** See BLACK-TIE.md under iPhone 11 for the build. Inspect Red at frame 26, Black at the edge of the closing turn and a side angle with alternate artwork after changes to lighting or projection.

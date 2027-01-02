@@ -12,7 +12,7 @@ import { execFileSync } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 import {byId,isTwelve,isThirteen,isFourteen,isFifteen} from "../../motion/cinema/models.js";
 const androidBody=id=>/^(pixel-11-pro|galaxy-s26-ultra)-[a-z]+(?:-[a-z]+)?$/.exec(id)?.[1];
-const isStandard=id=>isTwelve(byId[id]?.model)||id.startsWith("iphone-")||isThirteen(byId[id]?.model)||isFourteen(byId[id]?.model)||isFifteen(byId[id]?.model);
+const isStandard=id=>byId[id]?.model==="11"||isTwelve(byId[id]?.model)||id.startsWith("iphone-")||isThirteen(byId[id]?.model)||isFourteen(byId[id]?.model)||isFifteen(byId[id]?.model);
 const args=process.argv.slice(2);
 const finishesById=JSON.parse(readFileSync(new URL("finishes.json",import.meta.url)));
 const channels=hex=>Array.from(Buffer.from(hex,"hex"),n=>n/255);
@@ -36,7 +36,7 @@ await once(server,"listening");
 const browser=await chromium.launch({channel:"chrome",args:["--enable-gpu","--use-angle=metal"]});
 try {
   for (const id of ids) {
-    const glass=["12","12-mini","13","13-mini","14","14-plus"].includes(byId[id]?.model);
+    const glass=["11","12","12-mini","13","13-mini","14","14-plus"].includes(byId[id]?.model);
     const keys=glass?[...poses,118,136,171].sort((a,b)=>a-b):poses;
     const variant=finishes.get(id);
     const profile=finishesById[id];
@@ -55,7 +55,10 @@ try {
     const data=portable?JSON.parse(readFileSync(join(dir,"camera.json"))):null;
     // The glossy dual-camera models put the microphone in different places.
     // Use the aperture measured on this exact USDZ, in millimetres (x,z,r).
-    const mic=glass ? JSON.parse(readFileSync(join(dir,"profile.json"))).mic : null;
+    const geometry=glass ? JSON.parse(readFileSync(join(dir,"profile.json"))) : null;
+    const mic=geometry?.mic??null;
+    const optics=byId[id]?.model==="11" ?
+      [...geometry.lenses.map(([x,,z,r])=>[x,z,r]),geometry.flash] : null;
     if(glass && !(Array.isArray(mic) && mic.length===3 && mic.every(Number.isFinite) && mic[2]>0))
       throw Error("Missing rear microphone on "+id);
     const matrices=data?data.poses:JSON.parse(readFileSync(join(dir,"cameras.json")));
@@ -107,7 +110,7 @@ try {
       writeFileSync(join(out,name),Buffer.from(b64,"base64"));
     });
     await page.goto("http://127.0.0.1:"+server.address().port);
-    await page.evaluate(async({keys,matrices,words,data,cleanOnly,views,shelf,id,balance,glass,mic,matte,standard})=>{
+    await page.evaluate(async({keys,matrices,words,data,cleanOnly,views,shelf,id,balance,glass,mic,optics,matte,standard})=>{
       const {blackTie,loadCinemaFonts}=await import("/film.js");
       if(!cleanOnly)await loadCinemaFonts();
       const size=2048;
@@ -247,6 +250,7 @@ try {
         ${glass?`
         uniform mat4 A,B;
         uniform vec3 mic;
+        ${optics?"uniform vec3 optics[3];":""}
         // Read the glass just outside the original metal rim, in both Cycles
         // lighting samples. The four taps remain on the camera island.
         vec3 housing(sampler2D plate,mat4 camera){
@@ -330,12 +334,21 @@ try {
           if(pos.z>0. && pos.y<3. && abs(pos.x)<43.) {
             float level=max(finalColor.r,max(finalColor.g,finalColor.b));
             float body=smoothstep(.055,.20,level)*(1.-smoothstep(.84,1.,level));
-            ${/^(12-(mini-)?black|(13-(mini-)?|14-(plus-)?)midnight)$/.test(id)?`
+            ${/^(11-black|12-(mini-)?black|(13-(mini-)?|14-(plus-)?)midnight)$/.test(id)?`
             // The dark glass sits below the general optics cutoff. Bring
             // up just the rear surface while preserving the black optics.
             // Outermost glass plane measured on each USDZ, excluding the inlay.
-            float rear=1.-smoothstep(.005,.020,abs(pos.y+${id.startsWith("12-")?"3.636":id.startsWith("13-")?"3.825":"3.90"}));
+            float rear=1.-smoothstep(.005,.020,abs(pos.y+${id.startsWith("11-")?"4.030":id.startsWith("12-")?"3.636":id.startsWith("13-")?"3.825":"3.90"}));
             body=max(body,rear*(1.-smoothstep(.08,.26,level)));
+            `:""}
+            ${optics?`
+            // Keep the glass correction out of the two optical cavities,
+            // flash diffuser and mirror inlay, especially on (PRODUCT)RED.
+            for(int i=0;i<3;i++){
+              float d=distance(pos.xz,optics[i].xy)-optics[i].z;
+              body*=smoothstep(-.04,.09,d);
+            }
+            if(abs(pos.y+4.158)<.002 && abs(pos.x)<9. && abs(pos.z-78.)<10.)body=0.;
             `:""}
             finalColor=clamp(finalColor+balance*body,0.,1.);
             ${glass?`
@@ -380,6 +393,7 @@ try {
       const set=(p,name,i)=>g.uniformMatrix4fv(loc(p,name),false,matrices[i]);
       g.useProgram(view);
       if(glass)g.uniform3fv(loc(view,"mic"),mic);
+      if(optics)g.uniform3fv(loc(view,"optics[0]"),optics.flat());
       if(data)g.uniform3fv(loc(view,"tint"),data.color);
       else if(balance)g.uniform3fv(loc(view,"balance"),balance);
       ["imageA","imageB","depthA","depthB","emptyA","emptyB"].forEach((name,i)=>g.uniform1i(loc(view,name),i));
@@ -505,7 +519,7 @@ try {
         await first.push(c,i);await second?.push(spot,i);
       }
       await first.finish();await second?.finish();await preview?.finish();
-    },{keys,matrices,words,data,cleanOnly,views,shelf,id,balance,glass,mic,matte:isFifteen(byId[id]?.model),standard:isStandard(id)});
+    },{keys,matrices,words,data,cleanOnly,views,shelf,id,balance,glass,mic,optics,matte:isFifteen(byId[id]?.model),standard:isStandard(id)});
     await page.close();
     if(cleanOnly){
       renameSync(join(out,"preview.mp4"),join(out,"small.mp4"));
